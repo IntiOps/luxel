@@ -7,6 +7,41 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [0.1.0-beta.2] - 2026-12-03
+
+**No package behaviour changes in this release: only the version.** The published packages are the same
+code as `0.1.0-beta.1`; the runtime module files are byte-identical (same names and hashes), and the runtime
+manifest differs only in its `protocol` field (the version). The fixes below are in the repository's tests,
+comparison lab, CI and texts, not in any package. Still a beta: no external security review; not "production
+ready"; no WCAG or OWASP conformance is claimed; the authoring API (ADR-061) is a draft. Install it with
+`npm create luxel@beta`.
+
+### Fixed
+
+- K7: the rate-limit end-to-end test of the lab's HTMX device panel (`tests/e2e/htmx-device-panel.spec.mjs`) no
+  longer depends on request timing: it runs against a lab server of its own with a pinned refill rate and burst.
+  Its assertions are unchanged. Test only.
+- K8: a layout shift of the lab's device-panel page (ADR-062). The shared lab stylesheet centred the card
+  vertically, so a page painted before all its rows were parsed moved when they arrived; the card is now anchored
+  to the top (`place-items: start center`). The test's threshold (cumulative layout shift at most 0.02) is
+  unchanged. Lab only; it applies alike to the two implementations that load the file (03-luxel and 05-htmx).
+- The CI of the development repository failed at checkout: two agent worktrees had been committed as gitlinks.
+  They were removed from the index.
+- Texts: README, roadmap, claims, guides and the security changelog describe `0.1.0-beta.2`.
+
+### Changed
+
+- The version of the ten packages (`@luxel-framework/*` and `create-luxel`): `0.1.0-beta.2`. Nothing else.
+
+### Not in this release
+
+- `luxel deploy init` and `luxel doctor` (D8) come in a later beta. Deploy by hand with
+  `docs/guide/production.md`.
+- The diagnostics D5 + D6 (limits explained at the point of failure, the position of an error in a template),
+  with the fixes of the nine known gaps in `luxel check`'s exposure policy (S12.3-D5-1 to D5-9), come in a later
+  beta. Until then the nine gaps are open, as in `0.1.0-beta.1`: do not rely on `luxel check` alone to prove that
+  a build's public output holds no secret (`docs/security/CHANGELOG.md`).
+
 ## [0.1.0-beta.1] - 2026-12-03
 
 The first public release, a beta. No external security review yet; not "production ready"; no WCAG or
@@ -126,5 +161,6 @@ OWASP conformance is claimed. Install it with `npm create luxel@beta`. Luxel is 
 - See `docs/security/threat-model.md` for what Luxel protects and what it does not, and
   `docs/security/CHANGELOG.md` for every issue found and fixed before this release.
 
-[Unreleased]: https://github.com/IntiOps/luxel/compare/v0.1.0-beta.1...HEAD
+[Unreleased]: https://github.com/IntiOps/luxel/compare/v0.1.0-beta.2...HEAD
+[0.1.0-beta.2]: https://github.com/IntiOps/luxel/compare/v0.1.0-beta.1...v0.1.0-beta.2
 [0.1.0-beta.1]: https://github.com/IntiOps/luxel/releases/tag/v0.1.0-beta.1

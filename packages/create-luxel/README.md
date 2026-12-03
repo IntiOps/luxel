@@ -5,7 +5,7 @@ its view.
 
 ## Install
 
-The first public release is a beta, `0.1.0-beta.1`. Nothing to install first:
+The current release is a beta, `0.1.0-beta.2`. Nothing to install first:
 
 ```sh
 npm create luxel@beta my-app

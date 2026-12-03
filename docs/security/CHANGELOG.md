@@ -4,16 +4,17 @@ Every defect found, its root cause and the test that keeps it from coming back. 
 
 ## Sprint 12.3 (2026-12-03)
 
-### Open in `0.1.0-beta.1`: found, fixed on a branch, not in this release
+### Open in `0.1.0-beta.1` and `0.1.0-beta.2`: found, fixed on a branch, not in these releases
 
 Found by the blind reviews of D5 + D6 (limits and template errors explained in development). The fixes are
-on the branch of that change, which is not merged (it moves to `0.1.0-beta.2`, criteria note 5); their full
-rows, with root cause, fix and test, arrive with it. They are weaknesses of `luxel check`'s exposure policy
-(what the check can miss or print), not of the host or the gateway. **Until then, do not rely on
-`luxel check` alone to prove that a build's public output holds no secret.** Not checked one by one against
-this release's code: treat each as present.
+on the branch of that change, which is not merged (moved to `0.1.0-beta.2` by criteria note 5, then to
+`0.1.0-beta.3` by criteria note 6); their full rows, with root cause, fix and test, arrive with it.
+`0.1.0-beta.2` changes no package code, so all nine are still open in it. They are weaknesses of
+`luxel check`'s exposure policy (what the check can miss or print), not of the host or the gateway. **Until
+then, do not rely on `luxel check` alone to prove that a build's public output holds no secret.** Not checked
+one by one against these releases' code: treat each as present.
 
-| Id | What `luxel check` (or `luxel dev`) does in this release |
+| Id | What `luxel check` (or `luxel dev`) does in these releases |
 |---|---|
 | S12.3-D5-1 | The exposure scan does not read every public output: a surface's page shell and files the configuration does not name are skipped, and the policy still reads as passed |
 | S12.3-D5-2 | The scan reads outputs only as written: a value the compiler's writers encode (HTML or JSON escapes) is not seen |

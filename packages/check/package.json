@@ -1,6 +1,6 @@
 {
   "name": "@luxel-framework/check",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "luxel check: verifiable policies for a Luxel app (JS budget per view, ASEF = 0, bounded collections, payload size, allowed events and components, exposure) and the gate for dynamic surfaces (untrusted UI from an agent), refused before they are projected. Same diagnostic codes as the compiler (LUXEL-E…), text and JSON. No esbuild: usable by the host at run time. The structural markup check of compiled templates (an HTML5 parser, parse5, and allowlists; ADR-054). Part of Luxel, a framework for CWP (Compiled Web Projection).",
   "keywords": [
     "luxel",

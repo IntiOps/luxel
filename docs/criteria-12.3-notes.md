@@ -202,3 +202,22 @@ Phase 0 inventory says exactly which, and anything not done is explained there.
   `0.1.0-beta.2`. C14, built with it, is merged.
 - **In the beta from Phase 1:** D1–D4 as built (screen files, `luxel test`, the template rewritten; D1–D3 are
   measured on the template and NOT MEASURED on the demo as their rows are written), D7, D13, D15, C5, C14, C15.
+
+## Note 6 — 2026-12-03 — `0.1.0-beta.2` ships without D8 and without D5 + D6
+
+- **Decision (owner, 2026-12-03, `docs/sprints/12.4-owner-decisions-2026-12-03b.md`, points 1 and 3).** Same rule
+  as notes 2 and 5: rows are moved, none is lowered, and a moved row is reported as "open, moved by the owner on
+  2026-12-03", never as done or as not applicable.
+- **D8**, reduced for Sprint 12.4 to `luxel deploy init` and `luxel doctor` (`claude/d8-init-doctor`; the full
+  branch `claude/d8-deploy-doctor` is kept): blocked after the two review rounds the owner allowed in 12.4
+  (`out/D8k`, `out/D8l`), both on the class of note 5 (a secret reaching the commands' output, generated files or
+  the image). Moved to `0.1.0-beta.3`, once it clears blind review. Deployment stays by hand with
+  `docs/guide/production.md`. Both halves of the row are open.
+- **D5 and D6** (`claude/d5-d6-diagnostics`, kept): rebased on the renamed tree, sixteen blind reviews in all
+  (ten in 12.3, six in 12.4); the owner made review 16 the last for 12.4, and it blocked (a CSS string whose
+  written value an anchored pattern matches was judged only after comment removal; two majors). Its container
+  suites were clean on every head measured in 12.4. Moved to `0.1.0-beta.3`. The nine faults of note 5
+  (S12.3-D5-1 to D5-9) and those found in 12.4 (S12.4-D5-1 to D5-14, S12.4-D6-1 and D6-2) are fixed on the branch
+  only: the ones in code that exists on `main` stay **open in `0.1.0-beta.2`**, as in beta.1.
+- **In `0.1.0-beta.2`:** K7 (the rate-limit E2E test made independent of timing) and K8 (the lab's device-panel
+  card anchored to the top, ADR-062), both test or lab changes; no framework row changes state.

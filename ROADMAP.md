@@ -1,6 +1,12 @@
 # Roadmap
 
-The first public release is a beta, `0.1.0-beta.1`, with the scope of [criteria note 2](docs/criteria-12.3-notes.md) (the authoring API of Phase 1, the deploy and doctor commands pulled forward from Phase 4, and the release preparation); the remaining v0.1 items below follow in later betas or in 0.2. In this file "v0.1" names the whole plan of the frozen criteria, not that release. Every item follows the model's rules. The browser computes and decides nothing, receives no app code (ASEF = 0), and requires no hydration. The server is the only authority. Each item gets frozen criteria and a measurement before Luxel makes a claim about it.
+The first public release is a beta, `0.1.0-beta.1`, with the scope of [criteria note 2](docs/criteria-12.3-notes.md) as changed by note 5 (the authoring API of Phase 1 and the release preparation; the deploy and doctor commands pulled forward from Phase 4 did not clear review and were moved). The remaining v0.1 items below follow in later betas or in 0.2. In this file "v0.1" names the whole plan of the frozen criteria, not a release. Every item follows the model's rules. The browser computes and decides nothing, receives no app code (ASEF = 0), and requires no hydration. The server is the only authority. Each item gets frozen criteria and a measurement before Luxel makes a claim about it.
+
+| Beta | What it carries |
+|---|---|
+| `0.1.0-beta.1` (published, 2026-12-03) | The first public release (criteria notes 2 and 5). |
+| `0.1.0-beta.2` (the current release) | The packages of beta.1 with a new version number and no change of behaviour, and fixes outside them: the rate-limit end-to-end test made independent of timing (K7), the lab's device-panel card anchored to the top (K8, [ADR-062](docs/adr/ADR-062-device-panel-top-anchored.md)), the development repository's CI and texts. No framework row changes state (criteria note 6). |
+| `0.1.0-beta.3` (planned) | `luxel deploy init` and `luxel doctor` (D8) and the diagnostics D5 + D6 (limits explained at the point of failure, the position of an error in a template), each when it clears blind review (criteria note 6). Until then, deployment is by hand with the [production guide](docs/guide/production.md). |
 
 ## Before v0.1
 
@@ -59,7 +65,7 @@ Also written for these releases, not done (owner, 2026-12-03, criteria note 4, F
 - A Redis adapter for sessions, limits, tokens and signals, on the store interface fixed by an ADR in v0.1 (O10).
 - Fill at the CDN edge: a worker joins the cached template with the values from the origin. The worker runs on the server side; the origin stays the authority; filled responses stay private (`no-store`, `Vary: Cookie`).
 
-The items of criteria note 4 (owner, 2026-12-03) are not in the beta `0.1.0-beta.1`. They are rows of the v0.1 criteria, open and moved by the owner after it:
+The items of criteria note 4 (owner, 2026-12-03) are not in the betas `0.1.0-beta.1` and `0.1.0-beta.2`. They are rows of the v0.1 criteria, open and moved by the owner after it:
 
 | Item | Planned behavior | What it must not do |
 |---|---|---|

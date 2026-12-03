@@ -34,8 +34,8 @@
 //     expression (`@luxel\/`), as a path segment (`'node_modules', '@luxel'`), in a package URL
 //     (`%40luxel/`) and in prose ("the @luxel packages");
 //   - the tarball names `npm pack` derives from the scope: `luxel-<name>-<any version>.tgz` becomes
-//     `luxel-framework-<name>-0.1.0-beta.1.tgz`;
-//   - the version of the ten packages (the nine scoped ones and create-luxel), 0.1.0-beta.1, with
+//     `luxel-framework-<name>-0.1.0-beta.2.tgz`;
+//   - the version of the ten packages (the nine scoped ones and create-luxel), 0.1.0-beta.2, with
 //     what pins it: dependency entries in manifests, `<package>@0.1.0` in text, the tarball names,
 //     the compiler's own version constant and the SBOM's.
 // What does not: the unscoped `create-luxel`, the command `luxel`, `luxel-host`, the product name,
@@ -50,7 +50,7 @@ import { readExceptions } from './rename-to-luxel.mjs';
 export const OLD_SCOPE = '@luxel';
 export const NEW_SCOPE = '@luxel-framework';
 export const OLD_VERSION = '0.1.0';
-export const NEW_VERSION = '0.1.0-beta.1';
+export const NEW_VERSION = '0.1.0-beta.2';
 /** The nine scoped packages; with create-luxel, the ten that carry the version. */
 export const SCOPED = ['check', 'cli', 'compiler', 'gateway', 'postgres', 'protocol', 'runtime', 'server', 'ui'];
 export const HISTORY_LIST = 'scripts/scope-history.txt';

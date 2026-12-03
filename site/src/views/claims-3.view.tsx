@@ -72,7 +72,7 @@ export default function Claims3() {
               <Text id="t-33" as="td">{"39"}</Text>
               <Text id="t-34" as="td">{"The supply chain is controlled: the runtime and luxel-host have no third-party run-time dependency, npm audit reports nothing, an SBOM is published, and the history and tree were scanned for secrets and internal references"}</Text>
               <Text id="t-35" as="td">{"H-SUPPLY VERIFIED (S11): docs/security/ (dependency audit, SBOM, secret scan, internal references), SECURITY.md"}</Text>
-              <Text id="t-36" as="td">{"Not on npm yet: prepared in Sprint 12, not published (claim 48); Sprint 12: npm audit 0 at every severity in both workspaces"}</Text>
+              <Text id="t-36" as="td">{"As checked in Sprint 12, before any publication (claim 48); the packages have been on npm since 0.1.0-beta.1 (2026-12-03, with provenance); Sprint 12: npm audit 0 at every severity in both workspaces"}</Text>
               <Text id="t-37" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
@@ -167,8 +167,8 @@ export default function Claims3() {
             <Stack as="tr">
               <Text id="t-91" as="td">{"48"}</Text>
               <Stack as="td">
-                <Text id="t-92" as="span">{"v0.1 is ready to publish, and not published: the exported tree has no real secret and no internal reference, the license and community files are present, every package packs at 0.1.0 with its metadata, an app made from the tarballs passes "}</Text>
-                <Text id="t-93" as="span">{"H-CREATE, and the CI and release workflows were checked locally"}</Text>
+                <Text id="t-92" as="span">{"v0.1 was ready to publish (Sprint 12, before any publication; 0.1.0-beta.1 was published on 2026-12-03): the exported tree has no real secret and no internal reference, the license and community files are present, every package packs at "}</Text>
+                <Text id="t-93" as="span">{"0.1.0 with its metadata, an app made from the tarballs passes H-CREATE, and the CI and release workflows were checked locally"}</Text>
               </Stack>
               <Text id="t-94" as="td">{"H-RELEASE-READY VERIFIED (S12): docs/release/export-scan.md, docs/release/ci-local-check.md"}</Text>
               <Stack as="td">

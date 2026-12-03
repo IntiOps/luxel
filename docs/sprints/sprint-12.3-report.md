@@ -170,6 +170,47 @@ The final export is made from the commit that holds this text, so its own hash, 
 cannot be written here: they are in `docs/sprints/12.3-progress.md` of the development repository, in the
 entry made after the push.
 
+### 6.3 Written after the final push (development repository only; not in the exported tree)
+
+- **Release commit of `0.1.0-beta.1`: `a5e286996b3eed9238b5f197446066b4b7db5a5a`** on `main` of the private
+  `IntiOps/luxel` (owner's thirteenth set). Scans: internal references 0, gitleaks 0, trufflehog 0; the ten
+  tarballs unpacked: 0, 0, 0. Full suites on the source (`b49afe0`, container): lint clean, unit 201 + 1 skipped,
+  conformance 154/154, security 501/501, sessions 24/24, E2E 94 + 65, tamper 43.
+- **CI on that commit (run 47116186610): green on the second attempt.** First attempt: lint, unit, conformance,
+  security and create-luxel succeeded; **e2e failed, 1 of 94** — `tests/e2e/htmx-device-panel.spec.mjs:309`
+  (rate limiting), line 322: 403 received, 429 expected. The one re-run of the failed job the owner allowed:
+  **e2e succeeded** (94 passed, 65 passed, 4 passed), that test included. Nothing was changed between the two.
+- **Why the first attempt failed (known issue, inventory K7).** The test depends on request timing. The shared
+  limiter is a token bucket (30 burst, 10 per second, fractions kept); once empty it regains a token every
+  100 ms, so one of the posts the test asserts after its burst sometimes passes the limiter and gets the next
+  control's answer, 403 (the posts carry no CSRF token). The limiter behaved as specified. Nothing that runs
+  differs between the trial export (same test green) and the final one. **Fix in `0.1.0-beta.2`:** a second lab
+  server for that one test with `LUXEL_RATE_REFILL=0`, under `tests/e2e` only, assertions unchanged, with a
+  blind review. Until then the test can fail again on a slow runner.
+
+### 6.4 Published (reported by the owner's side on 2026-12-03; recorded here, not done or checked by the orchestrator)
+
+- **`0.1.0-beta.1` is published.** `IntiOps/luxel` was made public at about 14:04 UTC; settings applied after
+  that: protection of `main` with the six CI jobs required, the `npm` environment with the owner as reviewer, no
+  administrator bypass, tags `v*` only, private vulnerability reporting on.
+- **Tag `v0.1.0-beta.1`** (tag object `1352e878`, SSH-signed as `luxel@intiops.dev`, tagger "Luxel authors") on
+  `a5e2869`.
+- **Release run 47122245929, four attempts:** 1 cancelled (repository still private, no token); 2 failed with
+  E403 (the token had no "bypass 2FA"); 3 failed with E404 on PUT (the token had no write access to the new
+  organization-scoped packages); **4 succeeded**: ten packages at `0.1.0-beta.1`, provenance on all ten.
+- **dist-tags: `beta` and `latest`** both point at `0.1.0-beta.1` (the registry sets `latest` on a first
+  publish; the open question of the checklist is now answered).
+- **Checks by the owner's side:** `npm audit signatures`: 14 verified signatures, 13 verified attestations;
+  `npm create luxel@beta`, install, build and check passed; the dev server serves core `69d9c408bdcf` (the hash
+  of section 5.1).
+- **GitHub release:** created as a draft pre-release; the owner publishes it.
+- **Open on the owner's side:** token revocation and deletion of the secret (in progress when reported; not
+  confirmed here); trusted publishers not configured yet, deliberately (a new configuration expires if unused
+  for 2 days), to be done right before beta.2.
+- **For beta.2:** npm announced that tokens that bypass 2FA are being restricted for direct publishing
+  (gh.io/npm-gat-bypass2fa-deprecation); plan the beta.2 release on trusted publishing only. The bootstrap path
+  of `release.yml`, simulated only before the release, did run in attempt 4.
+
 ## 7. Blind reviews
 
 | Change | Rounds | Outcome |
@@ -257,3 +298,10 @@ assertions that name the new scope; none weakened). No failing test was disabled
 - **The public repository's first commit will be replaced** before launch; whatever is done must leave exactly
   the scanned final export there.
 - **Two long-running branches (D8, D5 + D6) diverge from a renamed `main`.**
+
+## 13. Closed
+
+**Sprint 12.3 was closed by the owner on 2026-12-03** with `0.1.0-beta.1` published (section 6.4)
+(`docs/sprints/12.4-owner-decisions-2026-12-03.md`, point 1). Gate 7: the owner confirmed that the mailbox
+`luxel@intiops.dev` receives mail. What this report lists as open (D8, D5 + D6, C13, K7, token revocation, the
+trusted publishers) continues in Sprint 12.4, whose only goal is `0.1.0-beta.2`.

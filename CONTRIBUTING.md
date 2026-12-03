@@ -1,6 +1,6 @@
 # Contributing to Luxel
 
-Thank you for your interest. Luxel is a beta (0.1.0-beta.1) with no external security review yet; issues that show
+Thank you for your interest. Luxel is a beta (0.1.0-beta.2) with no external security review yet; issues that show
 where it is wrong are as welcome as code.
 
 ## Before you start

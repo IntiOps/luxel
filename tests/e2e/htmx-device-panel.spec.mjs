@@ -21,11 +21,14 @@ const EXAMPLES = join(ROOT, 'examples');
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://luxel:luxel_local_dev@127.0.0.1:54329/luxel';
 const PORT = port(171);
 const ORIGIN = `http://localhost:${PORT}`;
+const DRAINED_PORT = port(172);
+const DRAINED_ORIGIN = `http://localhost:${DRAINED_PORT}`;
 const SCHEMA = `e2e_hdp_${Date.now().toString(36)}`;
 const RESULTS = join(import.meta.dirname, '.results', 'htmx-device-panel.json');
 const results = { run: new Date().toISOString(), fragments: {}, doubleClick: {} };
 
 let server;
+let drained;
 let db;
 let context;
 let page;
@@ -41,25 +44,8 @@ test.describe.configure({ mode: 'serial' });
 test.beforeAll(async ({ browser }) => {
   db = new pg.Client({ connectionString: DATABASE_URL });
   await db.connect();
-  server = spawn(process.execPath, ['shared/server/server.mjs', '05-htmx/dist', '05-htmx/server/routes.mjs'], {
-    cwd: EXAMPLES,
-    env: {
-      ...process.env,
-      PORT: String(PORT),
-      DATABASE_URL,
-      LUXEL_PG_SCHEMA: SCHEMA,
-      LUXEL_PG_POOL: '5',
-      LOGIN_LATENCY_MS: '0',
-      TRANSFER_LATENCY_MS: '0',
-    },
-    stdio: ['ignore', 'ignore', 'inherit'],
-  });
-  for (let i = 0; i < 100; i += 1) {
-    try {
-      if ((await fetch(`${ORIGIN}/login`)).ok) break;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 100));
-  }
+  server = startServer(PORT);
+  await ready(server, PORT);
   context = await browser.newContext();
   page = await context.newPage();
   await page.addInitScript(INIT);
@@ -69,21 +55,62 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async () => {
   await context?.close();
   server?.kill();
+  drained?.kill();
   await db.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
   await db.end();
   mkdirSync(join(import.meta.dirname, '.results'), { recursive: true });
   writeFileSync(RESULTS, JSON.stringify(results, null, 2));
 });
 
+/** Starts the 05 lab server on a port. `env` adds to its environment. */
+function startServer(serverPort, env = {}) {
+  return spawn(process.execPath, ['shared/server/server.mjs', '05-htmx/dist', '05-htmx/server/routes.mjs'], {
+    cwd: EXAMPLES,
+    env: {
+      ...process.env,
+      PORT: String(serverPort),
+      DATABASE_URL,
+      LUXEL_PG_SCHEMA: SCHEMA,
+      LUXEL_PG_POOL: '5',
+      LOGIN_LATENCY_MS: '0',
+      TRANSFER_LATENCY_MS: '0',
+      ...env,
+    },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+}
+
+/**
+ * Waits until THIS process says it is listening (the lab server prints one line from its listen
+ * callback, ending in "on :<port>"). An answer from the port would not do: another process could be
+ * the one answering. Fails if the process ends first (a taken port ends it) or stays silent.
+ */
+function ready(child, serverPort) {
+  return new Promise((resolve, reject) => {
+    let printed = '';
+    const timer = setTimeout(() => reject(new Error(`the lab server for :${serverPort} did not start listening`)), 15_000);
+    child.once('exit', () => {
+      clearTimeout(timer);
+      reject(new Error(`the lab server for :${serverPort} ended before it was listening`));
+    });
+    child.stdout.on('data', (chunk) => {
+      printed = `${printed}${chunk}`.slice(-2000);
+      if (!printed.includes(` on :${serverPort}\n`)) return;
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
 /** Logs in through the /login page, as scenario-a.spec.mjs does for 05, then opens the panel. */
-async function login(p) {
-  await p.goto(`${ORIGIN}/login`);
+async function login(p, origin = ORIGIN) {
+  await p.goto(`${origin}/login`);
   await expect(p.locator('input[name=_csrf]')).not.toHaveValue('');
   await p.locator('input[name=username]').fill('demo');
   await p.locator('input[name=password]').fill('luxel-demo');
   await p.locator('input[name=password]').press('Enter');
   await p.waitForURL((url) => !url.pathname.endsWith('/login'));
-  await p.goto(`${ORIGIN}/device-panel`);
+  await p.goto(`${origin}/device-panel`);
   await expect(p).toHaveURL(/\/device-panel$/);
 }
 
@@ -307,12 +334,27 @@ test('the fragment endpoints answer the security controls like /htmx/transfer', 
 });
 
 test('rate limiting: 429 with Retry-After, shared with /htmx/transfer', async ({ browser }) => {
+  // This test has its own lab server, the same code with one parameter changed: a bucket that
+  // regains one token every 1 000 s instead of every 100 ms. With the lab's rate, a request sent
+  // after the burst passes the limiter every so often (the bucket has just regained a token) and
+  // gets the next control's answer, so which status the requests below receive depended on the
+  // time between requests (it failed on a slow runner: docs/sprints/12.3-falencias.md, K7). The
+  // burst of 30 (set here, so that the environment cannot change it) and the order of the
+  // controls are the lab's. Not 0: the limiter computes Retry-After by dividing by the rate.
+  // A token would return after 1 000 s; a test here ends, passed or not, within 90 s (the
+  // timeout of playwright.config.mjs).
+  drained = startServer(DRAINED_PORT, { LUXEL_RATE_CAPACITY: '30', LUXEL_RATE_REFILL: '0.001' });
+  await ready(drained, DRAINED_PORT);
   const own = await browser.newContext();
   const p = await own.newPage();
-  await login(p);
+  await login(p, DRAINED_ORIGIN);
   const cookie = (await own.cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
   const post = (path) =>
-    fetch(`${ORIGIN}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: ORIGIN, Cookie: cookie }, body: '' });
+    fetch(`${DRAINED_ORIGIN}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: DRAINED_ORIGIN, Cookie: cookie },
+      body: '',
+    });
   const statuses = [];
   for (let i = 0; i < 40; i += 1) statuses.push((await post('/htmx/devices/restart')).status);
   expect(statuses).toContain(429);

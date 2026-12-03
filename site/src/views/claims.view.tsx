@@ -25,178 +25,190 @@ export default function Claims() {
           <Text id="t-5" as="span">{"5–12: the benchmark machine, except where a row names the Mac). Verdicts are the reports' own."}</Text>
         </Stack>
         <Text id="t-6" as="p">{"Luxel is a framework for CWP (Compiled Web Projection); the model is defined once, in plain words, in the README. In this file and in the technical documents the architecture keeps its research name, SAVPA, and its protocol is VSA."}</Text>
-        <Text id="t-7" as="h2" className="h2">{"The beta 0.1.0-beta.1: what it says about itself"}</Text>
-        <Text id="t-8" as="p">{"The first public release is a beta, 0.1.0-beta.1 (owner, 2026-12-03). The release gates of the frozen criteria are not met by it and are not claimed."}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-9" as="li">{"No external security review. Release gate 1 is not done (H-EXTERNAL-REVIEW PENDING)."}</Text>
-          <Text id="t-10" as="li">{"H-DX-EXTERNAL is not claimed. No session with a developer outside the project has run. The authoring API's ADR-061 ships as a DRAFT."}</Text>
-          <Text id="t-11" as="li">{"Open, moved by the owner on 2026-12-03 (docs/criteria-12.3-notes.md, notes 2 to 5). No row's text, target or verdict changed; none of these is done, and none is \"not applicable\":"}</Text>
-          <Stack as="li" className="depth-1">
-            <Text id="t-12" as="span">{"note 2, the rest of Phase 2 (C4, C6, C7, C8, C9, C10, C11, C16, C21), Phase 3 (P2, P3, P4 + O7, P5, P6, P7, P8 cold part, P11, P13, P15, P16, C1), Phase 4 (D10, D11, D12 tools, D14, D16, O1, O2, O4, O5, C22, C23) and Phase 5 (S2, S3, S5, S1 "}</Text>
-            <Text id="t-13" as="span">{"and S4, C20, C24, P14, S6, S7, S8, O3, O6, D9);"}</Text>
-          </Stack>
-          <Stack as="li" className="depth-1">
-            <Text id="t-14" as="span">{"note 5, D8 (luxel deploy init and luxel doctor: built, ten blind reviews, each blocked; not merged, not in this beta, moved to 0.1.0-beta.2; deployment is by hand, docs/guide/production.md), D5 and D6 (limits explained where they fail; the "}</Text>
-            <Text id="t-15" as="span">{"position of an error in a template) and C13 (a table column per chart): built, not merged, moved to 0.1.0-beta.2;"}</Text>
-          </Stack>
-          <Text id="t-16" as="li" className="depth-1">{"note 3, C3 (route parameters and record links): the amendment of ADR-058 point 4 is approved and not built; a row still opens its record by an action;"}</Text>
-          <Stack as="li" className="depth-1">
-            <Text id="t-17" as="span">{"note 4, navigation by cached template and values (P12, with C17 and the second-page part of P8), earlier intent for reads (P5), push by signal (C1), the framework's own database work (O10) and behaviour under concurrent load (P17). Of note "}</Text>
-            <Text id="t-18" as="span">{"4, only the text correction P17 (d) is in the beta."}</Text>
-          </Stack>
-          <Text id="t-19" as="li">{"NOT MEASURED: the Phase 0 baselines that need an isolated window (P5, P8, P10, P12). No window has been opened."}</Text>
-          <Stack as="li">
-            <Text id="t-20" as="span">{"Nothing has been measured with concurrent users (inventory row P17, open). Every \"CPU per view\" figure in this file (claims 26, 27, 28, 41 and 43) is a single-user cold page view; it does not cover interactions (a search, a page change, a "}</Text>
-            <Text id="t-21" as="span">{"write) or concurrency."}</Text>
-          </Stack>
-        </Stack>
-        <Text id="t-22" as="h2" className="h3">{"Criteria rule 7: the core runtime module changed on 2026-12-03"}</Text>
+        <Text id="t-7" as="h2" className="h2">{"The beta 0.1.0-beta.2: what it says about itself"}</Text>
         <Stack as="p">
-          <Text id="t-23" as="span">{"Of the nine runtime module files, one changed in Sprint 12.3: the core. luxel-core.c20fb96ded81.js (23 360 B raw, 8 106 B Brotli) became luxel-core.3973d6ba74c7.js (23 421 B raw, 8 111 B Brotli): +61 B raw, +5 B Brotli, measured with the "}</Text>
-          <Text id="t-24" as="span">{"method of packages/runtime/build.mjs (Brotli quality 11). The budget of 8 144 B is still met. The cause is ‹Logout> (the DOM renderer leaves the sign-out form to the browser). The other eight module files were byte-identical. The npm scope "}</Text>
-          <Text id="t-25" as="span">{"rename of the same day (@luxel-framework) changed no source line of the runtime, yet four module files came out with other minified identifier letters and so other hashes: core luxel-core.69d9c408bdcf.js, 23 421 B raw (unchanged) and 8 113 "}</Text>
-          <Text id="t-26" as="span">{"B Brotli (+2 B); forms 206 B raw, 125 B Brotli (+1 B); dynamic 1 789 B raw, 728 B Brotli (+1 B); numeric 289 B raw, 190 B Brotli (unchanged). The other five files are byte-identical, and no module holds the scope or the version."}</Text>
+          <Text id="t-8" as="span">{"The current release is a beta, 0.1.0-beta.2 (owner, 2026-12-03). Its packages are the code of the first public release, 0.1.0-beta.1, with a new version number and no change of behaviour; its fixes are in the repository's tests, lab, CI and "}</Text>
+          <Text id="t-9" as="span">{"texts, not in a package (K7, K8; criteria note 6). The release gates of the frozen criteria are not met by it and are not claimed."}</Text>
         </Stack>
-        <Text id="t-27" as="p">{"Claim 20 states the new size next to the old one. No other number below was changed. A row marked \"Rule 7\" in its conditions was measured with the previous core file:"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-10" as="li">{"No external security review. Release gate 1 is not done (H-EXTERNAL-REVIEW PENDING)."}</Text>
+          <Text id="t-11" as="li">{"H-DX-EXTERNAL is not claimed. No session with a developer outside the project has run. The authoring API's ADR-061 ships as a DRAFT."}</Text>
+          <Text id="t-12" as="li">{"Open, moved by the owner on 2026-12-03 (docs/criteria-12.3-notes.md, notes 2 to 6). No row's text, target or verdict changed; none of these is done, and none is \"not applicable\":"}</Text>
+          <Stack as="li" className="depth-1">
+            <Text id="t-13" as="span">{"note 2, the rest of Phase 2 (C4, C6, C7, C8, C9, C10, C11, C16, C21), Phase 3 (P2, P3, P4 + O7, P5, P6, P7, P8 cold part, P11, P13, P15, P16, C1), Phase 4 (D10, D11, D12 tools, D14, D16, O1, O2, O4, O5, C22, C23) and Phase 5 (S2, S3, S5, S1 "}</Text>
+            <Text id="t-14" as="span">{"and S4, C20, C24, P14, S6, S7, S8, O3, O6, D9);"}</Text>
+          </Stack>
+          <Stack as="li" className="depth-1">
+            <Text id="t-15" as="span">{"notes 5 and 6, D8 (luxel deploy init and luxel doctor: built; twelve blind reviews, ten in Sprint 12.3 and two in 12.4 on the reduced init and doctor, each blocked; not merged, not in this beta, moved to 0.1.0-beta.3; deployment is by hand, "}</Text>
+            <Text id="t-16" as="span">{"docs/guide/production.md) and D5 and D6 (limits explained where they fail; the position of an error in a template: built, sixteen blind reviews in all, none cleared; not merged, moved to 0.1.0-beta.3);"}</Text>
+          </Stack>
+          <Text id="t-17" as="li" className="depth-1">{"note 5, C13 (a table column per chart): built, not merged, moved to a later beta;"}</Text>
+          <Text id="t-18" as="li" className="depth-1">{"note 3, C3 (route parameters and record links): the amendment of ADR-058 point 4 is approved and not built; a row still opens its record by an action;"}</Text>
+          <Stack as="li" className="depth-1">
+            <Text id="t-19" as="span">{"note 4, navigation by cached template and values (P12, with C17 and the second-page part of P8), earlier intent for reads (P5), push by signal (C1), the framework's own database work (O10) and behaviour under concurrent load (P17). Of note "}</Text>
+            <Text id="t-20" as="span">{"4, only the text correction P17 (d) is in the beta."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-21" as="span">{"Known gaps in luxel check's exposure policy: nine (S12.3-D5-1 to D5-9), fixed on a branch that is not merged and open in 0.1.0-beta.2, as in 0.1.0-beta.1 (docs/security/CHANGELOG.md). Do not rely on luxel check alone to prove that a build's "}</Text>
+            <Text id="t-22" as="span">{"public output holds no secret."}</Text>
+          </Stack>
+          <Text id="t-23" as="li">{"NOT MEASURED: the Phase 0 baselines that need an isolated window (P5, P8, P10, P12). No window has been opened."}</Text>
+          <Stack as="li">
+            <Text id="t-24" as="span">{"Nothing has been measured with concurrent users (inventory row P17, open). Every \"CPU per view\" figure in this file (claims 26, 27, 28, 41 and 43) is a single-user cold page view; it does not cover interactions (a search, a page change, a "}</Text>
+            <Text id="t-25" as="span">{"write) or concurrency."}</Text>
+          </Stack>
+        </Stack>
+        <Text id="t-26" as="h2" className="h3">{"Criteria rule 7: the core runtime module changed on 2026-12-03"}</Text>
+        <Stack as="p">
+          <Text id="t-27" as="span">{"0.1.0-beta.2 changes no runtime module file: built from the release tree, the nine files have the same names, bytes and hashes as in 0.1.0-beta.1; the runtime manifest differs only in its protocol field, which carries the version. No claim "}</Text>
+          <Text id="t-28" as="span">{"below rests on a change of beta.2."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-29" as="span">{"Of the nine runtime module files, one changed in Sprint 12.3: the core. luxel-core.c20fb96ded81.js (23 360 B raw, 8 106 B Brotli) became luxel-core.3973d6ba74c7.js (23 421 B raw, 8 111 B Brotli): +61 B raw, +5 B Brotli, measured with the "}</Text>
+          <Text id="t-30" as="span">{"method of packages/runtime/build.mjs (Brotli quality 11). The budget of 8 144 B is still met. The cause is ‹Logout> (the DOM renderer leaves the sign-out form to the browser). The other eight module files were byte-identical. The npm scope "}</Text>
+          <Text id="t-31" as="span">{"rename of the same day (@luxel-framework) changed no source line of the runtime, yet four module files came out with other minified identifier letters and so other hashes: core luxel-core.69d9c408bdcf.js, 23 421 B raw (unchanged) and 8 113 "}</Text>
+          <Text id="t-32" as="span">{"B Brotli (+2 B); forms 206 B raw, 125 B Brotli (+1 B); dynamic 1 789 B raw, 728 B Brotli (+1 B); numeric 289 B raw, 190 B Brotli (unchanged). The other five files are byte-identical, and no module holds the scope or the version."}</Text>
+        </Stack>
+        <Text id="t-33" as="p">{"Claim 20 states the new size next to the old one. No other number below was changed. A row marked \"Rule 7\" in its conditions was measured with the previous core file:"}</Text>
         <Stack as="ul" className="list">
           <Stack as="li">
-            <Text id="t-28" as="span">{"JavaScript totals (claims 26, 28 and 43): sums over modules, measured by the bench with the previous core file; not re-measured. The core grew by 7 B Brotli in all (5 B and 61 B raw for ‹Logout>, 2 B with the scope rename), and forms and "}</Text>
-            <Text id="t-29" as="span">{"dynamic by 1 B each, so each sum grows by the modules it includes. That is arithmetic on the measured module size, not a bench result."}</Text>
+            <Text id="t-34" as="span">{"JavaScript totals (claims 26, 28 and 43): sums over modules, measured by the bench with the previous core file; not re-measured. The core grew by 7 B Brotli in all (5 B and 61 B raw for ‹Logout>, 2 B with the scope rename), and forms and "}</Text>
+            <Text id="t-35" as="span">{"dynamic by 1 B each, so each sum grows by the modules it includes. That is arithmetic on the measured module size, not a bench result."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-30" as="span">{"Timing figures (claims 4, 16, 21, 26, 28, 30, 40, 42 and 43, and the round trip of about 165 ms under \"What Luxel does NOT do\"): measured before the change of 2026-12-03 to the core module (+61 B); not re-measured. They need an isolated "}</Text>
-            <Text id="t-31" as="span">{"measurement window, and none has been opened."}</Text>
+            <Text id="t-36" as="span">{"Timing figures (claims 4, 16, 21, 26, 28, 30, 40, 42 and 43, and the round trip of about 165 ms under \"What Luxel does NOT do\"): measured before the change of 2026-12-03 to the core module (+61 B); not re-measured. They need an isolated "}</Text>
+            <Text id="t-37" as="span">{"measurement window, and none has been opened."}</Text>
           </Stack>
         </Stack>
-        <Text id="t-32" as="h2" className="h2">{"Claims"}</Text>
+        <Text id="t-38" as="h2" className="h2">{"Claims"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-33" as="th">{"#"}</Text>
-              <Text id="t-34" as="th">{"Claim"}</Text>
-              <Text id="t-35" as="th">{"Evidence (criterion, sprint, commit)"}</Text>
-              <Text id="t-36" as="th">{"Conditions"}</Text>
-              <Text id="t-37" as="th">{"Against"}</Text>
+              <Text id="t-39" as="th">{"#"}</Text>
+              <Text id="t-40" as="th">{"Claim"}</Text>
+              <Text id="t-41" as="th">{"Evidence (criterion, sprint, commit)"}</Text>
+              <Text id="t-42" as="th">{"Conditions"}</Text>
+              <Text id="t-43" as="th">{"Against"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-38" as="td">{"1"}</Text>
-              <Text id="t-39" as="td">{"One functional contract (manifest, events, state) serves every renderer; renderer differences live only in optional capabilities"}</Text>
-              <Text id="t-40" as="td">{"H-PROTO VERIFIED (Phase 0), H-PROTO 0.4 VERIFIED (S4)"}</Text>
-              <Text id="t-41" as="td">{"Scenarios A and D-mini; DOM, Visual, Pure"}</Text>
-              <Text id="t-42" as="td">{"— (a property of the protocol)"}</Text>
+              <Text id="t-44" as="td">{"1"}</Text>
+              <Text id="t-45" as="td">{"One functional contract (manifest, events, state) serves every renderer; renderer differences live only in optional capabilities"}</Text>
+              <Text id="t-46" as="td">{"H-PROTO VERIFIED (Phase 0), H-PROTO 0.4 VERIFIED (S4)"}</Text>
+              <Text id="t-47" as="td">{"Scenarios A and D-mini; DOM, Visual, Pure"}</Text>
+              <Text id="t-48" as="td">{"— (a property of the protocol)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-43" as="td">{"2"}</Text>
-              <Text id="t-44" as="td">{"No app-specific executable code reaches the browser (ASEF = 0); every runtime module has the same hash in every app"}</Text>
-              <Text id="t-45" as="td">{"H-RUNTIME-SHARING VERIFIED (P0), H-RUNTIME-MODULES VERIFIED (S6), regression every sprint"}</Text>
-              <Text id="t-46" as="td">{"Compiled views; the runtime build reads no app input"}</Text>
-              <Text id="t-47" as="td">{"—"}</Text>
+              <Text id="t-49" as="td">{"2"}</Text>
+              <Text id="t-50" as="td">{"No app-specific executable code reaches the browser (ASEF = 0); every runtime module has the same hash in every app"}</Text>
+              <Text id="t-51" as="td">{"H-RUNTIME-SHARING VERIFIED (P0), H-RUNTIME-MODULES VERIFIED (S6), regression every sprint"}</Text>
+              <Text id="t-52" as="td">{"Compiled views; the runtime build reads no app input"}</Text>
+              <Text id="t-53" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-48" as="td">{"3"}</Text>
-              <Text id="t-49" as="td">{"The runtime resumes the server's page without hydrating: it creates, removes and rewrites no node of it at mount"}</Text>
-              <Text id="t-50" as="td">{"H-RESUME VERIFIED (S5), regression S6–S8 (S8: holds on one node and across 3 nodes)"}</Text>
-              <Text id="t-51" as="td">{"Filled pages (slot projection)"}</Text>
-              <Text id="t-52" as="td">{"—"}</Text>
+              <Text id="t-54" as="td">{"3"}</Text>
+              <Text id="t-55" as="td">{"The runtime resumes the server's page without hydrating: it creates, removes and rewrites no node of it at mount"}</Text>
+              <Text id="t-56" as="td">{"H-RESUME VERIFIED (S5), regression S6–S8 (S8: holds on one node and across 3 nodes)"}</Text>
+              <Text id="t-57" as="td">{"Filled pages (slot projection)"}</Text>
+              <Text id="t-58" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-53" as="td">{"4"}</Text>
-              <Text id="t-54" as="td">{"Luxel DOM is interactive much earlier than Astro after a cold load (no hydration)"}</Text>
+              <Text id="t-59" as="td">{"4"}</Text>
+              <Text id="t-60" as="td">{"Luxel DOM is interactive much earlier than Astro after a cold load (no hydration)"}</Text>
               <Stack as="td">
-                <Text id="t-55" as="span">{"H-INTERACTIVE VERIFIED (S5), v2 VERIFIED (S6, S7) S8: 276 vs 864 ms;; Astro control: Sprint 7 report §1; Scenarios B and C: H-INTERACTIVE-B-C VERIFIED (S8): ×0.42 (dashboard) and ×0.46 (/transactions) of the Astro control; at 100 ms of data "}</Text>
-                <Text id="t-56" as="span">{"latency, Scenario A 332 vs 785 ms"}</Text>
+                <Text id="t-61" as="span">{"H-INTERACTIVE VERIFIED (S5), v2 VERIFIED (S6, S7) S8: 276 vs 864 ms;; Astro control: Sprint 7 report §1; Scenarios B and C: H-INTERACTIVE-B-C VERIFIED (S8): ×0.42 (dashboard) and ×0.46 (/transactions) of the Astro control; at 100 ms of data "}</Text>
+                <Text id="t-62" as="span">{"latency, Scenario A 332 vs 785 ms"}</Text>
               </Stack>
-              <Text id="t-57" as="td">{"4G + CPU ×4, cold, the benchmark machine. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured"}</Text>
-              <Text id="t-58" as="td">{"02-react-astro and its CSS control"}</Text>
+              <Text id="t-63" as="td">{"4G + CPU ×4, cold, the benchmark machine. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured"}</Text>
+              <Text id="t-64" as="td">{"02-react-astro and its CSS control"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-59" as="td">{"5"}</Text>
-              <Text id="t-60" as="td">{"A warm update in Scenario A costs no more bytes than the JSON baselines (on HTTP/1.1); it costs less than HTMX"}</Text>
-              <Text id="t-61" as="td">{"H-WIRE-A VERIFIED (S6–S8); limited in S9 (1 183 vs 1 177 B); H-WIRE-A v2 VERIFIED (S10, 0d0746d): 1 173.8 vs 1 176.9 B with the view token's header named Avt (VSA 0.8.1)"}</Text>
-              <Text id="t-62" as="td">{"Wire 0.8.1, HTTP/1.1. Behind HTTP/2 the second transfer costs 361 vs 337 B (×1.07, informative)"}</Text>
-              <Text id="t-63" as="td">{"01, 02, 04 (JSON); 05 (HTMX)"}</Text>
+              <Text id="t-65" as="td">{"5"}</Text>
+              <Text id="t-66" as="td">{"A warm update in Scenario A costs no more bytes than the JSON baselines (on HTTP/1.1); it costs less than HTMX"}</Text>
+              <Text id="t-67" as="td">{"H-WIRE-A VERIFIED (S6–S8); limited in S9 (1 183 vs 1 177 B); H-WIRE-A v2 VERIFIED (S10, 0d0746d): 1 173.8 vs 1 176.9 B with the view token's header named Avt (VSA 0.8.1)"}</Text>
+              <Text id="t-68" as="td">{"Wire 0.8.1, HTTP/1.1. Behind HTTP/2 the second transfer costs 361 vs 337 B (×1.07, informative)"}</Text>
+              <Text id="t-69" as="td">{"01, 02, 04 (JSON); 05 (HTMX)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-64" as="td">{"6"}</Text>
-              <Text id="t-65" as="td">{"In D-mini an update costs fewer bytes than HTMX"}</Text>
-              <Text id="t-66" as="td">{"H-WIRE-D VERIFIED (S6, S7) S8: 1 237 vs 1 625 B"}</Text>
-              <Text id="t-67" as="td">{"warm, HTTP/1.1"}</Text>
-              <Text id="t-68" as="td">{"05-htmx"}</Text>
+              <Text id="t-70" as="td">{"6"}</Text>
+              <Text id="t-71" as="td">{"In D-mini an update costs fewer bytes than HTMX"}</Text>
+              <Text id="t-72" as="td">{"H-WIRE-D VERIFIED (S6, S7) S8: 1 237 vs 1 625 B"}</Text>
+              <Text id="t-73" as="td">{"warm, HTTP/1.1"}</Text>
+              <Text id="t-74" as="td">{"05-htmx"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-69" as="td">{"7"}</Text>
-              <Text id="t-70" as="td">{"A valid transfer's answer is at least 10 % smaller than HTMX's"}</Text>
-              <Text id="t-71" as="td">{"H-DELTA-REL v2 VERIFIED (S4)"}</Text>
-              <Text id="t-72" as="td">{"Same API header policy; Mac"}</Text>
-              <Text id="t-73" as="td">{"05-htmx"}</Text>
+              <Text id="t-75" as="td">{"7"}</Text>
+              <Text id="t-76" as="td">{"A valid transfer's answer is at least 10 % smaller than HTMX's"}</Text>
+              <Text id="t-77" as="td">{"H-DELTA-REL v2 VERIFIED (S4)"}</Text>
+              <Text id="t-78" as="td">{"Same API header policy; Mac"}</Text>
+              <Text id="t-79" as="td">{"05-htmx"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-74" as="td">{"8"}</Text>
-              <Text id="t-75" as="td">{"Without the runtime, the gateway refuses the whole attack matrix with no effect"}</Text>
-              <Text id="t-76" as="td">{"H-SEC-EQ VERIFIED (P0) and every sprint's security suite since (S8: 90/90, plus H-MULTI and SEC-CACHE)"}</Text>
-              <Text id="t-77" as="td">{"Requests sent directly, no client"}</Text>
-              <Text id="t-78" as="td">{"—"}</Text>
+              <Text id="t-80" as="td">{"8"}</Text>
+              <Text id="t-81" as="td">{"Without the runtime, the gateway refuses the whole attack matrix with no effect"}</Text>
+              <Text id="t-82" as="td">{"H-SEC-EQ VERIFIED (P0) and every sprint's security suite since (S8: 90/90, plus H-MULTI and SEC-CACHE)"}</Text>
+              <Text id="t-83" as="td">{"Requests sent directly, no client"}</Text>
+              <Text id="t-84" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-79" as="td">{"9"}</Text>
-              <Text id="t-80" as="td">{"No unauthorized role × event × resource combination produces an effect or leaks data"}</Text>
-              <Text id="t-81" as="td">{"H-AUTHZ-MATRIX VERIFIED (S7) (S8 regression: holds)"}</Text>
-              <Text id="t-82" as="td">{"Matrix generated from the compiled contract"}</Text>
-              <Text id="t-83" as="td">{"—"}</Text>
+              <Text id="t-85" as="td">{"9"}</Text>
+              <Text id="t-86" as="td">{"No unauthorized role × event × resource combination produces an effect or leaks data"}</Text>
+              <Text id="t-87" as="td">{"H-AUTHZ-MATRIX VERIFIED (S7) (S8 regression: holds)"}</Text>
+              <Text id="t-88" as="td">{"Matrix generated from the compiled contract"}</Text>
+              <Text id="t-89" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-84" as="td">{"10"}</Text>
-              <Text id="t-85" as="td">{"No displayed value is computed in the browser"}</Text>
-              <Text id="t-86" as="td">{"H-NO-CLIENT-COMPUTE VERIFIED (S7); Sprint 8 dashboard and /transactions H-DASH and the /transactions E2E with answers blocked (S8)"}</Text>
-              <Text id="t-87" as="td">{"DOM modules shipped; E2E with answers blocked"}</Text>
-              <Text id="t-88" as="td">{"—"}</Text>
+              <Text id="t-90" as="td">{"10"}</Text>
+              <Text id="t-91" as="td">{"No displayed value is computed in the browser"}</Text>
+              <Text id="t-92" as="td">{"H-NO-CLIENT-COMPUTE VERIFIED (S7); Sprint 8 dashboard and /transactions H-DASH and the /transactions E2E with answers blocked (S8)"}</Text>
+              <Text id="t-93" as="td">{"DOM modules shipped; E2E with answers blocked"}</Text>
+              <Text id="t-94" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-89" as="td">{"11"}</Text>
-              <Text id="t-90" as="td">{"Views read their state in one consistent snapshot, without more database round trips than Astro"}</Text>
-              <Text id="t-91" as="td">{"H-SNAPSHOT VERIFIED (S7)"}</Text>
-              <Text id="t-92" as="td">{"10 000 reads with an active writer"}</Text>
-              <Text id="t-93" as="td">{"02-react-astro"}</Text>
+              <Text id="t-95" as="td">{"11"}</Text>
+              <Text id="t-96" as="td">{"Views read their state in one consistent snapshot, without more database round trips than Astro"}</Text>
+              <Text id="t-97" as="td">{"H-SNAPSHOT VERIFIED (S7)"}</Text>
+              <Text id="t-98" as="td">{"10 000 reads with an active writer"}</Text>
+              <Text id="t-99" as="td">{"02-react-astro"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-94" as="td">{"12"}</Text>
-              <Text id="t-95" as="td">{"The compiler is deterministic and its errors are useful (file:line:column, code, suggestion)"}</Text>
-              <Text id="t-96" as="td">{"H-COMPILE-DET, H-COMPILE-ERR VERIFIED (S5)"}</Text>
-              <Text id="t-97" as="td">{"—"}</Text>
-              <Text id="t-98" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-99" as="td">{"13"}</Text>
-              <Text id="t-100" as="td">{"The build and luxel check detect the seeded exposures and policy violations"}</Text>
-              <Text id="t-101" as="td">{"H-EXPOSURE, H-POLICY-GEN VERIFIED (S6)"}</Text>
-              <Text id="t-102" as="td">{"Only the seeded kinds"}</Text>
+              <Text id="t-100" as="td">{"12"}</Text>
+              <Text id="t-101" as="td">{"The compiler is deterministic and its errors are useful (file:line:column, code, suggestion)"}</Text>
+              <Text id="t-102" as="td">{"H-COMPILE-DET, H-COMPILE-ERR VERIFIED (S5)"}</Text>
               <Text id="t-103" as="td">{"—"}</Text>
+              <Text id="t-104" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-104" as="td">{"14"}</Text>
-              <Text id="t-105" as="td">{"A view can be built in several languages from catalogs without touching the runtime"}</Text>
-              <Text id="t-106" as="td">{"H-I18N-BASE VERIFIED (S7)"}</Text>
-              <Text id="t-107" as="td">{"Bases only (one language per page)"}</Text>
-              <Text id="t-108" as="td">{"—"}</Text>
+              <Text id="t-105" as="td">{"13"}</Text>
+              <Text id="t-106" as="td">{"The build and luxel check detect the seeded exposures and policy violations"}</Text>
+              <Text id="t-107" as="td">{"H-EXPOSURE, H-POLICY-GEN VERIFIED (S6)"}</Text>
+              <Text id="t-108" as="td">{"Only the seeded kinds"}</Text>
+              <Text id="t-109" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-109" as="td">{"15"}</Text>
-              <Text id="t-110" as="td">{"A dashboard whose data changes on the server is refreshed with fewer bytes than every baseline when something changed: only the values whose data is newer travel"}</Text>
-              <Text id="t-111" as="td">{"H-DASH VERIFIED (S8, 97b4dae): 1 302 vs 1 477 B (×0.88)"}</Text>
-              <Text id="t-112" as="td">{"Polling every 5 s; one spending movement booked; HTTP/1.1, bytes-only series"}</Text>
-              <Text id="t-113" as="td">{"01, 02, 04, 05 and their control variants (all with ETag/304)"}</Text>
+              <Text id="t-110" as="td">{"14"}</Text>
+              <Text id="t-111" as="td">{"A view can be built in several languages from catalogs without touching the runtime"}</Text>
+              <Text id="t-112" as="td">{"H-I18N-BASE VERIFIED (S7)"}</Text>
+              <Text id="t-113" as="td">{"Bases only (one language per page)"}</Text>
+              <Text id="t-114" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-114" as="td">{"16"}</Text>
-              <Text id="t-115" as="td">{"A page whose CSS is above 4 096 B paints as fast as one whose CSS fits, with no layout shift, when the part its first paint needs fits in 4 096 B"}</Text>
-              <Text id="t-116" as="td">{"H-CSS-CRITICAL VERIFIED (S8): guide 212, agencies 219 vs cobranza 214 ms; CLS 0; Sprint 12 regression: 213, 210, 212 ms; Sprint 12.1 regression: 213, 214, 213 ms"}</Text>
+              <Text id="t-115" as="td">{"15"}</Text>
+              <Text id="t-116" as="td">{"A dashboard whose data changes on the server is refreshed with fewer bytes than every baseline when something changed: only the values whose data is newer travel"}</Text>
+              <Text id="t-117" as="td">{"H-DASH VERIFIED (S8, 97b4dae): 1 302 vs 1 477 B (×0.88)"}</Text>
+              <Text id="t-118" as="td">{"Polling every 5 s; one spending movement booked; HTTP/1.1, bytes-only series"}</Text>
+              <Text id="t-119" as="td">{"01, 02, 04, 05 and their control variants (all with ETag/304)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-120" as="td">{"16"}</Text>
+              <Text id="t-121" as="td">{"A page whose CSS is above 4 096 B paints as fast as one whose CSS fits, with no layout shift, when the part its first paint needs fits in 4 096 B"}</Text>
+              <Text id="t-122" as="td">{"H-CSS-CRITICAL VERIFIED (S8): guide 212, agencies 219 vs cobranza 214 ms; CLS 0; Sprint 12 regression: 213, 210, 212 ms; Sprint 12.1 regression: 213, 214, 213 ms"}</Text>
               <Stack as="td">
-                <Text id="t-117" as="span">{"4G + CPU ×4, cold. When the first-paint part is larger, the whole stylesheet is linked and the paint waits for it (LUXEL-W003; Sprint 12, GAPS.md). Since Sprint 12.1 the limit below which a stylesheet is inlined whole is a setting, 8 KiB "}</Text>
-                <Text id="t-118" as="span">{"Brotli by default (ADR-059); 4 096 B is the limit these three pages were measured with. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured"}</Text>
+                <Text id="t-123" as="span">{"4G + CPU ×4, cold. When the first-paint part is larger, the whole stylesheet is linked and the paint waits for it (LUXEL-W003; Sprint 12, GAPS.md). Since Sprint 12.1 the limit below which a stylesheet is inlined whole is a setting, 8 KiB "}</Text>
+                <Text id="t-124" as="span">{"Brotli by default (ADR-059); 4 096 B is the limit these three pages were measured with. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured"}</Text>
               </Stack>
-              <Text id="t-119" as="td">{"Luxel's own views"}</Text>
+              <Text id="t-125" as="td">{"Luxel's own views"}</Text>
             </Stack>
           </Stack>
         </Stack>

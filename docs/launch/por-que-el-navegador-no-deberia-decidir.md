@@ -1,8 +1,5 @@
 # Por qué el navegador no debería calcular ni decidir nada
 
-*Borrador para que lo publique el propietario. Cada cifra sale de [`docs/claims.md`](../claims.md)
-con sus condiciones.*
-
 Llevamos quince años moviendo trabajo al navegador. Una pantalla de negocio típica descarga hoy un
 bundle, pide los datos a una API y después calcula en el navegador: suma los totales, formatea el
 dinero y las fechas, decide qué botones están activos, valida el formulario, ordena y pagina la
@@ -161,3 +158,5 @@ npm create luxel@beta mi-app
 
 Cuéntanos dónde no encaja el modelo: para eso está `GAPS.md`. Y si encuentras la forma de que el
 servidor haga algo que no debe, infórmanos en privado (`SECURITY.md`).
+
+Cada cifra está en [`docs/claims.md`](../claims.md) con sus condiciones.

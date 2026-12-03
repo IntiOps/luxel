@@ -45,11 +45,11 @@ test('an escaped spelling of the old scope is reported, not rewritten', () => {
 
 test('tarball names follow the scope and the version, whatever version they name', () => {
   const cases = [
-    ['npm install .packs/luxel-postgres-0.1.0.tgz pg', 'npm install .packs/luxel-framework-postgres-0.1.0-beta.1.tgz pg'],
-    ['"file:../packs/luxel-ui-0.1.0-beta.1.tgz"', '"file:../packs/luxel-framework-ui-0.1.0-beta.1.tgz"'],
-    ['packs/luxel-ui-0.1.0-beta.0.tgz and packs/luxel-cli-2.3.4-rc.1.x.tgz', 'packs/luxel-framework-ui-0.1.0-beta.1.tgz and packs/luxel-framework-cli-0.1.0-beta.1.tgz'],
-    ['packs/luxel-framework-ui-0.1.0.tgz', 'packs/luxel-framework-ui-0.1.0-beta.1.tgz'],
-    ['.packs/luxel-*.tgz and .packs/create-luxel-0.1.0.tgz', '.packs/luxel-framework-*.tgz and .packs/create-luxel-0.1.0-beta.1.tgz'],
+    ['npm install .packs/luxel-postgres-0.1.0.tgz pg', 'npm install .packs/luxel-framework-postgres-0.1.0-beta.2.tgz pg'],
+    ['"file:../packs/luxel-ui-0.1.0-beta.1.tgz"', '"file:../packs/luxel-framework-ui-0.1.0-beta.2.tgz"'],
+    ['packs/luxel-ui-0.1.0-beta.0.tgz and packs/luxel-cli-2.3.4-rc.1.x.tgz', 'packs/luxel-framework-ui-0.1.0-beta.2.tgz and packs/luxel-framework-cli-0.1.0-beta.2.tgz'],
+    ['packs/luxel-framework-ui-0.1.0.tgz', 'packs/luxel-framework-ui-0.1.0-beta.2.tgz'],
+    ['.packs/luxel-*.tgz and .packs/create-luxel-0.1.0.tgz', '.packs/luxel-framework-*.tgz and .packs/create-luxel-0.1.0-beta.2.tgz'],
     ['npm publish "packs/luxel-${pkg}-${version}.tgz"', 'npm publish "packs/luxel-framework-${pkg}-${version}.tgz"'],
     ['npm publish "packs/luxel-runtime-${version}.tgz" packs/luxel-ui-<v>.tgz', 'npm publish "packs/luxel-framework-runtime-${version}.tgz" packs/luxel-framework-ui-<v>.tgz'],
     ['npm publish "packs/create-luxel-${version}.tgz"', 'npm publish "packs/create-luxel-${version}.tgz"'],
@@ -71,22 +71,22 @@ test('tarball names follow the scope and the version, whatever version they name
 test('a manifest of the ten packages gets the version as data, in any layout', () => {
   const pretty = '{\n  "name": "@luxel/runtime",\n  "version": "0.1.0",\n  "dependencies": {\n    "@luxel/protocol": "file:../protocol",\n    "x": "0.1.0"\n  }\n}\n';
   const done = manifestAfter('packages/runtime/package.json', pretty);
-  assert.equal(done.text, '{\n  "name": "@luxel-framework/runtime",\n  "version": "0.1.0-beta.1",\n  "dependencies": {\n    "@luxel-framework/protocol": "file:../protocol",\n    "x": "0.1.0"\n  }\n}\n');
+  assert.equal(done.text, '{\n  "name": "@luxel-framework/runtime",\n  "version": "0.1.0-beta.2",\n  "dependencies": {\n    "@luxel-framework/protocol": "file:../protocol",\n    "x": "0.1.0"\n  }\n}\n');
   assert.equal(done.how, 'serialized');
   assert.equal(manifestAfter('packages/runtime/package.json', done.text).text, done.text, 'a second pass changes nothing');
   // One line, tabs, no final newline, another version: none of them is a text pattern's business.
-  assert.equal(manifestAfter('packages/ui/package.json', '{"name":"@luxel/ui","version":"0.1.0"}').text, '{"name":"@luxel-framework/ui","version":"0.1.0-beta.1"}');
-  assert.equal(manifestAfter('packages/ui/package.json', '{\n\t"name": "@luxel/ui",\n\t"version": "0.0.9"\n}').text, '{\n\t"name": "@luxel-framework/ui",\n\t"version": "0.1.0-beta.1"\n}');
-  assert.equal(manifestAfter('packages/create-luxel/package.json', '{\n  "name": "create-luxel",\n  "version": "0.1.0"\n}\n').text, '{\n  "name": "create-luxel",\n  "version": "0.1.0-beta.1"\n}\n');
+  assert.equal(manifestAfter('packages/ui/package.json', '{"name":"@luxel/ui","version":"0.1.0"}').text, '{"name":"@luxel-framework/ui","version":"0.1.0-beta.2"}');
+  assert.equal(manifestAfter('packages/ui/package.json', '{\n\t"name": "@luxel/ui",\n\t"version": "0.0.9"\n}').text, '{\n\t"name": "@luxel-framework/ui",\n\t"version": "0.1.0-beta.2"\n}');
+  assert.equal(manifestAfter('packages/create-luxel/package.json', '{\n  "name": "create-luxel",\n  "version": "0.1.0"\n}\n').text, '{\n  "name": "create-luxel",\n  "version": "0.1.0-beta.2"\n}\n');
   // A layout JSON.stringify does not write (an inline array): the value is replaced where it is.
   const inline = '{\n  "name": "@luxel/cli",\n  "version": "0.1.0",\n  "files": ["dist", "README.md"],\n  "config": { "version": "0.1.0" }\n}\n';
   const edited = manifestAfter('packages/cli/package.json', inline);
   assert.equal(edited.how, 'reformatted', 'two "version": "0.1.0" in the file: replacing in place would also change the nested one, so the file is rewritten');
-  assert.deepEqual(JSON.parse(edited.text), { name: '@luxel-framework/cli', version: '0.1.0-beta.1', files: ['dist', 'README.md'], config: { version: '0.1.0' } });
+  assert.deepEqual(JSON.parse(edited.text), { name: '@luxel-framework/cli', version: '0.1.0-beta.2', files: ['dist', 'README.md'], config: { version: '0.1.0' } });
   const inline2 = '{\n  "name": "@luxel/cli",\n  "version": "0.1.0",\n  "files": ["dist", "README.md"]\n}\n';
   const edited2 = manifestAfter('packages/cli/package.json', inline2);
   assert.equal(edited2.how, 'edited');
-  assert.equal(edited2.text, '{\n  "name": "@luxel-framework/cli",\n  "version": "0.1.0-beta.1",\n  "files": ["dist", "README.md"]\n}\n');
+  assert.equal(edited2.text, '{\n  "name": "@luxel-framework/cli",\n  "version": "0.1.0-beta.2",\n  "files": ["dist", "README.md"]\n}\n');
   // Another manifest's version is its own: the template app, an example, the root.
   for (const path of ['packages/create-luxel/template/package.json', 'examples/03-luxel/package.json', 'package.json']) {
     assert.equal(manifestAfter(path, '{\n  "name": "luxel-app",\n  "version": "0.1.0"\n}\n').text, '{\n  "name": "luxel-app",\n  "version": "0.1.0"\n}\n');
@@ -98,37 +98,37 @@ test('a dependency on one of the ten packages is set as data: the operator stays
   const after = (path, deps) => JSON.parse(manifestAfter(path, app(deps)).text).dependencies;
   assert.deepEqual(
     after('examples/x/package.json', { '@luxel/ui': '0.1.0', '@luxel/cli': '=0.1.0', '@luxel/server': '^0.1.0', '@luxel/check': '~0.1.0', '@luxel/gateway': '>=0.1.0', '@luxel/runtime': '^0.1.0-beta.0', 'create-luxel': '0.0.9', other: '0.1.0', '@luxel-examples/app-template': '*' }),
-    { '@luxel-framework/ui': '0.1.0-beta.1', '@luxel-framework/cli': '=0.1.0-beta.1', '@luxel-framework/server': '^0.1.0-beta.1', '@luxel-framework/check': '~0.1.0-beta.1', '@luxel-framework/gateway': '>=0.1.0-beta.1', '@luxel-framework/runtime': '^0.1.0-beta.1', 'create-luxel': '0.1.0-beta.1', other: '0.1.0', '@luxel-examples/app-template': '*' },
+    { '@luxel-framework/ui': '0.1.0-beta.2', '@luxel-framework/cli': '=0.1.0-beta.2', '@luxel-framework/server': '^0.1.0-beta.2', '@luxel-framework/check': '~0.1.0-beta.2', '@luxel-framework/gateway': '>=0.1.0-beta.2', '@luxel-framework/runtime': '^0.1.0-beta.2', 'create-luxel': '0.1.0-beta.2', other: '0.1.0', '@luxel-examples/app-template': '*' },
   );
   // Local specs stay; one that names a tarball follows the tarball's name.
   assert.deepEqual(after('examples/x/package.json', { '@luxel/ui': 'file:../../packages/ui', '@luxel/cli': 'workspace:^', '@luxel/server': 'file:../packs/luxel-server-0.1.0.tgz' }), {
     '@luxel-framework/ui': 'file:../../packages/ui',
     '@luxel-framework/cli': 'workspace:^',
-    '@luxel-framework/server': 'file:../packs/luxel-framework-server-0.1.0-beta.1.tgz',
+    '@luxel-framework/server': 'file:../packs/luxel-framework-server-0.1.0-beta.2.tgz',
   });
   // The template's entries are exact versions (owner decision 13), whatever operator they had.
-  assert.deepEqual(after('packages/create-luxel/template/package.json', { '@luxel/ui': '^0.1.0', '@luxel/cli': '~0.1.0-beta.1' }), { '@luxel-framework/ui': '0.1.0-beta.1', '@luxel-framework/cli': '0.1.0-beta.1' });
+  assert.deepEqual(after('packages/create-luxel/template/package.json', { '@luxel/ui': '^0.1.0', '@luxel/cli': '~0.1.0-beta.1' }), { '@luxel-framework/ui': '0.1.0-beta.2', '@luxel-framework/cli': '0.1.0-beta.2' });
   // peerDependencies, devDependencies, optionalDependencies and a plain version in overrides too.
   const all = JSON.parse(manifestAfter('x/package.json', JSON.stringify({ peerDependencies: { '@luxel/ui': '^0.1.0' }, devDependencies: { '@luxel/cli': '0.1.0' }, optionalDependencies: { '@luxel/postgres': '0.1.0' }, overrides: { '@luxel/ui': '0.1.0', '@luxel/cli': '$@luxel/cli' } })).text);
-  assert.deepEqual(all, { peerDependencies: { '@luxel-framework/ui': '^0.1.0-beta.1' }, devDependencies: { '@luxel-framework/cli': '0.1.0-beta.1' }, optionalDependencies: { '@luxel-framework/postgres': '0.1.0-beta.1' }, overrides: { '@luxel-framework/ui': '0.1.0-beta.1', '@luxel-framework/cli': '$@luxel-framework/cli' } });
+  assert.deepEqual(all, { peerDependencies: { '@luxel-framework/ui': '^0.1.0-beta.2' }, devDependencies: { '@luxel-framework/cli': '0.1.0-beta.2' }, optionalDependencies: { '@luxel-framework/postgres': '0.1.0-beta.2' }, overrides: { '@luxel-framework/ui': '0.1.0-beta.2', '@luxel-framework/cli': '$@luxel-framework/cli' } });
   // A form of range the script does not know is left as it is (the final check refuses it).
   assert.deepEqual(after('examples/x/package.json', { '@luxel/ui': '0.1.x', '@luxel/cli': '>=0.1.0 <0.2.0', '@luxel/server': 'latest' }), { '@luxel-framework/ui': '0.1.x', '@luxel-framework/cli': '>=0.1.0 <0.2.0', '@luxel-framework/server': 'latest' });
 });
 
 test('versions written in text next to a package name, and the two constants', () => {
   const cases = [
-    ["{ '@luxel/gateway': '0.1.0', 'fake-dep': '1.0.0' }", "{ '@luxel-framework/gateway': '0.1.0-beta.1', 'fake-dep': '1.0.0' }"],
-    ["{ '@luxel/gateway': '=0.1.0', '@luxel/ui': '>=0.1.0' }", "{ '@luxel-framework/gateway': '=0.1.0-beta.1', '@luxel-framework/ui': '>=0.1.0-beta.1' }"],
-    ['npm view @luxel/runtime@0.1.0 dist.attestations', 'npm view @luxel-framework/runtime@0.1.0-beta.1 dist.attestations'],
-    ['npm deprecate @luxel/<pkg>@0.1.0 "<reason>" and release 0.1.1', 'npm deprecate @luxel-framework/<pkg>@0.1.0-beta.1 "<reason>" and release 0.1.1'],
-    ['describes `@luxel/compiler` 0.1.0 and VSA 0.9', 'describes `@luxel-framework/compiler` 0.1.0-beta.1 and VSA 0.9'],
-    ['npm install create-luxel@^0.1.0', 'npm install create-luxel@^0.1.0-beta.1'],
+    ["{ '@luxel/gateway': '0.1.0', 'fake-dep': '1.0.0' }", "{ '@luxel-framework/gateway': '0.1.0-beta.2', 'fake-dep': '1.0.0' }"],
+    ["{ '@luxel/gateway': '=0.1.0', '@luxel/ui': '>=0.1.0' }", "{ '@luxel-framework/gateway': '=0.1.0-beta.2', '@luxel-framework/ui': '>=0.1.0-beta.2' }"],
+    ['npm view @luxel/runtime@0.1.0 dist.attestations', 'npm view @luxel-framework/runtime@0.1.0-beta.2 dist.attestations'],
+    ['npm deprecate @luxel/<pkg>@0.1.0 "<reason>" and release 0.1.1', 'npm deprecate @luxel-framework/<pkg>@0.1.0-beta.2 "<reason>" and release 0.1.1'],
+    ['describes `@luxel/compiler` 0.1.0 and VSA 0.9', 'describes `@luxel-framework/compiler` 0.1.0-beta.2 and VSA 0.9'],
+    ['npm install create-luxel@^0.1.0', 'npm install create-luxel@^0.1.0-beta.2'],
   ];
   for (const [from, to] of cases) {
     assert.equal(rename(from, 'docs/x.md'), to);
     assert.equal(rename(to, 'docs/x.md'), to);
   }
-  assert.equal(rename("export const COMPILER_VERSION = '0.1.0';", 'packages/compiler/src/build.ts'), "export const COMPILER_VERSION = '0.1.0-beta.1';");
+  assert.equal(rename("export const COMPILER_VERSION = '0.1.0';", 'packages/compiler/src/build.ts'), "export const COMPILER_VERSION = '0.1.0-beta.2';");
   assert.equal(rename("export const COMPILER_VERSION = '0.1.0';", 'packages/other/src/build.ts'), "export const COMPILER_VERSION = '0.1.0';");
   // The changelog's versions are the release texts': only the scope changes there.
   assert.equal(rename('`@luxel/ui` 0.1.0', 'CHANGELOG.md'), '`@luxel-framework/ui` 0.1.0');
@@ -173,8 +173,8 @@ test('semver precedence and the ranges the version check knows', () => {
   assert.ok(compareVersions('0.1.0-beta.9007199254740993', '0.1.0-beta.9007199254740992') > 0);
   assert.equal(compareVersions('0.1.0-beta.1', '0.1.0-beta.1'), 0);
   assert.equal(compareVersions('0.1', '0.1.0'), null);
-  const yes = ['0.1.0-beta.1', '=0.1.0-beta.1', '^0.1.0-beta.1', '~0.1.0-beta.1', '>=0.1.0-beta.1', '^0.1.0-beta.0', '>=0.1.0-alpha'];
-  const no = ['0.1.0', '^0.1.0', '~0.1.0', '>=0.1.0', '^0.1.0-beta.2', '^0.0.9', '>=0.0.9', '~0.0.9-beta.1', '^1.0.0-beta.1'];
+  const yes = ['0.1.0-beta.2', '=0.1.0-beta.2', '^0.1.0-beta.2', '~0.1.0-beta.2', '>=0.1.0-beta.2', '^0.1.0-beta.0', '>=0.1.0-alpha'];
+  const no = ['0.1.0', '^0.1.0', '~0.1.0', '>=0.1.0', '^0.1.0-beta.3', '^0.0.9', '>=0.0.9', '~0.0.9-beta.1', '^1.0.0-beta.1'];
   for (const range of yes) assert.equal(satisfies(NEW_VERSION, range), true, range);
   for (const range of no) assert.equal(satisfies(NEW_VERSION, range), false, range);
   for (const range of ['*', '', '0.1.x', '>=0.1.0 <0.2.0', '^0.1.0 || ^0.2.0', 'latest', 'beta', 'github:IntiOps/luxel', '<0.2.0', '>0.0.1']) assert.equal(satisfies(NEW_VERSION, range), null, range);
@@ -232,7 +232,7 @@ test('the version check: the ten manifests, every dependency on them, forms it d
   write('packages/create-luxel/template/package.json', { name: 'luxel-app', dependencies: { '@luxel-framework/ui': '^0.1.0-beta.1' } });
   const found = versionProblems(dir, { locks: false });
   assert.equal(found.length, 6, found.join('\n'));
-  assert.match(found[0], /^packages\/ui\/package\.json: the version is 0\.1\.0, not 0\.1\.0-beta\.1$/);
+  assert.match(found[0], /^packages\/ui\/package\.json: the version is 0\.1\.0, not 0\.1\.0-beta\.2$/);
   assert.ok(found.some((f) => /app\/package\.json: dependencies\["@luxel-framework\/ui"\] = "\^0\.1\.0" is not satisfied by/.test(f)));
   assert.ok(found.some((f) => /dependencies\["@luxel-framework\/cli"\] = "0\.1\.x" is a form of range this script does not know/.test(f)));
   assert.ok(found.some((f) => /dependencies\["@luxel-framework\/server"\] = .* names a tarball that is not of/.test(f)));
@@ -240,13 +240,13 @@ test('the version check: the ten manifests, every dependency on them, forms it d
   assert.ok(found.some((f) => /template\/package\.json: dependencies\["@luxel-framework\/ui"\] = "\^0\.1\.0-beta\.1" must be exactly/.test(f)));
   const check = run('--check', '--no-lock');
   assert.equal(check.status, 1);
-  assert.match(check.stderr, /6 place\(s\) are not at 0\.1\.0-beta\.1/);
+  assert.match(check.stderr, /6 place\(s\) are not at 0\.1\.0-beta\.2/);
   // The script itself repairs what it knows how to write, and still fails on the form it does not know.
   const apply = run('--no-lock');
   assert.equal(apply.status, 1);
   assert.deepEqual(versionProblems(dir, { locks: false }).map((f) => f.replace(/ = .*/, '')), ['app/package.json: dependencies["@luxel-framework/cli"]']);
   assert.equal(JSON.parse(readFileSync(join(dir, 'packages/create-luxel/template/package.json'), 'utf8')).dependencies['@luxel-framework/ui'], NEW_VERSION);
-  assert.equal(JSON.parse(readFileSync(join(dir, 'app/package.json'), 'utf8')).peerDependencies['create-luxel'], '>=0.1.0-beta.1');
+  assert.equal(JSON.parse(readFileSync(join(dir, 'app/package.json'), 'utf8')).peerDependencies['create-luxel'], '>=0.1.0-beta.2');
 });
 
 test('a lockfile must record the manifests as they are: names, versions and specs, the root entry too', (t) => {
@@ -268,7 +268,7 @@ test('a lockfile must record the manifests as they are: names, versions and spec
   assert.equal(lock(), '');
   assert.match(lock((p) => {
       p['packages/ui'].version = '0.1.0';
-    }), /"packages\/ui" has version 0\.1\.0, its manifest 0\.1\.0-beta\.1/);
+    }), /"packages\/ui" has version 0\.1\.0, its manifest 0\.1\.0-beta\.2/);
   assert.match(lock((p) => {
       p['packages/ui'].name = '@luxel/ui';
     }), /"packages\/ui" is named @luxel\/ui/);
@@ -299,7 +299,7 @@ test('a lockfile must record the manifests as they are: names, versions and spec
   // A copy of one of the ten below node_modules at another version, a link that leads nowhere.
   assert.match(lock((p) => {
       p['node_modules/@luxel-framework/ui'] = { version: '0.1.0', resolved: 'https://registry.npmjs.org/x.tgz' };
-    }), /"node_modules\/@luxel-framework\/ui" \(@luxel-framework\/ui\) is at 0\.1\.0, not 0\.1\.0-beta\.1/);
+    }), /"node_modules\/@luxel-framework\/ui" \(@luxel-framework\/ui\) is at 0\.1\.0, not 0\.1\.0-beta\.2/);
   assert.match(lock((p) => {
       p['node_modules/app/node_modules/@luxel-framework/ui'] = { version: '0.1.0' };
     }), /"node_modules\/app\/node_modules\/@luxel-framework\/ui" \(@luxel-framework\/ui\) is at 0\.1\.0/);
@@ -344,7 +344,7 @@ test('a second lockfile (a workspace beside the packages) is held to the same ch
   const empty = run('--check');
   assert.equal(empty.status, 1);
   assert.match(empty.stderr, /examples\/package-lock\.json has no package records/);
-  assert.match(lab({ ...good, '../packages/ui': { name: '@luxel-framework/ui', version: '0.1.0' } }), /"\.\.\/packages\/ui" has version 0\.1\.0, its manifest 0\.1\.0-beta\.1/);
+  assert.match(lab({ ...good, '../packages/ui': { name: '@luxel-framework/ui', version: '0.1.0' } }), /"\.\.\/packages\/ui" has version 0\.1\.0, its manifest 0\.1\.0-beta\.2/);
   assert.match(lab({ ...good, 'node_modules/@luxel-framework/ui': { version: '0.1.0' } }), /"node_modules\/@luxel-framework\/ui" \(@luxel-framework\/ui\) is at 0\.1\.0/);
   const { 'node_modules/@luxel-framework/ui': _gone, ...without } = good;
   assert.match(lab(without), /@luxel-framework\/ui is a dependency in this tree and the lockfile has no node_modules record for it/);
@@ -367,7 +367,7 @@ test('overrides are walked at any depth: values on the ten are set and checked, 
   const found = versionProblems(dir, { locks: false });
   assert.equal(found.length, 3, found.join('\n'));
   assert.ok(found.some((f) => /overrides\["some-parent"\]\["@luxel-framework\/ui"\] = "0\.1\.0" is not satisfied by/.test(f)), found.join('\n'));
-  assert.ok(found.some((f) => /the key overrides\["some-parent"\]\["deeper"\]\["@luxel-framework\/cli@\^0\.1\.0"\] selects versions that 0\.1\.0-beta\.1 is not one of/.test(f)), found.join('\n'));
+  assert.ok(found.some((f) => /the key overrides\["some-parent"\]\["deeper"\]\["@luxel-framework\/cli@\^0\.1\.0"\] selects versions that 0\.1\.0-beta\.2 is not one of/.test(f)), found.join('\n'));
   assert.ok(found.some((f) => /\["@luxel-framework\/check@>=0\.1\.0-beta\.1"\]\["\."\] = "latest" is a form of range this script does not know/.test(f)), found.join('\n'));
 });
 

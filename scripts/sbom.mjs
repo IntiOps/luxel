@@ -33,7 +33,7 @@ for (const [path, info] of Object.entries(lock.packages)) {
   });
 }
 const unique = [...new Map(components.map((c) => [`${c.purl}|${c.scope}`, c])).values()].sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
-const sbom = { bomFormat: 'CycloneDX', specVersion: '1.5', version: 1, metadata: { component: { type: 'framework', name: 'luxel', version: '0.1.0-beta.1' } }, components: unique };
+const sbom = { bomFormat: 'CycloneDX', specVersion: '1.5', version: 1, metadata: { component: { type: 'framework', name: 'luxel', version: '0.1.0-beta.2' } }, components: unique };
 writeFileSync(out, `${JSON.stringify(sbom, null, 2)}\n`);
 const third = unique.filter((c) => !c.properties);
 console.log(`sbom: ${unique.length} components (${unique.length - third.length} workspace, ${third.filter((c) => c.scope === 'required').length} third-party required, ${third.filter((c) => c.scope === 'optional').length} development)`);
