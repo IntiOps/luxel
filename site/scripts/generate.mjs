@@ -71,7 +71,7 @@ Every page here is a static public view built with Luxel: the same bytes for eve
 
 ## Status
 
-Beta (0.1.0-beta.1). No external security review yet. Nothing here is "production ready"; read What Luxel does not do.
+Beta (0.1.0-beta.2). No external security review yet. Nothing here is "production ready"; read What Luxel does not do.
 `;
 
 const pages = [

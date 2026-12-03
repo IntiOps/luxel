@@ -1,8 +1,5 @@
 # Why the browser should not compute or decide anything
 
-*Draft for the owner to publish. Every number comes from [`docs/claims.md`](../claims.md) with its
-conditions.*
-
 For fifteen years we have moved work into the browser. A typical business screen today downloads a
 bundle, asks an API for data, and then computes in the browser: it adds up the totals, formats the
 money and the dates, decides which buttons are enabled, validates the form, sorts and paginates the
@@ -144,3 +141,5 @@ npm create luxel@beta my-app
 
 Tell us where the model does not fit: that is what `GAPS.md` is for. And if you find a way to make
 the server do something it should not, please report it privately (`SECURITY.md`).
+
+Every number here is in [`docs/claims.md`](../claims.md) with its conditions.

@@ -38,7 +38,7 @@ export default function Home() {
           <Text id="t-14" as="span">{"started, or read the Claims page for every number Luxel states and its conditions."}</Text>
         </Stack>
         <Text id="t-15" as="h2" className="h2">{"Status"}</Text>
-        <Text id="t-16" as="p">{"Beta (0.1.0-beta.1). No external security review yet. Nothing here is \"production ready\"; read What Luxel does not do."}</Text>
+        <Text id="t-16" as="p">{"Beta (0.1.0-beta.2). No external security review yet. Nothing here is \"production ready\"; read What Luxel does not do."}</Text>
 
       </Stack>
       <Stack as="footer" className="site-footer">

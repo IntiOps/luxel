@@ -54,7 +54,7 @@ This guide is for React and Next.js developers who have never seen Luxel.
 
 ## Status
 
-Luxel is a research framework. Its first public release is a beta (0.1.0-beta.1), with no external
-security review. Until the packages are on npm, you install it from tarballs you pack locally (see
-[Getting started](getting-started.md)). Nothing in this guide claims that Luxel is production ready,
+Luxel is a research framework. Its current release is a beta (0.1.0-beta.2), with no external
+security review. Install it from npm with `npm create luxel@beta`, or from tarballs you pack locally
+from a checkout (see [Getting started](getting-started.md)). Nothing in this guide claims that Luxel is production ready,
 or WCAG or OWASP conformant.

@@ -26,7 +26,7 @@ export default function GettingStarted() {
           </Stack>
           <Text id="t-5" as="p">{"You need Node.js 22.12 or later."}</Text>
           <Text id="t-6" as="h2" className="h2">{"1. Create the app"}</Text>
-          <Text id="t-7" as="p">{"The first public release of Luxel is a beta, 0.1.0-beta.1. Create an app from it with npm:"}</Text>
+          <Text id="t-7" as="p">{"The current release of Luxel is a beta, 0.1.0-beta.2. Create an app from it with npm:"}</Text>
           <Text id="t-8" as="p" className="code">{"npm create luxel@beta my-app"}</Text>
           <Text id="t-9" as="p">{"The framework's packages are installed from the npm registry in step 3."}</Text>
           <Text id="t-10" as="p">{"create-luxel refuses a target directory that exists and is not empty. --name sets the package name (the default comes from the directory name)."}</Text>
@@ -153,7 +153,7 @@ export default function GettingStarted() {
             <Text id="t-100" as="li">{"There is no demo user in production. Replace server/users.mjs and server/contacts.mjs with your database."}</Text>
           </Stack>
           <Text id="t-101" as="p">{"Before you deploy more than one node, read Production and Sessions."}</Text>
-          <Text id="t-102" as="p">{"This beta has no deployment command: you deploy by hand, following Production. luxel deploy init (a Dockerfile, the list of settings) and luxel doctor (a production environment checked before start) arrive in 0.1.0-beta.2."}</Text>
+          <Text id="t-102" as="p">{"This beta has no deployment command: you deploy by hand, following Production. luxel deploy init (a Dockerfile, the list of settings) and luxel doctor (a production environment checked before start) arrive in a later beta."}</Text>
           <Text id="t-103" as="h2" className="h2">{"Next"}</Text>
           <Stack as="ul" className="list">
             <Text id="t-104" as="li">{"Concepts explains what happened at each step."}</Text>

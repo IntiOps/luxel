@@ -1,7 +1,7 @@
 /* App D-mini ("Panel de dispositivos"): loaded by examples/03-luxel and examples/05-htmx (same look). */
 .devices {
   display: grid;
-  place-items: center;
+  place-items: start center;
   min-height: 100vh;
   padding: 1.5rem;
 }

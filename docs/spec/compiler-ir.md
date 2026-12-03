@@ -1,6 +1,6 @@
 # The compiler's intermediate representation
 
-Status: describes `@luxel-framework/compiler` 0.1.0-beta.1 and VSA 0.9 (Sprint 11). ADR-048 (provenance) and
+Status: describes `@luxel-framework/compiler` 0.1.0-beta.2 and VSA 0.9 (Sprint 11). ADR-048 (provenance) and
 `docs/spec/vsa-0.9.md` refer to it.
 
 `luxel build` turns the app's TSX views, its contract (`server/contract.ts`) and its configuration

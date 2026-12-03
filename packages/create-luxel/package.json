@@ -1,6 +1,6 @@
 {
   "name": "create-luxel",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "Create an app for Luxel, a framework for CWP (Compiled Web Projection): a static login, a form validated on the server, a paginated table, one screen file per screen, screen tests, an E2E test and luxel check in the build. Run it with `npm create luxel@beta`.",
   "keywords": [
     "luxel",

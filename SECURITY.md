@@ -43,7 +43,7 @@ control of the user's browser or of the host machine (see "What Luxel does NOT p
 | 0.1.x (the latest 0.x minor) | yes |
 | earlier commits | no |
 
-Luxel is a beta (0.1.0-beta.1) with no external security review yet (`docs/claims.md`). Published packages carry
+Luxel is a beta (0.1.0-beta.2) with no external security review yet (`docs/claims.md`). Published packages carry
 npm provenance; the release workflow also signs the template app's build manifest with Sigstore
 (`.github/workflows/release.yml`).
 

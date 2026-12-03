@@ -116,12 +116,12 @@ export default function Claims4() {
             <Stack as="tr">
               <Text id="t-54" as="td">{"\"An external review found Luxel secure\""}</Text>
               <Text id="t-55" as="td">{"Not claimed (H-EXTERNAL-REVIEW PENDING)"}</Text>
-              <Text id="t-56" as="td">{"The review pack is ready (docs/security/review-pack/); the owner commissions the review. The beta 0.1.0-beta.1 ships with no external security review (release gate 1 is not done)"}</Text>
+              <Text id="t-56" as="td">{"The review pack is ready (docs/security/review-pack/); the owner commissions the review. The betas 0.1.0-beta.1 and 0.1.0-beta.2 ship with no external security review (release gate 1 is not done)"}</Text>
             </Stack>
             <Stack as="tr">
               <Text id="t-57" as="td">{"\"A React developer can build a Luxel view alone with the documentation\""}</Text>
               <Text id="t-58" as="td">{"Not claimed (H-DX-EXTERNAL PENDING)"}</Text>
-              <Text id="t-59" as="td">{"Only an agent proxy so far (H-DX-AGENT VERIFIED, S10). No session with a developer outside the project has run; the beta 0.1.0-beta.1 ships with the authoring API's ADR-061 as a DRAFT"}</Text>
+              <Text id="t-59" as="td">{"Only an agent proxy so far (H-DX-AGENT VERIFIED, S10). No session with a developer outside the project has run; the betas 0.1.0-beta.1 and 0.1.0-beta.2 ship with the authoring API's ADR-061 as a DRAFT"}</Text>
             </Stack>
           </Stack>
         </Stack>

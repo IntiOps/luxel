@@ -12,7 +12,7 @@ resumes the page that is already painted, writes the values the server sends and
 back. **The browser computes nothing and decides nothing, and it receives no code of your app**
 (ASEF = 0: zero app-specific executable bytes).
 
-> **Status: beta (0.1.0-beta.1), no external security review.** Luxel has been designed, attacked
+> **Status: beta (0.1.0-beta.2), no external security review.** Luxel has been designed, attacked
 > and measured by one small team. No independent security review and no study with outside
 > developers have been done yet. It is not "production ready", and it does not claim WCAG or OWASP
 > conformance. [What this beta is, and is not](#what-this-beta-is-and-is-not).
@@ -117,7 +117,9 @@ users at once: nothing has been measured with concurrent users (inventory row P1
 
 ## What this beta is, and is not
 
-The first public release is a beta, `0.1.0-beta.1`. It says this about itself:
+The current release is a beta, `0.1.0-beta.2`. Its packages are the code of the first public release,
+`0.1.0-beta.1`, with a new version number and no change of behaviour; beta.2 fixes one test, one page of
+the comparison lab, the development CI and texts ([changelog](CHANGELOG.md)). It says this about itself:
 
 - **No external security review.** The review is a release gate that is not done; the review pack
   is ready (`docs/security/review-pack/`).
@@ -125,7 +127,7 @@ The first public release is a beta, `0.1.0-beta.1`. It says this about itself:
   authoring API (screen files, [ADR-061](docs/adr/ADR-061-authoring-api.md)) ships as a **DRAFT**
   and can change.
 - **Open, moved by the owner on 2026-12-03** to later betas or 0.2
-  ([criteria notes 2 to 5](docs/criteria-12.3-notes.md)); none of it is done:
+  ([criteria notes 2 to 6](docs/criteria-12.3-notes.md)); none of it is done:
   - the rest of the v0.1 plan's Phases 2 to 5 ([roadmap](ROADMAP.md)): compiled documents and
     platform components, performance and transport, the rest of deployment and tooling, trust and
     release;
@@ -135,18 +137,19 @@ The first public release is a beta, `0.1.0-beta.1`. It says this about itself:
     and the load test with concurrent users (P17). Of P17, only the text correction about the CPU
     figures is in this beta;
   - deployment tooling (D8): `luxel deploy init` and `luxel doctor` are not in this beta; they
-    arrive in `0.1.0-beta.2`. Deploy by hand with the [production guide](docs/guide/production.md);
+    arrive in a later beta. Deploy by hand with the [production guide](docs/guide/production.md);
   - limits explained at the point of failure and the position of an error in a template (D5, D6),
-    and a table column per chart (C13): built, not merged, moved to `0.1.0-beta.2`.
-- **Known gaps in `luxel check`'s exposure policy** (nine, found by this sprint's reviews, fixed on a
-  branch for `0.1.0-beta.2`): the check can miss a secret in some public outputs and can print a
-  name its own policy matches ([security changelog](docs/security/CHANGELOG.md)). Do not rely on it
-  alone.
+    and a table column per chart (C13): built, not merged, moved to a later beta.
+- **Known gaps in `luxel check`'s exposure policy** (nine, found by the reviews of Sprint 12.3, fixed
+  on a branch that is not merged; still open in `0.1.0-beta.2`, as in `0.1.0-beta.1`): the check can
+  miss a secret in some public outputs and can print a name its own policy matches
+  ([security changelog](docs/security/CHANGELOG.md)). Do not rely on it alone.
 - **NOT MEASURED:** the Phase 0 baselines that need an isolated measurement window (P5, P8, P10,
   P12). No window has been opened.
 - **A baseline painted first with the same CSS treatment** (H-BOOT-ARCH REFUTED): "paints first" is
   not a claim ([claims withdrawn or limited](docs/claims.md)).
-- **The core runtime module changed on 2026-12-03** (criteria rule 7): `luxel-core.c20fb96ded81.js`,
+- **The core runtime module changed on 2026-12-03** (criteria rule 7; `0.1.0-beta.2` changes no
+  module file: same names, bytes and hashes as `0.1.0-beta.1`): `luxel-core.c20fb96ded81.js`,
   23 360 B raw and 8 106 B Brotli, became `luxel-core.3973d6ba74c7.js`, 23 421 B raw and 8 111 B
   Brotli (+61 B raw, +5 B Brotli; the budget of 8 144 B is still met). The other eight module files
   were byte-identical. The npm scope rename of the same day (`@luxel-framework`) changed no source line of the runtime, yet four module files came out with other minified identifier letters and so other hashes: core `luxel-core.69d9c408bdcf.js`, 23 421 B raw (unchanged) and **8 113 B Brotli** (+2 B); forms 206 B raw, 125 B Brotli (+1 B); dynamic 1 789 B raw, 728 B Brotli (+1 B); numeric 289 B raw, 190 B Brotli (unchanged). The other five files are byte-identical, and no module holds the scope or the version. The core's size above is the final one. The figures marked "Rule 7" were

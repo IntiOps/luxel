@@ -10,7 +10,7 @@ You need Node.js 22.12 or later.
 
 ## 1. Create the app
 
-The first public release of Luxel is a beta, `0.1.0-beta.1`. Create an app from it with npm:
+The current release of Luxel is a beta, `0.1.0-beta.2`. Create an app from it with npm:
 
 ```sh
 npm create luxel@beta my-app
@@ -317,7 +317,7 @@ Before you deploy more than one node, read [Production](production.md) and [Sess
 
 This beta has no deployment command: you deploy by hand, following [Production](production.md).
 `luxel deploy init` (a Dockerfile, the list of settings) and `luxel doctor` (a production environment
-checked before start) arrive in `0.1.0-beta.2`.
+checked before start) arrive in a later beta.
 
 ## Next
 

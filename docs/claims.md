@@ -11,30 +11,37 @@ Luxel is a framework for CWP (Compiled Web Projection); the model is defined onc
 in the [README](../README.md#what-cwp-is). In this file and in the technical documents the
 architecture keeps its research name, SAVPA, and its protocol is VSA.
 
-## The beta 0.1.0-beta.1: what it says about itself
+## The beta 0.1.0-beta.2: what it says about itself
 
-The first public release is a beta, `0.1.0-beta.1` (owner, 2026-12-03). The release gates of the
-frozen criteria are not met by it and are not claimed.
+The current release is a beta, `0.1.0-beta.2` (owner, 2026-12-03). Its packages are the code of the
+first public release, `0.1.0-beta.1`, with a new version number and no change of behaviour; its fixes
+are in the repository's tests, lab, CI and texts, not in a package (K7, K8; criteria note 6). The release gates of the frozen criteria are
+not met by it and are not claimed.
 
 - **No external security review.** Release gate 1 is not done (H-EXTERNAL-REVIEW PENDING).
 - **H-DX-EXTERNAL is not claimed.** No session with a developer outside the project has run. The
   authoring API's ADR-061 ships as a **DRAFT**.
-- **Open, moved by the owner on 2026-12-03** (`docs/criteria-12.3-notes.md`, notes 2 to 5). No
+- **Open, moved by the owner on 2026-12-03** (`docs/criteria-12.3-notes.md`, notes 2 to 6). No
   row's text, target or verdict changed; none of these is done, and none is "not applicable":
   - note 2, the rest of Phase 2 (C4, C6, C7, C8, C9, C10, C11, C16, C21), Phase 3 (P2, P3, P4 + O7,
     P5, P6, P7, P8 cold part, P11, P13, P15, P16, C1), Phase 4 (D10, D11, D12 tools, D14, D16, O1,
     O2, O4, O5, C22, C23) and Phase 5 (S2, S3, S5, S1 and S4, C20, C24, P14, S6, S7, S8, O3, O6,
     D9);
-  - note 5, D8 (`luxel deploy init` and `luxel doctor`: built, ten blind reviews, each blocked; not
-    merged, not in this beta, moved to `0.1.0-beta.2`; deployment is by hand, `docs/guide/production.md`),
-    D5 and D6 (limits explained where they fail; the position of an error in a template) and C13 (a
-    table column per chart): built, not merged, moved to `0.1.0-beta.2`;
+  - notes 5 and 6, D8 (`luxel deploy init` and `luxel doctor`: built; twelve blind reviews, ten in
+    Sprint 12.3 and two in 12.4 on the reduced init and doctor, each blocked; not merged, not in this beta, moved to `0.1.0-beta.3`; deployment is by
+    hand, `docs/guide/production.md`) and D5 and D6 (limits explained where they fail; the position of
+    an error in a template: built, sixteen blind reviews in all, none cleared; not merged, moved to
+    `0.1.0-beta.3`);
+  - note 5, C13 (a table column per chart): built, not merged, moved to a later beta;
   - note 3, C3 (route parameters and record links): the amendment of ADR-058 point 4 is approved
     and not built; a row still opens its record by an action;
   - note 4, navigation by cached template and values (P12, with C17 and the second-page part of
     P8), earlier intent for reads (P5), push by signal (C1), the framework's own database work
     (O10) and behaviour under concurrent load (P17). Of note 4, only the text correction P17 (d)
     is in the beta.
+- **Known gaps in `luxel check`'s exposure policy:** nine (S12.3-D5-1 to D5-9), fixed on a branch
+  that is not merged and **open in `0.1.0-beta.2`**, as in `0.1.0-beta.1` (`docs/security/CHANGELOG.md`).
+  Do not rely on `luxel check` alone to prove that a build's public output holds no secret.
 - **NOT MEASURED:** the Phase 0 baselines that need an isolated window (P5, P8, P10, P12). No
   window has been opened.
 - **Nothing has been measured with concurrent users** (inventory row P17, open). Every "CPU per
@@ -42,6 +49,10 @@ frozen criteria are not met by it and are not claimed.
   not cover interactions (a search, a page change, a write) or concurrency.
 
 ### Criteria rule 7: the core runtime module changed on 2026-12-03
+
+`0.1.0-beta.2` changes no runtime module file: built from the release tree, the nine files have the
+same names, bytes and hashes as in `0.1.0-beta.1`; the runtime manifest differs only in its `protocol`
+field, which carries the version. No claim below rests on a change of beta.2.
 
 Of the nine runtime module files, one changed in Sprint 12.3: the core. `luxel-core.c20fb96ded81.js`
 (23 360 B raw, 8 106 B Brotli) became `luxel-core.3973d6ba74c7.js` (23 421 B raw, 8 111 B Brotli):
@@ -104,7 +115,7 @@ Claim 20 states the new size next to the old one. No other number below was chan
 | 36 | A separate attacker with the threat model left no high or critical hole open | H-REDTEAM VERIFIED (S11): 14 findings (3 medium, 6 low, 5 informative), 12 fixed with regression tests | One 31-minute exercise on the local lab and the template; the two findings left open, RT-6 and RT-13, were closed in Sprint 12 (SEC-S12); the fixes were not attacked again | — |
 | 37 | Reads are separate from writes without opening a hole: a read that writes does not build and has no effect at run time; reads keep authorization, scopes, limits and context; repeating a read has no effect | SEC-READ VERIFIED (S11, ADR-050) | VSA 0.9; no GET route (ADR-051); LUXEL-E055 reads the handler's own text only (GAPS.md) | — |
 | 38 | The static login keeps no hole after review: its load cannot reach a session, user, scope or role; the browser policy is documented and checked; the account lock-out has a mitigation; the nonce store's limits are tested | SEC-STATIC-REVIEW VERIFIED (S11, ADR-049): LUXEL-E056, `accountLimit` refuse/delay/handler, the replay guard fails closed | Chromium, Firefox and WebKit checked; old browsers without Fetch Metadata get a 403 that says why | — |
-| 39 | The supply chain is controlled: the runtime and luxel-host have no third-party run-time dependency, `npm audit` reports nothing, an SBOM is published, and the history and tree were scanned for secrets and internal references | H-SUPPLY VERIFIED (S11): `docs/security/` (dependency audit, SBOM, secret scan, internal references), `SECURITY.md` | Not on npm yet: prepared in Sprint 12, not published (claim 48); Sprint 12: `npm audit` 0 at every severity in both workspaces | — |
+| 39 | The supply chain is controlled: the runtime and luxel-host have no third-party run-time dependency, `npm audit` reports nothing, an SBOM is published, and the history and tree were scanned for secrets and internal references | H-SUPPLY VERIFIED (S11): `docs/security/` (dependency audit, SBOM, secret scan, internal references), `SECURITY.md` | As checked in Sprint 12, before any publication (claim 48); the packages have been on npm since `0.1.0-beta.1` (2026-12-03, with provenance); Sprint 12: `npm audit` 0 at every severity in both workspaces | — |
 | 40 | **Browser paint metrics:** in the lab, Luxel DOM's first contentful paint ties the fastest alternative configured the same way; on the internal pilot's 9 data screens, its largest contentful paint is 0.27–0.32 × that of the pilot's Next.js 16 version | H-PAINT-REAL (S12, `e4c8854`): Scenario A FCP 264 vs 260 ms (04-vanilla-css, ×1.015, a tie by rule 3); pilot LCP 472–516 vs 1 616–1 892 ms. The criterion is REFUTED by the pilot's login (296 vs 420 ms, ×0.705 against a limit of 0.5). Sprint 12.1 (`b68538a`), lab half again: FCP 260 vs 256 ms (05-htmx-css, ×1.016, a tie). In the same sprint's regression series the older first-paint measure (FVP, H-BOOT-ARCH) was ×1.033 against 05-htmx-css, over the tie limit: the tie claimed here is the FCP one | Chromium 159, 4G + CPU ×4, cold, `PerformanceObserver` FCP/LCP, 20 runs per target, p50 with a 95 % bootstrap interval (ADR-057). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured | 02-react-astro-css, 04-vanilla-css, 05-htmx-css; the pilot's Next.js (a commit in the private pilot repository) |
 | 41 | **The whole system costs less:** a page view of the internal pilot on Luxel costs 5–19 % of the server-side CPU (frontend, backend and database together) of its Next.js 16 version on the 9 data screens, 78 % on the login | H-TOTAL-COST VERIFIED (S12, `e4c8854`): 7.77–10.07 vs 44.68–169.07 ms per view; login 1.70 vs 2.17 ms | cgroup CPU of each container, 100 views in 20 batches per screen, median of the batches; same backend, database and seed; the browser's CPU is not counted. The CPU figure is a single-user cold page view: it covers no interaction and no concurrent users (not measured, inventory row P17) | The pilot's Next.js (a commit in the private pilot repository) |
 | 42 | **Tasks on the pilot finish sooner:** logging in to the first screen with data takes 0.71 × the time, and searching the agencies 0.48 ×, of the pilot's Next.js 16 version | H-TASK, pilot half VERIFIED (S12, `e4c8854`): 1 764.8 vs 2 502.4 ms and 1 063.7 vs 2 224.7 ms. The criterion is REFUTED by a lab task: a search on /transactions takes ×1.124 the time of vanilla with its CSS inlined (limited, below) | From navigation start to the first filmstrip frame showing the result, 20 runs; each app lands on its own first screen (ADR-057). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured | The pilot's Next.js (a commit in the private pilot repository) |
@@ -113,7 +124,7 @@ Claim 20 states the new size next to the old one. No other number below was chan
 | 45 | **The known security debt is closed:** page and state loads are rate-limited (global over nodes), text inputs are normalized, luxel-host answers only the names in `LUXEL_HOSTS` in production, every view's load has a role policy, reading a read's event id fails clearly at run time, and the installed dependencies are hashed in the signed provenance | SEC-S12 VERIFIED (S12, ADR-056): S12-1 … S12-6, each with tests (`tests/security/s12-debt.test.mjs`, the 3-node RT-6 test) | Security suite 347/347 on the benchmark machine | — |
 | 46 | **The build is reproducible across platforms:** the same commit built on macOS arm64 and in a Linux x86_64 container gives the same files byte for byte, the runtime manifest included | H-REPRO-CROSS VERIFIED (S12, `3658d7b`): 401 files, digest `f1c2f462…` | Node v26.13.1 on both; `scripts/reproducible-build.mjs` | — |
 | 47 | **The documentation site is a Luxel app:** static public views built from the guide, with the security headers of H-DEFAULTS, no app JavaScript (ASEF = 0) and its accessibility tests green | H-DOCS-SITE VERIFIED (S12) | `site/`; since Sprint 12.1 it navigates with links (`<Link>`, ADR-058): H-LINK VERIFIED (S12.1), with JavaScript disabled a link moves to its page and a crawler that runs no JavaScript reaches all 22 pages. At Sprint 12 navigation was by server actions | — |
-| 48 | **v0.1 is ready to publish, and not published:** the exported tree has no real secret and no internal reference, the license and community files are present, every package packs at 0.1.0 with its metadata, an app made from the tarballs passes H-CREATE, and the CI and release workflows were checked locally | H-RELEASE-READY VERIFIED (S12): `docs/release/export-scan.md`, `docs/release/ci-local-check.md` | npm trusted publishing and keyless Sigstore cannot be checked without publishing; the e2e job was not run under act. The first public release is the beta 0.1.0-beta.1 (owner, 2026-12-03): the export, the scans and the pack are run again on its tree (`docs/release-checklist.md`); that run is not part of this row | — |
+| 48 | **v0.1 was ready to publish (Sprint 12, before any publication; `0.1.0-beta.1` was published on 2026-12-03):** the exported tree has no real secret and no internal reference, the license and community files are present, every package packs at 0.1.0 with its metadata, an app made from the tarballs passes H-CREATE, and the CI and release workflows were checked locally | H-RELEASE-READY VERIFIED (S12): `docs/release/export-scan.md`, `docs/release/ci-local-check.md` | npm trusted publishing and keyless Sigstore cannot be checked without publishing; the e2e job was not run under act. The first public release is the beta 0.1.0-beta.1 (owner, 2026-12-03): the export, the scans and the pack are run again on its tree (`docs/release-checklist.md`); that run is not part of this row | — |
 
 ## Claims withdrawn or limited
 
@@ -134,8 +145,8 @@ Claim 20 states the new size next to the old one. No other number below was chan
 | "On the pilot, Luxel paints in half the time of Next.js on every screen" | Limited to the 9 data screens (×0.27–0.32, claim 40) | H-PAINT-REAL REFUTED (S12) by the login: 296 vs 420 ms (×0.705) |
 | "Every task finishes at least as fast as the best alternative" | Not claimed; a transfer ties (×1.030), a search on /transactions takes ×1.124 of vanilla with its CSS inlined | H-TASK REFUTED (S12): the page accepts its first input about 70 ms later (it loads its runtime first) and the answer arrives 16 ms later |
 | "Every runtime module is at most 2 KiB" | Not claimed | H-MODULE-BUDGETS v5 read literally is REFUTED by canvas (6 643 B, Luxel Visual, ADR-017); the core is 8 106 B (≤ 8 144) and every module new or grown is ≤ 2 KiB (Sprint 12). Since `<Logout>` and the scope rename (2026-12-03) the core is 8 113 B Brotli, still ≤ 8 144 (claim 20) |
-| "An external review found Luxel secure" | Not claimed (H-EXTERNAL-REVIEW PENDING) | The review pack is ready (`docs/security/review-pack/`); the owner commissions the review. The beta 0.1.0-beta.1 ships with **no external security review** (release gate 1 is not done) |
-| "A React developer can build a Luxel view alone with the documentation" | Not claimed (H-DX-EXTERNAL PENDING) | Only an agent proxy so far (H-DX-AGENT VERIFIED, S10). No session with a developer outside the project has run; the beta 0.1.0-beta.1 ships with the authoring API's ADR-061 as a **DRAFT** |
+| "An external review found Luxel secure" | Not claimed (H-EXTERNAL-REVIEW PENDING) | The review pack is ready (`docs/security/review-pack/`); the owner commissions the review. The betas 0.1.0-beta.1 and 0.1.0-beta.2 ship with **no external security review** (release gate 1 is not done) |
+| "A React developer can build a Luxel view alone with the documentation" | Not claimed (H-DX-EXTERNAL PENDING) | Only an agent proxy so far (H-DX-AGENT VERIFIED, S10). No session with a developer outside the project has run; the betas 0.1.0-beta.1 and 0.1.0-beta.2 ship with the authoring API's ADR-061 as a **DRAFT** |
 
 ## What Luxel does NOT do
 
