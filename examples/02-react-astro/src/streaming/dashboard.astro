@@ -1,0 +1,25 @@
+---
+// Control build only (02-react-astro-css, streaming.mjs): replaces src/pages/dashboard.astro. The
+// same document, with the data read inside LedgerDashboardStream so the head, the inline CSS and
+// the title are streamed before the read. The original build never reads this file.
+import '@luxel-examples/app-template/styles.css';
+import '../../../shared/ledger/ledger.css';
+import HydrationReport from '../components/HydrationReport.astro';
+import LedgerDashboardStream from '../components/LedgerDashboardStream.astro';
+---
+
+<!doctype html>
+<html lang="es" data-variant="02-react-astro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel · Baseline 2 (React + Astro)</title>
+  </head>
+  <body>
+    <main class="ledger" data-testid="ledger-dashboard">
+      <h1>Panel</h1>
+      <LedgerDashboardStream />
+    </main>
+    <HydrationReport />
+  </body>
+</html>

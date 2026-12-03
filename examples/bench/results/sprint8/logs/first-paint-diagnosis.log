@@ -1,0 +1,21 @@
+| Variant | Encoded B | TTFB | response end | FCP | FVP | FVP − response end |
+|---|---:|---:|---:|---:|---:|---:|
+| htmx-control | 2120 | 151.1 | 163.5 | 236.0 | 207.1 | 44.0 |
+| htmx-control + COOP | 2120 | 151.1 | 163.9 | 240.0 | 208.0 | 44.5 |
+| aegis-dom | 2052 | 151.1 | 163.7 | 244.0 | 209.1 | 45.3 |
+| aegis-dom − COOP | 2052 | 151.1 | 163.4 | 216.0 | 177.7 | 14.3 |
+| aegis-dom − COOP − resume/runtime | 1789 | 151.1 | 163.6 | 212.0 | 173.3 | 10.4 |
+| aegis-dom − COOP − resume block | 1927 | 151.1 | 163.4 | 216.0 | 182.7 | 18.6 |
+| aegis-dom − COOP − preload | 2011 | 151.0 | 163.4 | 216.0 | 186.3 | 23.1 |
+| aegis-dom − COOP − module script | 1962 | 151.1 | 163.7 | 220.0 | 183.3 | 19.8 |
+| aegis-dom − COOP − resume block + padding | 2050 | 151.0 | 163.6 | 220.0 | 175.9 | 12.6 |
+| aegis-dom − COOP, resume block after the runtime | 2039 | 151.1 | 163.7 | 220.0 | 182.8 | 19.3 |
+| aegis-dom − COOP, minified | 2025 | 151.1 | 163.8 | 216.0 | 177.1 | 13.8 |
+| aegis-dom with HTMX headers | 2052 | 151.1 | 163.4 | 240.0 | 207.5 | 44.2 |
+| Variant | Encoded B | TTFB | response end | FCP | FVP | FVP − response end |
+|---|---:|---:|---:|---:|---:|---:|
+| htmx-control | 2123 | 151.0 | 162.3 | 216.0 | 177.1 | 15.7 |
+| htmx-control + COOP | 2123 | 151.0 | 161.4 | 212.0 | 178.0 | 16.8 |
+| aegis-dom | 2050 | 151.0 | 162.6 | 216.0 | 179.3 | 17.2 |
+| aegis-dom − COOP | 2050 | 151.0 | 162.2 | 216.0 | 176.9 | 15.1 |
+| aegis-dom − COOP − resume block | 1927 | 151.0 | 162.5 | 216.0 | 175.6 | 13.8 |

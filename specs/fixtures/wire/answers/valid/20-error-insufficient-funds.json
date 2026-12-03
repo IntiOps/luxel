@@ -1,0 +1,10 @@
+{
+  "description": "A business error: nothing to recover",
+  "migratedFrom": "valid/20-error-insufficient-funds.json (0.5 ErrorResponse)",
+  "message": {
+    "e": "INSUFFICIENT_FUNDS",
+    "m": "El monto supera tu saldo.",
+    "r": "none",
+    "v": 3
+  }
+}

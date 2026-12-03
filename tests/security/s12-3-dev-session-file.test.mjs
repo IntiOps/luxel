@@ -1,0 +1,32 @@
+// Sprint 12.3 (D13): the development session file belongs to `luxel dev`. luxel-host never keeps
+// sessions in a file: with LUXEL_DEV_SESSION_FILE set it does not start, whatever LUXEL_ENV says,
+// and it writes nothing. (The store's own cases: packages/gateway/test/dev-session-file.test.ts.)
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { ROOT, templateApp } from '../helpers/template-app.mjs';
+
+const HOST = join(ROOT, 'packages', 'gateway', 'dist', 'src', 'cli.js');
+
+test('luxel-host does not start with LUXEL_DEV_SESSION_FILE set (development, production, no LUXEL_ENV) and writes no file', () => {
+  const app = templateApp();
+  const file = join(app.dir, 'dev-sessions');
+  try {
+    for (const env of ['development', 'production', undefined]) {
+      const result = spawnSync(process.execPath, [HOST, 'luxel.config.json'], {
+        cwd: app.dir,
+        encoding: 'utf8',
+        timeout: 20_000,
+        env: { ...process.env, PORT: '0', LUXEL_VIEW_KEYS: `t:${randomBytes(32).toString('base64')}`, LUXEL_DEV_SESSION_FILE: file, ...(env ? { LUXEL_ENV: env } : { LUXEL_ENV: '' }) },
+      });
+      assert.equal(result.status, 1, `LUXEL_ENV=${env}: exit 1 (stdout: ${result.stdout}; stderr: ${result.stderr})`);
+      assert.match(result.stderr, /not starting: LUXEL_DEV_SESSION_FILE is set/);
+      assert.equal(existsSync(file), false);
+    }
+  } finally {
+    app.remove();
+  }
+});

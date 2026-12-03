@@ -1,0 +1,9 @@
+node_modules/
+# Build outputs (luxel build): never edit them by hand, never commit them.
+luxel.config.json
+manifests/
+pages/
+assets/
+.luxel/
+test-results/
+playwright-report/

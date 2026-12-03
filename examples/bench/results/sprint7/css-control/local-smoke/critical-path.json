@@ -1,0 +1,551 @@
+{
+  "meta": {
+    "label": "local smoke",
+    "date": "2026-11-30T00:56:54.405Z",
+    "commit": "fe2ed268d2068782e242b42c388bf6626aa14a4f",
+    "dirty": true,
+    "chromium": "159.0.8154.6",
+    "runs": 1,
+    "throttle": {
+      "latency": 150,
+      "downloadThroughput": 209715.2,
+      "uploadThroughput": 96000,
+      "cpu": 4
+    },
+    "node": "v26.13.1"
+  },
+  "targets": {
+    "04-vanilla": {
+      "p50": {
+        "ttfb": 150.70000000298023,
+        "documentEnd": 169.09999999403954,
+        "documentBytes": 1144,
+        "documentDecoded": 1118,
+        "serverMs": null,
+        "cssRequests": 1,
+        "cssBytes": 3733,
+        "cssBlockingMs": 205.89999999999998,
+        "fcp": 412,
+        "fvp": 597.6,
+        "interactive": 433.90000000596046,
+        "interactiveFromTtfb": 283.20000000298023
+      },
+      "waterfall": [
+        {
+          "path": "/secure-transfer",
+          "type": "Document",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": null,
+          "start": 0,
+          "responseStart": 169.3,
+          "end": 169,
+          "encoded": 1144,
+          "decoded": 1118,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/static/styles.css",
+          "type": "Stylesheet",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": "blocking",
+          "start": 181,
+          "responseStart": 345.6,
+          "end": 375.2,
+          "encoded": 3733,
+          "decoded": 14306,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/static/app.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 181.8,
+          "responseStart": 370.4,
+          "end": 369.7,
+          "encoded": 2827,
+          "decoded": 6410,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/api/session",
+          "type": "Fetch",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 432.9,
+          "responseStart": 596.1,
+          "end": 596,
+          "encoded": 427,
+          "decoded": 154,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/api/accounts",
+          "type": "Fetch",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 433.5,
+          "responseStart": 604.7,
+          "end": 604.5,
+          "encoded": 573,
+          "decoded": 300,
+          "encoding": null,
+          "serverTiming": null
+        }
+      ],
+      "preloads": [],
+      "beforeFcp": [
+        "/secure-transfer",
+        "/static/styles.css",
+        "/static/app.js"
+      ],
+      "runs": [
+        {
+          "ttfb": 150.70000000298023,
+          "documentEnd": 169.09999999403954,
+          "documentBytes": 1144,
+          "documentDecoded": 1118,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3733,
+          "cssBlockingMs": 205.89999999999998,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/static/styles.css",
+            "/static/app.js"
+          ],
+          "fcp": 412,
+          "fvp": 597.6,
+          "interactive": 433.90000000596046
+        }
+      ]
+    },
+    "02-react-astro-css": {
+      "p50": {
+        "ttfb": 150.79999999701977,
+        "documentEnd": 182,
+        "documentBytes": 5416,
+        "documentDecoded": 10336,
+        "serverMs": null,
+        "cssRequests": 0,
+        "cssBytes": 0,
+        "cssBlockingMs": 0,
+        "fcp": 228,
+        "fvp": 169.3,
+        "interactive": 767.4,
+        "interactiveFromTtfb": 616.6000000029802
+      },
+      "waterfall": [
+        {
+          "path": "/secure-transfer",
+          "type": "Document",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": null,
+          "start": 0,
+          "responseStart": 161,
+          "end": 181.9,
+          "encoded": 5416,
+          "decoded": 10336,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/SecureTransferView.Dq6lO1Zy.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 189.1,
+          "responseStart": 347.9,
+          "end": 346.6,
+          "encoded": 1222,
+          "decoded": 1603,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/client.Dnm24enK.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 190,
+          "responseStart": 677.9,
+          "end": 676.4,
+          "encoded": 57306,
+          "decoded": 212361,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/secure-transfer.astro_astro_type_script_index_0_lang.DiPHvPjR.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 190.3,
+          "responseStart": 363.9,
+          "end": 363.2,
+          "encoded": 873,
+          "decoded": 320,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/jsx-runtime.COVxbW7g.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 348.8,
+          "responseStart": 511.6,
+          "end": 511.2,
+          "encoded": 1067,
+          "decoded": 947,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/TransferNotice.BImM5Xle.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 348.8,
+          "responseStart": 570.3,
+          "end": 548.1,
+          "encoded": 1964,
+          "decoded": 3145,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/useBenchmarkReport.Dz3zLjDU.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 348.9,
+          "responseStart": 526.9,
+          "end": 526.4,
+          "encoded": 722,
+          "decoded": 169,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/metrics.D3vdcCOl.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 364.7,
+          "responseStart": 540.9,
+          "end": 540.6,
+          "encoded": 1070,
+          "decoded": 923,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/rolldown-runtime.DN1TCW_I.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 512.2,
+          "responseStart": 671,
+          "end": 670.3,
+          "encoded": 648,
+          "decoded": 96,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/react.Cg_pLmHK.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 527,
+          "responseStart": 699.2,
+          "end": 698.8,
+          "encoded": 3294,
+          "decoded": 7876,
+          "encoding": null,
+          "serverTiming": null
+        }
+      ],
+      "preloads": [],
+      "beforeFcp": [
+        "/secure-transfer",
+        "/_astro/SecureTransferView.Dq6lO1Zy.js",
+        "/_astro/client.Dnm24enK.js",
+        "/_astro/secure-transfer.astro_astro_type_script_index_0_lang.DiPHvPjR.js"
+      ],
+      "runs": [
+        {
+          "ttfb": 150.79999999701977,
+          "documentEnd": 182,
+          "documentBytes": 5416,
+          "documentDecoded": 10336,
+          "serverMs": null,
+          "cssRequests": 0,
+          "cssBytes": 0,
+          "cssBlockingMs": 0,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/_astro/SecureTransferView.Dq6lO1Zy.js",
+            "/_astro/client.Dnm24enK.js",
+            "/_astro/secure-transfer.astro_astro_type_script_index_0_lang.DiPHvPjR.js"
+          ],
+          "fcp": 228,
+          "fvp": 169.3,
+          "interactive": 767.4
+        }
+      ]
+    },
+    "04-vanilla-css": {
+      "p50": {
+        "ttfb": 150.79999999701977,
+        "documentEnd": 174.79999999701977,
+        "documentBytes": 2193,
+        "documentDecoded": 4237,
+        "serverMs": null,
+        "cssRequests": 0,
+        "cssBytes": 0,
+        "cssBlockingMs": 0,
+        "fcp": 224,
+        "fvp": 544.6,
+        "interactive": 378.69999998807907,
+        "interactiveFromTtfb": 227.8999999910593
+      },
+      "waterfall": [
+        {
+          "path": "/secure-transfer",
+          "type": "Document",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": null,
+          "start": 0,
+          "responseStart": 169.4,
+          "end": 174.9,
+          "encoded": 2193,
+          "decoded": 4237,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/static/app.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 178.4,
+          "responseStart": 348.8,
+          "end": 348.5,
+          "encoded": 2827,
+          "decoded": 6410,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/api/session",
+          "type": "Fetch",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 377.7,
+          "responseStart": 539.9,
+          "end": 539.1,
+          "encoded": 427,
+          "decoded": 154,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/api/accounts",
+          "type": "Fetch",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 377.8,
+          "responseStart": 549.3,
+          "end": 548.4,
+          "encoded": 573,
+          "decoded": 300,
+          "encoding": null,
+          "serverTiming": null
+        }
+      ],
+      "preloads": [],
+      "beforeFcp": [
+        "/secure-transfer",
+        "/static/app.js"
+      ],
+      "runs": [
+        {
+          "ttfb": 150.79999999701977,
+          "documentEnd": 174.79999999701977,
+          "documentBytes": 2193,
+          "documentDecoded": 4237,
+          "serverMs": null,
+          "cssRequests": 0,
+          "cssBytes": 0,
+          "cssBlockingMs": 0,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/static/app.js"
+          ],
+          "fcp": 224,
+          "fvp": 544.6,
+          "interactive": 378.69999998807907
+        }
+      ]
+    },
+    "05-htmx-css": {
+      "p50": {
+        "ttfb": 150.70000000298023,
+        "documentEnd": 169.70000000298023,
+        "documentBytes": 2854,
+        "documentDecoded": 5494,
+        "serverMs": null,
+        "cssRequests": 0,
+        "cssBytes": 0,
+        "cssBlockingMs": 0,
+        "fcp": 212,
+        "fvp": 170.2,
+        "interactive": 430.3999999910593,
+        "interactiveFromTtfb": 279.69999998807907
+      },
+      "waterfall": [
+        {
+          "path": "/secure-transfer",
+          "type": "Document",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": null,
+          "start": 0,
+          "responseStart": 161,
+          "end": 169.7,
+          "encoded": 2854,
+          "decoded": 5494,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/static/htmx.min.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 174.7,
+          "responseStart": 418.8,
+          "end": 418.3,
+          "encoded": 16000,
+          "decoded": 52182,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/static/network-errors.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 175.2,
+          "responseStart": 349.5,
+          "end": 348.9,
+          "encoded": 1158,
+          "decoded": 904,
+          "encoding": null,
+          "serverTiming": null
+        }
+      ],
+      "preloads": [],
+      "beforeFcp": [
+        "/secure-transfer",
+        "/static/htmx.min.js",
+        "/static/network-errors.js"
+      ],
+      "runs": [
+        {
+          "ttfb": 150.70000000298023,
+          "documentEnd": 169.70000000298023,
+          "documentBytes": 2854,
+          "documentDecoded": 5494,
+          "serverMs": null,
+          "cssRequests": 0,
+          "cssBytes": 0,
+          "cssBlockingMs": 0,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/static/htmx.min.js",
+            "/static/network-errors.js"
+          ],
+          "fcp": 212,
+          "fvp": 170.2,
+          "interactive": 430.3999999910593
+        }
+      ]
+    }
+  }
+}

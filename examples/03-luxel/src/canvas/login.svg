@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="520" viewBox="0 0 448 520">
+  <style>
+    .card { fill: #ffffff; stroke: #dde2ea; }
+    .field { fill: #ffffff; stroke: #dde2ea; }
+    .mark-a { stop-color: #0b5cad; }
+    .mark-b { stop-color: #1d7a46; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171e29; stroke: #2c3645; }
+      .field { fill: #171e29; stroke: #2c3645; }
+      .mark-a { stop-color: #4c9bea; }
+      .mark-b { stop-color: #5fcf8f; }
+    }
+  </style>
+  <defs>
+    <!-- Same as .brand__mark in styles.css: a 135 degree gradient from accent to income. -->
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" class="mark-a"/>
+      <stop offset="1" class="mark-b"/>
+    </linearGradient>
+  </defs>
+  <rect class="card" x="0.5" y="0.5" width="447" height="519" rx="12" stroke-width="1"/>
+  <rect x="32" y="30" width="24" height="24" rx="6" fill="url(#mark)"/>
+  <rect class="field" x="32.5" y="170.5" width="383" height="43" rx="8" stroke-width="1"/>
+  <rect class="field" x="32.5" y="256.5" width="383" height="43" rx="8" stroke-width="1"/>
+</svg>

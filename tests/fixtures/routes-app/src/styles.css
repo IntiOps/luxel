@@ -1,0 +1,6 @@
+.page { max-width: 40rem; margin: 2rem auto; font-family: system-ui, sans-serif; }
+.nav { display: flex; gap: 1rem; }
+.nav-link { color: #1d4ed8; }
+.form { display: grid; gap: 0.5rem; }
+.button { padding: 0.4rem 0.8rem; }
+.notice { color: #b91c1c; }

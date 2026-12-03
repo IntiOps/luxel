@@ -1,0 +1,3391 @@
+{
+  "meta": {
+    "bench": "lab-real.mjs (Sprint 12, Block A)",
+    "smoke": "HARNESS CHECK ONLY: not a measurement series (no verdict is valid with n < 20)",
+    "date": "2026-12-01T23:34:35.263Z",
+    "durationMinutes": 1,
+    "commit": "63a19f5681a1d3ce52698b341ec624b3eaa345ac",
+    "dirty": false,
+    "chromium": "159.0.8154.6",
+    "chromiumArgs": [],
+    "node": "v26.13.1",
+    "os": "darwin 27.3.0 arm64",
+    "cpu": "Apple M5 Max ×18",
+    "ramGiB": 36,
+    "loadAverageAtEnd": [
+      9.05908203125,
+      14.29296875,
+      22.7978515625
+    ],
+    "runs": 3,
+    "warmupRuns": 1,
+    "throttle": {
+      "latency": 150,
+      "downloadThroughput": 209715.2,
+      "uploadThroughput": 96000,
+      "cpu": 4
+    },
+    "trace": {
+      "categories": [
+        "devtools.timeline",
+        "loading",
+        "blink.user_timing",
+        "disabled-by-default-devtools.screenshot"
+      ]
+    },
+    "filmstrip": {
+      "pixelThreshold": 16,
+      "changeThreshold": 0.0005,
+      "completeTolerance": 0.002
+    },
+    "typing": "keys",
+    "controls": [
+      "02-react-astro-css",
+      "04-vanilla-css",
+      "05-htmx-css"
+    ],
+    "luxel": "03-luxel-dom",
+    "primaryMetrics": {
+      "paint": "fcp = PerformanceObserver first-contentful-paint (traceFcp beside it)",
+      "task": "taskMs (method per run: filmstrip or text-check)"
+    },
+    "percentiles": "nearest rank; ci95 = bootstrap of the median (2 000 resamples, seeded by the series label)",
+    "targets": [
+      {
+        "name": "04-vanilla-css",
+        "login": "api",
+        "interactive": "dcl",
+        "prefix": "",
+        "kind": "role"
+      },
+      {
+        "name": "03-luxel-dom",
+        "login": "vsa",
+        "interactive": "luxel",
+        "prefix": "/dom",
+        "kind": "zone"
+      },
+      {
+        "name": "03-luxel-visual",
+        "login": "vsa",
+        "interactive": "luxel",
+        "prefix": "/visual",
+        "kind": "zone",
+        "informative": true,
+        "screens": [
+          "A"
+        ],
+        "noTasks": true
+      }
+    ]
+  },
+  "stats": {
+    "loads": {
+      "04-vanilla-css": {
+        "A": {
+          "fcp": {
+            "n": 3,
+            "p50": 260,
+            "p75": 264,
+            "p95": 264,
+            "ci95": {
+              "low": 260,
+              "high": 264,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3207390678
+            },
+            "min": 260,
+            "max": 264
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 260,
+            "p75": 264,
+            "p95": 264,
+            "ci95": {
+              "low": 260,
+              "high": 264,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3109629252
+            },
+            "min": 260,
+            "max": 264
+          },
+          "traceFcp": {
+            "n": 3,
+            "p50": 257.8,
+            "p75": 263.6,
+            "p95": 263.6,
+            "ci95": {
+              "low": 256.7,
+              "high": 263.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2621287137
+            },
+            "min": 256.7,
+            "max": 263.6
+          },
+          "traceLcp": {
+            "n": 3,
+            "p50": 257.8,
+            "p75": 263.6,
+            "p95": 263.6,
+            "ci95": {
+              "low": 256.7,
+              "high": 263.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3281454475
+            },
+            "min": 256.7,
+            "max": 263.6
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 258,
+            "p75": 263.8,
+            "p95": 263.8,
+            "ci95": {
+              "low": 256.8,
+              "high": 263.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 165409987
+            },
+            "min": 256.8,
+            "max": 263.8
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 583.7,
+            "p75": 586.6,
+            "p95": 586.6,
+            "ci95": {
+              "low": 579.5,
+              "high": 586.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 570559519
+            },
+            "min": 579.5,
+            "max": 586.6
+          },
+          "speedIndex": {
+            "n": 3,
+            "p50": 286.4,
+            "p75": 292,
+            "p95": 292,
+            "ci95": {
+              "low": 283.3,
+              "high": 292,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1011207984
+            },
+            "min": 283.3,
+            "max": 292
+          },
+          "fvp": {
+            "n": 3,
+            "p50": 568.8,
+            "p75": 571.9,
+            "p95": 571.9,
+            "ci95": {
+              "low": 565.6,
+              "high": 571.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1937134429
+            },
+            "min": 565.6,
+            "max": 571.9
+          },
+          "ttfb": {
+            "n": 3,
+            "p50": 150.7,
+            "p75": 150.8,
+            "p95": 150.8,
+            "ci95": {
+              "low": 150.6,
+              "high": 150.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2245447943
+            },
+            "min": 150.6,
+            "max": 150.8
+          },
+          "bytes": {
+            "n": 3,
+            "p50": 6102,
+            "p75": 6102,
+            "p95": 6102,
+            "ci95": {
+              "low": 6102,
+              "high": 6102,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 381612120
+            },
+            "min": 6102,
+            "max": 6102
+          },
+          "jsBytes": {
+            "n": 3,
+            "p50": 2868,
+            "p75": 2868,
+            "p95": 2868,
+            "ci95": {
+              "low": 2868,
+              "high": 2868,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 928571135
+            },
+            "min": 2868,
+            "max": 2868
+          }
+        },
+        "C": {
+          "fcp": {
+            "n": 3,
+            "p50": 260,
+            "p75": 308,
+            "p95": 308,
+            "ci95": {
+              "low": 260,
+              "high": 308,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 709699772
+            },
+            "min": 260,
+            "max": 308
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 624,
+            "p75": 656,
+            "p95": 656,
+            "ci95": {
+              "low": 612,
+              "high": 656,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2022687038
+            },
+            "min": 612,
+            "max": 656
+          },
+          "traceFcp": {
+            "n": 3,
+            "p50": 259.8,
+            "p75": 304.7,
+            "p95": 304.7,
+            "ci95": {
+              "low": 257.5,
+              "high": 304.7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2547128715
+            },
+            "min": 257.5,
+            "max": 304.7
+          },
+          "traceLcp": {
+            "n": 3,
+            "p50": 620.2,
+            "p75": 655.3,
+            "p95": 655.3,
+            "ci95": {
+              "low": 609.9,
+              "high": 655.3,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1886961377
+            },
+            "min": 609.9,
+            "max": 655.3
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 260,
+            "p75": 304.9,
+            "p95": 304.9,
+            "ci95": {
+              "low": 257.7,
+              "high": 304.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3279822953
+            },
+            "min": 257.7,
+            "max": 304.9
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 620.5,
+            "p75": 655.6,
+            "p95": 655.6,
+            "ci95": {
+              "low": 610.1,
+              "high": 655.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1886619977
+            },
+            "min": 610.1,
+            "max": 655.6
+          },
+          "speedIndex": {
+            "n": 3,
+            "p50": 500.1,
+            "p75": 539.2,
+            "p95": 539.2,
+            "ci95": {
+              "low": 493.9,
+              "high": 539.2,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3500505274
+            },
+            "min": 493.9,
+            "max": 539.2
+          },
+          "fvp": {
+            "n": 3,
+            "p50": 568.9,
+            "p75": 598.1,
+            "p95": 598.1,
+            "ci95": {
+              "low": 562.9,
+              "high": 598.1,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2989903195
+            },
+            "min": 562.9,
+            "max": 598.1
+          },
+          "ttfb": {
+            "n": 3,
+            "p50": 151,
+            "p75": 151.2,
+            "p95": 151.2,
+            "ci95": {
+              "low": 150.8,
+              "high": 151.2,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 110756369
+            },
+            "min": 150.8,
+            "max": 151.2
+          },
+          "bytes": {
+            "n": 3,
+            "p50": 7354,
+            "p75": 7354,
+            "p95": 7354,
+            "ci95": {
+              "low": 7354,
+              "high": 7354,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 182714270
+            },
+            "min": 7354,
+            "max": 7354
+          },
+          "jsBytes": {
+            "n": 3,
+            "p50": 3143,
+            "p75": 3143,
+            "p95": 3143,
+            "ci95": {
+              "low": 3143,
+              "high": 3143,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1739953541
+            },
+            "min": 3143,
+            "max": 3143
+          }
+        }
+      },
+      "03-luxel-dom": {
+        "A": {
+          "fcp": {
+            "n": 3,
+            "p50": 264,
+            "p75": 312,
+            "p95": 312,
+            "ci95": {
+              "low": 256,
+              "high": 312,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1213720987
+            },
+            "min": 256,
+            "max": 312
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 264,
+            "p75": 312,
+            "p95": 312,
+            "ci95": {
+              "low": 256,
+              "high": 312,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 630096757
+            },
+            "min": 256,
+            "max": 312
+          },
+          "traceFcp": {
+            "n": 3,
+            "p50": 261.3,
+            "p75": 308.4,
+            "p95": 308.4,
+            "ci95": {
+              "low": 253.2,
+              "high": 308.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 296429104
+            },
+            "min": 253.2,
+            "max": 308.4
+          },
+          "traceLcp": {
+            "n": 3,
+            "p50": 261.3,
+            "p75": 308.4,
+            "p95": 308.4,
+            "ci95": {
+              "low": 253.2,
+              "high": 308.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3646255302
+            },
+            "min": 253.2,
+            "max": 308.4
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 261.4,
+            "p75": 308.6,
+            "p95": 308.6,
+            "ci95": {
+              "low": 253.4,
+              "high": 308.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3483567630
+            },
+            "min": 253.4,
+            "max": 308.6
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 261.4,
+            "p75": 308.6,
+            "p95": 308.6,
+            "ci95": {
+              "low": 253.4,
+              "high": 308.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 233711082
+            },
+            "min": 253.4,
+            "max": 308.6
+          },
+          "speedIndex": {
+            "n": 3,
+            "p50": 261.4,
+            "p75": 308.6,
+            "p95": 308.6,
+            "ci95": {
+              "low": 253.4,
+              "high": 308.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3029700865
+            },
+            "min": 253.4,
+            "max": 308.6
+          },
+          "fvp": {
+            "n": 3,
+            "p50": 215.2,
+            "p75": 236,
+            "p95": 236,
+            "ci95": {
+              "low": 197.2,
+              "high": 236,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3617962284
+            },
+            "min": 197.2,
+            "max": 236
+          },
+          "ttfb": {
+            "n": 3,
+            "p50": 150.8,
+            "p75": 150.8,
+            "p95": 150.8,
+            "ci95": {
+              "low": 150.8,
+              "high": 150.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2500043522
+            },
+            "min": 150.8,
+            "max": 150.8
+          },
+          "bytes": {
+            "n": 3,
+            "p50": 13870,
+            "p75": 13872,
+            "p95": 13872,
+            "ci95": {
+              "low": 13870,
+              "high": 13872,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1910550361
+            },
+            "min": 13870,
+            "max": 13872
+          },
+          "jsBytes": {
+            "n": 3,
+            "p50": 8992,
+            "p75": 8992,
+            "p95": 8992,
+            "ci95": {
+              "low": 8992,
+              "high": 8992,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2950441418
+            },
+            "min": 8992,
+            "max": 8992
+          }
+        },
+        "C": {
+          "fcp": {
+            "n": 3,
+            "p50": 304,
+            "p75": 312,
+            "p95": 312,
+            "ci95": {
+              "low": 288,
+              "high": 312,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2816004157
+            },
+            "min": 288,
+            "max": 312
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 304,
+            "p75": 312,
+            "p95": 312,
+            "ci95": {
+              "low": 288,
+              "high": 312,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2598051507
+            },
+            "min": 288,
+            "max": 312
+          },
+          "traceFcp": {
+            "n": 3,
+            "p50": 301.9,
+            "p75": 310.2,
+            "p95": 310.2,
+            "ci95": {
+              "low": 285,
+              "high": 310.2,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1284334790
+            },
+            "min": 285,
+            "max": 310.2
+          },
+          "traceLcp": {
+            "n": 3,
+            "p50": 301.9,
+            "p75": 310.2,
+            "p95": 310.2,
+            "ci95": {
+              "low": 285,
+              "high": 310.2,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2229475888
+            },
+            "min": 285,
+            "max": 310.2
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 302.2,
+            "p75": 310.4,
+            "p95": 310.4,
+            "ci95": {
+              "low": 285.2,
+              "high": 310.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 4210095240
+            },
+            "min": 285.2,
+            "max": 310.4
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 302.2,
+            "p75": 310.4,
+            "p95": 310.4,
+            "ci95": {
+              "low": 285.2,
+              "high": 310.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 771587176
+            },
+            "min": 285.2,
+            "max": 310.4
+          },
+          "speedIndex": {
+            "n": 3,
+            "p50": 302.2,
+            "p75": 310.4,
+            "p95": 310.4,
+            "ci95": {
+              "low": 285.2,
+              "high": 310.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3212619375
+            },
+            "min": 285.2,
+            "max": 310.4
+          },
+          "fvp": {
+            "n": 3,
+            "p50": 220,
+            "p75": 224.1,
+            "p95": 224.1,
+            "ci95": {
+              "low": 213,
+              "high": 224.1,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1438362806
+            },
+            "min": 213,
+            "max": 224.1
+          },
+          "ttfb": {
+            "n": 3,
+            "p50": 150.7,
+            "p75": 150.9,
+            "p95": 150.9,
+            "ci95": {
+              "low": 150.6,
+              "high": 150.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1619876032
+            },
+            "min": 150.6,
+            "max": 150.9
+          },
+          "bytes": {
+            "n": 3,
+            "p50": 21891,
+            "p75": 21893,
+            "p95": 21893,
+            "ci95": {
+              "low": 21891,
+              "high": 21893,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1489505555
+            },
+            "min": 21891,
+            "max": 21893
+          },
+          "jsBytes": {
+            "n": 3,
+            "p50": 12570,
+            "p75": 12570,
+            "p95": 12570,
+            "ci95": {
+              "low": 12570,
+              "high": 12570,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 318171940
+            },
+            "min": 12570,
+            "max": 12570
+          }
+        }
+      },
+      "03-luxel-visual": {
+        "A": {
+          "fcp": {
+            "n": 3,
+            "p50": 588,
+            "p75": 628,
+            "p95": 628,
+            "ci95": {
+              "low": 584,
+              "high": 628,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3840092737
+            },
+            "min": 584,
+            "max": 628
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 588,
+            "p75": 628,
+            "p95": 628,
+            "ci95": {
+              "low": 584,
+              "high": 628,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2497460995
+            },
+            "min": 584,
+            "max": 628
+          },
+          "traceFcp": {
+            "n": 3,
+            "p50": 585.6,
+            "p75": 624.7,
+            "p95": 624.7,
+            "ci95": {
+              "low": 583.1,
+              "high": 624.7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2297571984
+            },
+            "min": 583.1,
+            "max": 624.7
+          },
+          "traceLcp": {
+            "n": 3,
+            "p50": 585.6,
+            "p75": 624.7,
+            "p95": 624.7,
+            "ci95": {
+              "low": 583.1,
+              "high": 624.7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3615469694
+            },
+            "min": 583.1,
+            "max": 624.7
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 585.9,
+            "p75": 624.9,
+            "p95": 624.9,
+            "ci95": {
+              "low": 583.3,
+              "high": 624.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1549096662
+            },
+            "min": 583.3,
+            "max": 624.9
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 767.6,
+            "p75": 788.3,
+            "p95": 788.3,
+            "ci95": {
+              "low": 765.2,
+              "high": 788.3,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3066019530
+            },
+            "min": 765.2,
+            "max": 788.3
+          },
+          "speedIndex": {
+            "n": 3,
+            "p50": 719.7,
+            "p75": 742.4,
+            "p95": 742.4,
+            "ci95": {
+              "low": 718.3,
+              "high": 742.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 929134871
+            },
+            "min": 718.3,
+            "max": 742.4
+          },
+          "fvp": {
+            "n": 3,
+            "p50": 548.1,
+            "p75": 572.4,
+            "p95": 572.4,
+            "ci95": {
+              "low": 541.1,
+              "high": 572.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2243878132
+            },
+            "min": 541.1,
+            "max": 572.4
+          },
+          "ttfb": {
+            "n": 3,
+            "p50": 150.7,
+            "p75": 150.8,
+            "p95": 150.8,
+            "ci95": {
+              "low": 150.6,
+              "high": 150.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1468261746
+            },
+            "min": 150.6,
+            "max": 150.8
+          },
+          "bytes": {
+            "n": 3,
+            "p50": 27686,
+            "p75": 27686,
+            "p95": 27686,
+            "ci95": {
+              "low": 27686,
+              "high": 27686,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3354119775
+            },
+            "min": 27686,
+            "max": 27686
+          },
+          "jsBytes": {
+            "n": 3,
+            "p50": 18507,
+            "p75": 18507,
+            "p95": 18507,
+            "ci95": {
+              "low": 18507,
+              "high": 18507,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1854413354
+            },
+            "min": 18507,
+            "max": 18507
+          }
+        },
+        "C": "NOT MEASURED: the implementation has no such screen (or it was not selected)"
+      }
+    },
+    "tasks": {
+      "04-vanilla-css": {
+        "transfer": {
+          "taskMs": {
+            "n": 3,
+            "p50": 837.8,
+            "p75": 851.9,
+            "p95": 851.9,
+            "ci95": {
+              "low": 831.5,
+              "high": 851.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2173600407
+            },
+            "min": 831.5,
+            "max": 851.9
+          },
+          "textCheckMs": {
+            "n": 3,
+            "p50": 831.1,
+            "p75": 845.1,
+            "p95": 845.1,
+            "ci95": {
+              "low": 824.6,
+              "high": 845.1,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 514828171
+            },
+            "min": 824.6,
+            "max": 845.1
+          },
+          "domMs": {
+            "n": 3,
+            "p50": 821.5,
+            "p75": 836.4,
+            "p95": 836.4,
+            "ci95": {
+              "low": 819.6,
+              "high": 836.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2105423580
+            },
+            "min": 819.6,
+            "max": 836.4
+          },
+          "maxInteraction": {
+            "n": 3,
+            "p50": 56,
+            "p75": 64,
+            "p95": 64,
+            "ci95": {
+              "low": 56,
+              "high": 64,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3341894714
+            },
+            "min": 56,
+            "max": 64
+          },
+          "methods": {
+            "filmstrip": 3
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 17,
+            "p75": 18,
+            "p95": 18,
+            "ci95": {
+              "low": 14,
+              "high": 18,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1566658647
+            },
+            "min": 14,
+            "max": 18
+          }
+        },
+        "search": {
+          "taskMs": {
+            "n": 3,
+            "p50": 800.1,
+            "p75": 806.5,
+            "p95": 806.5,
+            "ci95": {
+              "low": 800.1,
+              "high": 806.5,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1779119160
+            },
+            "min": 800.1,
+            "max": 806.5
+          },
+          "textCheckMs": {
+            "n": 3,
+            "p50": 789.7,
+            "p75": 796.2,
+            "p95": 796.2,
+            "ci95": {
+              "low": 789.2,
+              "high": 796.2,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1322826574
+            },
+            "min": 789.2,
+            "max": 796.2
+          },
+          "domMs": {
+            "n": 3,
+            "p50": 788,
+            "p75": 794.9,
+            "p95": 794.9,
+            "ci95": {
+              "low": 787.7,
+              "high": 794.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3782493221
+            },
+            "min": 787.7,
+            "max": 794.9
+          },
+          "maxInteraction": {
+            "n": 3,
+            "p50": 64,
+            "p75": 72,
+            "p95": 72,
+            "ci95": {
+              "low": 56,
+              "high": 72,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1020571873
+            },
+            "min": 56,
+            "max": 72
+          },
+          "methods": {
+            "filmstrip": 3
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 7,
+            "p75": 7,
+            "p95": 7,
+            "ci95": {
+              "low": 7,
+              "high": 7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 4131035328
+            },
+            "min": 7,
+            "max": 7
+          }
+        }
+      },
+      "03-luxel-dom": {
+        "transfer": {
+          "taskMs": {
+            "n": 3,
+            "p50": 858.7,
+            "p75": 938.8,
+            "p95": 938.8,
+            "ci95": {
+              "low": 844.1,
+              "high": 938.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1297760242
+            },
+            "min": 844.1,
+            "max": 938.8
+          },
+          "textCheckMs": {
+            "n": 3,
+            "p50": 850.4,
+            "p75": 931,
+            "p95": 931,
+            "ci95": {
+              "low": 838,
+              "high": 931,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1338032838
+            },
+            "min": 838,
+            "max": 931
+          },
+          "domMs": {
+            "n": 3,
+            "p50": 838.8,
+            "p75": 928.7,
+            "p95": 928.7,
+            "ci95": {
+              "low": 835.9,
+              "high": 928.7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 46053469
+            },
+            "min": 835.9,
+            "max": 928.7
+          },
+          "maxInteraction": {
+            "n": 3,
+            "p50": 72,
+            "p75": 72,
+            "p95": 72,
+            "ci95": {
+              "low": 56,
+              "high": 72,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3856510447
+            },
+            "min": 56,
+            "max": 72
+          },
+          "methods": {
+            "filmstrip": 3
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 18,
+            "p75": 18,
+            "p95": 18,
+            "ci95": {
+              "low": 13,
+              "high": 18,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1283372466
+            },
+            "min": 13,
+            "max": 18
+          }
+        },
+        "search": {
+          "taskMs": {
+            "n": 3,
+            "p50": 888.1,
+            "p75": 910.7,
+            "p95": 910.7,
+            "ci95": {
+              "low": 874.4,
+              "high": 910.7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2804568761
+            },
+            "min": 874.4,
+            "max": 910.7
+          },
+          "textCheckMs": {
+            "n": 3,
+            "p50": 876.6,
+            "p75": 894.8,
+            "p95": 894.8,
+            "ci95": {
+              "low": 862.4,
+              "high": 894.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2996320035
+            },
+            "min": 862.4,
+            "max": 894.8
+          },
+          "domMs": {
+            "n": 3,
+            "p50": 874.4,
+            "p75": 891.9,
+            "p95": 891.9,
+            "ci95": {
+              "low": 860.2,
+              "high": 891.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1851338692
+            },
+            "min": 860.2,
+            "max": 891.9
+          },
+          "maxInteraction": {
+            "n": 3,
+            "p50": 64,
+            "p75": 80,
+            "p95": 80,
+            "ci95": {
+              "low": 56,
+              "high": 80,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3035446320
+            },
+            "min": 56,
+            "max": 80
+          },
+          "methods": {
+            "filmstrip": 3
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 6,
+            "p75": 7,
+            "p95": 7,
+            "ci95": {
+              "low": 6,
+              "high": 7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1674117553
+            },
+            "min": 6,
+            "max": 7
+          }
+        }
+      },
+      "03-luxel-visual": {
+        "transfer": "NOT MEASURED: informative variant (loads only)",
+        "search": "NOT MEASURED: informative variant (loads only)"
+      }
+    }
+  },
+  "verdicts": {
+    "H-PAINT-REAL (lab, Scenario A)": {
+      "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+      "luxel": 264,
+      "best": {
+        "target": "04-vanilla-css",
+        "p50": 260,
+        "n": 3
+      }
+    },
+    "H-TASK (lab)": {
+      "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+      "tasks": {
+        "transfer": {
+          "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+          "luxel": 858.7,
+          "best": {
+            "target": "04-vanilla-css",
+            "p50": 837.8,
+            "n": 3
+          }
+        },
+        "search": {
+          "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+          "luxel": 888.1,
+          "best": {
+            "target": "04-vanilla-css",
+            "p50": 800.1,
+            "n": 3
+          }
+        }
+      }
+    }
+  },
+  "raw": {
+    "loads": {
+      "04-vanilla-css": {
+        "A": [
+          {
+            "ttfb": 150.6,
+            "fcp": 260,
+            "lcp": 260,
+            "lcpElement": "H1",
+            "fvp": 565.6,
+            "fvpSource": "dom",
+            "domContentLoaded": 399.4,
+            "requests": 4,
+            "bytes": 6102,
+            "jsBytes": 2868,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/static/app.js"
+            ],
+            "traceFcp": 257.8,
+            "traceLcp": 257.8,
+            "firstVisualChange": 258,
+            "visuallyComplete": 586.6,
+            "speedIndex": 286.4,
+            "filmstrip": {
+              "frames": 3,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                5.8,
+                258,
+                586.6
+              ]
+            }
+          },
+          {
+            "ttfb": 150.8,
+            "fcp": 264,
+            "lcp": 264,
+            "lcpElement": "H1",
+            "fvp": 571.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 408.1,
+            "requests": 4,
+            "bytes": 6102,
+            "jsBytes": 2868,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/static/app.js"
+            ],
+            "traceFcp": 263.6,
+            "traceLcp": 263.6,
+            "firstVisualChange": 263.8,
+            "visuallyComplete": 583.7,
+            "speedIndex": 292,
+            "filmstrip": {
+              "frames": 3,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.8,
+                263.8,
+                583.7
+              ]
+            }
+          },
+          {
+            "ttfb": 150.7,
+            "fcp": 260,
+            "lcp": 260,
+            "lcpElement": "H1",
+            "fvp": 568.8,
+            "fvpSource": "dom",
+            "domContentLoaded": 402.2,
+            "requests": 4,
+            "bytes": 6102,
+            "jsBytes": 2868,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/static/app.js"
+            ],
+            "traceFcp": 256.7,
+            "traceLcp": 256.7,
+            "firstVisualChange": 256.8,
+            "visuallyComplete": 579.5,
+            "speedIndex": 283.3,
+            "filmstrip": {
+              "frames": 3,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                15,
+                256.8,
+                579.5
+              ]
+            }
+          }
+        ],
+        "C": [
+          {
+            "ttfb": 151,
+            "fcp": 260,
+            "lcp": 612,
+            "lcpElement": "P",
+            "fvp": 568.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 407.8,
+            "requests": 3,
+            "bytes": 7354,
+            "jsBytes": 3143,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/static/ledger.js"
+            ],
+            "traceFcp": 259.8,
+            "traceLcp": 609.9,
+            "firstVisualChange": 260,
+            "visuallyComplete": 610.1,
+            "speedIndex": 493.9,
+            "filmstrip": {
+              "frames": 3,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                1.3,
+                260,
+                610.1
+              ]
+            }
+          },
+          {
+            "ttfb": 150.8,
+            "fcp": 260,
+            "lcp": 624,
+            "lcpElement": "P",
+            "fvp": 562.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 400.4,
+            "requests": 3,
+            "bytes": 7354,
+            "jsBytes": 3143,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/static/ledger.js"
+            ],
+            "traceFcp": 257.5,
+            "traceLcp": 620.2,
+            "firstVisualChange": 257.7,
+            "visuallyComplete": 620.5,
+            "speedIndex": 500.1,
+            "filmstrip": {
+              "frames": 3,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.5,
+                257.7,
+                620.5
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 308,
+            "lcp": 656,
+            "lcpElement": "P",
+            "fvp": 598.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 428,
+            "requests": 3,
+            "bytes": 7354,
+            "jsBytes": 3143,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/static/ledger.js"
+            ],
+            "traceFcp": 304.7,
+            "traceLcp": 655.3,
+            "firstVisualChange": 304.9,
+            "visuallyComplete": 655.6,
+            "speedIndex": 539.2,
+            "filmstrip": {
+              "frames": 3,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                11.4,
+                304.9,
+                655.6
+              ]
+            }
+          }
+        ]
+      },
+      "03-luxel-dom": {
+        "A": [
+          {
+            "ttfb": 150.8,
+            "fcp": 264,
+            "lcp": 264,
+            "lcpElement": "OUTPUT",
+            "fvp": 215.2,
+            "fvpSource": "dom",
+            "domContentLoaded": 420.6,
+            "requests": 3,
+            "bytes": 13870,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 261.3,
+            "traceLcp": 261.3,
+            "firstVisualChange": 261.4,
+            "visuallyComplete": 261.4,
+            "speedIndex": 261.4,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                17.1,
+                261.4
+              ]
+            }
+          },
+          {
+            "ttfb": 150.8,
+            "fcp": 312,
+            "lcp": 312,
+            "lcpElement": "OUTPUT",
+            "fvp": 236,
+            "fvpSource": "dom",
+            "domContentLoaded": 441.4,
+            "requests": 3,
+            "bytes": 13870,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 308.4,
+            "traceLcp": 308.4,
+            "firstVisualChange": 308.6,
+            "visuallyComplete": 308.6,
+            "speedIndex": 308.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                4.4,
+                308.6
+              ]
+            }
+          },
+          {
+            "ttfb": 150.8,
+            "fcp": 256,
+            "lcp": 256,
+            "lcpElement": "OUTPUT",
+            "fvp": 197.2,
+            "fvpSource": "dom",
+            "domContentLoaded": 423,
+            "requests": 3,
+            "bytes": 13872,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 253.2,
+            "traceLcp": 253.2,
+            "firstVisualChange": 253.4,
+            "visuallyComplete": 253.4,
+            "speedIndex": 253.4,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.7,
+                253.4
+              ]
+            }
+          }
+        ],
+        "C": [
+          {
+            "ttfb": 150.7,
+            "fcp": 304,
+            "lcp": 304,
+            "lcpElement": "P",
+            "fvp": 224.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 472.5,
+            "requests": 7,
+            "bytes": 21891,
+            "jsBytes": 12570,
+            "jsRequests": 4,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js",
+              "/_luxel/r/luxel-styles.240ee530331c.js"
+            ],
+            "traceFcp": 301.9,
+            "traceLcp": 301.9,
+            "firstVisualChange": 302.2,
+            "visuallyComplete": 302.2,
+            "speedIndex": 302.2,
+            "filmstrip": {
+              "frames": 3,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                12.1,
+                302.2,
+                485.2
+              ]
+            }
+          },
+          {
+            "ttfb": 150.9,
+            "fcp": 312,
+            "lcp": 312,
+            "lcpElement": "P",
+            "fvp": 220,
+            "fvpSource": "dom",
+            "domContentLoaded": 471.4,
+            "requests": 7,
+            "bytes": 21893,
+            "jsBytes": 12570,
+            "jsRequests": 4,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js",
+              "/_luxel/r/luxel-styles.240ee530331c.js"
+            ],
+            "traceFcp": 310.2,
+            "traceLcp": 310.2,
+            "firstVisualChange": 310.4,
+            "visuallyComplete": 310.4,
+            "speedIndex": 310.4,
+            "filmstrip": {
+              "frames": 3,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.6,
+                310.4,
+                483.5
+              ]
+            }
+          },
+          {
+            "ttfb": 150.6,
+            "fcp": 288,
+            "lcp": 288,
+            "lcpElement": "P",
+            "fvp": 213,
+            "fvpSource": "dom",
+            "domContentLoaded": 457.5,
+            "requests": 7,
+            "bytes": 21891,
+            "jsBytes": 12570,
+            "jsRequests": 4,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js",
+              "/_luxel/r/luxel-styles.240ee530331c.js"
+            ],
+            "traceFcp": 285,
+            "traceLcp": 285,
+            "firstVisualChange": 285.2,
+            "visuallyComplete": 285.2,
+            "speedIndex": 285.2,
+            "filmstrip": {
+              "frames": 3,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.4,
+                285.2,
+                469.6
+              ]
+            }
+          }
+        ]
+      },
+      "03-luxel-visual": {
+        "A": [
+          {
+            "ttfb": 150.7,
+            "fcp": 588,
+            "lcp": 588,
+            "lcpElement": null,
+            "fvp": 548.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 502.9,
+            "requests": 8,
+            "bytes": 27686,
+            "jsBytes": 18507,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-bridge.789bd912cd90.js",
+              "/_luxel/r/luxel-canvas.910005172e6c.js"
+            ],
+            "traceFcp": 585.6,
+            "traceLcp": 585.6,
+            "firstVisualChange": 585.9,
+            "visuallyComplete": 767.6,
+            "speedIndex": 719.7,
+            "filmstrip": {
+              "frames": 4,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                15.5,
+                453,
+                585.9,
+                767.6
+              ]
+            }
+          },
+          {
+            "ttfb": 150.8,
+            "fcp": 584,
+            "lcp": 584,
+            "lcpElement": null,
+            "fvp": 541.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 507.3,
+            "requests": 8,
+            "bytes": 27686,
+            "jsBytes": 18507,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-bridge.789bd912cd90.js",
+              "/_luxel/r/luxel-canvas.910005172e6c.js"
+            ],
+            "traceFcp": 583.1,
+            "traceLcp": 583.1,
+            "firstVisualChange": 583.3,
+            "visuallyComplete": 765.2,
+            "speedIndex": 718.3,
+            "filmstrip": {
+              "frames": 4,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                10.4,
+                456.9,
+                583.3,
+                765.2
+              ]
+            }
+          },
+          {
+            "ttfb": 150.6,
+            "fcp": 628,
+            "lcp": 628,
+            "lcpElement": null,
+            "fvp": 572.4,
+            "fvpSource": "dom",
+            "domContentLoaded": 538.1,
+            "requests": 8,
+            "bytes": 27686,
+            "jsBytes": 18507,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-bridge.789bd912cd90.js",
+              "/_luxel/r/luxel-canvas.910005172e6c.js"
+            ],
+            "traceFcp": 624.7,
+            "traceLcp": 624.7,
+            "firstVisualChange": 624.9,
+            "visuallyComplete": 788.3,
+            "speedIndex": 742.4,
+            "filmstrip": {
+              "frames": 4,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                1.4,
+                488.3,
+                624.9,
+                788.3
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "tasks": {
+      "04-vanilla-css": {
+        "transfer": [
+          {
+            "textCheckMs": 845.1,
+            "domMs": 836.4,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type the recipient",
+                "startMs": 412.2
+              },
+              {
+                "name": "type the amount",
+                "startMs": 565.9
+              },
+              {
+                "name": "press Autorizar Pago",
+                "startMs": 615.9
+              }
+            ],
+            "finalUrl": "http://localhost:9801/secure-transfer",
+            "filmstripFrames": 20,
+            "taskMs": 851.9,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 481,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 496.6,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 498.8,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 500.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 501.5,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 503,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 504.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 506.5,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 507.6,
+                "types": [
+                  "keydown",
+                  "keypress"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 558.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 561.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 562.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 563.8,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 597,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 610,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 611.7,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 613.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 660.6,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              }
+            ],
+            "maxInteraction": 56,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 16,
+              "delay": 3
+            },
+            "lastStepMs": 615.9
+          },
+          {
+            "textCheckMs": 824.6,
+            "domMs": 821.5,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type the recipient",
+                "startMs": 403.6
+              },
+              {
+                "name": "type the amount",
+                "startMs": 557.3
+              },
+              {
+                "name": "press Autorizar Pago",
+                "startMs": 602
+              }
+            ],
+            "finalUrl": "http://localhost:9801/secure-transfer",
+            "filmstripFrames": 20,
+            "taskMs": 831.5,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 471.4,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 485.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 488.2,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 489.8,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 491.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 492.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 493.8,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 495.7,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 496.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 498.2,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 499.3,
+                "types": [
+                  "keydown",
+                  "keypress"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 550.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 553.1,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 554.7,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 587.2,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 599,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 636.3,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              }
+            ],
+            "maxInteraction": 64,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 16,
+              "delay": 2.4
+            },
+            "lastStepMs": 602
+          },
+          {
+            "textCheckMs": 831.1,
+            "domMs": 819.6,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type the recipient",
+                "startMs": 405
+              },
+              {
+                "name": "type the amount",
+                "startMs": 550.3
+              },
+              {
+                "name": "press Autorizar Pago",
+                "startMs": 600.2
+              }
+            ],
+            "finalUrl": "http://localhost:9801/secure-transfer",
+            "filmstripFrames": 21,
+            "taskMs": 837.8,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 471,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 485.7,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 487.8,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 489.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 490.5,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 491.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 492.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 493.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 494.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 495.5,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 546,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 583.1,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 597.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 631.9,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              }
+            ],
+            "maxInteraction": 56,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 16,
+              "delay": 2.4
+            },
+            "lastStepMs": 600.2
+          }
+        ],
+        "search": [
+          {
+            "textCheckMs": 789.2,
+            "domMs": 787.7,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type \"metro\" in Buscar",
+                "startMs": 410.4
+              },
+              {
+                "name": "press Aplicar",
+                "startMs": 498
+              }
+            ],
+            "finalUrl": "http://localhost:9801/transactions",
+            "filmstripFrames": 16,
+            "taskMs": 800.1,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 474.7,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 488.1,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 72
+              },
+              {
+                "startMs": 491.6,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 492.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 494.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 496.2,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 609.3,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              }
+            ],
+            "maxInteraction": 72,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 16,
+              "delay": 3.3
+            },
+            "lastStepMs": 498,
+            "expected": "478 movimientos · página 1 de 10"
+          },
+          {
+            "textCheckMs": 796.2,
+            "domMs": 794.9,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type \"metro\" in Buscar",
+                "startMs": 416.5
+              },
+              {
+                "name": "press Aplicar",
+                "startMs": 510.1
+              }
+            ],
+            "finalUrl": "http://localhost:9801/transactions",
+            "filmstripFrames": 16,
+            "taskMs": 806.5,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 484.2,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 499.1,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 502.1,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 503.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 505.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 506.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 614.4,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              }
+            ],
+            "maxInteraction": 56,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 16,
+              "delay": 3.1
+            },
+            "lastStepMs": 510.1,
+            "expected": "478 movimientos · página 1 de 10"
+          },
+          {
+            "textCheckMs": 789.7,
+            "domMs": 788,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type \"metro\" in Buscar",
+                "startMs": 414.3
+              },
+              {
+                "name": "press Aplicar",
+                "startMs": 546
+              }
+            ],
+            "finalUrl": "http://localhost:9801/transactions",
+            "filmstripFrames": 18,
+            "taskMs": 800.1,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 476.7,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 487.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 490.1,
+                "types": [
+                  "keydown",
+                  "keypress"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 537.5,
+                "types": [
+                  "keydown",
+                  "keypress"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 541.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 32
+              },
+              {
+                "startMs": 543.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 32
+              },
+              {
+                "startMs": 615,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              }
+            ],
+            "maxInteraction": 64,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 64,
+              "delay": 2.7
+            },
+            "lastStepMs": 546,
+            "expected": "478 movimientos · página 1 de 10"
+          }
+        ]
+      },
+      "03-luxel-dom": {
+        "transfer": [
+          {
+            "textCheckMs": 850.4,
+            "domMs": 838.8,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type the recipient",
+                "startMs": 421.8
+              },
+              {
+                "name": "type the amount",
+                "startMs": 573.6
+              },
+              {
+                "name": "press Autorizar Pago",
+                "startMs": 617.9
+              }
+            ],
+            "finalUrl": "http://localhost:9802/dom/secure-transfer",
+            "filmstripFrames": 19,
+            "taskMs": 858.7,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 486.4,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 499.8,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 502.7,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 504.6,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 505.8,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 507.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 508.5,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 509.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 511.5,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 513.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 72
+              },
+              {
+                "startMs": 564.7,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 567.5,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 568.5,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 570,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 571.1,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 600.5,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 615.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 650.6,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              }
+            ],
+            "maxInteraction": 72,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 16,
+              "delay": 2.8
+            },
+            "lastStepMs": 617.9
+          },
+          {
+            "textCheckMs": 931,
+            "domMs": 928.7,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type the recipient",
+                "startMs": 447.5
+              },
+              {
+                "name": "type the amount",
+                "startMs": 659.6
+              },
+              {
+                "name": "press Autorizar Pago",
+                "startMs": 709.8
+              }
+            ],
+            "finalUrl": "http://localhost:9802/dom/secure-transfer",
+            "filmstripFrames": 20,
+            "taskMs": 938.8,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 539.9,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 565.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 72
+              },
+              {
+                "startMs": 569.2,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 571.6,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 631.9,
+                "types": [
+                  "keydown",
+                  "keypress"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 640.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 643.1,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 645.7,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 647.6,
+                "types": [
+                  "keydown",
+                  "keypress"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 656.7,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 691.3,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 707.2,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 741.8,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              }
+            ],
+            "maxInteraction": 72,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 24,
+              "delay": 5.2
+            },
+            "lastStepMs": 709.8
+          },
+          {
+            "textCheckMs": 838,
+            "domMs": 835.9,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type the recipient",
+                "startMs": 424.7
+              },
+              {
+                "name": "type the amount",
+                "startMs": 563
+              },
+              {
+                "name": "press Autorizar Pago",
+                "startMs": 617.6
+              }
+            ],
+            "finalUrl": "http://localhost:9802/dom/secure-transfer",
+            "filmstripFrames": 19,
+            "taskMs": 844.1,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 486.2,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 496.7,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 499.8,
+                "types": [
+                  "keydown",
+                  "keypress"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 540.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 543.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 544.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 546.2,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 548.1,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 32
+              },
+              {
+                "startMs": 552.1,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 32
+              },
+              {
+                "startMs": 554.1,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 32
+              },
+              {
+                "startMs": 555.8,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 557.1,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 558.2,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 559.3,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 560.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 600.5,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 614.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 650.8,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 16
+              }
+            ],
+            "maxInteraction": 56,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 56,
+              "delay": 2.8
+            },
+            "lastStepMs": 617.6
+          }
+        ],
+        "search": [
+          {
+            "textCheckMs": 862.4,
+            "domMs": 860.2,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type \"metro\" in Buscar",
+                "startMs": 497.4
+              },
+              {
+                "name": "press Aplicar",
+                "startMs": 614.3
+              }
+            ],
+            "finalUrl": "http://localhost:9802/dom/transactions",
+            "filmstripFrames": 18,
+            "taskMs": 874.4,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 545.1,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 64
+              },
+              {
+                "startMs": 555.6,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 606,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 32
+              },
+              {
+                "startMs": 610.5,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 611.8,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 660.6,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 24
+              }
+            ],
+            "maxInteraction": 64,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 64,
+              "delay": 2.8
+            },
+            "lastStepMs": 614.3,
+            "expected": "478 movimientos · página 1 de 10"
+          },
+          {
+            "textCheckMs": 894.8,
+            "domMs": 891.9,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type \"metro\" in Buscar",
+                "startMs": 498.9
+              },
+              {
+                "name": "press Aplicar",
+                "startMs": 663.1
+              }
+            ],
+            "finalUrl": "http://localhost:9802/dom/transactions",
+            "filmstripFrames": 19,
+            "taskMs": 910.7,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 557.3,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 579.5,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 72
+              },
+              {
+                "startMs": 584.8,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 80
+              },
+              {
+                "startMs": 651,
+                "types": [
+                  "keydown",
+                  "keypress"
+                ],
+                "duration": 16
+              },
+              {
+                "startMs": 660.2,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 704.6,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 24
+              }
+            ],
+            "maxInteraction": 80,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 24,
+              "delay": 2.7
+            },
+            "lastStepMs": 663.1,
+            "expected": "478 movimientos · página 1 de 10"
+          },
+          {
+            "textCheckMs": 876.6,
+            "domMs": 874.4,
+            "domSource": "mutation observer",
+            "steps": [
+              {
+                "name": "type \"metro\" in Buscar",
+                "startMs": 528.8
+              },
+              {
+                "name": "press Aplicar",
+                "startMs": 659.4
+              }
+            ],
+            "finalUrl": "http://localhost:9802/dom/transactions",
+            "filmstripFrames": 17,
+            "taskMs": 888.1,
+            "method": "filmstrip",
+            "interactions": [
+              {
+                "startMs": 587.1,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 24
+              },
+              {
+                "startMs": 605.2,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 609.4,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 610.9,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 56
+              },
+              {
+                "startMs": 612.2,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 613.6,
+                "types": [
+                  "keydown",
+                  "keypress",
+                  "keyup"
+                ],
+                "duration": 48
+              },
+              {
+                "startMs": 685.3,
+                "types": [
+                  "click",
+                  "pointerdown",
+                  "pointerup"
+                ],
+                "duration": 24
+              }
+            ],
+            "maxInteraction": 56,
+            "firstInput": {
+              "name": "pointerdown",
+              "duration": 24,
+              "delay": 2.2
+            },
+            "lastStepMs": 659.4,
+            "expected": "478 movimientos · página 1 de 10"
+          }
+        ]
+      }
+    }
+  }
+}

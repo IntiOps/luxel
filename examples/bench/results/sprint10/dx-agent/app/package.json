@@ -1,0 +1,41 @@
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "aegis dev",
+    "build": "aegis build && aegis check",
+    "start": "aegis-host aegis.config.json",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aegis/check": "file:a local temporary path",
+    "@aegis/cli": "file:a local temporary path",
+    "@aegis/compiler": "file:a local temporary path",
+    "@aegis/gateway": "file:a local temporary path",
+    "@aegis/protocol": "file:a local temporary path",
+    "@aegis/runtime": "file:a local temporary path",
+    "@aegis/server": "file:a local temporary path",
+    "@aegis/ui": "file:a local temporary path"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "@aegis/check": "$@aegis/check",
+    "@aegis/cli": "$@aegis/cli",
+    "@aegis/compiler": "$@aegis/compiler",
+    "@aegis/gateway": "$@aegis/gateway",
+    "@aegis/protocol": "$@aegis/protocol",
+    "@aegis/runtime": "$@aegis/runtime",
+    "@aegis/server": "$@aegis/server",
+    "@aegis/ui": "$@aegis/ui"
+  }
+}

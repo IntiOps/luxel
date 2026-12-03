@@ -1,0 +1,44 @@
+{
+  "description": "0.9 (Sprint 11): an event's read flag is true or absent (a write omits it)",
+  "message": {
+    "vsa": "0.6.0",
+    "type": "StaticManifest",
+    "manifestVersion": "0.1.0",
+    "viewId": "home",
+    "title": "Inicio",
+    "requires": [
+      {
+        "name": "zone.text",
+        "version": "1.0.0"
+      },
+      {
+        "name": "zone.action",
+        "version": "1.0.0"
+      }
+    ],
+    "optional": [],
+    "trustDomain": "self",
+    "dataClass": "public",
+    "zones": [
+      {
+        "zoneId": "greeting",
+        "kind": "text"
+      },
+      {
+        "zoneId": "go",
+        "kind": "action",
+        "action": {
+          "event": "home.look"
+        }
+      }
+    ],
+    "events": [
+      {
+        "event": "home.look",
+        "fields": [],
+        "read": false
+      }
+    ]
+  },
+  "expect": "read"
+}

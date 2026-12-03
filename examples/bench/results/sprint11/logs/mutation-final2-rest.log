@@ -1,0 +1,757 @@
+[32m18:29:37 (736177) INFO ProjectReader[39m Found 1 of 3568 file(s) to be mutated.
+[32m18:29:38 (736177) INFO Instrumenter[39m Instrumented 1 source file(s) with 185 mutant(s)
+[32m18:29:38 (736177) INFO ConcurrencyTokenProvider[39m Creating 12 test runner process(es).
+[32m18:29:38 (736177) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-tokens/backup-fpHTpO
+[32m18:29:38 (736177) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m18:30:36 (736177) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 58 seconds (net 58309 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 181)
+
+[Survived] MethodExpression
+packages/gateway/dist/src/view-token.js:30:36
+-           const secret = Buffer.from(part.slice(at + 1).trim(), 'base64');
++           const secret = Buffer.from(part.slice(at + 1), 'base64');
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/view-token.js:31:13
+-           if (at < 1 || !KID.test(kid))
++           if (false || !KID.test(kid))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/view-token.js:70:9
+-       if (expectedMac.length !== givenMac.length || !timingSafeEqual(expectedMac, givenMac))
++       if (false || !timingSafeEqual(expectedMac, givenMac))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/view-token.js:103:9
+-       if (expectedMac.length !== givenMac.length || !timingSafeEqual(expectedMac, givenMac))
++       if (false || !timingSafeEqual(expectedMac, givenMac))
+
+Ran 1.00 tests per mutant on average.
+---------------|------------------|----------|-----------|------------|----------|----------|
+               | % Mutation score |          |           |            |          |          |
+File           |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+All files      |  97.84 |   97.84 |      181 |         0 |          4 |        0 |        0 |
+ view-token.js |  97.84 |   97.84 |      181 |         0 |          4 |        0 |        0 |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m18:50:37 (736177) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final2-rest/tokens.json
+[32m18:50:37 (736177) INFO MutationTestExecutor[39m Done in 21 minutes and 0 seconds.
+[32m18:50:37 (736177) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-tokens/backup-fpHTpO.
+mutation tokens: 181/185 killed (97.84 %), 4 survivors, 1271 s
+[32m18:50:49 (1107809) INFO ProjectReader[39m Found 1 of 3568 file(s) to be mutated.
+[32m18:50:49 (1107809) INFO Instrumenter[39m Instrumented 1 source file(s) with 358 mutant(s)
+[32m18:50:49 (1107809) INFO ConcurrencyTokenProvider[39m Creating 12 test runner process(es).
+[32m18:50:50 (1107809) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-support/backup-AxjulT
+[32m18:50:50 (1107809) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m18:51:45 (1107809) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 54 seconds (net 54727 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 305)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/support.js:65:9
+-       if (!origin || !host)
++       if (false)
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/support.js:65:9
+-       if (!origin || !host)
++       if (!origin && !host)
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/support.js:76:23
+-       const forwarded = String(req.headers['x-forwarded-proto'] ?? '').split(',').pop()?.trim().toLowerCase();
++       const forwarded = String(req.headers['x-forwarded-proto'] ?? '').split(',').pop().trim().toLowerCase();
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:76:66
+-       const forwarded = String(req.headers['x-forwarded-proto'] ?? '').split(',').pop()?.trim().toLowerCase();
++       const forwarded = String(req.headers['x-forwarded-proto'] ?? "Stryker was here!").split(',').pop()?.trim().toLowerCase();
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/support.js:92:17
+-               if (done)
++               if (false)
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/support.js:96:24
+-                   done = true;
++                   done = false;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/support.js:103:17
+-               if (!done)
++               if (true)
+
+[Survived] BlockStatement
+packages/gateway/dist/src/support.js:112:37
+-       const sweep = setInterval(() => {
+-           const cutoff = Date.now() - (capacity / refillPerSecond) * 1000 * 2;
+-           for (const [key, bucket] of buckets)
+-               if (bucket.updatedAt < cutoff)
+-                   buckets.delete(key);
+-       }, 60_000);
++       const sweep = setInterval(() => {}, 60_000);
+
+[Survived] ArithmeticOperator
+packages/gateway/dist/src/support.js:113:24
+-           const cutoff = Date.now() - (capacity / refillPerSecond) * 1000 * 2;
++           const cutoff = Date.now() + capacity / refillPerSecond * 1000 * 2;
+
+[Survived] ArithmeticOperator
+packages/gateway/dist/src/support.js:113:37
+-           const cutoff = Date.now() - (capacity / refillPerSecond) * 1000 * 2;
++           const cutoff = Date.now() - capacity / refillPerSecond / 1000 * 2;
+
+[Survived] ArithmeticOperator
+packages/gateway/dist/src/support.js:113:37
+-           const cutoff = Date.now() - (capacity / refillPerSecond) * 1000 * 2;
++           const cutoff = Date.now() - capacity / refillPerSecond * 1000 / 2;
+
+[Survived] ArithmeticOperator
+packages/gateway/dist/src/support.js:113:38
+-           const cutoff = Date.now() - (capacity / refillPerSecond) * 1000 * 2;
++           const cutoff = Date.now() - (capacity * refillPerSecond) * 1000 * 2;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/support.js:115:17
+-               if (bucket.updatedAt < cutoff)
++               if (true)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/support.js:115:17
+-               if (bucket.updatedAt < cutoff)
++               if (false)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/support.js:115:17
+-               if (bucket.updatedAt < cutoff)
++               if (bucket.updatedAt <= cutoff)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/support.js:115:17
+-               if (bucket.updatedAt < cutoff)
++               if (bucket.updatedAt >= cutoff)
+
+[Survived] CallExpression
+packages/gateway/dist/src/support.js:116:17
+-                   buckets.delete(key);
++                   ;
+
+[Survived] CallExpression
+packages/gateway/dist/src/support.js:118:5
+-       sweep.unref();
++       ;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/support.js:145:17
+-               if (at !== undefined && at > now)
++               if (true && at > now)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:170:86
+-           const last = (Array.isArray(forwarded) ? forwarded.join(',') : (forwarded ?? '')).split(',').pop()?.trim();
++           const last = (Array.isArray(forwarded) ? forwarded.join(',') : (forwarded ?? "Stryker was here!")).split(',').pop()?.trim();
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:186:19
+-       const [head = '', tail = ''] = address.split('::');
++       const [head = "Stryker was here!", tail = ''] = address.split('::');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:186:30
+-       const [head = '', tail = ''] = address.split('::');
++       const [head = '', tail = "Stryker was here!"] = address.split('::');
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/support.js:188:44
+-       const right = tail ? tail.split(':') : [];
++       const right = tail ? tail.split(':') : ["Stryker was here"];
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:189:35
+-       const full = address.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
++       const full = address.includes("") ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:189:112
+-       const full = address.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
++       const full = address.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill(""), ...right] : left;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:190:49
+-       return `${full.slice(0, 4).map((h) => (h || '0').toLowerCase().replace(/^0+(?=.)/, '')).join(':')}::/64`;
++       return `${full.slice(0, 4).map((h) => (h || "").toLowerCase().replace(/^0+(?=.)/, '')).join(':')}::/64`;
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/support.js:220:29
+-       const accepted = String(res.req?.headers['accept-encoding'] ?? '')
++       const accepted = String(res.req.headers['accept-encoding'] ?? '')
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:220:68
+-       const accepted = String(res.req?.headers['accept-encoding'] ?? '')
++       const accepted = String(res.req?.headers['accept-encoding'] ?? "Stryker was here!")
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:224:32
+-       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
++       const sent = timing().span("", () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/support.js:224:98
+-       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
++       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, {}) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/support.js:224:108
+-       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
++       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: {} }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/support.js:224:188
+-       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
++       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, {}) : payload);
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/support.js:234:13
+-       res.end(res.req?.method === 'HEAD' ? undefined : sent);
++       res.end(res.req.method === 'HEAD' ? undefined : sent);
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/support.js:238:54
+-   export function createMemoryRevocationList(initial = []) {
++   export function createMemoryRevocationList(initial = ["Stryker was here"]) {
+
+Ran 0.95 tests per mutant on average.
+------------|------------------|----------|-----------|------------|----------|----------|
+            | % Mutation score |          |           |            |          |          |
+File        |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+All files   |  90.50 |   90.50 |      305 |        19 |         34 |        0 |        0 |
+ support.js |  90.50 |   90.50 |      305 |        19 |         34 |        0 |        0 |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m19:27:03 (1107809) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final2-rest/support.json
+[32m19:27:03 (1107809) INFO MutationTestExecutor[39m Done in 36 minutes and 14 seconds.
+[32m19:27:03 (1107809) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-support/backup-AxjulT.
+mutation support: 324/358 killed (90.5 %), 34 survivors, 2187 s
+[32m19:27:16 (1698850) INFO ProjectReader[39m Found 1 of 3568 file(s) to be mutated.
+[32m19:27:17 (1698850) INFO Instrumenter[39m Instrumented 1 source file(s) with 325 mutant(s)
+[32m19:27:17 (1698850) INFO ConcurrencyTokenProvider[39m Creating 12 test runner process(es).
+[32m19:27:17 (1698850) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-provenance/backup-6aE9xL
+[32m19:27:17 (1698850) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m19:28:36 (1698850) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 1 minute and 18 seconds (net 78912 ms, overhead 2 ms).
+
+All tests
+  ✓ All tests (killed 309)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:36:37
+-           entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
++           entries.sort(([a], [b]) => (a <= b ? -1 : a > b ? 1 : 0));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:36:50
+-           entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
++           entries.sort(([a], [b]) => (a < b ? -1 : true ? 1 : 0));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:36:50
+-           entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
++           entries.sort(([a], [b]) => (a < b ? -1 : false ? 1 : 0));
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:36:50
+-           entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
++           entries.sort(([a], [b]) => (a < b ? -1 : a >= b ? 1 : 0));
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:36:50
+-           entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
++           entries.sort(([a], [b]) => (a < b ? -1 : a <= b ? 1 : 0));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:44:9
+-       if (at < 1 || !KID.test(kid))
++       if (false || !KID.test(kid))
+
+[Survived] MethodExpression
+packages/gateway/dist/src/provenance.js:46:29
+-       const raw = Buffer.from(spec.slice(at + 1).trim(), 'base64url');
++       const raw = Buffer.from(spec.slice(at + 1), 'base64url');
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:92:12
+-       return sig.length === 64 && edVerify(null, bytes, key.key, sig) ? { ok: true, kid: key.kid } : { ok: false, reason: 'the provenance signature does not verify' };
++       return true && edVerify(null, bytes, key.key, sig) ? { ok: true, kid: key.kid } : { ok: false, reason: 'the provenance signature does not verify' };
+
+[Survived] StringLiteral
+packages/gateway/dist/src/provenance.js:125:56
+-           const lock = JSON.parse(readFileSync(lockPath, 'utf8'));
++           const lock = JSON.parse(readFileSync(lockPath, ""));
+
+[Survived] Regex
+packages/gateway/dist/src/provenance.js:131:23
+-               const m = /^(sha512|sha384|sha256|sha1)-(.+)$/.exec(info.integrity ?? '');
++               const m = /^(sha512|sha384|sha256|sha1)-(.+)/.exec(info.integrity ?? '');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/provenance.js:131:83
+-               const m = /^(sha512|sha384|sha256|sha1)-(.+)$/.exec(info.integrity ?? '');
++               const m = /^(sha512|sha384|sha256|sha1)-(.+)$/.exec(info.integrity ?? "Stryker was here!");
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:138:28
+-       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
++       unique.sort((a, b) => (a.purl <= b.purl ? -1 : a.purl > b.purl ? 1 : 0));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:138:51
+-       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
++       unique.sort((a, b) => (a.purl < b.purl ? -1 : true ? 1 : 0));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:138:51
+-       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
++       unique.sort((a, b) => (a.purl < b.purl ? -1 : false ? 1 : 0));
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:138:51
+-       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
++       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl >= b.purl ? 1 : 0));
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:138:51
+-       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
++       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl <= b.purl ? 1 : 0));
+
+Ran 1.00 tests per mutant on average.
+---------------|------------------|----------|-----------|------------|----------|----------|
+               | % Mutation score |          |           |            |          |          |
+File           |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+All files      |  95.08 |   95.08 |      309 |         0 |         16 |        0 |        0 |
+ provenance.js |  95.08 |   95.08 |      309 |         0 |         16 |        0 |        0 |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m19:50:14 (1698850) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final2-rest/provenance.json
+[32m19:50:14 (1698850) INFO MutationTestExecutor[39m Done in 22 minutes and 57 seconds.
+[32m19:50:14 (1698850) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-provenance/backup-6aE9xL.
+mutation provenance: 309/325 killed (95.08 %), 16 survivors, 1387 s
+[32m19:50:23 (2361383) INFO ProjectReader[39m Found 1 of 3568 file(s) to be mutated.
+[32m19:50:23 (2361383) INFO Instrumenter[39m Instrumented 1 source file(s) with 450 mutant(s)
+[32m19:50:23 (2361383) INFO ConcurrencyTokenProvider[39m Creating 12 test runner process(es).
+[32m19:50:23 (2361383) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-policies/backup-cHxJ6O
+[32m19:50:23 (2361383) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m19:50:46 (2361383) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 23 seconds (net 23100 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 430)
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:197:21
+-               return (spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max);
++               return (true && n < spec.min) || (spec.max !== undefined && n > spec.max);
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:197:65
+-               return (spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max);
++               return (spec.min !== undefined && n < spec.min) || (true && n > spec.max);
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:203:9
+-           default:
+-               return false;
++           default:
+
+[Survived] ArrayDeclaration
+packages/server/dist/src/index.js:494:64
+-               return Boolean(session.userId) && (policy.roles ?? []).some((r) => session.roles?.includes(r));
++               return Boolean(session.userId) && (policy.roles ?? ["Stryker was here"]).some((r) => session.roles?.includes(r));
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:547:74
+-                   if (!session.userId && !options.isPublic?.(scopeView) && spec.policy?.public !== true)
++                   if (!session.userId && !options.isPublic?.(scopeView) && spec.policy.public !== true)
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:562:29
+-                           if (!Array.isArray(value))
++                           if (false)
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:578:118
+-                                       return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
++                                       return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: "" };
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:592:79
+-                       return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: 'none' };
++                       return { ok: false, code: 'FORBIDDEN', message: framework(""), recovery: 'none' };
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:592:103
+-                       return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: 'none' };
++                       return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: "" };
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:604:34
+-                       const refs = spec.policy?.refs ?? {};
++                       const refs = spec.policy.refs ?? {};
+
+[Survived] ArrayDeclaration
+packages/server/dist/src/index.js:609:71
+-                                   for (const column of field.columns ?? [])
++                                   for (const column of field.columns ?? ["Stryker was here"])
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:615:36
+-                           const fn = options.scopes?.[kind];
++                           const fn = options.scopes[kind];
+
+[Survived] ArrayDeclaration
+packages/server/dist/src/index.js:639:36
+-                           ...changes([]),
++                           ...changes(["Stryker was here"]),
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:664:21
+-                   if (spec.policy?.effect === 'read') {
++                   if (spec.policy.effect === 'read') {
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:682:107
+-                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
++                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(false ? { stateVersion: result.version } : {}) };
+
+[Survived] ObjectLiteral
+packages/server/dist/src/index.js:682:138
+-                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
++                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? {} : {}) };
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:685:21
+-                   if (ops.length === 0)
++                   if (false)
+
+[Survived] ArrowFunction
+packages/server/dist/src/index.js:686:62
+-                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear', zoneId })));
++                       ops.push(...statusZones(event.event).map(() => undefined));
+
+[Survived] ObjectLiteral
+packages/server/dist/src/index.js:686:75
+-                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear', zoneId })));
++                       ops.push(...statusZones(event.event).map((zoneId) => ({})));
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:686:81
+-                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear', zoneId })));
++                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: "", zoneId })));
+
+Ran 1.00 tests per mutant on average.
+----------|------------------|----------|-----------|------------|----------|----------|
+          | % Mutation score |          |           |            |          |          |
+File      |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------|--------|---------|----------|-----------|------------|----------|----------|
+All files |  95.56 |   95.56 |      430 |         0 |         20 |        0 |        0 |
+ index.js |  95.56 |   95.56 |      430 |         0 |         20 |        0 |        0 |
+----------|--------|---------|----------|-----------|------------|----------|----------|
+[32m20:07:12 (2361383) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final2-rest/policies.json
+[32m20:07:12 (2361383) INFO MutationTestExecutor[39m Done in 16 minutes and 49 seconds.
+[32m20:07:12 (2361383) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-policies/backup-cHxJ6O.
+mutation policies: 430/450 killed (95.56 %), 20 survivors, 1018 s
+[32m20:07:21 (2812965) INFO ProjectReader[39m Found 4 of 3568 file(s) to be mutated.
+[32m20:07:21 (2812965) INFO Instrumenter[39m Instrumented 4 source file(s) with 1239 mutant(s)
+[32m20:07:21 (2812965) INFO ConcurrencyTokenProvider[39m Creating 12 test runner process(es).
+[32m20:07:21 (2812965) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-protocol/backup-KAqxiz
+[32m20:07:21 (2812965) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m20:07:25 (2812965) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 3 seconds (net 3445 ms, overhead 0 ms).
+
+All tests
+  ✓ All tests (killed 1204)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/grammar.js:105:9
+-       if (value !== value.trim() || CONTROL_OR_SPACE.test(value))
++       if (false || CONTROL_OR_SPACE.test(value))
+
+[Survived] MethodExpression
+packages/protocol/dist/src/grammar.js:105:19
+-       if (value !== value.trim() || CONTROL_OR_SPACE.test(value))
++       if (value !== value || CONTROL_OR_SPACE.test(value))
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:8:69
+-   export const isInt = (v, min = 0, max = Number.MAX_SAFE_INTEGER) => typeof v === 'number' && Number.isSafeInteger(v) && v >= min && v <= max;
++   export const isInt = (v, min = 0, max = Number.MAX_SAFE_INTEGER) => true && Number.isSafeInteger(v) && v >= min && v <= max;
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:32:21
+-   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? null : 'number');
++   const num = (v) => (true && Number.isFinite(v) ? null : 'number');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:34:112
+-   const list = (rule, max = MAX_ROW_SLOTS) => (v) => Array.isArray(v) && v.length <= max ? (v.map((x) => rule(x, '')).find((p) => p) ?? null) : 'list';
++   const list = (rule, max = MAX_ROW_SLOTS) => (v) => Array.isArray(v) && v.length <= max ? (v.map((x) => rule(x, "Stryker was here!")).find((p) => p) ?? null) : 'list';
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:65:32
+-       if (!Array.isArray(ref) || ref.length < 1 || !isInt(ref[0], 0, MAX_TEXT_INDEX))
++       if (!Array.isArray(ref) || false || !isInt(ref[0], 0, MAX_TEXT_INDEX))
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:82:85
+-       const text = form.replace(/\{(\d)\}/g, (_m, n) => args[n] ?? ((missing = true), ''));
++       const text = form.replace(/\{(\d)\}/g, (_m, n) => args[n] ?? ((missing = true), "Stryker was here!"));
+
+[Survived] OptionalChaining
+packages/protocol/dist/src/wire.js:191:58
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (!row || !Array.isArray(value) || value.length > (zone.collection?.maxItems ?? 0))
+
+[Survived] OptionalChaining
+packages/protocol/dist/src/wire.js:191:58
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (!row || !Array.isArray(value) || value.length > (zone?.collection.maxItems ?? 0))
+
+[Survived] OptionalChaining
+packages/protocol/dist/src/wire.js:202:79
+-               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
++               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c].maxLength ?? LIMITS.maxInputLength) : 'string';
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:227:9
+-       if (item.text !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:229:9
+-       if (item.disabled !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:231:9
+-       if (item.values !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:233:9
+-       if (item.numbers !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:235:9
+-       if (item.enums !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:241:9
+-       if (state.text !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:243:9
+-       if (state.disabled !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:245:9
+-       if (state.status !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:247:9
+-       if (state.value !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:249:9
+-       if (state.amountCents !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:251:9
+-       if (state.overlay !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:253:9
+-       if (state.number !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:306:13
+-           ...(error.retryAfterMs === undefined ? {} : { w: error.retryAfterMs }),
++           ...(false ? {} : { w: error.retryAfterMs }),
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:305:13
+-           ...(error.stateVersion === undefined ? {} : { v: error.stateVersion }),
++           ...(false ? {} : { v: error.stateVersion }),
+
+Ran 0.99 tests per mutant on average.
+------------|------------------|----------|-----------|------------|----------|----------|
+            | % Mutation score |          |           |            |          |          |
+File        |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+All files   |  98.06 |   98.06 |     1204 |        11 |         24 |        0 |        0 |
+ codes.js   | 100.00 |  100.00 |       83 |         6 |          0 |        0 |        0 |
+ grammar.js |  98.81 |   98.81 |      161 |         5 |          2 |        0 |        0 |
+ lean.js    |  98.39 |   98.39 |      183 |         0 |          3 |        0 |        0 |
+ wire.js    |  97.61 |   97.61 |      777 |         0 |         19 |        0 |        0 |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m20:20:32 (2812965) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final2-rest/protocol.json
+[32m20:20:32 (2812965) INFO MutationTestExecutor[39m Done in 13 minutes and 11 seconds.
+[32m20:20:32 (2812965) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-protocol/backup-KAqxiz.
+mutation protocol: 1215/1239 killed (98.06 %), 24 survivors, 802 s
+[32m20:20:44 (3043778) INFO ProjectReader[39m Found 1 of 3568 file(s) to be mutated.
+[32m20:20:44 (3043778) INFO Instrumenter[39m Instrumented 1 source file(s) with 460 mutant(s)
+[32m20:20:44 (3043778) INFO ConcurrencyTokenProvider[39m Creating 12 test runner process(es).
+[32m20:20:45 (3043778) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-projector/backup-JbuuuV
+[32m20:20:45 (3043778) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m20:20:56 (3043778) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 10 seconds (net 10967 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 450)
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:54:158
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : ["Stryker was here"];
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:70:13
+-           if (tagEnd < 0)
++           if (tagEnd <= 0)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:80:13
+-           if (close < 0)
++           if (close <= 0)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:99:9
+-       if (typeof value !== 'number' || !Number.isFinite(value))
++       if (false || !Number.isFinite(value))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:106:9
+-       if (typeof value !== 'string' || !ITEM_KEY.test(value))
++       if (false || !ITEM_KEY.test(value))
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:174:111
+-               return (zone.status === 'error' || zone.status === 'success') && zone.text ? ['status', 'text'] : [];
++               return (zone.status === 'error' || zone.status === 'success') && zone.text ? ['status', 'text'] : ["Stryker was here"];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:186:37
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => true && p.h === 'disabled'))
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:186:50
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => typeof p !== "" && p.h === 'disabled'))
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:188:27
+-       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
++       return (zone.items ?? ["Stryker was here"]).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:220:18
+-           else if (slot.kind === 'select')
++           else if (true)
+
+Ran 1.00 tests per mutant on average.
+--------------|------------------|----------|-----------|------------|----------|----------|
+              | % Mutation score |          |           |            |          |          |
+File          |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+--------------|--------|---------|----------|-----------|------------|----------|----------|
+All files     |  97.83 |   97.83 |      450 |         0 |         10 |        0 |        0 |
+ projector.js |  97.83 |   97.83 |      450 |         0 |         10 |        0 |        0 |
+--------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m20:32:00 (3043778) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final2-rest/projector.json
+[32m20:32:00 (3043778) INFO MutationTestExecutor[39m Done in 11 minutes and 16 seconds.
+[32m20:32:00 (3043778) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-projector/backup-JbuuuV.
+mutation projector: 450/460 killed (97.83 %), 10 survivors, 687 s
+[32m20:32:10 (3348249) INFO ProjectReader[39m Found 1 of 3568 file(s) to be mutated.
+[32m20:32:10 (3348249) INFO Instrumenter[39m Instrumented 1 source file(s) with 298 mutant(s)
+[32m20:32:10 (3348249) INFO ConcurrencyTokenProvider[39m Creating 12 test runner process(es).
+[32m20:32:10 (3348249) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-sessions/backup-sBwDIE
+[32m20:32:10 (3348249) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m20:32:21 (3348249) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 10 seconds (net 10913 ms, overhead 0 ms).
+
+All tests
+  ✓ All tests (killed 288)
+
+[Survived] CallExpression
+packages/gateway/dist/src/session-store.js:81:5
+-       sweeper.unref();
++       ;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:85:17
+-               if (anonymous.size >= maxAnonymous)
++               if (true)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:90:13
+-           if (rows.size >= max)
++           if (true)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:109:17
+-               if (!isSessionId(id))
++               if (false)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:125:17
+-               if (previousId && isSessionId(previousId))
++               if (true)
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/session-store.js:125:17
+-               if (previousId && isSessionId(previousId))
++               if (previousId || isSessionId(previousId))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:130:17
+-               if (isSessionId(id))
++               if (true)
+
+[Survived] BlockStatement
+packages/gateway/dist/src/session-store.js:143:23
+-           async close() {
+-               clearInterval(sweeper);
+-           },
++           async close() {},
+
+[Survived] CallExpression
+packages/gateway/dist/src/session-store.js:144:13
+-               clearInterval(sweeper);
++               ;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:163:17
+-               if (!isSessionId(id))
++               if (false)
+
+Ran 1.00 tests per mutant on average.
+------------------|------------------|----------|-----------|------------|----------|----------|
+                  | % Mutation score |          |           |            |          |          |
+File              |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files         |  96.64 |   96.64 |      288 |         0 |         10 |        0 |        0 |
+ session-store.js |  96.64 |   96.64 |      288 |         0 |         10 |        0 |        0 |
+------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m20:38:41 (3348249) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final2-rest/sessions.json
+[32m20:38:41 (3348249) INFO MutationTestExecutor[39m Done in 6 minutes and 32 seconds.
+[32m20:38:41 (3348249) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-sessions/backup-sBwDIE.
+mutation sessions: 288/298 killed (96.64 %), 10 survivors, 402 s
+mutation: 3197/3315 killed (96.44 %)
+exit 0

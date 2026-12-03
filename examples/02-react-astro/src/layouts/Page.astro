@@ -1,0 +1,41 @@
+---
+// One document per page. The session check already happened in the middleware.
+import '@luxel-examples/app-template/styles.css';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" data-variant="02-react-astro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} · Banca Demo · Baseline 2 (React + Astro)</title>
+  </head>
+  <body>
+    <slot />
+    <script>
+      // Benchmark report, framework-free: the page is interactive once every
+      // island has hydrated (Astro drops the `ssr` attribute), or right away
+      // when the page has no islands.
+      import { markInteractive } from '@luxel-examples/app-template/metrics';
+
+      const variant = document.documentElement.dataset.variant ?? 'unknown';
+      const pending = (): number => document.querySelectorAll('astro-island[ssr]').length;
+      if (pending() === 0) {
+        markInteractive(variant);
+      } else {
+        const observer = new MutationObserver(() => {
+          if (pending() > 0) return;
+          observer.disconnect();
+          markInteractive(variant);
+        });
+        observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['ssr'] });
+      }
+    </script>
+  </body>
+</html>

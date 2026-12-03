@@ -1,0 +1,60 @@
+{
+  "seed": 20261202,
+  "inputs": 1000000,
+  "accepted": 362291,
+  "refused": 637709,
+  "mutated": {
+    "inputs": 599200,
+    "accepted": 55389
+  },
+  "byContext": {
+    "g": {
+      "inputs": 111085,
+      "accepted": 50452
+    },
+    "div": {
+      "inputs": 444628,
+      "accepted": 158528
+    },
+    "select": {
+      "inputs": 110957,
+      "accepted": 29513
+    },
+    "template": {
+      "inputs": 110970,
+      "accepted": 38058
+    },
+    "ul": {
+      "inputs": 111339,
+      "accepted": 41583
+    },
+    "tbody": {
+      "inputs": 111021,
+      "accepted": 44157
+    }
+  },
+  "engines": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "compared": 362291,
+      "discrepancies": 0
+    },
+    "firefox": {
+      "version": "159.0",
+      "compared": 362291,
+      "discrepancies": 0
+    },
+    "webkit": {
+      "version": "27.2",
+      "compared": 362291,
+      "discrepancies": 0
+    }
+  },
+  "discrepancies": [],
+  "control": {
+    "html": "<tr><td>x</td></tr>",
+    "seen": true
+  },
+  "started": "2026-12-03T02:52:44.045Z",
+  "finished": "2026-12-03T02:54:52.486Z"
+}

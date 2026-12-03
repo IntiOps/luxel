@@ -1,0 +1,367 @@
+{
+  "description": "The compiled slot map of login, checked against its manifest.",
+  "message": {
+    "type": "SlotMap",
+    "viewId": "login",
+    "slots": [
+      {
+        "slot": 0,
+        "zone": "username",
+        "kind": "attr",
+        "attr": "disabled",
+        "path": "username.disabled",
+        "escape": "boolean"
+      },
+      {
+        "slot": 1,
+        "zone": "password",
+        "kind": "attr",
+        "attr": "disabled",
+        "path": "password.disabled",
+        "escape": "boolean"
+      },
+      {
+        "slot": 2,
+        "zone": "submit",
+        "kind": "attr",
+        "attr": "disabled",
+        "path": "submit.disabled",
+        "escape": "boolean"
+      },
+      {
+        "slot": 3,
+        "zone": "error",
+        "kind": "status",
+        "path": "error.status",
+        "escape": "text",
+        "message": {
+          "el": "p",
+          "error": "notice notice--error",
+          "success": "notice notice--success"
+        }
+      }
+    ]
+  },
+  "manifest": {
+    "vsa": "0.7.0",
+    "type": "StaticManifest",
+    "manifestVersion": "1.0.0",
+    "viewId": "login",
+    "title": "Iniciar sesión",
+    "requires": [
+      {
+        "name": "zone.text",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.input",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.action",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.status",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [
+      {
+        "name": "render.dom",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "render.canvas",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "a11y.semantic-bridge",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "projection.slots",
+        "version": "^1.0.0"
+      }
+    ],
+    "trustDomain": "self",
+    "dataClass": "internal",
+    "zones": [
+      {
+        "zoneId": "brand",
+        "kind": "text",
+        "label": "Banca Demo"
+      },
+      {
+        "zoneId": "title",
+        "kind": "text",
+        "label": "Inicia sesión"
+      },
+      {
+        "zoneId": "subtitle",
+        "kind": "text",
+        "label": "Accede a tus cuentas y autoriza pagos."
+      },
+      {
+        "zoneId": "username",
+        "kind": "input",
+        "label": "Usuario",
+        "input": {
+          "inputType": "text",
+          "maxLength": 64,
+          "required": true,
+          "autocomplete": "username"
+        }
+      },
+      {
+        "zoneId": "password",
+        "kind": "input",
+        "label": "Contraseña",
+        "input": {
+          "inputType": "secret",
+          "maxLength": 128,
+          "required": true,
+          "autocomplete": "current-password"
+        }
+      },
+      {
+        "zoneId": "submit",
+        "kind": "action",
+        "label": "Entrar",
+        "action": {
+          "event": "session.login",
+          "statusZone": "error",
+          "busyLabel": "Verificando…"
+        }
+      },
+      {
+        "zoneId": "error",
+        "kind": "status"
+      },
+      {
+        "zoneId": "hint",
+        "kind": "text",
+        "label": "Demo: demo / luxel-demo. La sesión vive en una cookie HttpOnly: ningún script de la página puede leerla."
+      }
+    ],
+    "events": [
+      {
+        "event": "session.login",
+        "fields": [
+          {
+            "name": "username",
+            "type": "text"
+          },
+          {
+            "name": "password",
+            "type": "text"
+          }
+        ]
+      }
+    ],
+    "fallbacks": [
+      {
+        "capability": "render.canvas",
+        "use": "render.dom"
+      }
+    ],
+    "messages": {
+      "network": "No se pudo contactar al servidor. Revisa tu conexión e inténtalo de nuevo.",
+      "unexpected": "Ocurrió un error inesperado. Vuelve a cargar la página."
+    },
+    "addresses": [
+      "username",
+      "password",
+      "submit",
+      "error"
+    ],
+    "extensions": {
+      "render.dom@1": {
+        "root": {
+          "el": "div",
+          "class": "login",
+          "children": [
+            {
+              "el": "section",
+              "class": "card login__card",
+              "children": [
+                {
+                  "el": "span",
+                  "class": "brand",
+                  "children": [
+                    {
+                      "el": "span",
+                      "class": "brand__mark",
+                      "children": []
+                    },
+                    {
+                      "zone": "brand",
+                      "el": "span"
+                    }
+                  ]
+                },
+                {
+                  "zone": "title",
+                  "el": "h1",
+                  "class": "login__title"
+                },
+                {
+                  "zone": "subtitle",
+                  "el": "p",
+                  "class": "login__subtitle"
+                },
+                {
+                  "el": "form",
+                  "class": "form",
+                  "children": [
+                    {
+                      "zone": "username"
+                    },
+                    {
+                      "zone": "password"
+                    },
+                    {
+                      "zone": "submit",
+                      "class": "button",
+                      "busyClass": "spinner"
+                    }
+                  ]
+                },
+                {
+                  "zone": "error",
+                  "errorClass": "notice notice--error",
+                  "successClass": "notice notice--success"
+                },
+                {
+                  "zone": "hint",
+                  "el": "p",
+                  "class": "login__hint"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "render.canvas@1": {
+        "template": "/_luxel/a/login.000000000000.svg",
+        "width": 448,
+        "height": 520,
+        "slots": {
+          "brand": {
+            "box": {
+              "x": 66,
+              "y": 30,
+              "w": 350,
+              "h": 24
+            },
+            "font": {
+              "size": 16,
+              "weight": 650
+            }
+          },
+          "title": {
+            "box": {
+              "x": 32,
+              "y": 68,
+              "w": 384,
+              "h": 32
+            },
+            "font": {
+              "size": 22,
+              "weight": 600
+            },
+            "heading": 1
+          },
+          "subtitle": {
+            "box": {
+              "x": 32,
+              "y": 102,
+              "w": 384,
+              "h": 22
+            },
+            "font": {
+              "size": 16,
+              "weight": 400
+            },
+            "color": "muted"
+          },
+          "username": {
+            "box": {
+              "x": 32,
+              "y": 170,
+              "w": 384,
+              "h": 44
+            },
+            "label": {
+              "x": 32,
+              "y": 146,
+              "w": 384,
+              "h": 20
+            },
+            "font": {
+              "size": 16,
+              "weight": 400
+            }
+          },
+          "password": {
+            "box": {
+              "x": 32,
+              "y": 256,
+              "w": 384,
+              "h": 44
+            },
+            "label": {
+              "x": 32,
+              "y": 232,
+              "w": 384,
+              "h": 20
+            },
+            "font": {
+              "size": 16,
+              "weight": 400
+            }
+          },
+          "submit": {
+            "box": {
+              "x": 32,
+              "y": 324,
+              "w": 384,
+              "h": 46
+            },
+            "font": {
+              "size": 16,
+              "weight": 600
+            },
+            "align": "center",
+            "color": "on-accent"
+          },
+          "error": {
+            "box": {
+              "x": 32,
+              "y": 384,
+              "w": 384,
+              "h": 56
+            }
+          },
+          "hint": {
+            "box": {
+              "x": 32,
+              "y": 452,
+              "w": 384,
+              "h": 44
+            },
+            "font": {
+              "size": 13,
+              "weight": 400
+            },
+            "color": "muted"
+          }
+        }
+      },
+      "projection.slots@1": {
+        "template": "/_luxel/a/login.000000000000.html",
+        "map": "/_luxel/a/login.slots.000000000000.json"
+      }
+    }
+  }
+}

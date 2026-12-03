@@ -1,0 +1,51 @@
+{
+  "run": "2026-11-30T17:30:14.564Z",
+  "f6": {
+    "dom": {
+      "duringText": "",
+      "paintedDuring": "",
+      "pixelsAfterFirst": null,
+      "pixelsDuring": null
+    },
+    "visual": {
+      "duringText": "",
+      "paintedDuring": "Destinatario | Monto | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando…",
+      "pixelsAfterFirst": 21518,
+      "pixelsDuring": 0
+    },
+    "visual-pure": {
+      "duringText": "Destinatario | Monto | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando…",
+      "paintedDuring": "Destinatario | Monto | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando… | Autorizando…",
+      "pixelsAfterFirst": 21497,
+      "pixelsDuring": 0
+    }
+  },
+  "f1": {
+    "forcedColors": true,
+    "nodes": [
+      {
+        "zone": "title",
+        "tag": "H1",
+        "color": "rgba(0, 0, 0, 0)",
+        "text": "Transferencia Segura"
+      },
+      {
+        "zone": "balance",
+        "tag": "OUTPUT",
+        "color": "rgba(0, 0, 0, 0)",
+        "text": "Saldo disponible: $1,494.00"
+      },
+      {
+        "zone": "authorize",
+        "tag": "BUTTON",
+        "color": "rgba(0, 0, 0, 0)",
+        "text": "Autorizar Pago"
+      }
+    ]
+  },
+  "pureKeyboard": {
+    "tabReachesCanvas": true,
+    "deviceFailures": [],
+    "restartByKeyboard": 1
+  }
+}

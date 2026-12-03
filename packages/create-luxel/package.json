@@ -1,0 +1,33 @@
+{
+  "name": "create-luxel",
+  "version": "0.1.0-beta.1",
+  "description": "Create an app for Luxel, a framework for CWP (Compiled Web Projection): a static login, a form validated on the server, a paginated table, one screen file per screen, screen tests, an E2E test and luxel check in the build. Run it with `npm create luxel@beta`.",
+  "keywords": [
+    "luxel",
+    "create",
+    "template",
+    "scaffold"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/IntiOps/luxel/tree/main/packages/create-luxel#readme",
+  "bugs": {
+    "url": "https://github.com/IntiOps/luxel/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IntiOps/luxel.git",
+    "directory": "packages/create-luxel"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "bin": {
+    "create-luxel": "./bin.mjs"
+  },
+  "files": [
+    "bin.mjs",
+    "template",
+    "NOTICE"
+  ]
+}

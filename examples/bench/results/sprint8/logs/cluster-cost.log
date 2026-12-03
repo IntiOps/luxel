@@ -1,0 +1,6 @@
+cluster (3 nodes) /dom/secure-transfer {"requests":3000,"errors":0,"perSecond":4152.6,"p50":11.27,"p95":18.52,"p99":22.74}
+cluster (3 nodes) /dom/dashboard {"requests":3000,"errors":0,"perSecond":1252.9,"p50":39.28,"p95":54.77,"p99":60.06}
+cluster (3 nodes) /dom/transactions {"requests":3000,"errors":0,"perSecond":926.7,"p50":52.31,"p95":76.52,"p99":85.03}
+one node /dom/secure-transfer {"requests":3000,"errors":0,"perSecond":1717,"p50":28.19,"p95":34.83,"p99":41.75}
+one node /dom/dashboard {"requests":3000,"errors":0,"perSecond":696.5,"p50":70.3,"p95":79.95,"p99":84.65}
+one node /dom/transactions {"requests":3000,"errors":0,"perSecond":507.5,"p50":96.48,"p95":109.04,"p99":112.52}

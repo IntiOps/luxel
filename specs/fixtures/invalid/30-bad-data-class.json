@@ -1,0 +1,86 @@
+{
+  "description": "dataClass is a closed set",
+  "message": {
+    "vsa": "0.6.0",
+    "type": "StaticManifest",
+    "manifestVersion": "1.0.0",
+    "viewId": "transfer",
+    "title": "Transferencia Segura",
+    "requires": [
+      {
+        "name": "zone.text",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.input",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.action",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [
+      {
+        "name": "zone.overlay",
+        "version": "~1.1.0"
+      }
+    ],
+    "trustDomain": "self",
+    "dataClass": "secret",
+    "zones": [
+      {
+        "zoneId": "balance",
+        "kind": "money",
+        "label": "Saldo disponible"
+      },
+      {
+        "zoneId": "recipient",
+        "kind": "input",
+        "label": "Destinatario",
+        "input": {
+          "inputType": "text",
+          "maxLength": 80,
+          "required": true
+        }
+      },
+      {
+        "zoneId": "amount",
+        "kind": "input",
+        "label": "Monto",
+        "input": {
+          "inputType": "money",
+          "maxLength": 16,
+          "required": true
+        }
+      },
+      {
+        "zoneId": "authorize",
+        "kind": "action",
+        "label": "Autorizar Pago",
+        "action": {
+          "event": "transfer.submit"
+        }
+      },
+      {
+        "zoneId": "result",
+        "kind": "status"
+      }
+    ],
+    "events": [
+      {
+        "event": "transfer.submit",
+        "fields": [
+          {
+            "name": "recipient",
+            "type": "text"
+          },
+          {
+            "name": "amount",
+            "type": "text"
+          }
+        ]
+      }
+    ]
+  }
+}

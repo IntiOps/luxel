@@ -1,0 +1,7 @@
+== start 2026-12-01T06:40:28-05:00
+== timing (4G, h2 bytes, headers, provenance cost) 2026-12-01T06:40:28-05:00
+== dev reload (lab) 2026-12-01T08:35:36-05:00
+== pilot measure 2026-12-01T08:36:07-05:00
+pilot-bench FAILED (see /work/logs/pilot-bench.log)
+== pilot dev reload 2026-12-01T08:37:12-05:00
+== done 2026-12-01T08:37:55-05:00

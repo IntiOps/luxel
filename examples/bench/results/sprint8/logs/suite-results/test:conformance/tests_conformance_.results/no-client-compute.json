@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "core",
+    "collection",
+    "forms",
+    "numeric",
+    "dynamic"
+  ],
+  "sites": []
+}

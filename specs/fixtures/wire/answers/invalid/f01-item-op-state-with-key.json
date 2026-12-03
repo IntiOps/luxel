@@ -1,0 +1,18 @@
+{
+  "description": "Sprint 11 (SEC-FUZZ-DIFF): the state of an item op carries no key of its own (it would rename the item and could duplicate a key)",
+  "message": [
+    5,
+    [
+      [
+        5,
+        "d07",
+        {
+          "k": "d08",
+          "t": "x"
+        }
+      ]
+    ]
+  ],
+  "addressing": "index",
+  "expect": "k"
+}

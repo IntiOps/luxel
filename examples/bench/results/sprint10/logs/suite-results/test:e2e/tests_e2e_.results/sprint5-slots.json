@@ -1,0 +1,109 @@
+{
+  "run": "2026-11-30T21:34:11.950Z",
+  "resume": {
+    "/dom/secure-transfer": {
+      "added": 0,
+      "removed": 0,
+      "text": 0,
+      "attributes": [
+        "div[data-aegis-phase]"
+      ],
+      "violations": [],
+      "shifts": 0
+    },
+    "/dom/device-panel": {
+      "added": 0,
+      "removed": 0,
+      "text": 0,
+      "attributes": [
+        "div[data-aegis-phase]"
+      ],
+      "violations": [],
+      "shifts": 0
+    },
+    "/dom/multi": {
+      "added": 0,
+      "removed": 0,
+      "text": 0,
+      "attributes": [
+        "div[data-aegis-phase]",
+        "div[data-aegis-phase]"
+      ],
+      "violations": [],
+      "shifts": 0
+    },
+    "/dom/login": {
+      "added": 0,
+      "removed": 0,
+      "text": 0,
+      "attributes": [
+        "div[data-aegis-phase]"
+      ],
+      "violations": [],
+      "shifts": 0
+    }
+  },
+  "noDup": {
+    "/dom/secure-transfer": [
+      {
+        "view": "secure-transfer",
+        "slotTexts": 2,
+        "keys": [
+          "v",
+          "t",
+          "c"
+        ],
+        "dup": []
+      }
+    ],
+    "/dom/device-panel": [
+      {
+        "view": "device-panel",
+        "slotTexts": 33,
+        "keys": [
+          "v",
+          "t",
+          "c"
+        ],
+        "dup": []
+      }
+    ],
+    "/dom/multi": [
+      {
+        "view": "secure-transfer",
+        "slotTexts": 2,
+        "keys": [
+          "v",
+          "t",
+          "c"
+        ],
+        "dup": []
+      },
+      {
+        "view": "device-panel",
+        "slotTexts": 33,
+        "keys": [
+          "v",
+          "t",
+          "c"
+        ],
+        "dup": []
+      }
+    ]
+  },
+  "security": {
+    "publicFiles": [
+      "/_aegis/m/secure-transfer.6d41b8187b37.json",
+      "/_aegis/a/secure-transfer.7689a3fe9f5f.html",
+      "/_aegis/a/secure-transfer.slots.ce65e210becc.json"
+    ],
+    "templatesInConfig": 20,
+    "hostileValid": 6,
+    "hostileRefusedStatus": 500
+  },
+  "updateTouched": [
+    "devices#d14",
+    "restart",
+    "selected"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Rate limited requires retry with a delay",
+  "migratedFrom": "valid/19-error-rate-limited.json (0.5 ErrorResponse)",
+  "message": {
+    "e": "RATE_LIMITED",
+    "m": "Demasiadas solicitudes.",
+    "r": "retry",
+    "w": 2000
+  }
+}

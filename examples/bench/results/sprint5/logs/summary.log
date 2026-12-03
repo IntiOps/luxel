@@ -1,0 +1,48 @@
+| 03-aegis-dom [slots] | 1.679 | 2.252 | 1.775 | 0.8 | 2113 |
+| 03-aegis [sprint4 model] (informative) | 4.297 | 5.073 | 4.41 | 3.05 | 1310 |
+| 03-aegis-dom device-panel [slots] (informative) | 2.651 | 3.335 | 2.736 | 1.29 | 5266 |
+
+H-SLOT-COST: Aegis p50 / Astro p50 = **0.507** (refuted if > 0.25).
+
+## Criteria computed from the measurements
+
+```json
+{
+  "H-BOOT v2": {
+    "aegisDom": 395.8,
+    "astro": 363.1,
+    "ratio": 1.09,
+    "verdict": "PARTIALLY VERIFIED",
+    "samples": {
+      "aegis": [
+        396.1,
+        392.2,
+        399.9,
+        395.8,
+        394.1
+      ],
+      "astro": [
+        375.1,
+        362.566,
+        362.4,
+        375.7,
+        363.1
+      ]
+    }
+  },
+  "H-INTERACTIVE": {
+    "aegisDom": 356.5,
+    "astro": 870,
+    "verdict": "VERIFIED"
+  },
+  "sprint4ModelInSameRun": {
+    "coldFvp": 512.7,
+    "coldInteractiveFromTtfb": 371.39999985694885
+  },
+  "H-SLOT-COST": {
+    "ratio": 0.507,
+    "verdict": "REFUTED"
+  }
+}
+```
+

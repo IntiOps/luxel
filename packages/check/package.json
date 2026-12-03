@@ -1,0 +1,52 @@
+{
+  "name": "@luxel-framework/check",
+  "version": "0.1.0-beta.1",
+  "description": "luxel check: verifiable policies for a Luxel app (JS budget per view, ASEF = 0, bounded collections, payload size, allowed events and components, exposure) and the gate for dynamic surfaces (untrusted UI from an agent), refused before they are projected. Same diagnostic codes as the compiler (LUXEL-E…), text and JSON. No esbuild: usable by the host at run time. The structural markup check of compiled templates (an HTML5 parser, parse5, and allowlists; ADR-054). Part of Luxel, a framework for CWP (Compiled Web Projection).",
+  "keywords": [
+    "luxel",
+    "policy",
+    "security",
+    "asef"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/IntiOps/luxel/tree/main/packages/check#readme",
+  "bugs": {
+    "url": "https://github.com/IntiOps/luxel/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IntiOps/luxel.git",
+    "directory": "packages/check"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./package.json": "./package.json",
+    "./diagnostics": {
+      "types": "./dist/src/diagnostics.d.ts",
+      "default": "./dist/src/diagnostics.js"
+    },
+    "./markup": {
+      "types": "./dist/src/markup.d.ts",
+      "default": "./dist/src/markup.js"
+    }
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@luxel-framework/protocol": "file:../protocol",
+    "parse5": "8.1.1"
+  },
+  "files": [
+    "dist/src",
+    "NOTICE",
+    "!**/*.map"
+  ]
+}

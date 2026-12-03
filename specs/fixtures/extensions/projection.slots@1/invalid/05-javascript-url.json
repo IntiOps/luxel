@@ -1,0 +1,251 @@
+{
+  "description": "A javascript: URL never travels.",
+  "message": {
+    "vsa": "0.6.0",
+    "type": "StaticManifest",
+    "manifestVersion": "2.0.0",
+    "viewId": "device-panel",
+    "title": "Panel de dispositivos",
+    "requires": [
+      {
+        "name": "zone.text",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.action",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.status",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.collection",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [
+      {
+        "name": "render.dom",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "render.canvas",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "a11y.semantic-bridge",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "projection.slots",
+        "version": "^1.0.0"
+      }
+    ],
+    "trustDomain": "self",
+    "dataClass": "internal",
+    "zones": [
+      {
+        "zoneId": "title",
+        "kind": "text",
+        "label": "Panel de dispositivos"
+      },
+      {
+        "zoneId": "summary",
+        "kind": "text"
+      },
+      {
+        "zoneId": "devices",
+        "kind": "collection",
+        "label": "Dispositivos",
+        "collection": {
+          "itemKind": "action",
+          "maxItems": 30,
+          "action": {
+            "event": "device.select",
+            "statusZone": "result"
+          }
+        }
+      },
+      {
+        "zoneId": "selected",
+        "kind": "text"
+      },
+      {
+        "zoneId": "restart",
+        "kind": "action",
+        "label": "Reiniciar dispositivo",
+        "action": {
+          "event": "device.restart",
+          "statusZone": "result",
+          "busyLabel": "Reiniciando…"
+        }
+      },
+      {
+        "zoneId": "result",
+        "kind": "status"
+      }
+    ],
+    "events": [
+      {
+        "event": "device.select",
+        "fields": [],
+        "param": {
+          "type": "key",
+          "collection": "devices"
+        }
+      },
+      {
+        "event": "device.restart",
+        "fields": []
+      }
+    ],
+    "fallbacks": [
+      {
+        "capability": "render.canvas",
+        "use": "render.dom"
+      }
+    ],
+    "messages": {
+      "network": "No se pudo contactar al servidor. Revisa tu conexión e inténtalo de nuevo.",
+      "unexpected": "Ocurrió un error inesperado. Vuelve a cargar la página."
+    },
+    "extensions": {
+      "render.dom@1": {
+        "root": {
+          "el": "main",
+          "class": "devices",
+          "children": [
+            {
+              "el": "section",
+              "class": "card devices__card",
+              "children": [
+                {
+                  "zone": "title",
+                  "el": "h1"
+                },
+                {
+                  "zone": "summary",
+                  "el": "p",
+                  "class": "devices__summary"
+                },
+                {
+                  "zone": "devices",
+                  "class": "devices__grid",
+                  "itemClass": "device"
+                },
+                {
+                  "zone": "selected",
+                  "el": "p",
+                  "class": "devices__selected"
+                },
+                {
+                  "zone": "restart",
+                  "class": "button",
+                  "busyClass": "spinner"
+                },
+                {
+                  "zone": "result",
+                  "errorClass": "notice notice--error",
+                  "successClass": "notice notice--success"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "render.canvas@1": {
+        "template": "/_luxel/a/device-panel.000000000000.svg",
+        "width": 720,
+        "height": 784,
+        "slots": {
+          "title": {
+            "box": {
+              "x": 32,
+              "y": 30,
+              "w": 656,
+              "h": 32
+            },
+            "font": {
+              "size": 20,
+              "weight": 600
+            },
+            "heading": 1
+          },
+          "summary": {
+            "box": {
+              "x": 32,
+              "y": 66,
+              "w": 656,
+              "h": 22
+            },
+            "font": {
+              "size": 14,
+              "weight": 400
+            },
+            "color": "muted"
+          },
+          "devices": {
+            "box": {
+              "x": 32,
+              "y": 108,
+              "w": 656,
+              "h": 472
+            },
+            "font": {
+              "size": 13,
+              "weight": 500
+            },
+            "align": "center",
+            "color": "on-accent",
+            "grid": {
+              "columns": 3,
+              "itemW": 208,
+              "itemH": 40,
+              "gapX": 16,
+              "gapY": 8
+            }
+          },
+          "selected": {
+            "box": {
+              "x": 32,
+              "y": 600,
+              "w": 656,
+              "h": 24
+            },
+            "font": {
+              "size": 15,
+              "weight": 400
+            }
+          },
+          "restart": {
+            "box": {
+              "x": 32,
+              "y": 636,
+              "w": 240,
+              "h": 46
+            },
+            "font": {
+              "size": 16,
+              "weight": 600
+            },
+            "align": "center",
+            "color": "on-accent"
+          },
+          "result": {
+            "box": {
+              "x": 32,
+              "y": 696,
+              "w": 656,
+              "h": 56
+            }
+          }
+        }
+      },
+      "projection.slots@1": {
+        "template": "javascript:alert(1)",
+        "map": "/_luxel/a/device-panel.slots.000000000000.json"
+      }
+    }
+  }
+}

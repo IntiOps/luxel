@@ -1,0 +1,20 @@
+---
+// /transactions-v1 (moved from /transactions in Sprint 8: that path is now Scenario C).
+// Documented worst case for islands, kept as in v1: the 2,000-row table is
+// rendered on the server AND hydrated, because search, filter and sort live in
+// React. The rows travel twice: as HTML and as serialized island props.
+import Page from '../layouts/Page.astro';
+import SessionBar from '../components/SessionBar.astro';
+import AppShell from '@luxel-examples/app-template/components/AppShell';
+import TransactionsView from '@luxel-examples/app-template/views/TransactionsView';
+import { getTransactions } from '../../../shared/server/data.mjs';
+
+const transactions = getTransactions();
+---
+
+<Page title="Movimientos">
+  <AppShell active="transactions">
+    <SessionBar slot="session" />
+    <TransactionsView client:load transactions={transactions} />
+  </AppShell>
+</Page>

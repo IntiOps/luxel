@@ -1,0 +1,10 @@
+{
+  "description": "RATE_LIMITED needs retryAfterMs",
+  "migratedFrom": "invalid/38-rate-limited-without-delay.json (0.5 ErrorResponse)",
+  "message": {
+    "e": "RATE_LIMITED",
+    "m": "x",
+    "r": "retry"
+  },
+  "expect": "retryAfterMs"
+}

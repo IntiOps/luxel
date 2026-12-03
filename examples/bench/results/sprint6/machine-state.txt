@@ -1,0 +1,40 @@
+== before local series 2026-11-29T22:43:39+00:00
+48
+Mem:              94          22          69           0           3          71
+1.05 1.10 1.39 1/3330 12
+nvidia-smi: not available in the container
+%CPU %MEM COMMAND
+33.3  0.0 bash
+ 0.0  0.0 ps
+ 0.0  0.0 head
+== before 4g series 2026-11-29T23:00:10+00:00
+48
+Mem:              94          22          68           0           5          71
+0.71 1.01 1.25 1/3305 6741
+nvidia-smi: not available in the container
+%CPU %MEM COMMAND
+ 0.0  0.0 bash
+ 0.0  0.0 ps
+ 0.0  0.0 head
+== before critical path 2026-11-29T23:30:53+00:00
+48
+Mem:              94          22          67           0           5          71
+1.87 1.60 1.64 2/3371 13965
+nvidia-smi: not available in the container
+%CPU %MEM COMMAND
+ 0.0  0.0 bash
+ 0.0  0.0 ps
+ 0.0  0.0 head
+== before server cost 2026-11-29T23:31:24+00:00
+48
+Mem:              94          22          67           0           5          71
+1.86 1.62 1.65 2/3375 14613
+nvidia-smi: not available in the container
+%CPU %MEM COMMAND
+ 0.0  0.0 bash
+ 0.0  0.0 ps
+ 0.0  0.0 head
+== before server cost (re-run, 0d39b0a) 2026-11-29T23:32:43+00:00
+1.70 1.65 1.66 4/3410 8
+== after 2026-11-29T23:33:11+00:00
+2.49 1.86 1.73 2/3363 141

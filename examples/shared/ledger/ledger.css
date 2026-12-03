@@ -1,0 +1,196 @@
+/* Scenarios B (/dashboard) and C (/transactions): standalone pages, the same look in every
+   implementation (SPEC.md). Loaded after the app template's styles.css and built on its tokens
+   (light and dark come from there). No rule depends on an inline style: the CSPs forbid them. */
+
+.ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.ledger h1 {
+  font-size: 1.5rem;
+}
+
+.ledger__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ledger__caption,
+.ledger__summary {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger__heading {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
+
+/* ── KPI cards ────────────────────────────────────────────────────── */
+
+.ledger-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ledger-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1rem 1.25rem;
+}
+
+.ledger-kpi__label {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.ledger-kpi__value {
+  font-size: 1.5rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Panels ───────────────────────────────────────────────────────── */
+
+.ledger__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.ledger-panel {
+  padding-bottom: 1.25rem;
+}
+
+/* ── Tables ───────────────────────────────────────────────────────── */
+
+.ledger-table-wrap {
+  overflow-x: auto;
+}
+
+.ledger-table th {
+  position: static;
+}
+
+.ledger-table td {
+  white-space: nowrap;
+}
+
+.badge--posted {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+/* ── Chart: one SVG per bar, scaled by its viewBox (0..maxCents) ─── */
+
+.ledger-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledger-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.ledger-bar__plot {
+  display: block;
+  width: 60%;
+  height: 9rem;
+  background: var(--surface-2);
+  border-radius: 4px;
+  /* the rect starts at y = 0 (the top): flipped, the bar grows from the bottom */
+  transform: scaleY(-1);
+}
+
+.ledger-bar__fill {
+  fill: var(--spend);
+}
+
+.ledger-bar__value {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ledger-bar__label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Filters and pager ────────────────────────────────────────────── */
+
+.ledger-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ledger-filters .filters__field {
+  flex: 1 1 10rem;
+}
+
+.ledger-filters .filters__field:first-child {
+  flex-basis: 16rem;
+}
+
+.ledger-filters .button {
+  margin-top: 0;
+}
+
+.ledger-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ledger-pager {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.ledger-pager .button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* ── Small screens ────────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  .ledger {
+    padding-inline: 1rem;
+  }
+  .ledger-kpis {
+    grid-template-columns: 1fr;
+  }
+  .ledger-bar__value {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+}

@@ -1,0 +1,743 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luxel.invalid/spec/vsa-0.9.schema.json",
+  "title": "VSA 0.9 wire messages (docs/spec/vsa-0.9.md)",
+  "description": "The structural grammar of VSA 0.9's requests, answers and dynamic state. What JSON Schema cannot say is stated in the specification and checked by the reference grammar (tests/fuzz/reference.mjs): the shape of a request depends on its event's declaration (read or write); an address must exist in the view; a message reference must match its template; item keys are unique within a list; two ops may not target the same zone or item.",
+  "$defs": {
+    "viewId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "itemKey": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+    },
+    "eventId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{16,64}$"
+    },
+    "token": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{16,1024}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "plain": {
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*<[A-Za-z!/?])[^\\u0000-\\u0008\\u000B-\\u001F\\u007F-\\u009F\\u202A-\\u202E\\u2066-\\u2069\\u2028\\u2029]*$"
+    },
+    "plain2048": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/plain"
+        },
+        {
+          "maxLength": 2048
+        }
+      ]
+    },
+    "plain512": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/plain"
+        },
+        {
+          "maxLength": 512
+        }
+      ]
+    },
+    "messageRef": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 11,
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      ],
+      "items": {
+        "$ref": "#/$defs/plain512"
+      }
+    },
+    "text": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/plain2048"
+        },
+        {
+          "$ref": "#/$defs/messageRef"
+        }
+      ]
+    },
+    "finite": {
+      "type": "number"
+    },
+    "wireItemState": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "t": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          ]
+        },
+        "d": {
+          "type": "boolean"
+        },
+        "v": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/plain512"
+          }
+        },
+        "n": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/finite"
+          }
+        },
+        "e": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          }
+        }
+      }
+    },
+    "wireItem": {
+      "type": "object",
+      "required": [
+        "k"
+      ],
+      "minProperties": 2,
+      "additionalProperties": false,
+      "properties": {
+        "k": {
+          "$ref": "#/$defs/itemKey"
+        },
+        "t": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          ]
+        },
+        "d": {
+          "type": "boolean"
+        },
+        "v": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/plain512"
+          }
+        },
+        "n": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/finite"
+          }
+        },
+        "e": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          }
+        }
+      }
+    },
+    "wireState": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/text"
+        },
+        "d": {
+          "type": "boolean"
+        },
+        "s": {
+          "enum": [
+            "i",
+            "p",
+            "e",
+            "s"
+          ]
+        },
+        "v": {
+          "$ref": "#/$defs/plain512"
+        },
+        "a": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "o": {
+          "$ref": "#/$defs/plain512"
+        },
+        "n": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/finite"
+            },
+            {
+              "type": "array",
+              "maxItems": 512,
+              "items": {
+                "$ref": "#/$defs/finite"
+              }
+            }
+          ]
+        },
+        "l": {
+          "type": "array",
+          "maxItems": 512,
+          "items": {
+            "$ref": "#/$defs/wireItem"
+          }
+        }
+      }
+    },
+    "address": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/count"
+        },
+        {
+          "$ref": "#/$defs/viewId"
+        }
+      ]
+    },
+    "position": {
+      "oneOf": [
+        {
+          "const": ""
+        },
+        {
+          "$ref": "#/$defs/itemKey"
+        }
+      ]
+    },
+    "op": {
+      "oneOf": [
+        {
+          "title": "clear",
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/address"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 1
+        },
+        {
+          "title": "set",
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/address"
+            },
+            {
+              "$ref": "#/$defs/wireState"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        {
+          "title": "item / remove",
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/address"
+            },
+            {
+              "$ref": "#/$defs/itemKey"
+            },
+            {
+              "oneOf": [
+                {
+                  "const": 0
+                },
+                {
+                  "$ref": "#/$defs/wireItemState"
+                }
+              ]
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        {
+          "title": "insert / move",
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/address"
+            },
+            {
+              "$ref": "#/$defs/itemKey"
+            },
+            {
+              "oneOf": [
+                {
+                  "const": 0
+                },
+                {
+                  "$ref": "#/$defs/wireItemState"
+                }
+              ]
+            },
+            {
+              "$ref": "#/$defs/position"
+            }
+          ],
+          "minItems": 4,
+          "maxItems": 4
+        }
+      ]
+    },
+    "success": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/count"
+        },
+        {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/op"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "t": {
+              "$ref": "#/$defs/token"
+            },
+            "n": {
+              "$ref": "#/$defs/viewId"
+            },
+            "r": {
+              "const": 1
+            }
+          }
+        }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "e",
+        "m",
+        "r"
+      ],
+      "properties": {
+        "e": {
+          "type": "string",
+          "pattern": "^[A-Z_]{1,32}$"
+        },
+        "m": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/plain512"
+            },
+            {
+              "$ref": "#/$defs/messageRef"
+            }
+          ]
+        },
+        "r": {
+          "enum": [
+            "none",
+            "retry",
+            "refresh",
+            "full-sync"
+          ]
+        },
+        "v": {
+          "$ref": "#/$defs/count"
+        },
+        "w": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        }
+      }
+    },
+    "gatewayError": {
+      "description": "What a gateway may send (M-ERR-1): the closed list of codes and the recovery each demands.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/error"
+        },
+        {
+          "properties": {
+            "e": {
+              "enum": [
+                "STATE_CONFLICT",
+                "TOKEN_EXPIRED",
+                "TOKEN_INVALID",
+                "INCOMPATIBLE",
+                "VALIDATION",
+                "UNAUTHENTICATED",
+                "FORBIDDEN",
+                "RATE_LIMITED",
+                "PAYLOAD_TOO_LARGE",
+                "INSUFFICIENT_FUNDS",
+                "IDEMPOTENCY_MISMATCH",
+                "NOT_FOUND",
+                "INTERNAL"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "e": {
+                "enum": [
+                  "STATE_CONFLICT",
+                  "TOKEN_EXPIRED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "r": {
+                "const": "refresh"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "e": {
+                "const": "INCOMPATIBLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "r": {
+                "const": "full-sync"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "e": {
+                "const": "RATE_LIMITED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "w"
+            ],
+            "properties": {
+              "r": {
+                "const": "retry"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "input": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/plain512"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/itemKey"
+              }
+            ],
+            "items": {
+              "$ref": "#/$defs/plain512"
+            }
+          }
+        }
+      ]
+    },
+    "writeRequest": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 7,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/version"
+        },
+        {
+          "$ref": "#/$defs/viewId"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        {
+          "$ref": "#/$defs/eventId"
+        },
+        {
+          "$ref": "#/$defs/count"
+        },
+        {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/input"
+          }
+        },
+        {
+          "$ref": "#/$defs/itemKey"
+        }
+      ]
+    },
+    "readRequest": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 6,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/version"
+        },
+        {
+          "$ref": "#/$defs/viewId"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        {
+          "$ref": "#/$defs/count"
+        },
+        {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/input"
+          }
+        },
+        {
+          "$ref": "#/$defs/itemKey"
+        }
+      ]
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key"
+      ],
+      "minProperties": 2,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/itemKey"
+        },
+        "text": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/plain2048"
+            },
+            {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/plain2048"
+              }
+            }
+          ]
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "values": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/plain512"
+          }
+        },
+        "numbers": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/finite"
+          }
+        },
+        "enums": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          }
+        }
+      }
+    },
+    "zoneState": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/plain2048"
+        },
+        "value": {
+          "$ref": "#/$defs/plain512"
+        },
+        "overlay": {
+          "$ref": "#/$defs/plain512"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "idle",
+            "processing",
+            "error",
+            "success"
+          ]
+        },
+        "amountCents": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "number": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/finite"
+            },
+            {
+              "type": "array",
+              "maxItems": 512,
+              "items": {
+                "$ref": "#/$defs/finite"
+              }
+            }
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 512,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        }
+      }
+    },
+    "dynamicState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vsa",
+        "type",
+        "viewId",
+        "stateVersion",
+        "viewToken",
+        "zones"
+      ],
+      "properties": {
+        "vsa": {
+          "$ref": "#/$defs/version"
+        },
+        "type": {
+          "const": "DynamicState"
+        },
+        "viewId": {
+          "$ref": "#/$defs/viewId"
+        },
+        "stateVersion": {
+          "$ref": "#/$defs/count"
+        },
+        "viewToken": {
+          "$ref": "#/$defs/token"
+        },
+        "zones": {
+          "type": "object",
+          "maxProperties": 256,
+          "propertyNames": {
+            "$ref": "#/$defs/viewId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/zoneState"
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/writeRequest"
+    },
+    {
+      "$ref": "#/$defs/readRequest"
+    },
+    {
+      "$ref": "#/$defs/success"
+    },
+    {
+      "$ref": "#/$defs/error"
+    },
+    {
+      "$ref": "#/$defs/dynamicState"
+    }
+  ]
+}

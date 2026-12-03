@@ -1,0 +1,6 @@
+01-react-spa {"CSP":true,"Trusted Types":true,"COOP":false,"CORP":false,"nosniff":true,"frame-ancestors":true,"Referrer-Policy":true,"cookie HttpOnly":true,"cookie Secure":true,"cookie SameSite":true}
+02-react-astro {"CSP":true,"Trusted Types":true,"COOP":false,"CORP":false,"nosniff":true,"frame-ancestors":false,"Referrer-Policy":true,"cookie HttpOnly":true,"cookie Secure":true,"cookie SameSite":true}
+04-vanilla {"CSP":true,"Trusted Types":true,"COOP":false,"CORP":false,"nosniff":true,"frame-ancestors":true,"Referrer-Policy":true,"cookie HttpOnly":true,"cookie Secure":true,"cookie SameSite":true}
+05-htmx {"CSP":true,"Trusted Types":false,"COOP":false,"CORP":false,"nosniff":true,"frame-ancestors":true,"Referrer-Policy":true,"cookie HttpOnly":true,"cookie Secure":true,"cookie SameSite":true}
+03-luxel-dom {"CSP":true,"Trusted Types":true,"COOP":true,"CORP":true,"nosniff":true,"frame-ancestors":true,"Referrer-Policy":true,"cookie HttpOnly":true,"cookie Secure":true,"cookie SameSite":true}
+baselines with a listed header Luxel lacks: {"01-react-spa":[],"02-react-astro":[],"04-vanilla":[],"05-htmx":[]}

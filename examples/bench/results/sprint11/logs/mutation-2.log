@@ -1,0 +1,7 @@
+[32m10:32:04 (147413) INFO ProjectReader[39m Found 1 of 3692 file(s) to be mutated.
+[32m10:32:05 (147413) INFO Instrumenter[39m Instrumented 1 source file(s) with 185 mutant(s)
+[32m10:32:05 (147413) INFO ConcurrencyTokenProvider[39m Creating 40 test runner process(es).
+[32m10:32:05 (147413) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-tokens/backup-1uS19h
+[32m10:32:05 (147413) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m10:32:56 (147413) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 51 seconds (net 51367 ms, overhead 1 ms).
+Detecting unexpected exit, recovering original files from tests/mutation/.work/tmp-tokens/backup-1uS19h

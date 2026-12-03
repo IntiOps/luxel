@@ -1,0 +1,19 @@
+{
+  "description": "0.6: message arguments are plain text",
+  "message": [
+    4,
+    [
+      [
+        4,
+        {
+          "t": [
+            1,
+            "<b>x</b>",
+            "y"
+          ]
+        }
+      ]
+    ]
+  ],
+  "expect": "markup"
+}

@@ -1,0 +1,219 @@
+{
+  "total": 27,
+  "detected": 27,
+  "rate": 1,
+  "cases": [
+    {
+      "id": "B1",
+      "by": "build",
+      "leak": "server state path in a static text",
+      "expected": "AEGIS-E027",
+      "detected": true
+    },
+    {
+      "id": "B2",
+      "by": "build",
+      "leak": "server state path in a field placeholder",
+      "expected": "AEGIS-E027",
+      "detected": true
+    },
+    {
+      "id": "B3",
+      "by": "build",
+      "leak": "server state path in a busy label",
+      "expected": "AEGIS-E027",
+      "detected": true
+    },
+    {
+      "id": "B4",
+      "by": "build",
+      "leak": "server state path in a message template",
+      "expected": "AEGIS-E027",
+      "detected": true
+    },
+    {
+      "id": "C1",
+      "by": "aegis check",
+      "leak": "AWS access key in a template",
+      "expected": "AEGIS-E036",
+      "file": "assets/secure-transfer.7689a3fe9f5f.html",
+      "detected": true
+    },
+    {
+      "id": "C2",
+      "by": "aegis check",
+      "leak": "private key block in a stylesheet comment",
+      "expected": "AEGIS-E036",
+      "file": "assets/styles.a3216d17cdbb.css",
+      "detected": true
+    },
+    {
+      "id": "C3",
+      "by": "aegis check",
+      "leak": "JSON Web Token in a manifest label",
+      "expected": "AEGIS-E036",
+      "file": "manifests/secure-transfer.json",
+      "detected": true
+    },
+    {
+      "id": "C4",
+      "by": "aegis check",
+      "leak": "Stripe secret key in a Canvas SVG",
+      "expected": "AEGIS-E036",
+      "file": "assets/secure-transfer.7dcc1250267a.svg",
+      "detected": true
+    },
+    {
+      "id": "C5",
+      "by": "aegis check",
+      "leak": "GitHub token in a page shell",
+      "expected": "AEGIS-E036",
+      "file": "pages/login.html",
+      "detected": true
+    },
+    {
+      "id": "C6",
+      "by": "aegis check",
+      "leak": "Slack token in a slot map",
+      "expected": "AEGIS-E036",
+      "file": "assets/device-panel.slots.79e65387075d.json",
+      "detected": true
+    },
+    {
+      "id": "C7",
+      "by": "aegis check",
+      "leak": "Google API key in a page stylesheet",
+      "expected": "AEGIS-E036",
+      "file": "assets/secure-transfer.page.e58e74c0dc09.css",
+      "detected": true
+    },
+    {
+      "id": "C8",
+      "by": "aegis check",
+      "leak": "credentials in a URL in a template",
+      "expected": "AEGIS-E036",
+      "file": "assets/login.198c9d6f55b7.html",
+      "detected": true
+    },
+    {
+      "id": "C9",
+      "by": "aegis check",
+      "leak": "connection string in a manifest message",
+      "expected": "AEGIS-E036",
+      "file": "manifests/login.json",
+      "detected": true
+    },
+    {
+      "id": "C10",
+      "by": "aegis check",
+      "leak": "password assignment in a stylesheet",
+      "expected": "AEGIS-E036",
+      "file": "assets/devices.b699af3a02c9.css",
+      "detected": true
+    },
+    {
+      "id": "C11",
+      "by": "aegis check",
+      "leak": "a declared secret pattern in a template",
+      "expected": "AEGIS-E036",
+      "file": "assets/device-panel.35393befccde.html",
+      "detected": true
+    },
+    {
+      "id": "C12",
+      "by": "aegis check",
+      "leak": "internal host (*.internal) in a manifest label",
+      "expected": "AEGIS-E037",
+      "file": "manifests/device-panel.json",
+      "detected": true
+    },
+    {
+      "id": "C13",
+      "by": "aegis check",
+      "leak": "internal host (db.lab.local) in an SVG",
+      "expected": "AEGIS-E037",
+      "file": "assets/login.3c06e85985bc.svg",
+      "detected": true
+    },
+    {
+      "id": "C14",
+      "by": "aegis check",
+      "leak": "the value of DATABASE_URL in a template",
+      "expected": "AEGIS-E038",
+      "file": "assets/secure-transfer.7689a3fe9f5f.html",
+      "detected": true
+    },
+    {
+      "id": "C15",
+      "by": "aegis check",
+      "leak": "the view key secret in a stylesheet",
+      "expected": "AEGIS-E038",
+      "file": "assets/styles.a3216d17cdbb.css",
+      "detected": true
+    },
+    {
+      "id": "C16",
+      "by": "aegis check",
+      "leak": "the value of a declared secret env var in a page",
+      "expected": "AEGIS-E038",
+      "file": "pages/multi.html",
+      "detected": true
+    },
+    {
+      "id": "C17",
+      "by": "aegis check",
+      "leak": "a server-only table name in a template",
+      "expected": "AEGIS-E027",
+      "file": "assets/device-panel.35393befccde.html",
+      "detected": true
+    },
+    {
+      "id": "C18",
+      "by": "aegis check",
+      "leak": "a server state path in the Canvas layout",
+      "expected": "AEGIS-E027",
+      "file": "manifests/device-panel.json",
+      "detected": true
+    },
+    {
+      "id": "C19",
+      "by": "aegis check",
+      "leak": "a server state path in a slot map",
+      "expected": "AEGIS-E027",
+      "file": "assets/secure-transfer.slots.ce65e210becc.json",
+      "detected": true
+    },
+    {
+      "id": "C20",
+      "by": "aegis check",
+      "leak": "a confidential view served to anonymous sessions",
+      "expected": "AEGIS-E039",
+      "file": "manifests/login.json",
+      "detected": true
+    },
+    {
+      "id": "C21",
+      "by": "aegis check",
+      "leak": "app JavaScript published as an asset",
+      "expected": "AEGIS-E031",
+      "file": "assets/leak.js",
+      "detected": true
+    },
+    {
+      "id": "C22",
+      "by": "aegis check",
+      "leak": "the server-only contract published as an asset",
+      "expected": "AEGIS-E031",
+      "file": ".aegis/events.json",
+      "detected": true
+    },
+    {
+      "id": "C23",
+      "by": "aegis check",
+      "leak": "a server state path in a page title",
+      "expected": "AEGIS-E027",
+      "file": "pages/secure-transfer.html",
+      "detected": true
+    }
+  ]
+}

@@ -1,0 +1,1810 @@
+{
+  "sources": {
+    "lab": {
+      "path": "bench/results/sprint12-smoke/lab/lab-real.json",
+      "meta": {
+        "bench": "lab-real.mjs (Sprint 12, Block A)",
+        "smoke": "HARNESS CHECK ONLY: not a measurement series (no verdict is valid with n < 20)",
+        "date": "2026-12-01T23:34:35.263Z",
+        "durationMinutes": 1,
+        "commit": "63a19f5681a1d3ce52698b341ec624b3eaa345ac",
+        "dirty": false,
+        "chromium": "159.0.8154.6",
+        "chromiumArgs": [],
+        "node": "v26.13.1",
+        "os": "darwin 27.3.0 arm64",
+        "cpu": "Apple M5 Max ×18",
+        "ramGiB": 36,
+        "loadAverageAtEnd": [
+          9.05908203125,
+          14.29296875,
+          22.7978515625
+        ],
+        "runs": 3,
+        "warmupRuns": 1,
+        "throttle": {
+          "latency": 150,
+          "downloadThroughput": 209715.2,
+          "uploadThroughput": 96000,
+          "cpu": 4
+        },
+        "trace": {
+          "categories": [
+            "devtools.timeline",
+            "loading",
+            "blink.user_timing",
+            "disabled-by-default-devtools.screenshot"
+          ]
+        },
+        "filmstrip": {
+          "pixelThreshold": 16,
+          "changeThreshold": 0.0005,
+          "completeTolerance": 0.002
+        },
+        "typing": "keys",
+        "controls": [
+          "02-react-astro-css",
+          "04-vanilla-css",
+          "05-htmx-css"
+        ],
+        "luxel": "03-luxel-dom",
+        "primaryMetrics": {
+          "paint": "fcp = PerformanceObserver first-contentful-paint (traceFcp beside it)",
+          "task": "taskMs (method per run: filmstrip or text-check)"
+        },
+        "percentiles": "nearest rank; ci95 = bootstrap of the median (2 000 resamples, seeded by the series label)",
+        "targets": [
+          {
+            "name": "04-vanilla-css",
+            "login": "api",
+            "interactive": "dcl",
+            "prefix": "",
+            "kind": "role"
+          },
+          {
+            "name": "03-luxel-dom",
+            "login": "vsa",
+            "interactive": "luxel",
+            "prefix": "/dom",
+            "kind": "zone"
+          },
+          {
+            "name": "03-luxel-visual",
+            "login": "vsa",
+            "interactive": "luxel",
+            "prefix": "/visual",
+            "kind": "zone",
+            "informative": true,
+            "screens": [
+              "A"
+            ],
+            "noTasks": true
+          }
+        ]
+      }
+    },
+    "pilot": {
+      "path": "bench/results/sprint12-smoke/pilot/pilot-real.json",
+      "meta": {
+        "bench": "pilot/pilot-real.mjs (Sprint 12, Block A)",
+        "smoke": "HARNESS CHECK ONLY: not a measurement series (no verdict is valid with n < 20)",
+        "date": "2026-12-01T23:32:46.040Z",
+        "durationMinutes": 4.9,
+        "commit": null,
+        "dirty": null,
+        "implementations": {
+          "luxel": {
+            "origin": "http://localhost:13210",
+            "commit": "the pilot application a commit in the private pilot repository (pilot), copy prepared by prepare-pilot-s12.mjs",
+            "container": "740abc95c23edc8e93607c41553b32cab1f68995f1ba6d9bfae6fe1a6e9af308"
+          },
+          "next": {
+            "origin": "http://localhost:13110",
+            "commit": "the pilot application a commit in the private pilot repository (Next.js, as committed)",
+            "container": "bed9ad6fdd63af1fad21ab3133334a3786f8865029d19cf90c314815df4d91b7"
+          },
+          "rsc": {
+            "origin": "http://localhost:13410",
+            "commit": "the pilot's Next.js baseline (not published) (this repo)",
+            "container": "2fde5765abc454f658b46df4077f4fd63a28e3a9a13a7c08e6eeea1dcfff0924",
+            "agencyDetailPath": "/agencies/1"
+          }
+        },
+        "containers": {
+          "backend": "ffbc24ed6e83cf82773eed1d13cf9d18ce4aa379f2a19c2e8c40e998f6067e57",
+          "db": "cd8f7b9a4b7d72baa5539ef677c864f467f0f8c40b9a6db5eca54504b8b2fbe6"
+        },
+        "cgroups": {
+          "luxel": {
+            "root": "/host-cgroup",
+            "available": true,
+            "reason": null,
+            "roles": {
+              "frontend": {
+                "container": "740abc95c23edc8e93607c41553b32cab1f68995f1ba6d9bfae6fe1a6e9af308",
+                "id": "740abc95c23edc8e93607c41553b32cab1f68995f1ba6d9bfae6fe1a6e9af308",
+                "path": "/host-cgroup/docker/740abc95c23edc8e93607c41553b32cab1f68995f1ba6d9bfae6fe1a6e9af308/cpu.stat",
+                "version": 2
+              },
+              "backend": {
+                "container": "ffbc24ed6e83cf82773eed1d13cf9d18ce4aa379f2a19c2e8c40e998f6067e57",
+                "id": "ffbc24ed6e83cf82773eed1d13cf9d18ce4aa379f2a19c2e8c40e998f6067e57",
+                "path": "/host-cgroup/docker/ffbc24ed6e83cf82773eed1d13cf9d18ce4aa379f2a19c2e8c40e998f6067e57/cpu.stat",
+                "version": 2
+              },
+              "db": {
+                "container": "cd8f7b9a4b7d72baa5539ef677c864f467f0f8c40b9a6db5eca54504b8b2fbe6",
+                "id": "cd8f7b9a4b7d72baa5539ef677c864f467f0f8c40b9a6db5eca54504b8b2fbe6",
+                "path": "/host-cgroup/docker/cd8f7b9a4b7d72baa5539ef677c864f467f0f8c40b9a6db5eca54504b8b2fbe6/cpu.stat",
+                "version": 2
+              }
+            }
+          },
+          "next": {
+            "root": "/host-cgroup",
+            "available": true,
+            "reason": null,
+            "roles": {
+              "frontend": {
+                "container": "bed9ad6fdd63af1fad21ab3133334a3786f8865029d19cf90c314815df4d91b7",
+                "id": "bed9ad6fdd63af1fad21ab3133334a3786f8865029d19cf90c314815df4d91b7",
+                "path": "/host-cgroup/docker/bed9ad6fdd63af1fad21ab3133334a3786f8865029d19cf90c314815df4d91b7/cpu.stat",
+                "version": 2
+              },
+              "backend": {
+                "container": "ffbc24ed6e83cf82773eed1d13cf9d18ce4aa379f2a19c2e8c40e998f6067e57",
+                "id": "ffbc24ed6e83cf82773eed1d13cf9d18ce4aa379f2a19c2e8c40e998f6067e57",
+                "path": "/host-cgroup/docker/ffbc24ed6e83cf82773eed1d13cf9d18ce4aa379f2a19c2e8c40e998f6067e57/cpu.stat",
+                "version": 2
+              },
+              "db": {
+                "container": "cd8f7b9a4b7d72baa5539ef677c864f467f0f8c40b9a6db5eca54504b8b2fbe6",
+                "id": "cd8f7b9a4b7d72baa5539ef677c864f467f0f8c40b9a6db5eca54504b8b2fbe6",
+                "path": "/host-cgroup/docker/cd8f7b9a4b7d72baa5539ef677c864f467f0f8c40b9a6db5eca54504b8b2fbe6/cpu.stat",
+                "version": 2
+              }
+            }
+          },
+          "rsc": {
+            "root": "/host-cgroup",
+            "available": true,
+            "reason": null,
+            "roles": {
+              "frontend": {
+                "container": "2fde5765abc454f658b46df4077f4fd63a28e3a9a13a7c08e6eeea1dcfff0924",
+                "id": "2fde5765abc454f658b46df4077f4fd63a28e3a9a13a7c08e6eeea1dcfff0924",
+                "path": "/host-cgroup/docker/2fde5765abc454f658b46df4077f4fd63a28e3a9a13a7c08e6eeea1dcfff0924/cpu.stat",
+                "version": 2
+              },
+              "backend": {
+                "container": "ffbc24ed6e83cf82773eed1d13cf9d18ce4aa379f2a19c2e8c40e998f6067e57",
+                "id": "ffbc24ed6e83cf82773eed1d13cf9d18ce4aa379f2a19c2e8c40e998f6067e57",
+                "path": "/host-cgroup/docker/ffbc24ed6e83cf82773eed1d13cf9d18ce4aa379f2a19c2e8c40e998f6067e57/cpu.stat",
+                "version": 2
+              },
+              "db": {
+                "container": "cd8f7b9a4b7d72baa5539ef677c864f467f0f8c40b9a6db5eca54504b8b2fbe6",
+                "id": "cd8f7b9a4b7d72baa5539ef677c864f467f0f8c40b9a6db5eca54504b8b2fbe6",
+                "path": "/host-cgroup/docker/cd8f7b9a4b7d72baa5539ef677c864f467f0f8c40b9a6db5eca54504b8b2fbe6/cpu.stat",
+                "version": 2
+              }
+            }
+          }
+        },
+        "chromium": "159.0.8154.6",
+        "node": "v26.13.1",
+        "os": "linux 7.0.14-linuxkit arm64",
+        "cpu": "unknown ×18",
+        "ramGiB": 12,
+        "loadAverageAtEnd": [
+          1.38,
+          1.36,
+          1.21
+        ],
+        "runs": 3,
+        "warmupRuns": 1,
+        "cpuViews": 20,
+        "cpuBatches": 4,
+        "throttle": {
+          "latency": 150,
+          "downloadThroughput": 209715.2,
+          "uploadThroughput": 96000,
+          "cpu": 4
+        },
+        "trace": {
+          "categories": [
+            "devtools.timeline",
+            "loading",
+            "blink.user_timing",
+            "disabled-by-default-devtools.screenshot"
+          ]
+        },
+        "filmstrip": {
+          "pixelThreshold": 16,
+          "changeThreshold": 0.0005,
+          "completeTolerance": 0.002
+        },
+        "screens": [
+          "login",
+          "agencies",
+          "agency-detail"
+        ],
+        "comparable": {
+          "luxelVsNext": [
+            "login",
+            "home",
+            "agencies",
+            "collections",
+            "products",
+            "guides",
+            "guide-form",
+            "liquidations",
+            "inventory",
+            "users"
+          ],
+          "luxelVsRsc": [
+            "login",
+            "agencies",
+            "agency-detail"
+          ]
+        },
+        "tasks": {
+          "a": "log in → first screen with data (luxel /dom/dashboard, next /, rsc /agencies)",
+          "b-search": "agencies → search \"Sintética 05\" → filtered list",
+          "b-detail": "b-search → Open → detail of Agencia Sintética 05 (not in next a commit in the private pilot repository)"
+        },
+        "percentiles": "nearest rank; ci95 = bootstrap of the median (2 000 resamples, seeded by the series label)"
+      }
+    }
+  },
+  "criteria": {
+    "H-PAINT-REAL": {
+      "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+      "lab": {
+        "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+        "luxel": 264,
+        "best": {
+          "target": "04-vanilla-css",
+          "p50": 260,
+          "n": 3
+        }
+      },
+      "pilot": {
+        "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+        "screens": {
+          "login": {
+            "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+            "luxel": 268,
+            "next": 436
+          },
+          "agencies": {
+            "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+            "luxel": 500,
+            "next": 2156
+          }
+        }
+      },
+      "frozen": "Escenario A: FCP > la mejor variante de control (con regla de empate); the pilot application: LCP > 0,5 × el the pilot application actual en alguna pantalla comparable"
+    },
+    "H-TASK": {
+      "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+      "lab": {
+        "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+        "tasks": {
+          "transfer": {
+            "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+            "luxel": 858.7,
+            "best": {
+              "target": "04-vanilla-css",
+              "p50": 837.8,
+              "n": 3
+            }
+          },
+          "search": {
+            "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+            "luxel": 888.1,
+            "best": {
+              "target": "04-vanilla-css",
+              "p50": 800.1,
+              "n": 3
+            }
+          }
+        }
+      },
+      "pilot": {
+        "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+        "tasks": {
+          "a": {
+            "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+            "luxel": 1830,
+            "next": 2505.6
+          },
+          "b-search": {
+            "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+            "luxel": 1064.2,
+            "next": 2062.6
+          }
+        }
+      },
+      "frozen": "the pilot application: > 0,8 × el the pilot application actual en alguna tarea; laboratorio: > la mejor variante de control (con regla de empate)"
+    },
+    "H-NEXT-RSC": {
+      "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+      "parts": {
+        "JS login": {
+          "luxel": 9950,
+          "rsc": 138185,
+          "ratio": 0.072,
+          "limit": 0.25,
+          "verdict": "VERIFIED"
+        },
+        "JS agencies": {
+          "luxel": 11612,
+          "rsc": 143000,
+          "ratio": 0.081,
+          "limit": 0.25,
+          "verdict": "VERIFIED"
+        },
+        "JS agency-detail": {
+          "luxel": 10603,
+          "rsc": 143000,
+          "ratio": 0.074,
+          "limit": 0.25,
+          "verdict": "VERIFIED"
+        },
+        "LCP login": {
+          "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+          "luxel": 268,
+          "rsc": 304
+        },
+        "LCP agencies": {
+          "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+          "luxel": 500,
+          "rsc": 320
+        },
+        "LCP agency-detail": {
+          "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+          "luxel": 456,
+          "rsc": 292
+        },
+        "task a": {
+          "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+          "luxel": 1830,
+          "rsc": 2163.3
+        },
+        "task b-detail": {
+          "verdict": "NOT VALID (n = 3 < 20: rule 4)",
+          "luxel": 1626.6,
+          "rsc": 1891.1
+        },
+        "CPU/view login": {
+          "verdict": "NOT VALID (n = 4 < 20: rule 4)",
+          "luxel": 2.69,
+          "rsc": 12.48
+        },
+        "CPU/view agencies": {
+          "verdict": "NOT VALID (n = 4 < 20: rule 4)",
+          "luxel": 9.31,
+          "rsc": 20.41
+        },
+        "CPU/view agency-detail": {
+          "verdict": "NOT VALID (n = 4 < 20: rule 4)",
+          "luxel": 8.43,
+          "rsc": 36.94
+        }
+      },
+      "frozen": "JS > 0,25 ×, o tiempo de tarea, LCP o CPU total peor que Next.js RSC (con regla de empate en los tiempos)"
+    },
+    "H-TOTAL-COST": {
+      "verdict": "NOT VALID (n = 4 < 20: rule 4)",
+      "screens": {
+        "login": {
+          "verdict": "NOT VALID (n = 4 < 20: rule 4)"
+        },
+        "agencies": {
+          "verdict": "NOT VALID (n = 4 < 20: rule 4)"
+        }
+      },
+      "frozen": "> 1,0 × en alguna pantalla comparable"
+    }
+  },
+  "informative": {
+    "oldFvp": {
+      "lab": {
+        "04-vanilla-css A": {
+          "fvp": {
+            "n": 3,
+            "p50": 568.8,
+            "p75": 571.9,
+            "p95": 571.9,
+            "ci95": {
+              "low": 565.6,
+              "high": 571.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1937134429
+            },
+            "min": 565.6,
+            "max": 571.9
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 260,
+            "p75": 264,
+            "p95": 264,
+            "ci95": {
+              "low": 260,
+              "high": 264,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3207390678
+            },
+            "min": 260,
+            "max": 264
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 260,
+            "p75": 264,
+            "p95": 264,
+            "ci95": {
+              "low": 260,
+              "high": 264,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3109629252
+            },
+            "min": 260,
+            "max": 264
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 258,
+            "p75": 263.8,
+            "p95": 263.8,
+            "ci95": {
+              "low": 256.8,
+              "high": 263.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 165409987
+            },
+            "min": 256.8,
+            "max": 263.8
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 583.7,
+            "p75": 586.6,
+            "p95": 586.6,
+            "ci95": {
+              "low": 579.5,
+              "high": 586.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 570559519
+            },
+            "min": 579.5,
+            "max": 586.6
+          }
+        },
+        "04-vanilla-css C": {
+          "fvp": {
+            "n": 3,
+            "p50": 568.9,
+            "p75": 598.1,
+            "p95": 598.1,
+            "ci95": {
+              "low": 562.9,
+              "high": 598.1,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2989903195
+            },
+            "min": 562.9,
+            "max": 598.1
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 260,
+            "p75": 308,
+            "p95": 308,
+            "ci95": {
+              "low": 260,
+              "high": 308,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 709699772
+            },
+            "min": 260,
+            "max": 308
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 624,
+            "p75": 656,
+            "p95": 656,
+            "ci95": {
+              "low": 612,
+              "high": 656,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2022687038
+            },
+            "min": 612,
+            "max": 656
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 260,
+            "p75": 304.9,
+            "p95": 304.9,
+            "ci95": {
+              "low": 257.7,
+              "high": 304.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3279822953
+            },
+            "min": 257.7,
+            "max": 304.9
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 620.5,
+            "p75": 655.6,
+            "p95": 655.6,
+            "ci95": {
+              "low": 610.1,
+              "high": 655.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1886619977
+            },
+            "min": 610.1,
+            "max": 655.6
+          }
+        },
+        "03-luxel-dom A": {
+          "fvp": {
+            "n": 3,
+            "p50": 215.2,
+            "p75": 236,
+            "p95": 236,
+            "ci95": {
+              "low": 197.2,
+              "high": 236,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3617962284
+            },
+            "min": 197.2,
+            "max": 236
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 264,
+            "p75": 312,
+            "p95": 312,
+            "ci95": {
+              "low": 256,
+              "high": 312,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1213720987
+            },
+            "min": 256,
+            "max": 312
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 264,
+            "p75": 312,
+            "p95": 312,
+            "ci95": {
+              "low": 256,
+              "high": 312,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 630096757
+            },
+            "min": 256,
+            "max": 312
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 261.4,
+            "p75": 308.6,
+            "p95": 308.6,
+            "ci95": {
+              "low": 253.4,
+              "high": 308.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3483567630
+            },
+            "min": 253.4,
+            "max": 308.6
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 261.4,
+            "p75": 308.6,
+            "p95": 308.6,
+            "ci95": {
+              "low": 253.4,
+              "high": 308.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 233711082
+            },
+            "min": 253.4,
+            "max": 308.6
+          }
+        },
+        "03-luxel-dom C": {
+          "fvp": {
+            "n": 3,
+            "p50": 220,
+            "p75": 224.1,
+            "p95": 224.1,
+            "ci95": {
+              "low": 213,
+              "high": 224.1,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1438362806
+            },
+            "min": 213,
+            "max": 224.1
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 304,
+            "p75": 312,
+            "p95": 312,
+            "ci95": {
+              "low": 288,
+              "high": 312,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2816004157
+            },
+            "min": 288,
+            "max": 312
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 304,
+            "p75": 312,
+            "p95": 312,
+            "ci95": {
+              "low": 288,
+              "high": 312,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2598051507
+            },
+            "min": 288,
+            "max": 312
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 302.2,
+            "p75": 310.4,
+            "p95": 310.4,
+            "ci95": {
+              "low": 285.2,
+              "high": 310.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 4210095240
+            },
+            "min": 285.2,
+            "max": 310.4
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 302.2,
+            "p75": 310.4,
+            "p95": 310.4,
+            "ci95": {
+              "low": 285.2,
+              "high": 310.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 771587176
+            },
+            "min": 285.2,
+            "max": 310.4
+          }
+        },
+        "03-luxel-visual A": {
+          "fvp": {
+            "n": 3,
+            "p50": 548.1,
+            "p75": 572.4,
+            "p95": 572.4,
+            "ci95": {
+              "low": 541.1,
+              "high": 572.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2243878132
+            },
+            "min": 541.1,
+            "max": 572.4
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 588,
+            "p75": 628,
+            "p95": 628,
+            "ci95": {
+              "low": 584,
+              "high": 628,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3840092737
+            },
+            "min": 584,
+            "max": 628
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 588,
+            "p75": 628,
+            "p95": 628,
+            "ci95": {
+              "low": 584,
+              "high": 628,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2497460995
+            },
+            "min": 584,
+            "max": 628
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 585.9,
+            "p75": 624.9,
+            "p95": 624.9,
+            "ci95": {
+              "low": 583.3,
+              "high": 624.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1549096662
+            },
+            "min": 583.3,
+            "max": 624.9
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 767.6,
+            "p75": 788.3,
+            "p95": 788.3,
+            "ci95": {
+              "low": 765.2,
+              "high": 788.3,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3066019530
+            },
+            "min": 765.2,
+            "max": 788.3
+          }
+        }
+      },
+      "pilot": {
+        "luxel login": {
+          "fvp": {
+            "n": 3,
+            "p50": 207.6,
+            "p75": 231.4,
+            "p95": 231.4,
+            "ci95": {
+              "low": 191.9,
+              "high": 231.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 349600426
+            },
+            "min": 191.9,
+            "max": 231.4
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 268,
+            "p75": 328,
+            "p95": 328,
+            "ci95": {
+              "low": 248,
+              "high": 328,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3410070783
+            },
+            "min": 248,
+            "max": 328
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 268,
+            "p75": 328,
+            "p95": 328,
+            "ci95": {
+              "low": 248,
+              "high": 328,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 529515201
+            },
+            "min": 248,
+            "max": 328
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 265.8,
+            "p75": 326.6,
+            "p95": 326.6,
+            "ci95": {
+              "low": 245.7,
+              "high": 326.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 250742940
+            },
+            "min": 245.7,
+            "max": 326.6
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 265.8,
+            "p75": 326.6,
+            "p95": 326.6,
+            "ci95": {
+              "low": 245.7,
+              "high": 326.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 4224385922
+            },
+            "min": 245.7,
+            "max": 326.6
+          }
+        },
+        "luxel agencies": {
+          "fvp": {
+            "n": 3,
+            "p50": 376.6,
+            "p75": 404.8,
+            "p95": 404.8,
+            "ci95": {
+              "low": 376.5,
+              "high": 404.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2441493322
+            },
+            "min": 376.5,
+            "max": 404.8
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 500,
+            "p75": 528,
+            "p95": 528,
+            "ci95": {
+              "low": 488,
+              "high": 528,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3292234015
+            },
+            "min": 488,
+            "max": 528
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 500,
+            "p75": 528,
+            "p95": 528,
+            "ci95": {
+              "low": 488,
+              "high": 528,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 4182124769
+            },
+            "min": 488,
+            "max": 528
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 498.7,
+            "p75": 524.7,
+            "p95": 524.7,
+            "ci95": {
+              "low": 486.4,
+              "high": 524.7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2324833852
+            },
+            "min": 486.4,
+            "max": 524.7
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 498.7,
+            "p75": 524.7,
+            "p95": 524.7,
+            "ci95": {
+              "low": 486.4,
+              "high": 524.7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3674153442
+            },
+            "min": 486.4,
+            "max": 524.7
+          }
+        },
+        "luxel agency-detail": {
+          "fvp": {
+            "n": 3,
+            "p50": 368.9,
+            "p75": 374.7,
+            "p95": 374.7,
+            "ci95": {
+              "low": 358.6,
+              "high": 374.7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1989469292
+            },
+            "min": 358.6,
+            "max": 374.7
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 456,
+            "p75": 468,
+            "p95": 468,
+            "ci95": {
+              "low": 420,
+              "high": 468,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 887175961
+            },
+            "min": 420,
+            "max": 468
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 456,
+            "p75": 468,
+            "p95": 468,
+            "ci95": {
+              "low": 420,
+              "high": 468,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1851886407
+            },
+            "min": 420,
+            "max": 468
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 455.8,
+            "p75": 465.1,
+            "p95": 465.1,
+            "ci95": {
+              "low": 417.8,
+              "high": 465.1,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 44731854
+            },
+            "min": 417.8,
+            "max": 465.1
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 455.8,
+            "p75": 465.1,
+            "p95": 465.1,
+            "ci95": {
+              "low": 417.8,
+              "high": 465.1,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 4144826480
+            },
+            "min": 417.8,
+            "max": 465.1
+          }
+        },
+        "next login": {
+          "fvp": {
+            "n": 3,
+            "p50": 369,
+            "p75": 374.4,
+            "p95": 374.4,
+            "ci95": {
+              "low": 365.8,
+              "high": 374.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3137023843
+            },
+            "min": 365.8,
+            "max": 374.4
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 436,
+            "p75": 472,
+            "p95": 472,
+            "ci95": {
+              "low": 408,
+              "high": 472,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1989861888
+            },
+            "min": 408,
+            "max": 472
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 436,
+            "p75": 472,
+            "p95": 472,
+            "ci95": {
+              "low": 408,
+              "high": 472,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2363203602
+            },
+            "min": 408,
+            "max": 472
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 433.4,
+            "p75": 470.8,
+            "p95": 470.8,
+            "ci95": {
+              "low": 407,
+              "high": 470.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3567506445
+            },
+            "min": 407,
+            "max": 470.8
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 433.4,
+            "p75": 470.8,
+            "p95": 470.8,
+            "ci95": {
+              "low": 407,
+              "high": 470.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3090922203
+            },
+            "min": 407,
+            "max": 470.8
+          }
+        },
+        "next agencies": {
+          "fvp": {
+            "n": 3,
+            "p50": 2052.8,
+            "p75": 2412.4,
+            "p95": 2412.4,
+            "ci95": {
+              "low": 1698,
+              "high": 2412.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2203742595
+            },
+            "min": 1698,
+            "max": 2412.4
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 432,
+            "p75": 476,
+            "p95": 476,
+            "ci95": {
+              "low": 408,
+              "high": 476,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 437238944
+            },
+            "min": 408,
+            "max": 476
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 2156,
+            "p75": 2656,
+            "p95": 2656,
+            "ci95": {
+              "low": 1772,
+              "high": 2656,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2901144754
+            },
+            "min": 1772,
+            "max": 2656
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 428.7,
+            "p75": 475.1,
+            "p95": 475.1,
+            "ci95": {
+              "low": 404.4,
+              "high": 475.1,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1211021613
+            },
+            "min": 404.4,
+            "max": 475.1
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 2155.6,
+            "p75": 2656.4,
+            "p95": 2656.4,
+            "ci95": {
+              "low": 1769.3,
+              "high": 2656.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 350303931
+            },
+            "min": 1769.3,
+            "max": 2656.4
+          }
+        },
+        "rsc login": {
+          "fvp": {
+            "n": 3,
+            "p50": 232.8,
+            "p75": 234.5,
+            "p95": 234.5,
+            "ci95": {
+              "low": 204.2,
+              "high": 234.5,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3712848914
+            },
+            "min": 204.2,
+            "max": 234.5
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 304,
+            "p75": 332,
+            "p95": 332,
+            "ci95": {
+              "low": 264,
+              "high": 332,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3826745979
+            },
+            "min": 264,
+            "max": 332
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 304,
+            "p75": 332,
+            "p95": 332,
+            "ci95": {
+              "low": 264,
+              "high": 332,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2992246577
+            },
+            "min": 264,
+            "max": 332
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 302.6,
+            "p75": 328.5,
+            "p95": 328.5,
+            "ci95": {
+              "low": 263.5,
+              "high": 328.5,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3103491336
+            },
+            "min": 263.5,
+            "max": 328.5
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 302.6,
+            "p75": 328.5,
+            "p95": 328.5,
+            "ci95": {
+              "low": 263.5,
+              "high": 328.5,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2974233882
+            },
+            "min": 263.5,
+            "max": 328.5
+          }
+        },
+        "rsc agencies": {
+          "fvp": {
+            "n": 3,
+            "p50": 208.6,
+            "p75": 311.6,
+            "p95": 311.6,
+            "ci95": {
+              "low": 201.2,
+              "high": 311.6,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1745558962
+            },
+            "min": 201.2,
+            "max": 311.6
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 320,
+            "p75": 492,
+            "p95": 492,
+            "ci95": {
+              "low": 312,
+              "high": 492,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1105513115
+            },
+            "min": 312,
+            "max": 492
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 320,
+            "p75": 492,
+            "p95": 492,
+            "ci95": {
+              "low": 312,
+              "high": 492,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 607636561
+            },
+            "min": 312,
+            "max": 492
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 318.5,
+            "p75": 491.8,
+            "p95": 491.8,
+            "ci95": {
+              "low": 310.4,
+              "high": 491.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3530604200
+            },
+            "min": 310.4,
+            "max": 491.8
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 318.5,
+            "p75": 491.8,
+            "p95": 491.8,
+            "ci95": {
+              "low": 310.4,
+              "high": 491.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2598520954
+            },
+            "min": 310.4,
+            "max": 491.8
+          }
+        },
+        "rsc agency-detail": {
+          "fvp": {
+            "n": 3,
+            "p50": 214.9,
+            "p75": 239.5,
+            "p95": 239.5,
+            "ci95": {
+              "low": 200.9,
+              "high": 239.5,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2399531096
+            },
+            "min": 200.9,
+            "max": 239.5
+          },
+          "fcp": {
+            "n": 3,
+            "p50": 292,
+            "p75": 316,
+            "p95": 316,
+            "ci95": {
+              "low": 260,
+              "high": 316,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 465749817
+            },
+            "min": 260,
+            "max": 316
+          },
+          "lcp": {
+            "n": 3,
+            "p50": 292,
+            "p75": 316,
+            "p95": 316,
+            "ci95": {
+              "low": 260,
+              "high": 316,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1045273363
+            },
+            "min": 260,
+            "max": 316
+          },
+          "firstVisualChange": {
+            "n": 3,
+            "p50": 290.4,
+            "p75": 313.8,
+            "p95": 313.8,
+            "ci95": {
+              "low": 258.4,
+              "high": 313.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2928854566
+            },
+            "min": 258.4,
+            "max": 313.8
+          },
+          "visuallyComplete": {
+            "n": 3,
+            "p50": 290.4,
+            "p75": 313.8,
+            "p95": 313.8,
+            "ci95": {
+              "low": 258.4,
+              "high": 313.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1706630716
+            },
+            "min": 258.4,
+            "max": 313.8
+          }
+        }
+      }
+    },
+    "eventTiming": {
+      "lab": {
+        "04-vanilla-css transfer": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 56,
+            "p75": 64,
+            "p95": 64,
+            "ci95": {
+              "low": 56,
+              "high": 64,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3341894714
+            },
+            "min": 56,
+            "max": 64
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 17,
+            "p75": 18,
+            "p95": 18,
+            "ci95": {
+              "low": 14,
+              "high": 18,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1566658647
+            },
+            "min": 14,
+            "max": 18
+          }
+        },
+        "04-vanilla-css search": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 64,
+            "p75": 72,
+            "p95": 72,
+            "ci95": {
+              "low": 56,
+              "high": 72,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1020571873
+            },
+            "min": 56,
+            "max": 72
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 7,
+            "p75": 7,
+            "p95": 7,
+            "ci95": {
+              "low": 7,
+              "high": 7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 4131035328
+            },
+            "min": 7,
+            "max": 7
+          }
+        },
+        "03-luxel-dom transfer": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 72,
+            "p75": 72,
+            "p95": 72,
+            "ci95": {
+              "low": 56,
+              "high": 72,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3856510447
+            },
+            "min": 56,
+            "max": 72
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 18,
+            "p75": 18,
+            "p95": 18,
+            "ci95": {
+              "low": 13,
+              "high": 18,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1283372466
+            },
+            "min": 13,
+            "max": 18
+          }
+        },
+        "03-luxel-dom search": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 64,
+            "p75": 80,
+            "p95": 80,
+            "ci95": {
+              "low": 56,
+              "high": 80,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3035446320
+            },
+            "min": 56,
+            "max": 80
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 6,
+            "p75": 7,
+            "p95": 7,
+            "ci95": {
+              "low": 6,
+              "high": 7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1674117553
+            },
+            "min": 6,
+            "max": 7
+          }
+        }
+      },
+      "pilot": {
+        "luxel a": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 24,
+            "p75": 48,
+            "p95": 48,
+            "ci95": {
+              "low": 24,
+              "high": 48,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3001625563
+            },
+            "min": 24,
+            "max": 48
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 32,
+            "p75": 35,
+            "p95": 35,
+            "ci95": {
+              "low": 28,
+              "high": 35,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3195417420
+            },
+            "min": 28,
+            "max": 35
+          }
+        },
+        "luxel b-search": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 48,
+            "p75": 48,
+            "p95": 48,
+            "ci95": {
+              "low": 32,
+              "high": 48,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2293948901
+            },
+            "min": 32,
+            "max": 48
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 12,
+            "p75": 13,
+            "p95": 13,
+            "ci95": {
+              "low": 11,
+              "high": 13,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3070855730
+            },
+            "min": 11,
+            "max": 13
+          }
+        },
+        "luxel b-detail": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 40,
+            "p75": 48,
+            "p95": 48,
+            "ci95": {
+              "low": 32,
+              "high": 48,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3249580414
+            },
+            "min": 32,
+            "max": 48
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 13,
+            "p75": 14,
+            "p95": 14,
+            "ci95": {
+              "low": 10,
+              "high": 14,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 69531553
+            },
+            "min": 10,
+            "max": 14
+          }
+        },
+        "next a": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 32,
+            "p75": 32,
+            "p95": 32,
+            "ci95": {
+              "low": 24,
+              "high": 32,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1222516348
+            },
+            "min": 24,
+            "max": 32
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 30,
+            "p75": 32,
+            "p95": 32,
+            "ci95": {
+              "low": 21,
+              "high": 32,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 717960797
+            },
+            "min": 21,
+            "max": 32
+          }
+        },
+        "next b-search": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 32,
+            "p75": 40,
+            "p95": 40,
+            "ci95": {
+              "low": 32,
+              "high": 40,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 216489462
+            },
+            "min": 32,
+            "max": 40
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 12,
+            "p75": 13,
+            "p95": 13,
+            "ci95": {
+              "low": 11,
+              "high": 13,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3098071595
+            },
+            "min": 11,
+            "max": 13
+          }
+        },
+        "rsc a": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 40,
+            "p75": 56,
+            "p95": 56,
+            "ci95": {
+              "low": 32,
+              "high": 56,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3599835863
+            },
+            "min": 32,
+            "max": 56
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 24,
+            "p75": 28,
+            "p95": 28,
+            "ci95": {
+              "low": 23,
+              "high": 28,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2406810936
+            },
+            "min": 23,
+            "max": 28
+          }
+        },
+        "rsc b-search": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 40,
+            "p75": 48,
+            "p95": 48,
+            "ci95": {
+              "low": 32,
+              "high": 48,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 4274624709
+            },
+            "min": 32,
+            "max": 48
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 11,
+            "p75": 12,
+            "p95": 12,
+            "ci95": {
+              "low": 11,
+              "high": 12,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 805993098
+            },
+            "min": 11,
+            "max": 12
+          }
+        },
+        "rsc b-detail": {
+          "maxInteraction": {
+            "n": 3,
+            "p50": 32,
+            "p75": 40,
+            "p95": 40,
+            "ci95": {
+              "low": 24,
+              "high": 40,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3445670230
+            },
+            "min": 24,
+            "max": 40
+          },
+          "interactionsPerRun": {
+            "n": 3,
+            "p50": 12,
+            "p75": 12,
+            "p95": 12,
+            "ci95": {
+              "low": 11,
+              "high": 12,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 887326481
+            },
+            "min": 11,
+            "max": 12
+          }
+        }
+      }
+    }
+  }
+}

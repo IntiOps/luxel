@@ -1,0 +1,1235 @@
+{
+  "combinations": 84,
+  "rows": [
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "agencies",
+      "event": "agencies.search",
+      "effect": "read",
+      "resource": "none",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "agencies",
+      "event": "agencies.search",
+      "effect": "read",
+      "resource": "none",
+      "expected": "allow",
+      "status": 200,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "agencies",
+      "event": "agencies.search",
+      "effect": "read",
+      "resource": "none",
+      "expected": "allow",
+      "status": 200,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "agencies",
+      "event": "agency.toggle",
+      "effect": "write",
+      "resource": "own",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "agencies",
+      "event": "agency.toggle",
+      "effect": "write",
+      "resource": "other",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "agencies",
+      "event": "agency.toggle",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "agencies",
+      "event": "agency.toggle",
+      "effect": "write",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "changed": true,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "agencies",
+      "event": "agency.toggle",
+      "effect": "write",
+      "resource": "other",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "agencies",
+      "event": "agency.toggle",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "agencies",
+      "event": "agency.toggle",
+      "effect": "write",
+      "resource": "own",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "agencies",
+      "event": "agency.toggle",
+      "effect": "write",
+      "resource": "other",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "agencies",
+      "event": "agency.toggle",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "agencies",
+      "event": "agency.flag",
+      "effect": "write",
+      "resource": "own",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "agencies",
+      "event": "agency.flag",
+      "effect": "write",
+      "resource": "other",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "agencies",
+      "event": "agency.flag",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "agencies",
+      "event": "agency.flag",
+      "effect": "write",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "changed": true,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "agencies",
+      "event": "agency.flag",
+      "effect": "write",
+      "resource": "other",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "agencies",
+      "event": "agency.flag",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "agencies",
+      "event": "agency.flag",
+      "effect": "write",
+      "resource": "own",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "agencies",
+      "event": "agency.flag",
+      "effect": "write",
+      "resource": "other",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "agencies",
+      "event": "agency.flag",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "agencies",
+      "event": "agency.show",
+      "effect": "read",
+      "resource": "own",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "agencies",
+      "event": "agency.show",
+      "effect": "read",
+      "resource": "other",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "agencies",
+      "event": "agency.show",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "agencies",
+      "event": "agency.show",
+      "effect": "read",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "agencies",
+      "event": "agency.show",
+      "effect": "read",
+      "resource": "other",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "agencies",
+      "event": "agency.show",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "agencies",
+      "event": "agency.show",
+      "effect": "read",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "agencies",
+      "event": "agency.show",
+      "effect": "read",
+      "resource": "other",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "agencies",
+      "event": "agency.show",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "agencies",
+      "event": "agencies.page",
+      "effect": "read",
+      "resource": "none",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "agencies",
+      "event": "agencies.page",
+      "effect": "read",
+      "resource": "none",
+      "expected": "allow",
+      "status": 200,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "agencies",
+      "event": "agencies.page",
+      "effect": "read",
+      "resource": "none",
+      "expected": "allow",
+      "status": 200,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "cobranza",
+      "event": "cobranza.period",
+      "effect": "read",
+      "resource": "none",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "cobranza",
+      "event": "cobranza.period",
+      "effect": "read",
+      "resource": "none",
+      "expected": "allow",
+      "status": 200,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "cobranza",
+      "event": "cobranza.period",
+      "effect": "read",
+      "resource": "none",
+      "expected": "allow",
+      "status": 200,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "device-panel",
+      "event": "device.restart",
+      "effect": "write",
+      "resource": "none",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "device-panel",
+      "event": "device.restart",
+      "effect": "write",
+      "resource": "none",
+      "expected": "allow",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "device-panel",
+      "event": "device.restart",
+      "effect": "write",
+      "resource": "none",
+      "expected": "allow",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "device-panel",
+      "event": "device.select",
+      "effect": "write",
+      "resource": "own",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "device-panel",
+      "event": "device.select",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "device-panel",
+      "event": "device.select",
+      "effect": "write",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "changed": true,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "device-panel",
+      "event": "device.select",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "device-panel",
+      "event": "device.select",
+      "effect": "write",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "changed": true,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "device-panel",
+      "event": "device.select",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "guide",
+      "event": "guide.agency-search",
+      "effect": "read",
+      "resource": "none",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "guide",
+      "event": "guide.agency-search",
+      "effect": "read",
+      "resource": "none",
+      "expected": "allow",
+      "status": 200,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "guide",
+      "event": "guide.agency-search",
+      "effect": "read",
+      "resource": "none",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "guide",
+      "event": "guide.line-add",
+      "effect": "read",
+      "resource": "own",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "guide",
+      "event": "guide.line-add",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "guide",
+      "event": "guide.line-add",
+      "effect": "read",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "guide",
+      "event": "guide.line-add",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "guide",
+      "event": "guide.line-add",
+      "effect": "read",
+      "resource": "own",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "guide",
+      "event": "guide.line-add",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "guide",
+      "event": "guide.submit",
+      "effect": "write",
+      "resource": "own",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "guide",
+      "event": "guide.submit",
+      "effect": "write",
+      "resource": "other",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "guide",
+      "event": "guide.submit",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "guide",
+      "event": "guide.submit",
+      "effect": "write",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "changed": true,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "guide",
+      "event": "guide.submit",
+      "effect": "write",
+      "resource": "other",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "guide",
+      "event": "guide.submit",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "guide",
+      "event": "guide.submit",
+      "effect": "write",
+      "resource": "own",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "guide",
+      "event": "guide.submit",
+      "effect": "write",
+      "resource": "other",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "guide",
+      "event": "guide.submit",
+      "effect": "write",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "guide",
+      "event": "guide.line-remove",
+      "effect": "read",
+      "resource": "own",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "guide",
+      "event": "guide.line-remove",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "guide",
+      "event": "guide.line-remove",
+      "effect": "read",
+      "resource": "own",
+      "expected": "allow",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "guide",
+      "event": "guide.line-remove",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "guide",
+      "event": "guide.line-remove",
+      "effect": "read",
+      "resource": "own",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "guide",
+      "event": "guide.line-remove",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "guide",
+      "event": "guide.line-change",
+      "effect": "read",
+      "resource": "own",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "guide",
+      "event": "guide.line-change",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "guide",
+      "event": "guide.line-change",
+      "effect": "read",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "guide",
+      "event": "guide.line-change",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 400,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "guide",
+      "event": "guide.line-change",
+      "effect": "read",
+      "resource": "own",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "guide",
+      "event": "guide.line-change",
+      "effect": "read",
+      "resource": "unknown",
+      "expected": "deny",
+      "status": 403,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "anonymous",
+      "roles": [],
+      "view": "secure-transfer",
+      "event": "transfer.submit",
+      "effect": "write",
+      "resource": "none",
+      "expected": "deny",
+      "status": 401,
+      "changed": false,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "roles": [
+        "customer",
+        "operator"
+      ],
+      "view": "secure-transfer",
+      "event": "transfer.submit",
+      "effect": "write",
+      "resource": "none",
+      "expected": "allow",
+      "status": 200,
+      "changed": true,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "roles": [
+        "customer",
+        "reader"
+      ],
+      "view": "secure-transfer",
+      "event": "transfer.submit",
+      "effect": "write",
+      "resource": "none",
+      "expected": "allow",
+      "status": 200,
+      "changed": true,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "view": "guide",
+      "event": "(page load)",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "view": "agencies",
+      "event": "(page load)",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo",
+      "view": "cobranza",
+      "event": "(page load)",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "view": "guide",
+      "event": "(page load)",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "view": "agencies",
+      "event": "(page load)",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "foreign": [],
+      "ok": true
+    },
+    {
+      "principal": "demo2",
+      "view": "cobranza",
+      "event": "(page load)",
+      "resource": "own",
+      "expected": "allow",
+      "status": 200,
+      "foreign": [],
+      "ok": true
+    }
+  ]
+}

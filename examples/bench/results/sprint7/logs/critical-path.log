@@ -1,0 +1,50 @@
+  warm-up 02-react-astro: TTFB 152 FCP 412 FVP 381 interactive 1037
+  warm-up 05-htmx: TTFB 151 FCP 404 FVP 365 interactive 458
+  warm-up 04-vanilla: TTFB 151 FCP 456 FVP 585 interactive 424
+  warm-up 02-react-astro-css: TTFB 151 FCP 236 FVP 201 interactive 863
+  warm-up 04-vanilla-css: TTFB 151 FCP 220 FVP 564 interactive 405
+  warm-up 05-htmx-css: TTFB 151 FCP 224 FVP 199 interactive 449
+  warm-up 03-aegis-dom: TTFB 689 FCP 780 FVP 740 interactive 969
+  run 1/5 02-react-astro: TTFB 151 FCP 408 FVP 375 interactive 1038
+  run 1/5 05-htmx: TTFB 151 FCP 420 FVP 365 interactive 461
+  run 1/5 04-vanilla: TTFB 151 FCP 408 FVP 603 interactive 448
+  run 1/5 02-react-astro-css: TTFB 151 FCP 248 FVP 214 interactive 873
+  run 1/5 04-vanilla-css: TTFB 151 FCP 220 FVP 569 interactive 405
+  run 1/5 05-htmx-css: TTFB 151 FCP 224 FVP 189 interactive 438
+  run 1/5 03-aegis-dom: TTFB 151 FCP 248 FVP 222 interactive 439
+  run 2/5 02-react-astro: TTFB 151 FCP 400 FVP 374 interactive 1027
+  run 2/5 05-htmx: TTFB 151 FCP 416 FVP 379 interactive 462
+  run 2/5 04-vanilla: TTFB 151 FCP 472 FVP 584 interactive 435
+  run 2/5 02-react-astro-css: TTFB 152 FCP 236 FVP 203 interactive 859
+  run 2/5 04-vanilla-css: TTFB 151 FCP 220 FVP 558 interactive 403
+  run 2/5 05-htmx-css: TTFB 151 FCP 220 FVP 180 interactive 436
+  run 2/5 03-aegis-dom: TTFB 151 FCP 244 FVP 210 interactive 434
+  run 3/5 02-react-astro: TTFB 151 FCP 408 FVP 384 interactive 1032
+  run 3/5 05-htmx: TTFB 151 FCP 404 FVP 383 interactive 464
+  run 3/5 04-vanilla: TTFB 151 FCP 412 FVP 608 interactive 450
+  run 3/5 02-react-astro-css: TTFB 151 FCP 244 FVP 217 interactive 865
+  run 3/5 04-vanilla-css: TTFB 151 FCP 220 FVP 570 interactive 405
+  run 3/5 05-htmx-css: TTFB 151 FCP 220 FVP 176 interactive 437
+  run 3/5 03-aegis-dom: TTFB 151 FCP 244 FVP 206 interactive 435
+  run 4/5 02-react-astro: TTFB 151 FCP 400 FVP 380 interactive 1020
+  run 4/5 05-htmx: TTFB 151 FCP 412 FVP 374 interactive 463
+  run 4/5 04-vanilla: TTFB 151 FCP 400 FVP 612 interactive 451
+  run 4/5 02-react-astro-css: TTFB 151 FCP 236 FVP 211 interactive 863
+  run 4/5 04-vanilla-css: TTFB 151 FCP 220 FVP 567 interactive 406
+  run 4/5 05-htmx-css: TTFB 151 FCP 224 FVP 189 interactive 437
+  run 4/5 03-aegis-dom: TTFB 151 FCP 248 FVP 219 interactive 434
+  run 5/5 02-react-astro: TTFB 151 FCP 404 FVP 380 interactive 1044
+  run 5/5 05-htmx: TTFB 151 FCP 408 FVP 369 interactive 457
+  run 5/5 04-vanilla: TTFB 151 FCP 400 FVP 614 interactive 454
+  run 5/5 02-react-astro-css: TTFB 151 FCP 248 FVP 196 interactive 853
+  run 5/5 04-vanilla-css: TTFB 151 FCP 224 FVP 561 interactive 404
+  run 5/5 05-htmx-css: TTFB 151 FCP 220 FVP 178 interactive 436
+  run 5/5 03-aegis-dom: TTFB 151 FCP 244 FVP 209 interactive 436
+wrote examples/bench/results/sprint7/critical-path/critical-path.json
+02-react-astro                 {"ttfb":151.20000004768372,"documentEnd":171.5,"documentBytes":3997,"documentDecoded":6791,"serverMs":null,"cssRequests":1,"cssBytes":3106,"cssBlockingMs":200.09999999999997,"fcp":404,"fvp":379.932,"interactive":1032.3,"interactiveFromTtfb":881.0999999523162}
+05-htmx                        {"ttfb":151.29999995231628,"documentEnd":157.5,"documentBytes":1509,"documentDecoded":1887,"serverMs":null,"cssRequests":1,"cssBytes":3733,"cssBlockingMs":220.20000000000002,"fcp":412,"fvp":373.5,"interactive":462,"interactiveFromTtfb":310.7000000476837}
+04-vanilla                     {"ttfb":151.29999995231628,"documentEnd":157.79999995231628,"documentBytes":1144,"documentDecoded":1118,"serverMs":null,"cssRequests":1,"cssBytes":3733,"cssBlockingMs":213.60000000000002,"fcp":408,"fvp":607.8,"interactive":449.7999999523163,"interactiveFromTtfb":298.69999980926514}
+02-react-astro-css             {"ttfb":151.20000004768372,"documentEnd":178.29999995231628,"documentBytes":5421,"documentDecoded":10337,"serverMs":null,"cssRequests":0,"cssBytes":0,"cssBlockingMs":0,"fcp":244,"fvp":211.432,"interactive":863.3,"interactiveFromTtfb":712.0999999523162}
+04-vanilla-css                 {"ttfb":151.20000004768372,"documentEnd":164.59999990463257,"documentBytes":2193,"documentDecoded":4237,"serverMs":null,"cssRequests":0,"cssBytes":0,"cssBlockingMs":0,"fcp":220,"fvp":567.4,"interactive":404.89999985694885,"interactiveFromTtfb":253.69999980926514}
+05-htmx-css                    {"ttfb":151.29999995231628,"documentEnd":164.39999985694885,"documentBytes":2855,"documentDecoded":5494,"serverMs":null,"cssRequests":0,"cssBytes":0,"cssBlockingMs":0,"fcp":220,"fvp":179.8,"interactive":436.7999999523163,"interactiveFromTtfb":285.69999980926514}
+03-aegis-dom                   {"ttfb":151.29999995231628,"documentEnd":171.60000014305115,"documentBytes":3144,"documentDecoded":5467,"serverMs":null,"cssRequests":0,"cssBytes":0,"cssBlockingMs":0,"fcp":244,"fvp":209.5,"interactive":435.2000000476837,"interactiveFromTtfb":284.10000014305115}

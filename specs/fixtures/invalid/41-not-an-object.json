@@ -1,0 +1,6 @@
+{
+  "description": "A message is a JSON object",
+  "message": [
+    "EventRequest"
+  ]
+}

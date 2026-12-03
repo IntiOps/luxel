@@ -1,0 +1,222 @@
+{
+  "criteria": {
+    "H-READ-H2 v2": {
+      "rows": {
+        "C2: search": {
+          "luxel": 1440,
+          "best": "01-react-spa",
+          "bestBytes": 1546,
+          "ratio": 0.931,
+          "verdict": "VERIFIED",
+          "all": {
+            "01-react-spa": 1546,
+            "02-react-astro-css": 1569,
+            "04-vanilla-css": 1546,
+            "05-htmx-css": 1646,
+            "03-luxel-dom": 1440
+          }
+        },
+        "C2: sort": {
+          "luxel": 1294,
+          "best": "01-react-spa",
+          "bestBytes": 1256,
+          "ratio": 1.03,
+          "verdict": "REFUTED",
+          "all": {
+            "01-react-spa": 1256,
+            "02-react-astro-css": 1279,
+            "04-vanilla-css": 1256,
+            "05-htmx-css": 1418,
+            "03-luxel-dom": 1294
+          }
+        },
+        "C2: change page": {
+          "luxel": 1452,
+          "best": "01-react-spa",
+          "bestBytes": 1549,
+          "ratio": 0.937,
+          "verdict": "VERIFIED",
+          "all": {
+            "01-react-spa": 1549,
+            "02-react-astro-css": 1570,
+            "04-vanilla-css": 1558,
+            "05-htmx-css": 1652,
+            "03-luxel-dom": 1452
+          }
+        }
+      },
+      "eventId": {
+        "requestBodyBytes": 59,
+        "eventIdBytes": 0
+      },
+      "a2Informative": {
+        "01-react-spa": 360,
+        "02-react-astro-css": 338,
+        "04-vanilla-css": 337,
+        "05-htmx-css": 967,
+        "03-luxel-dom": 362
+      },
+      "verdict": "REFUTED"
+    },
+    "H-MODULE-BUDGETS v5": {
+      "core": 8106,
+      "coreVerdict": "VERIFIED",
+      "modules": {
+        "collection": 726,
+        "forms": 124,
+        "numeric": 190,
+        "canvas": 6643,
+        "bridge": 1100,
+        "dynamic": 727,
+        "poll": 108,
+        "styles": 74
+      },
+      "literal": {
+        "over": [
+          "canvas 6643"
+        ],
+        "verdict": "REFUTED"
+      },
+      "newOrEnlarged": {
+        "enlarged": [
+          {
+            "module": "poll",
+            "before": 106,
+            "now": 108,
+            "overBudget": false
+          }
+        ],
+        "over": [],
+        "verdict": "VERIFIED"
+      }
+    },
+    "SEC-FUZZ-DIFF": {
+      "differential": "NOT MEASURED",
+      "guided": "NOT MEASURED"
+    },
+    "H-MUTATION": "NOT MEASURED",
+    "Provenance cost (informative)": "NOT MEASURED",
+    "H-PROVENANCE (reproducible build)": {
+      "commit": "3658d7b6dd438564ec57f2e1db98161159fc67f4",
+      "containers": "NOT MEASURED",
+      "verdict": "NOT MEASURED",
+      "mac": "NOT MEASURED"
+    }
+  },
+  "regressions": {
+    "H-INTERACTIVE v2": {
+      "verdict": "VERIFIED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-WIRE-D": {
+      "verdict": "VERIFIED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-CSS-CRITICAL": {
+      "verdict": "VERIFIED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-DASH (bytes)": {
+      "verdict": "VERIFIED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-INTERACTIVE-B-C": {
+      "verdict": "VERIFIED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-BOOT-ARCH": {
+      "verdict": "VERIFIED (tie, ±3 %)",
+      "ratio": 1.016,
+      "sprint8Verdict": "PARTIALLY VERIFIED",
+      "definition": "Sprint 8 definition, ratio ×1.016 (Sprint 8 thresholds alone: PARTIALLY VERIFIED); tie rule applied"
+    },
+    "H-TRANSACTIONS (refuted in Sprint 8; informative)": {
+      "verdict": "REFUTED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-STREAM (refuted in Sprint 8; informative)": {
+      "verdict": "REFUTED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-DEFAULTS": {
+      "each": {
+        "01-react-spa FVP": {
+          "ratio": 0.174,
+          "verdict": "VERIFIED"
+        },
+        "01-react-spa interactive": {
+          "ratio": 0.247,
+          "verdict": "VERIFIED"
+        },
+        "02-react-astro FVP": {
+          "ratio": 0.581,
+          "verdict": "VERIFIED"
+        },
+        "02-react-astro interactive": {
+          "ratio": 0.312,
+          "verdict": "VERIFIED"
+        },
+        "04-vanilla FVP": {
+          "ratio": 0.363,
+          "verdict": "VERIFIED"
+        },
+        "04-vanilla interactive": {
+          "ratio": 0.99,
+          "verdict": "VERIFIED"
+        },
+        "05-htmx FVP": {
+          "ratio": 0.577,
+          "verdict": "VERIFIED"
+        },
+        "05-htmx interactive": {
+          "ratio": 0.894,
+          "verdict": "VERIFIED"
+        }
+      },
+      "verdict": "VERIFIED"
+    },
+    "H-WIRE-A v2": {
+      "ratio": 0.997,
+      "verdict": "VERIFIED"
+    },
+    "H-PILOT v2": "NOT MEASURED",
+    "H-PUBLIC-STATIC (CPU part)": "NOT MEASURED",
+    "H-CREATE": {
+      "ok": true,
+      "check": [
+        "ok",
+        "0",
+        "0"
+      ],
+      "asef": "pass",
+      "headerCount": 10,
+      "edits": 0,
+      "verdict": "VERIFIED"
+    },
+    "H-DEV-RELOAD": {
+      "lab": {
+        "coldBuildMaxMs": 443.3,
+        "reloadP95Ms": {
+          "view": 201.2,
+          "handler": 282.3,
+          "css": 182.6
+        },
+        "verdict": "VERIFIED"
+      },
+      "pilot": {
+        "coldBuildMaxMs": 715.9,
+        "reloadP95Ms": {
+          "view": 412.4,
+          "handler": 463.9,
+          "css": 386.6
+        },
+        "verdict": "VERIFIED"
+      }
+    },
+    "H-ERRORS": {
+      "cases": 26,
+      "useful": 26,
+      "verdict": "VERIFIED"
+    }
+  }
+}

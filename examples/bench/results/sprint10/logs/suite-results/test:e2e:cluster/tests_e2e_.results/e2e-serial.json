@@ -1,0 +1,3440 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/work/aegis/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "tests/e2e/playwright.serial.config.mjs"
+    ],
+    "configFile": "/work/aegis/tests/e2e/playwright.serial.config.mjs",
+    "rootDir": "/work/aegis/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/work/aegis/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/work/aegis/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "scenario-a.spec.mjs",
+          "sprint4-regressions.spec.mjs"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/work/aegis/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/work/aegis/tests/e2e",
+        "snapshotDir": "/work/aegis/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "scenario-a.spec.mjs",
+          "sprint4-regressions.spec.mjs"
+        ],
+        "timeout": 90000,
+        "use": {
+          "browserName": "chromium",
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": ".results/e2e-serial.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "scenario-a.spec.mjs",
+      "file": "scenario-a.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "DOM and Visual speak the same VSA (no renderer-specific traffic)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T21:44:39.330Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "35bb0b3622f4598e2547-e517c95f734c65325dac",
+          "file": "scenario-a.spec.mjs",
+          "line": 395,
+          "column": 1
+        },
+        {
+          "title": "no CSP violation in any implementation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T21:44:39.340Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "35bb0b3622f4598e2547-3aa748dcd2f74dc6505f",
+          "file": "scenario-a.spec.mjs",
+          "line": 403,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "01-react-spa",
+          "file": "scenario-a.spec.mjs",
+          "line": 172,
+          "column": 8,
+          "specs": [
+            {
+              "title": "valid transfer",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 471,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:41:45.807Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-98f25605b05da4ca65be",
+              "file": "scenario-a.spec.mjs",
+              "line": 186,
+              "column": 5
+            },
+            {
+              "title": "invalid transfer: bad amount, then over the balance",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 310,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:41:47.622Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-c976c48ce1f7bbdb057f",
+              "file": "scenario-a.spec.mjs",
+              "line": 208,
+              "column": 5
+            },
+            {
+              "title": "duplicate submit charges once",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 924,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:41:47.949Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-cd066f6cea2694a0df9c",
+              "file": "scenario-a.spec.mjs",
+              "line": 222,
+              "column": 5
+            },
+            {
+              "title": "network error, then a retry succeeds",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 569,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:41:48.891Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-756dfe46dcf892e1d972",
+              "file": "scenario-a.spec.mjs",
+              "line": 232,
+              "column": 5
+            },
+            {
+              "title": "response lost after the charge: the retry does not charge twice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 822,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:41:49.472Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-34ff30ae173a5c0e908b",
+              "file": "scenario-a.spec.mjs",
+              "line": 246,
+              "column": 5
+            },
+            {
+              "title": "idle: requestAnimationFrame calls and CPU over 10 s",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11523,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:41:50.305Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-14383d5f394b116041c6",
+              "file": "scenario-a.spec.mjs",
+              "line": 268,
+              "column": 5
+            },
+            {
+              "title": "F4: the primary button keeps a visible boundary under forced colors",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 17,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:01.839Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-2f91c4fd276cb72c8d40",
+              "file": "scenario-a.spec.mjs",
+              "line": 315,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "02-react-astro",
+          "file": "scenario-a.spec.mjs",
+          "line": 172,
+          "column": 8,
+          "specs": [
+            {
+              "title": "valid transfer",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 468,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:01.902Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-e9343838b44e2d8cbcef",
+              "file": "scenario-a.spec.mjs",
+              "line": 186,
+              "column": 5
+            },
+            {
+              "title": "invalid transfer: bad amount, then over the balance",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 319,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:02.732Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-ade95cf83d4541204a0b",
+              "file": "scenario-a.spec.mjs",
+              "line": 208,
+              "column": 5
+            },
+            {
+              "title": "duplicate submit charges once",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 918,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:03.061Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-3375a56e64ac0ca32ef1",
+              "file": "scenario-a.spec.mjs",
+              "line": 222,
+              "column": 5
+            },
+            {
+              "title": "network error, then a retry succeeds",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 571,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:03.990Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-82c225529e78b1f9e149",
+              "file": "scenario-a.spec.mjs",
+              "line": 232,
+              "column": 5
+            },
+            {
+              "title": "response lost after the charge: the retry does not charge twice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 822,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:04.571Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-d2e76c919fdaadfe55fb",
+              "file": "scenario-a.spec.mjs",
+              "line": 246,
+              "column": 5
+            },
+            {
+              "title": "idle: requestAnimationFrame calls and CPU over 10 s",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11514,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:05.405Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-603b30c54e9dc9b79379",
+              "file": "scenario-a.spec.mjs",
+              "line": 268,
+              "column": 5
+            },
+            {
+              "title": "F4: the primary button keeps a visible boundary under forced colors",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 14,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:16.930Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-1b58753efef2fccad371",
+              "file": "scenario-a.spec.mjs",
+              "line": 315,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "03-aegis-dom",
+          "file": "scenario-a.spec.mjs",
+          "line": 172,
+          "column": 8,
+          "specs": [
+            {
+              "title": "valid transfer",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 452,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:16.976Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-0f9426dedd27c1d930cb",
+              "file": "scenario-a.spec.mjs",
+              "line": 186,
+              "column": 5
+            },
+            {
+              "title": "invalid transfer: bad amount, then over the balance",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 602,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:18.577Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-f0952622550d89388a33",
+              "file": "scenario-a.spec.mjs",
+              "line": 208,
+              "column": 5
+            },
+            {
+              "title": "duplicate submit charges once",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 918,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:19.188Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-3c1cb95c46a93dd4087d",
+              "file": "scenario-a.spec.mjs",
+              "line": 222,
+              "column": 5
+            },
+            {
+              "title": "network error, then a retry succeeds",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 570,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:20.117Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-91ff10706d5272a1a996",
+              "file": "scenario-a.spec.mjs",
+              "line": 232,
+              "column": 5
+            },
+            {
+              "title": "response lost after the charge: the retry does not charge twice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 559,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:20.698Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-08375614c70f829afdbe",
+              "file": "scenario-a.spec.mjs",
+              "line": 246,
+              "column": 5
+            },
+            {
+              "title": "idle: requestAnimationFrame calls and CPU over 10 s",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11516,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:21.267Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-5f9e15da93d15abdbbd7",
+              "file": "scenario-a.spec.mjs",
+              "line": 268,
+              "column": 5
+            },
+            {
+              "title": "hover makes no network request",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1648,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:32.792Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-8b27c5e7ca2f9a3fed93",
+              "file": "scenario-a.spec.mjs",
+              "line": 287,
+              "column": 7
+            },
+            {
+              "title": "CSP with Trusted Types is enforced and nothing violates it",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 32,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:34.449Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-9c65ef140f055ebc1fca",
+              "file": "scenario-a.spec.mjs",
+              "line": 302,
+              "column": 7
+            },
+            {
+              "title": "F4: the primary button keeps a visible boundary under forced colors",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:34.490Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-88125f13785c57f7f60b",
+              "file": "scenario-a.spec.mjs",
+              "line": 315,
+              "column": 7
+            },
+            {
+              "title": "transport timeout (default 15 s): a hung request ends in the network error and stops the spinner",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 16957,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:34.515Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-9b16cb080dc58069a24f",
+              "file": "scenario-a.spec.mjs",
+              "line": 332,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "03-aegis-visual",
+          "file": "scenario-a.spec.mjs",
+          "line": 172,
+          "column": 8,
+          "specs": [
+            {
+              "title": "valid transfer",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 454,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:51.501Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-4e8b5656853aa2f43b49",
+              "file": "scenario-a.spec.mjs",
+              "line": 186,
+              "column": 5
+            },
+            {
+              "title": "invalid transfer: bad amount, then over the balance",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 580,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:53.513Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-cbc81f899513ccb55df1",
+              "file": "scenario-a.spec.mjs",
+              "line": 208,
+              "column": 5
+            },
+            {
+              "title": "duplicate submit charges once",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 922,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:54.102Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-6a35e01140bbe33034e3",
+              "file": "scenario-a.spec.mjs",
+              "line": 222,
+              "column": 5
+            },
+            {
+              "title": "network error, then a retry succeeds",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 555,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:55.033Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-94c89d0b09a8f468d1ea",
+              "file": "scenario-a.spec.mjs",
+              "line": 232,
+              "column": 5
+            },
+            {
+              "title": "response lost after the charge: the retry does not charge twice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 537,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:55.598Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-d931a20e769ff065f6cc",
+              "file": "scenario-a.spec.mjs",
+              "line": 246,
+              "column": 5
+            },
+            {
+              "title": "idle: requestAnimationFrame calls and CPU over 10 s",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11515,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:42:56.145Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-0220ff29059e3f95ae29",
+              "file": "scenario-a.spec.mjs",
+              "line": 268,
+              "column": 5
+            },
+            {
+              "title": "hover makes no network request",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1636,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:07.669Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-5dcca4e5398f8f5acc2c",
+              "file": "scenario-a.spec.mjs",
+              "line": 287,
+              "column": 7
+            },
+            {
+              "title": "CSP with Trusted Types is enforced and nothing violates it",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 23,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:09.315Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-86b07b135e9d23dd06c1",
+              "file": "scenario-a.spec.mjs",
+              "line": 302,
+              "column": 7
+            },
+            {
+              "title": "transport timeout (default 15 s): a hung request ends in the network error and stops the spinner",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 16989,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:09.347Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-c6f024e0677da85236ab",
+              "file": "scenario-a.spec.mjs",
+              "line": 332,
+              "column": 7
+            },
+            {
+              "title": "spinner: frames only while the event is in flight, none after it settles",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4023,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:26.346Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-2b6aa44f3c8f57163ba3",
+              "file": "scenario-a.spec.mjs",
+              "line": 360,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "03-aegis-visual-pure",
+          "file": "scenario-a.spec.mjs",
+          "line": 172,
+          "column": 8,
+          "specs": [
+            {
+              "title": "valid transfer",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 412,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:30.400Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-e72e7bdf729e9438fa2c",
+              "file": "scenario-a.spec.mjs",
+              "line": 186,
+              "column": 5
+            },
+            {
+              "title": "invalid transfer: bad amount, then over the balance",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 520,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:32.361Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-28c8ced6d8323932f711",
+              "file": "scenario-a.spec.mjs",
+              "line": 208,
+              "column": 5
+            },
+            {
+              "title": "duplicate submit charges once",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 886,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:32.891Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-f5c0ab5cec5edb98406e",
+              "file": "scenario-a.spec.mjs",
+              "line": 222,
+              "column": 5
+            },
+            {
+              "title": "network error, then a retry succeeds",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 501,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:33.787Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-164dd80cc8b7306ea54a",
+              "file": "scenario-a.spec.mjs",
+              "line": 232,
+              "column": 5
+            },
+            {
+              "title": "response lost after the charge: the retry does not charge twice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 512,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:34.299Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-2edf504d4599a2634360",
+              "file": "scenario-a.spec.mjs",
+              "line": 246,
+              "column": 5
+            },
+            {
+              "title": "idle: requestAnimationFrame calls and CPU over 10 s",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11514,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:34.821Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-61230d993480d0413ba6",
+              "file": "scenario-a.spec.mjs",
+              "line": 268,
+              "column": 5
+            },
+            {
+              "title": "hover makes no network request",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1644,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:46.344Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-d16fa7f39046e9350ded",
+              "file": "scenario-a.spec.mjs",
+              "line": 287,
+              "column": 7
+            },
+            {
+              "title": "CSP with Trusted Types is enforced and nothing violates it",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 23,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:47.997Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-b9c9074409782778eaca",
+              "file": "scenario-a.spec.mjs",
+              "line": 302,
+              "column": 7
+            },
+            {
+              "title": "transport timeout (default 15 s): a hung request ends in the network error and stops the spinner",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 17095,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:43:48.029Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-e9248af6931b381b5260",
+              "file": "scenario-a.spec.mjs",
+              "line": 332,
+              "column": 7
+            },
+            {
+              "title": "spinner: frames only while the event is in flight, none after it settles",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3998,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:05.133Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-274b481e0e593c885a3b",
+              "file": "scenario-a.spec.mjs",
+              "line": 360,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "04-vanilla",
+          "file": "scenario-a.spec.mjs",
+          "line": 172,
+          "column": 8,
+          "specs": [
+            {
+              "title": "valid transfer",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 449,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:09.160Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-0011d586c6129bde40fc",
+              "file": "scenario-a.spec.mjs",
+              "line": 186,
+              "column": 5
+            },
+            {
+              "title": "invalid transfer: bad amount, then over the balance",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 311,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:09.935Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-16035d985ab05c34192a",
+              "file": "scenario-a.spec.mjs",
+              "line": 208,
+              "column": 5
+            },
+            {
+              "title": "duplicate submit charges once",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 914,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:10.255Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-56392039c137113f85b2",
+              "file": "scenario-a.spec.mjs",
+              "line": 222,
+              "column": 5
+            },
+            {
+              "title": "network error, then a retry succeeds",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 572,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:11.179Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-ece4fb277a3660dfc6bd",
+              "file": "scenario-a.spec.mjs",
+              "line": 232,
+              "column": 5
+            },
+            {
+              "title": "response lost after the charge: the retry does not charge twice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 812,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:11.760Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-36b0c33edbcd22924b87",
+              "file": "scenario-a.spec.mjs",
+              "line": 246,
+              "column": 5
+            },
+            {
+              "title": "idle: requestAnimationFrame calls and CPU over 10 s",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11515,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:12.582Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-1c0f59055de0bbc454d7",
+              "file": "scenario-a.spec.mjs",
+              "line": 268,
+              "column": 5
+            },
+            {
+              "title": "F4: the primary button keeps a visible boundary under forced colors",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:24.108Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-a8af8a451dd024cf48c7",
+              "file": "scenario-a.spec.mjs",
+              "line": 315,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "05-htmx",
+          "file": "scenario-a.spec.mjs",
+          "line": 172,
+          "column": 8,
+          "specs": [
+            {
+              "title": "valid transfer",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 445,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:24.149Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-a26852b93112713a05d0",
+              "file": "scenario-a.spec.mjs",
+              "line": 186,
+              "column": 5
+            },
+            {
+              "title": "invalid transfer: bad amount, then over the balance",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 598,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:24.840Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-380b540cdc510264b90e",
+              "file": "scenario-a.spec.mjs",
+              "line": 208,
+              "column": 5
+            },
+            {
+              "title": "duplicate submit charges once",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 905,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:25.447Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-88846135ffe4b08bb5a7",
+              "file": "scenario-a.spec.mjs",
+              "line": 222,
+              "column": 5
+            },
+            {
+              "title": "network error, then a retry succeeds",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 573,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:26.361Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-439fd289a6a7e3682fde",
+              "file": "scenario-a.spec.mjs",
+              "line": 232,
+              "column": 5
+            },
+            {
+              "title": "response lost after the charge: the retry does not charge twice",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 812,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:26.943Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-95fe0d2ca0f38dd712f5",
+              "file": "scenario-a.spec.mjs",
+              "line": 246,
+              "column": 5
+            },
+            {
+              "title": "idle: requestAnimationFrame calls and CPU over 10 s",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11514,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:27.764Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-c84ac7946668585ddcdb",
+              "file": "scenario-a.spec.mjs",
+              "line": 268,
+              "column": 5
+            },
+            {
+              "title": "F4: the primary button keeps a visible boundary under forced colors",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T21:44:39.287Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "/work/aegis/tests/e2e/scenario-a.spec.mjs",
+                            "line": 172,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "35bb0b3622f4598e2547-bf98cad69d5fb9401026",
+              "file": "scenario-a.spec.mjs",
+              "line": 315,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "sprint4-regressions.spec.mjs",
+      "file": "sprint4-regressions.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "F6 (dom): no earlier confirmation is shown while a new transfer is in flight",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2524,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T21:44:39.515Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "661de13b7d17168326c0-72c43e1a223c67ca572c",
+          "file": "sprint4-regressions.spec.mjs",
+          "line": 107,
+          "column": 3
+        },
+        {
+          "title": "F6 (visual): no earlier confirmation is shown while a new transfer is in flight",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1545,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T21:44:42.697Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "661de13b7d17168326c0-b12d07635b83bc0341af",
+          "file": "sprint4-regressions.spec.mjs",
+          "line": 107,
+          "column": 3
+        },
+        {
+          "title": "F6 (visual-pure): no earlier confirmation is shown while a new transfer is in flight",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1522,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T21:44:44.253Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "661de13b7d17168326c0-cbb6ddd19690e337d722",
+          "file": "sprint4-regressions.spec.mjs",
+          "line": 107,
+          "column": 3
+        },
+        {
+          "title": "F1: under emulated forced colors no semantic-bridge text is visible over the canvas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 513,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T21:44:45.785Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "661de13b7d17168326c0-8c4d26990c32511db116",
+          "file": "sprint4-regressions.spec.mjs",
+          "line": 165,
+          "column": 1
+        },
+        {
+          "title": "Pure-teclado: every D-mini action is reachable and operable with the keyboard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4612,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T21:44:46.307Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "661de13b7d17168326c0-188e6d281eb0201c6834",
+          "file": "sprint4-regressions.spec.mjs",
+          "line": 186,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-30T21:41:45.292Z",
+    "duration": 185769.214,
+    "expected": 65,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

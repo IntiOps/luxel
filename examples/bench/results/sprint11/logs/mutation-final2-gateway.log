@@ -1,0 +1,301 @@
+[32m18:29:37 (736185) INFO ProjectReader[39m Found 1 of 3568 file(s) to be mutated.
+[32m18:29:38 (736185) INFO Instrumenter[39m Instrumented 1 source file(s) with 896 mutant(s)
+[32m18:29:38 (736185) INFO ConcurrencyTokenProvider[39m Creating 12 test runner process(es).
+[32m18:29:38 (736185) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-gateway/backup-q7Abla
+[32m18:29:38 (736185) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m18:31:25 (736185) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 1 minute and 46 seconds (net 106977 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 819)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:80:30
+-           return timing().span('token', () => mintViewToken(options.viewKeys, {
++           return timing().span("", () => mintViewToken(options.viewKeys, {
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:91:13
+-           log(status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info', 'luxel.request', {
++           log(false ? 'error' : status >= 400 ? 'warn' : 'info', 'luxel.request', {
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/gateway.js:91:13
+-           log(status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info', 'luxel.request', {
++           log(status > 500 ? 'error' : status >= 400 ? 'warn' : 'info', 'luxel.request', {
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:91:29
+-           log(status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info', 'luxel.request', {
++           log(status >= 500 ? "" : status >= 400 ? 'warn' : 'info', 'luxel.request', {
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:105:13
+-           log(status >= 500 ? 'error' : 'warn', 'luxel.request', {
++           log(false ? 'error' : 'warn', 'luxel.request', {
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/gateway.js:105:13
+-           log(status >= 500 ? 'error' : 'warn', 'luxel.request', {
++           log(status > 500 ? 'error' : 'warn', 'luxel.request', {
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:105:29
+-           log(status >= 500 ? 'error' : 'warn', 'luxel.request', {
++           log(status >= 500 ? "" : 'warn', 'luxel.request', {
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/gateway.js:119:39
+-           if (!fetchMetadataAllows(req, false))
++           if (!fetchMetadataAllows(req, true))
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:167:25
+-           if ((req.url ?? '').includes('?')) {
++           if ((req.url ?? "Stryker was here!").includes('?')) {
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:168:13
+-               req.resume();
++               ;
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:175:13
+-               req.resume();
++               ;
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/gateway.js:181:39
+-           if (!fetchMetadataAllows(req, true) || !isSameOrigin(req)) {
++           if (!fetchMetadataAllows(req, false) || !isSameOrigin(req)) {
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:182:13
+-               req.resume();
++               ;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:185:46
+-           if (!(req.headers['content-type'] ?? '').startsWith('application/json')) {
++           if (!(req.headers['content-type'] ?? "Stryker was here!").startsWith('application/json')) {
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:186:13
+-               req.resume();
++               ;
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:212:71
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${head.errors[0]?.path ?? '$'}).`, 'none', { ...context, session });
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${head.errors[0].path ?? '$'}).`, 'none', { ...context, session });
+
+[Survived] Regex
+packages/gateway/dist/src/gateway.js:222:69
+-           if (!views.has(head.value.viewId) && options.resolveView && /^[a-z][a-z0-9-]{0,62}$/.test(head.value.viewId))
++           if (!views.has(head.value.viewId) && options.resolveView && /[a-z][a-z0-9-]{0,62}$/.test(head.value.viewId))
+
+[Survived] Regex
+packages/gateway/dist/src/gateway.js:222:69
+-           if (!views.has(head.value.viewId) && options.resolveView && /^[a-z][a-z0-9-]{0,62}$/.test(head.value.viewId))
++           if (!views.has(head.value.viewId) && options.resolveView && /^[a-z][a-z0-9-]{0,62}/.test(head.value.viewId))
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:232:71
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', { ...context, session });
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0].path ?? '$'}).`, 'none', { ...context, session });
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:232:98
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', { ...context, session });
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? ""}).`, 'none', { ...context, session });
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:270:90
+-               return error(res, status, result.code, result.message, result.recovery, ctx, result.stateVersion === undefined ? {} : { stateVersion: result.stateVersion });
++               return error(res, status, result.code, result.message, result.recovery, ctx, false ? {} : { stateVersion: result.stateVersion });
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:281:17
+-               ...(result.navigate === undefined ? {} : { navigate: result.navigate }),
++               ...(false ? {} : { navigate: result.navigate }),
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/gateway.js:284:79
+-           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? '');
++           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId && '');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:284:98
+-           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? '');
++           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? "Stryker was here!");
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/gateway.js:323:64
+-               return { refused: address.retryAfterMs, throttled: false };
++               return { refused: address.retryAfterMs, throttled: true };
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/gateway.js:326:20
+-               return { throttled: false };
++               return {};
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/gateway.js:329:20
+-               return { throttled: false };
++               return {};
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:330:13
+-           if (spec?.accountLimit === 'handler')
++           if (spec.accountLimit === 'handler')
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:332:13
+-           if (spec?.accountLimit === 'delay' && account.retryAfterMs <= ACCOUNT_DELAY_MAX_MS) {
++           if (spec.accountLimit === 'delay' && account.retryAfterMs <= ACCOUNT_DELAY_MAX_MS) {
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/gateway.js:334:20
+-               return { throttled: false };
++               return {};
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/gateway.js:336:60
+-           return { refused: account.retryAfterMs, throttled: false };
++           return { refused: account.retryAfterMs, throttled: true };
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:343:13
+-           if (req.headers['sec-fetch-site'] !== 'same-origin' || !isSameOrigin(req))
++           if (false)
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/gateway.js:343:13
+-           if (req.headers['sec-fetch-site'] !== 'same-origin' || !isSameOrigin(req))
++           if (req.headers['sec-fetch-site'] !== 'same-origin' && !isSameOrigin(req))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:343:13
+-           if (req.headers['sec-fetch-site'] !== 'same-origin' || !isSameOrigin(req))
++           if (false || !isSameOrigin(req))
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:344:36
+-               return error(res, 403, 'FORBIDDEN', 'Origen no permitido.', 'none', context);
++               return error(res, 403, "", 'Origen no permitido.', 'none', context);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:344:49
+-               return error(res, 403, 'FORBIDDEN', 'Origen no permitido.', 'none', context);
++               return error(res, 403, 'FORBIDDEN', "", 'none', context);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:344:73
+-               return error(res, 403, 'FORBIDDEN', 'Origen no permitido.', 'none', context);
++               return error(res, 403, 'FORBIDDEN', 'Origen no permitido.', "", context);
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:355:71
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', context);
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0].path ?? '$'}).`, 'none', context);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:355:98
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', context);
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? ""}).`, 'none', context);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:370:44
+-           if (!(await replay.claim(shortHash('form', verified.nonce), verified.expiresAt)))
++           if (!(await replay.claim(shortHash("", verified.nonce), verified.expiresAt)))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:385:90
+-               return error(res, status, result.code, result.message, result.recovery, ctx, result.stateVersion === undefined ? {} : { stateVersion: result.stateVersion });
++               return error(res, status, result.code, result.message, result.recovery, ctx, false ? {} : { stateVersion: result.stateVersion });
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:390:102
+-           const answer = encodeEventResponse({ stateVersion: result.stateVersion, ops: result.ops, ...(result.navigate === undefined ? {} : { navigate: result.navigate }), replayed: result.replayed }, manifest.addresses);
++           const answer = encodeEventResponse({ stateVersion: result.stateVersion, ops: result.ops, ...(false ? {} : { navigate: result.navigate }), replayed: result.replayed }, manifest.addresses);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:391:98
+-           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? '');
++           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? "Stryker was here!");
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/gateway.js:391:79
+-           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? '');
++           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId && '');
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:411:9
+-           req.resume();
++           ;
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/gateway.js:420:39
+-           if (!fetchMetadataAllows(req, true) || !isSameOrigin(req))
++           if (!fetchMetadataAllows(req, false) || !isSameOrigin(req))
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:444:13
+-               dynamic.delete(viewId);
++               ;
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:458:47
+-                   return pageViews.every((v) => v?.public || session.userId) ? { session } : null;
++                   return pageViews.every((v) => v.public || session.userId) ? { session } : null;
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:459:41
+-               if (!pageViews.every((v) => v?.public) || !options.startSession)
++               if (!pageViews.every((v) => v.public) || !options.startSession)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:487:38
+-               const path = (req.url ?? '/').split('?')[0] ?? '/';
++               const path = (req.url ?? "").split('?')[0] ?? '/';
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:487:60
+-               const path = (req.url ?? '/').split('?')[0] ?? '/';
++               const path = (req.url ?? '/').split('?')[0] ?? "";
+
+[Survived] BlockStatement
+packages/gateway/dist/src/gateway.js:504:22
+-                   else {
+-                       res.end();
+-                   }
++                   else {}
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:505:21
+-                       res.end();
++                       ;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:529:12
+-       return event || site === undefined || site === 'same-origin';
++       return true;
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/gateway.js:537:21
+-       for (let i = 0; i < left.length; i += 1)
++       for (let i = 0; i <= left.length; i += 1)
+
+Ran 0.98 tests per mutant on average.
+------------|------------------|----------|-----------|------------|----------|----------|
+            | % Mutation score |          |           |            |          |          |
+File        |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+All files   |  93.86 |   93.86 |      819 |        22 |         55 |        0 |        0 |
+ gateway.js |  93.86 |   93.86 |      819 |        22 |         55 |        0 |        0 |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m21:03:57 (736185) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final2-gateway/gateway.json
+[32m21:03:57 (736185) INFO MutationTestExecutor[39m Done in 154 minutes and 20 seconds.
+[32m21:03:57 (736185) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-gateway/backup-q7Abla.
+mutation gateway: 841/896 killed (93.86 %), 55 survivors, 9270 s
+mutation: 841/896 killed (93.86 %)
+exit 0

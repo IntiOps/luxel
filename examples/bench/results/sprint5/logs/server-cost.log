@@ -1,0 +1,6 @@
+02-react-astro                       p50 3.313 ms  p95 4.351 ms  CPU 2.46 ms/view  6792 B
+03-aegis-dom [slots]                 p50 1.679 ms  p95 2.252 ms  CPU 0.8 ms/view  2113 B
+03-aegis [sprint4 model]             p50 4.297 ms  p95 5.073 ms  CPU 3.05 ms/view  1310 B
+03-aegis-dom device-panel [slots]    p50 2.651 ms  p95 3.335 ms  CPU 1.29 ms/view  5266 B
+H-SLOT-COST: Aegis p50 / Astro p50 = 0.507 (refuted if > 0.25)
+wrote examples/bench/results/sprint5/server-cost.json

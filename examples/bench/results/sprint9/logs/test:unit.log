@@ -1,0 +1,126 @@
+
+> test:unit
+> node --test --test-concurrency=1 "packages/*/dist/test/**/*.test.js" scripts/fixtures.test.mjs
+
+✔ aegis build: exit 0, files written; --json lists the outputs and their hashes (283.726985ms)
+✔ aegis build: exit 1 with diagnostics in text and in JSON; usage errors exit 2 (739.186671ms)
+{"ts":"2026-11-30T17:12:02.689Z","level":"info","msg":"aegis.start","port":35387,"env":"development","sessions":"bindings","rateLimiter":"memory","nodes":1,"viewKeys":"dev"}
+{"ts":"2026-11-30T17:12:02.895Z","level":"info","msg":"aegis.start","port":45441,"env":"development","sessions":"bindings","rateLimiter":"memory","nodes":1,"viewKeys":"dev"}
+✔ aegis dev: serves the filled page with the reload script, rebuilds on save and sends "reload" (431.822325ms)
+✔ H-COMPILE-ERR corpus: 31 erroneous views, each with code, location and suggestion (297.113003ms)
+✔ the brief's minimum cases are all in the corpus (0.34206ms)
+✔ a valid view: imports, constants, helper components, .map() over static data, fragments (19.471819ms)
+✖ DIAGNOSTICS.md documents every code (1.148142ms)
+✔ parseViewKeys: format, minimum length, duplicates (2.373073ms)
+✔ view token v2: round trip, tampering, wrong view / build / session, expiry, size (2.271375ms)
+✔ view token v2: rotation keeps old tokens valid until their key is removed (0.490567ms)
+✔ rate limiter: burst then refill (0.377636ms)
+✔ security headers: CSP per decision 13 (0.552409ms)
+✔ redact keeps a short prefix and the length only (0.169425ms)
+✔ satisfies: caret, tilde and exact ranges (1.587626ms)
+✔ protocolCompatible: same major, and same minor while 0.x (0.164862ms)
+✔ negotiate: missing required blocks, missing optional does not (0.842299ms)
+✔ urlProblem: only same-origin paths and https (0.58784ms)
+✔ plainTextProblem: markup and control characters (0.339762ms)
+✔ parseMessage: size limit and JSON errors (0.303068ms)
+✔ validators return paths for every error (0.667181ms)
+✔ 0.8 request: encode → head → decode, by event and field index; the view token from the header (0.693141ms)
+✔ 0.8 request: refusals (0.846833ms)
+✔ 0.6 answers: index addressing, messages, extras, errors (1.917315ms)
+✔ 0.6 answers: refusals (1.27754ms)
+✔ ViewState: applies in order, ignores duplicates, asks for resync otherwise (1.962773ms)
+✔ ViewState: item ops insert, remove and move by key; an op that does not fit asks for a resync (0.567349ms)
+✔ ViewState: clear removes a zone; replace rejects another view (0.371038ms)
+✔ selectRenderer: requested, declared fallback, none (negotiation is the host's, ADR-016) (0.369561ms)
+✔ renderer extensions: each renderer validates only its own, the core passes them untouched (3.172099ms)
+✔ HTTP transport validates every message and reads the CSRF header (31.506947ms)
+✔ transport: a request that hangs past timeoutMs is a network error; unmount still aborts (40.442254ms)
+✔ Context lifecycle: created → loading → mounted → unmounted; tokens dropped (1.141544ms)
+✔ Context submit: busy while in flight, delta applied, server clears the input (0.937339ms)
+✔ Context: a double submit while busy sends one event (0.374327ms)
+✔ Context: network error keeps the eventId; an edited payload gets a new one (0.563729ms)
+✔ Context: STATE_CONFLICT shows the message and refreshes the state (0.424149ms)
+✔ Context: a version moved by a write elsewhere is adopted (0.7) (0.221786ms)
+✔ Context: an answer the held state cannot take triggers a resync, not a blind apply (0.447172ms)
+✔ createRuntime: no globals, duplicate ids rejected, dispose unmounts all (0.784136ms)
+✔ computeScale: fits the width, never upscales, honours DPR (0.176881ms)
+✔ toLayout + hitTest: pointer to layout units, topmost target wins (0.185904ms)
+✔ dirty rectangles: merged until disjoint, snapped to device pixels and clamped (0.26269ms)
+✔ wrapText: words, long words and paragraphs (0.329157ms)
+✔ stampText: fillText only, aligned, centred, clipped to the lines that fit (0.453009ms)
+✔ keyedDelta: removals, corrections by key, inserts and moves give exactly the new list (71.695939ms)
+✔ keyedDelta: nothing changed → no operation; a duplicate key is refused (0.516534ms)
+✔ defineLoad: one snapshot gives the state and its version; state paths become zone states; fill data apart (3.944617ms)
+✔ defineEvent: changes by path → zone ops; the answer carries the locked resource version after the write (2.167004ms)
+✔ defineEvent: idempotency — a duplicate event id gets the stored answer and runs nothing again; another request with it is a mismatch (0.721566ms)
+✔ defineEvent: resource versions — an event against a version older than the locked one is a conflict and runs nothing (0.667026ms)
+✔ defineEvent: a refusal is stored like an answer (0.647104ms)
+✔ authorization, deny by default: unknown event, anonymous, wrong param shape, missing role, no policy, authorize hook (0.509594ms)
+✔ object authorization: an id outside the session's scope is refused with the same answer as an unknown one (1.042626ms)
+✔ a read event: inputs re-validated by kind, rows as keyed objects, no claim, version unchanged, plural chosen by the server (0.834974ms)
+✔ a surface runs its contract view's handlers and store scope, with its own zone bindings (0.78746ms)
+✔ createAdapterFactory refuses definitions outside the compiled contract, and refs without a scope function (0.67402ms)
+✔ intlFormatters: money from integer cents (no float), dates and quantities by language (21.460683ms)
+✔ the editor flags React habits as type errors (onClick, <div>, style, missing dataClass, hooks…) (75.751685ms)
+✔ core valid fixtures (16) (8.198481ms)
+✖ core invalid fixtures (53) (4.921413ms)
+✔ wire context manifest is a valid 0.6 manifest (0.291663ms)
+✔ wire request valid fixtures (4) (0.558404ms)
+✔ wire answer valid fixtures (16) (1.945496ms)
+✔ wire request invalid fixtures (28) (0.623984ms)
+✔ wire answer invalid fixtures (26) (0.646442ms)
+✔ extension projection.slots@1 fixtures (2.607159ms)
+✔ extension render.canvas@1 fixtures (1.780593ms)
+✔ extension render.dom@1 fixtures (1.029505ms)
+✔ slot map valid fixtures (6) (3.830143ms)
+✔ slot map invalid fixtures (11) (2.495386ms)
+ℹ tests 70
+ℹ suites 0
+ℹ pass 68
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2802.672506
+
+✖ failing tests:
+
+test at packages/compiler/dist/test/compiler.test.js:74:1
+✖ DIAGNOSTICS.md documents every code (1.148142ms)
+  AssertionError [ERR_ASSERTION]: AEGIS-E050 (layout-too-deep) is not documented
+      at TestContext.<anonymous> (file:///work/aegis/packages/compiler/dist/test/compiler.test.js:77:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '# Aegis compiler diagnostics\n\n`aegis build` reports problems in two formats with the same content:\n\n- **Text**, for people: `file:line:column - severity CODE (rule): message`, the source line with a\n  caret, and a `suggestion:` line.\n- **JSON**, for tools and AI agents: `aegis build --json` prints\n  `{ ok, errors, warnings, diagnostics: [...], outputs }`. Each diagnostic is\n  `{ code, severity, file, line, column, rule, message, suggestion }`.\n\nRules for both formats:\n\n- `file` is relative to the project, with forward slashes.\n- `line` and `column` are 1-based.\n- `code` is stable: a code is never renumbered or reused. A new check gets a new code.\n- The exit code is 0 when there are no errors, 1 when there are errors, and 2 for a usage error.\n\n## Codes\n\n| Code | Rule | Severity | When | What to write instead |\n|---|---|---|---|---|\n| `AEGIS-E000` | `syntax` | error | TypeScript/JSX syntax error | Fix the syntax at the position |\n| `AEGIS-E001` | `no-function-handler` | error | A prop is a function (`onClick={…}`, `onMouseEnter`, any `on*`) | Logic runs on the server: `<Action event="…">` and `defineEvent`; local changes in `onSuccess` |\n| `AEGIS-E002` | `no-react-import` | error | Import of `react`, `react-dom` or a client component library | Components from `@aegis/ui`; your own helpers and data are fine |\n| `AEGIS-E003` | `no-hooks` | error | A hook (`useState`, `useEffect`…) imported from React or `@aegis/ui` | Server state with `bind`, changes with `<Action event>`, local presentation with `onSuccess` |\n| `AEGIS-E004` | `unknown-component` | error | An HTML element (`<div>`, `<button>`), a class component or a value that is not a component | `<Stack as="div">`, `<Action>`, `<Field>`… or a function component |\n| `AEGIS-E005` | `duplicate-id` | error | Two zones share an id in one view | Rename one: zone ids are unique per view |\n| `AEGIS-E006` | `unknown-bind` | error | `bind` names a path the server contract does not declare | A declared path (the message lists them and suggests the closest) |\n| `AEGIS-E007` | `unknown-event` | error | An `<Action event>` that the server contract does not handle | A declared event, or declare it in `server/contract.ts` |\n| `AEGIS-E008` | `collection-without-key` | error | `<Collection>` without `itemKey` | `itemKey="<the key the contract declares>"` |\n| `AEGIS-E009` | `missing-id` | error | Static `<Text>`, `<Action>` or `<Status>` without `id` | `id="…"` (a suggestion is derived from the text) |\n| `AEGIS-E010` | `unknown-prop` | error | A prop the component does not have (`style`, `class`, `dangerouslySetInnerHTML`…) | `className` and your stylesheet; text is always text |\n| `AEGIS-E011` | `invalid-prop-value` | error | A value outside what the prop accepts (`type="email"`, a bad class list, `maxLength` out of range…) | One of the values the message lists |\n| `AEGIS-E012` | `missing-prop` | error | A required prop is missing (`title`, `dataClass`, `event`, `name`, `label`…) | Add it; `dataClass` has no default on purpose |\n| `AEGIS-E013` | `unknown-reference` | error | `status`, `onSuccess.clear`, `onSuccess.focus` or `fields` names a zone that is missing or of the wrong kind | A `<Status>` id, `<Field>` names, an `<Action>` id |\n| `AEGIS-E014` | `bind-type-mismatch` | error | `<Text>` bound to a collection, or `<Collection>` bound to a single value | The matching component |\n| `AEGIS-E015` | `invalid-item-template` | error | The item template is not one `<Action>`/`<Text>`, shows static text, uses an undeclared field, or `param` is not the key | `{(item) => <Action event="…" param={item.id}>{item.label}</Action>}` |\n| `AEGIS-E016` | `item-field-misuse` | error | An item field is computed with at build time (`` `${item.label}` ``) or used outside its template | Place the field as is; compose text on the server |\n| `AEGIS-E017` | `text-outside-text` | error | Text directly inside a container, or an element inside `<Text>` | Wrap text in `<Text id="…">` |\n| `AEGIS-E018` | `invalid-view-root` | error | The default export does not return exactly one `<View>` | `export default () => <View title="…" dataClass="…">…</View>` |\n| `AEGIS-E019` | `view-threw` | error | The view or a helper component threw at build time | Fix the error; views run once, at build time, with static data |\n| `AEGIS-E020` | `unresolved-import` | error | A module or a named export does not exist | Check the path or the name |\n| `AEGIS-E021` | `event-conflict` | error | One event sent with two different shapes (fields or parameter) | One event per shape |\n| `AEGIS-E022` | `manifest-grammar` | error | The generated manifest breaks the VSA grammar (markup in a text, a text too long…) | Plain text only: HTML never travels |\n| `AEGIS-E023` | `canvas-layout` | error | The hand-written Canvas layout (`src/canvas/<view>.canvas.json`) is invalid or has no SVG | Fix the slot (it names a zone, fits the canvas; grids fit `maxItems`) |\n| `AEGIS-E024` | `config` | error | `aegis.config.ts` or the server contract is missing or malformed | The shape documented in `@aegis/compiler/config` |\n| `AEGIS-E025` | `async-component` | error | A view or helper component returns a Promise | Synchronous components; import static data |\n| `AEGIS-E026` | `non-deterministic-view` | error | Two evaluations of the view differ (`Date.now()`, `Math.random()`…) | Remove time and randomness: same input, same bytes |\n| `AEGIS-E027` | `public-output-exposure` | error | A public output contains a server state path, or (`aegis check`) a name in `policies.exposure.serverOnly` | Rename the text that repeats it |\n| `AEGIS-E028` | `dynamic-attribute` | error | An item field used as an attribute (`className={item.state}`): a dynamic attribute outside the closed list | Only text and `param` come from an item; dynamic attributes are the compiler\'s (`disabled`, `data-key`, the status class) |\n| `AEGIS-E029` | `collection-without-limit` | error | `<Collection>` without `maxItems`, or outside 1–512 | `maxItems={30}`; larger lists need pagination (Sprint 7) |\n| `AEGIS-E030` | `js-budget` | error | `aegis check`: a page downloads more executable JavaScript (Brotli, the runtime modules its manifest declares) than `policies.jsBudgetKiB` | Fewer capabilities on that page, or a budget that states the real need |\n| `AEGIS-E031` | `asef` | error | `aegis check`: app-specific executable code is published (a `.js`/`.wasm` asset, `.aegis/` outputs, a runtime module that is not the shipped universal file or contains an app string) | Publish only the universal runtime modules; app logic stays on the server |\n| `AEGIS-E032` | `collection-over-limit` | error | `aegis check`: a collection (view or surface) allows more items than `policies.maxCollectionItems` | A lower `maxItems`, or pagination |\n| `AEGIS-E033` | `payload-too-large` | error | `aegis check`: an event request can exceed `policies.maxPayloadBytes`, or a surface exceeds `policies.maxSurfaceBytes` | Shorter `maxLength` on the fields, or a smaller surface |\n| `AEGIS-E034` | `event-not-allowed` | error | `aegis check`: a view or surface sends an event outside `policies.allowedEvents` | An allowed event, or extend the list deliberately |\n| `AEGIS-E035` | `component-not-allowed` | error | `aegis check`: a view or surface uses a component outside `policies.allowedComponents` | An allowed component |\n| `AEGIS-E036` | `secret-exposure` | error | `aegis check`: a public output contains a value shaped like a secret (built-in patterns: private keys, cloud and API keys, tokens…; plus `policies.exposure.secrets`) | Keep secrets on the server, in the environment |\n| `AEGIS-E037` | `internal-host-exposure` | error | `aegis check`: a public output names a host listed in `policies.exposure.internalHosts` (any subdomain of it) | Public outputs carry no infrastructure names |\n| `AEGIS-E038` | `env-secret-exposure` | error | `aegis check`: a public output contains the value of `AEGIS_VIEW_KEYS`, `DATABASE_URL` or a variable in `policies.exposure.secretEnv` (each key of a key list too) | Read it on the server; never copy it into a view |\n| `AEGIS-E039` | `data-class` | error | `aegis check`: a public view shows data above `policies.publicMaxDataClass`, or a surface declares a lower data class than the view it binds | Make the view private, or classify the surface at least as high as its contract view |\n| `AEGIS-E040` | `surface-grammar` | error | A dynamic surface breaks the closed surface grammar (unknown field or component, bad id, unknown contract view…) | The shape the message lists |\n| `AEGIS-E041` | `markup-in-data` | error | A dynamic surface carries markup or control characters in a text | Plain text only |\n| `AEGIS-E042` | `surface-inputs` | error | A surface\'s Fields and events do not match the contract (missing input, extra Field, item key on an Action, `maxLength` above the contract) | One Field per event input, within the contract\'s limits |\n| `AEGIS-E043` | `forbidden-slot` | error | Data (an item field or a state path) aimed at an attribute no slot may write: `id`, `name`, `style`, `srcdoc`, an event handler, `href`, `src`, or any free attribute | Slots are text, enumerated attributes (`state` + `stateClasses`), numbers (`<Chart>`, `<Bar>`) and input values only |\n| `AEGIS-E044` | `event-without-policy` | error | A contract event without an authorization policy (`allow([...roles])` or `publicEvent()`) | Every event declares who may send it; the gateway denies anything else |\n| `AEGIS-E045` | `id-without-scope` | error | An event carries an id (its param, a select, a select column of a rows field) without a `refs` kind | Declare the resource kind in `refs` (the app\'s scope function re-checks every id), or `LOCAL` for an id that names no resource |\n| `AEGIS-E046` | `rows-over-limit` | error | A row collection with inputs allows more rows than the `maxRows` policy | Lower `maxItems`, or raise the policy |\n| `AEGIS-E047` | `options-over-limit` | error | An `options()` list allows more options than the `maxOptions` polic'... 3078 more characters,
+    expected: /\| `AEGIS-E050` \| `layout-too-deep` \|/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/fixtures.test.mjs:30:3
+✖ core invalid fixtures (53) (4.921413ms)
+  AssertionError [ERR_ASSERTION]: 63-extension-too-deep.json: extensions: payload nesting is bounded (12)
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///work/aegis/scripts/fixtures.test.mjs:34:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

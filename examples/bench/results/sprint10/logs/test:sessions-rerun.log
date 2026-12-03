@@ -1,0 +1,42 @@
+
+> test:sessions
+> node --test --test-force-exit --test-concurrency=1 "tests/sessions/**/*.test.mjs"
+
+▶ SessionStore: memory
+  ✔ an anonymous session resolves on every node, with a derived CSRF token (1.867548ms)
+  ✔ ids are stored as hashes, never in clear (0.469234ms)
+  ✔ login rotates: a new id and CSRF token, the previous id refused on every node (1.066818ms)
+  ✔ logout ends the session on every node (0.461863ms)
+  ✔ revocation ends every session of a user on every node, and only that user's (0.542612ms)
+  ✔ expiry: a session is refused once its lifetime is over; purge deletes it (0.563525ms)
+  ✔ malformed ids never reach the store (0.332274ms)
+  ✔ cookie: __Host-, HttpOnly, Secure, SameSite=Strict; only a well-formed id is read (0.724807ms)
+✔ SessionStore: memory (28.928983ms)
+▶ SessionStore: postgres
+  ✔ an anonymous session resolves on every node, with a derived CSRF token (36.804782ms)
+  ✔ ids are stored as hashes, never in clear (2.941659ms)
+  ✔ login rotates: a new id and CSRF token, the previous id refused on every node (3.9407ms)
+  ✔ logout ends the session on every node (3.029829ms)
+  ✔ revocation ends every session of a user on every node, and only that user's (5.129851ms)
+  ✔ expiry: a session is refused once its lifetime is over; purge deletes it (4.525102ms)
+  ✔ malformed ids never reach the store (0.197629ms)
+  ✔ cookie: __Host-, HttpOnly, Secure, SameSite=Strict; only a well-formed id is read (2.119864ms)
+✔ SessionStore: postgres (59.420762ms)
+▶ SessionStore: delegated
+  ✔ an anonymous session resolves on every node, with a derived CSRF token (53.958198ms)
+  ✔ ids are stored as hashes, never in clear (6.754596ms)
+  ✔ login rotates: a new id and CSRF token, the previous id refused on every node (22.003978ms)
+  ✔ logout ends the session on every node (9.468987ms)
+  ✔ revocation ends every session of a user on every node, and only that user's (19.922887ms)
+  ✔ expiry: a session is refused once its lifetime is over; purge deletes it (9.55605ms)
+  ✔ malformed ids never reach the store (0.19862ms)
+  ✔ cookie: __Host-, HttpOnly, Secure, SameSite=Strict; only a well-formed id is read (7.397196ms)
+✔ SessionStore: delegated (129.929263ms)
+ℹ tests 24
+ℹ suites 3
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 355.379174

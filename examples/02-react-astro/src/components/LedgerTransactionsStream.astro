@@ -1,0 +1,14 @@
+---
+// Control build only (src/streaming/transactions.astro): Scenario C's data read, awaited here
+// instead of in the page's frontmatter, so the head and the title have already been streamed.
+import { LedgerTransactionsLive } from '@luxel-examples/app-template/views/LedgerTransactionsView';
+import { getLedgerPool, ledgerOps, normalizeQuery } from '../../../shared/server/ledger.mjs';
+
+const pool = await getLedgerPool();
+const params = Astro.url.searchParams;
+const query = normalizeQuery({ q: params.get('q') ?? '', category: params.get('category') ?? '', sort: params.get('sort') ?? '', page: params.get('page') ?? '' });
+const page = pool ? await ledgerOps.transactions(pool, Astro.locals.session.user!.id, query) : null;
+const filters = { q: query.q, category: query.category, sort: query.sort };
+---
+
+{page === null ? <p>Almacenamiento no configurado (DATABASE_URL).</p> : <LedgerTransactionsLive client:load initialFilters={filters} initialPage={page} />}

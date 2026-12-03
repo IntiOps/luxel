@@ -1,0 +1,28 @@
+// @luxel-framework/check — luxel check as a library (ADR-020): the same diagnostics as luxel build, the
+// app's policies verified on a build, and the gate for dynamic surfaces.
+export * from './diagnostics.js';
+export { type ExposureContext, type Finding, findExposures, lineColumn, SECRET_PATTERNS } from './exposure.js';
+export { modulesFor, type RuntimeLayout, type RuntimeModuleInfo, type RuntimeShipment, type VariantSettings } from './layout.js';
+export { COMPONENT_OF_KIND, DATA_CLASS_RANK, DEFAULT_POLICIES, opensWithoutSession, POLICY_KINDS, type Policies, type PolicyResult, type Verifiability } from './policies.js';
+export {
+  assembleItem,
+  assembleNumbers,
+  checkItemTemplate,
+  checkMarkup,
+  checkNumberChildren,
+  checkProjectionTemplate,
+  checkSlotMapMarkup,
+  HTML_ELEMENTS,
+  inspectMarkup,
+  type MarkupOptions,
+  type MarkupResult,
+  markupShape,
+  PROBE,
+  parseMarkup,
+  SVG_ELEMENTS,
+} from './markup.js';
+export { checkProject, type ProjectReport } from './project.js';
+export { DEFAULT_INLINE_BUDGET, fitsInline, type InlineBudget, type InlineMeasure, inlineBudget, inlineSize } from './css-budget.js';
+export { checkHandlerText, checkReadHandlers, checkSignInLimits, checkStaticLoads, checkStaticLoadText, eventRefs, viewRefs } from './read-check.js';
+export { checkSurface, projectSurface, type Surface, type SurfaceCheck, type SurfaceComponent, type SurfaceContext, type SurfaceContractView, type SurfaceStyle, surfaceViewId } from './surface.js';
+export { linkHref, linkProblems, MAX_ROUTE_PATH, ROUTE_PATH, type ResolvedRoute, type RouteConfig, type RouteDecl, type RouteEntry, type RouteProblem, type RouteTable, readRoutes, resolveRoute, routePathProblem, routeTable } from './routes.js';

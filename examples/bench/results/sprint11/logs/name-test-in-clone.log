@@ -1,0 +1,11 @@
+✔ the old name appears only in the historical files (308.562214ms)
+✔ the check sees the old name when it is there (0.904578ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 377.204142
+exit 0

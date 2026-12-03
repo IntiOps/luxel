@@ -1,0 +1,38 @@
+{
+  "engines": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "views": [
+        "device-panel",
+        "agencies",
+        "guide",
+        "cobranza"
+      ],
+      "comparisons": 104,
+      "differences": 0
+    },
+    "firefox": {
+      "version": "159.0",
+      "views": [
+        "device-panel",
+        "agencies",
+        "guide",
+        "cobranza"
+      ],
+      "comparisons": 104,
+      "differences": 0
+    },
+    "webkit": {
+      "version": "27.2",
+      "views": [
+        "device-panel",
+        "agencies",
+        "guide",
+        "cobranza"
+      ],
+      "comparisons": 104,
+      "differences": 0
+    }
+  },
+  "values": 26
+}

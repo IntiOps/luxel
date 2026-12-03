@@ -1,0 +1,13 @@
+{
+  "description": "0.6: the version is a safe integer (there is no separate delta version to mismatch)",
+  "migratedFrom": "invalid/36-response-version-mismatch.json (0.5 EventResponse)",
+  "message": [
+    4.5,
+    [
+      [
+        4
+      ]
+    ]
+  ],
+  "expect": "state version"
+}

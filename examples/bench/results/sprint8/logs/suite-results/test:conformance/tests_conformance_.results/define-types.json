@@ -1,0 +1,126 @@
+{
+  "cases": 15,
+  "detected": 15,
+  "report": [
+    {
+      "id": "E1",
+      "what": "unknown state path",
+      "line": 21,
+      "errors": [
+        "TS2345 Argument of type '\"account.balanse\"' is not assignable to parameter of type '\"account.balance\"'."
+      ]
+    },
+    {
+      "id": "E2",
+      "what": "money takes integer cents, not text",
+      "line": 25,
+      "errors": [
+        "TS2345 Argument of type 'string' is not assignable to parameter of type 'number'."
+      ]
+    },
+    {
+      "id": "E3",
+      "what": "unknown event",
+      "line": 29,
+      "errors": [
+        "TS2339 Property 'transferAuthorize' does not exist on type '{ readonly agenciesPage: EventRef<Agencies, \"agencies.page\">; reado"
+      ]
+    },
+    {
+      "id": "E4",
+      "what": "unknown input field",
+      "line": 34,
+      "errors": [
+        "TS2551 Property 'amout' does not exist on type '{ recipient: string; amount: string; }'. Did you mean 'amount'?"
+      ]
+    },
+    {
+      "id": "E5",
+      "what": "unknown message key",
+      "line": 39,
+      "errors": [
+        "TS2345 Argument of type '\"paymentAuthorised\"' is not assignable to parameter of type '\"paymentAuthorized\"'."
+      ]
+    },
+    {
+      "id": "E6",
+      "what": "wrong number of message arguments",
+      "line": 43,
+      "errors": [
+        "TS2554 Expected 5 arguments, but got 3."
+      ]
+    },
+    {
+      "id": "E7",
+      "what": "item() on a path that is not a collection",
+      "line": 47,
+      "errors": [
+        "TS2345 Argument of type '\"account.balance\"' is not assignable to parameter of type 'never'."
+      ]
+    },
+    {
+      "id": "E8",
+      "what": "item field the collection does not declare",
+      "line": 51,
+      "errors": [
+        "TS2353 Object literal may only specify known properties, and 'name' does not exist in type 'ItemValue<DevicePanel, { label: \"te"
+      ]
+    },
+    {
+      "id": "E9",
+      "what": "collection item without its key",
+      "line": 55,
+      "errors": [
+        "TS2322 Type '{ label: string; }' is not assignable to type '{ readonly id: string; } & ItemValue<DevicePanel, { label: \"text\"; "
+      ]
+    },
+    {
+      "id": "E10",
+      "what": "refusal code that is not a business code",
+      "line": 59,
+      "errors": [
+        "TS2345 Argument of type '\"TEAPOT\"' is not assignable to parameter of type 'RejectCode'."
+      ]
+    },
+    {
+      "id": "E11",
+      "what": "a handler returns ctx changes or ctx.reject(), not a plain object",
+      "line": 62,
+      "errors": [
+        "TS2322 Type 'Promise<{ balance: number; }>' is not assignable to type 'Promise<Changes<SecureTransfer> | Rejection>'."
+      ]
+    },
+    {
+      "id": "E12",
+      "what": "transfer.submit carries no item key",
+      "line": 65,
+      "errors": [
+        "TS2322 Type 'undefined' is not assignable to type 'string'."
+      ]
+    },
+    {
+      "id": "E13",
+      "what": "message of another view",
+      "line": 70,
+      "errors": [
+        "TS2554 Expected 5 arguments, but got 4."
+      ]
+    },
+    {
+      "id": "E14",
+      "what": "a load returns state paths of its view only",
+      "line": 73,
+      "errors": [
+        "TS2322 Type 'Promise<{ 'account.balanse': 100; }>' is not assignable to type 'Promise<LoadValues<SecureTransfer> | Snapshot<Sec"
+      ]
+    },
+    {
+      "id": "E15",
+      "what": "a load returns values of the declared type (money: cents)",
+      "line": 75,
+      "errors": [
+        "TS2322 Type 'Promise<{ 'account.balance': \"$1.00\"; }>' is not assignable to type 'Promise<LoadValues<SecureTransfer> | Snapshot"
+      ]
+    }
+  ]
+}

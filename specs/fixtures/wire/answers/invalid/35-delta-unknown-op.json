@@ -1,0 +1,17 @@
+{
+  "description": "0.7: an op has 1 to 4 elements (set, clear, item, remove; insert and move have 4)",
+  "migratedFrom": "invalid/35-delta-unknown-op.json (0.5 Delta)",
+  "message": [
+    4,
+    [
+      [
+        4,
+        "x",
+        {},
+        "y",
+        "z"
+      ]
+    ]
+  ],
+  "expect": "op"
+}

@@ -1,0 +1,13 @@
+{
+  "description": "0.7: a state version is a non-negative safe integer (a derived version may be 0, a negative one is not a version)",
+  "migratedFrom": "invalid/33-delta-skips-version.json (0.5 Delta)",
+  "message": [
+    -1,
+    [
+      [
+        4
+      ]
+    ]
+  ],
+  "expect": "state version"
+}

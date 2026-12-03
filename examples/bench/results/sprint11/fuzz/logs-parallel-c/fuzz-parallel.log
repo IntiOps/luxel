@@ -1,0 +1,2 @@
+{"mode":"parallel","started":"2026-12-01T18:29:33+00:00","ended":"2026-12-01T19:29:38+00:00","processesPerTarget":8,"secondsEach":3600,"totalCpuHours":23.26,"containerCgroupCpuHours":null,"targets":{"projector":{"processes":8,"wallHours":1,"cpuHours":7.83,"executions":69050801,"crashes":0,"exits":[0,0,0,0,0,0,0,0]},"tokens":{"processes":8,"wallHours":1,"cpuHours":7.76,"executions":370502671,"crashes":0,"exits":[0,0,0,0,0,0,0,0]},"surface":{"processes":8,"wallHours":1,"cpuHours":7.67,"executions":29878392,"crashes":0,"exits":[0,0,0,0,0,0,0,0]}}}
+exit 0

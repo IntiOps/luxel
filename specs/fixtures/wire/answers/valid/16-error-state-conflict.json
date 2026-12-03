@@ -1,0 +1,10 @@
+{
+  "description": "State conflict requires refresh",
+  "migratedFrom": "valid/16-error-state-conflict.json (0.5 ErrorResponse)",
+  "message": {
+    "e": "STATE_CONFLICT",
+    "m": "La vista cambió.",
+    "r": "refresh",
+    "v": 7
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "seed": 20261201,
+  "workers": 40,
+  "seconds": 44,
+  "node": "v26.13.1",
+  "inputs": 12000000,
+  "request": 2998234,
+  "answer": 6002048,
+  "state": 2999718,
+  "parsed": 11038481,
+  "discrepancies": 0,
+  "accepted": {
+    "request": 624456,
+    "answer": 792718,
+    "state": 638975
+  },
+  "findings": []
+}

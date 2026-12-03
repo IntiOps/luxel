@@ -1,0 +1,230 @@
+{
+  "idle": {
+    "01-react-spa": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0009,
+      "cpuShare": 0.00009
+    },
+    "02-react-astro": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0017,
+      "cpuShare": 0.00017
+    },
+    "03-aegis-dom": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0009,
+      "cpuShare": 0.00009
+    },
+    "03-aegis-visual": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0012,
+      "cpuShare": 0.00012
+    },
+    "03-aegis-visual-pure": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0013,
+      "cpuShare": 0.00013
+    },
+    "04-vanilla": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0009,
+      "cpuShare": 0.00009
+    },
+    "05-htmx": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0021,
+      "cpuShare": 0.00021
+    }
+  },
+  "f4": {
+    "01-react-spa": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "02-react-astro": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "03-aegis-dom": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgba(5, 0, 73, 0.8)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "04-vanilla": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "05-htmx": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    }
+  },
+  "csp": {
+    "01-react-spa": [],
+    "02-react-astro": [],
+    "03-aegis-dom": [],
+    "03-aegis-visual": [],
+    "03-aegis-visual-pure": [],
+    "04-vanilla": [],
+    "05-htmx": []
+  },
+  "vsa": {
+    "03-aegis-dom": {
+      "request": [
+        "string",
+        "string",
+        "number",
+        "string",
+        "number",
+        [
+          "string",
+          "string"
+        ]
+      ],
+      "response": [
+        "number",
+        [
+          [
+            "number",
+            {
+              "t": "string"
+            }
+          ],
+          [
+            "number",
+            {
+              "s": "string",
+              "t": [
+                "number",
+                "string",
+                "string",
+                "string",
+                "string"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    "03-aegis-visual": {
+      "request": [
+        "string",
+        "string",
+        "number",
+        "string",
+        "number",
+        [
+          "string",
+          "string"
+        ]
+      ],
+      "response": [
+        "number",
+        [
+          [
+            "number",
+            {
+              "t": "string"
+            }
+          ],
+          [
+            "number",
+            {
+              "s": "string",
+              "t": [
+                "number",
+                "string",
+                "string",
+                "string",
+                "string"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    "03-aegis-visual-pure": {
+      "request": [
+        "string",
+        "string",
+        "number",
+        "string",
+        "number",
+        [
+          "string",
+          "string"
+        ]
+      ],
+      "response": [
+        "number",
+        [
+          [
+            "number",
+            {
+              "t": "string"
+            }
+          ],
+          [
+            "number",
+            {
+              "s": "string",
+              "t": [
+                "number",
+                "string",
+                "string",
+                "string",
+                "string"
+              ]
+            }
+          ]
+        ]
+      ]
+    }
+  },
+  "hover": {
+    "03-aegis-dom": 0,
+    "03-aegis-visual": 0,
+    "03-aegis-visual-pure": 0
+  },
+  "timeout": {
+    "03-aegis-dom": {
+      "msUntilNetworkError": 15056,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": "false"
+    },
+    "03-aegis-visual": {
+      "msUntilNetworkError": 15074,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": "false"
+    },
+    "03-aegis-visual-pure": {
+      "msUntilNetworkError": 15202,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": null
+    }
+  },
+  "spinner": {
+    "03-aegis-visual": {
+      "framesWhileProcessing800ms": 49,
+      "framesIn2sAfterSettling": 0
+    },
+    "03-aegis-visual-pure": {
+      "framesWhileProcessing800ms": 49,
+      "framesIn2sAfterSettling": 0
+    }
+  }
+}

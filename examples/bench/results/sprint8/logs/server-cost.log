@@ -1,0 +1,22 @@
+02-react-astro                       p50 3.324 ms  p95 4.416 ms  CPU 2.47 ms/view  2842 B encoded (6793 B decoded)
+03-aegis-dom [slots]                 p50 1.821 ms  p95 2.204 ms  CPU 1.18 ms/view  2077 B encoded (5009 B decoded)
+03-aegis-dom device-panel [slots]    p50 2.424 ms  p95 3.086 ms  CPU 1.85 ms/view  2320 B encoded (8976 B decoded)
+03-aegis-dom guide                   p50 1.858 ms  p95 2.231 ms  CPU 1.7 ms/view  3076 B encoded (9863 B decoded)
+03-aegis-dom agencies                p50 2.031 ms  p95 2.417 ms  CPU 1.41 ms/view  2966 B encoded (12573 B decoded)
+03-aegis-dom cobranza                p50 3.777 ms  p95 4.265 ms  CPU 1.87 ms/view  2645 B encoded (8314 B decoded)
+02-react-astro dashboard             p50 15.624 ms  p95 18.201 ms  CPU 4.06 ms/view  4553 B encoded (15660 B decoded)
+02-react-astro transactions          p50 22.769 ms  p95 26.073 ms  CPU 6.89 ms/view  6320 B encoded (39091 B decoded)
+03-aegis-dom dashboard               p50 13.29 ms  p95 15.124 ms  CPU 1.96 ms/view  3120 B encoded (11777 B decoded)
+03-aegis-dom transactions            p50 18.133 ms  p95 21.543 ms  CPU 2.94 ms/view  4197 B encoded (25036 B decoded)
+02-react-astro                       breakdown p50: send 0.039, session 0.005, query 0.86, compress 0.649, remainder 1.065, total 2.599 ms
+03-aegis-dom [slots]                 breakdown p50: send 0.03, session 0.005, query 0.861, token 0.041, projection 0.011, remainder 0.505, total 1.468 ms
+03-aegis-dom device-panel [slots]    breakdown p50: send 0.029, session 0.005, query 1.212, token 0.041, projection 0.025, remainder 0.611, total 1.932 ms
+03-aegis-dom guide                   breakdown p50: send 0.033, session 0.005, query 0.591, token 0.042, projection 0.038, remainder 0.587, total 1.318 ms
+03-aegis-dom agencies                breakdown p50: send 0.034, session 0.005, query 0.964, token 0.044, projection 0.036, remainder 0.589, total 1.676 ms
+03-aegis-dom cobranza                breakdown p50: send 0.033, session 0.005, query 2.47, token 0.043, projection 0.027, remainder 0.693, total 3.286 ms
+02-react-astro dashboard             breakdown p50: send 0.041, session 0.006, compress 0.809, remainder 14.758, total 15.622 ms
+02-react-astro transactions          breakdown p50: send 0.049, session 0.006, compress 0.953, remainder 21.739, total 22.756 ms
+03-aegis-dom dashboard               breakdown p50: send 0.041, session 0.006, query 12.439, token 0.06, projection 0.036, remainder 0.763, total 13.355 ms
+03-aegis-dom transactions            breakdown p50: send 0.046, session 0.007, query 16.213, token 0.067, projection 0.097, remainder 1.134, total 17.588 ms
+Aegis p50 / Astro p50 = 0.548 (informative in Sprint 6)
+wrote examples/bench/results/sprint8/server-cost.json

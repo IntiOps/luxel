@@ -1,0 +1,12 @@
+{
+  "description": "0.6: a compiled view is addressed by index, never by path",
+  "message": [
+    4,
+    [
+      [
+        "result"
+      ]
+    ]
+  ],
+  "expect": "by index"
+}

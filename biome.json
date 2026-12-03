@@ -1,0 +1,35 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "files": {
+    "includes": [
+      "packages/*/src/**",
+      "packages/*/test/**",
+      "tests/**",
+      "scripts/**",
+      "!**/dist",
+      "!packages/compiler/test/project",
+      "!packages/cli/test/dev-app",
+      "!tests/fuzz/.build",
+      "!tests/fuzz/node_modules",
+      "!tests/mutation/.work"
+    ]
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "suspicious": {
+        "noExplicitAny": "error"
+      },
+      "security": {
+        "noGlobalEval": "error"
+      },
+      "complexity": {
+        "useLiteralKeys": "off"
+      }
+    }
+  },
+  "formatter": {
+    "enabled": false
+  }
+}

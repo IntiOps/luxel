@@ -1,0 +1,58 @@
+{
+  "bindings": "../shared/server/vsa/bindings.mjs",
+  "runtime": "@luxel-framework/runtime",
+  "assets": {
+    "styles.css": "../shared/app-template/src/styles.css",
+    "login.svg": "templates/login.svg",
+    "secure-transfer.svg": "templates/secure-transfer.svg",
+    "device-panel.svg": "templates/device-panel.svg",
+    "devices.css": "../shared/device-panel/devices.css"
+  },
+  "styles": [
+    "styles.css"
+  ],
+  "views": {
+    "login": {
+      "manifest": "manifests/login.json",
+      "page": "pages/login.html",
+      "public": true,
+      "whenAuthenticated": "secure-transfer"
+    },
+    "secure-transfer": {
+      "manifest": "manifests/secure-transfer.json",
+      "page": "pages/secure-transfer.html",
+      "loginView": "login"
+    },
+    "device-panel": {
+      "manifest": "manifests/device-panel.json",
+      "page": "pages/device-panel.html",
+      "loginView": "login",
+      "styles": [
+        "devices.css"
+      ]
+    },
+    "multi": {
+      "contexts": [
+        "secure-transfer",
+        "device-panel"
+      ],
+      "page": "pages/multi.html",
+      "loginView": "login"
+    }
+  },
+  "variants": {
+    "dom": {
+      "renderer": "dom"
+    },
+    "visual": {
+      "renderer": "visual",
+      "profile": "accessible"
+    },
+    "visual-pure": {
+      "renderer": "visual",
+      "profile": "pure"
+    }
+  },
+  "home": "/dom/login",
+  "preload": true
+}

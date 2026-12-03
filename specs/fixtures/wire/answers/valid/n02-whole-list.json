@@ -1,0 +1,28 @@
+{
+  "description": "A whole collection list, items by reference",
+  "message": [
+    6,
+    [
+      [
+        5,
+        {
+          "l": [
+            {
+              "k": "d01",
+              "t": [
+                1,
+                "DEV-01",
+                "En línea"
+              ],
+              "d": false
+            },
+            {
+              "k": "d02",
+              "t": "DEV-02"
+            }
+          ]
+        }
+      ]
+    ]
+  ]
+}

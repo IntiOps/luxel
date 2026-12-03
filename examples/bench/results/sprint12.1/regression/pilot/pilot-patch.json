@@ -1,0 +1,119 @@
+{
+  "rename": "changed 46 file(s), moved 12",
+  "kept": [
+    "/aegis-api/v1"
+  ],
+  "vendorBefore": "bb118b441a7a286eaa49cdfff20f81abb38f9bf6",
+  "vendorAfter": "b68538a6e5c782d1281d73e70b8db38b1d4cf395",
+  "replaced": [
+    "@luxel/check@0.1.0",
+    "@luxel/cli@0.1.0",
+    "@luxel/compiler@0.1.0",
+    "@luxel/gateway@0.1.0",
+    "@luxel/protocol@0.1.0",
+    "@luxel/runtime@0.1.0",
+    "@luxel/server@0.1.0",
+    "@luxel/ui@0.1.0"
+  ],
+  "config": {
+    "login": "{ public: true, whenAuthenticated: 'dashboard' } → { public: true, static: true, identity: 'username' }",
+    "otherFixes": []
+  },
+  "bindings": {
+    "pattern": "eventId: event.eventId[ ?? randomUUID()], → eventId: 'eventId' in event ? event.eventId : randomUUID(),",
+    "replaced": 15
+  },
+  "contract": {
+    "rule": "public route → publicLoad(); otherwise allow(union of the roles of the view’s events)",
+    "views": {
+      "login": {
+        "load": "publicLoad()",
+        "from": "luxel.config views.login.public"
+      },
+      "dashboard": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 9 events"
+      },
+      "agencies": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 14 events"
+      },
+      "products": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 14 events"
+      },
+      "collections": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 13 events"
+      },
+      "guides": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 14 events"
+      },
+      "liquidations": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 13 events"
+      },
+      "inventory": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 13 events"
+      },
+      "guide-form": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 16 events"
+      },
+      "catalog-detail": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 15 events"
+      },
+      "movement-form": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 11 events"
+      },
+      "users": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 14 events"
+      },
+      "user-form": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 11 events"
+      },
+      "user-detail": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 15 events"
+      },
+      "agency-detail": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 13 events"
+      },
+      "agency-form": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 11 events"
+      },
+      "agency-confirm": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 11 events"
+      },
+      "product-detail": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 12 events"
+      },
+      "product-form": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 11 events"
+      },
+      "product-confirm": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 11 events"
+      },
+      "collection-detail": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 11 events"
+      },
+      "collection-payment": {
+        "load": "allow([\"admin\",\"operador\"])",
+        "from": "the union of the roles of its 11 events"
+      }
+    }
+  }
+}

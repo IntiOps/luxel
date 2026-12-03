@@ -1,0 +1,13 @@
+{
+  "description": "0.6: a view without addresses is addressed by path, never by index",
+  "message": [
+    4,
+    [
+      [
+        4
+      ]
+    ]
+  ],
+  "expect": "by path",
+  "addressing": "path"
+}

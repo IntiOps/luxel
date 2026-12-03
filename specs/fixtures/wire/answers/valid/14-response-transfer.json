@@ -1,0 +1,31 @@
+{
+  "description": "A transfer answer: a message by reference and a re-issued token",
+  "migratedFrom": "valid/14-response-transfer.json (0.5 EventResponse)",
+  "message": [
+    4,
+    [
+      [
+        0,
+        {
+          "t": "$1,234.50"
+        }
+      ],
+      [
+        4,
+        {
+          "s": "s",
+          "t": [
+            0,
+            "$1.00",
+            "Ana",
+            "$1,234.50",
+            "TX-00000004"
+          ]
+        }
+      ]
+    ],
+    {
+      "t": "v2.k1.tpa0dx.tpa12x.iuyy70P3ASdyCzEPKTjLYQ"
+    }
+  ]
+}

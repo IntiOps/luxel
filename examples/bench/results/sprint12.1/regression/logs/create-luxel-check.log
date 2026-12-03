@@ -1,0 +1,6 @@
+create-luxel: exit 0 (1.1 s)
+npm install: exit 0 (4.7 s)
+npm run build: exit 0 (0.5 s)
+npx playwright install chromium: exit 0 (0.8 s)
+npm run test:e2e: exit 0 (3.4 s)
+{"ok":true,"check":["ok","0","0"],"asef":"pass","headers":10,"edits":{"changedFiles":[]}}

@@ -1,0 +1,23 @@
+✔ percentile is nearest rank (as phase0.mjs) (1.422082ms)
+✔ mulberry32 is deterministic and seedFrom depends on the label (0.445975ms)
+✔ bootstrap CI of the median: reproducible with a seed, contains the median, needs ≥ 2 000 resamples (12.829877ms)
+✔ summarize gives p50, p75, p95 and the CI, seeded by its label (4.201406ms)
+✔ tie rule: ±3 % of the reference median; "igual o mejor" counts a tie as met, "mejor" does not (0.448297ms)
+✔ frameDiff counts pixels above the threshold; JPEG-like noise below it is ignored (2.990865ms)
+✔ filmstrip: first visual change and visually complete on synthetic frames (µs trace clock) (1.671232ms)
+✔ filmstrip: without a frame before navigation start the reference is a white frame; a late change moves completeness (0.976268ms)
+✔ filmstrip: a page that never paints has no visual change (0.423798ms)
+✔ task frame: the first frame at or after the DOM change that differs from its predecessor (0.9243ms)
+✔ traceNavigation matches FCP and LCP to the navigation by navigationId (0.366964ms)
+✔ Event Timing entries group into interactions by interactionId (latency = the largest duration) (0.308753ms)
+✔ cgroup counters: v2 cpu.stat usage_usec and v1 cpuacct.usage, candidate paths, NOT MEASURED when unreadable (3.600692ms)
+✔ Block A verdicts: tie rule for medians, thresholds without margin, n < 20 is NOT VALID, missing is NOT MEASURED (1.219009ms)
+✔ the throttling profile is the one phase0.mjs uses for its 4G series (0.327764ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.305119

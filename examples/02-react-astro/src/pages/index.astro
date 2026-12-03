@@ -1,0 +1,23 @@
+---
+// No island: the dashboard is server-rendered HTML (DashboardView is a pure
+// render) and the session bar is an HTML form. Zero React on the client.
+import Page from '../layouts/Page.astro';
+import SessionBar from '../components/SessionBar.astro';
+import AppShell from '@luxel-examples/app-template/components/AppShell';
+import DashboardView from '@luxel-examples/app-template/views/DashboardView';
+import { getTransferService } from '../../../shared/server/business.mjs';
+import { getDashboardData } from '../../../shared/server/data.mjs';
+
+// The checking balance comes from the transfer store (PostgreSQL), like everywhere else.
+const service = await getTransferService();
+if (!service) return new Response('Almacenamiento no configurado (DATABASE_URL).', { status: 503 });
+const { balanceCents } = await service.getCheckingAccount(Astro.locals.session.user!.id);
+const data = getDashboardData(balanceCents);
+---
+
+<Page title="Resumen">
+  <AppShell active="dashboard">
+    <SessionBar slot="session" />
+    <DashboardView data={data} />
+  </AppShell>
+</Page>

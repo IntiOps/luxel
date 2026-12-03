@@ -1,0 +1,21 @@
+---
+// One island: the transfer form needs client-side validation, a loading state
+// and an in-place result. The balance and the CSRF token come from the session.
+import Page from '../layouts/Page.astro';
+import SessionBar from '../components/SessionBar.astro';
+import AppShell from '@luxel-examples/app-template/components/AppShell';
+import TransferView from '@luxel-examples/app-template/views/TransferView';
+import { getTransferService } from '../../../shared/server/business.mjs';
+
+const { csrfToken, user } = Astro.locals.session;
+const service = await getTransferService();
+if (!service) return new Response('Almacenamiento no configurado (DATABASE_URL).', { status: 503 });
+const { balanceCents: checkingBalanceCents } = await service.getCheckingAccount(user!.id);
+---
+
+<Page title="Transferir">
+  <AppShell active="transfer">
+    <SessionBar slot="session" />
+    <TransferView client:load initialBalanceCents={checkingBalanceCents} csrfToken={csrfToken} />
+  </AppShell>
+</Page>

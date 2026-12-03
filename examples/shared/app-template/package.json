@@ -1,0 +1,16 @@
+{
+  "name": "@luxel-examples/app-template",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The mock banking app (login, dashboard, transactions, transfer) every benchmark example renders, so they differ only in architecture.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts",
+    "./components/*": "./src/components/*.tsx",
+    "./views/*": "./src/views/*.tsx",
+    "./styles.css": "./src/styles.css"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

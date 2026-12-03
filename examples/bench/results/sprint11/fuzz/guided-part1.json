@@ -1,0 +1,12 @@
+{
+  "run": "part 1 (not counted: before the red-team fixes)",
+  "code": "d709871",
+  "mode": "one process per target",
+  "secondsEach": 10801,
+  "targets": {
+    "projector": { "processes": 1, "wallHours": 3, "executions": 55700583, "crashes": 0, "exit": 0 },
+    "tokens": { "processes": 1, "wallHours": 3, "executions": 309583533, "crashes": 0, "exit": 0 },
+    "surface": { "processes": 1, "wallHours": 3, "executions": 22633936, "crashes": 0, "exit": 0 }
+  },
+  "cpuHours": "NOT MEASURED"
+}

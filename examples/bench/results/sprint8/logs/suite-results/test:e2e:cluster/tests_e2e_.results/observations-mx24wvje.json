@@ -1,0 +1,263 @@
+{
+  "idle": {
+    "01-react-spa": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0014,
+      "cpuShare": 0.00014
+    },
+    "02-react-astro": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0014,
+      "cpuShare": 0.00014
+    },
+    "03-aegis-dom": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0008,
+      "cpuShare": 0.00008
+    },
+    "03-aegis-visual": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0005,
+      "cpuShare": 0.00005
+    },
+    "03-aegis-visual-pure": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0005,
+      "cpuShare": 0.00005
+    },
+    "04-vanilla": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0006,
+      "cpuShare": 0.00006
+    },
+    "05-htmx": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0012,
+      "cpuShare": 0.00012
+    }
+  },
+  "f4": {
+    "01-react-spa": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "02-react-astro": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "03-aegis-dom": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgba(5, 0, 73, 0.8)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "04-vanilla": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "05-htmx": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    }
+  },
+  "csp": {
+    "01-react-spa": [],
+    "02-react-astro": [],
+    "03-aegis-dom": [],
+    "03-aegis-visual": [],
+    "03-aegis-visual-pure": [],
+    "04-vanilla": [],
+    "05-htmx": []
+  },
+  "vsa": {
+    "03-aegis-dom": {
+      "request": {
+        "event": "string",
+        "eventId": "string",
+        "payload": {
+          "amount": "string",
+          "recipient": "string"
+        },
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "viewToken": "string",
+        "vsa": "string"
+      },
+      "response": {
+        "delta": {
+          "fromVersion": "number",
+          "ops": [
+            {
+              "op": "string",
+              "state": {
+                "amountCents": "number",
+                "text": "string"
+              },
+              "zoneId": "string"
+            },
+            {
+              "op": "string",
+              "state": {
+                "status": "string",
+                "text": "string"
+              },
+              "zoneId": "string"
+            }
+          ],
+          "toVersion": "number",
+          "type": "string",
+          "viewId": "string",
+          "vsa": "string"
+        },
+        "eventId": "string",
+        "replayed": "boolean",
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "vsa": "string"
+      }
+    },
+    "03-aegis-visual": {
+      "request": {
+        "event": "string",
+        "eventId": "string",
+        "payload": {
+          "amount": "string",
+          "recipient": "string"
+        },
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "viewToken": "string",
+        "vsa": "string"
+      },
+      "response": {
+        "delta": {
+          "fromVersion": "number",
+          "ops": [
+            {
+              "op": "string",
+              "state": {
+                "amountCents": "number",
+                "text": "string"
+              },
+              "zoneId": "string"
+            },
+            {
+              "op": "string",
+              "state": {
+                "status": "string",
+                "text": "string"
+              },
+              "zoneId": "string"
+            }
+          ],
+          "toVersion": "number",
+          "type": "string",
+          "viewId": "string",
+          "vsa": "string"
+        },
+        "eventId": "string",
+        "replayed": "boolean",
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "vsa": "string"
+      }
+    },
+    "03-aegis-visual-pure": {
+      "request": {
+        "event": "string",
+        "eventId": "string",
+        "payload": {
+          "amount": "string",
+          "recipient": "string"
+        },
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "viewToken": "string",
+        "vsa": "string"
+      },
+      "response": {
+        "delta": {
+          "fromVersion": "number",
+          "ops": [
+            {
+              "op": "string",
+              "state": {
+                "amountCents": "number",
+                "text": "string"
+              },
+              "zoneId": "string"
+            },
+            {
+              "op": "string",
+              "state": {
+                "status": "string",
+                "text": "string"
+              },
+              "zoneId": "string"
+            }
+          ],
+          "toVersion": "number",
+          "type": "string",
+          "viewId": "string",
+          "vsa": "string"
+        },
+        "eventId": "string",
+        "replayed": "boolean",
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "vsa": "string"
+      }
+    }
+  },
+  "hover": {
+    "03-aegis-dom": 0,
+    "03-aegis-visual": 0,
+    "03-aegis-visual-pure": 0
+  },
+  "timeout": {
+    "03-aegis-dom": {
+      "msUntilNetworkError": 15268,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": "false"
+    },
+    "03-aegis-visual": {
+      "msUntilNetworkError": 15229,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": "false"
+    },
+    "03-aegis-visual-pure": {
+      "msUntilNetworkError": 15178,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": null
+    }
+  },
+  "spinner": {
+    "03-aegis-visual": {
+      "framesWhileProcessing800ms": 49,
+      "framesIn2sAfterSettling": 0
+    },
+    "03-aegis-visual-pure": {
+      "framesWhileProcessing800ms": 48,
+      "framesIn2sAfterSettling": 0
+    }
+  }
+}

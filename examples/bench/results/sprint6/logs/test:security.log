@@ -1,0 +1,100 @@
+
+> test:security
+> node --test --test-concurrency=1 "tests/security/**/*.test.mjs"
+
+✔ device-panel: the authorized action rejects direct attacks and runs exactly once (604.708437ms)
+fuzzing: 177 parameters, statuses {"400":177}
+✔ device-panel fuzzing: hostile or non-existent parameters never change anything (14729.780094ms)
+htmx fuzzing: 113 device ids, statuses {"400":113}
+✔ 05-htmx device panel fuzzing: hostile or non-existent device ids never change anything (8885.358331ms)
+▶ 01-react-spa
+  ✔ no session: data endpoints return 302/401 and no user data (27.526084ms)
+  ✔ CSRF: missing token, wrong token, foreign Origin, no Origin (18.481852ms)
+  ✔ tampered token (10.954902ms)
+  ✔ expired token / session (1718.452194ms)
+  ✔ another user's session (8.937616ms)
+  ✔ replay: same request twice charges once; replay after logout is rejected (83.900232ms)
+  ✔ invalid amounts (32.557676ms)
+  ✔ insufficient funds (13.404404ms)
+  ✔ 20 concurrent requests with the same key: exactly one charge (47.838872ms)
+  ✔ oversized request (11.598087ms)
+  ✔ malformed messages (14.718603ms)
+  ✔ rate limiting (178.458024ms)
+✔ 01-react-spa (2839.13725ms)
+▶ 02-react-astro
+  ✔ no session: data endpoints return 302/401 and no user data (33.051455ms)
+  ✔ CSRF: missing token, wrong token, foreign Origin, no Origin (13.037825ms)
+  ✔ tampered token (13.468763ms)
+  ✔ expired token / session (1732.315869ms)
+  ✔ another user's session (9.191054ms)
+  ✔ replay: same request twice charges once; replay after logout is rejected (78.171725ms)
+  ✔ invalid amounts (31.925538ms)
+  ✔ insufficient funds (12.60791ms)
+  ✔ 20 concurrent requests with the same key: exactly one charge (47.044683ms)
+  ✔ oversized request (9.814477ms)
+  ✔ malformed messages (13.759597ms)
+  ✔ rate limiting (94.168487ms)
+✔ 02-react-astro (2089.59581ms)
+▶ 04-vanilla
+  ✔ no session: data endpoints return 302/401 and no user data (15.386204ms)
+  ✔ CSRF: missing token, wrong token, foreign Origin, no Origin (11.479781ms)
+  ✔ tampered token (9.194093ms)
+  ✔ expired token / session (1718.023941ms)
+  ✔ another user's session (9.286552ms)
+  ✔ replay: same request twice charges once; replay after logout is rejected (80.157277ms)
+  ✔ invalid amounts (31.427604ms)
+  ✔ insufficient funds (18.673551ms)
+  ✔ 20 concurrent requests with the same key: exactly one charge (43.431602ms)
+  ✔ oversized request (8.173457ms)
+  ✔ malformed messages (13.908947ms)
+  ✔ rate limiting (130.33807ms)
+✔ 04-vanilla (2090.567616ms)
+▶ 05-htmx
+  ✔ no session: data endpoints return 302/401 and no user data (13.873525ms)
+  ✔ CSRF: missing token, wrong token, foreign Origin, no Origin (21.612159ms)
+  ✔ tampered token (9.918071ms)
+  ✔ expired token / session (1715.754016ms)
+  ✔ another user's session (8.292537ms)
+  ✔ replay: same request twice charges once; replay after logout is rejected (93.618474ms)
+  ✔ invalid amounts (37.411664ms)
+  ✔ insufficient funds (13.219979ms)
+  ✔ 20 concurrent requests with the same key: exactly one charge (56.427574ms)
+  ✔ oversized request (8.304684ms)
+  ✔ malformed messages (15.993309ms)
+  ✔ rate limiting (116.857333ms)
+✔ 05-htmx (2112.333852ms)
+▶ aegis-gateway
+  ✔ no session: data endpoints return 302/401 and no user data (14.670353ms)
+  ✔ CSRF: missing token, wrong token, foreign Origin, no Origin (104.503716ms)
+  ✔ tampered token (20.626325ms)
+  ✔ expired token / session (1724.207648ms)
+  ✔ another user's session (14.528026ms)
+  ✔ replay: same request twice charges once; replay after logout is rejected (35.470504ms)
+  ✔ invalid amounts (67.534068ms)
+  ✔ insufficient funds (14.382888ms)
+  ✔ 20 concurrent requests with the same key: exactly one charge (80.809796ms)
+  ✔ oversized request (10.064975ms)
+  ✔ malformed messages (60.338097ms)
+  ✔ rate limiting (101.670182ms)
+✔ aegis-gateway (2249.856089ms)
+✔ SEC-SLOTS: hostile text in every text slot, status and item never changes the markup (3.882105ms)
+✔ SEC-SLOTS: un-escaping the filled text gives the value back byte for byte (1.109319ms)
+✔ SEC-SLOTS: attributes come only from the closed list; hostile keys are refused (1.928409ms)
+✔ SEC-SLOTS: more items than the declared limit are refused (0.344196ms)
+✔ SEC-SLOTS: a template with script, handlers or foreign markers is refused at start-up (0.436541ms)
+✔ SEC-SLOTS: the money and input slots of the transfer view escape too (1.733866ms)
+✔ SEC-SLOTS: the boot page inserts filled views in one pass (no placeholder or $-pattern injection) (158.699521ms)
+✔ SEC-WIRE fuzz: compact requests never crash the gateway decoder; accepted ones respect the manifest (369.807789ms)
+✔ SEC-WIRE fuzz: answers never crash the runtime decoder; accepted ones carry plain text for known zones only (56.438617ms)
+✔ SEC-WIRE fuzz: the runtime's compact state checker agrees with the reference validator (84.367604ms)
+live fuzz statuses {"400":173,"404":1,"413":5,"429":121}
+✔ SEC-WIRE fuzz (live gateway): random compact bodies never cause a 500 or a charge (15073.266107ms)
+✔ SEC-WIRE: marker injection never adds a slot, a placeholder or an element to a filled page (168.106411ms)
+ℹ tests 75
+ℹ suites 5
+ℹ pass 75
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52133.683129

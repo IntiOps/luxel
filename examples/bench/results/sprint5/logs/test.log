@@ -1,0 +1,276 @@
+
+> test
+> npm run test:unit && npm run test:conformance && npm run test:security && npm run test:e2e
+
+
+> test:unit
+> node --test --test-concurrency=1 "packages/*/dist/test/**/*.test.js" scripts/fixtures.test.mjs
+
+✔ aegis build: exit 0, files written; --json lists the outputs and their hashes (264.738682ms)
+✔ aegis build: exit 1 with diagnostics in text and in JSON; usage errors exit 2 (707.499011ms)
+✔ aegis dev: serves the filled page with the reload script, rebuilds on save and sends "reload" (449.080635ms)
+✔ H-COMPILE-ERR corpus: 31 erroneous views, each with code, location and suggestion (298.636324ms)
+✔ the brief's minimum cases are all in the corpus (0.443405ms)
+✔ a valid view: imports, constants, helper components, .map() over static data, fragments (15.614425ms)
+✔ DIAGNOSTICS.md documents every code (0.561826ms)
+✔ parseViewKeys: format, minimum length, duplicates (2.946761ms)
+✔ view token v2: round trip, tampering, wrong view / build / session, expiry, size (2.369172ms)
+✔ view token v2: rotation keeps old tokens valid until their key is removed (0.502995ms)
+✔ rate limiter: burst then refill (0.412377ms)
+✔ security headers: CSP per decision 13 (0.492536ms)
+✔ redact keeps a short prefix and the length only (0.255513ms)
+✔ satisfies: caret, tilde and exact ranges (1.199351ms)
+✔ protocolCompatible: same major, and same minor while 0.x (0.218586ms)
+✔ negotiate: missing required blocks, missing optional does not (0.951665ms)
+✔ urlProblem: only same-origin paths and https (0.56313ms)
+✔ plainTextProblem: markup and control characters (0.247222ms)
+✔ parseMessage: size limit and JSON errors (3.783169ms)
+✔ validators return paths for every error (0.398041ms)
+✔ ViewState: applies in order, ignores duplicates, asks for resync otherwise (2.118502ms)
+✔ ViewState: clear removes a zone; replace rejects another view (0.333962ms)
+✔ selectRenderer: requested, declared fallback, missing required (0.765861ms)
+✔ renderer extensions: each renderer validates only its own, the core passes them untouched (2.777175ms)
+✔ HTTP transport validates every message and reads the CSRF header (31.253443ms)
+✔ transport: a request that hangs past timeoutMs is a network error; unmount still aborts (41.823453ms)
+✔ Context lifecycle: created → loading → mounted → unmounted; tokens dropped (1.520557ms)
+✔ Context submit: busy while in flight, delta applied, server clears the input (1.05848ms)
+✔ Context: a double submit while busy sends one event (0.62226ms)
+✔ Context: network error keeps the eventId; an edited payload gets a new one (0.724206ms)
+✔ Context: STATE_CONFLICT shows the message and refreshes the state (0.445235ms)
+✔ Context: an answer whose delta does not start at our version triggers a resync, not a blind apply (0.280645ms)
+✔ createRuntime: no globals, duplicate ids rejected, dispose unmounts all (0.894179ms)
+✔ computeScale: fits the width, never upscales, honours DPR (0.282145ms)
+✔ toLayout + hitTest: pointer to layout units, topmost target wins (0.217985ms)
+✔ dirty rectangles: merged until disjoint, snapped to device pixels and clamped (0.262339ms)
+✔ wrapText: words, long words and paragraphs (0.339047ms)
+✔ stampText: fillText only, aligned, centred, clipped to the lines that fit (0.472621ms)
+✔ the editor flags React habits as type errors (onClick, <div>, style, missing dataClass, hooks…) (74.565843ms)
+✔ core valid fixtures (31) (7.171051ms)
+✔ core invalid fixtures (78) (5.628639ms)
+✔ extension projection.slots@1 fixtures (2.61365ms)
+✔ extension render.canvas@1 fixtures (1.605223ms)
+✔ extension render.dom@1 fixtures (1.004067ms)
+✔ slot map valid fixtures (3) (1.766297ms)
+✔ slot map invalid fixtures (11) (1.933834ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2495.587575
+
+> test:conformance
+> node --test tests/conformance/
+
+✔ H-COMPILE-EQ: generated manifests = hand-written, plus the documented slot additions (4.505643ms)
+✔ H-COMPILE-EQ: generated boot pages are byte-identical to the hand-written ones (0.901926ms)
+✔ H-COMPILE-EQ: the generated host config differs only in hashed asset files and the slot variant (1.325724ms)
+✔ H-COMPILE-DET: two clean builds from different directories give the same bytes (316.833881ms)
+✔ examples/03-aegis contains no client JavaScript (153.63356ms)
+✔ the gateway has no branch per renderer (H-PROTO) (1.457014ms)
+✔ the protocol core knows no renderer field (decision 6) (1.463018ms)
+✔ the runtime hash does not depend on any app (decision 7) (396.543387ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 679.776279
+
+> test:security
+> node --test --test-concurrency=1 "tests/security/**/*.test.mjs"
+
+✔ device-panel: the authorized action rejects direct attacks and runs exactly once (373.26623ms)
+fuzzing: 177 parameters, statuses {"400":177}
+✔ device-panel fuzzing: hostile or non-existent parameters never change anything (15023.454354ms)
+htmx fuzzing: 113 device ids, statuses {"400":113}
+✔ 05-htmx device panel fuzzing: hostile or non-existent device ids never change anything (8997.475841ms)
+▶ 01-react-spa
+  ✔ no session: data endpoints return 302/401 and no user data (27.185788ms)
+  ✔ CSRF: missing token, wrong token, foreign Origin, no Origin (18.704046ms)
+  ✔ tampered token (15.376582ms)
+  ✔ expired token / session (1719.911813ms)
+  ✔ another user's session (11.320422ms)
+  ✔ replay: same request twice charges once; replay after logout is rejected (88.48927ms)
+  ✔ invalid amounts (35.024648ms)
+  ✔ insufficient funds (15.30816ms)
+  ✔ 20 concurrent requests with the same key: exactly one charge (49.008532ms)
+  ✔ oversized request (14.293777ms)
+  ✔ malformed messages (14.945132ms)
+  ✔ rate limiting (242.314282ms)
+✔ 01-react-spa (2935.760532ms)
+▶ 02-react-astro
+  ✔ no session: data endpoints return 302/401 and no user data (36.42386ms)
+  ✔ CSRF: missing token, wrong token, foreign Origin, no Origin (15.817048ms)
+  ✔ tampered token (10.3931ms)
+  ✔ expired token / session (1734.080721ms)
+  ✔ another user's session (11.268667ms)
+  ✔ replay: same request twice charges once; replay after logout is rejected (170.688263ms)
+  ✔ invalid amounts (31.783659ms)
+  ✔ insufficient funds (13.209886ms)
+  ✔ 20 concurrent requests with the same key: exactly one charge (47.189327ms)
+  ✔ oversized request (16.707739ms)
+  ✔ malformed messages (13.931202ms)
+  ✔ rate limiting (171.304878ms)
+✔ 02-react-astro (2273.976127ms)
+▶ 04-vanilla
+  ✔ no session: data endpoints return 302/401 and no user data (14.812317ms)
+  ✔ CSRF: missing token, wrong token, foreign Origin, no Origin (12.885273ms)
+  ✔ tampered token (9.38918ms)
+  ✔ expired token / session (1717.660598ms)
+  ✔ another user's session (8.813748ms)
+  ✔ replay: same request twice charges once; replay after logout is rejected (83.3453ms)
+  ✔ invalid amounts (31.91041ms)
+  ✔ insufficient funds (13.043723ms)
+  ✔ 20 concurrent requests with the same key: exactly one charge (146.096978ms)
+  ✔ oversized request (8.69387ms)
+  ✔ malformed messages (13.079326ms)
+  ✔ rate limiting (126.46903ms)
+✔ 04-vanilla (2187.256954ms)
+▶ 05-htmx
+  ✔ no session: data endpoints return 302/401 and no user data (18.185887ms)
+  ✔ CSRF: missing token, wrong token, foreign Origin, no Origin (15.857834ms)
+  ✔ tampered token (18.647785ms)
+  ✔ expired token / session (1721.112546ms)
+  ✔ another user's session (8.587216ms)
+  ✔ replay: same request twice charges once; replay after logout is rejected (91.411625ms)
+  ✔ invalid amounts (39.486829ms)
+  ✔ insufficient funds (13.41191ms)
+  ✔ 20 concurrent requests with the same key: exactly one charge (57.517743ms)
+  ✔ oversized request (8.318435ms)
+  ✔ malformed messages (16.790585ms)
+  ✔ rate limiting (121.72142ms)
+✔ 05-htmx (2132.197853ms)
+▶ aegis-gateway
+  ✔ no session: data endpoints return 302/401 and no user data (15.898947ms)
+  ✔ CSRF: missing token, wrong token, foreign Origin, no Origin (75.236823ms)
+  ✔ tampered token (23.116364ms)
+  ✔ expired token / session (1734.389741ms)
+  ✔ another user's session (12.396089ms)
+  ✔ replay: same request twice charges once; replay after logout is rejected (39.351252ms)
+  ✔ invalid amounts (46.188988ms)
+  ✔ insufficient funds (13.187479ms)
+  ✔ 20 concurrent requests with the same key: exactly one charge (45.604493ms)
+  ✔ oversized request (9.700839ms)
+  ✔ malformed messages (32.273782ms)
+  ✔ rate limiting (210.486239ms)
+✔ aegis-gateway (2258.942014ms)
+✔ SEC-SLOTS: hostile text in every text slot, status and item never changes the markup (3.832424ms)
+✔ SEC-SLOTS: un-escaping the filled text gives the value back byte for byte (2.302655ms)
+✔ SEC-SLOTS: attributes come only from the closed list; hostile keys are refused (2.082825ms)
+✔ SEC-SLOTS: more items than the declared limit are refused (0.336777ms)
+✔ SEC-SLOTS: a template with script, handlers or foreign markers is refused at start-up (0.430156ms)
+✔ SEC-SLOTS: the money and input slots of the transfer view escape too (1.975987ms)
+✔ SEC-SLOTS: the boot page inserts filled views in one pass (no placeholder or $-pattern injection) (147.48537ms)
+ℹ tests 70
+ℹ suites 5
+ℹ pass 70
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36762.106805
+
+> test:e2e
+> playwright test -c tests/e2e/playwright.config.mjs
+
+
+Running 89 tests using 1 worker
+
+  ✓   1 tests/e2e/htmx-device-panel.spec.mjs:105:1 › GET /device-panel without a session redirects to /login (5ms)
+  ✓   2 tests/e2e/htmx-device-panel.spec.mjs:111:1 › the page has the structure and texts of the Aegis DOM version (54ms)
+  ✓   3 tests/e2e/htmx-device-panel.spec.mjs:125:1 › select an offline device: OOB fragment with only what changed (176ms)
+  ✓   4 tests/e2e/htmx-device-panel.spec.mjs:155:1 › restart: success notice and one row in aegis_device_actions (66ms)
+  ✓   5 tests/e2e/htmx-device-panel.spec.mjs:170:1 › restart again: the rule refuses it, no new row (124ms)
+  ✓   6 tests/e2e/htmx-device-panel.spec.mjs:185:1 › double-click on restart restarts once (638ms)
+  ✓   7 tests/e2e/htmx-device-panel.spec.mjs:201:1 › while a restart is in flight: busy label with spinner, every panel button disabled (123ms)
+  ✓   8 tests/e2e/htmx-device-panel.spec.mjs:227:1 › network failure: error notice, and the retry reuses the key (one restart) (192ms)
+  ✓   9 tests/e2e/htmx-device-panel.spec.mjs:257:1 › the fragment endpoints answer the security controls like /htmx/transfer (64ms)
+  ✓  10 tests/e2e/htmx-device-panel.spec.mjs:308:1 › rate limiting: 429 with Retry-After, shared with /htmx/transfer (239ms)
+  ✓  11 tests/e2e/htmx-device-panel.spec.mjs:325:1 › no CSP violation on the panel page (20ms)
+  ✓  12 tests/e2e/phase0-apps.spec.mjs:126:1 › H-RUNTIME-SHARING: secure-transfer and device-panel are served the same runtime file and nothing else (595ms)
+  ✓  13 tests/e2e/phase0-apps.spec.mjs:172:3 › D-mini (dom): select a device, restart it once, the server refuses a second restart (5.2s)
+  ✓  14 tests/e2e/phase0-apps.spec.mjs:172:3 › D-mini (visual): select a device, restart it once, the server refuses a second restart (5.1s)
+  ✓  15 tests/e2e/phase0-apps.spec.mjs:172:3 › D-mini (visual-pure): select a device, restart it once, the server refuses a second restart (5.1s)
+  ✓  16 tests/e2e/phase0-apps.spec.mjs:219:3 › H-MULTICONTEXT smoke (dom): two contexts on one page do not touch each other (2.1s)
+  ✓  17 tests/e2e/phase0-apps.spec.mjs:219:3 › H-MULTICONTEXT smoke (visual): two contexts on one page do not touch each other (2.1s)
+  ✓  18 tests/e2e/phase0-apps.spec.mjs:219:3 › H-MULTICONTEXT smoke (visual-pure): two contexts on one page do not touch each other (2.1s)
+  ✓  19 tests/e2e/scenario-a.spec.mjs:185:5 › 01-react-spa › valid transfer (468ms)
+  ✓  20 tests/e2e/scenario-a.spec.mjs:207:5 › 01-react-spa › invalid transfer: bad amount, then over the balance (311ms)
+  ✓  21 tests/e2e/scenario-a.spec.mjs:221:5 › 01-react-spa › duplicate submit charges once (914ms)
+  ✓  22 tests/e2e/scenario-a.spec.mjs:231:5 › 01-react-spa › network error, then a retry succeeds (571ms)
+  ✓  23 tests/e2e/scenario-a.spec.mjs:245:5 › 01-react-spa › response lost after the charge: the retry does not charge twice (824ms)
+  ✓  24 tests/e2e/scenario-a.spec.mjs:267:5 › 01-react-spa › idle: requestAnimationFrame calls and CPU over 10 s (11.5s)
+  ✓  25 tests/e2e/scenario-a.spec.mjs:314:7 › 01-react-spa › F4: the primary button keeps a visible boundary under forced colors (15ms)
+  ✓  26 tests/e2e/scenario-a.spec.mjs:185:5 › 02-react-astro › valid transfer (452ms)
+  ✓  27 tests/e2e/scenario-a.spec.mjs:207:5 › 02-react-astro › invalid transfer: bad amount, then over the balance (307ms)
+  ✓  28 tests/e2e/scenario-a.spec.mjs:221:5 › 02-react-astro › duplicate submit charges once (916ms)
+  ✓  29 tests/e2e/scenario-a.spec.mjs:231:5 › 02-react-astro › network error, then a retry succeeds (572ms)
+  ✓  30 tests/e2e/scenario-a.spec.mjs:245:5 › 02-react-astro › response lost after the charge: the retry does not charge twice (824ms)
+  ✓  31 tests/e2e/scenario-a.spec.mjs:267:5 › 02-react-astro › idle: requestAnimationFrame calls and CPU over 10 s (11.5s)
+  ✓  32 tests/e2e/scenario-a.spec.mjs:314:7 › 02-react-astro › F4: the primary button keeps a visible boundary under forced colors (16ms)
+  ✓  33 tests/e2e/scenario-a.spec.mjs:185:5 › 03-aegis-dom › valid transfer (440ms)
+  ✓  34 tests/e2e/scenario-a.spec.mjs:207:5 › 03-aegis-dom › invalid transfer: bad amount, then over the balance (596ms)
+  ✓  35 tests/e2e/scenario-a.spec.mjs:221:5 › 03-aegis-dom › duplicate submit charges once (922ms)
+  ✓  36 tests/e2e/scenario-a.spec.mjs:231:5 › 03-aegis-dom › network error, then a retry succeeds (571ms)
+  ✓  37 tests/e2e/scenario-a.spec.mjs:245:5 › 03-aegis-dom › response lost after the charge: the retry does not charge twice (826ms)
+  ✓  38 tests/e2e/scenario-a.spec.mjs:267:5 › 03-aegis-dom › idle: requestAnimationFrame calls and CPU over 10 s (11.5s)
+  ✓  39 tests/e2e/scenario-a.spec.mjs:286:7 › 03-aegis-dom › hover makes no network request (1.6s)
+  ✓  40 tests/e2e/scenario-a.spec.mjs:301:7 › 03-aegis-dom › CSP with Trusted Types is enforced and nothing violates it (23ms)
+  ✓  41 tests/e2e/scenario-a.spec.mjs:314:7 › 03-aegis-dom › F4: the primary button keeps a visible boundary under forced colors (12ms)
+  ✓  42 tests/e2e/scenario-a.spec.mjs:331:7 › 03-aegis-dom › transport timeout (default 15 s): a hung request ends in the network error and stops the spinner (17.0s)
+  ✓  43 tests/e2e/scenario-a.spec.mjs:185:5 › 03-aegis-visual › valid transfer (445ms)
+  ✓  44 tests/e2e/scenario-a.spec.mjs:207:5 › 03-aegis-visual › invalid transfer: bad amount, then over the balance (576ms)
+  ✓  45 tests/e2e/scenario-a.spec.mjs:221:5 › 03-aegis-visual › duplicate submit charges once (923ms)
+  ✓  46 tests/e2e/scenario-a.spec.mjs:231:5 › 03-aegis-visual › network error, then a retry succeeds (555ms)
+  ✓  47 tests/e2e/scenario-a.spec.mjs:245:5 › 03-aegis-visual › response lost after the charge: the retry does not charge twice (822ms)
+  ✓  48 tests/e2e/scenario-a.spec.mjs:267:5 › 03-aegis-visual › idle: requestAnimationFrame calls and CPU over 10 s (11.5s)
+  ✓  49 tests/e2e/scenario-a.spec.mjs:286:7 › 03-aegis-visual › hover makes no network request (1.6s)
+  ✓  50 tests/e2e/scenario-a.spec.mjs:301:7 › 03-aegis-visual › CSP with Trusted Types is enforced and nothing violates it (12ms)
+  ✓  51 tests/e2e/scenario-a.spec.mjs:331:7 › 03-aegis-visual › transport timeout (default 15 s): a hung request ends in the network error and stops the spinner (17.0s)
+  ✓  52 tests/e2e/scenario-a.spec.mjs:359:7 › 03-aegis-visual › spinner: frames only while the event is in flight, none after it settles (4.0s)
+  ✓  53 tests/e2e/scenario-a.spec.mjs:185:5 › 03-aegis-visual-pure › valid transfer (410ms)
+  ✓  54 tests/e2e/scenario-a.spec.mjs:207:5 › 03-aegis-visual-pure › invalid transfer: bad amount, then over the balance (510ms)
+  ✓  55 tests/e2e/scenario-a.spec.mjs:221:5 › 03-aegis-visual-pure › duplicate submit charges once (884ms)
+  ✓  56 tests/e2e/scenario-a.spec.mjs:231:5 › 03-aegis-visual-pure › network error, then a retry succeeds (502ms)
+  ✓  57 tests/e2e/scenario-a.spec.mjs:245:5 › 03-aegis-visual-pure › response lost after the charge: the retry does not charge twice (759ms)
+  ✓  58 tests/e2e/scenario-a.spec.mjs:267:5 › 03-aegis-visual-pure › idle: requestAnimationFrame calls and CPU over 10 s (11.5s)
+  ✓  59 tests/e2e/scenario-a.spec.mjs:286:7 › 03-aegis-visual-pure › hover makes no network request (1.6s)
+  ✓  60 tests/e2e/scenario-a.spec.mjs:301:7 › 03-aegis-visual-pure › CSP with Trusted Types is enforced and nothing violates it (12ms)
+  ✓  61 tests/e2e/scenario-a.spec.mjs:331:7 › 03-aegis-visual-pure › transport timeout (default 15 s): a hung request ends in the network error and stops the spinner (17.1s)
+  ✓  62 tests/e2e/scenario-a.spec.mjs:359:7 › 03-aegis-visual-pure › spinner: frames only while the event is in flight, none after it settles (4.0s)
+  ✓  63 tests/e2e/scenario-a.spec.mjs:185:5 › 04-vanilla › valid transfer (444ms)
+  ✓  64 tests/e2e/scenario-a.spec.mjs:207:5 › 04-vanilla › invalid transfer: bad amount, then over the balance (308ms)
+  ✓  65 tests/e2e/scenario-a.spec.mjs:221:5 › 04-vanilla › duplicate submit charges once (915ms)
+  ✓  66 tests/e2e/scenario-a.spec.mjs:231:5 › 04-vanilla › network error, then a retry succeeds (572ms)
+  ✓  67 tests/e2e/scenario-a.spec.mjs:245:5 › 04-vanilla › response lost after the charge: the retry does not charge twice (809ms)
+  ✓  68 tests/e2e/scenario-a.spec.mjs:267:5 › 04-vanilla › idle: requestAnimationFrame calls and CPU over 10 s (11.5s)
+  ✓  69 tests/e2e/scenario-a.spec.mjs:314:7 › 04-vanilla › F4: the primary button keeps a visible boundary under forced colors (17ms)
+  ✓  70 tests/e2e/scenario-a.spec.mjs:185:5 › 05-htmx › valid transfer (454ms)
+  ✓  71 tests/e2e/scenario-a.spec.mjs:207:5 › 05-htmx › invalid transfer: bad amount, then over the balance (600ms)
+  ✓  72 tests/e2e/scenario-a.spec.mjs:221:5 › 05-htmx › duplicate submit charges once (919ms)
+  ✓  73 tests/e2e/scenario-a.spec.mjs:231:5 › 05-htmx › network error, then a retry succeeds (571ms)
+  ✓  74 tests/e2e/scenario-a.spec.mjs:245:5 › 05-htmx › response lost after the charge: the retry does not charge twice (810ms)
+  ✓  75 tests/e2e/scenario-a.spec.mjs:267:5 › 05-htmx › idle: requestAnimationFrame calls and CPU over 10 s (11.5s)
+  ✓  76 tests/e2e/scenario-a.spec.mjs:314:7 › 05-htmx › F4: the primary button keeps a visible boundary under forced colors (14ms)
+  ✓  77 tests/e2e/scenario-a.spec.mjs:394:1 › DOM and Visual speak the same VSA (no renderer-specific traffic) (2ms)
+  ✓  78 tests/e2e/scenario-a.spec.mjs:402:1 › no CSP violation in any implementation (2ms)
+  ✓  79 tests/e2e/sprint4-regressions.spec.mjs:106:3 › F6 (dom): no earlier confirmation is shown while a new transfer is in flight (1.6s)
+  ✓  80 tests/e2e/sprint4-regressions.spec.mjs:106:3 › F6 (visual): no earlier confirmation is shown while a new transfer is in flight (1.5s)
+  ✓  81 tests/e2e/sprint4-regressions.spec.mjs:106:3 › F6 (visual-pure): no earlier confirmation is shown while a new transfer is in flight (1.5s)
+  ✓  82 tests/e2e/sprint4-regressions.spec.mjs:164:1 › F1: under emulated forced colors no semantic-bridge text is visible over the canvas (510ms)
+  ✓  83 tests/e2e/sprint4-regressions.spec.mjs:185:1 › Pure-teclado: every D-mini action is reachable and operable with the keyboard (4.7s)
+  ✓  84 tests/e2e/sprint5-slots.spec.mjs:118:1 › H-RESUME: the runtime creates, removes and rewrites nothing until mounted; CLS 0 (436ms)
+  ✓  85 tests/e2e/sprint5-slots.spec.mjs:146:1 › H-RESUME: the page reads complete without JavaScript (actions need the runtime) (311ms)
+  ✓  86 tests/e2e/sprint5-slots.spec.mjs:166:1 › updates change only the slots of the zones they touch (260ms)
+  ✓  87 tests/e2e/sprint5-slots.spec.mjs:196:1 › H-NO-DUP: no slot text appears in the resume block (236ms)
+  ✓  88 tests/e2e/sprint5-slots.spec.mjs:230:1 › SEC-SLOTS: filled pages are private, never reused by another user; public files carry no user data (384ms)
+{"ts":"2026-11-29T18:05:52.780Z","level":"error","msg":"aegis.page","path":"/dom/device-panel","error":"adapter device-panel produced an invalid DynamicState: [{\"path\":\"$.zones.devices.items[8].text\",\"message\":\"contains markup (HTML does not travel in VSA)\"}]"}
+{"ts":"2026-11-29T18:05:52.787Z","level":"error","msg":"aegis.page","path":"/dom/device-panel","error":"adapter device-panel produced an invalid DynamicState: [{\"path\":\"$.zones.devices.items[8].text\",\"message\":\"contains markup (HTML does not travel in VSA)\"}]"}
+  ✓  89 tests/e2e/sprint5-slots.spec.mjs:297:1 › SEC-SLOTS: hostile data in the store is shown as text, or refused by the grammar (fails closed) (309ms)
+
+  89 passed (3.5m)

@@ -1,0 +1,16 @@
+{
+  "description": "0.7: an item op sets only item fields (t, d, v, n, e); a zone field such as s is unknown",
+  "message": [
+    5,
+    [
+      [
+        5,
+        "d07",
+        {
+          "s": "s"
+        }
+      ]
+    ]
+  ],
+  "expect": "unknown field"
+}

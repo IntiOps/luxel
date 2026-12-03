@@ -1,0 +1,35 @@
+{
+  "name": "luxel-examples",
+  "private": true,
+  "description": "Benchmark lab for Luxel: the same app on different frontend architectures, one shared backend.",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "workspaces": [
+    "shared/app-template",
+    "01-react-spa",
+    "02-react-astro",
+    "03-luxel",
+    "04-vanilla",
+    "05-htmx"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present && npm run build:css-control --workspaces --if-present",
+    "test:security": "node --test --test-concurrency=1 tests/",
+    "bench": "node bench/bench.mjs",
+    "bench:report": "node bench/report.mjs",
+    "bench:phase0": "node bench/phase0.mjs --series local && node bench/phase0.mjs --series 4g"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "purgecss": "^9.1.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

@@ -1,0 +1,24 @@
+
+> test:cluster
+> node --test --test-force-exit --test-concurrency=1 "tests/cluster/**/*.test.mjs"
+
+✔ correct shared cache: B never gets A’s page, state or answer; data responses are never stored; public files are (2425.573895ms)
+✔ informative: a cache misconfigured on purpose (ignore-cache-control) — what leaks, and what still stops the leaked tokens (355.125407ms)
+✔ informative: a cache misconfigured on purpose (ignore-all) — what leaks, and what still stops the leaked tokens (255.86442ms)
+✔ 20 parallel submits with one eventId, spread over the 3 nodes → 1 charge (1783.503566ms)
+✔ a node killed in the middle of a submit; the event retried through Caddy → 1 charge (1527.531143ms)
+✔ a node commits, dies before its answer is read; the retry on another node gets the stored answer (613.523761ms)
+✔ view-key rotation node by node does not cut valid sessions; a withdrawn key is refused by every node (3706.174854ms)
+✔ a revoked session is refused by every node (pages, state and events) (40.052642ms)
+✔ H-PROD-CONFIG: production refuses to start unsafe, with a clear reason and no secret (7420.068708ms)
+✔ H-PROD-CONFIG: the logs of a session (login, page, events, logout) carry no token, cookie or body (1864.783681ms)
+✔ H-PROD-CONFIG: the rate limit is global over 3 nodes (and per node with the in-memory limiter) (4195.528344ms)
+✔ H-RESTART: restarting every node one by one during traffic, then rotating the key, loses no session and fails no valid event (12096.763364ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36774.376514

@@ -1,0 +1,129 @@
+{
+  "criteria": {
+    "H-WIRE-A v2": {
+      "http1": {
+        "luxel": 1173.84,
+        "bestJson": 1176.92,
+        "ratio": 0.997,
+        "json": {
+          "01-react-spa": 1176.92,
+          "02-react-astro": 1176.92,
+          "04-vanilla": 1176.92
+        },
+        "htmx": 1870.65
+      },
+      "http2Informative": {
+        "luxel": 362,
+        "best": "04-vanilla-css",
+        "bestBytes": 337,
+        "ratio": 1.074,
+        "all": {
+          "01-react-spa": 360,
+          "02-react-astro-css": 338,
+          "04-vanilla-css": 337,
+          "05-htmx-css": 967,
+          "03-luxel-dom": 362
+        }
+      }
+    },
+    "H-DEV-RELOAD": {
+      "lab": {
+        "coldBuildMaxMs": 443.3,
+        "coldBuildP50Ms": 348.9,
+        "views": 10,
+        "reloadP95Ms": {
+          "view": 201.2,
+          "handler": 282.3,
+          "css": 182.6
+        },
+        "reloadP50Ms": {
+          "view": 187.9,
+          "handler": 263.4,
+          "css": 164.3
+        }
+      },
+      "pilot": {
+        "coldBuildMaxMs": 715.9,
+        "coldBuildP50Ms": 602.1,
+        "views": 22,
+        "reloadP95Ms": {
+          "view": 412.4,
+          "handler": 463.9,
+          "css": 386.6
+        },
+        "reloadP50Ms": {
+          "view": 388.6,
+          "handler": 451.1,
+          "css": 357.8
+        }
+      }
+    },
+    "H-CREATE": {
+      "ok": true,
+      "steps": [
+        {
+          "name": "create-luxel",
+          "exit": 0,
+          "seconds": 1.1
+        },
+        {
+          "name": "npm install",
+          "exit": 0,
+          "seconds": 5.7
+        },
+        {
+          "name": "npm run build",
+          "exit": 0,
+          "seconds": 0.5
+        },
+        {
+          "name": "npx playwright install chromium",
+          "exit": 0,
+          "seconds": 0.8
+        },
+        {
+          "name": "npm run test:e2e",
+          "exit": 0,
+          "seconds": 3.6
+        }
+      ],
+      "check": [
+        "ok",
+        "0",
+        "0"
+      ],
+      "asef": "pass",
+      "headers": {
+        "CSP": true,
+        "Trusted Types": true,
+        "COOP": true,
+        "CORP": true,
+        "nosniff": true,
+        "frame-ancestors": true,
+        "Referrer-Policy": true,
+        "cookie HttpOnly": true,
+        "cookie Secure": true,
+        "cookie SameSite": true
+      },
+      "headerCount": 10,
+      "edits": {
+        "changedFiles": []
+      }
+    },
+    "H-MODULE-BUDGETS v4": {
+      "core": 8106,
+      "budget": 8144,
+      "modules": {
+        "core": 8106,
+        "collection": 726,
+        "forms": 124,
+        "numeric": 190,
+        "canvas": 6643,
+        "bridge": 1100,
+        "dynamic": 727,
+        "poll": 108,
+        "styles": 74
+      }
+    }
+  }
+}

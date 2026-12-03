@@ -1,0 +1,52 @@
+{
+  "refusals": {
+    "no AEGIS_VIEW_KEYS": "aegis-host: not starting: AEGIS_VIEW_KEYS is required in production (no key is generated at start-up)",
+    "3 nodes, sessions in memory": "aegis-host: not starting: AEGIS_NODES=3 with the \"memory\" session store: every node needs the same sessions (postgres or delegated); AEGIS_NODES=3 needs a shared rate limiter in the bindings (rateLimiter): an in-memory one multiplies the limit by the nodes",
+    "3 nodes, shared sessions, rate limit in memory": "aegis-host: not starting: AEGIS_NODES=3 needs a shared rate limiter in the bindings (rateLimiter): an in-memory one multiplies the limit by the nodes",
+    "a view key too short": "aegis-host: not starting: view key \"k1\" must be at least 32 bytes",
+    "an invalid setting": "aegis-host: not starting: AEGIS_STREAM must be one of 0, 1; AEGIS_STREAM is a measurement override; set \"stream\" per view in aegis.config instead",
+    "a measurement override in production": "aegis-host: not starting: AEGIS_STREAM is a measurement override; set \"stream\" per view in aegis.config instead",
+    "an unknown config field": "aegis-host: not starting: invalid configuration: config: unknown field \"secretToken\""
+  },
+  "sharedStarts": true,
+  "logs": {
+    "lines": 15,
+    "checked": [
+      "session id",
+      "CSRF token",
+      "view token",
+      "view token MAC",
+      "password",
+      "cookie name",
+      "view key"
+    ]
+  },
+  "rateLimit": {
+    "capacity": 6,
+    "requests": 18,
+    "nodes": 3,
+    "shared": {
+      "accepted": 6,
+      "limited": 12,
+      "other": []
+    },
+    "inMemoryInformative": {
+      "accepted": 18,
+      "limited": 0,
+      "other": []
+    }
+  },
+  "restart": {
+    "steps": [
+      "node 0 restarted",
+      "node 1 restarted",
+      "node 2 restarted",
+      "node 0 rotated",
+      "node 1 rotated",
+      "node 2 rotated"
+    ],
+    "eventsSent": 192,
+    "failed": 0,
+    "failures": []
+  }
+}

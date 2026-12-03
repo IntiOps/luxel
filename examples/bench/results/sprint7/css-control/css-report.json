@@ -1,0 +1,321 @@
+{
+  "02-react-astro-css": {
+    "/login": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 3372,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [],
+      "unsafeInline": false,
+      "styleSrcHashes": 3
+    },
+    "/secure-transfer": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 3593,
+          "hashInStyleSrc": true
+        },
+        {
+          "bytes": 59,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [],
+      "unsafeInline": false,
+      "styleSrcHashes": 3
+    },
+    "/": {
+      "status": 200,
+      "styles": [],
+      "linked": [
+        {
+          "href": "/_astro/index.DOm1aLBk.css",
+          "bytes": 6895
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 3
+    },
+    "/transactions": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 59,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [
+        {
+          "href": "/_astro/transactions.BChdw6gv.css",
+          "bytes": 5743
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 3
+    },
+    "/transactions-static": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 59,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [
+        {
+          "href": "/_astro/transactions-static.D4BJXT0K.css",
+          "bytes": 5801
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 3
+    },
+    "/transfer": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 59,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [
+        {
+          "href": "/_astro/transfer.k8lCCGje.css",
+          "bytes": 5146
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 3
+    }
+  },
+  "02-react-astro": {
+    "/login": {
+      "status": 200,
+      "styles": [],
+      "linked": [
+        {
+          "href": "/_astro/jsx-runtime.pP1DpbCq.css",
+          "bytes": 9816
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 1
+    },
+    "/secure-transfer": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 59,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [
+        {
+          "href": "/_astro/jsx-runtime.pP1DpbCq.css",
+          "bytes": 9816
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 1
+    },
+    "/": {
+      "status": 200,
+      "styles": [],
+      "linked": [
+        {
+          "href": "/_astro/jsx-runtime.pP1DpbCq.css",
+          "bytes": 9816
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 1
+    },
+    "/transactions": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 59,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [
+        {
+          "href": "/_astro/jsx-runtime.pP1DpbCq.css",
+          "bytes": 9816
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 1
+    },
+    "/transactions-static": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 59,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [
+        {
+          "href": "/_astro/jsx-runtime.pP1DpbCq.css",
+          "bytes": 9816
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 1
+    },
+    "/transfer": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 59,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [
+        {
+          "href": "/_astro/jsx-runtime.pP1DpbCq.css",
+          "bytes": 9816
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 1
+    }
+  },
+  "04-vanilla-css": {
+    "/login": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 3552,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [],
+      "unsafeInline": false,
+      "styleSrcHashes": 1
+    },
+    "/secure-transfer": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 3153,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [],
+      "unsafeInline": false,
+      "styleSrcHashes": 1
+    }
+  },
+  "04-vanilla": {
+    "/login": {
+      "status": 200,
+      "styles": [],
+      "linked": [
+        {
+          "href": "/static/styles.css",
+          "bytes": 14306
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 0
+    },
+    "/secure-transfer": {
+      "status": 200,
+      "styles": [],
+      "linked": [
+        {
+          "href": "/static/styles.css",
+          "bytes": 14306
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 0
+    }
+  },
+  "05-htmx-css": {
+    "/login": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 3141,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [],
+      "unsafeInline": false,
+      "styleSrcHashes": 1
+    },
+    "/secure-transfer": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 3641,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [],
+      "unsafeInline": false,
+      "styleSrcHashes": 1
+    },
+    "/device-panel": {
+      "status": 200,
+      "styles": [
+        {
+          "bytes": 3982,
+          "hashInStyleSrc": true
+        }
+      ],
+      "linked": [],
+      "unsafeInline": false,
+      "styleSrcHashes": 1
+    }
+  },
+  "05-htmx": {
+    "/login": {
+      "status": 200,
+      "styles": [],
+      "linked": [
+        {
+          "href": "/static/styles.css",
+          "bytes": 14306
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 0
+    },
+    "/secure-transfer": {
+      "status": 200,
+      "styles": [],
+      "linked": [
+        {
+          "href": "/static/styles.css",
+          "bytes": 14306
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 0
+    },
+    "/device-panel": {
+      "status": 200,
+      "styles": [],
+      "linked": [
+        {
+          "href": "/static/styles.css",
+          "bytes": 14306
+        },
+        {
+          "href": "/static/devices.css",
+          "bytes": 1066
+        }
+      ],
+      "unsafeInline": false,
+      "styleSrcHashes": 0
+    }
+  }
+}

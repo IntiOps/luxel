@@ -1,0 +1,1875 @@
+{
+  "meta": {
+    "runs": 5,
+    "date": "2026-11-30T15:03:09.570Z",
+    "chromium": "159.0.8154.6"
+  },
+  "implementations": {
+    "01-react-spa": {
+      "h2": {
+        "A: a valid transfer": {
+          "up": 240,
+          "down": 187,
+          "total": 427,
+          "samples": [
+            {
+              "up": 240,
+              "down": 164
+            },
+            {
+              "up": 239,
+              "down": 187
+            },
+            {
+              "up": 241,
+              "down": 187
+            },
+            {
+              "up": 241,
+              "down": 187
+            },
+            {
+              "up": 240,
+              "down": 187
+            }
+          ]
+        },
+        "B: refresh without change": {
+          "up": 104,
+          "down": 62,
+          "total": 166,
+          "samples": [
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            }
+          ]
+        },
+        "B: refresh with change": {
+          "up": 104,
+          "down": 614,
+          "total": 718,
+          "samples": [
+            {
+              "up": 104,
+              "down": 629
+            },
+            {
+              "up": 104,
+              "down": 615
+            },
+            {
+              "up": 104,
+              "down": 614
+            },
+            {
+              "up": 104,
+              "down": 584
+            },
+            {
+              "up": 104,
+              "down": 569
+            }
+          ]
+        },
+        "C: change page": {
+          "up": 95,
+          "down": 1545,
+          "total": 1640,
+          "samples": [
+            {
+              "up": 95,
+              "down": 1550
+            },
+            {
+              "up": 95,
+              "down": 1551
+            },
+            {
+              "up": 95,
+              "down": 1545
+            },
+            {
+              "up": 95,
+              "down": 1528
+            },
+            {
+              "up": 95,
+              "down": 1534
+            }
+          ]
+        },
+        "C: search": {
+          "up": 99,
+          "down": 984,
+          "total": 1083,
+          "samples": [
+            {
+              "up": 99,
+              "down": 984
+            },
+            {
+              "up": 99,
+              "down": 984
+            },
+            {
+              "up": 99,
+              "down": 984
+            },
+            {
+              "up": 99,
+              "down": 984
+            },
+            {
+              "up": 99,
+              "down": 961
+            }
+          ]
+        },
+        "C: sort": {
+          "up": 97,
+          "down": 1036,
+          "total": 1133,
+          "samples": [
+            {
+              "up": 97,
+              "down": 1035
+            },
+            {
+              "up": 97,
+              "down": 1036
+            },
+            {
+              "up": 97,
+              "down": 1036
+            },
+            {
+              "up": 97,
+              "down": 1036
+            },
+            {
+              "up": 97,
+              "down": 1036
+            }
+          ]
+        }
+      },
+      "h1": {
+        "A: a valid transfer": {
+          "up": 849,
+          "down": 353,
+          "total": 1202,
+          "samples": [
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            }
+          ]
+        },
+        "B: refresh without change": {
+          "up": 646,
+          "down": 243,
+          "total": 889,
+          "samples": [
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            }
+          ]
+        },
+        "B: refresh with change": {
+          "up": 646,
+          "down": 841,
+          "total": 1487,
+          "samples": [
+            {
+              "up": 646,
+              "down": 841
+            },
+            {
+              "up": 646,
+              "down": 842
+            },
+            {
+              "up": 646,
+              "down": 840
+            },
+            {
+              "up": 646,
+              "down": 840
+            },
+            {
+              "up": 646,
+              "down": 841
+            }
+          ]
+        },
+        "C: change page": {
+          "up": 663,
+          "down": 1759,
+          "total": 2422,
+          "samples": [
+            {
+              "up": 663,
+              "down": 1776
+            },
+            {
+              "up": 663,
+              "down": 1759
+            },
+            {
+              "up": 663,
+              "down": 1762
+            },
+            {
+              "up": 663,
+              "down": 1731
+            },
+            {
+              "up": 663,
+              "down": 1747
+            }
+          ]
+        },
+        "C: search": {
+          "up": 668,
+          "down": 1230,
+          "total": 1898,
+          "samples": [
+            {
+              "up": 668,
+              "down": 1230
+            },
+            {
+              "up": 668,
+              "down": 1230
+            },
+            {
+              "up": 668,
+              "down": 1230
+            },
+            {
+              "up": 668,
+              "down": 1208
+            },
+            {
+              "up": 668,
+              "down": 1230
+            }
+          ]
+        },
+        "C: sort": {
+          "up": 665,
+          "down": 1282,
+          "total": 1947,
+          "samples": [
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            }
+          ]
+        }
+      }
+    },
+    "02-react-astro-css": {
+      "h2": {
+        "A: a valid transfer": {
+          "up": 254,
+          "down": 247,
+          "total": 501,
+          "samples": [
+            {
+              "up": 254,
+              "down": 247
+            },
+            {
+              "up": 254,
+              "down": 247
+            },
+            {
+              "up": 254,
+              "down": 224
+            },
+            {
+              "up": 254,
+              "down": 247
+            },
+            {
+              "up": 254,
+              "down": 247
+            }
+          ]
+        },
+        "B: refresh without change": {
+          "up": 104,
+          "down": 62,
+          "total": 166,
+          "samples": [
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            }
+          ]
+        },
+        "B: refresh with change": {
+          "up": 104,
+          "down": 613,
+          "total": 717,
+          "samples": [
+            {
+              "up": 104,
+              "down": 629
+            },
+            {
+              "up": 104,
+              "down": 616
+            },
+            {
+              "up": 104,
+              "down": 613
+            },
+            {
+              "up": 104,
+              "down": 584
+            },
+            {
+              "up": 104,
+              "down": 567
+            }
+          ]
+        },
+        "C: change page": {
+          "up": 120,
+          "down": 1605,
+          "total": 1725,
+          "samples": [
+            {
+              "up": 120,
+              "down": 1610
+            },
+            {
+              "up": 120,
+              "down": 1611
+            },
+            {
+              "up": 120,
+              "down": 1605
+            },
+            {
+              "up": 120,
+              "down": 1588
+            },
+            {
+              "up": 120,
+              "down": 1594
+            }
+          ]
+        },
+        "C: search": {
+          "up": 124,
+          "down": 1044,
+          "total": 1168,
+          "samples": [
+            {
+              "up": 124,
+              "down": 1044
+            },
+            {
+              "up": 124,
+              "down": 1021
+            },
+            {
+              "up": 124,
+              "down": 1044
+            },
+            {
+              "up": 124,
+              "down": 1044
+            },
+            {
+              "up": 124,
+              "down": 1021
+            }
+          ]
+        },
+        "C: sort": {
+          "up": 122,
+          "down": 1096,
+          "total": 1218,
+          "samples": [
+            {
+              "up": 122,
+              "down": 1095
+            },
+            {
+              "up": 122,
+              "down": 1096
+            },
+            {
+              "up": 122,
+              "down": 1096
+            },
+            {
+              "up": 122,
+              "down": 1096
+            },
+            {
+              "up": 122,
+              "down": 1096
+            }
+          ]
+        }
+      },
+      "h1": {
+        "A: a valid transfer": {
+          "up": 849,
+          "down": 353,
+          "total": 1202,
+          "samples": [
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            }
+          ]
+        },
+        "B: refresh without change": {
+          "up": 646,
+          "down": 243,
+          "total": 889,
+          "samples": [
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            }
+          ]
+        },
+        "B: refresh with change": {
+          "up": 646,
+          "down": 840,
+          "total": 1486,
+          "samples": [
+            {
+              "up": 646,
+              "down": 839
+            },
+            {
+              "up": 646,
+              "down": 839
+            },
+            {
+              "up": 646,
+              "down": 841
+            },
+            {
+              "up": 646,
+              "down": 842
+            },
+            {
+              "up": 646,
+              "down": 840
+            }
+          ]
+        },
+        "C: change page": {
+          "up": 663,
+          "down": 1759,
+          "total": 2422,
+          "samples": [
+            {
+              "up": 663,
+              "down": 1776
+            },
+            {
+              "up": 663,
+              "down": 1759
+            },
+            {
+              "up": 663,
+              "down": 1762
+            },
+            {
+              "up": 663,
+              "down": 1753
+            },
+            {
+              "up": 663,
+              "down": 1747
+            }
+          ]
+        },
+        "C: search": {
+          "up": 668,
+          "down": 1230,
+          "total": 1898,
+          "samples": [
+            {
+              "up": 668,
+              "down": 1230
+            },
+            {
+              "up": 668,
+              "down": 1230
+            },
+            {
+              "up": 668,
+              "down": 1230
+            },
+            {
+              "up": 668,
+              "down": 1230
+            },
+            {
+              "up": 668,
+              "down": 1230
+            }
+          ]
+        },
+        "C: sort": {
+          "up": 665,
+          "down": 1282,
+          "total": 1947,
+          "samples": [
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            }
+          ]
+        }
+      }
+    },
+    "04-vanilla-css": {
+      "h2": {
+        "A: a valid transfer": {
+          "up": 241,
+          "down": 187,
+          "total": 428,
+          "samples": [
+            {
+              "up": 240,
+              "down": 187
+            },
+            {
+              "up": 241,
+              "down": 187
+            },
+            {
+              "up": 239,
+              "down": 187
+            },
+            {
+              "up": 241,
+              "down": 187
+            },
+            {
+              "up": 241,
+              "down": 187
+            }
+          ]
+        },
+        "B: refresh without change": {
+          "up": 104,
+          "down": 62,
+          "total": 166,
+          "samples": [
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            }
+          ]
+        },
+        "B: refresh with change": {
+          "up": 104,
+          "down": 615,
+          "total": 719,
+          "samples": [
+            {
+              "up": 104,
+              "down": 630
+            },
+            {
+              "up": 104,
+              "down": 618
+            },
+            {
+              "up": 104,
+              "down": 615
+            },
+            {
+              "up": 104,
+              "down": 584
+            },
+            {
+              "up": 104,
+              "down": 568
+            }
+          ]
+        },
+        "C: change page": {
+          "up": 95,
+          "down": 1534,
+          "total": 1629,
+          "samples": [
+            {
+              "up": 95,
+              "down": 1550
+            },
+            {
+              "up": 95,
+              "down": 1551
+            },
+            {
+              "up": 95,
+              "down": 1522
+            },
+            {
+              "up": 95,
+              "down": 1528
+            },
+            {
+              "up": 95,
+              "down": 1534
+            }
+          ]
+        },
+        "C: search": {
+          "up": 99,
+          "down": 984,
+          "total": 1083,
+          "samples": [
+            {
+              "up": 99,
+              "down": 984
+            },
+            {
+              "up": 99,
+              "down": 961
+            },
+            {
+              "up": 99,
+              "down": 984
+            },
+            {
+              "up": 99,
+              "down": 984
+            },
+            {
+              "up": 99,
+              "down": 984
+            }
+          ]
+        },
+        "C: sort": {
+          "up": 97,
+          "down": 1036,
+          "total": 1133,
+          "samples": [
+            {
+              "up": 97,
+              "down": 1035
+            },
+            {
+              "up": 97,
+              "down": 1036
+            },
+            {
+              "up": 97,
+              "down": 1036
+            },
+            {
+              "up": 97,
+              "down": 1036
+            },
+            {
+              "up": 97,
+              "down": 1036
+            }
+          ]
+        }
+      },
+      "h1": {
+        "A: a valid transfer": {
+          "up": 849,
+          "down": 353,
+          "total": 1202,
+          "samples": [
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            },
+            {
+              "up": 849,
+              "down": 353
+            }
+          ]
+        },
+        "B: refresh without change": {
+          "up": 646,
+          "down": 243,
+          "total": 889,
+          "samples": [
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            },
+            {
+              "up": 646,
+              "down": 243
+            }
+          ]
+        },
+        "B: refresh with change": {
+          "up": 646,
+          "down": 841,
+          "total": 1487,
+          "samples": [
+            {
+              "up": 646,
+              "down": 841
+            },
+            {
+              "up": 646,
+              "down": 843
+            },
+            {
+              "up": 646,
+              "down": 842
+            },
+            {
+              "up": 646,
+              "down": 818
+            },
+            {
+              "up": 646,
+              "down": 840
+            }
+          ]
+        },
+        "C: change page": {
+          "up": 663,
+          "down": 1759,
+          "total": 2422,
+          "samples": [
+            {
+              "up": 663,
+              "down": 1776
+            },
+            {
+              "up": 663,
+              "down": 1759
+            },
+            {
+              "up": 663,
+              "down": 1762
+            },
+            {
+              "up": 663,
+              "down": 1753
+            },
+            {
+              "up": 663,
+              "down": 1747
+            }
+          ]
+        },
+        "C: search": {
+          "up": 668,
+          "down": 1230,
+          "total": 1898,
+          "samples": [
+            {
+              "up": 668,
+              "down": 1230
+            },
+            {
+              "up": 668,
+              "down": 1230
+            },
+            {
+              "up": 668,
+              "down": 1208
+            },
+            {
+              "up": 668,
+              "down": 1230
+            },
+            {
+              "up": 668,
+              "down": 1230
+            }
+          ]
+        },
+        "C: sort": {
+          "up": 665,
+          "down": 1282,
+          "total": 1947,
+          "samples": [
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            },
+            {
+              "up": 665,
+              "down": 1282
+            }
+          ]
+        }
+      }
+    },
+    "05-htmx-css": {
+      "h2": {
+        "A: a valid transfer": {
+          "up": 366,
+          "down": 796,
+          "total": 1162,
+          "samples": [
+            {
+              "up": 366,
+              "down": 800
+            },
+            {
+              "up": 366,
+              "down": 796
+            },
+            {
+              "up": 366,
+              "down": 798
+            },
+            {
+              "up": 366,
+              "down": 794
+            },
+            {
+              "up": 366,
+              "down": 796
+            }
+          ]
+        },
+        "B: refresh without change": {
+          "up": 104,
+          "down": 62,
+          "total": 166,
+          "samples": [
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            },
+            {
+              "up": 104,
+              "down": 62
+            }
+          ]
+        },
+        "B: refresh with change": {
+          "up": 104,
+          "down": 984,
+          "total": 1088,
+          "samples": [
+            {
+              "up": 104,
+              "down": 1015
+            },
+            {
+              "up": 104,
+              "down": 985
+            },
+            {
+              "up": 104,
+              "down": 984
+            },
+            {
+              "up": 104,
+              "down": 949
+            },
+            {
+              "up": 104,
+              "down": 924
+            }
+          ]
+        },
+        "C: change page": {
+          "up": 182,
+          "down": 1664,
+          "total": 1846,
+          "samples": [
+            {
+              "up": 182,
+              "down": 1668
+            },
+            {
+              "up": 182,
+              "down": 1676
+            },
+            {
+              "up": 182,
+              "down": 1663
+            },
+            {
+              "up": 182,
+              "down": 1653
+            },
+            {
+              "up": 182,
+              "down": 1664
+            }
+          ]
+        },
+        "C: search": {
+          "up": 202,
+          "down": 1192,
+          "total": 1394,
+          "samples": [
+            {
+              "up": 202,
+              "down": 1192
+            },
+            {
+              "up": 202,
+              "down": 1192
+            },
+            {
+              "up": 202,
+              "down": 1192
+            },
+            {
+              "up": 202,
+              "down": 1192
+            },
+            {
+              "up": 202,
+              "down": 1192
+            }
+          ]
+        },
+        "C: sort": {
+          "up": 200,
+          "down": 1225,
+          "total": 1425,
+          "samples": [
+            {
+              "up": 200,
+              "down": 1225
+            },
+            {
+              "up": 200,
+              "down": 1225
+            },
+            {
+              "up": 200,
+              "down": 1202
+            },
+            {
+              "up": 200,
+              "down": 1225
+            },
+            {
+              "up": 200,
+              "down": 1225
+            }
+          ]
+        }
+      },
+      "h1": {
+        "A: a valid transfer": {
+          "up": 939,
+          "down": 996,
+          "total": 1935,
+          "samples": [
+            {
+              "up": 939,
+              "down": 996
+            },
+            {
+              "up": 939,
+              "down": 996
+            },
+            {
+              "up": 939,
+              "down": 1001
+            },
+            {
+              "up": 939,
+              "down": 995
+            },
+            {
+              "up": 939,
+              "down": 999
+            }
+          ]
+        },
+        "B: refresh without change": {
+          "up": 755,
+          "down": 243,
+          "total": 998,
+          "samples": [
+            {
+              "up": 755,
+              "down": 243
+            },
+            {
+              "up": 755,
+              "down": 243
+            },
+            {
+              "up": 755,
+              "down": 243
+            },
+            {
+              "up": 755,
+              "down": 243
+            },
+            {
+              "up": 755,
+              "down": 243
+            }
+          ]
+        },
+        "B: refresh with change": {
+          "up": 755,
+          "down": 1191,
+          "total": 1946,
+          "samples": [
+            {
+              "up": 755,
+              "down": 1191
+            },
+            {
+              "up": 755,
+              "down": 1190
+            },
+            {
+              "up": 755,
+              "down": 1190
+            },
+            {
+              "up": 755,
+              "down": 1192
+            },
+            {
+              "up": 755,
+              "down": 1192
+            }
+          ]
+        },
+        "C: change page": {
+          "up": 743,
+          "down": 1842,
+          "total": 2585,
+          "samples": [
+            {
+              "up": 743,
+              "down": 1854
+            },
+            {
+              "up": 743,
+              "down": 1821
+            },
+            {
+              "up": 743,
+              "down": 1822
+            },
+            {
+              "up": 743,
+              "down": 1843
+            },
+            {
+              "up": 743,
+              "down": 1842
+            }
+          ]
+        },
+        "C: search": {
+          "up": 769,
+          "down": 1394,
+          "total": 2163,
+          "samples": [
+            {
+              "up": 769,
+              "down": 1394
+            },
+            {
+              "up": 769,
+              "down": 1394
+            },
+            {
+              "up": 769,
+              "down": 1394
+            },
+            {
+              "up": 769,
+              "down": 1394
+            },
+            {
+              "up": 769,
+              "down": 1394
+            }
+          ]
+        },
+        "C: sort": {
+          "up": 766,
+          "down": 1427,
+          "total": 2193,
+          "samples": [
+            {
+              "up": 766,
+              "down": 1427
+            },
+            {
+              "up": 766,
+              "down": 1405
+            },
+            {
+              "up": 766,
+              "down": 1427
+            },
+            {
+              "up": 766,
+              "down": 1427
+            },
+            {
+              "up": 766,
+              "down": 1427
+            }
+          ]
+        }
+      }
+    },
+    "03-aegis-dom": {
+      "h2": {
+        "A: a valid transfer": {
+          "up": 289,
+          "down": 194,
+          "total": 483,
+          "samples": [
+            {
+              "up": 289,
+              "down": 194
+            },
+            {
+              "up": 289,
+              "down": 194
+            },
+            {
+              "up": 290,
+              "down": 194
+            },
+            {
+              "up": 288,
+              "down": 194
+            },
+            {
+              "up": 289,
+              "down": 194
+            }
+          ]
+        },
+        "B: refresh without change": {
+          "up": 198,
+          "down": 103,
+          "total": 301,
+          "samples": [
+            {
+              "up": 198,
+              "down": 103
+            },
+            {
+              "up": 198,
+              "down": 103
+            },
+            {
+              "up": 198,
+              "down": 103
+            },
+            {
+              "up": 233,
+              "down": 103
+            },
+            {
+              "up": 198,
+              "down": 103
+            }
+          ]
+        },
+        "B: refresh with change": {
+          "up": 233,
+          "down": 338,
+          "total": 571,
+          "samples": [
+            {
+              "up": 233,
+              "down": 338
+            },
+            {
+              "up": 233,
+              "down": 338
+            },
+            {
+              "up": 198,
+              "down": 338
+            },
+            {
+              "up": 233,
+              "down": 339
+            },
+            {
+              "up": 233,
+              "down": 341
+            }
+          ]
+        },
+        "C: change page": {
+          "up": 294,
+          "down": 1351,
+          "total": 1645,
+          "samples": [
+            {
+              "up": 293,
+              "down": 1352
+            },
+            {
+              "up": 293,
+              "down": 1360
+            },
+            {
+              "up": 295,
+              "down": 1347
+            },
+            {
+              "up": 294,
+              "down": 1341
+            },
+            {
+              "up": 295,
+              "down": 1351
+            }
+          ]
+        },
+        "C: search": {
+          "up": 293,
+          "down": 946,
+          "total": 1240,
+          "samples": [
+            {
+              "up": 293,
+              "down": 946
+            },
+            {
+              "up": 294,
+              "down": 946
+            },
+            {
+              "up": 293,
+              "down": 946
+            },
+            {
+              "up": 293,
+              "down": 947
+            },
+            {
+              "up": 294,
+              "down": 946
+            }
+          ]
+        },
+        "C: sort": {
+          "up": 291,
+          "down": 1029,
+          "total": 1320,
+          "samples": [
+            {
+              "up": 291,
+              "down": 1028
+            },
+            {
+              "up": 291,
+              "down": 1029
+            },
+            {
+              "up": 290,
+              "down": 1027
+            },
+            {
+              "up": 291,
+              "down": 1030
+            },
+            {
+              "up": 291,
+              "down": 1029
+            }
+          ]
+        },
+        "guide: add a line": {
+          "up": 275,
+          "down": 184,
+          "total": 460,
+          "samples": [
+            {
+              "up": 275,
+              "down": 184
+            },
+            {
+              "up": 277,
+              "down": 184
+            },
+            {
+              "up": 275,
+              "down": 161
+            },
+            {
+              "up": 276,
+              "down": 185
+            },
+            {
+              "up": 275,
+              "down": 185
+            }
+          ]
+        },
+        "guide: recalculate a line": {
+          "up": 281,
+          "down": 150,
+          "total": 431,
+          "samples": [
+            {
+              "up": 281,
+              "down": 150
+            },
+            {
+              "up": 280,
+              "down": 150
+            },
+            {
+              "up": 280,
+              "down": 150
+            },
+            {
+              "up": 281,
+              "down": 151
+            },
+            {
+              "up": 281,
+              "down": 151
+            }
+          ]
+        },
+        "agencies: paginate": {
+          "up": 269,
+          "down": 469,
+          "total": 738,
+          "samples": [
+            {
+              "up": 269,
+              "down": 469
+            },
+            {
+              "up": 268,
+              "down": 469
+            },
+            {
+              "up": 268,
+              "down": 469
+            },
+            {
+              "up": 269,
+              "down": 469
+            },
+            {
+              "up": 269,
+              "down": 470
+            }
+          ]
+        },
+        "cobranza: update the chart": {
+          "up": 270,
+          "down": 680,
+          "total": 950,
+          "samples": [
+            {
+              "up": 270,
+              "down": 657
+            },
+            {
+              "up": 271,
+              "down": 680
+            },
+            {
+              "up": 269,
+              "down": 680
+            },
+            {
+              "up": 270,
+              "down": 680
+            },
+            {
+              "up": 270,
+              "down": 681
+            }
+          ]
+        }
+      },
+      "h1": {
+        "A: a valid transfer": {
+          "up": 828,
+          "down": 360,
+          "total": 1188,
+          "samples": [
+            {
+              "up": 828,
+              "down": 360
+            },
+            {
+              "up": 828,
+              "down": 360
+            },
+            {
+              "up": 828,
+              "down": 360
+            },
+            {
+              "up": 828,
+              "down": 360
+            },
+            {
+              "up": 828,
+              "down": 361
+            }
+          ]
+        },
+        "B: refresh without change": {
+          "up": 805,
+          "down": 272,
+          "total": 1077,
+          "samples": [
+            {
+              "up": 805,
+              "down": 272
+            },
+            {
+              "up": 805,
+              "down": 272
+            },
+            {
+              "up": 805,
+              "down": 272
+            },
+            {
+              "up": 805,
+              "down": 272
+            },
+            {
+              "up": 805,
+              "down": 272
+            }
+          ]
+        },
+        "B: refresh with change": {
+          "up": 805,
+          "down": 506,
+          "total": 1311,
+          "samples": [
+            {
+              "up": 805,
+              "down": 506
+            },
+            {
+              "up": 805,
+              "down": 506
+            },
+            {
+              "up": 805,
+              "down": 506
+            },
+            {
+              "up": 805,
+              "down": 506
+            },
+            {
+              "up": 805,
+              "down": 506
+            }
+          ]
+        },
+        "C: change page": {
+          "up": 833,
+          "down": 1542,
+          "total": 2375,
+          "samples": [
+            {
+              "up": 833,
+              "down": 1553
+            },
+            {
+              "up": 833,
+              "down": 1546
+            },
+            {
+              "up": 833,
+              "down": 1542
+            },
+            {
+              "up": 833,
+              "down": 1540
+            },
+            {
+              "up": 833,
+              "down": 1539
+            }
+          ]
+        },
+        "C: search": {
+          "up": 833,
+          "down": 1155,
+          "total": 1988,
+          "samples": [
+            {
+              "up": 833,
+              "down": 1155
+            },
+            {
+              "up": 833,
+              "down": 1155
+            },
+            {
+              "up": 833,
+              "down": 1155
+            },
+            {
+              "up": 833,
+              "down": 1155
+            },
+            {
+              "up": 833,
+              "down": 1155
+            }
+          ]
+        },
+        "C: sort": {
+          "up": 830,
+          "down": 1237,
+          "total": 2067,
+          "samples": [
+            {
+              "up": 830,
+              "down": 1238
+            },
+            {
+              "up": 830,
+              "down": 1237
+            },
+            {
+              "up": 830,
+              "down": 1238
+            },
+            {
+              "up": 830,
+              "down": 1237
+            },
+            {
+              "up": 830,
+              "down": 1237
+            }
+          ]
+        },
+        "guide: add a line": {
+          "up": 815,
+          "down": 350,
+          "total": 1165,
+          "samples": [
+            {
+              "up": 815,
+              "down": 350
+            },
+            {
+              "up": 815,
+              "down": 350
+            },
+            {
+              "up": 815,
+              "down": 350
+            },
+            {
+              "up": 815,
+              "down": 350
+            },
+            {
+              "up": 815,
+              "down": 350
+            }
+          ]
+        },
+        "guide: recalculate a line": {
+          "up": 820,
+          "down": 316,
+          "total": 1136,
+          "samples": [
+            {
+              "up": 820,
+              "down": 316
+            },
+            {
+              "up": 820,
+              "down": 316
+            },
+            {
+              "up": 820,
+              "down": 316
+            },
+            {
+              "up": 820,
+              "down": 316
+            },
+            {
+              "up": 820,
+              "down": 316
+            }
+          ]
+        },
+        "agencies: paginate": {
+          "up": 808,
+          "down": 678,
+          "total": 1486,
+          "samples": [
+            {
+              "up": 808,
+              "down": 678
+            },
+            {
+              "up": 808,
+              "down": 678
+            },
+            {
+              "up": 808,
+              "down": 678
+            },
+            {
+              "up": 808,
+              "down": 678
+            },
+            {
+              "up": 808,
+              "down": 678
+            }
+          ]
+        },
+        "cobranza: update the chart": {
+          "up": 809,
+          "down": 846,
+          "total": 1655,
+          "samples": [
+            {
+              "up": 809,
+              "down": 846
+            },
+            {
+              "up": 809,
+              "down": 846
+            },
+            {
+              "up": 809,
+              "down": 846
+            },
+            {
+              "up": 809,
+              "down": 846
+            },
+            {
+              "up": 809,
+              "down": 846
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "description": "0.4: the same item twice in one answer",
+  "migratedFrom": "invalid/86-item-op-same-key-twice.json (0.5 Delta)",
+  "message": [
+    5,
+    [
+      [
+        5,
+        "d07",
+        {
+          "t": "a"
+        }
+      ],
+      [
+        5,
+        "d07",
+        {
+          "t": "b"
+        }
+      ]
+    ]
+  ],
+  "expect": "more than one op"
+}

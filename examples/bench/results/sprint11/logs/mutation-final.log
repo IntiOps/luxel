@@ -1,0 +1,4034 @@
+[32m14:50:51 (1948497) INFO ProjectReader[39m Found 1 of 3550 file(s) to be mutated.
+[32m14:50:51 (1948497) INFO Instrumenter[39m Instrumented 1 source file(s) with 185 mutant(s)
+[32m14:50:51 (1948497) INFO ConcurrencyTokenProvider[39m Creating 18 test runner process(es).
+[32m14:50:52 (1948497) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-tokens/backup-MfGLGq
+[32m14:50:52 (1948497) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m14:51:49 (1948497) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 57 seconds (net 57227 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 181)
+
+[Survived] MethodExpression
+packages/gateway/dist/src/view-token.js:30:36
+-           const secret = Buffer.from(part.slice(at + 1).trim(), 'base64');
++           const secret = Buffer.from(part.slice(at + 1), 'base64');
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/view-token.js:31:13
+-           if (at < 1 || !KID.test(kid))
++           if (false || !KID.test(kid))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/view-token.js:70:9
+-       if (expectedMac.length !== givenMac.length || !timingSafeEqual(expectedMac, givenMac))
++       if (false || !timingSafeEqual(expectedMac, givenMac))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/view-token.js:103:9
+-       if (expectedMac.length !== givenMac.length || !timingSafeEqual(expectedMac, givenMac))
++       if (false || !timingSafeEqual(expectedMac, givenMac))
+
+Ran 1.00 tests per mutant on average.
+---------------|------------------|----------|-----------|------------|----------|----------|
+               | % Mutation score |          |           |            |          |          |
+File           |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+All files      |  97.84 |   97.84 |      181 |         0 |          4 |        0 |        0 |
+ view-token.js |  97.84 |   97.84 |      181 |         0 |          4 |        0 |        0 |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m15:02:50 (1948497) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final/tokens.json
+[32m15:02:50 (1948497) INFO MutationTestExecutor[39m Done in 11 minutes and 59 seconds.
+[32m15:02:50 (1948497) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-tokens/backup-MfGLGq.
+mutation tokens: 181/185 killed (97.84 %), 4 survivors, 725 s
+[32m15:02:55 (2147849) INFO ProjectReader[39m Found 1 of 3552 file(s) to be mutated.
+[32m15:02:55 (2147849) INFO Instrumenter[39m Instrumented 1 source file(s) with 358 mutant(s)
+[32m15:02:55 (2147849) INFO ConcurrencyTokenProvider[39m Creating 18 test runner process(es).
+[32m15:02:56 (2147849) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-support/backup-t8x797
+[32m15:02:56 (2147849) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m15:03:41 (2147849) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 45 seconds (net 45329 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 305)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/support.js:65:9
+-       if (!origin || !host)
++       if (false)
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/support.js:65:9
+-       if (!origin || !host)
++       if (!origin && !host)
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/support.js:76:23
+-       const forwarded = String(req.headers['x-forwarded-proto'] ?? '').split(',').pop()?.trim().toLowerCase();
++       const forwarded = String(req.headers['x-forwarded-proto'] ?? '').split(',').pop().trim().toLowerCase();
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:76:66
+-       const forwarded = String(req.headers['x-forwarded-proto'] ?? '').split(',').pop()?.trim().toLowerCase();
++       const forwarded = String(req.headers['x-forwarded-proto'] ?? "Stryker was here!").split(',').pop()?.trim().toLowerCase();
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/support.js:92:17
+-               if (done)
++               if (false)
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/support.js:96:24
+-                   done = true;
++                   done = false;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/support.js:103:17
+-               if (!done)
++               if (true)
+
+[Survived] BlockStatement
+packages/gateway/dist/src/support.js:112:37
+-       const sweep = setInterval(() => {
+-           const cutoff = Date.now() - (capacity / refillPerSecond) * 1000 * 2;
+-           for (const [key, bucket] of buckets)
+-               if (bucket.updatedAt < cutoff)
+-                   buckets.delete(key);
+-       }, 60_000);
++       const sweep = setInterval(() => {}, 60_000);
+
+[Survived] ArithmeticOperator
+packages/gateway/dist/src/support.js:113:24
+-           const cutoff = Date.now() - (capacity / refillPerSecond) * 1000 * 2;
++           const cutoff = Date.now() + capacity / refillPerSecond * 1000 * 2;
+
+[Survived] ArithmeticOperator
+packages/gateway/dist/src/support.js:113:37
+-           const cutoff = Date.now() - (capacity / refillPerSecond) * 1000 * 2;
++           const cutoff = Date.now() - capacity / refillPerSecond * 1000 / 2;
+
+[Survived] ArithmeticOperator
+packages/gateway/dist/src/support.js:113:37
+-           const cutoff = Date.now() - (capacity / refillPerSecond) * 1000 * 2;
++           const cutoff = Date.now() - capacity / refillPerSecond / 1000 * 2;
+
+[Survived] ArithmeticOperator
+packages/gateway/dist/src/support.js:113:38
+-           const cutoff = Date.now() - (capacity / refillPerSecond) * 1000 * 2;
++           const cutoff = Date.now() - (capacity * refillPerSecond) * 1000 * 2;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/support.js:115:17
+-               if (bucket.updatedAt < cutoff)
++               if (true)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/support.js:115:17
+-               if (bucket.updatedAt < cutoff)
++               if (bucket.updatedAt <= cutoff)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/support.js:115:17
+-               if (bucket.updatedAt < cutoff)
++               if (bucket.updatedAt >= cutoff)
+
+[Survived] CallExpression
+packages/gateway/dist/src/support.js:116:17
+-                   buckets.delete(key);
++                   ;
+
+[Survived] CallExpression
+packages/gateway/dist/src/support.js:118:5
+-       sweep.unref();
++       ;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/support.js:145:17
+-               if (at !== undefined && at > now)
++               if (true && at > now)
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/support.js:170:22
+-           const last = (Array.isArray(forwarded) ? forwarded.join(',') : (forwarded ?? '')).split(',').pop()?.trim();
++           const last = (Array.isArray(forwarded) ? forwarded.join(',') : forwarded ?? '').split(',').pop().trim();
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:170:86
+-           const last = (Array.isArray(forwarded) ? forwarded.join(',') : (forwarded ?? '')).split(',').pop()?.trim();
++           const last = (Array.isArray(forwarded) ? forwarded.join(',') : (forwarded ?? "Stryker was here!")).split(',').pop()?.trim();
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:186:19
+-       const [head = '', tail = ''] = address.split('::');
++       const [head = "Stryker was here!", tail = ''] = address.split('::');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:186:30
+-       const [head = '', tail = ''] = address.split('::');
++       const [head = '', tail = "Stryker was here!"] = address.split('::');
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/support.js:188:44
+-       const right = tail ? tail.split(':') : [];
++       const right = tail ? tail.split(':') : ["Stryker was here"];
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:189:35
+-       const full = address.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
++       const full = address.includes("") ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:189:112
+-       const full = address.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
++       const full = address.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill(""), ...right] : left;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:190:49
+-       return `${full.slice(0, 4).map((h) => (h || '0').toLowerCase().replace(/^0+(?=.)/, '')).join(':')}::/64`;
++       return `${full.slice(0, 4).map((h) => (h || "").toLowerCase().replace(/^0+(?=.)/, '')).join(':')}::/64`;
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/support.js:220:29
+-       const accepted = String(res.req?.headers['accept-encoding'] ?? '')
++       const accepted = String(res.req.headers['accept-encoding'] ?? '')
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:220:68
+-       const accepted = String(res.req?.headers['accept-encoding'] ?? '')
++       const accepted = String(res.req?.headers['accept-encoding'] ?? "Stryker was here!")
+
+[Survived] StringLiteral
+packages/gateway/dist/src/support.js:224:32
+-       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
++       const sent = timing().span("", () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/support.js:224:98
+-       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
++       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, {}) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/support.js:224:108
+-       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
++       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: {} }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/support.js:224:188
+-       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload);
++       const sent = timing().span('compress', () => encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, {}) : payload);
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/support.js:234:13
+-       res.end(res.req?.method === 'HEAD' ? undefined : sent);
++       res.end(res.req.method === 'HEAD' ? undefined : sent);
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/support.js:238:54
+-   export function createMemoryRevocationList(initial = []) {
++   export function createMemoryRevocationList(initial = ["Stryker was here"]) {
+
+Ran 0.95 tests per mutant on average.
+------------|------------------|----------|-----------|------------|----------|----------|
+            | % Mutation score |          |           |            |          |          |
+File        |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+All files   |  90.50 |   90.50 |      305 |        19 |         34 |        0 |        0 |
+ support.js |  90.50 |   90.50 |      305 |        19 |         34 |        0 |        0 |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m15:22:36 (2147849) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final/support.json
+[32m15:22:36 (2147849) INFO MutationTestExecutor[39m Done in 19 minutes and 41 seconds.
+[32m15:22:36 (2147849) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-support/backup-t8x797.
+mutation support: 324/358 killed (90.5 %), 34 survivors, 1187 s
+[32m15:22:42 (2398012) INFO ProjectReader[39m Found 1 of 3555 file(s) to be mutated.
+[32m15:22:42 (2398012) INFO Instrumenter[39m Instrumented 1 source file(s) with 896 mutant(s)
+[32m15:22:42 (2398012) INFO ConcurrencyTokenProvider[39m Creating 18 test runner process(es).
+[32m15:22:42 (2398012) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-gateway/backup-m0jJvG
+[32m15:22:42 (2398012) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m15:24:22 (2398012) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 1 minute and 40 seconds (net 100071 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 814)
+
+[Survived] ArrowFunction
+packages/gateway/dist/src/gateway.js:35:39
+-       zones: new Set(manifest.zones.map((z) => z.zoneId)),
++       zones: new Set(manifest.zones.map(() => undefined)),
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:80:30
+-           return timing().span('token', () => mintViewToken(options.viewKeys, {
++           return timing().span("", () => mintViewToken(options.viewKeys, {
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:91:13
+-           log(status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info', 'luxel.request', {
++           log(false ? 'error' : status >= 400 ? 'warn' : 'info', 'luxel.request', {
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/gateway.js:91:13
+-           log(status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info', 'luxel.request', {
++           log(status > 500 ? 'error' : status >= 400 ? 'warn' : 'info', 'luxel.request', {
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:91:29
+-           log(status >= 500 ? 'error' : status >= 400 ? 'warn' : 'info', 'luxel.request', {
++           log(status >= 500 ? "" : status >= 400 ? 'warn' : 'info', 'luxel.request', {
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:105:13
+-           log(status >= 500 ? 'error' : 'warn', 'luxel.request', {
++           log(false ? 'error' : 'warn', 'luxel.request', {
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/gateway.js:105:13
+-           log(status >= 500 ? 'error' : 'warn', 'luxel.request', {
++           log(status > 500 ? 'error' : 'warn', 'luxel.request', {
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:105:29
+-           log(status >= 500 ? 'error' : 'warn', 'luxel.request', {
++           log(status >= 500 ? "" : 'warn', 'luxel.request', {
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/gateway.js:119:39
+-           if (!fetchMetadataAllows(req, false))
++           if (!fetchMetadataAllows(req, true))
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:167:25
+-           if ((req.url ?? '').includes('?')) {
++           if ((req.url ?? "Stryker was here!").includes('?')) {
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:168:13
+-               req.resume();
++               ;
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:175:13
+-               req.resume();
++               ;
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/gateway.js:181:39
+-           if (!fetchMetadataAllows(req, true) || !isSameOrigin(req)) {
++           if (!fetchMetadataAllows(req, false) || !isSameOrigin(req)) {
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:182:13
+-               req.resume();
++               ;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:185:46
+-           if (!(req.headers['content-type'] ?? '').startsWith('application/json')) {
++           if (!(req.headers['content-type'] ?? "Stryker was here!").startsWith('application/json')) {
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:186:13
+-               req.resume();
++               ;
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/gateway.js:212:71
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${head.errors[0]?.path ?? '$'}).`, 'none', { ...context, session });
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${head.errors[0]?.path && '$'}).`, 'none', { ...context, session });
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:212:71
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${head.errors[0]?.path ?? '$'}).`, 'none', { ...context, session });
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${head.errors[0].path ?? '$'}).`, 'none', { ...context, session });
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:212:95
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${head.errors[0]?.path ?? '$'}).`, 'none', { ...context, session });
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${head.errors[0]?.path ?? ""}).`, 'none', { ...context, session });
+
+[Survived] Regex
+packages/gateway/dist/src/gateway.js:222:69
+-           if (!views.has(head.value.viewId) && options.resolveView && /^[a-z][a-z0-9-]{0,62}$/.test(head.value.viewId))
++           if (!views.has(head.value.viewId) && options.resolveView && /[a-z][a-z0-9-]{0,62}$/.test(head.value.viewId))
+
+[Survived] Regex
+packages/gateway/dist/src/gateway.js:222:69
+-           if (!views.has(head.value.viewId) && options.resolveView && /^[a-z][a-z0-9-]{0,62}$/.test(head.value.viewId))
++           if (!views.has(head.value.viewId) && options.resolveView && /^[a-z][a-z0-9-]{0,62}/.test(head.value.viewId))
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:232:71
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', { ...context, session });
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0].path ?? '$'}).`, 'none', { ...context, session });
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:232:98
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', { ...context, session });
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? ""}).`, 'none', { ...context, session });
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:270:90
+-               return error(res, status, result.code, result.message, result.recovery, ctx, result.stateVersion === undefined ? {} : { stateVersion: result.stateVersion });
++               return error(res, status, result.code, result.message, result.recovery, ctx, false ? {} : { stateVersion: result.stateVersion });
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:272:59
+-           if (!Number.isSafeInteger(result.stateVersion) || result.stateVersion < 0)
++           if (!Number.isSafeInteger(result.stateVersion) || false)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/gateway.js:272:59
+-           if (!Number.isSafeInteger(result.stateVersion) || result.stateVersion < 0)
++           if (!Number.isSafeInteger(result.stateVersion) || result.stateVersion <= 0)
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/gateway.js:284:79
+-           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? '');
++           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId && '');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:284:98
+-           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? '');
++           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? "Stryker was here!");
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/gateway.js:323:64
+-               return { refused: address.retryAfterMs, throttled: false };
++               return { refused: address.retryAfterMs, throttled: true };
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/gateway.js:326:20
+-               return { throttled: false };
++               return {};
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/gateway.js:329:20
+-               return { throttled: false };
++               return {};
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:330:13
+-           if (spec?.accountLimit === 'handler')
++           if (spec.accountLimit === 'handler')
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:332:13
+-           if (spec?.accountLimit === 'delay' && account.retryAfterMs <= ACCOUNT_DELAY_MAX_MS) {
++           if (spec.accountLimit === 'delay' && account.retryAfterMs <= ACCOUNT_DELAY_MAX_MS) {
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/gateway.js:334:20
+-               return { throttled: false };
++               return {};
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/gateway.js:336:60
+-           return { refused: account.retryAfterMs, throttled: false };
++           return { refused: account.retryAfterMs, throttled: true };
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:343:13
+-           if (req.headers['sec-fetch-site'] !== 'same-origin' || !isSameOrigin(req))
++           if (false)
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/gateway.js:343:13
+-           if (req.headers['sec-fetch-site'] !== 'same-origin' || !isSameOrigin(req))
++           if (req.headers['sec-fetch-site'] !== 'same-origin' && !isSameOrigin(req))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:343:13
+-           if (req.headers['sec-fetch-site'] !== 'same-origin' || !isSameOrigin(req))
++           if (false || !isSameOrigin(req))
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:344:36
+-               return error(res, 403, 'FORBIDDEN', 'Origen no permitido.', 'none', context);
++               return error(res, 403, "", 'Origen no permitido.', 'none', context);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:344:49
+-               return error(res, 403, 'FORBIDDEN', 'Origen no permitido.', 'none', context);
++               return error(res, 403, 'FORBIDDEN', "", 'none', context);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:344:73
+-               return error(res, 403, 'FORBIDDEN', 'Origen no permitido.', 'none', context);
++               return error(res, 403, 'FORBIDDEN', 'Origen no permitido.', "", context);
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:355:71
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', context);
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0].path ?? '$'}).`, 'none', context);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:355:98
+-               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', context);
++               return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? ""}).`, 'none', context);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:370:44
+-           if (!(await replay.claim(shortHash('form', verified.nonce), verified.expiresAt)))
++           if (!(await replay.claim(shortHash("", verified.nonce), verified.expiresAt)))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:385:90
+-               return error(res, status, result.code, result.message, result.recovery, ctx, result.stateVersion === undefined ? {} : { stateVersion: result.stateVersion });
++               return error(res, status, result.code, result.message, result.recovery, ctx, false ? {} : { stateVersion: result.stateVersion });
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:390:102
+-           const answer = encodeEventResponse({ stateVersion: result.stateVersion, ops: result.ops, ...(result.navigate === undefined ? {} : { navigate: result.navigate }), replayed: result.replayed }, manifest.addresses);
++           const answer = encodeEventResponse({ stateVersion: result.stateVersion, ops: result.ops, ...(false ? {} : { navigate: result.navigate }), replayed: result.replayed }, manifest.addresses);
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/gateway.js:391:79
+-           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? '');
++           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId && '');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:391:98
+-           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? '');
++           const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? "Stryker was here!");
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:411:9
+-           req.resume();
++           ;
+
+[Survived] BooleanLiteral
+packages/gateway/dist/src/gateway.js:420:39
+-           if (!fetchMetadataAllows(req, true) || !isSameOrigin(req))
++           if (!fetchMetadataAllows(req, false) || !isSameOrigin(req))
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/gateway.js:426:91
+-               return error(res, 403, 'FORBIDDEN', 'Token CSRF ausente o inválido.', 'none', { ...context, session });
++               return error(res, 403, 'FORBIDDEN', 'Token CSRF ausente o inválido.', 'none', {});
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:444:13
+-               dynamic.delete(viewId);
++               ;
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:458:47
+-                   return pageViews.every((v) => v?.public || session.userId) ? { session } : null;
++                   return pageViews.every((v) => v.public || session.userId) ? { session } : null;
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/gateway.js:459:41
+-               if (!pageViews.every((v) => v?.public) || !options.startSession)
++               if (!pageViews.every((v) => v.public) || !options.startSession)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:487:38
+-               const path = (req.url ?? '/').split('?')[0] ?? '/';
++               const path = (req.url ?? "").split('?')[0] ?? '/';
+
+[Survived] StringLiteral
+packages/gateway/dist/src/gateway.js:487:60
+-               const path = (req.url ?? '/').split('?')[0] ?? '/';
++               const path = (req.url ?? '/').split('?')[0] ?? "";
+
+[Survived] BlockStatement
+packages/gateway/dist/src/gateway.js:504:22
+-                   else {
+-                       res.end();
+-                   }
++                   else {}
+
+[Survived] CallExpression
+packages/gateway/dist/src/gateway.js:505:21
+-                       res.end();
++                       ;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/gateway.js:529:12
+-       return event || site === undefined || site === 'same-origin';
++       return true;
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/gateway.js:537:21
+-       for (let i = 0; i < left.length; i += 1)
++       for (let i = 0; i <= left.length; i += 1)
+
+Ran 0.98 tests per mutant on average.
+------------|------------------|----------|-----------|------------|----------|----------|
+            | % Mutation score |          |           |            |          |          |
+File        |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+All files   |  93.30 |   93.30 |      814 |        22 |         60 |        0 |        0 |
+ gateway.js |  93.30 |   93.30 |      814 |        22 |         60 |        0 |        0 |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m17:02:09 (2398012) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final/gateway.json
+[32m17:02:09 (2398012) INFO MutationTestExecutor[39m Done in 99 minutes and 28 seconds.
+[32m17:02:09 (2398012) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-gateway/backup-m0jJvG.
+mutation gateway: 836/896 killed (93.3 %), 60 survivors, 5973 s
+[32m17:02:14 (3973358) INFO ProjectReader[39m Found 1 of 3556 file(s) to be mutated.
+[32m17:02:15 (3973358) INFO Instrumenter[39m Instrumented 1 source file(s) with 325 mutant(s)
+[32m17:02:15 (3973358) INFO ConcurrencyTokenProvider[39m Creating 18 test runner process(es).
+[32m17:02:15 (3973358) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-provenance/backup-5kPsBP
+[32m17:02:15 (3973358) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m17:03:15 (3973358) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 1 minute and 0 seconds (net 60501 ms, overhead 2 ms).
+
+All tests
+  ✓ All tests (killed 309)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:36:37
+-           entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
++           entries.sort(([a], [b]) => (a <= b ? -1 : a > b ? 1 : 0));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:36:50
+-           entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
++           entries.sort(([a], [b]) => (a < b ? -1 : true ? 1 : 0));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:36:50
+-           entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
++           entries.sort(([a], [b]) => (a < b ? -1 : false ? 1 : 0));
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:36:50
+-           entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
++           entries.sort(([a], [b]) => (a < b ? -1 : a >= b ? 1 : 0));
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:36:50
+-           entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
++           entries.sort(([a], [b]) => (a < b ? -1 : a <= b ? 1 : 0));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:44:9
+-       if (at < 1 || !KID.test(kid))
++       if (false || !KID.test(kid))
+
+[Survived] MethodExpression
+packages/gateway/dist/src/provenance.js:46:29
+-       const raw = Buffer.from(spec.slice(at + 1).trim(), 'base64url');
++       const raw = Buffer.from(spec.slice(at + 1), 'base64url');
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:92:12
+-       return sig.length === 64 && edVerify(null, bytes, key.key, sig) ? { ok: true, kid: key.kid } : { ok: false, reason: 'the provenance signature does not verify' };
++       return true && edVerify(null, bytes, key.key, sig) ? { ok: true, kid: key.kid } : { ok: false, reason: 'the provenance signature does not verify' };
+
+[Survived] StringLiteral
+packages/gateway/dist/src/provenance.js:125:56
+-           const lock = JSON.parse(readFileSync(lockPath, 'utf8'));
++           const lock = JSON.parse(readFileSync(lockPath, ""));
+
+[Survived] Regex
+packages/gateway/dist/src/provenance.js:131:23
+-               const m = /^(sha512|sha384|sha256|sha1)-(.+)$/.exec(info.integrity ?? '');
++               const m = /^(sha512|sha384|sha256|sha1)-(.+)/.exec(info.integrity ?? '');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/provenance.js:131:83
+-               const m = /^(sha512|sha384|sha256|sha1)-(.+)$/.exec(info.integrity ?? '');
++               const m = /^(sha512|sha384|sha256|sha1)-(.+)$/.exec(info.integrity ?? "Stryker was here!");
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:138:28
+-       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
++       unique.sort((a, b) => (a.purl <= b.purl ? -1 : a.purl > b.purl ? 1 : 0));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:138:51
+-       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
++       unique.sort((a, b) => (a.purl < b.purl ? -1 : true ? 1 : 0));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/provenance.js:138:51
+-       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
++       unique.sort((a, b) => (a.purl < b.purl ? -1 : false ? 1 : 0));
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:138:51
+-       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
++       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl >= b.purl ? 1 : 0));
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/provenance.js:138:51
+-       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
++       unique.sort((a, b) => (a.purl < b.purl ? -1 : a.purl <= b.purl ? 1 : 0));
+
+Ran 1.00 tests per mutant on average.
+---------------|------------------|----------|-----------|------------|----------|----------|
+               | % Mutation score |          |           |            |          |          |
+File           |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+All files      |  95.08 |   95.08 |      309 |         0 |         16 |        0 |        0 |
+ provenance.js |  95.08 |   95.08 |      309 |         0 |         16 |        0 |        0 |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m17:16:17 (3973358) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final/provenance.json
+[32m17:16:17 (3973358) INFO MutationTestExecutor[39m Done in 14 minutes and 2 seconds.
+[32m17:16:17 (3973358) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-provenance/backup-5kPsBP.
+mutation provenance: 309/325 killed (95.08 %), 16 survivors, 848 s
+[32m17:16:22 (133747) INFO ProjectReader[39m Found 1 of 3557 file(s) to be mutated.
+[32m17:16:23 (133747) INFO Instrumenter[39m Instrumented 1 source file(s) with 450 mutant(s)
+[32m17:16:23 (133747) INFO ConcurrencyTokenProvider[39m Creating 18 test runner process(es).
+[32m17:16:23 (133747) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-policies/backup-pTL3Ll
+[32m17:16:23 (133747) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m17:16:44 (133747) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 21 seconds (net 21518 ms, overhead 2 ms).
+
+All tests
+  ✓ All tests (killed 390)
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:197:21
+-               return (spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max);
++               return (true && n < spec.min) || (spec.max !== undefined && n > spec.max);
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:197:65
+-               return (spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max);
++               return (spec.min !== undefined && n < spec.min) || (true && n > spec.max);
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:203:9
+-           default:
+-               return false;
++           default:
+
+[Survived] ArrayDeclaration
+packages/server/dist/src/index.js:494:64
+-               return Boolean(session.userId) && (policy.roles ?? []).some((r) => session.roles?.includes(r));
++               return Boolean(session.userId) && (policy.roles ?? ["Stryker was here"]).some((r) => session.roles?.includes(r));
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:500:41
+-                   if (!session.userId && !options.isPublic?.(scopeView))
++                   if (!session.userId && !options.isPublic(scopeView))
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:503:34
+-                   const isStatic = options.isStatic?.(scopeView) === true;
++                   const isStatic = true;
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:510:25
+-                       if (isStatic)
++                       if (true)
+
+[Survived] LogicalOperator
+packages/server/dist/src/index.js:520:21
+-                   if (!Number.isSafeInteger(version) || version < 0)
++                   if (!Number.isSafeInteger(version) && version < 0)
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:520:21
+-                   if (!Number.isSafeInteger(version) || version < 0)
++                   if (false)
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:520:55
+-                   if (!Number.isSafeInteger(version) || version < 0)
++                   if (!Number.isSafeInteger(version) || false)
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:521:37
+-                       throw new Error(`view ${viewId}: a version is a non-negative safe integer`);
++                       throw new Error(``);
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:524:25
+-                       if (v === undefined)
++                       if (false)
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:533:41
+-                       const list = path ? fill?.[path] : undefined;
++                       const list = path ? fill[path] : undefined;
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:536:25
+-                       if (!Array.isArray(list))
++                       if (false)
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:537:41
+-                           throw new Error(`view ${viewId}: the load must give ctx.snapshot(…, …, { "${path}": options }) for the selects of "${zoneId}"`);
++                           throw new Error(``);
+
+[Survived] LogicalOperator
+packages/server/dist/src/index.js:545:21
+-                   if (!definition || !spec)
++                   if (!definition && !spec)
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:547:74
+-                   if (!session.userId && !options.isPublic?.(scopeView) && spec.policy?.public !== true)
++                   if (!session.userId && !options.isPublic?.(scopeView) && spec.policy.public !== true)
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:562:29
+-                           if (!Array.isArray(value))
++                           if (false)
+
+[Survived] ArrayDeclaration
+packages/server/dist/src/index.js:564:58
+-                           const columns = field.columns ?? [];
++                           const columns = field.columns ?? ["Stryker was here"];
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:571:97
+-                               if (!Array.isArray(cells) || cells.length !== columns.length + 1 || typeof cells[0] !== 'string' || !ITEM_KEY.test(cells[0]) || keys.has(cells[0]))
++                               if (!Array.isArray(cells) || cells.length !== columns.length + 1 || false || !ITEM_KEY.test(cells[0]) || keys.has(cells[0]))
+
+[Survived] ObjectLiteral
+packages/server/dist/src/index.js:574:41
+-                               const row = { key: cells[0] };
++                               const row = {};
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:578:118
+-                                       return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
++                                       return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: "" };
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:592:79
+-                       return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: 'none' };
++                       return { ok: false, code: 'FORBIDDEN', message: framework(""), recovery: 'none' };
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:592:103
+-                       return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: 'none' };
++                       return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: "" };
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:598:58
+-                           if (!kind || kind === 'local' || id === undefined || id === '')
++                           if (!kind || kind === 'local' || false || id === '')
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:598:78
+-                           if (!kind || kind === 'local' || id === undefined || id === '')
++                           if (!kind || kind === 'local' || id === undefined || false)
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:598:85
+-                           if (!kind || kind === 'local' || id === undefined || id === '')
++                           if (!kind || kind === 'local' || id === undefined || id === "Stryker was here!")
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:604:34
+-                       const refs = spec.policy?.refs ?? {};
++                       const refs = spec.policy.refs ?? {};
+
+[Survived] ArrayDeclaration
+packages/server/dist/src/index.js:609:71
+-                                   for (const column of field.columns ?? [])
++                                   for (const column of field.columns ?? ["Stryker was here"])
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:615:36
+-                           const fn = options.scopes?.[kind];
++                           const fn = options.scopes[kind];
+
+[Survived] ObjectLiteral
+packages/server/dist/src/index.js:616:124
+-                           const allowed = new Set(await fn(tx, { id: session.id, userId: session.userId, ...(session.roles ? { roles: session.roles } : {}) }, [...ids]));
++                           const allowed = new Set(await fn(tx, { id: session.id, userId: session.userId, ...(session.roles ? {} : {}) }, [...ids]));
+
+[Survived] ObjectLiteral
+packages/server/dist/src/index.js:629:37
+-                       const lockCtx = { session: { id: session.id, userId: session.userId }, tx, param: event.param, input, seen: event.stateVersion };
++                       const lockCtx = {};
+
+[Survived] ObjectLiteral
+packages/server/dist/src/index.js:629:48
+-                       const lockCtx = { session: { id: session.id, userId: session.userId }, tx, param: event.param, input, seen: event.stateVersion };
++                       const lockCtx = { session: {}, tx, param: event.param, input, seen: event.stateVersion };
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:633:37
+-                           const max = typeof locked === 'number' ? current : locked.max;
++                           const max = false ? current : locked.max;
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:633:55
+-                           const max = typeof locked === 'number' ? current : locked.max;
++                           const max = typeof locked === "" ? current : locked.max;
+
+[Survived] EqualityOperator
+packages/server/dist/src/index.js:634:79
+-                           const conflict = definition.compare === 'not-newer' ? current > event.stateVersion || event.stateVersion > max : current !== event.stateVersion;
++                           const conflict = definition.compare === 'not-newer' ? current >= event.stateVersion || event.stateVersion > max : current !== event.stateVersion;
+
+[Survived] EqualityOperator
+packages/server/dist/src/index.js:634:111
+-                           const conflict = definition.compare === 'not-newer' ? current > event.stateVersion || event.stateVersion > max : current !== event.stateVersion;
++                           const conflict = definition.compare === 'not-newer' ? current > event.stateVersion || event.stateVersion >= max : current !== event.stateVersion;
+
+[Survived] ArrayDeclaration
+packages/server/dist/src/index.js:639:36
+-                           ...changes([]),
++                           ...changes(["Stryker was here"]),
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:651:25
+-                       if (!(CHANGES in returned))
++                       if (false)
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:652:41
+-                           throw new Error(`defineEvent ${viewId}/${event.event}: the handler must return ctx changes or ctx.reject()`);
++                           throw new Error(``);
+
+[Survived] ArrowFunction
+packages/server/dist/src/index.js:654:50
+-                       const chosen = list.findLast((c) => c.kind === 'version');
++                       const chosen = list.findLast(() => undefined);
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:654:57
+-                       const chosen = list.findLast((c) => c.kind === 'version');
++                       const chosen = list.findLast((c) => false);
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:654:68
+-                       const chosen = list.findLast((c) => c.kind === 'version');
++                       const chosen = list.findLast((c) => c.kind === "");
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:657:38
+-                       const relocked = !chosen && write && definition.lock ? await definition.lock(lockCtx) : undefined;
++                       const relocked = true && definition.lock ? await definition.lock(lockCtx) : undefined;
+
+[Survived] LogicalOperator
+packages/server/dist/src/index.js:657:38
+-                       const relocked = !chosen && write && definition.lock ? await definition.lock(lockCtx) : undefined;
++                       const relocked = !chosen || write && definition.lock ? await definition.lock(lockCtx) : undefined;
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:664:21
+-                   if (spec.policy?.effect === 'read') {
++                   if (spec.policy.effect === 'read') {
+
+[Survived] BooleanLiteral
+packages/server/dist/src/index.js:669:34
+-                       return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
++                       return { ok: true, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:669:80
+-                       return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
++                       return { ok: false, code: 'VALIDATION', message: framework(""), recovery: 'none' };
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:669:102
+-                       return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
++                       return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: "" };
+
+[Survived] LogicalOperator
+packages/server/dist/src/index.js:672:134
+-                       const requestHash = createHash('sha256').update(JSON.stringify([event.event, names.map((n) => event.payload[n]), event.param ?? null, event.stateVersion])).digest('base64url');
++                       const requestHash = createHash('sha256').update(JSON.stringify([event.event, names.map((n) => event.payload[n]), event.param && null, event.stateVersion])).digest('base64url');
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:682:107
+-                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
++                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(true ? { stateVersion: result.version } : {}) };
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:682:107
+-                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
++                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(false ? { stateVersion: result.version } : {}) };
+
+[Survived] EqualityOperator
+packages/server/dist/src/index.js:682:107
+-                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
++                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version === undefined ? { stateVersion: result.version } : {}) };
+
+[Survived] ObjectLiteral
+packages/server/dist/src/index.js:682:138
+-                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
++                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? {} : {}) };
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:685:21
+-                   if (ops.length === 0)
++                   if (false)
+
+[Survived] ArrowFunction
+packages/server/dist/src/index.js:686:62
+-                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear', zoneId })));
++                       ops.push(...statusZones(event.event).map(() => undefined));
+
+[Survived] ObjectLiteral
+packages/server/dist/src/index.js:686:75
+-                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear', zoneId })));
++                       ops.push(...statusZones(event.event).map((zoneId) => ({})));
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:686:81
+-                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear', zoneId })));
++                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: "", zoneId })));
+
+[Survived] ObjectLiteral
+packages/server/dist/src/index.js:688:96
+-                   return { ok: true, stateVersion: result.version, ops, replayed, ...(navigate ? { navigate } : {}), ...(signIn && !replayed ? { signIn } : {}), ...(signOut ? { endSession: true } : {}) };
++                   return { ok: true, stateVersion: result.version, ops, replayed, ...(navigate ? {} : {}), ...(signIn && !replayed ? { signIn } : {}), ...(signOut ? { endSession: true } : {}) };
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:688:120
+-                   return { ok: true, stateVersion: result.version, ops, replayed, ...(navigate ? { navigate } : {}), ...(signIn && !replayed ? { signIn } : {}), ...(signOut ? { endSession: true } : {}) };
++                   return { ok: true, stateVersion: result.version, ops, replayed, ...(navigate ? { navigate } : {}), ...(true ? { signIn } : {}), ...(signOut ? { endSession: true } : {}) };
+
+Ran 1.00 tests per mutant on average.
+----------|------------------|----------|-----------|------------|----------|----------|
+          | % Mutation score |          |           |            |          |          |
+File      |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------|--------|---------|----------|-----------|------------|----------|----------|
+All files |  86.67 |   86.67 |      390 |         0 |         60 |        0 |        0 |
+ index.js |  86.67 |   86.67 |      390 |         0 |         60 |        0 |        0 |
+----------|--------|---------|----------|-----------|------------|----------|----------|
+[32m17:26:41 (133747) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final/policies.json
+[32m17:26:41 (133747) INFO MutationTestExecutor[39m Done in 10 minutes and 19 seconds.
+[32m17:26:41 (133747) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-policies/backup-pTL3Ll.
+mutation policies: 390/450 killed (86.67 %), 60 survivors, 625 s
+[32m17:26:47 (355706) INFO ProjectReader[39m Found 4 of 3558 file(s) to be mutated.
+[32m17:26:47 (355706) INFO Instrumenter[39m Instrumented 4 source file(s) with 1239 mutant(s)
+[32m17:26:47 (355706) INFO ConcurrencyTokenProvider[39m Creating 18 test runner process(es).
+[32m17:26:48 (355706) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-protocol/backup-c1DV02
+[32m17:26:48 (355706) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m17:26:50 (355706) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 2 seconds (net 2510 ms, overhead 0 ms).
+
+All tests
+  ✓ All tests (killed 883)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/codes.js:7:19
+-       const count = used.length === 0 ? 0 : Math.max(...used) + 1;
++       const count = false ? 0 : Math.max(...used) + 1;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:16:5
+-       'TOKEN_INVALID',
++       "",
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:20:5
+-       'FORBIDDEN',
++       "",
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:22:5
+-       'PAYLOAD_TOO_LARGE',
++       "",
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:26:5
+-       'INTERNAL',
++       "",
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:19:5
+-       'UNAUTHENTICATED',
++       "",
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:25:5
+-       'NOT_FOUND',
++       "",
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:24:5
+-       'IDEMPOTENCY_MISMATCH',
++       "",
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:45:31
+-           throw new SyntaxError('forbidden key');
++           throw new SyntaxError("");
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/codes.js:46:12
+-       return value && typeof value === 'object' && !Array.isArray(value) ? Object.assign(Object.create(null), value) : value;
++       return false ? Object.assign(Object.create(null), value) : value;
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/codes.js:50:9
+-       if (new TextEncoder().encode(raw).length > MAX_MESSAGE_BYTES) {
++       if (new TextEncoder().encode(raw).length >= MAX_MESSAGE_BYTES) {
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:46:38
+-       return value && typeof value === 'object' && !Array.isArray(value) ? Object.assign(Object.create(null), value) : value;
++       return value && typeof value === "" && !Array.isArray(value) ? Object.assign(Object.create(null), value) : value;
+
+[Survived] BooleanLiteral
+packages/protocol/dist/src/codes.js:51:22
+-           return { ok: false, errors: [{ path: '$', message: `larger than ${MAX_MESSAGE_BYTES} bytes` }] };
++           return { ok: true, errors: [{ path: '$', message: `larger than ${MAX_MESSAGE_BYTES} bytes` }] };
+
+[Survived] BlockStatement
+packages/protocol/dist/src/codes.js:50:67
+-       if (new TextEncoder().encode(raw).length > MAX_MESSAGE_BYTES) {
+-           return { ok: false, errors: [{ path: '$', message: `larger than ${MAX_MESSAGE_BYTES} bytes` }] };
+-       }
++       if (new TextEncoder().encode(raw).length > MAX_MESSAGE_BYTES) {}
+
+[Survived] ArrayDeclaration
+packages/protocol/dist/src/codes.js:51:37
+-           return { ok: false, errors: [{ path: '$', message: `larger than ${MAX_MESSAGE_BYTES} bytes` }] };
++           return { ok: false, errors: [] };
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/codes.js:50:9
+-       if (new TextEncoder().encode(raw).length > MAX_MESSAGE_BYTES) {
++       if (false) {
+
+[Survived] ObjectLiteral
+packages/protocol/dist/src/codes.js:51:38
+-           return { ok: false, errors: [{ path: '$', message: `larger than ${MAX_MESSAGE_BYTES} bytes` }] };
++           return { ok: false, errors: [{}] };
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:51:60
+-           return { ok: false, errors: [{ path: '$', message: `larger than ${MAX_MESSAGE_BYTES} bytes` }] };
++           return { ok: false, errors: [{ path: '$', message: `` }] };
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:51:46
+-           return { ok: false, errors: [{ path: '$', message: `larger than ${MAX_MESSAGE_BYTES} bytes` }] };
++           return { ok: false, errors: [{ path: "", message: `larger than ${MAX_MESSAGE_BYTES} bytes` }] };
+
+[Survived] ArrayDeclaration
+packages/protocol/dist/src/codes.js:58:37
+-           return { ok: false, errors: [{ path: '$', message: message === 'forbidden key' ? message : 'not valid JSON' }] };
++           return { ok: false, errors: [] };
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:58:46
+-           return { ok: false, errors: [{ path: '$', message: message === 'forbidden key' ? message : 'not valid JSON' }] };
++           return { ok: false, errors: [{ path: "", message: message === 'forbidden key' ? message : 'not valid JSON' }] };
+
+[Survived] ObjectLiteral
+packages/protocol/dist/src/codes.js:58:38
+-           return { ok: false, errors: [{ path: '$', message: message === 'forbidden key' ? message : 'not valid JSON' }] };
++           return { ok: false, errors: [{}] };
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/codes.js:58:60
+-           return { ok: false, errors: [{ path: '$', message: message === 'forbidden key' ? message : 'not valid JSON' }] };
++           return { ok: false, errors: [{ path: '$', message: false ? message : 'not valid JSON' }] };
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/codes.js:58:60
+-           return { ok: false, errors: [{ path: '$', message: message === 'forbidden key' ? message : 'not valid JSON' }] };
++           return { ok: false, errors: [{ path: '$', message: true ? message : 'not valid JSON' }] };
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/codes.js:58:60
+-           return { ok: false, errors: [{ path: '$', message: message === 'forbidden key' ? message : 'not valid JSON' }] };
++           return { ok: false, errors: [{ path: '$', message: message !== 'forbidden key' ? message : 'not valid JSON' }] };
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:58:72
+-           return { ok: false, errors: [{ path: '$', message: message === 'forbidden key' ? message : 'not valid JSON' }] };
++           return { ok: false, errors: [{ path: '$', message: message === "" ? message : 'not valid JSON' }] };
+
+[Survived] StringLiteral
+packages/protocol/dist/src/codes.js:58:100
+-           return { ok: false, errors: [{ path: '$', message: message === 'forbidden key' ? message : 'not valid JSON' }] };
++           return { ok: false, errors: [{ path: '$', message: message === 'forbidden key' ? message : "" }] };
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:49:30
+-   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
++   export const NUMBER_ATTRS = ["", 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:49:35
+-   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
++   export const NUMBER_ATTRS = ['x', "", 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:49:65
+-   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
++   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', "", 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:49:59
+-   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
++   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', "", 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:49:77
+-   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
++   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', "", 'cx', 'cy', 'r', 'viewBox'];
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:49:71
+-   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
++   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', "", 'y2', 'cx', 'cy', 'r', 'viewBox'];
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:49:83
+-   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
++   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', "", 'cy', 'r', 'viewBox'];
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:49:89
+-   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
++   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', "", 'r', 'viewBox'];
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:49:95
+-   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'viewBox'];
++   export const NUMBER_ATTRS = ['x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', "", 'viewBox'];
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:50:37
+-   export const ENUM_ATTRS = ['class', 'data-state'];
++   export const ENUM_ATTRS = ['class', ""];
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:52:29
+-   export const NUMBER_AFFIX = /^[0-9 .-]{0,32}$/;
++   export const NUMBER_AFFIX = /[0-9 .-]{0,32}$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:52:29
+-   export const NUMBER_AFFIX = /^[0-9 .-]{0,32}$/;
++   export const NUMBER_AFFIX = /^[0-9 .-]{0,32}/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:53:27
+-   export const EVENT_NAME = /^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*){0,4}$/;
++   export const EVENT_NAME = /^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*){0,4}/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:53:27
+-   export const EVENT_NAME = /^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*){0,4}$/;
++   export const EVENT_NAME = /[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*){0,4}$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:53:27
+-   export const EVENT_NAME = /^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*){0,4}$/;
++   export const EVENT_NAME = /^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*)$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:54:27
+-   export const FIELD_NAME = /^[a-z][a-zA-Z0-9]{0,31}$/;
++   export const FIELD_NAME = /[a-z][a-zA-Z0-9]{0,31}$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:54:27
+-   export const FIELD_NAME = /^[a-z][a-zA-Z0-9]{0,31}$/;
++   export const FIELD_NAME = /^[a-z][a-zA-Z0-9]{0,31}/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:55:32
+-   export const CAPABILITY_NAME = /^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*){0,4}$/;
++   export const CAPABILITY_NAME = /[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*){0,4}$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:55:32
+-   export const CAPABILITY_NAME = /^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*){0,4}$/;
++   export const CAPABILITY_NAME = /^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*){0,4}/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:55:32
+-   export const CAPABILITY_NAME = /^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*){0,4}$/;
++   export const CAPABILITY_NAME = /^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*)$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:62:30
+-   export const EXTENSION_KEY = /^([a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*){0,4})@([1-9]\d{0,3})$/;
++   export const EXTENSION_KEY = /([a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*){0,4})@([1-9]\d{0,3})$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:62:30
+-   export const EXTENSION_KEY = /^([a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*){0,4})@([1-9]\d{0,3})$/;
++   export const EXTENSION_KEY = /^([a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*){0,4})@([1-9]\d{0,3})/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:62:30
+-   export const EXTENSION_KEY = /^([a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*){0,4})@([1-9]\d{0,3})$/;
++   export const EXTENSION_KEY = /^([a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*))@([1-9]\d{0,3})$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:62:30
+-   export const EXTENSION_KEY = /^([a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*){0,4})@([1-9]\d{0,3})$/;
++   export const EXTENSION_KEY = /^([a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]*){0,4})@([1-9]\D{0,3})$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:64:32
+-   export const EXTENSION_FIELD = /^[a-z][a-zA-Z0-9_-]{0,63}$/;
++   export const EXTENSION_FIELD = /[a-z][a-zA-Z0-9_-]{0,63}$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:64:32
+-   export const EXTENSION_FIELD = /^[a-z][a-zA-Z0-9_-]{0,63}$/;
++   export const EXTENSION_FIELD = /^[a-z][a-zA-Z0-9_-]{0,63}/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:65:29
+-   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
++   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:65:29
+-   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
++   export const SEMVER_RANGE = /[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:65:29
+-   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
++   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\D{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:65:29
+-   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
++   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[^1-9]\d{0,8})$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:65:29
+-   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
++   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\D{0,8})\.(0|[1-9]\d{0,8})$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:65:29
+-   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
++   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d)$/;
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:65:29
+-   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
++   export const SEMVER_RANGE = /^[\^~]?(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\D{0,8})$/;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:80:82
+-   const INVISIBLE = /* @__PURE__ */ new RegExp('[\\u0000-\\u0020\\u007F-\\u009F]', 'g');
++   const INVISIBLE = /* @__PURE__ */ new RegExp('[\\u0000-\\u0020\\u007F-\\u009F]', "");
+
+[Survived] Regex
+packages/protocol/dist/src/grammar.js:93:12
+-       return /^(javascript|data|vbscript|file|blob):/.test(value.replace(INVISIBLE, '').toLowerCase());
++       return /(javascript|data|vbscript|file|blob):/.test(value.replace(INVISIBLE, '').toLowerCase());
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/grammar.js:101:9
+-       if (value.length > LIMITS.maxTextLength)
++       if (false)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/grammar.js:101:9
+-       if (value.length > LIMITS.maxTextLength)
++       if (value.length >= LIMITS.maxTextLength)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:102:16
+-           return 'URL too long';
++           return "";
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/grammar.js:103:9
+-       if (hasForbiddenScheme(value))
++       if (false)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/grammar.js:105:9
+-       if (value !== value.trim() || CONTROL_OR_SPACE.test(value))
++       if (false || CONTROL_OR_SPACE.test(value))
+
+[Survived] MethodExpression
+packages/protocol/dist/src/grammar.js:105:19
+-       if (value !== value.trim() || CONTROL_OR_SPACE.test(value))
++       if (value !== value || CONTROL_OR_SPACE.test(value))
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/grammar.js:118:9
+-       if (url.username || url.password)
++       if (url.username && url.password)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/grammar.js:119:16
+-           return 'credentials in URL';
++           return "";
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:8:69
+-   export const isInt = (v, min = 0, max = Number.MAX_SAFE_INTEGER) => typeof v === 'number' && Number.isSafeInteger(v) && v >= min && v <= max;
++   export const isInt = (v, min = 0, max = Number.MAX_SAFE_INTEGER) => true && Number.isSafeInteger(v) && v >= min && v <= max;
+
+[Survived] ArrowFunction
+packages/protocol/dist/src/lean.js:11:14
+-   const bool = (v) => (typeof v === 'boolean' ? null : 'boolean');
++   const bool = () => undefined;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:11:54
+-   const bool = (v) => (typeof v === 'boolean' ? null : 'boolean');
++   const bool = (v) => (typeof v === 'boolean' ? null : "");
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:14:9
+-       if (!isRecord(value))
++       if (false)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:15:16
+-           return `${path} object`;
++           return ``;
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:19:9
+-       if (required && !keys.includes(required))
++       if (false)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:20:16
+-           return `${path}.${required} required`;
++           return ``;
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:22:22
+-           const rule = Object.hasOwn(rules, k) && !FORBIDDEN.has(k) ? rules[k] : undefined;
++           const rule = true ? rules[k] : undefined;
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/lean.js:22:22
+-           const rule = Object.hasOwn(rules, k) && !FORBIDDEN.has(k) ? rules[k] : undefined;
++           const rule = Object.hasOwn(rules, k) || !FORBIDDEN.has(k) ? rules[k] : undefined;
+
+[Survived] MethodExpression
+packages/protocol/dist/src/lean.js:27:20
+-               return problem.startsWith('$') ? problem : `${path}.${k} ${problem}`;
++               return problem.endsWith('$') ? problem : `${path}.${k} ${problem}`;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:25:40
+-           const problem = rule(value[k], `${path}.${k}`);
++           const problem = rule(value[k], ``);
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:27:39
+-               return problem.startsWith('$') ? problem : `${path}.${k} ${problem}`;
++               return problem.startsWith("") ? problem : `${path}.${k} ${problem}`;
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/lean.js:32:21
+-   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? null : 'number');
++   const num = (v) => (typeof v === 'number' || Number.isFinite(v) ? null : 'number');
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:32:21
+-   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? null : 'number');
++   const num = (v) => (true && Number.isFinite(v) ? null : 'number');
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:34:72
+-   const list = (rule, max = MAX_ROW_SLOTS) => (v) => Array.isArray(v) && v.length <= max ? (v.map((x) => rule(x, '')).find((p) => p) ?? null) : 'list';
++   const list = (rule, max = MAX_ROW_SLOTS) => (v) => Array.isArray(v) && true ? (v.map((x) => rule(x, '')).find((p) => p) ?? null) : 'list';
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/lean.js:34:72
+-   const list = (rule, max = MAX_ROW_SLOTS) => (v) => Array.isArray(v) && v.length <= max ? (v.map((x) => rule(x, '')).find((p) => p) ?? null) : 'list';
++   const list = (rule, max = MAX_ROW_SLOTS) => (v) => Array.isArray(v) && v.length < max ? (v.map((x) => rule(x, '')).find((p) => p) ?? null) : 'list';
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:34:112
+-   const list = (rule, max = MAX_ROW_SLOTS) => (v) => Array.isArray(v) && v.length <= max ? (v.map((x) => rule(x, '')).find((p) => p) ?? null) : 'list';
++   const list = (rule, max = MAX_ROW_SLOTS) => (v) => Array.isArray(v) && v.length <= max ? (v.map((x) => rule(x, "Stryker was here!")).find((p) => p) ?? null) : 'list';
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:37:18
+-       key: (v) => (typeof v === 'string' && ITEM_KEY.test(v) ? null : 'item key'),
++       key: (v) => (true && ITEM_KEY.test(v) ? null : 'item key'),
+
+[Survived] ArrowFunction
+packages/protocol/dist/src/lean.js:51:13
+-       status: (v) => (['idle', 'processing', 'error', 'success'].includes(v) ? null : 'one of'),
++       status: () => undefined,
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:51:85
+-       status: (v) => (['idle', 'processing', 'error', 'success'].includes(v) ? null : 'one of'),
++       status: (v) => (['idle', 'processing', 'error', 'success'].includes(v) ? null : ""),
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/lean.js:53:34
+-           if (!Array.isArray(v) || v.length > MAX_ITEMS)
++           if (!Array.isArray(v) || v.length >= MAX_ITEMS)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:56:48
+-               const problem = fields(item, ITEM, `${path}[${i}]`, 'key');
++               const problem = fields(item, ITEM, ``, 'key');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:64:43
+-   export const itemProblem = (value, path = '$') => fields(value, ITEM, path, 'key');
++   export const itemProblem = (value, path = "") => fields(value, ITEM, path, 'key');
+
+[Survived] ArrowFunction
+packages/protocol/dist/src/lean.js:67:34
+-   const pattern = (regex, what) => (v) => (typeof v === 'string' && regex.test(v) ? null : what);
++   const pattern = (regex, what) => () => undefined;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:66:48
+-   export const zoneStateProblem = (value, path = '$') => fields(value, STATE, path);
++   export const zoneStateProblem = (value, path = "") => fields(value, STATE, path);
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:67:42
+-   const pattern = (regex, what) => (v) => (typeof v === 'string' && regex.test(v) ? null : what);
++   const pattern = (regex, what) => (v) => (true ? null : what);
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/lean.js:67:42
+-   const pattern = (regex, what) => (v) => (typeof v === 'string' && regex.test(v) ? null : what);
++   const pattern = (regex, what) => (v) => (typeof v === 'string' || regex.test(v) ? null : what);
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:67:42
+-   const pattern = (regex, what) => (v) => (typeof v === 'string' && regex.test(v) ? null : what);
++   const pattern = (regex, what) => (v) => (true && regex.test(v) ? null : what);
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:69:26
+-       vsa: pattern(SEMVER, 'version'),
++       vsa: pattern(SEMVER, ""),
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:70:19
+-       type: (v) => (v === 'DynamicState' ? null : 'type'),
++       type: (v) => (true ? null : 'type'),
+
+[Survived] ArrowFunction
+packages/protocol/dist/src/lean.js:70:11
+-       type: (v) => (v === 'DynamicState' ? null : 'type'),
++       type: () => undefined,
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:71:25
+-       viewId: pattern(ID, 'id'),
++       viewId: pattern(ID, ""),
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:70:49
+-       type: (v) => (v === 'DynamicState' ? null : 'type'),
++       type: (v) => (v === 'DynamicState' ? null : ""),
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:73:31
+-       viewToken: pattern(TOKEN, 'token'),
++       viewToken: pattern(TOKEN, ""),
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:72:45
+-       stateVersion: (v) => (isInt(v) ? null : 'integer'),
++       stateVersion: (v) => (isInt(v) ? null : ""),
+
+[Survived] ArrowFunction
+packages/protocol/dist/src/lean.js:72:19
+-       stateVersion: (v) => (isInt(v) ? null : 'integer'),
++       stateVersion: () => undefined,
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:75:13
+-           if (!isRecord(v))
++           if (false)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:76:20
+-               return 'object';
++               return "";
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:78:13
+-           if (ids.length > MAX_ZONES)
++           if (false)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/lean.js:78:13
+-           if (ids.length > MAX_ZONES)
++           if (ids.length >= MAX_ZONES)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:79:20
+-               return 'too many';
++               return "";
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/lean.js:81:17
+-               if (FORBIDDEN.has(id) || !ID.test(id))
++               if (FORBIDDEN.has(id) && !ID.test(id))
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:83:53
+-               const problem = zoneStateProblem(v[id], `${path}.${id}`);
++               const problem = zoneStateProblem(v[id], ``);
+
+[Survived] ArrowFunction
+packages/protocol/dist/src/lean.js:92:66
+-       const missing = isRecord(value) ? Object.keys(DOCUMENT).find((k) => !Object.hasOwn(value, k)) : undefined;
++       const missing = isRecord(value) ? Object.keys(DOCUMENT).find(() => undefined) : undefined;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:93:31
+-       const problem = missing ? `$.${missing} required` : fields(value, DOCUMENT, '$');
++       const problem = missing ? `` : fields(value, DOCUMENT, '$');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:93:81
+-       const problem = missing ? `$.${missing} required` : fields(value, DOCUMENT, '$');
++       const problem = missing ? `$.${missing} required` : fields(value, DOCUMENT, "");
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:96:43
+-       const [path, ...rest] = problem.split(' ');
++       const [path, ...rest] = problem.split("");
+
+[Survived] ObjectLiteral
+packages/protocol/dist/src/lean.js:97:34
+-       return { ok: false, errors: [{ path: path, message: rest.join(' ') }] };
++       return { ok: false, errors: [{}] };
+
+[Survived] ArrayDeclaration
+packages/protocol/dist/src/lean.js:97:33
+-       return { ok: false, errors: [{ path: path, message: rest.join(' ') }] };
++       return { ok: false, errors: [] };
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:100:39
+-   export const isZoneState = (value) => zoneStateProblem(value) === null;
++   export const isZoneState = (value) => true;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/lean.js:97:67
+-       return { ok: false, errors: [{ path: path, message: rest.join(' ') }] };
++       return { ok: false, errors: [{ path: path, message: rest.join("") }] };
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/lean.js:100:39
+-   export const isZoneState = (value) => zoneStateProblem(value) === null;
++   export const isZoneState = (value) => false;
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/lean.js:100:39
+-   export const isZoneState = (value) => zoneStateProblem(value) === null;
++   export const isZoneState = (value) => zoneStateProblem(value) !== null;
+
+[Survived] ArrowFunction
+packages/protocol/dist/src/lean.js:100:28
+-   export const isZoneState = (value) => zoneStateProblem(value) === null;
++   export const isZoneState = () => undefined;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:52:41
+-   export const LEGACY_VIEW_TOKEN_HEADER = 'X-Luxel-View';
++   export const LEGACY_VIEW_TOKEN_HEADER = "";
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:50:34
+-   export const VIEW_TOKEN_HEADER = 'Avt';
++   export const VIEW_TOKEN_HEADER = "";
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:54:29
+-   const STATUS_CODE = { idle: 'i', processing: 'p', error: 'e', success: 's' };
++   const STATUS_CODE = { idle: "", processing: 'p', error: 'e', success: 's' };
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:54:46
+-   const STATUS_CODE = { idle: 'i', processing: 'p', error: 'e', success: 's' };
++   const STATUS_CODE = { idle: 'i', processing: "", error: 'e', success: 's' };
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:54:58
+-   const STATUS_CODE = { idle: 'i', processing: 'p', error: 'e', success: 's' };
++   const STATUS_CODE = { idle: 'i', processing: 'p', error: "", success: 's' };
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:64:55
+-   export function composeMessage(templates, ref, path = '$') {
++   export function composeMessage(templates, ref, path = "") {
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:65:32
+-       if (!Array.isArray(ref) || ref.length < 1 || !isInt(ref[0], 0, MAX_TEXT_INDEX))
++       if (!Array.isArray(ref) || false || !isInt(ref[0], 0, MAX_TEXT_INDEX))
+
+[Survived] OptionalChaining
+packages/protocol/dist/src/wire.js:67:18
+-       const form = templates?.[ref[0]];
++       const form = templates[ref[0]];
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:66:26
+-           return bad(path, 'message');
++           return bad(path, "");
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:73:24
+-               return bad(`${path}[${i}]`, 'string');
++               return bad(``, 'string');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:73:41
+-               return bad(`${path}[${i}]`, 'string');
++               return bad(`${path}[${i}]`, "");
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:77:24
+-               return bad(`${path}[${i}]`, problem);
++               return bad(``, problem);
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:82:85
+-       const text = form.replace(/\{(\d)\}/g, (_m, n) => args[n] ?? ((missing = true), ''));
++       const text = form.replace(/\{(\d)\}/g, (_m, n) => args[n] ?? ((missing = true), "Stryker was here!"));
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/wire.js:99:21
+-           const vsa = typeof value['vsa'] === 'string' && SEMVER.test(value['vsa']) ? value['vsa'] : null;
++           const vsa = typeof value['vsa'] === 'string' || SEMVER.test(value['vsa']) ? value['vsa'] : null;
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:99:21
+-           const vsa = typeof value['vsa'] === 'string' && SEMVER.test(value['vsa']) ? value['vsa'] : null;
++           const vsa = true ? value['vsa'] : null;
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:99:21
+-           const vsa = typeof value['vsa'] === 'string' && SEMVER.test(value['vsa']) ? value['vsa'] : null;
++           const vsa = false ? value['vsa'] : null;
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:99:21
+-           const vsa = typeof value['vsa'] === 'string' && SEMVER.test(value['vsa']) ? value['vsa'] : null;
++           const vsa = true && SEMVER.test(value['vsa']) ? value['vsa'] : null;
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:99:21
+-           const vsa = typeof value['vsa'] === 'string' && SEMVER.test(value['vsa']) ? value['vsa'] : null;
++           const vsa = typeof value['vsa'] !== 'string' && SEMVER.test(value['vsa']) ? value['vsa'] : null;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:99:75
+-           const vsa = typeof value['vsa'] === 'string' && SEMVER.test(value['vsa']) ? value['vsa'] : null;
++           const vsa = typeof value['vsa'] === 'string' && SEMVER.test(value[""]) ? value['vsa'] : null;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:99:91
+-           const vsa = typeof value['vsa'] === 'string' && SEMVER.test(value['vsa']) ? value['vsa'] : null;
++           const vsa = typeof value['vsa'] === 'string' && SEMVER.test(value['vsa']) ? value[""] : null;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:99:45
+-           const vsa = typeof value['vsa'] === 'string' && SEMVER.test(value['vsa']) ? value['vsa'] : null;
++           const vsa = typeof value['vsa'] === "" && SEMVER.test(value['vsa']) ? value['vsa'] : null;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:99:34
+-           const vsa = typeof value['vsa'] === 'string' && SEMVER.test(value['vsa']) ? value['vsa'] : null;
++           const vsa = typeof value[""] === 'string' && SEMVER.test(value['vsa']) ? value['vsa'] : null;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:100:65
+-           return { ok: false, legacy: true, vsa, errors: [{ path: '$', message: 'not a 0.6 request (an object)' }] };
++           return { ok: false, legacy: true, vsa, errors: [{ path: "", message: 'not a 0.6 request (an object)' }] };
+
+[Survived] BooleanLiteral
+packages/protocol/dist/src/wire.js:100:37
+-           return { ok: false, legacy: true, vsa, errors: [{ path: '$', message: 'not a 0.6 request (an object)' }] };
++           return { ok: false, legacy: false, vsa, errors: [{ path: '$', message: 'not a 0.6 request (an object)' }] };
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:105:20
+-           return bad('$', 'a request is [vsa, viewId, event, eventId?, stateVersion, inputs, param?]');
++           return bad("", 'a request is [vsa, viewId, event, eventId?, stateVersion, inputs, param?]');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:108:28
+-           return bad('$[0]', 'must be a version x.y.z');
++           return bad('$[0]', "");
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:110:28
+-           return bad('$[1]', 'must be a view id');
++           return bad('$[1]', "");
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:120:20
+-           return bad('$[1]', 'manifest of another view');
++           return bad("", 'manifest of another view');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:120:28
+-           return bad('$[1]', 'manifest of another view');
++           return bad('$[1]', "");
+
+[Survived] ArithmeticOperator
+packages/protocol/dist/src/wire.js:122:26
+-       if (!isInt(event, 0, LIMITS.maxEvents - 1))
++       if (!isInt(event, 0, LIMITS.maxEvents + 1))
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:123:20
+-           return bad('$[2]', 'must be an event index');
++           return bad("", 'must be an event index');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:126:20
+-           return bad('$[2]', 'no such event in this view');
++           return bad("", 'no such event in this view');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:134:20
+-           return bad('$', read ? 'a request is [vsa, viewId, event, stateVersion, inputs, param?] for a read' : 'a request is [vsa, viewId, event, eventId, stateVersion, inputs, param?] for a write');
++           return bad("", read ? 'a request is [vsa, viewId, event, stateVersion, inputs, param?] for a read' : 'a request is [vsa, viewId, event, eventId, stateVersion, inputs, param?] for a write');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:136:20
+-           return bad('$[3]', 'must be an event id ([A-Za-z0-9_-]{16,64})');
++           return bad("", 'must be an event id ([A-Za-z0-9_-]{16,64})');
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:139:9
+-       if (typeof viewToken !== 'string' || !TOKEN.test(viewToken))
++       if (false || !TOKEN.test(viewToken))
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:147:28
+-           if (field.type === 'rows') {
++           if (field.type === "") {
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:148:50
+-               const rows = decodeRows(value, zone, `${at(5)}[${i}]`);
++               const rows = decodeRows(value, zone, ``);
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:147:13
+-           if (field.type === 'rows') {
++           if (false) {
+
+[Survived] BlockStatement
+packages/protocol/dist/src/wire.js:147:36
+-           if (field.type === 'rows') {
+-               const rows = decodeRows(value, zone, `${at(5)}[${i}]`);
+-               if (!rows.ok)
+-                   return rows;
+-               payload[field.name] = rows.value;
+-               continue;
+-           }
++           if (field.type === 'rows') {}
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:149:17
+-               if (!rows.ok)
++               if (true)
+
+[Survived] BooleanLiteral
+packages/protocol/dist/src/wire.js:149:17
+-               if (!rows.ok)
++               if (rows.ok)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:149:17
+-               if (!rows.ok)
++               if (false)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:155:24
+-               return bad(`${at(5)}[${i}]`, 'an input is a string');
++               return bad(``, 'an input is a string');
+
+[Survived] OptionalChaining
+packages/protocol/dist/src/wire.js:156:53
+-           const max = Math.min(LIMITS.maxInputLength, zone?.input?.maxLength ?? LIMITS.maxInputLength);
++           const max = Math.min(LIMITS.maxInputLength, zone?.input.maxLength ?? LIMITS.maxInputLength);
+
+[Survived] OptionalChaining
+packages/protocol/dist/src/wire.js:156:53
+-           const max = Math.min(LIMITS.maxInputLength, zone?.input?.maxLength ?? LIMITS.maxInputLength);
++           const max = Math.min(LIMITS.maxInputLength, zone.input?.maxLength ?? LIMITS.maxInputLength);
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:159:24
+-               return bad(`${at(5)}[${i}]`, problem);
++               return bad(``, problem);
+
+[Survived] OptionalChaining
+packages/protocol/dist/src/wire.js:190:17
+-       const row = zone?.collection?.row;
++       const row = zone.collection?.row;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:173:19
+-               type: 'EventRequest',
++               type: "",
+
+[Survived] BlockStatement
+packages/protocol/dist/src/wire.js:189:40
+-   function decodeRows(value, zone, path) {
+-       const row = zone?.collection?.row;
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
+-           return bad(path, 'rows of a row collection, at most maxItems');
+-       const keys = new Set();
+-       for (const [r, cells] of value.entries()) {
+-           if (!Array.isArray(cells) || cells.length !== row.inputs.length + 1)
+-               return bad(`${path}[${r}]`, `a row is [key, ...${row.inputs.length} value(s)]`);
+-           const [key, ...values] = cells;
+-           if (typeof key !== 'string' || !ITEM_KEY.test(key) || keys.has(key))
+-               return bad(`${path}[${r}][0]`, 'a unique item key');
+-           keys.add(key);
+-           for (const [c, cell] of values.entries()) {
+-               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
+-               if (problem)
+-                   return bad(`${path}[${r}][${c + 1}]`, problem);
+-           }
+-       }
+-       return { ok: true, value: value };
+-   }
++   function decodeRows(value, zone, path) {}
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:191:9
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (true)
+
+[Survived] OptionalChaining
+packages/protocol/dist/src/wire.js:190:17
+-       const row = zone?.collection?.row;
++       const row = zone?.collection.row;
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:191:9
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (false)
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/wire.js:191:9
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if ((!row || !Array.isArray(value)) && value.length > (zone?.collection?.maxItems ?? 0))
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:191:9
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (false || value.length > (zone?.collection?.maxItems ?? 0))
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/wire.js:191:9
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (!row && !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
+
+[Survived] BooleanLiteral
+packages/protocol/dist/src/wire.js:191:9
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
+
+[Survived] BooleanLiteral
+packages/protocol/dist/src/wire.js:191:17
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (!row || Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:191:42
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (!row || !Array.isArray(value) || false)
+
+[Survived] OptionalChaining
+packages/protocol/dist/src/wire.js:191:58
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (!row || !Array.isArray(value) || value.length > (zone.collection?.maxItems ?? 0))
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:191:42
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (!row || !Array.isArray(value) || value.length >= (zone?.collection?.maxItems ?? 0))
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:191:42
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (!row || !Array.isArray(value) || value.length <= (zone?.collection?.maxItems ?? 0))
+
+[Survived] BlockStatement
+packages/protocol/dist/src/wire.js:194:47
+-       for (const [r, cells] of value.entries()) {
+-           if (!Array.isArray(cells) || cells.length !== row.inputs.length + 1)
+-               return bad(`${path}[${r}]`, `a row is [key, ...${row.inputs.length} value(s)]`);
+-           const [key, ...values] = cells;
+-           if (typeof key !== 'string' || !ITEM_KEY.test(key) || keys.has(key))
+-               return bad(`${path}[${r}][0]`, 'a unique item key');
+-           keys.add(key);
+-           for (const [c, cell] of values.entries()) {
+-               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
+-               if (problem)
+-                   return bad(`${path}[${r}][${c + 1}]`, problem);
+-           }
+-       }
++       for (const [r, cells] of value.entries()) {}
+
+[Survived] OptionalChaining
+packages/protocol/dist/src/wire.js:191:58
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (!row || !Array.isArray(value) || value.length > (zone?.collection.maxItems ?? 0))
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:192:26
+-           return bad(path, 'rows of a row collection, at most maxItems');
++           return bad(path, "");
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:195:13
+-           if (!Array.isArray(cells) || cells.length !== row.inputs.length + 1)
++           if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:195:13
+-           if (!Array.isArray(cells) || cells.length !== row.inputs.length + 1)
++           if (false)
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/wire.js:191:58
+-       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems ?? 0))
++       if (!row || !Array.isArray(value) || value.length > (zone?.collection?.maxItems && 0))
+
+[Survived] BooleanLiteral
+packages/protocol/dist/src/wire.js:195:13
+-           if (!Array.isArray(cells) || cells.length !== row.inputs.length + 1)
++           if (Array.isArray(cells) || cells.length !== row.inputs.length + 1)
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/wire.js:195:13
+-           if (!Array.isArray(cells) || cells.length !== row.inputs.length + 1)
++           if (!Array.isArray(cells) && cells.length !== row.inputs.length + 1)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:195:38
+-           if (!Array.isArray(cells) || cells.length !== row.inputs.length + 1)
++           if (!Array.isArray(cells) || false)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:195:38
+-           if (!Array.isArray(cells) || cells.length !== row.inputs.length + 1)
++           if (!Array.isArray(cells) || cells.length === row.inputs.length + 1)
+
+[Survived] ArithmeticOperator
+packages/protocol/dist/src/wire.js:195:55
+-           if (!Array.isArray(cells) || cells.length !== row.inputs.length + 1)
++           if (!Array.isArray(cells) || cells.length !== row.inputs.length - 1)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:196:24
+-               return bad(`${path}[${r}]`, `a row is [key, ...${row.inputs.length} value(s)]`);
++               return bad(``, `a row is [key, ...${row.inputs.length} value(s)]`);
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:196:41
+-               return bad(`${path}[${r}]`, `a row is [key, ...${row.inputs.length} value(s)]`);
++               return bad(`${path}[${r}]`, ``);
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:198:13
+-           if (typeof key !== 'string' || !ITEM_KEY.test(key) || keys.has(key))
++           if (false)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:198:13
+-           if (typeof key !== 'string' || !ITEM_KEY.test(key) || keys.has(key))
++           if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:198:13
+-           if (typeof key !== 'string' || !ITEM_KEY.test(key) || keys.has(key))
++           if (false || keys.has(key))
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:198:13
+-           if (typeof key !== 'string' || !ITEM_KEY.test(key) || keys.has(key))
++           if (false || !ITEM_KEY.test(key) || keys.has(key))
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/wire.js:198:13
+-           if (typeof key !== 'string' || !ITEM_KEY.test(key) || keys.has(key))
++           if ((typeof key !== 'string' || !ITEM_KEY.test(key)) && keys.has(key))
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:198:13
+-           if (typeof key !== 'string' || !ITEM_KEY.test(key) || keys.has(key))
++           if (typeof key === 'string' || !ITEM_KEY.test(key) || keys.has(key))
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:198:28
+-           if (typeof key !== 'string' || !ITEM_KEY.test(key) || keys.has(key))
++           if (typeof key !== "" || !ITEM_KEY.test(key) || keys.has(key))
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/wire.js:198:13
+-           if (typeof key !== 'string' || !ITEM_KEY.test(key) || keys.has(key))
++           if (typeof key !== 'string' && !ITEM_KEY.test(key) || keys.has(key))
+
+[Survived] BlockStatement
+packages/protocol/dist/src/wire.js:201:51
+-           for (const [c, cell] of values.entries()) {
+-               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
+-               if (problem)
+-                   return bad(`${path}[${r}][${c + 1}]`, problem);
+-           }
++           for (const [c, cell] of values.entries()) {}
+
+[Survived] BooleanLiteral
+packages/protocol/dist/src/wire.js:198:40
+-           if (typeof key !== 'string' || !ITEM_KEY.test(key) || keys.has(key))
++           if (typeof key !== 'string' || ITEM_KEY.test(key) || keys.has(key))
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:199:44
+-               return bad(`${path}[${r}][0]`, 'a unique item key');
++               return bad(`${path}[${r}][0]`, "");
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:199:24
+-               return bad(`${path}[${r}][0]`, 'a unique item key');
++               return bad(``, 'a unique item key');
+
+[Survived] CallExpression
+packages/protocol/dist/src/wire.js:200:9
+-           keys.add(key);
++           ;
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:202:29
+-               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
++               const problem = true ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:202:29
+-               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
++               const problem = false ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:202:29
+-               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
++               const problem = typeof cell !== 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:202:45
+-               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
++               const problem = typeof cell === "" ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/wire.js:202:79
+-               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
++               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength && LIMITS.maxInputLength) : 'string';
+
+[Survived] OptionalChaining
+packages/protocol/dist/src/wire.js:202:79
+-               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
++               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c].maxLength ?? LIMITS.maxInputLength) : 'string';
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:202:132
+-               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : 'string';
++               const problem = typeof cell === 'string' ? plainTextProblem(cell, row.inputs[c]?.maxLength ?? LIMITS.maxInputLength) : "";
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:203:17
+-               if (problem)
++               if (false)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:203:17
+-               if (problem)
++               if (true)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:204:28
+-                   return bad(`${path}[${r}][${c + 1}]`, problem);
++                   return bad(``, problem);
+
+[Survived] ObjectLiteral
+packages/protocol/dist/src/wire.js:207:12
+-       return { ok: true, value: value };
++       return {};
+
+[Survived] BooleanLiteral
+packages/protocol/dist/src/wire.js:207:18
+-       return { ok: true, value: value };
++       return { ok: false, value: value };
+
+[Survived] ArithmeticOperator
+packages/protocol/dist/src/wire.js:204:45
+-                   return bad(`${path}[${r}][${c + 1}]`, problem);
++                   return bad(`${path}[${r}][${c - 1}]`, problem);
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:216:9
+-       if (!decl)
++       if (false)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:217:25
+-           throw new Error(`no event ${request.event}`);
++           throw new Error(``);
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:218:70
+-       const inputs = decl.fields.map((f) => request.payload[f.name] ?? '');
++       const inputs = decl.fields.map((f) => request.payload[f.name] ?? "Stryker was here!");
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:221:23
+-       if (decl.param && request.param !== undefined)
++       if (decl.param && true)
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/wire.js:221:9
+-       if (decl.param && request.param !== undefined)
++       if (decl.param || request.param !== undefined)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:227:9
+-       if (item.text !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:229:9
+-       if (item.disabled !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:231:9
+-       if (item.values !== undefined)
++       if (true)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:229:9
+-       if (item.disabled !== undefined)
++       if (item.disabled === undefined)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:229:9
+-       if (item.disabled !== undefined)
++       if (false)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:231:9
+-       if (item.values !== undefined)
++       if (false)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:231:9
+-       if (item.values !== undefined)
++       if (item.values === undefined)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:233:9
+-       if (item.numbers !== undefined)
++       if (true)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:233:9
+-       if (item.numbers !== undefined)
++       if (item.numbers === undefined)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:233:9
+-       if (item.numbers !== undefined)
++       if (false)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:235:9
+-       if (item.enums !== undefined)
++       if (false)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:235:9
+-       if (item.enums !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:241:9
+-       if (state.text !== undefined)
++       if (true)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:235:9
+-       if (item.enums !== undefined)
++       if (item.enums === undefined)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:243:9
+-       if (state.disabled !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:243:9
+-       if (state.disabled !== undefined)
++       if (false)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:243:9
+-       if (state.disabled !== undefined)
++       if (state.disabled === undefined)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:245:9
+-       if (state.status !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:247:9
+-       if (state.value !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:247:9
+-       if (state.value !== undefined)
++       if (false)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:249:9
+-       if (state.amountCents !== undefined)
++       if (true)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:249:9
+-       if (state.amountCents !== undefined)
++       if (false)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:249:9
+-       if (state.amountCents !== undefined)
++       if (state.amountCents === undefined)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:251:9
+-       if (state.overlay !== undefined)
++       if (false)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:253:9
+-       if (state.number !== undefined)
++       if (true)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:247:9
+-       if (state.value !== undefined)
++       if (state.value === undefined)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:253:9
+-       if (state.number !== undefined)
++       if (false)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:251:9
+-       if (state.overlay !== undefined)
++       if (true)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:251:9
+-       if (state.overlay !== undefined)
++       if (state.overlay === undefined)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:253:9
+-       if (state.number !== undefined)
++       if (state.number === undefined)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:255:9
+-       if (state.items !== undefined)
++       if (false)
+
+[Survived] ArrowFunction
+packages/protocol/dist/src/wire.js:256:33
+-           out.l = state.items.map(({ key, ...rest }) => ({ k: key, ...encodeItem(rest) }));
++           out.l = state.items.map(() => undefined);
+
+[Survived] ObjectLiteral
+packages/protocol/dist/src/wire.js:256:56
+-           out.l = state.items.map(({ key, ...rest }) => ({ k: key, ...encodeItem(rest) }));
++           out.l = state.items.map(({ key, ...rest }) => ({}));
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:269:13
+-           if (i === undefined)
++           if (false)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:270:29
+-               throw new Error(`zone ${zoneId} has no address in this view`);
++               throw new Error(``);
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:280:13
+-               case 'remove':
+-                   return [a, op.key, 0];
++               case 'remove':
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:280:18
+-               case 'remove':
++               case "":
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:282:18
+-               case 'insert':
++               case "":
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:284:13
+-               case 'move':
+-                   return [a, op.key, 0, op.after];
++               case 'move':
+
+[Survived] ArrayDeclaration
+packages/protocol/dist/src/wire.js:281:24
+-                   return [a, op.key, 0];
++                   return [];
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:282:13
+-               case 'insert':
+-                   return [a, op.key, encodeItem(op.state), op.after];
++               case 'insert':
+
+[Survived] ArrayDeclaration
+packages/protocol/dist/src/wire.js:283:24
+-                   return [a, op.key, encodeItem(op.state), op.after];
++                   return [];
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:284:18
+-               case 'move':
++               case "":
+
+[Survived] ArrayDeclaration
+packages/protocol/dist/src/wire.js:285:24
+-                   return [a, op.key, 0, op.after];
++                   return [];
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:293:9
+-       if (response.navigate)
++       if (false)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:295:9
+-       if (response.replayed)
++       if (false)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:306:13
+-           ...(error.retryAfterMs === undefined ? {} : { w: error.retryAfterMs }),
++           ...(true ? {} : { w: error.retryAfterMs }),
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:305:13
+-           ...(error.stateVersion === undefined ? {} : { v: error.stateVersion }),
++           ...(false ? {} : { v: error.stateVersion }),
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:306:13
+-           ...(error.retryAfterMs === undefined ? {} : { w: error.retryAfterMs }),
++           ...(false ? {} : { w: error.retryAfterMs }),
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:306:13
+-           ...(error.retryAfterMs === undefined ? {} : { w: error.retryAfterMs }),
++           ...(error.retryAfterMs !== undefined ? {} : { w: error.retryAfterMs }),
+
+[Survived] ObjectLiteral
+packages/protocol/dist/src/wire.js:306:53
+-           ...(error.retryAfterMs === undefined ? {} : { w: error.retryAfterMs }),
++           ...(error.retryAfterMs === undefined ? {} : {}),
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:321:51
+-           reject(path, globalThis.__LUXEL_TERSE__ ? '' : 'object');
++           reject(path, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'object');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:321:56
+-           reject(path, globalThis.__LUXEL_TERSE__ ? '' : 'object');
++           reject(path, globalThis.__LUXEL_TERSE__ ? '' : "");
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:324:20
+-           const at = `${path}.${k}`;
++           const at = ``;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:325:98
+-           out[Object.hasOwn(ITEM_KEYS, k) ? ITEM_KEYS[k] : reject(at, globalThis.__LUXEL_TERSE__ ? '' : 'unknown field')] =
++           out[Object.hasOwn(ITEM_KEYS, k) ? ITEM_KEYS[k] : reject(at, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'unknown field')] =
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:327:116
+-               k === 't' ? (Array.isArray(v) && typeof v[0] !== 'number' ? v.map((x, i) => decodeTextOrThrow(view, x, `${at}[${i}]`)) : decodeTextOrThrow(view, v, at)) : v;
++               k === 't' ? (Array.isArray(v) && typeof v[0] !== 'number' ? v.map((x, i) => decodeTextOrThrow(view, x, ``)) : decodeTextOrThrow(view, v, at)) : v;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:334:51
+-           reject(path, globalThis.__LUXEL_TERSE__ ? '' : 'object');
++           reject(path, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'object');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:334:56
+-           reject(path, globalThis.__LUXEL_TERSE__ ? '' : 'object');
++           reject(path, globalThis.__LUXEL_TERSE__ ? '' : "");
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:337:20
+-           const at = `${path}.${k}`;
++           const at = ``;
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:338:96
+-           const key = Object.hasOwn(KEYS, k) ? KEYS[k] : reject(at, globalThis.__LUXEL_TERSE__ ? '' : 'unknown field');
++           const key = Object.hasOwn(KEYS, k) ? KEYS[k] : reject(at, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'unknown field');
+
+[Survived] LogicalOperator
+packages/protocol/dist/src/wire.js:343:23
+-                       ? typeof v === 'string' && Object.hasOwn(STATUS, v)
++                       ? typeof v === 'string' || Object.hasOwn(STATUS, v)
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:343:23
+-                       ? typeof v === 'string' && Object.hasOwn(STATUS, v)
++                       ? true && Object.hasOwn(STATUS, v)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:345:67
+-                           : reject(at, globalThis.__LUXEL_TERSE__ ? '' : 'status')
++                           : reject(at, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'status')
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:347:145
+-                           ? (Array.isArray(v) ? v : reject(at, globalThis.__LUXEL_TERSE__ ? '' : 'list')).map((item, i) => decodeItem(view, item, `${at}[${i}]`))
++                           ? (Array.isArray(v) ? v : reject(at, globalThis.__LUXEL_TERSE__ ? '' : 'list')).map((item, i) => decodeItem(view, item, ``))
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:347:96
+-                           ? (Array.isArray(v) ? v : reject(at, globalThis.__LUXEL_TERSE__ ? '' : 'list')).map((item, i) => decodeItem(view, item, `${at}[${i}]`))
++                           ? (Array.isArray(v) ? v : reject(at, globalThis.__LUXEL_TERSE__ ? '' : "")).map((item, i) => decodeItem(view, item, `${at}[${i}]`))
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:347:91
+-                           ? (Array.isArray(v) ? v : reject(at, globalThis.__LUXEL_TERSE__ ? '' : 'list')).map((item, i) => decodeItem(view, item, `${at}[${i}]`))
++                           ? (Array.isArray(v) ? v : reject(at, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'list')).map((item, i) => decodeItem(view, item, `${at}[${i}]`))
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:355:136
+-           return isInt(value) && view.addresses[value] !== undefined ? view.addresses[value] : reject(path, globalThis.__LUXEL_TERSE__ ? '' : 'by index');
++           return isInt(value) && view.addresses[value] !== undefined ? view.addresses[value] : reject(path, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'by index');
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:356:12
+-       return typeof value === 'string' && ID.test(value) && view.zones.has(value) ? value : reject(path, globalThis.__LUXEL_TERSE__ ? '' : 'by path');
++       return true && view.zones.has(value) ? value : reject(path, globalThis.__LUXEL_TERSE__ ? '' : 'by path');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:356:133
+-       return typeof value === 'string' && ID.test(value) && view.zones.has(value) ? value : reject(path, globalThis.__LUXEL_TERSE__ ? '' : 'by path');
++       return typeof value === 'string' && ID.test(value) && view.zones.has(value) ? value : reject(path, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'by path');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:368:20
+-               reject(`$.${key}`, globalThis.__LUXEL_TERSE__ ? '' : 'unknown field');
++               reject(``, globalThis.__LUXEL_TERSE__ ? '' : 'unknown field');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:368:61
+-               reject(`$.${key}`, globalThis.__LUXEL_TERSE__ ? '' : 'unknown field');
++               reject(`$.${key}`, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'unknown field');
+
+[Survived] Regex
+packages/protocol/dist/src/wire.js:370:38
+-       if (typeof code !== 'string' || !/^[A-Z_]{1,32}$/.test(code))
++       if (typeof code !== 'string' || !/[A-Z_]{1,32}$/.test(code))
+
+[Survived] Regex
+packages/protocol/dist/src/wire.js:370:38
+-       if (typeof code !== 'string' || !/^[A-Z_]{1,32}$/.test(code))
++       if (typeof code !== 'string' || !/^[A-Z_]{1,32}/.test(code))
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:371:16
+-           reject('$.e', globalThis.__LUXEL_TERSE__ ? '' : 'code');
++           reject("", globalThis.__LUXEL_TERSE__ ? '' : 'code');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:371:52
+-           reject('$.e', globalThis.__LUXEL_TERSE__ ? '' : 'code');
++           reject('$.e', globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'code');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:373:50
+-       const message = decodeTextOrThrow(view, raw, '$.m');
++       const message = decodeTextOrThrow(view, raw, "");
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:375:9
+-       if (problem)
++       if (false)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:376:16
+-           reject('$.m', problem);
++           reject("", problem);
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:378:16
+-           reject('$.r', globalThis.__LUXEL_TERSE__ ? '' : 'recovery');
++           reject("", globalThis.__LUXEL_TERSE__ ? '' : 'recovery');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:378:52
+-           reject('$.r', globalThis.__LUXEL_TERSE__ ? '' : 'recovery');
++           reject('$.r', globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'recovery');
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:379:9
+-       if (version !== undefined && !isInt(version))
++       if (false)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:380:16
+-           reject('$.v', globalThis.__LUXEL_TERSE__ ? '' : 'state version');
++           reject("", globalThis.__LUXEL_TERSE__ ? '' : 'state version');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:380:52
+-           reject('$.v', globalThis.__LUXEL_TERSE__ ? '' : 'state version');
++           reject('$.v', globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'state version');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:380:57
+-           reject('$.v', globalThis.__LUXEL_TERSE__ ? '' : 'state version');
++           reject('$.v', globalThis.__LUXEL_TERSE__ ? '' : "");
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:381:9
+-       if (retry !== undefined && !isInt(retry, 0, 3_600_000))
++       if (false)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:382:16
+-           reject('$.w', globalThis.__LUXEL_TERSE__ ? '' : 'retry delay');
++           reject("", globalThis.__LUXEL_TERSE__ ? '' : 'retry delay');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:382:52
+-           reject('$.w', globalThis.__LUXEL_TERSE__ ? '' : 'retry delay');
++           reject('$.w', globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'retry delay');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:382:57
+-           reject('$.w', globalThis.__LUXEL_TERSE__ ? '' : 'retry delay');
++           reject('$.w', globalThis.__LUXEL_TERSE__ ? '' : "");
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:396:30
+-           reject(at, rest.join(' '));
++           reject(at, rest.join(""));
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:400:34
+-       if (!Array.isArray(value) || value.length < 2 || value.length > 3)
++       if (!Array.isArray(value) || false || value.length > 3)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:401:16
+-           reject('$', globalThis.__LUXEL_TERSE__ ? '' : 'answer is');
++           reject("", globalThis.__LUXEL_TERSE__ ? '' : 'answer is');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:401:50
+-           reject('$', globalThis.__LUXEL_TERSE__ ? '' : 'answer is');
++           reject('$', globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'answer is');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:404:16
+-           reject('$[0]', globalThis.__LUXEL_TERSE__ ? '' : 'state version');
++           reject("", globalThis.__LUXEL_TERSE__ ? '' : 'state version');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:404:53
+-           reject('$[0]', globalThis.__LUXEL_TERSE__ ? '' : 'state version');
++           reject('$[0]', globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'state version');
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:406:35
+-       if (!Array.isArray(rawOps) || rawOps.length > MAX_OPS)
++       if (!Array.isArray(rawOps) || false)
+
+[Survived] EqualityOperator
+packages/protocol/dist/src/wire.js:406:35
+-       if (!Array.isArray(rawOps) || rawOps.length > MAX_OPS)
++       if (!Array.isArray(rawOps) || rawOps.length >= MAX_OPS)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:407:16
+-           reject('$[1]', globalThis.__LUXEL_TERSE__ ? '' : 'ops');
++           reject("", globalThis.__LUXEL_TERSE__ ? '' : 'ops');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:407:53
+-           reject('$[1]', globalThis.__LUXEL_TERSE__ ? '' : 'ops');
++           reject('$[1]', globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'ops');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:413:20
+-           const at = `$[1][${i}]`;
++           const at = ``;
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:414:35
+-           if (!Array.isArray(op) || op.length < 1 || op.length > 4)
++           if (!Array.isArray(op) || false || op.length > 4)
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:415:53
+-               reject(at, globalThis.__LUXEL_TERSE__ ? '' : 'op');
++               reject(at, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'op');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:418:53
+-           const zoneId = decodeAddress(view, address, `${at}[0]`);
++           const zoneId = decodeAddress(view, address, ``);
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:423:49
+-               const zone = decodeState(view, key, `${at}[1]`);
++               const zone = decodeState(view, key, ``);
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:424:51
+-               problemOrThrow(zoneStateProblem(zone, `${at}[1]`));
++               problemOrThrow(zoneStateProblem(zone, ``));
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:429:65
+-                   reject(`${at}[1]`, globalThis.__LUXEL_TERSE__ ? '' : 'item key');
++                   reject(`${at}[1]`, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'item key');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:429:24
+-                   reject(`${at}[1]`, globalThis.__LUXEL_TERSE__ ? '' : 'item key');
++                   reject(``, globalThis.__LUXEL_TERSE__ ? '' : 'item key');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:431:71
+-               const item = state === 0 ? null : decodeItem(view, state, `${at}[2]`);
++               const item = state === 0 ? null : decodeItem(view, state, ``);
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:435:24
+-                   reject(`${at}[2].k`, globalThis.__LUXEL_TERSE__ ? '' : 'unknown field');
++                   reject(``, globalThis.__LUXEL_TERSE__ ? '' : 'unknown field');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:435:67
+-                   reject(`${at}[2].k`, globalThis.__LUXEL_TERSE__ ? '' : 'unknown field');
++                   reject(`${at}[2].k`, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'unknown field');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:435:72
+-                   reject(`${at}[2].k`, globalThis.__LUXEL_TERSE__ ? '' : 'unknown field');
++                   reject(`${at}[2].k`, globalThis.__LUXEL_TERSE__ ? '' : "");
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:437:62
+-                   problemOrThrow(itemProblem({ key, ...item }, `${at}[2]`));
++                   problemOrThrow(itemProblem({ key, ...item }, ``));
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:439:24
+-                   reject(`${at}[3]`, globalThis.__LUXEL_TERSE__ ? '' : 'position');
++                   reject(``, globalThis.__LUXEL_TERSE__ ? '' : 'position');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:439:65
+-                   reject(`${at}[3]`, globalThis.__LUXEL_TERSE__ ? '' : 'position');
++                   reject(`${at}[3]`, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'position');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:453:20
+-               reject('$[1]', globalThis.__LUXEL_TERSE__ ? '' : 'more than one op');
++               reject("", globalThis.__LUXEL_TERSE__ ? '' : 'more than one op');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:453:57
+-               reject('$[1]', globalThis.__LUXEL_TERSE__ ? '' : 'more than one op');
++               reject('$[1]', globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'more than one op');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:458:16
+-           reject('$[1]', globalThis.__LUXEL_TERSE__ ? '' : 'item ops mixed');
++           reject("", globalThis.__LUXEL_TERSE__ ? '' : 'item ops mixed');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:458:53
+-           reject('$[1]', globalThis.__LUXEL_TERSE__ ? '' : 'item ops mixed');
++           reject('$[1]', globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'item ops mixed');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:464:20
+-               reject('$[2]', globalThis.__LUXEL_TERSE__ ? '' : 'extra');
++               reject("", globalThis.__LUXEL_TERSE__ ? '' : 'extra');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:464:57
+-               reject('$[2]', globalThis.__LUXEL_TERSE__ ? '' : 'extra');
++               reject('$[2]', globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'extra');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:464:62
+-               reject('$[2]', globalThis.__LUXEL_TERSE__ ? '' : 'extra');
++               reject('$[2]', globalThis.__LUXEL_TERSE__ ? '' : "");
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:473:24
+-                   reject(`$[2].${key}`, globalThis.__LUXEL_TERSE__ ? '' : 'extra');
++                   reject(``, globalThis.__LUXEL_TERSE__ ? '' : 'extra');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:473:68
+-                   reject(`$[2].${key}`, globalThis.__LUXEL_TERSE__ ? '' : 'extra');
++                   reject(`$[2].${key}`, globalThis.__LUXEL_TERSE__ ? "Stryker was here!" : 'extra');
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:478:15
+-           type: 'EventResponse',
++           type: "",
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:482:47
+-           delta: { vsa: PROTOCOL_VERSION, type: 'Delta', viewId: view.viewId, stateVersion: stateVersion, ops },
++           delta: { vsa: PROTOCOL_VERSION, type: "", viewId: view.viewId, stateVersion: stateVersion, ops },
+
+[Survived] StringLiteral
+packages/protocol/dist/src/wire.js:491:114
+-           return { ok: true, value: isRecord(value) ? { kind: 'error', error: decodeError(view, value) } : { kind: 'success', response: decodeSuccess(view, value, eventId) } };
++           return { ok: true, value: isRecord(value) ? { kind: 'error', error: decodeError(view, value) } : { kind: "", response: decodeSuccess(view, value, eventId) } };
+
+[Survived] ConditionalExpression
+packages/protocol/dist/src/wire.js:494:13
+-           if (error instanceof Error)
++           if (false)
+
+[Survived] ArrowFunction
+packages/protocol/dist/src/wire.js:500:28
+-   export const isErrorCode = (code) => ERROR_CODES.includes(code);
++   export const isErrorCode = () => undefined;
+
+Ran 1.00 tests per mutant on average.
+------------|------------------|----------|-----------|------------|----------|----------|
+            | % Mutation score |          |           |            |          |          |
+File        |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+All files   |  71.27 |   71.27 |      883 |         0 |        356 |        0 |        0 |
+ codes.js   |  69.66 |   69.66 |       62 |         0 |         27 |        0 |        0 |
+ grammar.js |  74.40 |   74.40 |      125 |         0 |         43 |        0 |        0 |
+ lean.js    |  70.97 |   70.97 |      132 |         0 |         54 |        0 |        0 |
+ wire.js    |  70.85 |   70.85 |      564 |         0 |        232 |        0 |        0 |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m17:33:08 (355706) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final/protocol.json
+[32m17:33:08 (355706) INFO MutationTestExecutor[39m Done in 6 minutes and 21 seconds.
+[32m17:33:08 (355706) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-protocol/backup-c1DV02.
+mutation protocol: 883/1239 killed (71.27 %), 356 survivors, 387 s
+[32m17:33:14 (448946) INFO ProjectReader[39m Found 1 of 3562 file(s) to be mutated.
+[32m17:33:14 (448946) INFO Instrumenter[39m Instrumented 1 source file(s) with 435 mutant(s)
+[32m17:33:14 (448946) INFO ConcurrencyTokenProvider[39m Creating 18 test runner process(es).
+[32m17:33:14 (448946) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-projector/backup-nZh5vb
+[32m17:33:14 (448946) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m17:33:22 (448946) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 7 seconds (net 7796 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 237)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:18:65
+-   const escapeAttr = (value) => escapeText(value).replaceAll('"', '&quot;');
++   const escapeAttr = (value) => escapeText(value).replaceAll('"', "");
+
+[Survived] Regex
+packages/gateway/dist/src/projector.js:16:34
+-   const FORBIDDEN = [/<script\b/i, /\son[a-z]+\s*=/i, /javascript:/i, /<iframe\b/i, /<object\b/i, /<embed\b/i, /<base\b/i, /<meta\b/i, /<link\b/i, /<style\b/i];
++   const FORBIDDEN = [/<script\b/i, /\son[a-z]+\S*=/i, /javascript:/i, /<iframe\b/i, /<object\b/i, /<embed\b/i, /<base\b/i, /<meta\b/i, /<link\b/i, /<style\b/i];
+
+[Survived] Regex
+packages/gateway/dist/src/projector.js:15:16
+-   const MARKER = / data-s="(\d+)"/g;
++   const MARKER = / data-s="(\d)"/g;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:22:26
+-           .replaceAll('<', '\\u003c')
++           .replaceAll('<', "")
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:23:26
+-           .replaceAll('>', '\\u003e')
++           .replaceAll('>', "")
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:26:4
+-   ', '\\u2028')
++   ', "")
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:24:26
+-           .replaceAll('&', '\\u0026')
++           .replaceAll('&', "")
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:28:4
+-   ', '\\u2029');
++   ', "");
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:31:33
+-   const IN_TAG = new Set(['attr', 'number', 'select']);
++   const IN_TAG = new Set(['attr', "", 'select']);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:31:43
+-   const IN_TAG = new Set(['attr', 'number', 'select']);
++   const IN_TAG = new Set(['attr', 'number', ""]);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:32:58
+-   const CONTENT = new Set(['text', 'status', 'collection', 'numbers', 'select']);
++   const CONTENT = new Set(['text', 'status', 'collection', "", 'select']);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:32:69
+-   const CONTENT = new Set(['text', 'status', 'collection', 'numbers', 'select']);
++   const CONTENT = new Set(['text', 'status', 'collection', 'numbers', ""]);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:37:29
+-               throw new Error(`template ${map.viewId}: forbidden content ${pattern}`);
++               throw new Error(``);
+
+[Survived] BlockStatement
+packages/gateway/dist/src/projector.js:38:35
+-       for (const slot of map.slots) {
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
+-           for (const piece of statics)
+-               for (const pattern of FORBIDDEN)
+-                   if (pattern.test(piece))
+-                       throw new Error(`template ${map.viewId}: forbidden content ${pattern} in slot ${slot.slot}`);
+-       }
++       for (const slot of map.slots) {}
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:39:39
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === "" ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
+
+[Survived] MethodExpression
+packages/gateway/dist/src/projector.js:39:54
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === 'collection' ? slot.item.parts : slot.kind === 'numbers' ? slot.children.flat() : [];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:39:84
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => false) : slot.kind === 'numbers' ? slot.children.flat() : [];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:39:25
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = false ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
+
+[Survived] ArrowFunction
+packages/gateway/dist/src/projector.js:39:77
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === 'collection' ? slot.item.parts.filter(() => undefined) : slot.kind === 'numbers' ? slot.children.flat() : [];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:39:109
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : false ? slot.children.flat() : [];
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:39:123
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === "" ? slot.children.flat() : [];
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:39:97
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === "") : slot.kind === 'numbers' ? slot.children.flat() : [];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:39:84
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => true) : slot.kind === 'numbers' ? slot.children.flat() : [];
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:39:84
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p !== 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:39:158
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : ["Stryker was here"];
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:43:37
+-                       throw new Error(`template ${map.viewId}: forbidden content ${pattern} in slot ${slot.slot}`);
++                       throw new Error(``);
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:45:19
+-       const parts = [];
++       const parts = ["Stryker was here"];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:42:21
+-                   if (pattern.test(piece))
++                   if (false)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:52:29
+-               throw new Error(`template ${map.viewId}: marker data-s="${index}" is ${slot ? 'repeated' : 'not in the slot map'}`);
++               throw new Error(``);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:52:91
+-               throw new Error(`template ${map.viewId}: marker data-s="${index}" is ${slot ? 'repeated' : 'not in the slot map'}`);
++               throw new Error(`template ${map.viewId}: marker data-s="${index}" is ${slot ? "" : 'not in the slot map'}`);
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:55:13
+-           if (tagEnd < 0)
++           if (tagEnd <= 0)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:52:104
+-               throw new Error(`template ${map.viewId}: marker data-s="${index}" is ${slot ? 'repeated' : 'not in the slot map'}`);
++               throw new Error(`template ${map.viewId}: marker data-s="${index}" is ${slot ? 'repeated' : ""}`);
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:55:13
+-           if (tagEnd < 0)
++           if (false)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:56:29
+-               throw new Error(`template ${map.viewId}: unterminated tag at slot ${index}`);
++               throw new Error(``);
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:57:13
+-           if (IN_TAG.has(slot.kind)) {
++           if (true) {
+
+[Survived] ArithmeticOperator
+packages/gateway/dist/src/projector.js:64:45
+-           const close = template.indexOf('<', tagEnd + 1);
++           const close = template.indexOf('<', tagEnd - 1);
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:61:13
+-           if (!CONTENT.has(slot.kind))
++           if (false)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:65:13
+-           if (close < 0)
++           if (false)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:64:40
+-           const close = template.indexOf('<', tagEnd + 1);
++           const close = template.indexOf("", tagEnd + 1);
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:65:13
+-           if (close < 0)
++           if (close <= 0)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:67:70
+-           parts.push(template.slice(cursor, tagEnd + 1), { slot, part: 'content', fallback: template.slice(tagEnd + 1, close) });
++           parts.push(template.slice(cursor, tagEnd + 1), { slot, part: "", fallback: template.slice(tagEnd + 1, close) });
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:66:29
+-               throw new Error(`template ${map.viewId}: unterminated element at slot ${index}`);
++               throw new Error(``);
+
+[Survived] MethodExpression
+packages/gateway/dist/src/projector.js:67:91
+-           parts.push(template.slice(cursor, tagEnd + 1), { slot, part: 'content', fallback: template.slice(tagEnd + 1, close) });
++           parts.push(template.slice(cursor, tagEnd + 1), { slot, part: 'content', fallback: template });
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:72:25
+-           throw new Error(`template ${map.viewId}: ${map.slots.length - seen.size} slot(s) of the map have no marker`);
++           throw new Error(``);
+
+[Survived] ArithmeticOperator
+packages/gateway/dist/src/projector.js:67:106
+-           parts.push(template.slice(cursor, tagEnd + 1), { slot, part: 'content', fallback: template.slice(tagEnd + 1, close) });
++           parts.push(template.slice(cursor, tagEnd + 1), { slot, part: 'content', fallback: template.slice(tagEnd - 1, close) });
+
+[Survived] MethodExpression
+packages/gateway/dist/src/projector.js:70:16
+-       parts.push(template.slice(cursor));
++       parts.push(template);
+
+[Survived] ArithmeticOperator
+packages/gateway/dist/src/projector.js:72:52
+-           throw new Error(`template ${map.viewId}: ${map.slots.length - seen.size} slot(s) of the map have no marker`);
++           throw new Error(`template ${map.viewId}: ${map.slots.length + seen.size} slot(s) of the map have no marker`);
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/projector.js:77:9
+-       if ((status !== 'error' && status !== 'success') || !text)
++       if (status !== 'error' && status !== 'success' && !text)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:77:10
+-       if ((status !== 'error' && status !== 'success') || !text)
++       if ((false) || !text)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:77:32
+-       if ((status !== 'error' && status !== 'success') || !text)
++       if ((status !== 'error' && true) || !text)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:77:32
+-       if ((status !== 'error' && status !== 'success') || !text)
++       if ((status !== 'error' && status === 'success') || !text)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:77:43
+-       if ((status !== 'error' && status !== 'success') || !text)
++       if ((status !== 'error' && status !== "") || !text)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:78:16
+-           return '';
++           return "Stryker was here!";
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:80:55
+-       return `<p${cls ? ` class="${escapeAttr(cls)}"` : ''}${status === 'error' ? ' role="alert"' : ''}>${escapeText(text)}</p>`;
++       return `<p${cls ? ` class="${escapeAttr(cls)}"` : "Stryker was here!"}${status === 'error' ? ' role="alert"' : ''}>${escapeText(text)}</p>`;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:80:99
+-       return `<p${cls ? ` class="${escapeAttr(cls)}"` : ''}${status === 'error' ? ' role="alert"' : ''}>${escapeText(text)}</p>`;
++       return `<p${cls ? ` class="${escapeAttr(cls)}"` : ''}${status === 'error' ? ' role="alert"' : "Stryker was here!"}>${escapeText(text)}</p>`;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:80:60
+-       return `<p${cls ? ` class="${escapeAttr(cls)}"` : ''}${status === 'error' ? ' role="alert"' : ''}>${escapeText(text)}</p>`;
++       return `<p${cls ? ` class="${escapeAttr(cls)}"` : ''}${true ? ' role="alert"' : ''}>${escapeText(text)}</p>`;
+
+[Survived] BlockStatement
+packages/gateway/dist/src/projector.js:83:31
+-   function finite(value, where) {
+-       if (typeof value !== 'number' || !Number.isFinite(value))
+-           throw new Error(`${where}: not a finite number`);
+-       return String(value);
+-   }
++   function finite(value, where) {}
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:84:9
+-       if (typeof value !== 'number' || !Number.isFinite(value))
++       if (false)
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/projector.js:84:9
+-       if (typeof value !== 'number' || !Number.isFinite(value))
++       if (typeof value !== 'number' && !Number.isFinite(value))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:84:9
+-       if (typeof value !== 'number' || !Number.isFinite(value))
++       if (false || !Number.isFinite(value))
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:85:25
+-           throw new Error(`${where}: not a finite number`);
++           throw new Error(``);
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:94:97
+-   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${o.key === chosen ? ' selected' : ''}>${escapeText(o.text)}</option>`).join('');
++   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${o.key !== chosen ? ' selected' : ''}>${escapeText(o.text)}</option>`).join('');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:94:116
+-   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${o.key === chosen ? ' selected' : ''}>${escapeText(o.text)}</option>`).join('');
++   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${o.key === chosen ? "" : ''}>${escapeText(o.text)}</option>`).join('');
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:94:97
+-   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${o.key === chosen ? ' selected' : ''}>${escapeText(o.text)}</option>`).join('');
++   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${false ? ' selected' : ''}>${escapeText(o.text)}</option>`).join('');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:94:130
+-   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${o.key === chosen ? ' selected' : ''}>${escapeText(o.text)}</option>`).join('');
++   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${o.key === chosen ? ' selected' : "Stryker was here!"}>${escapeText(o.text)}</option>`).join('');
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:94:97
+-   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${o.key === chosen ? ' selected' : ''}>${escapeText(o.text)}</option>`).join('');
++   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${true ? ' selected' : ''}>${escapeText(o.text)}</option>`).join('');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:94:172
+-   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${o.key === chosen ? ' selected' : ''}>${escapeText(o.text)}</option>`).join('');
++   const options = (list, chosen, where) => list.map((o) => `<option value="${key(o.key, where)}"${o.key === chosen ? ' selected' : ''}>${escapeText(o.text)}</option>`).join("Stryker was here!");
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:97:19
+-       const where = `collection ${slot.zone}`;
++       const where = ``;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:99:15
+-       let out = '';
++       let out = "Stryker was here!";
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:107:56
+-                   out += state ? key(state.key, where) : '';
++                   out += state ? key(state.key, where) : "Stryker was here!";
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:112:13
+-               case 'value':
+-                   out += escapeAttr(state?.values?.[part.i] ?? '');
+-                   break;
++               case 'value':
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:110:54
+-                   out += escapeText(texts?.[part.i] ?? '');
++                   out += escapeText(texts?.[part.i] ?? "Stryker was here!");
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:112:18
+-               case 'value':
++               case "":
+
+[Survived] AssignmentOperator
+packages/gateway/dist/src/projector.js:113:17
+-                   out += escapeAttr(state?.values?.[part.i] ?? '');
++                   out -= escapeAttr(state?.values?.[part.i] ?? '');
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/projector.js:113:35
+-                   out += escapeAttr(state?.values?.[part.i] ?? '');
++                   out += escapeAttr(state?.values[part.i] ?? '');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:113:62
+-                   out += escapeAttr(state?.values?.[part.i] ?? '');
++                   out += escapeAttr(state?.values?.[part.i] ?? "Stryker was here!");
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:115:13
+-               case 'options':
+-                   out += options(fill?.[slot.zone]?.options ?? [], state?.values?.[part.i], where);
+-                   break;
++               case 'options':
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:115:18
+-               case 'options':
++               case "":
+
+[Survived] AssignmentOperator
+packages/gateway/dist/src/projector.js:116:17
+-                   out += options(fill?.[slot.zone]?.options ?? [], state?.values?.[part.i], where);
++                   out -= options(fill?.[slot.zone]?.options ?? [], state?.values?.[part.i], where);
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/projector.js:116:32
+-                   out += options(fill?.[slot.zone]?.options ?? [], state?.values?.[part.i], where);
++                   out += options(fill[slot.zone]?.options ?? [], state?.values?.[part.i], where);
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:116:62
+-                   out += options(fill?.[slot.zone]?.options ?? [], state?.values?.[part.i], where);
++                   out += options(fill?.[slot.zone]?.options ?? ["Stryker was here"], state?.values?.[part.i], where);
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/projector.js:116:32
+-                   out += options(fill?.[slot.zone]?.options ?? [], state?.values?.[part.i], where);
++                   out += options(fill?.[slot.zone]?.options && [], state?.values?.[part.i], where);
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/projector.js:116:32
+-                   out += options(fill?.[slot.zone]?.options ?? [], state?.values?.[part.i], where);
++                   out += options(fill?.[slot.zone].options ?? [], state?.values?.[part.i], where);
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/projector.js:116:66
+-                   out += options(fill?.[slot.zone]?.options ?? [], state?.values?.[part.i], where);
++                   out += options(fill?.[slot.zone]?.options ?? [], state?.values[part.i], where);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:118:18
+-               case 'number':
++               case "":
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:119:24
+-                   out += state?.numbers?.[part.i] === undefined ? '0' : finite(state.numbers[part.i], where);
++                   out += true ? '0' : finite(state.numbers[part.i], where);
+
+[Survived] AssignmentOperator
+packages/gateway/dist/src/projector.js:119:17
+-                   out += state?.numbers?.[part.i] === undefined ? '0' : finite(state.numbers[part.i], where);
++                   out -= state?.numbers?.[part.i] === undefined ? '0' : finite(state.numbers[part.i], where);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:119:65
+-                   out += state?.numbers?.[part.i] === undefined ? '0' : finite(state.numbers[part.i], where);
++                   out += state?.numbers?.[part.i] === undefined ? "" : finite(state.numbers[part.i], where);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:121:18
+-               case 'enum': {
++               case "": {
+
+[Survived] BlockStatement
+packages/gateway/dist/src/projector.js:121:26
+-               case 'enum': {
+-                   const value = part.values[state?.enums?.[part.i] ?? 0];
+-                   if (value === undefined)
+-                       throw new Error(`${where}: enumerated value out of range`);
+-                   out += escapeAttr(value);
+-                   break;
+-               }
++               case 'enum': {}
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/projector.js:119:24
+-                   out += state?.numbers?.[part.i] === undefined ? '0' : finite(state.numbers[part.i], where);
++                   out += state?.numbers[part.i] === undefined ? '0' : finite(state.numbers[part.i], where);
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:121:13
+-               case 'enum': {
+-                   const value = part.values[state?.enums?.[part.i] ?? 0];
+-                   if (value === undefined)
+-                       throw new Error(`${where}: enumerated value out of range`);
+-                   out += escapeAttr(value);
+-                   break;
+-               }
++               case 'enum':
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/projector.js:122:43
+-                   const value = part.values[state?.enums?.[part.i] ?? 0];
++                   const value = part.values[state?.enums[part.i] ?? 0];
+
+[Survived] AssignmentOperator
+packages/gateway/dist/src/projector.js:125:17
+-                   out += escapeAttr(value);
++                   out -= escapeAttr(value);
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:123:21
+-                   if (value === undefined)
++                   if (false)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:124:37
+-                       throw new Error(`${where}: enumerated value out of range`);
++                       throw new Error(``);
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:136:32
+-       const list = zone.items ?? [];
++       const list = zone.items ?? ["Stryker was here"];
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:137:9
+-       if (list.length > slot.maxItems)
++       if (list.length >= slot.maxItems)
+
+[Survived] BlockStatement
+packages/gateway/dist/src/projector.js:141:33
+-   function numberAttr(slot, zone) {
+-       if (zone.number === undefined)
+-           return '';
+-       return ` ${slot.attr}="${slot.pre ?? ''}${finite(zone.number, `number ${slot.zone}`)}${slot.post ?? ''}"`;
+-   }
++   function numberAttr(slot, zone) {}
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:139:103
+-       return `<template>${item(slot, null, fill)}</template>${list.map((i) => item(slot, i, fill)).join('')}`;
++       return `<template>${item(slot, null, fill)}</template>${list.map((i) => item(slot, i, fill)).join("Stryker was here!")}`;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:142:9
+-       if (zone.number === undefined)
++       if (true)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:143:16
+-           return '';
++           return "Stryker was here!";
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:142:9
+-       if (zone.number === undefined)
++       if (zone.number !== undefined)
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/projector.js:144:30
+-       return ` ${slot.attr}="${slot.pre ?? ''}${finite(zone.number, `number ${slot.zone}`)}${slot.post ?? ''}"`;
++       return ` ${slot.attr}="${slot.pre && ''}${finite(zone.number, `number ${slot.zone}`)}${slot.post ?? ''}"`;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:142:9
+-       if (zone.number === undefined)
++       if (false)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:144:12
+-       return ` ${slot.attr}="${slot.pre ?? ''}${finite(zone.number, `number ${slot.zone}`)}${slot.post ?? ''}"`;
++       return ``;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:144:67
+-       return ` ${slot.attr}="${slot.pre ?? ''}${finite(zone.number, `number ${slot.zone}`)}${slot.post ?? ''}"`;
++       return ` ${slot.attr}="${slot.pre ?? ''}${finite(zone.number, ``)}${slot.post ?? ''}"`;
+
+[Survived] BlockStatement
+packages/gateway/dist/src/projector.js:146:33
+-   function numberList(slot, zone) {
+-       const values = Array.isArray(zone.number) ? zone.number : [];
+-       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
+-   }
++   function numberList(slot, zone) {}
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/projector.js:144:92
+-       return ` ${slot.attr}="${slot.pre ?? ''}${finite(zone.number, `number ${slot.zone}`)}${slot.post ?? ''}"`;
++       return ` ${slot.attr}="${slot.pre ?? ''}${finite(zone.number, `number ${slot.zone}`)}${slot.post && ''}"`;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:144:42
+-       return ` ${slot.attr}="${slot.pre ?? ''}${finite(zone.number, `number ${slot.zone}`)}${slot.post ?? ''}"`;
++       return ` ${slot.attr}="${slot.pre ?? "Stryker was here!"}${finite(zone.number, `number ${slot.zone}`)}${slot.post ?? ''}"`;
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:144:105
+-       return ` ${slot.attr}="${slot.pre ?? ''}${finite(zone.number, `number ${slot.zone}`)}${slot.post ?? ''}"`;
++       return ` ${slot.attr}="${slot.pre ?? ''}${finite(zone.number, `number ${slot.zone}`)}${slot.post ?? "Stryker was here!"}"`;
+
+[Survived] ArrowFunction
+packages/gateway/dist/src/projector.js:148:30
+-       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
++       return slot.children.map(() => undefined).join('');
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:147:63
+-       const values = Array.isArray(zone.number) ? zone.number : [];
++       const values = Array.isArray(zone.number) ? zone.number : ["Stryker was here"];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:148:62
+-       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
++       return slot.children.map(([open, close], i) => `${open}${true ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:148:62
+-       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
++       return slot.children.map(([open, close], i) => `${open}${false ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:148:52
+-       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
++       return slot.children.map(([open, close], i) => ``).join('');
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:148:62
+-       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
++       return slot.children.map(([open, close], i) => `${open}${values[i] !== undefined ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:148:88
+-       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
++       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? "" : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:148:112
+-       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
++       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? '0' : finite(values[i], ``)}${close}`).join('');
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:148:152
+-       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join('');
++       return slot.children.map(([open, close], i) => `${open}${values[i] === undefined ? '0' : finite(values[i], `numbers ${slot.zone}`)}${close}`).join("Stryker was here!");
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:156:34
+-               return slot.value ? ['disabled', 'value'] : ['disabled'];
++               return slot.value ? ["", 'value'] : ['disabled'];
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:156:33
+-               return slot.value ? ['disabled', 'value'] : ['disabled'];
++               return slot.value ? [] : ['disabled'];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:158:20
+-               return (zone.status === 'error' || zone.status === 'success') && zone.text ? ['status', 'text'] : [];
++               return true ? ['status', 'text'] : [];
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:156:46
+-               return slot.value ? ['disabled', 'value'] : ['disabled'];
++               return slot.value ? ['disabled', ""] : ['disabled'];
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/projector.js:158:20
+-               return (zone.status === 'error' || zone.status === 'success') && zone.text ? ['status', 'text'] : [];
++               return zone.status === 'error' || zone.status === 'success' || zone.text ? ['status', 'text'] : [];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:158:21
+-               return (zone.status === 'error' || zone.status === 'success') && zone.text ? ['status', 'text'] : [];
++               return (true) && zone.text ? ['status', 'text'] : [];
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:158:111
+-               return (zone.status === 'error' || zone.status === 'success') && zone.text ? ['status', 'text'] : [];
++               return (zone.status === 'error' || zone.status === 'success') && zone.text ? ['status', 'text'] : ["Stryker was here"];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:162:9
+-           case 'numbers':
+-               return ['number'];
++           case 'numbers':
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:163:21
+-               return ['number'];
++               return [""];
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:163:20
+-               return ['number'];
++               return [];
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:165:20
+-               return ['disabled', 'items', 'value'];
++               return [];
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:165:21
+-               return ['disabled', 'items', 'value'];
++               return ["", 'items', 'value'];
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:165:42
+-               return ['disabled', 'items', 'value'];
++               return ['disabled', 'items', ""];
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:165:33
+-               return ['disabled', 'items', 'value'];
++               return ['disabled', "", 'value'];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:170:9
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (true)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:170:9
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (false)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:170:37
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => true))
+
+[Survived] MethodExpression
+packages/gateway/dist/src/projector.js:170:9
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.every(p => typeof p !== 'string' && p.h === 'disabled'))
+
+[Survived] ArrowFunction
+packages/gateway/dist/src/projector.js:170:30
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some(() => undefined))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:170:37
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => true && p.h === 'disabled'))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:170:37
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => false))
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:170:50
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => typeof p !== "" && p.h === 'disabled'))
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/projector.js:170:37
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => typeof p !== 'string' || p.h === 'disabled'))
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:170:37
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => typeof p === 'string' && p.h === 'disabled'))
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:170:62
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h !== 'disabled'))
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:170:70
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === ""))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:170:62
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => typeof p !== 'string' && true))
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:171:16
+-           return [];
++           return ["Stryker was here"];
+
+[Survived] MethodExpression
+packages/gateway/dist/src/projector.js:172:12
+-       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
++       return zone.items ?? [].map((i) => ({ key: i.key, disabled: i.disabled }));
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:172:27
+-       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
++       return (zone.items ?? ["Stryker was here"]).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/projector.js:172:13
+-       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
++       return (zone.items && []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
+
+[Survived] ArrowFunction
+packages/gateway/dist/src/projector.js:172:38
+-       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
++       return (zone.items ?? []).filter(() => undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:172:45
+-       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
++       return (zone.items ?? []).filter((i) => true).map((i) => ({ key: i.key, disabled: i.disabled }));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:172:45
+-       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
++       return (zone.items ?? []).filter((i) => false).map((i) => ({ key: i.key, disabled: i.disabled }));
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:172:45
+-       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
++       return (zone.items ?? []).filter((i) => i.disabled === undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
+
+[Survived] ArrowFunction
+packages/gateway/dist/src/projector.js:172:75
+-       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
++       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map(() => undefined);
+
+[Survived] ObjectLiteral
+packages/gateway/dist/src/projector.js:172:83
+-       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
++       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({}));
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:176:16
+-       let html = '';
++       let html = "Stryker was here!";
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:185:17
+-               if (slot.kind === 'number')
++               if (false)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:185:31
+-               if (slot.kind === 'number')
++               if (slot.kind === "")
+
+[Survived] AssignmentOperator
+packages/gateway/dist/src/projector.js:186:17
+-                   html += numberAttr(slot, zone);
++                   html -= numberAttr(slot, zone);
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:188:21
+-                   if (zone.disabled === true)
++                   if (true)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:191:21
+-                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== '')
++                   if (false)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:191:21
+-                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== '')
++                   if (true && typeof zone.value === 'string' && zone.value !== '')
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/projector.js:191:21
+-                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== '')
++                   if (slot.kind === 'attr' || slot.value && typeof zone.value === 'string' && zone.value !== '')
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:191:21
+-                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== '')
++                   if (slot.kind !== 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== '')
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:191:21
+-                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== '')
++                   if (true && slot.value && typeof zone.value === 'string' && zone.value !== '')
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:191:35
+-                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== '')
++                   if (slot.kind === "" && slot.value && typeof zone.value === 'string' && zone.value !== '')
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:191:108
+-                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== '')
++                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== "Stryker was here!")
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:191:93
+-                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== '')
++                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value === '')
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:191:81
+-                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== '')
++                   if (slot.kind === 'attr' && slot.value && typeof zone.value === "" && zone.value !== '')
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:192:29
+-                       html += ` value="${escapeAttr(zone.value)}"`;
++                       html += ``;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:191:93
+-                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && zone.value !== '')
++                   if (slot.kind === 'attr' && slot.value && typeof zone.value === 'string' && true)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:197:21
+-               html += zone.text !== undefined ? escapeText(zone.text) : part.fallback;
++               html += true ? escapeText(zone.text) : part.fallback;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:202:18
+-           else if (slot.kind === 'numbers')
++           else if (false)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:204:18
+-           else if (slot.kind === 'select')
++           else if (false)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:202:32
+-           else if (slot.kind === 'numbers')
++           else if (slot.kind === "")
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:204:18
+-           else if (slot.kind === 'select')
++           else if (true)
+
+[Survived] AssignmentOperator
+packages/gateway/dist/src/projector.js:203:13
+-               html += numberList(slot, zone);
++               html -= numberList(slot, zone);
+
+[Survived] AssignmentOperator
+packages/gateway/dist/src/projector.js:205:13
+-               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
++               html -= options((zone.items ?? []).map(o => ({
++     key: o.key,
++     text: typeof o.text === 'string' ? o.text : ''
++   })), zone.value, `select ${slot.zone}`);
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/projector.js:205:30
+-               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
++               html += options((zone.items && []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:204:32
+-           else if (slot.kind === 'select')
++           else if (slot.kind === "")
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:204:18
+-           else if (slot.kind === 'select')
++           else if (slot.kind !== 'select')
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:205:80
+-               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
++               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text !== 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:205:80
+-               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
++               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: true ? o.text : '' })), zone.value, `select ${slot.zone}`);
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:205:44
+-               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
++               html += options((zone.items ?? ["Stryker was here"]).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:205:98
+-               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
++               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === "" ? o.text : '' })), zone.value, `select ${slot.zone}`);
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:205:80
+-               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
++               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: false ? o.text : '' })), zone.value, `select ${slot.zone}`);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:205:118
+-               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
++               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : "Stryker was here!" })), zone.value, `select ${slot.zone}`);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:205:138
+-               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, `select ${slot.zone}`);
++               html += options((zone.items ?? []).map((o) => ({ key: o.key, text: typeof o.text === 'string' ? o.text : '' })), zone.value, ``);
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/projector.js:218:18
+-               if (!shown.get(zoneId)?.has(property))
++               if (!shown.get(zoneId).has(property))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:220:55
+-           const slot = projection.map.slots.find((s) => s.zone === zoneId && s.kind === 'collection');
++           const slot = projection.map.slots.find((s) => true && s.kind === 'collection');
+
+[Survived] ArrowFunction
+packages/gateway/dist/src/projector.js:220:48
+-           const slot = projection.map.slots.find((s) => s.zone === zoneId && s.kind === 'collection');
++           const slot = projection.map.slots.find(() => undefined);
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:220:55
+-           const slot = projection.map.slots.find((s) => s.zone === zoneId && s.kind === 'collection');
++           const slot = projection.map.slots.find((s) => s.zone !== zoneId && s.kind === 'collection');
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:220:55
+-           const slot = projection.map.slots.find((s) => s.zone === zoneId && s.kind === 'collection');
++           const slot = projection.map.slots.find((s) => false);
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:220:87
+-           const slot = projection.map.slots.find((s) => s.zone === zoneId && s.kind === 'collection');
++           const slot = projection.map.slots.find((s) => s.zone === zoneId && s.kind === "");
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:223:18
+-               rest['items'] = extra;
++               rest[""] = extra;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:222:13
+-           if (extra.length)
++           if (false)
+
+Ran 1.00 tests per mutant on average.
+--------------|------------------|----------|-----------|------------|----------|----------|
+              | % Mutation score |          |           |            |          |          |
+File          |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+--------------|--------|---------|----------|-----------|------------|----------|----------|
+All files     |  54.48 |   54.48 |      237 |         0 |        198 |        0 |        0 |
+ projector.js |  54.48 |   54.48 |      237 |         0 |        198 |        0 |        0 |
+--------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m17:39:49 (448946) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final/projector.json
+[32m17:39:49 (448946) INFO MutationTestExecutor[39m Done in 6 minutes and 36 seconds.
+[32m17:39:49 (448946) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-projector/backup-nZh5vb.
+mutation projector: 237/435 killed (54.48 %), 198 survivors, 402 s
+[32m17:39:55 (632035) INFO ProjectReader[39m Found 1 of 3563 file(s) to be mutated.
+[32m17:39:55 (632035) INFO Instrumenter[39m Instrumented 1 source file(s) with 298 mutant(s)
+[32m17:39:55 (632035) INFO ConcurrencyTokenProvider[39m Creating 18 test runner process(es).
+[32m17:39:55 (632035) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-sessions/backup-6p0kLb
+[32m17:39:55 (632035) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m17:40:05 (632035) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 9 seconds (net 9075 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 274)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:39:13
+-           if (at === -1 || part.slice(0, at).trim() !== name)
++           if (false || part.slice(0, at).trim() !== name)
+
+[Survived] UnaryOperator
+packages/gateway/dist/src/session-store.js:39:20
+-           if (at === -1 || part.slice(0, at).trim() !== name)
++           if (at === +1 || part.slice(0, at).trim() !== name)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:67:13
+-           if (!row.principal)
++           if (true)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:84:13
+-           if (!principal) {
++           if (true) {
+
+[Survived] CallExpression
+packages/gateway/dist/src/session-store.js:81:5
+-       sweeper.unref();
++       ;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:85:17
+-               if (anonymous.size >= maxAnonymous)
++               if (true)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:85:17
+-               if (anonymous.size >= maxAnonymous)
++               if (false)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/session-store.js:85:17
+-               if (anonymous.size >= maxAnonymous)
++               if (anonymous.size > maxAnonymous)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/session-store.js:85:17
+-               if (anonymous.size >= maxAnonymous)
++               if (anonymous.size < maxAnonymous)
+
+[Survived] CallExpression
+packages/gateway/dist/src/session-store.js:86:17
+-                   purge();
++                   ;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:90:13
+-           if (rows.size >= max)
++           if (true)
+
+[Survived] CallExpression
+packages/gateway/dist/src/session-store.js:91:13
+-               purge();
++               ;
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/session-store.js:90:13
+-           if (rows.size >= max)
++           if (rows.size > max)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:90:13
+-           if (rows.size >= max)
++           if (false)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/session-store.js:90:13
+-           if (rows.size >= max)
++           if (rows.size < max)
+
+[Survived] StringLiteral
+packages/gateway/dist/src/session-store.js:106:15
+-           kind: 'memory',
++           kind: "",
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:109:17
+-               if (!isSessionId(id))
++               if (false)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:125:17
+-               if (previousId && isSessionId(previousId))
++               if (true)
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/session-store.js:125:17
+-               if (previousId && isSessionId(previousId))
++               if (previousId || isSessionId(previousId))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:130:17
+-               if (isSessionId(id))
++               if (true)
+
+[Survived] BlockStatement
+packages/gateway/dist/src/session-store.js:143:23
+-           async close() {
+-               clearInterval(sweeper);
+-           },
++           async close() {},
+
+[Survived] CallExpression
+packages/gateway/dist/src/session-store.js:144:13
+-               clearInterval(sweeper);
++               ;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:163:17
+-               if (!isSessionId(id))
++               if (false)
+
+[Survived] OptionalChaining
+packages/gateway/dist/src/session-store.js:215:39
+-               if (p !== null && (typeof p?.userId !== 'string' || (p.roles !== undefined && !(Array.isArray(p.roles) && p.roles.every((r) => typeof r === 'string')))))
++               if (p !== null && (typeof p.userId !== 'string' || (p.roles !== undefined && !(Array.isArray(p.roles) && p.roles.every((r) => typeof r === 'string')))))
+
+Ran 1.00 tests per mutant on average.
+------------------|------------------|----------|-----------|------------|----------|----------|
+                  | % Mutation score |          |           |            |          |          |
+File              |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files         |  91.95 |   91.95 |      274 |         0 |         24 |        0 |        0 |
+ session-store.js |  91.95 |   91.95 |      274 |         0 |         24 |        0 |        0 |
+------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m17:43:42 (632035) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final/sessions.json
+[32m17:43:42 (632035) INFO MutationTestExecutor[39m Done in 3 minutes and 47 seconds.
+[32m17:43:42 (632035) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-sessions/backup-6p0kLb.
+mutation sessions: 274/298 killed (91.95 %), 24 survivors, 232 s
+mutation: 3434/4186 killed (82.04 %)
+exit 0

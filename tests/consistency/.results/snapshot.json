@@ -1,0 +1,41 @@
+{
+  "reads": 10000,
+  "schema": "s7snap_caac75",
+  "strategies": {
+    "s6-version-first": {
+      "reads": 10000,
+      "mixed": 5253,
+      "writerSteps": 1999,
+      "roundTripsPerRead": 3,
+      "msPerRead": 0.343
+    },
+    "repeatable-read": {
+      "reads": 10000,
+      "mixed": 0,
+      "writerSteps": 3153,
+      "roundTripsPerRead": 5,
+      "msPerRead": 0.585
+    },
+    "single-statement": {
+      "reads": 10000,
+      "mixed": 0,
+      "writerSteps": 909,
+      "roundTripsPerRead": 1,
+      "msPerRead": 0.178
+    }
+  },
+  "pages": {
+    "reads": 10000,
+    "mixed": 0,
+    "writerSteps": 2436,
+    "samples": []
+  },
+  "roundTrips": {
+    "03-luxel-dom /dom/secure-transfer": 2,
+    "03-luxel-dom /dom/device-panel": 2,
+    "03-luxel-dom /dom/agencies": 1,
+    "03-luxel-dom /dom/guide": 2,
+    "03-luxel-dom /dom/cobranza": 1,
+    "02-react-astro /secure-transfer": 2
+  }
+}

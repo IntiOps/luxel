@@ -1,0 +1,24 @@
+{
+  "name": "luxel-example-03-luxel",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Scenario A and D-mini with Luxel, written as a framework user would: TSX views (src/views), a server contract (server/), hand-written Canvas layouts (src/canvas) and luxel.config.ts. `luxel build` generates manifests, templates, slot maps and the host config. No client code: the universal runtime comes from @luxel-framework/runtime.",
+  "type": "module",
+  "scripts": {
+    "build": "luxel build && luxel-host luxel.config.json --check",
+    "dev": "luxel dev",
+    "serve": "luxel-host luxel.config.json",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@luxel-framework/gateway": "file:../../packages/gateway",
+    "@luxel-framework/runtime": "file:../../packages/runtime",
+    "@luxel-framework/ui": "file:../../packages/ui",
+    "@luxel-framework/server": "file:../../packages/server",
+    "@luxel-framework/postgres": "file:../../packages/postgres"
+  },
+  "devDependencies": {
+    "@luxel-framework/cli": "file:../../packages/cli",
+    "@luxel-framework/compiler": "file:../../packages/compiler"
+  }
+}

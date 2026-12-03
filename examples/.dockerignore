@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/.astro
+.bench-v1
+bench
+tests
+results-*.json
+Dockerfile

@@ -1,0 +1,35 @@
+---
+// Scenario C, the movements (examples/shared/ledger/SPEC.md): the page asked for in the URL (the
+// form's no-JavaScript GET) rendered on the server from one ledger read (ledgerOps.transactions);
+// the form, the table and the pager are a React island that asks GET /api/ledger/transactions for
+// Aplicar and for Anterior / Siguiente (with the form's current values).
+// The control build (02-react-astro-css) uses src/streaming/transactions.astro instead (streaming).
+import '@luxel-examples/app-template/styles.css';
+import '../../../shared/ledger/ledger.css';
+import { LedgerTransactionsLive } from '@luxel-examples/app-template/views/LedgerTransactionsView';
+import HydrationReport from '../components/HydrationReport.astro';
+import { getLedgerPool, ledgerOps, normalizeQuery } from '../../../shared/server/ledger.mjs';
+
+const pool = await getLedgerPool();
+if (!pool) return new Response('Almacenamiento no configurado (DATABASE_URL).', { status: 503 });
+const params = Astro.url.searchParams;
+const query = normalizeQuery({ q: params.get('q') ?? '', category: params.get('category') ?? '', sort: params.get('sort') ?? '', page: params.get('page') ?? '' });
+const page = await ledgerOps.transactions(pool, Astro.locals.session.user!.id, query);
+const filters = { q: query.q, category: query.category, sort: query.sort };
+---
+
+<!doctype html>
+<html lang="es" data-variant="02-react-astro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movimientos · Baseline 2 (React + Astro)</title>
+  </head>
+  <body>
+    <main class="ledger" data-testid="ledger-transactions">
+      <h1>Movimientos</h1>
+      <LedgerTransactionsLive client:load initialFilters={filters} initialPage={page} />
+    </main>
+    <HydrationReport />
+  </body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "description": "0.4: item keys are unique",
+  "message": {
+    "vsa": "0.6.0",
+    "type": "DynamicState",
+    "viewId": "device-panel",
+    "stateVersion": 3,
+    "viewToken": "v2.k1.mg0abcd.mg0zzzz.AAAAAAAAAAAAAAAAAAAAAA",
+    "zones": {
+      "devices": {
+        "items": [
+          {
+            "key": "d01",
+            "text": "DEV-01 · Lima · En línea"
+          },
+          {
+            "key": "d01",
+            "text": "DEV-01 · Lima · En línea"
+          }
+        ]
+      }
+    }
+  }
+}

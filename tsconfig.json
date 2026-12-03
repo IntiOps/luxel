@@ -1,0 +1,32 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/protocol"
+    },
+    {
+      "path": "./packages/check"
+    },
+    {
+      "path": "./packages/gateway"
+    },
+    {
+      "path": "./packages/postgres"
+    },
+    {
+      "path": "./packages/server"
+    },
+    {
+      "path": "./packages/runtime"
+    },
+    {
+      "path": "./packages/ui"
+    },
+    {
+      "path": "./packages/compiler"
+    },
+    {
+      "path": "./packages/cli"
+    }
+  ]
+}

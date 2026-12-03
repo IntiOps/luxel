@@ -1,0 +1,1077 @@
+{
+  "criteria": {
+    "H-READ-H2": {
+      "search": {
+        "aegis": 1441,
+        "best": "02-react-astro-css",
+        "bestBytes": 1546,
+        "ratio": 0.932,
+        "all": {
+          "01-react-spa": 1569,
+          "02-react-astro-css": 1546,
+          "04-vanilla-css": 1546,
+          "05-htmx-css": 1646,
+          "03-aegis-dom": 1441
+        }
+      },
+      "sort": {
+        "aegis": 1296,
+        "best": "02-react-astro-css",
+        "bestBytes": 1256,
+        "ratio": 1.032,
+        "all": {
+          "01-react-spa": 1278,
+          "02-react-astro-css": 1256,
+          "04-vanilla-css": 1256,
+          "05-htmx-css": 1418,
+          "03-aegis-dom": 1296
+        }
+      },
+      "page": {
+        "aegis": 1454,
+        "best": "01-react-spa",
+        "bestBytes": 1549,
+        "ratio": 0.939,
+        "all": {
+          "01-react-spa": 1549,
+          "02-react-astro-css": 1556,
+          "04-vanilla-css": 1556,
+          "05-htmx-css": 1635,
+          "03-aegis-dom": 1454
+        }
+      },
+      "eventId": {
+        "requestBodyBytes": 84,
+        "eventIdBytes": 24
+      },
+      "table": {
+        "C2: change page h2": {
+          "aegis": 1454,
+          "best": "01-react-spa",
+          "bestBytes": 1549,
+          "ratio": 0.939,
+          "all": {
+            "01-react-spa": 1549,
+            "02-react-astro-css": 1556,
+            "04-vanilla-css": 1556,
+            "05-htmx-css": 1635,
+            "03-aegis-dom": 1454
+          }
+        },
+        "C2: change page h1": {
+          "aegis": 2355,
+          "best": "01-react-spa",
+          "bestBytes": 2374,
+          "ratio": 0.992,
+          "all": {
+            "01-react-spa": 2374,
+            "02-react-astro-css": 2384,
+            "04-vanilla-css": 2374,
+            "05-htmx-css": 2535,
+            "03-aegis-dom": 2355
+          }
+        },
+        "C2: search h2": {
+          "aegis": 1441,
+          "best": "02-react-astro-css",
+          "bestBytes": 1546,
+          "ratio": 0.932,
+          "all": {
+            "01-react-spa": 1569,
+            "02-react-astro-css": 1546,
+            "04-vanilla-css": 1546,
+            "05-htmx-css": 1646,
+            "03-aegis-dom": 1441
+          }
+        },
+        "C2: search h1": {
+          "aegis": 2334,
+          "best": "01-react-spa",
+          "bestBytes": 2384,
+          "ratio": 0.979,
+          "all": {
+            "01-react-spa": 2384,
+            "02-react-astro-css": 2384,
+            "04-vanilla-css": 2384,
+            "05-htmx-css": 2560,
+            "03-aegis-dom": 2334
+          }
+        },
+        "C2: sort h2": {
+          "aegis": 1296,
+          "best": "02-react-astro-css",
+          "bestBytes": 1256,
+          "ratio": 1.032,
+          "all": {
+            "01-react-spa": 1278,
+            "02-react-astro-css": 1256,
+            "04-vanilla-css": 1256,
+            "05-htmx-css": 1418,
+            "03-aegis-dom": 1296
+          }
+        },
+        "C2: sort h1": {
+          "aegis": 2189,
+          "best": "01-react-spa",
+          "bestBytes": 2093,
+          "ratio": 1.046,
+          "all": {
+            "01-react-spa": 2093,
+            "02-react-astro-css": 2093,
+            "04-vanilla-css": 2093,
+            "05-htmx-css": 2331,
+            "03-aegis-dom": 2189
+          }
+        },
+        "C: change page h2": {
+          "aegis": 1639,
+          "best": "01-react-spa",
+          "bestBytes": 1668,
+          "ratio": 0.983,
+          "all": {
+            "01-react-spa": 1668,
+            "02-react-astro-css": 1753,
+            "04-vanilla-css": 1668,
+            "05-htmx-css": 1846,
+            "03-aegis-dom": 1639
+          }
+        },
+        "C: change page h1": {
+          "aegis": 2387,
+          "best": "01-react-spa",
+          "bestBytes": 2443,
+          "ratio": 0.977,
+          "all": {
+            "01-react-spa": 2443,
+            "02-react-astro-css": 2443,
+            "04-vanilla-css": 2443,
+            "05-htmx-css": 2585,
+            "03-aegis-dom": 2387
+          }
+        },
+        "C: search h2": {
+          "aegis": 1240,
+          "best": "01-react-spa",
+          "bestBytes": 1112,
+          "ratio": 1.115,
+          "all": {
+            "01-react-spa": 1112,
+            "02-react-astro-css": 1197,
+            "04-vanilla-css": 1112,
+            "05-htmx-css": 1394,
+            "03-aegis-dom": 1240
+          }
+        },
+        "C: search h1": {
+          "aegis": 2000,
+          "best": "01-react-spa",
+          "bestBytes": 1927,
+          "ratio": 1.038,
+          "all": {
+            "01-react-spa": 1927,
+            "02-react-astro-css": 1927,
+            "04-vanilla-css": 1927,
+            "05-htmx-css": 2163,
+            "03-aegis-dom": 2000
+          }
+        },
+        "C: sort h2": {
+          "aegis": 1319,
+          "best": "01-react-spa",
+          "bestBytes": 1143,
+          "ratio": 1.154,
+          "all": {
+            "01-react-spa": 1143,
+            "02-react-astro-css": 1228,
+            "04-vanilla-css": 1143,
+            "05-htmx-css": 1425,
+            "03-aegis-dom": 1319
+          }
+        },
+        "C: sort h1": {
+          "aegis": 2079,
+          "best": "01-react-spa",
+          "bestBytes": 1957,
+          "ratio": 1.062,
+          "all": {
+            "01-react-spa": 1957,
+            "02-react-astro-css": 1957,
+            "04-vanilla-css": 1957,
+            "05-htmx-css": 2193,
+            "03-aegis-dom": 2079
+          }
+        }
+      }
+    },
+    "H-DEFAULTS": {
+      "aegis": {
+        "fvp": 213.4,
+        "interactive": 277.5,
+        "interactiveFromNav": 428.60000014305115,
+        "coldKiB": 15.4
+      },
+      "originals": {
+        "01-react-spa": {
+          "fvp": 1214.8,
+          "interactive": 1083.3000001907349,
+          "interactiveFromNav": 1234.5,
+          "coldKiB": 74.4,
+          "aegisFvpRatio": 0.176,
+          "aegisInteractiveRatio": 0.256
+        },
+        "02-react-astro": {
+          "fvp": 365.6,
+          "interactive": 863.2000000953674,
+          "interactiveFromNav": 1014.3,
+          "coldKiB": 80.6,
+          "aegisFvpRatio": 0.584,
+          "aegisInteractiveRatio": 0.321
+        },
+        "04-vanilla": {
+          "fvp": 595.762,
+          "interactive": 284.30000019073486,
+          "interactiveFromNav": 435.5,
+          "coldKiB": 11.5,
+          "aegisFvpRatio": 0.358,
+          "aegisInteractiveRatio": 0.976
+        },
+        "05-htmx": {
+          "fvp": 365.3,
+          "interactive": 301.2000000476837,
+          "interactiveFromNav": 452.2000000476837,
+          "coldKiB": 24.3,
+          "aegisFvpRatio": 0.584,
+          "aegisInteractiveRatio": 0.921
+        }
+      },
+      "headers": {
+        "01-react-spa": {
+          "CSP": true,
+          "Trusted Types": true,
+          "COOP": false,
+          "CORP": false,
+          "nosniff": true,
+          "frame-ancestors": true,
+          "Referrer-Policy": true,
+          "cookie HttpOnly": true,
+          "cookie Secure": true,
+          "cookie SameSite": true
+        },
+        "02-react-astro": {
+          "CSP": true,
+          "Trusted Types": true,
+          "COOP": false,
+          "CORP": false,
+          "nosniff": true,
+          "frame-ancestors": false,
+          "Referrer-Policy": true,
+          "cookie HttpOnly": true,
+          "cookie Secure": true,
+          "cookie SameSite": true
+        },
+        "04-vanilla": {
+          "CSP": true,
+          "Trusted Types": true,
+          "COOP": false,
+          "CORP": false,
+          "nosniff": true,
+          "frame-ancestors": true,
+          "Referrer-Policy": true,
+          "cookie HttpOnly": true,
+          "cookie Secure": true,
+          "cookie SameSite": true
+        },
+        "05-htmx": {
+          "CSP": true,
+          "Trusted Types": false,
+          "COOP": false,
+          "CORP": false,
+          "nosniff": true,
+          "frame-ancestors": true,
+          "Referrer-Policy": true,
+          "cookie HttpOnly": true,
+          "cookie Secure": true,
+          "cookie SameSite": true
+        },
+        "03-aegis-dom": {
+          "CSP": true,
+          "Trusted Types": true,
+          "COOP": true,
+          "CORP": true,
+          "nosniff": true,
+          "frame-ancestors": true,
+          "Referrer-Policy": true,
+          "cookie HttpOnly": true,
+          "cookie Secure": true,
+          "cookie SameSite": true
+        }
+      },
+      "headersBaselinesHaveAegisLacks": {
+        "01-react-spa": [],
+        "02-react-astro": [],
+        "04-vanilla": [],
+        "05-htmx": []
+      },
+      "configChanges": {
+        "02-react-astro": {
+          "filesAdded": 4,
+          "linesAdded": 321,
+          "files": [
+            {
+              "file": "02-react-astro/astro.css-control.config.mjs",
+              "lines": 25
+            },
+            {
+              "file": "02-react-astro/css-control.mjs",
+              "lines": 161
+            },
+            {
+              "file": "shared/css-control/prune.mjs",
+              "lines": 104
+            },
+            {
+              "file": "shared/css-control/csp.mjs",
+              "lines": 31
+            }
+          ],
+          "buildScriptsChanged": [],
+          "packageScripts": [
+            "build:css-control",
+            "serve:css-control"
+          ],
+          "toolsImported": [
+            "astro/config",
+            "esbuild",
+            "purgecss"
+          ],
+          "measures": [
+            "inline pruned CSS with its hash (ADR-023)",
+            "the same COOP header as Aegis (ADR-030)",
+            "early flush or streaming of the head (ADR-031, ADR-038)",
+            "CSP with hashes and Trusted Types like Aegis (ADR-023)"
+          ]
+        },
+        "04-vanilla": {
+          "filesAdded": 3,
+          "linesAdded": 153,
+          "files": [
+            {
+              "file": "04-vanilla/routes-css.mjs",
+              "lines": 18
+            },
+            {
+              "file": "shared/css-control/prune.mjs",
+              "lines": 104
+            },
+            {
+              "file": "shared/css-control/csp.mjs",
+              "lines": 31
+            }
+          ],
+          "buildScriptsChanged": [
+            {
+              "file": "04-vanilla/build.mjs",
+              "linesWithTheFlag": 4
+            }
+          ],
+          "packageScripts": [
+            "build:css-control",
+            "serve:css-control"
+          ],
+          "toolsImported": [
+            "esbuild",
+            "purgecss"
+          ],
+          "measures": [
+            "inline pruned CSS with its hash (ADR-023)",
+            "the same COOP header as Aegis (ADR-030)",
+            "early flush or streaming of the head (ADR-031, ADR-038)",
+            "CSP with hashes and Trusted Types like Aegis (ADR-023)"
+          ]
+        },
+        "05-htmx": {
+          "filesAdded": 3,
+          "linesAdded": 190,
+          "files": [
+            {
+              "file": "05-htmx/server/routes-css.mjs",
+              "lines": 55
+            },
+            {
+              "file": "shared/css-control/prune.mjs",
+              "lines": 104
+            },
+            {
+              "file": "shared/css-control/csp.mjs",
+              "lines": 31
+            }
+          ],
+          "buildScriptsChanged": [
+            {
+              "file": "05-htmx/build.mjs",
+              "linesWithTheFlag": 4
+            }
+          ],
+          "packageScripts": [
+            "build:css-control",
+            "serve:css-control"
+          ],
+          "toolsImported": [
+            "esbuild",
+            "purgecss"
+          ],
+          "measures": [
+            "inline pruned CSS with its hash (ADR-023)",
+            "the same COOP header as Aegis (ADR-030)",
+            "early flush or streaming of the head (ADR-031, ADR-038)",
+            "CSP with hashes and Trusted Types like Aegis (ADR-023)"
+          ]
+        },
+        "01-react-spa": {
+          "filesAdded": 0,
+          "note": "no control variant: a client-rendered SPA cannot inline the per-page CSS of a page it renders in the browser (ADR-023)"
+        },
+        "03-aegis": {
+          "filesAdded": 0,
+          "linesAdded": 0,
+          "note": "measured with its default configuration in every sprint (critical CSS, CSP with hashes, Trusted Types, COOP are the host's defaults)"
+        }
+      }
+    },
+    "H-PILOT": {
+      "screens": {
+        "login": {
+          "next": {
+            "fvp": 388,
+            "interactive": 1371,
+            "js": 154539,
+            "bytes": 161835,
+            "cpuMsPerView": 1.8
+          },
+          "aegis": {
+            "fvp": 220,
+            "interactive": 465,
+            "js": 9026,
+            "bytes": 14378,
+            "cpuMsPerView": 4.8
+          },
+          "ratios": {
+            "interactive": 0.339,
+            "fvp": 0.567,
+            "js": 0.058,
+            "cpu": 2.667
+          }
+        },
+        "agencies": {
+          "next": {
+            "fvp": 1779,
+            "interactive": 1600,
+            "js": 171737,
+            "bytes": 211853,
+            "cpuMsPerView": 67.2
+          },
+          "aegis": {
+            "fvp": 205,
+            "interactive": 488,
+            "js": 10634,
+            "bytes": 16053,
+            "cpuMsPerView": 8.7
+          },
+          "ratios": {
+            "interactive": 0.305,
+            "fvp": 0.115,
+            "js": 0.062,
+            "cpu": 0.129
+          }
+        },
+        "agency-detail": {
+          "next": "NOT MEASURED: the screen does not exist in this implementation",
+          "aegis": {
+            "fvp": 207,
+            "interactive": 487,
+            "js": 10634,
+            "bytes": 15434,
+            "cpuMsPerView": 7.1
+          },
+          "ratios": "NOT MEASURED"
+        },
+        "collection-detail": {
+          "next": {
+            "fvp": 1791,
+            "interactive": 1836,
+            "js": 175842,
+            "bytes": 235411,
+            "cpuMsPerView": 107.9
+          },
+          "aegis": {
+            "fvp": 208,
+            "interactive": 469,
+            "js": 9026,
+            "bytes": 13585,
+            "cpuMsPerView": 6.3
+          },
+          "ratios": {
+            "interactive": 0.255,
+            "fvp": 0.116,
+            "js": 0.051,
+            "cpu": 0.058
+          }
+        }
+      },
+      "ops": {
+        "agencies: search": {
+          "next": {
+            "total": 847,
+            "up": 533,
+            "down": 314,
+            "requests": 1,
+            "samples": [
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              }
+            ]
+          },
+          "aegis": {
+            "total": 915,
+            "up": 534,
+            "down": 381,
+            "requests": 1,
+            "samples": [
+              {
+                "requests": 1,
+                "up": 534,
+                "down": 381,
+                "total": 915,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 534,
+                "down": 381,
+                "total": 915,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 534,
+                "down": 381,
+                "total": 915,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 534,
+                "down": 381,
+                "total": 915,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 534,
+                "down": 381,
+                "total": 915,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              }
+            ]
+          }
+        },
+        "agencies: next page": {
+          "next": "NOT MEASURED: the operation does not exist in this implementation",
+          "aegis": {
+            "total": 1797,
+            "up": 520,
+            "down": 1277,
+            "requests": 1,
+            "samples": [
+              {
+                "requests": 1,
+                "up": 520,
+                "down": 1277,
+                "total": 1797,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 520,
+                "down": 1277,
+                "total": 1797,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 520,
+                "down": 1277,
+                "total": 1797,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 520,
+                "down": 1277,
+                "total": 1797,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 520,
+                "down": 1277,
+                "total": 1797,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              }
+            ]
+          }
+        },
+        "collection: pay the balance": {
+          "next": {
+            "total": 4900,
+            "up": 2046,
+            "down": 2854,
+            "requests": 4,
+            "samples": [
+              {
+                "requests": 4,
+                "up": 2046,
+                "down": 2841,
+                "total": 4887,
+                "urls": [
+                  "/api/cobranzas/40",
+                  "/api/cobranzas",
+                  "/liquidaciones/31",
+                  "/liquidaciones/31"
+                ]
+              },
+              {
+                "requests": 4,
+                "up": 2046,
+                "down": 2847,
+                "total": 4893,
+                "urls": [
+                  "/api/cobranzas/39",
+                  "/api/cobranzas",
+                  "/liquidaciones/30",
+                  "/liquidaciones/30"
+                ]
+              },
+              {
+                "requests": 4,
+                "up": 2046,
+                "down": 2854,
+                "total": 4900,
+                "urls": [
+                  "/api/cobranzas/38",
+                  "/api/cobranzas",
+                  "/liquidaciones/29",
+                  "/liquidaciones/29"
+                ]
+              },
+              {
+                "requests": 4,
+                "up": 2046,
+                "down": 2854,
+                "total": 4900,
+                "urls": [
+                  "/api/cobranzas/37",
+                  "/api/cobranzas",
+                  "/liquidaciones/28",
+                  "/liquidaciones/28"
+                ]
+              },
+              {
+                "requests": 4,
+                "up": 2046,
+                "down": 2859,
+                "total": 4905,
+                "urls": [
+                  "/api/cobranzas/36",
+                  "/api/cobranzas",
+                  "/liquidaciones/27",
+                  "/liquidaciones/27"
+                ]
+              }
+            ]
+          },
+          "aegis": {
+            "total": 845,
+            "up": 513,
+            "down": 332,
+            "requests": 1,
+            "samples": [
+              {
+                "requests": 1,
+                "up": 513,
+                "down": 332,
+                "total": 845,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 513,
+                "down": 332,
+                "total": 845,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 513,
+                "down": 332,
+                "total": 845,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 513,
+                "down": 332,
+                "total": 845,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 513,
+                "down": 332,
+                "total": 845,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "loc": {
+        "method": "non-blank lines; shared files attributed by the line ranges listed; generated, vendored, lockfiles and global CSS excluded",
+        "screens": {
+          "login": {
+            "next": {
+              "lines": 76,
+              "detail": [
+                {
+                  "file": "frontend/app/login/page.tsx",
+                  "ranges": "whole file",
+                  "lines": 63
+                },
+                {
+                  "file": "frontend/lib/auth.ts",
+                  "ranges": [
+                    [
+                      29,
+                      43
+                    ]
+                  ],
+                  "lines": 13
+                }
+              ]
+            },
+            "aegis": {
+              "lines": 62,
+              "detail": [
+                {
+                  "file": "frontend/src/views/login.view.tsx",
+                  "ranges": "whole file",
+                  "lines": 39
+                },
+                {
+                  "file": "frontend/server/contract.ts",
+                  "ranges": [
+                    [
+                      16,
+                      16
+                    ]
+                  ],
+                  "lines": 1
+                },
+                {
+                  "file": "frontend/server/bindings.mjs",
+                  "ranges": [
+                    [
+                      170,
+                      191
+                    ]
+                  ],
+                  "lines": 22
+                }
+              ]
+            }
+          },
+          "agencies": {
+            "next": {
+              "lines": 186,
+              "detail": [
+                {
+                  "file": "frontend/app/agencias/page.tsx",
+                  "ranges": [
+                    [
+                      31,
+                      71
+                    ],
+                    [
+                      211,
+                      311
+                    ]
+                  ],
+                  "lines": 136
+                },
+                {
+                  "file": "frontend/lib/agencias.ts",
+                  "ranges": "whole file",
+                  "lines": 50
+                }
+              ]
+            },
+            "aegis": {
+              "lines": 95,
+              "detail": [
+                {
+                  "file": "frontend/src/views/agencies.view.tsx",
+                  "ranges": "whole file",
+                  "lines": 39
+                },
+                {
+                  "file": "frontend/server/contract.ts",
+                  "ranges": [
+                    [
+                      21,
+                      30
+                    ]
+                  ],
+                  "lines": 10
+                },
+                {
+                  "file": "frontend/server/bindings.mjs",
+                  "ranges": [
+                    [
+                      90,
+                      94
+                    ],
+                    [
+                      114,
+                      117
+                    ],
+                    [
+                      203,
+                      239
+                    ]
+                  ],
+                  "lines": 46
+                }
+              ]
+            }
+          },
+          "agency-detail": {
+            "next": "the screen does not exist",
+            "aegis": {
+              "lines": 66,
+              "detail": [
+                {
+                  "file": "frontend/src/views/agency-detail.view.tsx",
+                  "ranges": "whole file",
+                  "lines": 33
+                },
+                {
+                  "file": "frontend/server/contract.ts",
+                  "ranges": [
+                    [
+                      53,
+                      56
+                    ]
+                  ],
+                  "lines": 4
+                },
+                {
+                  "file": "frontend/server/bindings.mjs",
+                  "ranges": [
+                    [
+                      100,
+                      104
+                    ],
+                    [
+                      129,
+                      131
+                    ],
+                    [
+                      286,
+                      306
+                    ]
+                  ],
+                  "lines": 29
+                }
+              ]
+            }
+          },
+          "collection-detail": {
+            "next": {
+              "lines": 88,
+              "detail": [
+                {
+                  "file": "frontend/app/cobranzas/page.tsx",
+                  "ranges": [
+                    [
+                      22,
+                      24
+                    ],
+                    [
+                      40,
+                      60
+                    ],
+                    [
+                      150,
+                      180
+                    ]
+                  ],
+                  "lines": 54
+                },
+                {
+                  "file": "frontend/lib/cobranzas.ts",
+                  "ranges": "whole file",
+                  "lines": 34
+                }
+              ]
+            },
+            "aegis": {
+              "lines": 76,
+              "detail": [
+                {
+                  "file": "frontend/src/views/collection-detail.view.tsx",
+                  "ranges": "whole file",
+                  "lines": 32
+                },
+                {
+                  "file": "frontend/server/contract.ts",
+                  "ranges": [
+                    [
+                      57,
+                      61
+                    ]
+                  ],
+                  "lines": 5
+                },
+                {
+                  "file": "frontend/server/bindings.mjs",
+                  "ranges": [
+                    [
+                      105,
+                      109
+                    ],
+                    [
+                      132,
+                      134
+                    ],
+                    [
+                      308,
+                      338
+                    ]
+                  ],
+                  "lines": 39
+                }
+              ]
+            }
+          }
+        },
+        "aegisBackendOnly": {
+          "lines": 420,
+          "detail": [
+            {
+              "file": "backend/app/api/v1/aegis_router.py",
+              "ranges": "whole file",
+              "lines": 78
+            },
+            {
+              "file": "backend/app/services/aegis_service.py",
+              "ranges": "whole file",
+              "lines": 136
+            },
+            {
+              "file": "backend/app/repositories/aegis_repository.py",
+              "ranges": "whole file",
+              "lines": 206
+            }
+          ]
+        },
+        "wholeFiles": {
+          "next": {
+            "agencias/page.tsx": 322,
+            "cobranzas/page.tsx": 171
+          },
+          "aegis": {
+            "bindings.mjs": 349,
+            "contract.ts": 60
+          }
+        }
+      },
+      "seed": {
+        "products": 1,
+        "agencies": 60,
+        "pendingCollections": 40
+      }
+    }
+  }
+}

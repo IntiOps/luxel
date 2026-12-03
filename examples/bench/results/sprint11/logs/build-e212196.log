@@ -1,0 +1,149 @@
+
+> @luxel/runtime@0.1.0 bundle
+> node build.mjs
+
+module core     luxel-core.c20fb96ded81.js  22.81 KiB raw, 7.92 KiB brotli, 8.71 KiB gzip
+module collection luxel-collection.81c520ecf300.js  1.58 KiB raw, 0.71 KiB brotli, 0.79 KiB gzip
+module forms    luxel-forms.0ece47337212.js  0.20 KiB raw, 0.12 KiB brotli, 0.17 KiB gzip
+module numeric  luxel-numeric.ca87fc8cc0c8.js  0.28 KiB raw, 0.19 KiB brotli, 0.21 KiB gzip
+module canvas   luxel-canvas.910005172e6c.js  18.68 KiB raw, 6.49 KiB brotli, 7.29 KiB gzip
+module bridge   luxel-bridge.789bd912cd90.js  2.97 KiB raw, 1.07 KiB brotli, 1.27 KiB gzip
+module dynamic  luxel-dynamic.94ee9bdf7a46.js  1.75 KiB raw, 0.71 KiB brotli, 0.84 KiB gzip
+module poll     luxel-poll.377709c3d3f7.js  0.12 KiB raw, 0.11 KiB brotli, 0.13 KiB gzip
+module styles   luxel-styles.240ee530331c.js  0.08 KiB raw, 0.07 KiB brotli, 0.10 KiB gzip
+  core (context, runtime, boot)     10.40 KiB raw    3.72 KiB brotli
+  transport                          1.86 KiB raw    0.87 KiB brotli
+  renderer-dom (resume)              3.71 KiB raw    1.41 KiB brotli
+  protocol (what core uses)          0.31 KiB raw    0.14 KiB brotli
+  renderer-canvas                   14.58 KiB raw    4.92 KiB brotli
+  ext render.canvas@1 (grammar)      1.78 KiB raw    0.88 KiB brotli
+  semantic-bridge                    2.83 KiB raw    1.04 KiB brotli
+  dynamic projection                 1.75 KiB raw    0.71 KiB brotli
+  collection (DOM)                   1.58 KiB raw    0.71 KiB brotli
+  forms (DOM)                        0.20 KiB raw    0.12 KiB brotli
+  numeric (DOM)                      0.28 KiB raw    0.19 KiB brotli
+  poll (DOM)                         0.12 KiB raw    0.11 KiB brotli
+  styles (DOM)                       0.08 KiB raw    0.07 KiB brotli
+
+> build
+> tsc -b && npm run bundle -w @luxel/runtime && npm run build:examples
+
+
+> @luxel/runtime@0.1.0 bundle
+> node build.mjs
+
+module core     luxel-core.c20fb96ded81.js  22.81 KiB raw, 7.92 KiB brotli, 8.71 KiB gzip
+module collection luxel-collection.81c520ecf300.js  1.58 KiB raw, 0.71 KiB brotli, 0.79 KiB gzip
+module forms    luxel-forms.0ece47337212.js  0.20 KiB raw, 0.12 KiB brotli, 0.17 KiB gzip
+module numeric  luxel-numeric.ca87fc8cc0c8.js  0.28 KiB raw, 0.19 KiB brotli, 0.21 KiB gzip
+module canvas   luxel-canvas.910005172e6c.js  18.68 KiB raw, 6.49 KiB brotli, 7.29 KiB gzip
+module bridge   luxel-bridge.789bd912cd90.js  2.97 KiB raw, 1.07 KiB brotli, 1.27 KiB gzip
+module dynamic  luxel-dynamic.94ee9bdf7a46.js  1.75 KiB raw, 0.71 KiB brotli, 0.84 KiB gzip
+module poll     luxel-poll.377709c3d3f7.js  0.12 KiB raw, 0.11 KiB brotli, 0.13 KiB gzip
+module styles   luxel-styles.240ee530331c.js  0.08 KiB raw, 0.07 KiB brotli, 0.10 KiB gzip
+  core (context, runtime, boot)     10.40 KiB raw    3.72 KiB brotli
+  transport                          1.86 KiB raw    0.87 KiB brotli
+  renderer-dom (resume)              3.71 KiB raw    1.41 KiB brotli
+  protocol (what core uses)          0.31 KiB raw    0.14 KiB brotli
+  renderer-canvas                   14.58 KiB raw    4.92 KiB brotli
+  ext render.canvas@1 (grammar)      1.78 KiB raw    0.88 KiB brotli
+  semantic-bridge                    2.83 KiB raw    1.04 KiB brotli
+  dynamic projection                 1.75 KiB raw    0.71 KiB brotli
+  collection (DOM)                   1.58 KiB raw    0.71 KiB brotli
+  forms (DOM)                        0.20 KiB raw    0.12 KiB brotli
+  numeric (DOM)                      0.28 KiB raw    0.19 KiB brotli
+  poll (DOM)                         0.12 KiB raw    0.11 KiB brotli
+  styles (DOM)                       0.08 KiB raw    0.07 KiB brotli
+
+> build:examples
+> npm --prefix examples run build
+
+
+> build
+> npm run build --workspaces --if-present && npm run build:css-control --workspaces --if-present
+
+
+> luxel-example-01-react-spa@1.0.0 build
+> tsc --noEmit && vite build
+
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 41 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.42 kB │ gzip:  0.28 kB
+dist/assets/index-DUviika_.css   11.95 kB │ gzip:  3.30 kB
+dist/assets/index-CSPAeCN_.js   252.73 kB │ gzip: 77.74 kB
+
+[32m✓ built in 205ms[39m
+
+> luxel-example-02-react-astro@1.0.0 build
+> tsc --noEmit && astro build
+
+[33m[1m10:36:31[22m [WARN] [config][39m Shiki syntax highlighting uses inline styles that are not compatible with Content Security Policy (CSP). Consider using Prism syntax highlighting instead, or disable CSP if Shiki is required.
+[2m10:36:31[22m [34m[@astrojs/node][39m Enabling sessions with filesystem storage
+[2m10:36:31[22m [34m[vite][39m Re-optimizing dependencies because vite config has changed
+[2m10:36:31[22m [34m[types][39m Generated [2m330ms[22m
+[2m10:36:31[22m [34m[build][39m output: [34m"server"[39m
+[2m10:36:31[22m [34m[build][39m mode: [34m"server"[39m
+[2m10:36:31[22m [34m[build][39m directory: [34m/work/luxel/examples/02-react-astro/dist/[39m
+[2m10:36:31[22m [34m[build][39m adapter: [32m@astrojs/node[39m
+[2m10:36:31[22m [34m[build][39m Collecting build info...
+[2m10:36:31[22m [34m[build][39m [32m✓ Completed in 366ms.[39m
+[2m10:36:31[22m [34m[build][39m Building server entrypoints...
+[2m10:36:32[22m [34m[vite][39m [32m✓ built in 231ms[39m
+[2m10:36:32[22m [34m[vite][39m [32m✓ built in 560ms[39m
+[2m10:36:32[22m [34m[vite][39m [32m✓ built in 169ms[39m
+[2m10:36:32[22m [34m[build][39m Rearranging server assets...
+[2m10:36:32[22m [34m[build][39m [32m✓ Completed in 1.05s.[39m
+[2m10:36:32[22m [34m[build][39m Server built in [1m1.42s[22m
+[2m10:36:32[22m [34m[build][39m [1mComplete![22m
+
+> luxel-example-03-luxel@1.0.0 build
+> luxel build && luxel-host luxel.config.json --check
+
+luxel build: 10 views, 68 files → /work/luxel/examples/03-luxel
+luxel-host: ok — 10 manifests, 40 assets, 3 variants, runtime modules core, collection, forms, numeric, canvas, bridge, dynamic, poll, styles
+
+> luxel-example-04-vanilla@1.0.0 build
+> node build.mjs
+
+04-vanilla: built dist/ (login, secure-transfer, dashboard, transactions, static/)
+
+> luxel-example-05-htmx@1.0.0 build
+> node build.mjs
+
+05-htmx: built dist/static (styles.css, devices.css, ledger.css, htmx.min.js, network-errors.js)
+
+> luxel-example-02-react-astro@1.0.0 build:css-control
+> astro build --config astro.css-control.config.mjs
+
+[33m[1m10:36:35[22m [WARN] [config][39m Shiki syntax highlighting uses inline styles that are not compatible with Content Security Policy (CSP). Consider using Prism syntax highlighting instead, or disable CSP if Shiki is required.
+[2m10:36:35[22m [34m[@astrojs/node][39m Enabling sessions with filesystem storage
+[2m10:36:35[22m [34m[vite][39m Re-optimizing dependencies because vite config has changed
+[2m10:36:35[22m [34m[types][39m Generated [2m451ms[22m
+[2m10:36:35[22m [34m[build][39m output: [34m"server"[39m
+[2m10:36:35[22m [34m[build][39m mode: [34m"server"[39m
+[2m10:36:35[22m [34m[build][39m directory: [34m/work/luxel/examples/02-react-astro/dist-css/[39m
+[2m10:36:35[22m [34m[build][39m adapter: [32m@astrojs/node[39m
+[2m10:36:35[22m [34m[build][39m Collecting build info...
+[2m10:36:35[22m [34m[build][39m [32m✓ Completed in 485ms.[39m
+[2m10:36:35[22m [34m[build][39m Building server entrypoints...
+[2m10:36:35[22m [34m[vite][39m [32m✓ built in 256ms[39m
+[2m10:36:36[22m [34m[vite][39m [32m✓ built in 631ms[39m
+[2m10:36:36[22m [34m[vite][39m [32m✓ built in 180ms[39m
+[2m10:36:36[22m [34m[build][39m Rearranging server assets...
+[2m10:36:36[22m [34m[build][39m [32m✓ Completed in 1.15s.[39m
+[2m10:36:36[22m [34m[build][39m Server built in [1m1.64s[22m
+[2m10:36:36[22m [34m[build][39m [1mComplete![22m
+
+> luxel-example-04-vanilla@1.0.0 build:css-control
+> node build.mjs --css-control
+
+04-vanilla-css: built dist-css/ (login 3552 B inline, secure-transfer 3153 B inline, dashboard 3525 B inline, transactions 3970 B inline)
+
+> luxel-example-05-htmx@1.0.0 build:css-control
+> node build.mjs --css-control
+
+05-htmx-css: built dist-css/static (htmx.min.js, network-errors.js) and dist-css.json (login 3141 B inline, secure-transfer 3641 B inline, device-panel 3982 B inline, dashboard 3525 B inline, transactions 3970 B inline)
+exit 0

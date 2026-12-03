@@ -1,0 +1,17 @@
+
+> pack:local
+> node scripts/pack-local.mjs
+
+@aegis/check@0.1.0 → aegis-check-0.1.0.tgz
+@aegis/cli@0.1.0 → aegis-cli-0.1.0.tgz
+@aegis/compiler@0.1.0 → aegis-compiler-0.1.0.tgz
+create-aegis@0.1.0 → create-aegis-0.1.0.tgz
+@aegis/gateway@0.2.0 → aegis-gateway-0.2.0.tgz
+@aegis/postgres@0.1.0 → aegis-postgres-0.1.0.tgz
+@aegis/protocol@0.5.0 → aegis-protocol-0.5.0.tgz
+@aegis/runtime@0.1.0 → aegis-runtime-0.1.0.tgz
+@aegis/server@0.1.0 → aegis-server-0.1.0.tgz
+@aegis/ui@0.1.0 → aegis-ui-0.1.0.tgz
+
+10 tarballs in /work/aegis/.packs
+Next: node packages/create-aegis/bin.mjs ../my-app --packages /work/aegis/.packs

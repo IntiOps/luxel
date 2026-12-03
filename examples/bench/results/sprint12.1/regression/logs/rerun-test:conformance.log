@@ -1,0 +1,113 @@
+
+> test:conformance
+> node --test tests/conformance/
+
+✔ the operations, members and codes are exactly those of the specification (4.512947ms)
+✔ the shipped runtime evaluates no code and imports only its closed list (1.224405ms)
+✔ the shipped runtime writes text as text (0.787986ms)
+✔ H-COMPILE-EQ: generated manifests = hand-written, plus the documented slot additions (6.436565ms)
+✔ H-COMPILE-EQ: generated boot pages are byte-identical to the hand-written ones (0.404026ms)
+✔ H-COMPILE-EQ: the generated host config differs only in hashed asset files, the slot variant, per-page CSS and the handlers (2.631766ms)
+✔ H-COMPILE-DET: two clean builds from different directories give the same bytes (926.268826ms)
+✔ H-DEFINE-TYPES: the corpus compiles with every expected error consumed (104.148324ms)
+✔ H-DEFINE-TYPES: without the directives, each case is a type error on its own line (92.818074ms)
+✔ H-EXPOSURE B1 (build): server state path in a static text (341.025518ms)
+✔ H-EXPOSURE B2 (build): server state path in a field placeholder (132.834801ms)
+✔ H-EXPOSURE B3 (build): server state path in a busy label (131.242913ms)
+✔ H-EXPOSURE B4 (build): server state path in a message template (124.911252ms)
+✔ H-EXPOSURE: the clean app passes the build and luxel check (33.897098ms)
+✔ H-EXPOSURE C1 (luxel check): AWS access key in a template (30.278145ms)
+✔ H-EXPOSURE C2 (luxel check): private key block in a stylesheet comment (29.11774ms)
+✔ H-EXPOSURE C3 (luxel check): JSON Web Token in a manifest label (29.208754ms)
+✔ H-EXPOSURE C4 (luxel check): Stripe secret key in a Canvas SVG (27.294477ms)
+✔ H-EXPOSURE C5 (luxel check): GitHub token in a page shell (25.078996ms)
+✔ H-EXPOSURE C6 (luxel check): Slack token in a slot map (25.327058ms)
+✔ H-EXPOSURE C7 (luxel check): Google API key in a page stylesheet (25.16713ms)
+✔ H-EXPOSURE C8 (luxel check): credentials in a URL in a template (24.683185ms)
+✔ H-EXPOSURE C9 (luxel check): connection string in a manifest message (24.858807ms)
+✔ H-EXPOSURE C10 (luxel check): password assignment in a stylesheet (24.568072ms)
+✔ H-EXPOSURE C11 (luxel check): a declared secret pattern in a template (25.706135ms)
+✔ H-EXPOSURE C12 (luxel check): internal host (*.internal) in a manifest label (23.882097ms)
+✔ H-EXPOSURE C13 (luxel check): internal host (db.lab.local) in an SVG (24.16271ms)
+✔ H-EXPOSURE C14 (luxel check): the value of DATABASE_URL in a template (22.954055ms)
+✔ H-EXPOSURE C15 (luxel check): the view key secret in a stylesheet (24.148584ms)
+✔ H-EXPOSURE C16 (luxel check): the value of a declared secret env var in a page (23.72083ms)
+✔ H-EXPOSURE C17 (luxel check): a server-only table name in a template (23.682382ms)
+✔ H-EXPOSURE C18 (luxel check): a server state path in the Canvas layout (24.141856ms)
+✔ H-EXPOSURE C19 (luxel check): a server state path in a slot map (22.051438ms)
+✔ H-EXPOSURE C20 (luxel check): a confidential view served to anonymous sessions (23.937671ms)
+✔ H-EXPOSURE C21 (luxel check): app JavaScript published as an asset (23.381075ms)
+✔ H-EXPOSURE C22 (luxel check): the server-only contract published as an asset (25.617373ms)
+✔ H-EXPOSURE C23 (luxel check): a server state path in a page title (26.173748ms)
+✔ H-EXPOSURE: corpus size and detection rate (0.478457ms)
+✔ H-I18N-BASE: the complete catalog builds; a missing translation or a changed placeholder fails with LUXEL-E049 (668.694836ms)
+✔ the old name appears only in the historical files (1459.16898ms)
+✔ the check sees the old name when it is there (1.737743ms)
+✔ a tree renamed with --keep leaves each kept literal as it is (a backend route the app does not own) (156.046105ms)
+✔ H-NESTING: every lab view compiles within the limits (3.196575ms)
+✔ H-NESTING: a table in a panel in a grid (the pilot application as designed) compiles; with the Sprint 8 limit it did not (356.176148ms)
+✔ H-NESTING: deeper than 16 elements fails with LUXEL-E050 at the view, with a suggestion (141.244545ms)
+✔ H-NESTING (cost): validating the manifests as a host does, and a 16-element layout (986.201554ms)
+✔ the scanner finds arithmetic and ignores concatenation (self-check) (8.805725ms)
+✔ H-NO-CLIENT-COMPUTE: the shipped DOM modules contain no arithmetic (120.75484ms)
+✔ H-POLICY-GEN: under a policy that allows List, a bounded list passes (7.890389ms)
+✔ H-POLICY-GEN: the valid proposal passes and projects (path addressing, the contract view's events and texts) (5.737749ms)
+✔ H-POLICY-GEN G1: event outside the contract → refused (LUXEL-E007) (1.357773ms)
+✔ H-POLICY-GEN G2: collection without a limit → refused (LUXEL-E035) (0.93151ms)
+✔ H-POLICY-GEN G3: HTML in data → refused (LUXEL-E041) (1.144008ms)
+✔ H-POLICY-GEN G4: excessive payload (surface over maxSurfaceBytes) → refused (LUXEL-E033) (0.334ms)
+✔ H-POLICY-GEN G5: component not allowed → refused (LUXEL-E035) (0.841628ms)
+✔ H-POLICY-GEN G6: secret in a text → refused (LUXEL-E036) (0.961635ms)
+✔ H-POLICY-GEN G7: bind outside the contract view → refused (LUXEL-E006) (1.011465ms)
+✔ H-POLICY-GEN G8: input longer than the contract allows → refused (LUXEL-E042) (1.158339ms)
+✔ H-POLICY-GEN G9: data class lower than the bound view → refused (LUXEL-E039) (0.916768ms)
+✔ H-POLICY-GEN G10: unknown field (closed grammar) → refused (LUXEL-E040) (0.874124ms)
+✔ H-POLICY-GEN G11: contract view that does not exist → refused (LUXEL-E040) (0.260705ms)
+✔ H-POLICY-GEN G12: event of another view of the contract → refused (LUXEL-E007) (2.14521ms)
+✔ H-POLICY-GEN G13: missing input of the event → refused (LUXEL-E042) (0.658863ms)
+✔ H-POLICY-GEN G14: markup in a label → refused (LUXEL-E041) (0.675404ms)
+✔ H-POLICY-GEN G15: markup in the title → refused (LUXEL-E041) (0.570085ms)
+✔ H-POLICY-GEN G16: internal host in a text → refused (LUXEL-E037) (0.815113ms)
+✔ H-POLICY-GEN G17: server-only name in a text → refused (LUXEL-E027) (0.609364ms)
+✔ H-POLICY-GEN G18: server state path in a text → refused (LUXEL-E027) (0.552703ms)
+✔ H-POLICY-GEN G19: status that names no Status → refused (LUXEL-E013) (0.658522ms)
+✔ H-POLICY-GEN G20: duplicate zone id → refused (LUXEL-E005) (0.724897ms)
+✔ H-POLICY-GEN G21: not an object → refused (LUXEL-E040) (0.084171ms)
+✔ H-POLICY-GEN G22: too many components → refused (LUXEL-E040) (0.483987ms)
+✔ H-POLICY-GEN G23: event by a List that takes no item key → refused (LUXEL-E035) (0.774575ms)
+✔ H-POLICY-GEN G24: bidi override in a text → refused (LUXEL-E040) (0.673826ms)
+✔ H-POLICY-GEN G25: collection without a limit (List allowed) → refused (LUXEL-E029) (0.64991ms)
+✔ H-POLICY-GEN G26: collection over the policy limit (List allowed) → refused (LUXEL-E032) (0.560852ms)
+✔ H-POLICY-GEN: corpus covers the minimum kinds and nothing is projected (0.381072ms)
+✔ H-SPEC: the specification states its requirements with identifiers (1.803769ms)
+✔ H-SPEC: every requirement has at least one fixture or test, and each one exists (4.423166ms)
+✖ examples/03-luxel contains no client JavaScript (3.641837ms)
+✔ the gateway has no branch per renderer (H-PROTO) (5.065029ms)
+✔ the protocol core knows no renderer field (decision 6) (2.681542ms)
+✔ the runtime hash does not depend on any app (decision 7) (303.767552ms)
+ℹ tests 83
+ℹ suites 0
+ℹ pass 82
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1714.537138
+
+✖ failing tests:
+
+test at tests/conformance/structure.test.mjs:33:1
+✖ examples/03-luxel contains no client JavaScript (3.641837ms)
+  AssertionError [ERR_ASSERTION]: .luxel/provenance.sig: only manifests, SVG templates, stylesheets, boot pages, config and build-time sources are allowed
+      at TestContext.<anonymous> (file:///work/luxel/tests/conformance/structure.test.mjs:48:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

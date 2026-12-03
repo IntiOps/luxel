@@ -1,0 +1,10 @@
+{
+  "description": "Error codes are a closed set",
+  "migratedFrom": "invalid/39-unknown-error-code.json (0.5 ErrorResponse)",
+  "message": {
+    "e": "TEAPOT",
+    "m": "x",
+    "r": "none"
+  },
+  "expect": "must be one of"
+}

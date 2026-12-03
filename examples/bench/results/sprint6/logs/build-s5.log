@@ -1,0 +1,103 @@
+
+added 17 packages in 3s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> @aegis/runtime@0.1.0 bundle
+> node build.mjs
+
+runtime: aegis-runtime.f0a62a6eb423.js  50.64 KiB raw, 15.74 KiB brotli, 17.54 KiB gzip
+  [informative] dom       aegis-runtime-dom.1b1ffe37c3b3.js  31.85 KiB raw, 10.18 KiB brotli, 11.29 KiB gzip
+  [informative] canvas    aegis-runtime-canvas.602d2a59262d.js  44.85 KiB raw, 14.05 KiB brotli, 15.70 KiB gzip
+  core                            11.05 KiB raw    3.46 KiB brotli
+  transport                        2.12 KiB raw    0.92 KiB brotli
+  renderer-dom                     3.92 KiB raw    1.50 KiB brotli
+  renderer-canvas                 14.56 KiB raw    4.92 KiB brotli
+  semantic-bridge                  2.80 KiB raw    1.02 KiB brotli
+  protocol core (validators)      13.71 KiB raw    4.69 KiB brotli
+  ext render.dom@1 (grammar)       1.08 KiB raw    0.58 KiB brotli
+  ext render.canvas@1 (grammar)    1.78 KiB raw    0.88 KiB brotli
+  ext projection.slots@1 (grammar)   2.88 KiB raw    1.24 KiB brotli
+
+added 247 packages in 6s
+
+> build
+> tsc -b && npm run bundle -w @aegis/runtime && npm run build:examples
+
+
+> @aegis/runtime@0.1.0 bundle
+> node build.mjs
+
+runtime: aegis-runtime.f0a62a6eb423.js  50.64 KiB raw, 15.74 KiB brotli, 17.54 KiB gzip
+  [informative] dom       aegis-runtime-dom.1b1ffe37c3b3.js  31.85 KiB raw, 10.18 KiB brotli, 11.29 KiB gzip
+  [informative] canvas    aegis-runtime-canvas.602d2a59262d.js  44.85 KiB raw, 14.05 KiB brotli, 15.70 KiB gzip
+  core                            11.05 KiB raw    3.46 KiB brotli
+  transport                        2.12 KiB raw    0.92 KiB brotli
+  renderer-dom                     3.92 KiB raw    1.50 KiB brotli
+  renderer-canvas                 14.56 KiB raw    4.92 KiB brotli
+  semantic-bridge                  2.80 KiB raw    1.02 KiB brotli
+  protocol core (validators)      13.71 KiB raw    4.69 KiB brotli
+  ext render.dom@1 (grammar)       1.08 KiB raw    0.58 KiB brotli
+  ext render.canvas@1 (grammar)    1.78 KiB raw    0.88 KiB brotli
+  ext projection.slots@1 (grammar)   2.88 KiB raw    1.24 KiB brotli
+
+> build:examples
+> npm --prefix examples run build
+
+
+> build
+> npm run build --workspaces --if-present
+
+
+> aegis-example-01-react-spa@1.0.0 build
+> tsc --noEmit && vite build
+
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 35 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.42 kB │ gzip:  0.29 kB
+dist/assets/index-pP1DpbCq.css    9.81 kB │ gzip:  2.91 kB
+dist/assets/index-CfZOztxC.js   245.04 kB │ gzip: 75.88 kB
+
+[32m✓ built in 191ms[39m
+
+> aegis-example-02-react-astro@1.0.0 build
+> tsc --noEmit && astro build
+
+[33m[1m22:14:18[22m [WARN] [config][39m Shiki syntax highlighting uses inline styles that are not compatible with Content Security Policy (CSP). Consider using Prism syntax highlighting instead, or disable CSP if Shiki is required.
+[2m22:14:18[22m [34m[@astrojs/node][39m Enabling sessions with filesystem storage
+[2m22:14:18[22m [34m[types][39m Generated [2m541ms[22m
+[2m22:14:18[22m [34m[build][39m output: [34m"server"[39m
+[2m22:14:18[22m [34m[build][39m mode: [34m"server"[39m
+[2m22:14:18[22m [34m[build][39m directory: [34m/work/aegis-s5/examples/02-react-astro/dist/[39m
+[2m22:14:18[22m [34m[build][39m adapter: [32m@astrojs/node[39m
+[2m22:14:18[22m [34m[build][39m Collecting build info...
+[2m22:14:18[22m [34m[build][39m [32m✓ Completed in 574ms.[39m
+[2m22:14:18[22m [34m[build][39m Building server entrypoints...
+[2m22:14:18[22m [34m[vite][39m [32m✓ built in 287ms[39m
+[2m22:14:19[22m [34m[vite][39m [32m✓ built in 579ms[39m
+[2m22:14:19[22m [34m[vite][39m [32m✓ built in 137ms[39m
+[2m22:14:19[22m [34m[build][39m Rearranging server assets...
+[2m22:14:19[22m [34m[build][39m [32m✓ Completed in 1.08s.[39m
+[2m22:14:19[22m [34m[build][39m Server built in [1m1.66s[22m
+[2m22:14:19[22m [34m[build][39m [1mComplete![22m
+
+> aegis-example-03-aegis@1.0.0 build
+> aegis build && aegis-host aegis.config.json --check
+
+aegis build: 3 views, 21 files → /work/aegis-s5/examples/03-aegis
+aegis-host: ok — 3 manifests, 11 assets, 3 variants, runtime /_aegis/r/aegis-runtime.f0a62a6eb423.js
+
+> aegis-example-04-vanilla@1.0.0 build
+> node build.mjs
+
+04-vanilla: built dist/ (login, secure-transfer, static/)
+
+> aegis-example-05-htmx@1.0.0 build
+> node build.mjs
+
+05-htmx: built dist/static (styles.css, devices.css, htmx.min.js, network-errors.js)

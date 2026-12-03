@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="508" viewBox="0 0 448 508">
+  <style>
+    .card { fill: #ffffff; stroke: #dde2ea; }
+    .field { fill: #ffffff; stroke: #dde2ea; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171e29; stroke: #2c3645; }
+      .field { fill: #171e29; stroke: #2c3645; }
+    }
+  </style>
+  <rect class="card" x="0.5" y="0.5" width="447" height="507" rx="12" stroke-width="1"/>
+  <rect class="field" x="32.5" y="192.5" width="383" height="43" rx="8" stroke-width="1"/>
+  <rect class="field" x="32.5" y="278.5" width="383" height="43" rx="8" stroke-width="1"/>
+</svg>

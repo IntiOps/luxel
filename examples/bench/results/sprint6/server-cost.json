@@ -1,0 +1,451 @@
+{
+  "meta": {
+    "date": "2026-11-29T23:33:11.013Z",
+    "commit": "0d39b0a0bea4c9bdf63d0ee276cd6a1fc52f1a30",
+    "dirty": true,
+    "node": "v26.13.1",
+    "postgres": "PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "os": "linux 5.15.167.4-microsoft-standard-WSL2 x64",
+    "cpu": "Intel(R) Xeon(R) Platinum 8260 CPU @ 2.40GHz ×96",
+    "ramGiB": 94,
+    "loadAverageAtEnd": [
+      2.49,
+      1.86,
+      1.73
+    ],
+    "gpu": null,
+    "method": "sequential requests on one keep-alive connection; time = request sent → last body byte on localhost; CPU = server process user+system over the measured requests",
+    "breakdown": "second pass per target with AEGIS_SERVER_TIMING=1 (spans inside the server: session, query, token, projection, compress, send; remainder = the rest of the handler: the render of the baselines, routing and headers for Aegis); instrumented times are slightly higher than the pass of record",
+    "dynamicCompressionRule": "the same for every implementation (ADR-005): 200 responses of at least 1 KiB, Brotli quality 4 if accepted, else gzip 6; static files are precompressed at quality 11",
+    "s5Checkout": {
+      "examples": "/work/aegis-s5/examples",
+      "commit": "902dcc849272e9ece5c71cdee33ece1d2b066420"
+    },
+    "percentiles": "nearest rank"
+  },
+  "informative": "Sprint 6: no cost criterion (H-SLOT-COST of Sprint 5 stays REFUTED)",
+  "ratio": {
+    "metric": "p50 time per page view",
+    "aegisOverAstro": 0.681
+  },
+  "results": [
+    {
+      "name": "02-react-astro",
+      "informative": false,
+      "paths": [
+        "/secure-transfer"
+      ],
+      "requests": 1000,
+      "warmup": 100,
+      "ms": {
+        "p50": 3.385,
+        "p95": 4.395,
+        "mean": 3.534,
+        "min": 2.96,
+        "max": 10.442
+      },
+      "cpuMsPerView": 2.56,
+      "wallSeconds": 3.536,
+      "decodedBytesPerView": 6792,
+      "encodedBytesPerView": 2838
+    },
+    {
+      "name": "03-aegis-dom [slots]",
+      "informative": false,
+      "paths": [
+        "/dom/secure-transfer"
+      ],
+      "requests": 1000,
+      "warmup": 100,
+      "ms": {
+        "p50": 2.305,
+        "p95": 2.999,
+        "mean": 2.402,
+        "min": 1.787,
+        "max": 9.455
+      },
+      "cpuMsPerView": 1.13,
+      "wallSeconds": 2.404,
+      "decodedBytesPerView": 5469,
+      "encodedBytesPerView": 2212
+    },
+    {
+      "name": "03-aegis-dom [sprint5 model]",
+      "informative": true,
+      "paths": [
+        "/dom/secure-transfer"
+      ],
+      "requests": 1000,
+      "warmup": 100,
+      "ms": {
+        "p50": 1.71,
+        "p95": 2.164,
+        "mean": 1.785,
+        "min": 1.339,
+        "max": 7.658
+      },
+      "cpuMsPerView": 0.83,
+      "wallSeconds": 1.786,
+      "decodedBytesPerView": 2113,
+      "encodedBytesPerView": 926
+    },
+    {
+      "name": "03-aegis-dom device-panel [slots]",
+      "informative": true,
+      "paths": [
+        "/dom/device-panel"
+      ],
+      "requests": 1000,
+      "warmup": 100,
+      "ms": {
+        "p50": 2.946,
+        "p95": 3.463,
+        "mean": 3.019,
+        "min": 2.487,
+        "max": 9.814
+      },
+      "cpuMsPerView": 1.62,
+      "wallSeconds": 3.02,
+      "decodedBytesPerView": 8965,
+      "encodedBytesPerView": 2467
+    }
+  ],
+  "breakdowns": [
+    {
+      "name": "02-react-astro",
+      "informative": false,
+      "instrumentedMs": {
+        "p50": 3.179,
+        "p95": 4.04,
+        "mean": 3.324,
+        "min": 2.553,
+        "max": 10.447
+      },
+      "breakdown": {
+        "count": 1001,
+        "total": {
+          "p50": 2.5663620000000265,
+          "mean": 2.6809718431568315
+        },
+        "spans": {
+          "send": {
+            "p50": 0.03817799999978888,
+            "mean": 0.039449972027967586
+          },
+          "session": {
+            "p50": 0.00504399999999805,
+            "mean": 0.005424102897099952
+          },
+          "query": {
+            "p50": 0.8219910000000255,
+            "mean": 0.865841387612389
+          },
+          "compress": {
+            "p50": 0.6310929999999644,
+            "mean": 0.6576075354645375
+          }
+        },
+        "remainder": {
+          "p50": 1.0757619999994859,
+          "mean": 1.1126488451548373
+        }
+      }
+    },
+    {
+      "name": "03-aegis-dom [slots]",
+      "informative": false,
+      "instrumentedMs": {
+        "p50": 2.272,
+        "p95": 2.864,
+        "mean": 2.354,
+        "min": 1.758,
+        "max": 9.897
+      },
+      "breakdown": {
+        "count": 1001,
+        "total": {
+          "p50": 1.6335540000000037,
+          "mean": 1.676719099900101
+        },
+        "spans": {
+          "send": {
+            "p50": 0.07743300000015552,
+            "mean": 0.08297365234765205
+          },
+          "session": {
+            "p50": 0.0053310000000692526,
+            "mean": 0.005993758241774768
+          },
+          "query": {
+            "p50": 1.1176279999999679,
+            "mean": 1.1411152047952071
+          },
+          "token": {
+            "p50": 0.04328799999984767,
+            "mean": 0.04594270729270912
+          },
+          "projection": {
+            "p50": 0.0595829999997477,
+            "mean": 0.06437114885114975
+          },
+          "compress": {
+            "p50": 0.22397000000000844,
+            "mean": 0.2342116283716229
+          }
+        },
+        "remainder": {
+          "p50": 0.09499800000025971,
+          "mean": 0.10211099999998538
+        }
+      }
+    },
+    {
+      "name": "03-aegis-dom device-panel [slots]",
+      "informative": true,
+      "instrumentedMs": {
+        "p50": 2.901,
+        "p95": 3.46,
+        "mean": 2.976,
+        "min": 2.456,
+        "max": 7.41
+      },
+      "breakdown": {
+        "count": 1001,
+        "total": {
+          "p50": 2.208078999999998,
+          "mean": 2.267216074925076
+        },
+        "spans": {
+          "send": {
+            "p50": 0.08104700000012599,
+            "mean": 0.08432463236762758
+          },
+          "session": {
+            "p50": 0.005800999999792111,
+            "mean": 0.006362905094916258
+          },
+          "query": {
+            "p50": 1.4891690000000608,
+            "mean": 1.536956561438558
+          },
+          "token": {
+            "p50": 0.04540199999973993,
+            "mean": 0.04798253946053448
+          },
+          "projection": {
+            "p50": 0.08761900000035894,
+            "mean": 0.09251951748250861
+          },
+          "compress": {
+            "p50": 0.24302599999964514,
+            "mean": 0.2570573606393566
+          }
+        },
+        "remainder": {
+          "p50": 0.22937299999966854,
+          "mean": 0.24201255844157418
+        }
+      }
+    }
+  ],
+  "compression": [
+    {
+      "name": "02-react-astro",
+      "identityBytes": 6792,
+      "codecs": [
+        {
+          "codec": "br q1",
+          "bytes": 3174,
+          "msPerPage": 0.0537
+        },
+        {
+          "codec": "br q2",
+          "bytes": 3043,
+          "msPerPage": 0.0941
+        },
+        {
+          "codec": "br q3",
+          "bytes": 3020,
+          "msPerPage": 0.1555
+        },
+        {
+          "codec": "br q4",
+          "bytes": 2837,
+          "msPerPage": 0.2124
+        },
+        {
+          "codec": "br q5",
+          "bytes": 2648,
+          "msPerPage": 0.271
+        },
+        {
+          "codec": "br q6",
+          "bytes": 2640,
+          "msPerPage": 0.4051
+        },
+        {
+          "codec": "br q7",
+          "bytes": 2640,
+          "msPerPage": 0.381
+        },
+        {
+          "codec": "br q8",
+          "bytes": 2640,
+          "msPerPage": 0.3737
+        },
+        {
+          "codec": "br q9",
+          "bytes": 2637,
+          "msPerPage": 4.903
+        },
+        {
+          "codec": "br q10",
+          "bytes": 2494,
+          "msPerPage": 4.7192
+        },
+        {
+          "codec": "br q11",
+          "bytes": 2424,
+          "msPerPage": 9.9372
+        },
+        {
+          "codec": "gzip 6",
+          "bytes": 2872,
+          "msPerPage": 0.1207
+        }
+      ]
+    },
+    {
+      "name": "03-aegis-dom [slots]",
+      "identityBytes": 5469,
+      "codecs": [
+        {
+          "codec": "br q1",
+          "bytes": 2573,
+          "msPerPage": 0.037
+        },
+        {
+          "codec": "br q2",
+          "bytes": 2462,
+          "msPerPage": 0.0773
+        },
+        {
+          "codec": "br q3",
+          "bytes": 2403,
+          "msPerPage": 0.089
+        },
+        {
+          "codec": "br q4",
+          "bytes": 2219,
+          "msPerPage": 0.1473
+        },
+        {
+          "codec": "br q5",
+          "bytes": 2072,
+          "msPerPage": 0.2015
+        },
+        {
+          "codec": "br q6",
+          "bytes": 2072,
+          "msPerPage": 0.2078
+        },
+        {
+          "codec": "br q7",
+          "bytes": 2075,
+          "msPerPage": 0.2445
+        },
+        {
+          "codec": "br q8",
+          "bytes": 2075,
+          "msPerPage": 0.2524
+        },
+        {
+          "codec": "br q9",
+          "bytes": 2064,
+          "msPerPage": 4.3472
+        },
+        {
+          "codec": "br q10",
+          "bytes": 1957,
+          "msPerPage": 4.4049
+        },
+        {
+          "codec": "br q11",
+          "bytes": 1894,
+          "msPerPage": 7.5373
+        },
+        {
+          "codec": "gzip 6",
+          "bytes": 2348,
+          "msPerPage": 0.0904
+        }
+      ]
+    },
+    {
+      "name": "03-aegis-dom device-panel [slots]",
+      "identityBytes": 8965,
+      "codecs": [
+        {
+          "codec": "br q1",
+          "bytes": 2821,
+          "msPerPage": 0.0407
+        },
+        {
+          "codec": "br q2",
+          "bytes": 2682,
+          "msPerPage": 0.0819
+        },
+        {
+          "codec": "br q3",
+          "bytes": 2615,
+          "msPerPage": 0.1101
+        },
+        {
+          "codec": "br q4",
+          "bytes": 2463,
+          "msPerPage": 0.1694
+        },
+        {
+          "codec": "br q5",
+          "bytes": 2306,
+          "msPerPage": 0.2344
+        },
+        {
+          "codec": "br q6",
+          "bytes": 2306,
+          "msPerPage": 0.2567
+        },
+        {
+          "codec": "br q7",
+          "bytes": 2304,
+          "msPerPage": 0.2975
+        },
+        {
+          "codec": "br q8",
+          "bytes": 2304,
+          "msPerPage": 0.3045
+        },
+        {
+          "codec": "br q9",
+          "bytes": 2294,
+          "msPerPage": 4.151
+        },
+        {
+          "codec": "br q10",
+          "bytes": 2182,
+          "msPerPage": 4.969
+        },
+        {
+          "codec": "br q11",
+          "bytes": 2138,
+          "msPerPage": 13.6843
+        },
+        {
+          "codec": "gzip 6",
+          "bytes": 2586,
+          "msPerPage": 0.1151
+        }
+      ]
+    }
+  ]
+}

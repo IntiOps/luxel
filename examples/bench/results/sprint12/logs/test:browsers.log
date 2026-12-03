@@ -1,0 +1,16 @@
+
+> test:browsers
+> playwright test -c tests/browsers/playwright.config.mjs
+
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › tests/browsers/static-login.spec.mjs:37:1 › the engine sends Fetch Metadata on the static form and signs in (309ms)
+  ✓  2 [chromium] › tests/browsers/static-login.spec.mjs:68:1 › a client without Fetch Metadata is refused with a message that names the reason (16ms)
+  ✓  3 [firefox] › tests/browsers/static-login.spec.mjs:37:1 › the engine sends Fetch Metadata on the static form and signs in (1.6s)
+  -  4 [firefox] › tests/browsers/static-login.spec.mjs:68:1 › a client without Fetch Metadata is refused with a message that names the reason
+  ✓  5 [webkit] › tests/browsers/static-login.spec.mjs:37:1 › the engine sends Fetch Metadata on the static form and signs in (1.4s)
+  -  6 [webkit] › tests/browsers/static-login.spec.mjs:68:1 › a client without Fetch Metadata is refused with a message that names the reason
+
+  2 skipped
+  4 passed (7.8s)

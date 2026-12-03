@@ -1,0 +1,44 @@
+{
+  "name": "luxel",
+  "private": true,
+  "description": "Luxel framework (SAVPA / VSA). The comparison lab lives in examples/, with its own workspace.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -b && npm run bundle -w @luxel-framework/runtime && npm run build:examples",
+    "build:examples": "npm --prefix examples run build",
+    "typecheck": "tsc -b",
+    "lint": "biome lint packages tests scripts && node scripts/lint-rules.mjs",
+    "test": "npm run test:unit && npm run test:conformance && npm run test:security && npm run test:consistency && npm run test:e2e",
+    "test:unit": "node --test --test-concurrency=1 \"packages/*/dist/test/**/*.test.js\" \"scripts/*.test.mjs\"",
+    "test:security": "node --test --test-concurrency=1 \"tests/security/**/*.test.mjs\"",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "test:conformance": "node --test tests/conformance/",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.mjs && playwright test -c tests/e2e/playwright.serial.config.mjs",
+    "test:tamper": "playwright test -c tests/tamper/playwright.config.mjs",
+    "test:a11y": "playwright test -c tests/a11y/playwright.config.mjs",
+    "bench:phase0": "npm --prefix examples run bench:phase0",
+    "verify:clean": "node scripts/verify-clean.mjs",
+    "test:consistency": "node --test --test-force-exit --test-concurrency=1 \"tests/consistency/**/*.test.mjs\"",
+    "test:cluster": "node --test --test-force-exit --test-concurrency=1 \"tests/cluster/**/*.test.mjs\"",
+    "test:e2e:cluster": "LUXEL_E2E_CLUSTER=1 npm run test:e2e",
+    "test:sessions": "node --test --test-force-exit --test-concurrency=1 \"tests/sessions/**/*.test.mjs\"",
+    "pack:local": "node scripts/pack-local.mjs",
+    "test:browsers": "playwright test -c tests/browsers/playwright.config.mjs",
+    "site:build": "node site/scripts/generate.mjs && node packages/cli/dist/src/cli.js build --root site && node packages/cli/dist/src/cli.js check --root site",
+    "site:start": "cd site && node ../packages/gateway/dist/src/cli.js luxel.config.json"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

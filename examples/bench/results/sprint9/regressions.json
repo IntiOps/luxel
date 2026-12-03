@@ -1,0 +1,2650 @@
+{
+  "criteria": {
+    "H-BOOT-ARCH": {
+      "aegisColdFvp": 213.4,
+      "controls": {
+        "02-react-astro-css": 209.5,
+        "05-htmx-css": 201.4,
+        "04-vanilla-css": 581.2
+      },
+      "originals": {
+        "02-react-astro": 365.6,
+        "05-htmx": 365.3,
+        "04-vanilla": 595.762
+      },
+      "best": "05-htmx-css",
+      "ratio": 1.0595829195630586,
+      "verdict": "PARTIALLY VERIFIED"
+    },
+    "H-BOOT v3": {
+      "aegisColdFvp": 213.4,
+      "astroColdFvp": 365.6,
+      "ratio": 0.5836980306345733,
+      "verdict": "HOLDS"
+    },
+    "H-INTERACTIVE v2": {
+      "aegis": 277.5,
+      "astro": 863.2000000953674,
+      "verdict": "VERIFIED"
+    },
+    "Scenario A downloads": {
+      "executables": null,
+      "inlineScripts": null,
+      "coreOnly": null
+    },
+    "H-WIRE-A": {
+      "aegis": 1182.84,
+      "json": {
+        "01-react-spa": 1176.92,
+        "02-react-astro": 1176.92,
+        "04-vanilla": 1176.92
+      },
+      "htmx": 1870.76,
+      "verdict": "PARTIALLY VERIFIED"
+    },
+    "H-WIRE-D": {
+      "dBar": 1248.68,
+      "fBar": 1625.14,
+      "verdict": "VERIFIED"
+    },
+    "H-STREAM": {
+      "30": {
+        "aegis": 257.1,
+        "controls": {
+          "02-react-astro-css": 234.6,
+          "05-htmx-css": 224.3,
+          "04-vanilla-css": 637.994
+        },
+        "best": "05-htmx-css",
+        "ratio": 1.1462327240303165
+      },
+      "100": {
+        "aegis": 329.9,
+        "controls": {
+          "02-react-astro-css": 293.364,
+          "05-htmx-css": 276.1,
+          "04-vanilla-css": 710
+        },
+        "best": "05-htmx-css",
+        "ratio": 1.1948569358927923
+      },
+      "verdict": "REFUTED"
+    },
+    "H-CSS-CRITICAL": {
+      "cobranza": 209.6,
+      "guide": 210.7,
+      "agencies": 216.2,
+      "ratios": {
+        "guide": 1.0052480916030535,
+        "agencies": 1.0314885496183206
+      },
+      "clsP95Max": 0,
+      "verdict": "VERIFIED"
+    },
+    "H-DASH (bytes)": {
+      "aegis": 1314,
+      "baselines": {
+        "01-react-spa": 1491,
+        "02-react-astro": 1490,
+        "02-react-astro-css": 1490,
+        "04-vanilla": 1493,
+        "04-vanilla-css": 1491,
+        "05-htmx": 1952,
+        "05-htmx-css": 1951
+      },
+      "best": "02-react-astro",
+      "ratio": 0.8818791946308725,
+      "withoutChange": {
+        "01-react-spa": 874,
+        "02-react-astro": 874,
+        "02-react-astro-css": 874,
+        "04-vanilla": 874,
+        "04-vanilla-css": 874,
+        "05-htmx": 981,
+        "05-htmx-css": 981,
+        "03-aegis-dom": 1076
+      },
+      "verdict": "VERIFIED",
+      "note": "the \"no value changes without the server\" half is the E2E (tests/e2e/sprint8.spec.mjs)"
+    },
+    "H-TRANSACTIONS": {
+      "ops": {
+        "change page": {
+          "aegis": 2392,
+          "best": "01-react-spa",
+          "bestBytes": 2423,
+          "ratio": 0.987205943045811
+        },
+        "search": {
+          "aegis": 1987,
+          "best": "01-react-spa",
+          "bestBytes": 1868,
+          "ratio": 1.0637044967880085
+        },
+        "sort": {
+          "aegis": 2049,
+          "best": "01-react-spa",
+          "bestBytes": 1930,
+          "ratio": 1.061658031088083
+        }
+      },
+      "coldFvp30": {
+        "aegis": 304.9,
+        "controls": {
+          "02-react-astro-css": 265.932,
+          "05-htmx-css": 224.3,
+          "04-vanilla-css": 670.426
+        },
+        "best": "05-htmx-css",
+        "ratio": 1.3593401694159606
+      },
+      "verdict": "REFUTED",
+      "note": "equivalence E2E: tests/e2e/scenarios-bc.spec.mjs"
+    },
+    "H-INTERACTIVE-B-C": {
+      "dashboard": {
+        "aegis": 300.7000000476837,
+        "astroControl": 721.6000000953675,
+        "ratio": 0.41671286032142857
+      },
+      "transactions": {
+        "aegis": 338.69999980926514,
+        "astroControl": 731.0000000953675,
+        "ratio": 0.4633378929754826
+      },
+      "verdict": "VERIFIED"
+    }
+  },
+  "tables": {
+    "ops bytes-only (bytes)": {
+      "03-aegis-dom guide": {
+        "add a line": {
+          "wire": {
+            "p50": 1164,
+            "p95": 1164,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 3.9,
+            "p95": 6.5,
+            "n": 5
+          }
+        },
+        "recalculate a line": {
+          "wire": {
+            "p50": 1147,
+            "p95": 1147,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 4.1,
+            "p95": 4.6,
+            "n": 5
+          }
+        },
+        "remove a line": {
+          "wire": {
+            "p50": 1151,
+            "p95": 1151,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 3.4,
+            "p95": 4.1,
+            "n": 5
+          }
+        },
+        "search agencies": {
+          "wire": {
+            "p50": 1086,
+            "p95": 1086,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 3,
+            "p95": 3.1,
+            "n": 5
+          }
+        }
+      },
+      "03-aegis-dom agencies": {
+        "paginate": {
+          "wire": {
+            "p50": 1488,
+            "p95": 1488,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 3.7,
+            "p95": 7.8,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1700,
+            "p95": 1701,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 3.4,
+            "p95": 3.7,
+            "n": 5
+          }
+        },
+        "row action (toggle)": {
+          "wire": {
+            "p50": 1236,
+            "p95": 1238,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 5.3,
+            "p95": 7.2,
+            "n": 5
+          }
+        }
+      },
+      "03-aegis-dom cobranza": {
+        "update the chart (2025)": {
+          "wire": {
+            "p50": 1654,
+            "p95": 1654,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 5,
+            "p95": 5.8,
+            "n": 5
+          }
+        },
+        "update the chart (2026)": {
+          "wire": {
+            "p50": 1584,
+            "p95": 1584,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 4.8,
+            "p95": 5.3,
+            "n": 5
+          }
+        }
+      },
+      "01-react-spa dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 874,
+            "p95": 874,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 18.8,
+            "p95": 20,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1491,
+            "p95": 1514,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 20.6,
+            "p95": 21.6,
+            "n": 5
+          }
+        }
+      },
+      "01-react-spa transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2423,
+            "p95": 2431,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 22.7,
+            "p95": 31.2,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1868,
+            "p95": 1868,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 24.2,
+            "p95": 28.6,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 1930,
+            "p95": 1930,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 21.7,
+            "p95": 22.4,
+            "n": 5
+          }
+        }
+      },
+      "02-react-astro dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 874,
+            "p95": 874,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 18.9,
+            "p95": 22.7,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1490,
+            "p95": 1513,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 20.8,
+            "p95": 21.8,
+            "n": 5
+          }
+        }
+      },
+      "02-react-astro transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2423,
+            "p95": 2431,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 24,
+            "p95": 24.9,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1868,
+            "p95": 1868,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 22.1,
+            "p95": 23.2,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 1930,
+            "p95": 1930,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 21,
+            "p95": 23.8,
+            "n": 5
+          }
+        }
+      },
+      "02-react-astro-css dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 874,
+            "p95": 874,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 18.6,
+            "p95": 20.4,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1490,
+            "p95": 1514,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 20.2,
+            "p95": 21.8,
+            "n": 5
+          }
+        }
+      },
+      "02-react-astro-css transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2423,
+            "p95": 2431,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 24.9,
+            "p95": 27.5,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1868,
+            "p95": 1868,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 21.7,
+            "p95": 23.2,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 1930,
+            "p95": 1930,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 21.7,
+            "p95": 23.9,
+            "n": 5
+          }
+        }
+      },
+      "04-vanilla dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 874,
+            "p95": 874,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 19.2,
+            "p95": 19.6,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1493,
+            "p95": 1514,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 19.8,
+            "p95": 20.1,
+            "n": 5
+          }
+        }
+      },
+      "04-vanilla transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2423,
+            "p95": 2431,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 23.2,
+            "p95": 25.3,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1868,
+            "p95": 1868,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 22.5,
+            "p95": 24.3,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 1930,
+            "p95": 1930,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 21,
+            "p95": 22.3,
+            "n": 5
+          }
+        }
+      },
+      "04-vanilla-css dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 874,
+            "p95": 874,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 18.7,
+            "p95": 22.6,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1491,
+            "p95": 1514,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 19.7,
+            "p95": 24.2,
+            "n": 5
+          }
+        }
+      },
+      "04-vanilla-css transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2423,
+            "p95": 2431,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 23.1,
+            "p95": 28.2,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1868,
+            "p95": 1868,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 21.9,
+            "p95": 25.7,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 1930,
+            "p95": 1930,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 20.8,
+            "p95": 21.6,
+            "n": 5
+          }
+        }
+      },
+      "05-htmx dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 981,
+            "p95": 981,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 18.8,
+            "p95": 19.9,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1952,
+            "p95": 1971,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 20.5,
+            "p95": 23.5,
+            "n": 5
+          }
+        }
+      },
+      "05-htmx transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2548,
+            "p95": 2560,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 24.5,
+            "p95": 26.9,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 2102,
+            "p95": 2102,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 22,
+            "p95": 23.9,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 2153,
+            "p95": 2153,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 21.2,
+            "p95": 22,
+            "n": 5
+          }
+        }
+      },
+      "05-htmx-css dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 981,
+            "p95": 981,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 19.6,
+            "p95": 24.9,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1951,
+            "p95": 1970,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 20.7,
+            "p95": 21.2,
+            "n": 5
+          }
+        }
+      },
+      "05-htmx-css transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2548,
+            "p95": 2560,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 23.2,
+            "p95": 24.1,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 2102,
+            "p95": 2102,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 22.8,
+            "p95": 23.4,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 2153,
+            "p95": 2153,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 21.8,
+            "p95": 24.1,
+            "n": 5
+          }
+        }
+      },
+      "03-aegis-dom dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 1076,
+            "p95": 1076,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 17.6,
+            "p95": 18.5,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1314,
+            "p95": 1315,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 18,
+            "p95": 19.9,
+            "n": 5
+          }
+        }
+      },
+      "03-aegis-dom transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2392,
+            "p95": 2403,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 25.3,
+            "p95": 43.2,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1987,
+            "p95": 1987,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 22.7,
+            "p95": 30.6,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 2049,
+            "p95": 2049,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 21.7,
+            "p95": 23.8,
+            "n": 5
+          }
+        }
+      }
+    },
+    "ops 4G + CPU ×4 (round trip)": {
+      "03-aegis-dom guide": {
+        "add a line": {
+          "wire": {
+            "p50": 1164,
+            "p95": 1164,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 174,
+            "p95": 175.3,
+            "n": 5
+          }
+        },
+        "recalculate a line": {
+          "wire": {
+            "p50": 1147,
+            "p95": 1147,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 167.3,
+            "p95": 171.5,
+            "n": 5
+          }
+        },
+        "remove a line": {
+          "wire": {
+            "p50": 1151,
+            "p95": 1151,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 169.6,
+            "p95": 174.1,
+            "n": 5
+          }
+        },
+        "search agencies": {
+          "wire": {
+            "p50": 1086,
+            "p95": 1086,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 170.3,
+            "p95": 172.7,
+            "n": 5
+          }
+        }
+      },
+      "03-aegis-dom agencies": {
+        "paginate": {
+          "wire": {
+            "p50": 1488,
+            "p95": 1488,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 162.1,
+            "p95": 168.8,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1700,
+            "p95": 1701,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 165.6,
+            "p95": 172.8,
+            "n": 5
+          }
+        },
+        "row action (toggle)": {
+          "wire": {
+            "p50": 1236,
+            "p95": 1238,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 166.9,
+            "p95": 176.5,
+            "n": 5
+          }
+        }
+      },
+      "03-aegis-dom cobranza": {
+        "update the chart (2025)": {
+          "wire": {
+            "p50": 1654,
+            "p95": 1654,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 162.3,
+            "p95": 168.4,
+            "n": 5
+          }
+        },
+        "update the chart (2026)": {
+          "wire": {
+            "p50": 1584,
+            "p95": 1584,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 169.5,
+            "p95": 172.3,
+            "n": 5
+          }
+        }
+      },
+      "01-react-spa dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 874,
+            "p95": 874,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 157.8,
+            "p95": 159.7,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1460,
+            "p95": 1496,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 157.4,
+            "p95": 158.3,
+            "n": 5
+          }
+        }
+      },
+      "01-react-spa transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2406,
+            "p95": 2430,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 160.8,
+            "p95": 167.1,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1868,
+            "p95": 1868,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 157.1,
+            "p95": 159.1,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 1930,
+            "p95": 1930,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 155.7,
+            "p95": 159.5,
+            "n": 5
+          }
+        }
+      },
+      "02-react-astro dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 874,
+            "p95": 874,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 155.8,
+            "p95": 157.5,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1458,
+            "p95": 1495,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 155.6,
+            "p95": 156.9,
+            "n": 5
+          }
+        }
+      },
+      "02-react-astro transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2406,
+            "p95": 2430,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 162.6,
+            "p95": 166.4,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1868,
+            "p95": 1868,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 156.1,
+            "p95": 159.3,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 1930,
+            "p95": 1930,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 156.3,
+            "p95": 159.1,
+            "n": 5
+          }
+        }
+      },
+      "02-react-astro-css dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 874,
+            "p95": 874,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 155.2,
+            "p95": 160,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1459,
+            "p95": 1495,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 159.5,
+            "p95": 159.9,
+            "n": 5
+          }
+        }
+      },
+      "02-react-astro-css transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2406,
+            "p95": 2430,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 166.2,
+            "p95": 166.7,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1868,
+            "p95": 1868,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 155.5,
+            "p95": 159.1,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 1930,
+            "p95": 1930,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 158.3,
+            "p95": 159.8,
+            "n": 5
+          }
+        }
+      },
+      "04-vanilla dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 874,
+            "p95": 874,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 156.4,
+            "p95": 158.8,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1458,
+            "p95": 1497,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 156.1,
+            "p95": 161.5,
+            "n": 5
+          }
+        }
+      },
+      "04-vanilla transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2406,
+            "p95": 2430,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 165.5,
+            "p95": 166.4,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1868,
+            "p95": 1868,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 156.1,
+            "p95": 160.7,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 1930,
+            "p95": 1930,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 157.1,
+            "p95": 159.8,
+            "n": 5
+          }
+        }
+      },
+      "04-vanilla-css dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 874,
+            "p95": 874,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 156.1,
+            "p95": 161.2,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1458,
+            "p95": 1496,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 159.7,
+            "p95": 160.6,
+            "n": 5
+          }
+        }
+      },
+      "04-vanilla-css transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2406,
+            "p95": 2430,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 163.2,
+            "p95": 167.6,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1868,
+            "p95": 1868,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 157.5,
+            "p95": 158.7,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 1930,
+            "p95": 1930,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 156,
+            "p95": 159.2,
+            "n": 5
+          }
+        }
+      },
+      "05-htmx dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 981,
+            "p95": 981,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 154.7,
+            "p95": 159.3,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1907,
+            "p95": 1953,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 157,
+            "p95": 158.6,
+            "n": 5
+          }
+        }
+      },
+      "05-htmx transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2547,
+            "p95": 2560,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 167.6,
+            "p95": 168.4,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 2102,
+            "p95": 2102,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 155.2,
+            "p95": 158.6,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 2153,
+            "p95": 2153,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 154.2,
+            "p95": 158.7,
+            "n": 5
+          }
+        }
+      },
+      "05-htmx-css dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 981,
+            "p95": 981,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 154,
+            "p95": 159.2,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1908,
+            "p95": 1952,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 156.2,
+            "p95": 157,
+            "n": 5
+          }
+        }
+      },
+      "05-htmx-css transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2547,
+            "p95": 2560,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 166.6,
+            "p95": 169.5,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 2102,
+            "p95": 2102,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 155.2,
+            "p95": 160.8,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 2153,
+            "p95": 2153,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 156.1,
+            "p95": 159.3,
+            "n": 5
+          }
+        }
+      },
+      "03-aegis-dom dashboard": {
+        "refresh without change": {
+          "wire": {
+            "p50": 1076,
+            "p95": 1076,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 161.2,
+            "p95": 176.7,
+            "n": 5
+          }
+        },
+        "refresh with change": {
+          "wire": {
+            "p50": 1314,
+            "p95": 1315,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 161.4,
+            "p95": 175.2,
+            "n": 5
+          }
+        }
+      },
+      "03-aegis-dom transactions": {
+        "change page": {
+          "wire": {
+            "p50": 2389,
+            "p95": 2403,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 174.7,
+            "p95": 178.3,
+            "n": 5
+          }
+        },
+        "search": {
+          "wire": {
+            "p50": 1987,
+            "p95": 1987,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 166.2,
+            "p95": 168.5,
+            "n": 5
+          }
+        },
+        "sort": {
+          "wire": {
+            "p50": 2049,
+            "p95": 2049,
+            "n": 5
+          },
+          "requests": {
+            "p50": 1,
+            "p95": 1,
+            "n": 5
+          },
+          "ms": {
+            "p50": 167.2,
+            "p95": 170.2,
+            "n": 5
+          }
+        }
+      },
+      "01-react-spa dashboard @30ms": {},
+      "01-react-spa transactions @30ms": {},
+      "01-react-spa @30ms": {},
+      "02-react-astro dashboard @30ms": {},
+      "02-react-astro transactions @30ms": {},
+      "02-react-astro @30ms": {},
+      "02-react-astro-css dashboard @30ms": {},
+      "02-react-astro-css transactions @30ms": {},
+      "02-react-astro-css @30ms": {},
+      "04-vanilla dashboard @30ms": {},
+      "04-vanilla transactions @30ms": {},
+      "04-vanilla @30ms": {},
+      "04-vanilla-css dashboard @30ms": {},
+      "04-vanilla-css transactions @30ms": {},
+      "04-vanilla-css @30ms": {},
+      "05-htmx dashboard @30ms": {},
+      "05-htmx transactions @30ms": {},
+      "05-htmx @30ms": {},
+      "05-htmx-css dashboard @30ms": {},
+      "05-htmx-css transactions @30ms": {},
+      "05-htmx-css @30ms": {},
+      "03-aegis-dom dashboard @30ms": {},
+      "03-aegis-dom transactions @30ms": {},
+      "03-aegis-dom @30ms": {},
+      "03-aegis-dom guide @30ms": {},
+      "03-aegis-dom agencies @30ms": {},
+      "01-react-spa dashboard @100ms": {},
+      "01-react-spa transactions @100ms": {},
+      "01-react-spa @100ms": {},
+      "02-react-astro dashboard @100ms": {},
+      "02-react-astro transactions @100ms": {},
+      "02-react-astro @100ms": {},
+      "02-react-astro-css dashboard @100ms": {},
+      "02-react-astro-css transactions @100ms": {},
+      "02-react-astro-css @100ms": {},
+      "04-vanilla dashboard @100ms": {},
+      "04-vanilla transactions @100ms": {},
+      "04-vanilla @100ms": {},
+      "04-vanilla-css dashboard @100ms": {},
+      "04-vanilla-css transactions @100ms": {},
+      "04-vanilla-css @100ms": {},
+      "05-htmx dashboard @100ms": {},
+      "05-htmx transactions @100ms": {},
+      "05-htmx @100ms": {},
+      "05-htmx-css dashboard @100ms": {},
+      "05-htmx-css transactions @100ms": {},
+      "05-htmx-css @100ms": {},
+      "03-aegis-dom dashboard @100ms": {},
+      "03-aegis-dom transactions @100ms": {},
+      "03-aegis-dom @100ms": {},
+      "03-aegis-dom guide @100ms": {},
+      "03-aegis-dom agencies @100ms": {}
+    },
+    "infoMin": {
+      "01-react-spa": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 77358,
+            "p95": 77358
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 82062,
+            "p95": 82062
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 99713,
+            "p95": 99713
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 193874,
+            "p95": 193874
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 4831,
+            "p95": 4831
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 9535,
+            "p95": 9535
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 27186,
+            "p95": 27186
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 121347,
+            "p95": 121347
+          }
+        }
+      },
+      "02-react-astro": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 83752,
+            "p95": 83753
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 88456,
+            "p95": 88457
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 106107,
+            "p95": 106108
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 200268,
+            "p95": 200269
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 5961,
+            "p95": 5961
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 10665,
+            "p95": 10665
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 28316,
+            "p95": 28316
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 122477,
+            "p95": 122477
+          }
+        }
+      },
+      "04-vanilla": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 12992,
+            "p95": 12992
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 17696,
+            "p95": 17696
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 35347,
+            "p95": 35347
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 129508,
+            "p95": 129508
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 7545,
+            "p95": 7545
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 12249,
+            "p95": 12249
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 29900,
+            "p95": 29900
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 124061,
+            "p95": 124061
+          }
+        }
+      },
+      "05-htmx": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 26793,
+            "p95": 26798
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 34268,
+            "p95": 34273
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 62322,
+            "p95": 62329
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 212039,
+            "p95": 212064
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 8151,
+            "p95": 8154
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 15626,
+            "p95": 15629
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 43681,
+            "p95": 43708
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 193360,
+            "p95": 193477
+          }
+        }
+      },
+      "05-htmx device-panel": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 28665,
+            "p95": 28677
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 35161,
+            "p95": 35173
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 59506,
+            "p95": 59556
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 189540,
+            "p95": 189780
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 9624,
+            "p95": 9638
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 16120,
+            "p95": 16134
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 40465,
+            "p95": 40517
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 170499,
+            "p95": 170741
+          }
+        }
+      },
+      "02-react-astro-css": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 81919,
+            "p95": 81925
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 86623,
+            "p95": 86629
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 104274,
+            "p95": 104280
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 198435,
+            "p95": 198441
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 7481,
+            "p95": 7484
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 12185,
+            "p95": 12188
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 29836,
+            "p95": 29839
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 123997,
+            "p95": 124000
+          }
+        }
+      },
+      "04-vanilla-css": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 9785,
+            "p95": 9785
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 14489,
+            "p95": 14489
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 32140,
+            "p95": 32140
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 126301,
+            "p95": 126301
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 6331,
+            "p95": 6331
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 11035,
+            "p95": 11035
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 28686,
+            "p95": 28686
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 122847,
+            "p95": 122847
+          }
+        }
+      },
+      "05-htmx-css": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 23960,
+            "p95": 23963
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 31423,
+            "p95": 31436
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 59453,
+            "p95": 59494
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 209062,
+            "p95": 209191
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 8310,
+            "p95": 8311
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 15775,
+            "p95": 15780
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 43819,
+            "p95": 43841
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 193441,
+            "p95": 193533
+          }
+        }
+      },
+      "05-htmx-css device-panel": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 24096,
+            "p95": 24102
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 30592,
+            "p95": 30598
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 54937,
+            "p95": 54981
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 184972,
+            "p95": 185205
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 8451,
+            "p95": 8462
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 14947,
+            "p95": 14958
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 39292,
+            "p95": 39341
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 169326,
+            "p95": 169565
+          }
+        }
+      },
+      "03-aegis-dom": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 16994,
+            "p95": 16996
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 21718,
+            "p95": 21720
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 39455,
+            "p95": 39457
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 134097,
+            "p95": 134099
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 4886,
+            "p95": 4891
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 9610,
+            "p95": 9615
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 27347,
+            "p95": 27352
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 121989,
+            "p95": 122008
+          }
+        }
+      },
+      "03-aegis-dom device-panel": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 19637,
+            "p95": 19642
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 24620,
+            "p95": 24631
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 43321,
+            "p95": 43330
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 143246,
+            "p95": 143351
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 5334,
+            "p95": 5338
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 10325,
+            "p95": 10329
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 29024,
+            "p95": 29064
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 128940,
+            "p95": 129160
+          }
+        }
+      },
+      "03-aegis-visual": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 33782,
+            "p95": 33782
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 38506,
+            "p95": 38506
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 56243,
+            "p95": 56243
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 150885,
+            "p95": 150885
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 4088,
+            "p95": 4088
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 8812,
+            "p95": 8812
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 26549,
+            "p95": 26549
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 121191,
+            "p95": 121212
+          }
+        }
+      },
+      "03-aegis-visual device-panel": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 36139,
+            "p95": 36149
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 41124,
+            "p95": 41137
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 59828,
+            "p95": 59836
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 159745,
+            "p95": 159860
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 4572,
+            "p95": 4588
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 9563,
+            "p95": 9579
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 28262,
+            "p95": 28314
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 128178,
+            "p95": 128410
+          }
+        }
+      },
+      "03-aegis-visual-pure": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 31089,
+            "p95": 31089
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 35813,
+            "p95": 35813
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 53550,
+            "p95": 53550
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 148192,
+            "p95": 148192
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 4039,
+            "p95": 4039
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 8763,
+            "p95": 8763
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 26500,
+            "p95": 26500
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 121142,
+            "p95": 121163
+          }
+        }
+      },
+      "03-aegis-visual-pure device-panel": {
+        "cold": {
+          "B(1)": {
+            "n": 5,
+            "p50": 33454,
+            "p95": 33461
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 38436,
+            "p95": 38451
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 57140,
+            "p95": 57150
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 157060,
+            "p95": 157174
+          }
+        },
+        "warm": {
+          "B(1)": {
+            "n": 5,
+            "p50": 4524,
+            "p95": 4541
+          },
+          "B(5)": {
+            "n": 5,
+            "p50": 9515,
+            "p95": 9532
+          },
+          "B(20)": {
+            "n": 5,
+            "p50": 28214,
+            "p95": 28267
+          },
+          "B(100)": {
+            "n": 5,
+            "p50": 128130,
+            "p95": 128363
+          }
+        }
+      }
+    }
+  }
+}

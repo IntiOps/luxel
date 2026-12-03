@@ -1,0 +1,9 @@
+{
+  "description": "Incompatible protocol requires full sync",
+  "migratedFrom": "valid/18-error-incompatible.json (0.5 ErrorResponse)",
+  "message": {
+    "e": "INCOMPATIBLE",
+    "m": "Versión no soportada.",
+    "r": "full-sync"
+  }
+}

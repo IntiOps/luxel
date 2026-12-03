@@ -1,0 +1,10 @@
+{
+  "description": "STATE_CONFLICT must ask for refresh",
+  "migratedFrom": "invalid/37-conflict-wrong-recovery.json (0.5 ErrorResponse)",
+  "message": {
+    "e": "STATE_CONFLICT",
+    "m": "x",
+    "r": "none"
+  },
+  "expect": "refresh"
+}

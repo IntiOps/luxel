@@ -1,0 +1,154 @@
+{
+  "headers": {
+    "pages": [
+      {
+        "path": "/dom/secure-transfer",
+        "framing": {
+          "streamed": "chunked",
+          "plain": "length"
+        }
+      },
+      {
+        "path": "/dom/device-panel",
+        "framing": {
+          "streamed": "chunked",
+          "plain": "length"
+        }
+      },
+      {
+        "path": "/dom/guide",
+        "framing": {
+          "streamed": "chunked",
+          "plain": "length"
+        }
+      },
+      {
+        "path": "/dom/agencies",
+        "framing": {
+          "streamed": "chunked",
+          "plain": "length"
+        }
+      },
+      {
+        "path": "/dom/cobranza",
+        "framing": {
+          "streamed": "chunked",
+          "plain": "length"
+        }
+      },
+      {
+        "path": "/dom/cobranza-en",
+        "framing": {
+          "streamed": "chunked",
+          "plain": "length"
+        }
+      },
+      {
+        "path": "/dom/dashboard",
+        "framing": {
+          "streamed": "chunked",
+          "plain": "length"
+        }
+      },
+      {
+        "path": "/dom/transactions",
+        "framing": {
+          "streamed": "chunked",
+          "plain": "length"
+        }
+      },
+      {
+        "path": "/dom/multi",
+        "framing": {
+          "streamed": "chunked",
+          "plain": "length"
+        }
+      },
+      {
+        "path": "/dom/login",
+        "framing": {
+          "streamed": "chunked",
+          "plain": "length"
+        }
+      }
+    ],
+    "ignored": [
+      "date",
+      "content-length",
+      "transfer-encoding",
+      "connection",
+      "keep-alive",
+      "set-cookie (a new anonymous session id on /dom/login)"
+    ]
+  },
+  "earlyPart": [
+    {
+      "path": "/dom/dashboard",
+      "earlyBytes": 4180,
+      "firstChunkMs": 11,
+      "restMs": 2879
+    },
+    {
+      "path": "/dom/transactions",
+      "earlyBytes": 4246,
+      "firstChunkMs": 1,
+      "restMs": 415
+    },
+    {
+      "path": "/dom/agencies",
+      "earlyBytes": 4537,
+      "firstChunkMs": 1,
+      "restMs": 405
+    },
+    {
+      "path": "/dom/secure-transfer",
+      "earlyBytes": 3583,
+      "firstChunkMs": 1,
+      "restMs": 404
+    }
+  ],
+  "failureAfterFirstByte": {
+    "status": 200,
+    "errorState": true,
+    "detailInPage": false,
+    "logged": true
+  },
+  "withoutSession": {
+    "none /dom/dashboard": {
+      "status": 302,
+      "bodyBytes": 0
+    },
+    "none /dom/transactions": {
+      "status": 302,
+      "bodyBytes": 0
+    },
+    "none /dom/secure-transfer": {
+      "status": 302,
+      "bodyBytes": 0
+    },
+    "invalid /dom/dashboard": {
+      "status": 302,
+      "bodyBytes": 0
+    },
+    "invalid /dom/transactions": {
+      "status": 302,
+      "bodyBytes": 0
+    },
+    "invalid /dom/secure-transfer": {
+      "status": 302,
+      "bodyBytes": 0
+    },
+    "anonymous /dom/dashboard": {
+      "status": 302,
+      "bodyBytes": 0
+    },
+    "anonymous /dom/transactions": {
+      "status": 302,
+      "bodyBytes": 0
+    },
+    "anonymous /dom/secure-transfer": {
+      "status": 302,
+      "bodyBytes": 0
+    }
+  }
+}

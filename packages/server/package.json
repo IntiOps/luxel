@@ -1,0 +1,47 @@
+{
+  "name": "@luxel-framework/server",
+  "version": "0.1.0-beta.1",
+  "description": "Luxel server API: defineEvent and defineLoad, typed from the contract the compiler generates. Handlers return changes by STATE PATH; the framework translates them to zone changes (and the gateway to slot indices). Idempotency, one transaction per event, state-version control and authorization are built in. Server only: nothing from this package reaches the browser. Part of Luxel, a framework for CWP (Compiled Web Projection).",
+  "keywords": [
+    "luxel",
+    "server",
+    "events",
+    "authorization"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/IntiOps/luxel/tree/main/packages/server#readme",
+  "bugs": {
+    "url": "https://github.com/IntiOps/luxel/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IntiOps/luxel.git",
+    "directory": "packages/server"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./screen": {
+      "types": "./dist/src/screen.d.ts",
+      "default": "./dist/src/screen.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@luxel-framework/protocol": "file:../protocol"
+  },
+  "files": [
+    "dist/src",
+    "NOTICE",
+    "!**/*.map"
+  ]
+}

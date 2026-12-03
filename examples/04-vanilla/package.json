@@ -1,0 +1,13 @@
+{
+  "name": "luxel-example-04-vanilla",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Baseline 4: Scenario A in plain HTML + vanilla JavaScript against the shared JSON API. No framework, no bundler.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:css-control": "node build.mjs --css-control",
+    "serve": "node ../shared/server/server.mjs dist routes.mjs",
+    "serve:css-control": "node ../shared/server/server.mjs dist-css routes-css.mjs"
+  }
+}

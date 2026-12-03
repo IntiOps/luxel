@@ -1,0 +1,263 @@
+{
+  "idle": {
+    "01-react-spa": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0009,
+      "cpuShare": 0.00009
+    },
+    "02-react-astro": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0015,
+      "cpuShare": 0.00015
+    },
+    "03-luxel-dom": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0006,
+      "cpuShare": 0.00006
+    },
+    "03-luxel-visual": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0004,
+      "cpuShare": 0.00004
+    },
+    "03-luxel-visual-pure": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0006,
+      "cpuShare": 0.00006
+    },
+    "04-vanilla": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0006,
+      "cpuShare": 0.00006
+    },
+    "05-htmx": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0014,
+      "cpuShare": 0.00014
+    }
+  },
+  "f4": {
+    "01-react-spa": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "02-react-astro": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "03-luxel-dom": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgba(5, 0, 73, 0.8)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "04-vanilla": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "05-htmx": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    }
+  },
+  "csp": {
+    "01-react-spa": [],
+    "02-react-astro": [],
+    "03-luxel-dom": [],
+    "03-luxel-visual": [],
+    "03-luxel-visual-pure": [],
+    "04-vanilla": [],
+    "05-htmx": []
+  },
+  "vsa": {
+    "03-luxel-dom": {
+      "request": {
+        "event": "string",
+        "eventId": "string",
+        "payload": {
+          "amount": "string",
+          "recipient": "string"
+        },
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "viewToken": "string",
+        "vsa": "string"
+      },
+      "response": {
+        "delta": {
+          "fromVersion": "number",
+          "ops": [
+            {
+              "op": "string",
+              "state": {
+                "amountCents": "number",
+                "text": "string"
+              },
+              "zoneId": "string"
+            },
+            {
+              "op": "string",
+              "state": {
+                "status": "string",
+                "text": "string"
+              },
+              "zoneId": "string"
+            }
+          ],
+          "toVersion": "number",
+          "type": "string",
+          "viewId": "string",
+          "vsa": "string"
+        },
+        "eventId": "string",
+        "replayed": "boolean",
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "vsa": "string"
+      }
+    },
+    "03-luxel-visual": {
+      "request": {
+        "event": "string",
+        "eventId": "string",
+        "payload": {
+          "amount": "string",
+          "recipient": "string"
+        },
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "viewToken": "string",
+        "vsa": "string"
+      },
+      "response": {
+        "delta": {
+          "fromVersion": "number",
+          "ops": [
+            {
+              "op": "string",
+              "state": {
+                "amountCents": "number",
+                "text": "string"
+              },
+              "zoneId": "string"
+            },
+            {
+              "op": "string",
+              "state": {
+                "status": "string",
+                "text": "string"
+              },
+              "zoneId": "string"
+            }
+          ],
+          "toVersion": "number",
+          "type": "string",
+          "viewId": "string",
+          "vsa": "string"
+        },
+        "eventId": "string",
+        "replayed": "boolean",
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "vsa": "string"
+      }
+    },
+    "03-luxel-visual-pure": {
+      "request": {
+        "event": "string",
+        "eventId": "string",
+        "payload": {
+          "amount": "string",
+          "recipient": "string"
+        },
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "viewToken": "string",
+        "vsa": "string"
+      },
+      "response": {
+        "delta": {
+          "fromVersion": "number",
+          "ops": [
+            {
+              "op": "string",
+              "state": {
+                "amountCents": "number",
+                "text": "string"
+              },
+              "zoneId": "string"
+            },
+            {
+              "op": "string",
+              "state": {
+                "status": "string",
+                "text": "string"
+              },
+              "zoneId": "string"
+            }
+          ],
+          "toVersion": "number",
+          "type": "string",
+          "viewId": "string",
+          "vsa": "string"
+        },
+        "eventId": "string",
+        "replayed": "boolean",
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "vsa": "string"
+      }
+    }
+  },
+  "hover": {
+    "03-luxel-dom": 0,
+    "03-luxel-visual": 0,
+    "03-luxel-visual-pure": 0
+  },
+  "timeout": {
+    "03-luxel-dom": {
+      "msUntilNetworkError": 15055,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": "false"
+    },
+    "03-luxel-visual": {
+      "msUntilNetworkError": 15284,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": "false"
+    },
+    "03-luxel-visual-pure": {
+      "msUntilNetworkError": 15236,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": null
+    }
+  },
+  "spinner": {
+    "03-luxel-visual": {
+      "framesWhileProcessing800ms": 49,
+      "framesIn2sAfterSettling": 0
+    },
+    "03-luxel-visual-pure": {
+      "framesWhileProcessing800ms": 49,
+      "framesIn2sAfterSettling": 0
+    }
+  }
+}

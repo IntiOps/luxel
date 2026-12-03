@@ -1,0 +1,13 @@
+{
+  "tombstone": {
+    "annulled": "30/11/2026 | Cuota · Plataforma Platzi | Educación | -$128.67",
+    "corrected": "30/11/2026 | Pago · Metropolitano | Transporte | -$156.76",
+    "staleCorrector": [
+      "30/11/2026 | Pago · Metropolitano | Transporte | -$77.70",
+      "30/11/2026 | Servicio · Sedapal | Servicios | -$77.24",
+      "30/11/2026 | Pago · Sedapal | Servicios | -$226.62",
+      "30/11/2026 | Pago · Promart Homecenter | Vivienda | -$317.97"
+    ],
+    "dashboard": "reached a fresh load by polling"
+  }
+}

@@ -1,0 +1,16 @@
+
+> test:consistency
+> node --test --test-force-exit --test-concurrency=1 "tests/consistency/**/*.test.mjs"
+
+✔ read strategies under a concurrent writer: mixes, round trips and time (ADR-024 alternatives) (9057.267227ms)
+✔ H-SNAPSHOT: 10000 filled pages of /dom/device-panel with a concurrent writer: none mixes versions (11599.185562ms)
+✔ round trips per read: Luxel /dom/secure-transfer does not make more than Astro /secure-transfer (837.460414ms)
+✔ H-TOMBSTONE: 10000 refreshes of dashboards at older versions while a writer annuls and corrects (311793.006459ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 333581.922446

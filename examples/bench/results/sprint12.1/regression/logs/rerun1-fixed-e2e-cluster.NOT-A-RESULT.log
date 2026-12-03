@@ -1,0 +1,472 @@
+
+> test:e2e:cluster
+> LUXEL_E2E_CLUSTER=1 npm run test:e2e
+
+
+> test:e2e
+> playwright test -c tests/e2e/playwright.config.mjs && playwright test -c tests/e2e/playwright.serial.config.mjs
+
+
+Running 81 tests using 4 workers
+
+  ✓   2 tests/e2e/htmx-device-panel.spec.mjs:106:1 › GET /device-panel without a session redirects to /login (10ms)
+luxel cluster: <ref *1> Error: spawnSync docker ENOENT
+    at Object.spawnSync (node:internal/child_process:1175:20)
+    at spawnSync (node:child_process:976:24)
+    at execFileSync (node:child_process:1019:15)
+    at startCaddy (file:///work/luxel/tests/cluster/infra.mjs:101:3)
+    at startCluster (file:///work/luxel/tests/cluster/infra.mjs:135:17)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'spawnSync docker',
+  path: 'docker',
+  spawnargs: [
+    'run',
+    '-d',
+    '--rm',
+    '--name',
+    'luxel-caddy-10151-505801',
+    '--add-host',
+    'host.docker.internal:host-gateway',
+    '-p',
+    '127.0.0.1:10151:10151',
+    '-v',
+    '/tmp/luxel-caddy-N0sLCC/Caddyfile:/etc/caddy/Caddyfile:ro',
+    'caddy:2-alpine'
+  ],
+  error: [Circular *1],
+  status: null,
+  signal: null,
+  output: null,
+  pid: 0,
+  stdout: undefined,
+  stderr: undefined
+}
+  ✓   5 tests/e2e/htmx-device-panel.spec.mjs:112:1 › the page has the structure and texts of the Luxel DOM version (62ms)
+  ✓   6 tests/e2e/htmx-device-panel.spec.mjs:126:1 › select an offline device: OOB fragment with only what changed (172ms)
+  ✓   7 tests/e2e/htmx-device-panel.spec.mjs:156:1 › restart: success notice and one row in luxel_device_actions (80ms)
+  ✓   8 tests/e2e/htmx-device-panel.spec.mjs:171:1 › restart again: the rule refuses it, no new row (130ms)
+  ✓   9 tests/e2e/htmx-device-panel.spec.mjs:186:1 › double-click on restart restarts once (650ms)
+  ✓  10 tests/e2e/htmx-device-panel.spec.mjs:202:1 › while a restart is in flight: busy label with spinner, every panel button disabled (128ms)
+  ✓   1 tests/e2e/provenance.spec.mjs:54:1 › every public file the browser receives hashes to the signed provenance (772ms)
+  ✓  11 tests/e2e/htmx-device-panel.spec.mjs:228:1 › network failure: error notice, and the retry reuses the key (one restart) (187ms)
+  ✓  13 tests/e2e/htmx-device-panel.spec.mjs:258:1 › the fragment endpoints answer the security controls like /htmx/transfer (62ms)
+  ✓  14 tests/e2e/htmx-device-panel.spec.mjs:309:1 › rate limiting: 429 with Retry-After, shared with /htmx/transfer (216ms)
+  ✓  15 tests/e2e/htmx-device-panel.spec.mjs:326:1 › no CSP violation on the panel page (12ms)
+luxel cluster: <ref *1> Error: spawnSync docker ENOENT
+    at Object.spawnSync (node:internal/child_process:1175:20)
+    at spawnSync (node:child_process:976:24)
+    at execFileSync (node:child_process:1019:15)
+    at startCaddy (file:///work/luxel/tests/cluster/infra.mjs:101:3)
+    at startCluster (file:///work/luxel/tests/cluster/infra.mjs:135:17)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'spawnSync docker',
+  path: 'docker',
+  spawnargs: [
+    'run',
+    '-d',
+    '--rm',
+    '--name',
+    'luxel-caddy-10397-505807',
+    '--add-host',
+    'host.docker.internal:host-gateway',
+    '-p',
+    '127.0.0.1:10397:10397',
+    '-v',
+    '/tmp/luxel-caddy-EEbTJp/Caddyfile:/etc/caddy/Caddyfile:ro',
+    'caddy:2-alpine'
+  ],
+  error: [Circular *1],
+  status: null,
+  signal: null,
+  output: null,
+  pid: 0,
+  stdout: undefined,
+  stderr: undefined
+}
+  ✓  16 tests/e2e/sprint11.spec.mjs:47:1 › a form with two buttons sends the clicked one; Enter sends the first (333ms)
+luxel cluster: <ref *1> Error: spawnSync docker ENOENT
+    at Object.spawnSync (node:internal/child_process:1175:20)
+    at spawnSync (node:child_process:976:24)
+    at execFileSync (node:child_process:1019:15)
+    at startCaddy (file:///work/luxel/tests/cluster/infra.mjs:101:3)
+    at startCluster (file:///work/luxel/tests/cluster/infra.mjs:135:17)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'spawnSync docker',
+  path: 'docker',
+  spawnargs: [
+    'run',
+    '-d',
+    '--rm',
+    '--name',
+    'luxel-caddy-9975-505800',
+    '--add-host',
+    'host.docker.internal:host-gateway',
+    '-p',
+    '127.0.0.1:9975:9975',
+    '-v',
+    '/tmp/luxel-caddy-IQaijN/Caddyfile:/etc/caddy/Caddyfile:ro',
+    'caddy:2-alpine'
+  ],
+  error: [Circular *1],
+  status: null,
+  signal: null,
+  output: null,
+  pid: 0,
+  stdout: undefined,
+  stderr: undefined
+}
+  ✓   3 tests/e2e/scenarios-bc.spec.mjs:313:5 › 01-react-spa › B /dashboard: caption, KPIs, recent rows and bars match ledgerOps.dashboard; unchanged polls get 304 (5.2s)
+  ✘   4 tests/e2e/phase0-apps.spec.mjs:128:1 › H-RUNTIME-SHARING (per module, decision 15): secure-transfer and device-panel run only universal runtime modules, the same file for the same module (50ms)
+  -  19 tests/e2e/phase0-apps.spec.mjs:185:3 › D-mini (dom): select a device, restart it once, the server refuses a second restart
+  -  20 tests/e2e/phase0-apps.spec.mjs:185:3 › D-mini (visual): select a device, restart it once, the server refuses a second restart
+  -  21 tests/e2e/phase0-apps.spec.mjs:185:3 › D-mini (visual-pure): select a device, restart it once, the server refuses a second restart
+  -  22 tests/e2e/phase0-apps.spec.mjs:236:3 › H-MULTICONTEXT smoke (dom): two contexts on one page do not touch each other
+  -  23 tests/e2e/phase0-apps.spec.mjs:236:3 › H-MULTICONTEXT smoke (visual): two contexts on one page do not touch each other
+  -  24 tests/e2e/phase0-apps.spec.mjs:236:3 › H-MULTICONTEXT smoke (visual-pure): two contexts on one page do not touch each other
+luxel cluster: <ref *1> Error: spawnSync docker ENOENT
+    at Object.spawnSync (node:internal/child_process:1175:20)
+    at spawnSync (node:child_process:976:24)
+    at execFileSync (node:child_process:1019:15)
+    at startCaddy (file:///work/luxel/tests/cluster/infra.mjs:101:3)
+    at startCluster (file:///work/luxel/tests/cluster/infra.mjs:135:17)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'spawnSync docker',
+  path: 'docker',
+  spawnargs: [
+    'run',
+    '-d',
+    '--rm',
+    '--name',
+    'luxel-caddy-10181-506573',
+    '--add-host',
+    'host.docker.internal:host-gateway',
+    '-p',
+    '127.0.0.1:10181:10181',
+    '-v',
+    '/tmp/luxel-caddy-v24rls/Caddyfile:/etc/caddy/Caddyfile:ro',
+    'caddy:2-alpine'
+  ],
+  error: [Circular *1],
+  status: null,
+  signal: null,
+  output: null,
+  pid: 0,
+  stdout: undefined,
+  stderr: undefined
+}
+  ✓  18 tests/e2e/scenarios-bc.spec.mjs:332:5 › 01-react-spa › B /dashboard: a movement recorded on the server shows up within ~12 s (4.9s)
+  ✘  17 tests/e2e/sprint5-slots.spec.mjs:119:1 › H-RESUME: the runtime creates, removes and rewrites nothing until mounted; CLS 0 (36ms)
+  -  27 tests/e2e/sprint5-slots.spec.mjs:147:1 › H-RESUME: the page reads complete without JavaScript (actions need the runtime)
+  -  28 tests/e2e/sprint5-slots.spec.mjs:167:1 › updates change only the slots of the zones they touch
+  -  29 tests/e2e/sprint5-slots.spec.mjs:197:1 › H-NO-DUP: no slot text appears in the resume block
+  -  30 tests/e2e/sprint5-slots.spec.mjs:231:1 › SEC-SLOTS: filled pages are private, never reused by another user; public files carry no user data
+  -  31 tests/e2e/sprint5-slots.spec.mjs:298:1 › SEC-SLOTS: hostile data in the store is shown as text, or refused by the grammar (fails closed)
+  ✓  26 tests/e2e/scenarios-bc.spec.mjs:341:5 › 01-react-spa › C /transactions: first page, Siguiente, filters + Aplicar, pager with the form values, last page (1.4s)
+  ✓  32 tests/e2e/scenarios-bc.spec.mjs:391:5 › 01-react-spa › no request carries more than 50 rows (6ms)
+luxel cluster: <ref *1> Error: spawnSync docker ENOENT
+    at Object.spawnSync (node:internal/child_process:1175:20)
+    at spawnSync (node:child_process:976:24)
+    at execFileSync (node:child_process:1019:15)
+    at startCaddy (file:///work/luxel/tests/cluster/infra.mjs:101:3)
+    at startCluster (file:///work/luxel/tests/cluster/infra.mjs:135:17)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'spawnSync docker',
+  path: 'docker',
+  spawnargs: [
+    'run',
+    '-d',
+    '--rm',
+    '--name',
+    'luxel-caddy-9991-506646',
+    '--add-host',
+    'host.docker.internal:host-gateway',
+    '-p',
+    '127.0.0.1:9991:9991',
+    '-v',
+    '/tmp/luxel-caddy-heLltd/Caddyfile:/etc/caddy/Caddyfile:ro',
+    'caddy:2-alpine'
+  ],
+  error: [Circular *1],
+  status: null,
+  signal: null,
+  output: null,
+  pid: 0,
+  stdout: undefined,
+  stderr: undefined
+}
+  ✘  25 tests/e2e/sprint6.spec.mjs:96:1 › H-RUNTIME-MODULES: /dom/secure-transfer downloads only the core module, ≤ 8 KiB Brotli on the wire (49ms)
+  -  35 tests/e2e/sprint6.spec.mjs:122:1 › H-DYN-MODULE: compiled views download 0 bytes of the dynamic module
+  -  36 tests/e2e/sprint6.spec.mjs:142:1 › H-DYN-MODULE: the dynamic surface (/dom/assistant) is projected, addressed by path, and sends a transfer
+  -  37 tests/e2e/sprint6.spec.mjs:172:3 › H-DYN-MODULE: Canvas → DOM fallback (secure-transfer): no canvas, the declared fallback projects DOM on demand
+  -  38 tests/e2e/sprint6.spec.mjs:172:3 › H-DYN-MODULE: Canvas → DOM fallback (device-panel): no canvas, the declared fallback projects DOM on demand
+  -  39 tests/e2e/sprint6.spec.mjs:209:1 › H-POLICY-GEN: surfaces that violate the policies are refused before projection (422, nothing registered)
+  -  40 tests/e2e/sprint6.spec.mjs:232:1 › SEC-WIRE: each page's CSP lists exactly the hashes of the modules it may run (and its import map, its inline CSS)
+  -  41 tests/e2e/sprint6.spec.mjs:257:1 › SEC-WIRE: a tampered runtime module is refused by its integrity and never runs
+  -  42 tests/e2e/sprint6.spec.mjs:274:1 › SEC-WIRE: a tampered manifest is refused by its integrity (the context fails closed)
+luxel cluster: <ref *1> Error: spawnSync docker ENOENT
+    at Object.spawnSync (node:internal/child_process:1175:20)
+    at spawnSync (node:child_process:976:24)
+    at execFileSync (node:child_process:1019:15)
+    at startCaddy (file:///work/luxel/tests/cluster/infra.mjs:101:3)
+    at startCluster (file:///work/luxel/tests/cluster/infra.mjs:135:17)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'spawnSync docker',
+  path: 'docker',
+  spawnargs: [
+    'run',
+    '-d',
+    '--rm',
+    '--name',
+    'luxel-caddy-10192-506806',
+    '--add-host',
+    'host.docker.internal:host-gateway',
+    '-p',
+    '127.0.0.1:10192:10192',
+    '-v',
+    '/tmp/luxel-caddy-hmumZA/Caddyfile:/etc/caddy/Caddyfile:ro',
+    'caddy:2-alpine'
+  ],
+  error: [Circular *1],
+  status: null,
+  signal: null,
+  output: null,
+  pid: 0,
+  stdout: undefined,
+  stderr: undefined
+}
+  ✓  33 tests/e2e/scenarios-bc.spec.mjs:313:5 › 02-react-astro › B /dashboard: caption, KPIs, recent rows and bars match ledgerOps.dashboard; unchanged polls get 304 (10.2s)
+  ✘  34 tests/e2e/sprint7.spec.mjs:84:1 › H-MODULE-BUDGETS: the core does not grow; each new or extended module ≤ 2 KiB; each page downloads only what it uses (57ms)
+  -  45 tests/e2e/sprint7.spec.mjs:120:1 › H-FORMS guide: recalculated by the server on leaving a field (never per key), 1 to 50 lines, server search, date, idempotent submit of every line
+  -  46 tests/e2e/sprint7.spec.mjs:190:1 › H-FORMS agencies: a table paginated and searched on the server, three actions per row
+  -  47 tests/e2e/sprint7.spec.mjs:227:1 › H-FORMS cobranza: chart scale and values from the server; a variable number of bars
+  -  48 tests/e2e/sprint7.spec.mjs:251:1 › H-NO-CLIENT-COMPUTE: with the server's answers blocked, changing inputs changes no total, no chart and no page
+  -  49 tests/e2e/sprint7.spec.mjs:287:1 › H-I18N-BASE: one view built in es and in en from catalogs; lang per page; keys and arguments on the wire; the same runtime file
+luxel cluster: <ref *1> Error: spawnSync docker ENOENT
+    at Object.spawnSync (node:internal/child_process:1175:20)
+    at spawnSync (node:child_process:976:24)
+    at execFileSync (node:child_process:1019:15)
+    at startCaddy (file:///work/luxel/tests/cluster/infra.mjs:101:3)
+    at startCluster (file:///work/luxel/tests/cluster/infra.mjs:135:17)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'spawnSync docker',
+  path: 'docker',
+  spawnargs: [
+    'run',
+    '-d',
+    '--rm',
+    '--name',
+    'luxel-caddy-9996-506949',
+    '--add-host',
+    'host.docker.internal:host-gateway',
+    '-p',
+    '127.0.0.1:9996:9996',
+    '-v',
+    '/tmp/luxel-caddy-Rfqz9X/Caddyfile:/etc/caddy/Caddyfile:ro',
+    'caddy:2-alpine'
+  ],
+  error: [Circular *1],
+  status: null,
+  signal: null,
+  output: null,
+  pid: 0,
+  stdout: undefined,
+  stderr: undefined
+}
+  ✓  44 tests/e2e/scenarios-bc.spec.mjs:332:5 › 02-react-astro › B /dashboard: a movement recorded on the server shows up within ~12 s (5.1s)
+  ✓  51 tests/e2e/scenarios-bc.spec.mjs:341:5 › 02-react-astro › C /transactions: first page, Siguiente, filters + Aplicar, pager with the form values, last page (1.4s)
+  ✓  52 tests/e2e/scenarios-bc.spec.mjs:391:5 › 02-react-astro › no request carries more than 50 rows (5ms)
+  ✘  12 tests/e2e/sprint10.spec.mjs:44:1 › row actions keep their item-field labels on a new page and after a change (0ms)
+  ✓  53 tests/e2e/scenarios-bc.spec.mjs:313:5 › 02-react-astro-css › B /dashboard: caption, KPIs, recent rows and bars match ledgerOps.dashboard; unchanged polls get 304 (10.2s)
+  ✓  54 tests/e2e/scenarios-bc.spec.mjs:332:5 › 02-react-astro-css › B /dashboard: a movement recorded on the server shows up within ~12 s (5.1s)
+  ✓  55 tests/e2e/scenarios-bc.spec.mjs:341:5 › 02-react-astro-css › C /transactions: first page, Siguiente, filters + Aplicar, pager with the form values, last page (1.4s)
+  ✓  56 tests/e2e/scenarios-bc.spec.mjs:391:5 › 02-react-astro-css › no request carries more than 50 rows (4ms)
+  ✘  43 tests/e2e/sprint8.spec.mjs:132:1 › H-STREAM-SAFE: CLS ≤ 0.02 with the early send (reads delayed 100 ms and 1 500 ms); screenshots before the data and at the end (0ms)
+  -  58 tests/e2e/sprint8.spec.mjs:165:1 › H-CSS-CRITICAL: the views whose CSS does not fit the inline budget (guide, transactions, under 4 096 raw bytes) paint with the inlined critical CSS exactly as with their whole CSS; nothing moves when the rest arrives
+  -  59 tests/e2e/sprint8.spec.mjs:206:1 › H-DASH: the poll carries the version; nothing changed → no op; a change → only its zones; blocked answers move nothing
+  -  60 tests/e2e/sprint8.spec.mjs:245:1 › H-NO-CLIENT-COMPUTE /transactions: with the answers blocked, filters, sort and pager change nothing
+  -  61 tests/e2e/sprint8.spec.mjs:264:1 › H-MODULE-BUDGETS v2: core ≤ 8 144 B; new modules ≤ 2 KiB; each page downloads only what it uses
+  ✓  57 tests/e2e/scenarios-bc.spec.mjs:313:5 › 04-vanilla › B /dashboard: caption, KPIs, recent rows and bars match ledgerOps.dashboard; unchanged polls get 304 (5.1s)
+  ✘  50 tests/e2e/sprint9.spec.mjs:77:1 › H-TOMBSTONE: an annulment and a correction reach pages at older versions exactly (0ms)
+  -  63 tests/e2e/sprint9.spec.mjs:121:1 › H-NO-CLIENT-COMPUTE corrections: with the answers blocked, annulling and correcting change nothing
+  ✓  62 tests/e2e/scenarios-bc.spec.mjs:332:5 › 04-vanilla › B /dashboard: a movement recorded on the server shows up within ~12 s (5.1s)
+  ✓  64 tests/e2e/scenarios-bc.spec.mjs:341:5 › 04-vanilla › C /transactions: first page, Siguiente, filters + Aplicar, pager with the form values, last page (1.5s)
+  ✓  65 tests/e2e/scenarios-bc.spec.mjs:391:5 › 04-vanilla › no request carries more than 50 rows (6ms)
+  ✓  66 tests/e2e/scenarios-bc.spec.mjs:313:5 › 04-vanilla-css › B /dashboard: caption, KPIs, recent rows and bars match ledgerOps.dashboard; unchanged polls get 304 (5.1s)
+  ✓  67 tests/e2e/scenarios-bc.spec.mjs:332:5 › 04-vanilla-css › B /dashboard: a movement recorded on the server shows up within ~12 s (5.1s)
+  ✓  68 tests/e2e/scenarios-bc.spec.mjs:341:5 › 04-vanilla-css › C /transactions: first page, Siguiente, filters + Aplicar, pager with the form values, last page (1.5s)
+  ✓  69 tests/e2e/scenarios-bc.spec.mjs:391:5 › 04-vanilla-css › no request carries more than 50 rows (4ms)
+  ✓  70 tests/e2e/scenarios-bc.spec.mjs:313:5 › 05-htmx › B /dashboard: caption, KPIs, recent rows and bars match ledgerOps.dashboard; unchanged polls get 304 (10.2s)
+  ✓  71 tests/e2e/scenarios-bc.spec.mjs:332:5 › 05-htmx › B /dashboard: a movement recorded on the server shows up within ~12 s (5.1s)
+  ✓  72 tests/e2e/scenarios-bc.spec.mjs:341:5 › 05-htmx › C /transactions: first page, Siguiente, filters + Aplicar, pager with the form values, last page (1.3s)
+  ✓  73 tests/e2e/scenarios-bc.spec.mjs:391:5 › 05-htmx › no request carries more than 50 rows (5ms)
+  ✓  74 tests/e2e/scenarios-bc.spec.mjs:313:5 › 05-htmx-css › B /dashboard: caption, KPIs, recent rows and bars match ledgerOps.dashboard; unchanged polls get 304 (10.2s)
+  ✓  75 tests/e2e/scenarios-bc.spec.mjs:332:5 › 05-htmx-css › B /dashboard: a movement recorded on the server shows up within ~12 s (5.1s)
+  ✓  76 tests/e2e/scenarios-bc.spec.mjs:341:5 › 05-htmx-css › C /transactions: first page, Siguiente, filters + Aplicar, pager with the form values, last page (1.4s)
+  ✓  77 tests/e2e/scenarios-bc.spec.mjs:391:5 › 05-htmx-css › no request carries more than 50 rows (5ms)
+  ✓  78 tests/e2e/scenarios-bc.spec.mjs:313:5 › 03-luxel-dom › B /dashboard: caption, KPIs, recent rows and bars match ledgerOps.dashboard; unchanged polls get 304 (5.1s)
+  ✓  79 tests/e2e/scenarios-bc.spec.mjs:332:5 › 03-luxel-dom › B /dashboard: a movement recorded on the server shows up within ~12 s (5.1s)
+  ✓  80 tests/e2e/scenarios-bc.spec.mjs:341:5 › 03-luxel-dom › C /transactions: first page, Siguiente, filters + Aplicar, pager with the form values, last page (1.6s)
+  ✓  81 tests/e2e/scenarios-bc.spec.mjs:391:5 › 03-luxel-dom › no request carries more than 50 rows (4ms)
+
+
+  1) tests/e2e/phase0-apps.spec.mjs:128:1 › H-RUNTIME-SHARING (per module, decision 15): secure-transfer and device-panel run only universal runtime modules, the same file for the same module 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:10151/dom/login
+    Call log:
+      - navigating to "http://localhost:10151/dom/login", waiting until "load"
+
+
+      84 |
+      85 | async function login(page, variant = 'dom') {
+    > 86 |   await page.goto(`${ORIGIN}/${variant}/login`);
+         |              ^
+      87 |   await page.locator('input[name=username]').fill('demo');
+      88 |   await page.locator('input[name=password]').fill('luxel-demo');
+      89 |   await page.locator('input[name=password]').press('Enter');
+        at login (/work/luxel/tests/e2e/phase0-apps.spec.mjs:86:14)
+        at /work/luxel/tests/e2e/phase0-apps.spec.mjs:133:9
+
+    Error Context: test-results/phase0-apps-H-RUNTIME-SHAR-f7a42-me-file-for-the-same-module/error-context.md
+
+    Error Context: test-results/phase0-apps-H-RUNTIME-SHAR-f7a42-me-file-for-the-same-module/error-context.md
+
+  2) tests/e2e/sprint10.spec.mjs:44:1 › row actions keep their item-field labels on a new page and after a change 
+
+    Error: host did not start
+
+      31 |     await new Promise((r) => setTimeout(r, 100));
+      32 |   }
+    > 33 |   throw new Error('host did not start');
+         |         ^
+      34 | });
+      35 |
+      36 | test.afterAll(async () => {
+        at /work/luxel/tests/e2e/sprint10.spec.mjs:33:9
+
+    Error Context: test-results/sprint10-row-actions-keep--da86e-new-page-and-after-a-change/error-context.md
+
+    Error Context: test-results/sprint10-row-actions-keep--da86e-new-page-and-after-a-change/error-context.md
+
+  3) tests/e2e/sprint5-slots.spec.mjs:119:1 › H-RESUME: the runtime creates, removes and rewrites nothing until mounted; CLS 0 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:9975/dom/login
+    Call log:
+      - navigating to "http://localhost:9975/dom/login", waiting until "load"
+
+
+      105 |
+      106 | async function login(page, user = 'demo', password = 'luxel-demo') {
+    > 107 |   await page.goto(`${ORIGIN}/dom/login`);
+          |              ^
+      108 |   await page.locator('input[name=username]').fill(user);
+      109 |   await page.locator('input[name=password]').fill(password);
+      110 |   await page.locator('input[name=password]').press('Enter');
+        at login (/work/luxel/tests/e2e/sprint5-slots.spec.mjs:107:14)
+        at /work/luxel/tests/e2e/sprint5-slots.spec.mjs:123:9
+
+    Error Context: test-results/sprint5-slots-H-RESUME-the-29d5d-nothing-until-mounted-CLS-0/error-context.md
+
+    Error Context: test-results/sprint5-slots-H-RESUME-the-29d5d-nothing-until-mounted-CLS-0/error-context.md
+
+  4) tests/e2e/sprint6.spec.mjs:96:1 › H-RUNTIME-MODULES: /dom/secure-transfer downloads only the core module, ≤ 8 KiB Brotli on the wire 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:10181/dom/login
+    Call log:
+      - navigating to "http://localhost:10181/dom/login", waiting until "load"
+
+
+      73 |
+      74 | async function login(page) {
+    > 75 |   await page.goto(`${ORIGIN}/dom/login`);
+         |              ^
+      76 |   await page.locator('input[name=username]').fill('demo');
+      77 |   await page.locator('input[name=password]').fill('luxel-demo');
+      78 |   await page.locator('input[name=password]').press('Enter');
+        at login (/work/luxel/tests/e2e/sprint6.spec.mjs:75:14)
+        at session (/work/luxel/tests/e2e/sprint6.spec.mjs:87:9)
+        at /work/luxel/tests/e2e/sprint6.spec.mjs:97:37
+
+    Error Context: test-results/sprint6-H-RUNTIME-MODULES--5c996--≤-8-KiB-Brotli-on-the-wire/error-context.md
+
+    Error Context: test-results/sprint6-H-RUNTIME-MODULES--5c996--≤-8-KiB-Brotli-on-the-wire/error-context.md
+
+  5) tests/e2e/sprint7.spec.mjs:84:1 › H-MODULE-BUDGETS: the core does not grow; each new or extended module ≤ 2 KiB; each page downloads only what it uses 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:9991/dom/login
+    Call log:
+      - navigating to "http://127.0.0.1:9991/dom/login", waiting until "load"
+
+
+      57 |   const context = await browser.newContext();
+      58 |   const page = await context.newPage();
+    > 59 |   await page.goto(`${ORIGIN}/dom/login`);
+         |              ^
+      60 |   await page.locator('input[name=username]').fill('demo');
+      61 |   await page.locator('input[name=password]').fill('luxel-demo');
+      62 |   await page.locator('input[name=password]').press('Enter');
+        at session (/work/luxel/tests/e2e/sprint7.spec.mjs:59:14)
+        at /work/luxel/tests/e2e/sprint7.spec.mjs:90:29
+
+    Error Context: test-results/sprint7-H-MODULE-BUDGETS-t-0f135-downloads-only-what-it-uses/error-context.md
+
+    Error Context: test-results/sprint7-H-MODULE-BUDGETS-t-0f135-downloads-only-what-it-uses/error-context.md
+
+  6) tests/e2e/sprint8.spec.mjs:132:1 › H-STREAM-SAFE: CLS ≤ 0.02 with the early send (reads delayed 100 ms and 1 500 ms); screenshots before the data and at the end 
+
+    Error: main did not start
+
+      70 |     await new Promise((r) => setTimeout(r, 100));
+      71 |   }
+    > 72 |   throw new Error(`${name} did not start`);
+         |         ^
+      73 | }
+      74 |
+      75 | test.beforeAll(async () => {
+        at healthy (/work/luxel/tests/e2e/sprint8.spec.mjs:72:9)
+        at /work/luxel/tests/e2e/sprint8.spec.mjs:79:3
+
+    Error Context: test-results/sprint8-H-STREAM-SAFE-CLS--8a1d1-ore-the-data-and-at-the-end/error-context.md
+
+    Error Context: test-results/sprint8-H-STREAM-SAFE-CLS--8a1d1-ore-the-data-and-at-the-end/error-context.md
+
+  7) tests/e2e/sprint9.spec.mjs:77:1 › H-TOMBSTONE: an annulment and a correction reach pages at older versions exactly 
+
+    Error: host did not start
+
+      36 |     await new Promise((r) => setTimeout(r, 100));
+      37 |   }
+    > 38 |   throw new Error('host did not start');
+         |         ^
+      39 | });
+      40 |
+      41 | test.afterAll(async () => {
+        at /work/luxel/tests/e2e/sprint9.spec.mjs:38:9
+
+    Error Context: test-results/sprint9-H-TOMBSTONE-an-ann-d172c-s-at-older-versions-exactly/error-context.md
+
+    Error Context: test-results/sprint9-H-TOMBSTONE-an-ann-d172c-s-at-older-versions-exactly/error-context.md
+
+  7 failed
+    tests/e2e/phase0-apps.spec.mjs:128:1 › H-RUNTIME-SHARING (per module, decision 15): secure-transfer and device-panel run only universal runtime modules, the same file for the same module 
+    tests/e2e/sprint10.spec.mjs:44:1 › row actions keep their item-field labels on a new page and after a change 
+    tests/e2e/sprint5-slots.spec.mjs:119:1 › H-RESUME: the runtime creates, removes and rewrites nothing until mounted; CLS 0 
+    tests/e2e/sprint6.spec.mjs:96:1 › H-RUNTIME-MODULES: /dom/secure-transfer downloads only the core module, ≤ 8 KiB Brotli on the wire 
+    tests/e2e/sprint7.spec.mjs:84:1 › H-MODULE-BUDGETS: the core does not grow; each new or extended module ≤ 2 KiB; each page downloads only what it uses 
+    tests/e2e/sprint8.spec.mjs:132:1 › H-STREAM-SAFE: CLS ≤ 0.02 with the early send (reads delayed 100 ms and 1 500 ms); screenshots before the data and at the end 
+    tests/e2e/sprint9.spec.mjs:77:1 › H-TOMBSTONE: an annulment and a correction reach pages at older versions exactly 
+  29 did not run
+  45 passed (2.0m)

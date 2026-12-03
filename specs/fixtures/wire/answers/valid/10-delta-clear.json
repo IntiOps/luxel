@@ -1,0 +1,12 @@
+{
+  "description": "Clearing a zone",
+  "migratedFrom": "valid/10-delta-clear.json (0.5 Delta)",
+  "message": [
+    4,
+    [
+      [
+        4
+      ]
+    ]
+  ]
+}

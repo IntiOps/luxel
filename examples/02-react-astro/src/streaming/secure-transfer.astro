@@ -1,0 +1,35 @@
+---
+// Control build only (02-react-astro-css, streaming.mjs): replaces src/pages/secure-transfer.astro.
+// The same document, but the data is read inside a child component (SecureTransferStream), so
+// Astro streams the head (and its inline CSS) before it waits for PostgreSQL, Astro's own way of
+// sending the start of a page early. The original build never reads this file.
+import '@luxel-examples/app-template/styles.css';
+import SecureTransferStream from '../components/SecureTransferStream.astro';
+---
+
+<!doctype html>
+<html lang="es" data-variant="02-react-astro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transferencia Segura · Baseline 2 (React + Astro)</title>
+  </head>
+  <body>
+    <SecureTransferStream />
+    <script>
+      import { markInteractive } from '@luxel-examples/app-template/metrics';
+
+      const variant = document.documentElement.dataset.variant ?? 'unknown';
+      const pending = (): number => document.querySelectorAll('astro-island[ssr]').length;
+      if (pending() === 0) markInteractive(variant);
+      else {
+        const observer = new MutationObserver(() => {
+          if (pending() > 0) return;
+          observer.disconnect();
+          markInteractive(variant);
+        });
+        observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['ssr'] });
+      }
+    </script>
+  </body>
+</html>

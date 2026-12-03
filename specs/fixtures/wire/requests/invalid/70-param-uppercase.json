@@ -1,0 +1,16 @@
+{
+  "description": "0.4 param: uppercase / out of the key alphabet",
+  "migratedFrom": "invalid/70-param-uppercase.json (0.5 EventRequest)",
+  "message": [
+    "0.6.0",
+    "transfer",
+    1,
+    "01JH8Z3Q9V6X2K4M7N5P",
+    3,
+    [],
+    "D07"
+  ],
+  "expect": "item key",
+  "viewToken": "v2.k1.tpa0dx.tpa12x.iuyy70P3ASdyCzEPKTjLYQ",
+  "wire": "0.8: the view token travels in the Avt header (0.8.1; X-Luxel-View in 0.8.0) (viewToken); the body has no token"
+}

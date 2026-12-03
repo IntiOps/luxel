@@ -1,0 +1,18 @@
+{
+  "description": "The stored answer to a duplicate eventId",
+  "migratedFrom": "valid/15-response-replayed.json (0.5 EventResponse)",
+  "message": [
+    4,
+    [
+      [
+        0,
+        {
+          "t": "$1,234.50"
+        }
+      ]
+    ],
+    {
+      "r": 1
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+---
+// Server-rendered session bar: the name comes from the session, "Cerrar sesión"
+// is a plain form (POST /logout + CSRF token). No JavaScript, no React chunk.
+// Same markup as the SPA's SessionBar.tsx.
+import { initials } from '@luxel-examples/app-template/catalog';
+
+const { user, csrfToken } = Astro.locals.session;
+---
+
+<form class="session" method="post" action="/logout">
+  <input type="hidden" name="_csrf" value={csrfToken} />
+  <span class="session__avatar" aria-hidden="true">{user ? initials(user.displayName) : ''}</span>
+  <span class="session__name" data-testid="session-user">{user?.displayName}</span>
+  <button class="button button--ghost" type="submit">Cerrar sesión</button>
+</form>

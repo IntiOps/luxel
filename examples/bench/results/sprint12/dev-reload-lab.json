@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "date": "2026-12-02T04:26:49.762Z",
+    "project": "03-luxel",
+    "page": "/dom/login",
+    "runs": 20,
+    "node": "v26.13.1"
+  },
+  "coldBuild": {
+    "runs": 5,
+    "samplesMs": [
+      443.3,
+      348.9,
+      343.4,
+      350.1,
+      336.8
+    ],
+    "p50Ms": 348.9,
+    "maxMs": 443.3,
+    "views": 10
+  },
+  "reload": {
+    "view": {
+      "file": "src/views/login.view.tsx",
+      "runs": 20,
+      "samplesMs": [
+        236.9,
+        193.8,
+        201.2,
+        189.5,
+        188.1,
+        190.1,
+        190,
+        190.7,
+        184,
+        178.7,
+        182,
+        178,
+        194.5,
+        184.4,
+        186.5,
+        187.9,
+        182.8,
+        191.6,
+        182.3,
+        182.2
+      ],
+      "p50Ms": 187.9,
+      "p95Ms": 201.2,
+      "maxMs": 236.9,
+      "devLog": [
+        "luxel dev: built in 122 ms (2 view(s) compiled, 7 reused; handlers reused; host reloaded)",
+        "luxel dev: built in 111 ms (2 view(s) compiled, 7 reused; handlers reused; host reloaded)",
+        "luxel dev: built in 117 ms (2 view(s) compiled, 7 reused; handlers reused; host reloaded)",
+        "luxel dev: built in 108 ms (2 view(s) compiled, 7 reused; handlers reused; host reloaded)",
+        "luxel dev: built in 106 ms (2 view(s) compiled, 7 reused; handlers reused; host reloaded)"
+      ]
+    },
+    "handler": {
+      "file": "server/events.ts",
+      "runs": 20,
+      "samplesMs": [
+        256.7,
+        268.3,
+        262.8,
+        263.7,
+        260.6,
+        259,
+        260.7,
+        267.5,
+        274.9,
+        268.4,
+        269.9,
+        260.5,
+        270.5,
+        262.5,
+        282.3,
+        261.1,
+        288.2,
+        263.4,
+        276,
+        262
+      ],
+      "p50Ms": 263.4,
+      "p95Ms": 282.3,
+      "maxMs": 288.2,
+      "devLog": [
+        "luxel dev: built in 181 ms (1 view(s) compiled, 8 reused; handlers bundled; host restarted)",
+        "luxel dev: built in 185 ms (1 view(s) compiled, 8 reused; handlers bundled; host restarted)",
+        "luxel dev: built in 187 ms (1 view(s) compiled, 8 reused; handlers bundled; host restarted)",
+        "luxel dev: built in 183 ms (1 view(s) compiled, 8 reused; handlers bundled; host restarted)",
+        "luxel dev: built in 185 ms (1 view(s) compiled, 8 reused; handlers bundled; host restarted)"
+      ]
+    },
+    "css": {
+      "file": "../shared/app-template/src/styles.css",
+      "runs": 20,
+      "samplesMs": [
+        177.9,
+        202.5,
+        182.6,
+        164.3,
+        164.3,
+        166.1,
+        171.4,
+        167.2,
+        162.4,
+        159.2,
+        165.6,
+        171.1,
+        162.9,
+        158.8,
+        162.8,
+        164.7,
+        166.9,
+        161,
+        163.4,
+        162
+      ],
+      "p50Ms": 164.3,
+      "p95Ms": 182.6,
+      "maxMs": 202.5,
+      "devLog": [
+        "luxel dev: built in 102 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+        "luxel dev: built in 106 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+        "luxel dev: built in 112 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+        "luxel dev: built in 95 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+        "luxel dev: built in 95 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)"
+      ]
+    }
+  },
+  "devLogTail": [
+    "{\"ts\":\"2026-12-02T04:27:18.792Z\",\"level\":\"info\",\"msg\":\"luxel.start\",\"port\":42069,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\",\"build\":\"82000b747045\",\"revocations\":\"memory\"}",
+    "luxel dev: built in 91 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+    "{\"ts\":\"2026-12-02T04:27:19.210Z\",\"level\":\"info\",\"msg\":\"luxel.start\",\"port\":42819,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\",\"build\":\"2a717f0fd9cf\",\"revocations\":\"memory\"}",
+    "luxel dev: built in 94 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+    "{\"ts\":\"2026-12-02T04:27:19.624Z\",\"level\":\"info\",\"msg\":\"luxel.start\",\"port\":42957,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\",\"build\":\"509b5ed316a6\",\"revocations\":\"memory\"}",
+    "luxel dev: built in 91 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+    "{\"ts\":\"2026-12-02T04:27:20.037Z\",\"level\":\"info\",\"msg\":\"luxel.start\",\"port\":43825,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\",\"build\":\"9c8c10298f06\",\"revocations\":\"memory\"}",
+    "luxel dev: built in 92 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+    "{\"ts\":\"2026-12-02T04:27:20.450Z\",\"level\":\"info\",\"msg\":\"luxel.start\",\"port\":32859,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\",\"build\":\"63be60b60312\",\"revocations\":\"memory\"}",
+    "luxel dev: built in 91 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+    "{\"ts\":\"2026-12-02T04:27:20.858Z\",\"level\":\"info\",\"msg\":\"luxel.start\",\"port\":35883,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\",\"build\":\"b7a0dc12594e\",\"revocations\":\"memory\"}",
+    "luxel dev: built in 87 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)"
+  ]
+}

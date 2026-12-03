@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["astro.config.ts", "src/**/*.ts", "../shared/app-template/src", "../shared/server/*.d.mts"]
+}

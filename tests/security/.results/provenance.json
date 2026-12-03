@@ -1,0 +1,42 @@
+{
+  "cases": {
+    "served": {
+      "files": 19,
+      "digest": "4c44c6670436c5b012b17a948caf21e0e828e82c126ffb7484c7be2b97a9f912"
+    },
+    "an asset changed": "luxel-host: not starting: provenance: build file changed: assets/contacts.page.802ffdcf278a.css",
+    "a manifest removed": "luxel-host: not starting: provenance: build file missing: manifests/contacts.json",
+    "a file added to assets": "luxel-host: not starting: provenance: build file added: assets/extra.css",
+    "a page shell changed": "luxel-host: not starting: provenance: build file changed: pages/contacts.html",
+    "the events bundle changed": "luxel-host: not starting: provenance: build file changed: .luxel/events.mjs",
+    "the host config changed": "luxel-host: not starting: provenance: build file changed: luxel.config.json",
+    "static page changed": "luxel-host: not starting: provenance: served file changed: static:dom/login",
+    "keys": "unsigned, wrong key, no key, same kid with another key, edited provenance: refused",
+    "revocation": {
+      "nodes": [
+        {
+          "health": 503,
+          "form": 503,
+          "view": 503,
+          "freshToken": 503
+        },
+        {
+          "health": 503,
+          "form": 503,
+          "view": 503,
+          "freshToken": 503
+        },
+        {
+          "health": 503,
+          "form": 503,
+          "view": 503,
+          "freshToken": 503
+        }
+      ],
+      "otherBuild": {
+        "form": "TOKEN_INVALID",
+        "view": "TOKEN_INVALID"
+      }
+    }
+  }
+}

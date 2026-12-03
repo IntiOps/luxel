@@ -1,0 +1,212 @@
+// D2, D3 (Sprint 12.3, docs/criteria-12.3.md; ADR-061): mistakes in a screen file are TypeScript
+// errors, from the screen's own declaration (nothing generated is needed to see them). Each case is
+// a mistake; the line after its `@ts-expect-error` must be an error. tests/conformance/
+// screen-types.test.mjs checks that every case errors on its own line and that the controls compile.
+//
+// The five cases the criterion names: T1 a wrong path, T2 a value of the wrong type, T3 an unknown
+// event, T4 a missing field, T5 a handler returning another screen's state.
+import { allow, anyone, collection, input, local, money, plural, ref, screen, status, text } from '@luxel-framework/server/screen';
+import { Action, Collection, Field, Text, View } from '@luxel-framework/ui';
+
+const USER = ['user'];
+
+const orders = screen({
+  state: {
+    filter: text(),
+    total: money(),
+    rows: collection({ key: 'id', fields: { customer: text(), amount: money(), state: status(['open', 'paid']) } }),
+  },
+  messages: {
+    saved: 'Order {0} saved.',
+    none: 'No orders.',
+    count: plural({ one: '{0} order', other: '{0} orders' }),
+  },
+});
+
+const account = screen({
+  state: { balance: money(), owner: text(), rows: collection({ key: 'id', fields: { customer: text(), amount: money(), state: status(['open', 'paid']) } }) },
+  messages: { low: 'Balance too low.' },
+});
+
+// Control: a correct screen compiles, with no annotation and no cast.
+export const control = orders.define({
+  load: orders.load(allow(USER), async (ctx) => ctx.snapshot(1, { filter: '', total: 0, rows: [{ id: 'o1', customer: 'Ana', amount: 1250, state: 'open' }] })),
+  events: {
+    save: orders.event({ policy: allow(USER), inputs: { customer: input({ maxLength: 60 }) }, param: ref('order') }, async ({ customer }, ctx) => {
+      const user: string = ctx.session.userId;
+      const id: string = ctx.eventId;
+      return ctx.item(ctx.state.rows, ctx.param, { customer }).update({ total: 1250 }).success(ctx.message.saved(`${user}${id}`));
+    }),
+    search: orders.event({ policy: allow(USER, { effect: 'read' }), inputs: { filter: input() } }, async ({ filter }, ctx) => ctx.update({ filter, rows: [] })),
+    page: orders.event({ policy: anyone({ effect: 'read' }), param: local() }, async (_input, ctx) => {
+      const who: string | null = ctx.session.userId;
+      return ctx.reject('NOT_FOUND', who === null ? ctx.message.none() : ctx.message.count(2, '2'));
+    }),
+    // D7: an item may say it is disabled; the session has the display name the sign-in gave, if any.
+    close: orders.event({ policy: allow(USER) }, async (_input, ctx) => {
+      const name: string = ctx.session.displayName ?? 'someone';
+      return ctx.update({ rows: [{ id: 'o1', customer: name, disabled: true }] }).success(ctx.message.count(1, '1'));
+    }),
+  },
+  view: ({ state, events }) => (
+    <View title="Orders" dataClass="internal">
+      <Text bind={state.filter} />
+      <Field for={events.search.inputs.filter} label="Filter" />
+      <Action id="search" event={events.search}>Search</Action>
+      <Collection bind={state.rows} maxItems={10} label="Orders">
+        {(o) => (
+          <Action event={events.save} param={o.id}>
+            {o.customer}
+          </Action>
+        )}
+      </Collection>
+    </View>
+  ),
+});
+
+export const handlerCases = [
+  orders.load(allow(USER), async (ctx) =>
+    // @ts-expect-error T4 a missing field: a load shows the whole state
+    ctx.snapshot(1, { filter: '', rows: [] }),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T1 a wrong path: the state has no "totl"
+    ctx.update({ totl: 1 }),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T2 a value of the wrong type: money is integer cents, not text
+    ctx.update({ total: '12.50' }),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T6 a status outside its declared values
+    ctx.update({ rows: [{ id: 'o1', state: 'cancelled' }] }),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T7 an item without its key
+    ctx.update({ rows: [{ customer: 'Ana' }] }),
+  ),
+  orders.event({ policy: allow(USER), inputs: { customer: input() } }, async (given, ctx) =>
+    // @ts-expect-error T8 an input the event does not declare
+    ctx.update({ filter: given.custmer }),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T9 an unknown message
+    ctx.success(ctx.message.savd('x')),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T25 (D7) an item's disabled is a boolean
+    ctx.update({ rows: [{ id: 'o1', disabled: 'yes' }] }),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T26 (D7) a plural message takes its count first, a number
+    ctx.success(ctx.message.count('2', '2')),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T27 (D7) an unknown plural message
+    ctx.success(ctx.message.counts(2, '2')),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T28 (D7) the display name may be absent
+    ctx.update({ filter: ctx.session.displayName.trim() }),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T10 a message with a missing argument
+    ctx.success(ctx.message.saved()),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T11 a parameter the event does not declare
+    ctx.update({ filter: ctx.param }),
+  ),
+  orders.event({ policy: allow(USER, { effect: 'read' }) }, async (_input, ctx) =>
+    // @ts-expect-error T12 a read has no event id
+    ctx.update({ filter: ctx.eventId }),
+  ),
+  orders.event({ policy: anyone() }, async (_input, ctx) => {
+    // @ts-expect-error T13 a public event's user may be anonymous
+    const user: string = ctx.session.userId;
+    return ctx.update({ filter: user });
+  }),
+  // @ts-expect-error T14 an event handler returns changes, not a snapshot's values
+  orders.event({ policy: allow(USER) }, async () => ({ filter: '' })),
+  // @ts-expect-error T5 a handler returning another screen's state
+  orders.event({ policy: allow(USER) }, async () => accountChanges),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T15 a collection of another screen, with the very same key and fields
+    ctx.remove(account.state.rows, 'o1'),
+  ),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T16 a message of another screen
+    ctx.success(accountMessage),
+  ),
+  orders.load(allow(USER), async (ctx) =>
+    // @ts-expect-error T24 a field the state does not have, in a load
+    ctx.snapshot(1, { filter: '', total: 0, rows: [], extra: 1 }),
+  ),
+  // @ts-expect-error T17 an event without a policy
+  orders.event({ inputs: { customer: input() } }, async (_input, ctx) => ctx.update({})),
+];
+
+declare const accountChanges: Awaited<ReturnType<Parameters<typeof account.event>[1]>>;
+declare const accountMessage: typeof account.types.message;
+
+export const viewCases = orders.define({
+  load: orders.staticLoad(),
+  events: { search: orders.event({ policy: allow(USER, { effect: 'read' }), inputs: { filter: input() } }, async (_input, ctx) => ctx.update({})) },
+  view: ({ state, events }) => [
+    // @ts-expect-error T18 a wrong path in the view
+    <Text key="a" bind={state.filtr} />,
+    // @ts-expect-error T3 an unknown event
+    <Action key="b" event={events.serch}>Search</Action>,
+    // @ts-expect-error T19 an input the event does not declare
+    <Field key="c" for={events.search.inputs.fliter} label="Filter" />,
+    // @ts-expect-error T20 a field with both a name and an input
+    <Field key="d" name="filter" for={events.search.inputs.filter} label="Filter" />,
+    // @ts-expect-error T21 a collection bound to something that is not one
+    <Collection key="e" bind={state.total} maxItems={5} label="Orders">{() => <Text>x</Text>}</Collection>,
+    <Collection key="f" bind={state.rows} maxItems={5} label="Orders">
+      {(o) => (
+        // @ts-expect-error T22 an item field the collection does not declare
+        <Text>{o.custmer}</Text>
+      )}
+    </Collection>,
+    // @ts-expect-error T23 an event where a state accessor belongs
+    <Text key="g" bind={events.search} />,
+  ],
+});
+
+// C14 (Sprint 12.3): a short, fixed list exempt from the page size is declared with its bound, on the
+// collection. Its view may leave `maxItems` out; every other collection still writes it.
+const year = screen({
+  state: {
+    months: collection({ key: 'id', fields: { month: text(), total: money() }, page: false, maxItems: 12 }),
+    agencies: collection({ key: 'id', fields: { name: text() } }),
+  },
+});
+
+export const exemptControl = year.define({
+  load: year.load(allow(USER), async (ctx) => ctx.snapshot(1, { months: [{ id: 'm1', month: 'January', total: 100 }], agencies: [{ id: 'a1', name: 'North' }] })),
+  events: {},
+  view: ({ state }) => (
+    <View title="Year" dataClass="internal">
+      <Collection bind={state.months} label="Months">{(m) => <Text>{m.month}</Text>}</Collection>
+      <Collection bind={state.months} maxItems={6} label="First half">{(m) => <Text>{m.month}</Text>}</Collection>
+      <Collection bind={state.agencies} maxItems={10} label="Agencies">{(a) => <Text>{a.name}</Text>}</Collection>
+    </View>
+  ),
+});
+
+// Control: the same list bound by a path, with its bound written.
+export const pathControl = <Collection bind="year.months" itemKey="id" maxItems={12} label="Months">{() => <Text>month</Text>}</Collection>;
+
+export const exemptCases = [
+  // @ts-expect-error T29 (C14) a collection that is not exempt needs maxItems in the view
+  <Collection key="a" bind={year.state.agencies} label="Agencies">{(a) => <Text>{a.name}</Text>}</Collection>,
+  // @ts-expect-error T33 (C14) a collection bound by a path always writes maxItems (the path does not carry the bound)
+  <Collection key="b" bind="year.months" itemKey="id" label="Months">{() => <Text>month</Text>}</Collection>,
+  // @ts-expect-error T30 (C14) an exemption without its bound
+  collection({ key: 'id', fields: { month: text() }, page: false }),
+  // @ts-expect-error T31 (C14) a bound in the declaration without the exemption
+  collection({ key: 'id', fields: { month: text() }, maxItems: 12 }),
+  // @ts-expect-error T32 (C14) page takes false only
+  collection({ key: 'id', fields: { month: text() }, page: true, maxItems: 12 }),
+];

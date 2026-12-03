@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="784" viewBox="0 0 720 784">
+  <style>
+    .card { fill: #ffffff; stroke: #dde2ea; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #171e29; stroke: #2c3645; }
+    }
+  </style>
+  <rect class="card" x="0.5" y="0.5" width="719" height="783" rx="12" stroke-width="1"/>
+</svg>

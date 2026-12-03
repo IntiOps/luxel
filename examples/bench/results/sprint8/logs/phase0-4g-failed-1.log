@@ -1,0 +1,16 @@
+phase0 bench: series=4g runs=5 chromium=159.0.8154.6 targets=86
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 30000ms exceeded.
+    at waitLoaded (/work/aegis/examples/bench/phase0.mjs:521:14)
+    at load (/work/aegis/examples/bench/phase0.mjs:648:9)
+    at async scenarioLoads (/work/aegis/examples/bench/phase0.mjs:660:18)
+    at async runTarget (/work/aegis/examples/bench/phase0.mjs:1014:63)
+    at async file:///work/aegis/examples/bench/phase0.mjs:1042:23 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.1

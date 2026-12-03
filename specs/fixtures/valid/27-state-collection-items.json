@@ -1,0 +1,31 @@
+{
+  "description": "0.4: DynamicState with collection items",
+  "message": {
+    "vsa": "0.6.0",
+    "type": "DynamicState",
+    "viewId": "device-panel",
+    "stateVersion": 3,
+    "viewToken": "v2.k1.mg0abcd.mg0zzzz.AAAAAAAAAAAAAAAAAAAAAA",
+    "zones": {
+      "devices": {
+        "items": [
+          {
+            "key": "d01",
+            "text": "DEV-01 · Lima · En línea"
+          },
+          {
+            "key": "d02",
+            "text": "DEV-02 · Lima · En línea"
+          },
+          {
+            "key": "d03",
+            "text": "DEV-03 · Lima · En línea"
+          }
+        ]
+      },
+      "selected": {
+        "text": "Ningún dispositivo seleccionado."
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Closed grammar: an error object has e, m, r, v, w only",
+  "message": {
+    "e": "VALIDATION",
+    "m": "x",
+    "r": "none",
+    "vsa": "0.6.0"
+  },
+  "expect": "unknown field"
+}

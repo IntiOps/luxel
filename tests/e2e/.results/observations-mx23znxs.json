@@ -1,0 +1,170 @@
+{
+  "vsa": {
+    "03-luxel-visual": {
+      "request": {
+        "event": "string",
+        "eventId": "string",
+        "payload": {
+          "amount": "string",
+          "recipient": "string"
+        },
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "viewToken": "string",
+        "vsa": "string"
+      },
+      "response": {
+        "delta": {
+          "fromVersion": "number",
+          "ops": [
+            {
+              "op": "string",
+              "state": {
+                "amountCents": "number",
+                "text": "string"
+              },
+              "zoneId": "string"
+            },
+            {
+              "op": "string",
+              "state": {
+                "status": "string",
+                "text": "string"
+              },
+              "zoneId": "string"
+            }
+          ],
+          "toVersion": "number",
+          "type": "string",
+          "viewId": "string",
+          "vsa": "string"
+        },
+        "eventId": "string",
+        "replayed": "boolean",
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "vsa": "string"
+      }
+    },
+    "03-luxel-visual-pure": {
+      "request": {
+        "event": "string",
+        "eventId": "string",
+        "payload": {
+          "amount": "string",
+          "recipient": "string"
+        },
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "viewToken": "string",
+        "vsa": "string"
+      },
+      "response": {
+        "delta": {
+          "fromVersion": "number",
+          "ops": [
+            {
+              "op": "string",
+              "state": {
+                "amountCents": "number",
+                "text": "string"
+              },
+              "zoneId": "string"
+            },
+            {
+              "op": "string",
+              "state": {
+                "status": "string",
+                "text": "string"
+              },
+              "zoneId": "string"
+            }
+          ],
+          "toVersion": "number",
+          "type": "string",
+          "viewId": "string",
+          "vsa": "string"
+        },
+        "eventId": "string",
+        "replayed": "boolean",
+        "stateVersion": "number",
+        "type": "string",
+        "viewId": "string",
+        "vsa": "string"
+      }
+    }
+  },
+  "idle": {
+    "03-luxel-visual": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0007,
+      "cpuShare": 0.00007
+    },
+    "03-luxel-visual-pure": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0005,
+      "cpuShare": 0.00005
+    },
+    "04-vanilla": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0004,
+      "cpuShare": 0.00004
+    },
+    "05-htmx": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0013,
+      "cpuShare": 0.00013
+    }
+  },
+  "hover": {
+    "03-luxel-visual": 0,
+    "03-luxel-visual-pure": 0
+  },
+  "timeout": {
+    "03-luxel-visual": {
+      "msUntilNetworkError": 15269,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": "false"
+    },
+    "03-luxel-visual-pure": {
+      "msUntilNetworkError": 15144,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": null
+    }
+  },
+  "spinner": {
+    "03-luxel-visual": {
+      "framesWhileProcessing800ms": 49,
+      "framesIn2sAfterSettling": 0
+    },
+    "03-luxel-visual-pure": {
+      "framesWhileProcessing800ms": 48,
+      "framesIn2sAfterSettling": 0
+    }
+  },
+  "csp": {
+    "03-luxel-visual": [],
+    "03-luxel-visual-pure": [],
+    "04-vanilla": [],
+    "05-htmx": []
+  },
+  "f4": {
+    "04-vanilla": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "05-htmx": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    }
+  }
+}

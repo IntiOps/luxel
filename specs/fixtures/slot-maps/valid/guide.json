@@ -1,0 +1,518 @@
+{
+  "description": "The compiled slot map of guide, checked against its manifest. (Sprint 7: rows, selects, numbers, number lists, enumerated attributes.)",
+  "message": {
+    "type": "SlotMap",
+    "viewId": "guide",
+    "slots": [
+      {
+        "slot": 0,
+        "zone": "agencyq",
+        "kind": "attr",
+        "attr": "disabled",
+        "path": "agencyq.disabled",
+        "escape": "boolean"
+      },
+      {
+        "slot": 1,
+        "zone": "search",
+        "kind": "attr",
+        "attr": "disabled",
+        "path": "search.disabled",
+        "escape": "boolean"
+      },
+      {
+        "slot": 2,
+        "zone": "agency",
+        "kind": "select",
+        "path": "agency.value"
+      },
+      {
+        "slot": 3,
+        "zone": "date",
+        "kind": "attr",
+        "attr": "disabled",
+        "path": "date.disabled",
+        "escape": "boolean"
+      },
+      {
+        "slot": 4,
+        "zone": "lines",
+        "kind": "collection",
+        "path": "lines.items",
+        "maxItems": 50,
+        "item": {
+          "parts": [
+            "<tr data-zone=\"lines\" data-key=\"",
+            {
+              "h": "key"
+            },
+            "\"><td><select aria-label=\"Producto\" data-f=\"v0\">",
+            {
+              "h": "options",
+              "i": 0
+            },
+            "</select></td><td><input class=\"sheet__qty\" aria-label=\"Cantidad\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" maxlength=\"4\" data-f=\"v1\" value=\"",
+            {
+              "h": "value",
+              "i": 1
+            },
+            "\"></td><td class=\"table__amount\" data-f=\"t0\">",
+            {
+              "h": "text",
+              "i": 0
+            },
+            "</td><td><button class=\"button button--ghost\" type=\"button\" data-a=\"0\"",
+            {
+              "h": "disabled"
+            },
+            ">Quitar</button></td></tr>"
+          ]
+        }
+      },
+      {
+        "slot": 5,
+        "zone": "add",
+        "kind": "attr",
+        "attr": "disabled",
+        "path": "add.disabled",
+        "escape": "boolean"
+      },
+      {
+        "slot": 6,
+        "zone": "count",
+        "kind": "text",
+        "path": "count.text",
+        "escape": "text"
+      },
+      {
+        "slot": 7,
+        "zone": "total",
+        "kind": "text",
+        "path": "total.text",
+        "escape": "text"
+      },
+      {
+        "slot": 8,
+        "zone": "submit",
+        "kind": "attr",
+        "attr": "disabled",
+        "path": "submit.disabled",
+        "escape": "boolean"
+      },
+      {
+        "slot": 9,
+        "zone": "result",
+        "kind": "status",
+        "path": "result.status",
+        "escape": "text",
+        "message": {
+          "el": "p",
+          "error": "notice notice--error",
+          "success": "notice notice--success"
+        }
+      }
+    ]
+  },
+  "manifest": {
+    "vsa": "0.7.0",
+    "type": "StaticManifest",
+    "manifestVersion": "1.0.0",
+    "viewId": "guide",
+    "title": "Guía de remisión",
+    "requires": [
+      {
+        "name": "zone.text",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.money",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.input",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.action",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.status",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.collection",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "input.select",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [
+      {
+        "name": "render.dom",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "projection.slots",
+        "version": "^1.0.0"
+      }
+    ],
+    "trustDomain": "self",
+    "dataClass": "internal",
+    "zones": [
+      {
+        "zoneId": "title",
+        "kind": "text",
+        "label": "Guía de remisión"
+      },
+      {
+        "zoneId": "agencyq",
+        "kind": "input",
+        "label": "Buscar agencia",
+        "input": {
+          "inputType": "text",
+          "maxLength": 40,
+          "required": false,
+          "autocomplete": "off",
+          "placeholder": "Código o nombre"
+        }
+      },
+      {
+        "zoneId": "search",
+        "kind": "action",
+        "label": "Buscar",
+        "action": {
+          "event": "guide.agency-search",
+          "statusZone": "result"
+        }
+      },
+      {
+        "zoneId": "agency",
+        "kind": "input",
+        "label": "Agencia",
+        "input": {
+          "inputType": "select",
+          "maxLength": 32,
+          "required": true,
+          "maxOptions": 20
+        }
+      },
+      {
+        "zoneId": "date",
+        "kind": "input",
+        "label": "Fecha de emisión",
+        "input": {
+          "inputType": "date",
+          "maxLength": 10,
+          "required": true
+        }
+      },
+      {
+        "zoneId": "h-product",
+        "kind": "text",
+        "label": "Producto"
+      },
+      {
+        "zoneId": "h-qty",
+        "kind": "text",
+        "label": "Cantidad"
+      },
+      {
+        "zoneId": "h-amount",
+        "kind": "text",
+        "label": "Importe"
+      },
+      {
+        "zoneId": "h-action",
+        "kind": "text",
+        "label": "Línea"
+      },
+      {
+        "zoneId": "lines",
+        "kind": "collection",
+        "label": "Líneas",
+        "collection": {
+          "itemKind": "row",
+          "maxItems": 50,
+          "row": {
+            "texts": 1,
+            "inputs": [
+              {
+                "inputType": "select",
+                "maxLength": 32,
+                "required": true,
+                "maxOptions": 30
+              },
+              {
+                "inputType": "integer",
+                "maxLength": 4,
+                "required": true,
+                "min": 1,
+                "max": 9999
+              }
+            ],
+            "numbers": [],
+            "enums": [],
+            "actions": [
+              {
+                "event": "guide.line-remove",
+                "statusZone": "result"
+              }
+            ],
+            "change": {
+              "event": "guide.line-change",
+              "statusZone": "result"
+            }
+          }
+        }
+      },
+      {
+        "zoneId": "add",
+        "kind": "action",
+        "label": "Agregar línea",
+        "action": {
+          "event": "guide.line-add",
+          "statusZone": "result"
+        }
+      },
+      {
+        "zoneId": "count",
+        "kind": "text"
+      },
+      {
+        "zoneId": "total",
+        "kind": "money",
+        "label": "Total"
+      },
+      {
+        "zoneId": "submit",
+        "kind": "action",
+        "label": "Enviar guía",
+        "action": {
+          "event": "guide.submit",
+          "statusZone": "result",
+          "busyLabel": "Enviando…"
+        }
+      },
+      {
+        "zoneId": "result",
+        "kind": "status"
+      }
+    ],
+    "events": [
+      {
+        "event": "guide.agency-search",
+        "fields": [
+          {
+            "name": "agencyq",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "event": "guide.line-remove",
+        "fields": [
+          {
+            "name": "lines",
+            "type": "rows"
+          }
+        ],
+        "param": {
+          "type": "key",
+          "collection": "lines"
+        }
+      },
+      {
+        "event": "guide.line-change",
+        "fields": [
+          {
+            "name": "lines",
+            "type": "rows"
+          }
+        ],
+        "param": {
+          "type": "key",
+          "collection": "lines"
+        }
+      },
+      {
+        "event": "guide.line-add",
+        "fields": [
+          {
+            "name": "lines",
+            "type": "rows"
+          }
+        ]
+      },
+      {
+        "event": "guide.submit",
+        "fields": [
+          {
+            "name": "agency",
+            "type": "text"
+          },
+          {
+            "name": "date",
+            "type": "text"
+          },
+          {
+            "name": "lines",
+            "type": "rows"
+          }
+        ]
+      }
+    ],
+    "messages": {
+      "network": "No se pudo contactar al servidor. Revisa tu conexión e inténtalo de nuevo.",
+      "unexpected": "Ocurrió un error inesperado. Vuelve a cargar la página."
+    },
+    "addresses": [
+      "agencyq",
+      "search",
+      "agency",
+      "date",
+      "lines",
+      "add",
+      "count",
+      "total",
+      "submit",
+      "result"
+    ],
+    "texts": [
+      "Guía {0} registrada para {1}: {2}.",
+      "{0} línea",
+      "{0} líneas",
+      "Completa la agencia, la fecha y el producto y la cantidad de cada línea.",
+      "La guía ya tiene el máximo de {0} líneas.",
+      "La guía necesita al menos una línea."
+    ],
+    "extensions": {
+      "render.dom@1": {
+        "root": {
+          "el": "main",
+          "class": "pilot",
+          "children": [
+            {
+              "el": "section",
+              "class": "card sheet",
+              "children": [
+                {
+                  "zone": "title",
+                  "el": "h1"
+                },
+                {
+                  "el": "div",
+                  "class": "sheet__header",
+                  "children": [
+                    {
+                      "el": "div",
+                      "class": "sheet__search sheet__field",
+                      "children": [
+                        {
+                          "zone": "agencyq"
+                        },
+                        {
+                          "zone": "search",
+                          "class": "button button--ghost"
+                        }
+                      ]
+                    },
+                    {
+                      "el": "div",
+                      "class": "sheet__field",
+                      "children": [
+                        {
+                          "zone": "agency"
+                        }
+                      ]
+                    },
+                    {
+                      "el": "div",
+                      "class": "sheet__field",
+                      "children": [
+                        {
+                          "zone": "date"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "el": "table",
+                  "class": "table",
+                  "children": [
+                    {
+                      "el": "thead",
+                      "children": [
+                        {
+                          "el": "tr",
+                          "children": [
+                            {
+                              "zone": "h-product",
+                              "el": "th"
+                            },
+                            {
+                              "zone": "h-qty",
+                              "el": "th"
+                            },
+                            {
+                              "zone": "h-amount",
+                              "el": "th"
+                            },
+                            {
+                              "zone": "h-action",
+                              "el": "th"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "zone": "lines"
+                    }
+                  ]
+                },
+                {
+                  "el": "div",
+                  "class": "sheet__footer",
+                  "children": [
+                    {
+                      "zone": "add",
+                      "class": "button button--ghost"
+                    },
+                    {
+                      "zone": "count",
+                      "el": "span",
+                      "class": "sheet__count"
+                    },
+                    {
+                      "zone": "total",
+                      "class": "sheet__total",
+                      "labelClass": "sheet__label"
+                    }
+                  ]
+                },
+                {
+                  "zone": "submit",
+                  "class": "button",
+                  "busyClass": "spinner"
+                },
+                {
+                  "zone": "result",
+                  "errorClass": "notice notice--error",
+                  "successClass": "notice notice--success"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "projection.slots@1": {
+        "template": "/_luxel/a/guide.000000000000.html",
+        "map": "/_luxel/a/guide.slots.000000000000.json"
+      }
+    }
+  }
+}

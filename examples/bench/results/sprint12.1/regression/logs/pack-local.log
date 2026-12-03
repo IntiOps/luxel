@@ -1,0 +1,17 @@
+
+> pack:local
+> node scripts/pack-local.mjs
+
+@luxel/check@0.1.0 → luxel-check-0.1.0.tgz
+@luxel/cli@0.1.0 → luxel-cli-0.1.0.tgz
+@luxel/compiler@0.1.0 → luxel-compiler-0.1.0.tgz
+create-luxel@0.1.0 → create-luxel-0.1.0.tgz
+@luxel/gateway@0.1.0 → luxel-gateway-0.1.0.tgz
+@luxel/postgres@0.1.0 → luxel-postgres-0.1.0.tgz
+@luxel/protocol@0.1.0 → luxel-protocol-0.1.0.tgz
+@luxel/runtime@0.1.0 → luxel-runtime-0.1.0.tgz
+@luxel/server@0.1.0 → luxel-server-0.1.0.tgz
+@luxel/ui@0.1.0 → luxel-ui-0.1.0.tgz
+
+10 tarballs in /work/luxel/.packs
+Next: node packages/create-luxel/bin.mjs ../my-app --packages /work/luxel/.packs

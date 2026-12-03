@@ -1,0 +1,253 @@
+{
+  "protocol": "0.5.0",
+  "modules": {
+    "core": {
+      "file": "aegis-core.53b6af43f4a1.js",
+      "sha256": "53b6af43f4a1ca1f060a653df416e320f35d3a160716999968eef641f9e24069",
+      "integrity": "sha256-U7avQ/Shyh8GCmU99BbjIPNdOhYHFpmZaO72QfniQGk=",
+      "bytes": 23595,
+      "brotli": 8144,
+      "gzip": 8976,
+      "provides": [
+        {
+          "name": "zone.text",
+          "version": "1.0.0"
+        },
+        {
+          "name": "zone.money",
+          "version": "1.0.0"
+        },
+        {
+          "name": "zone.input",
+          "version": "1.0.0"
+        },
+        {
+          "name": "zone.action",
+          "version": "1.0.0"
+        },
+        {
+          "name": "zone.status",
+          "version": "1.0.0"
+        },
+        {
+          "name": "render.dom",
+          "version": "1.0.0"
+        },
+        {
+          "name": "projection.slots",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "collection": {
+      "file": "aegis-collection.81c520ecf300.js",
+      "sha256": "81c520ecf300e7a58c1856ae1b43c7f812c3fbe5e78176c81a123bfcaf61ba1b",
+      "integrity": "sha256-gcUg7PMA56WMGFauG0PH+BLD++XngXbIGhI7/K9huhs=",
+      "bytes": 1617,
+      "brotli": 726,
+      "gzip": 814,
+      "provides": [
+        {
+          "name": "zone.collection",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "forms": {
+      "file": "aegis-forms.f306284499fc.js",
+      "sha256": "f306284499fc2e79646210cc65a45540e4bd12770b274d14899b28a9602514ac",
+      "integrity": "sha256-8wYoRJn8LnlkYhDMZaRVQOS9EncLJ00UiZsoqWAlFKw=",
+      "bytes": 206,
+      "brotli": 124,
+      "gzip": 170,
+      "provides": [
+        {
+          "name": "input.select",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "numeric": {
+      "file": "aegis-numeric.9bed1ab0bc61.js",
+      "sha256": "9bed1ab0bc61383c63b527dba6fd87f03d158199a21ad551dc126986c8a6f13f",
+      "integrity": "sha256-m+0asLxhODxjtSfbpv2H8D0VgZmiGtVR3BJphsim8T8=",
+      "bytes": 289,
+      "brotli": 190,
+      "gzip": 210,
+      "provides": [
+        {
+          "name": "zone.number",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "canvas": {
+      "file": "aegis-canvas.68f270b896c7.js",
+      "sha256": "68f270b896c7f60ed469678f69801909484d8ddc264b50114209b70e51197718",
+      "integrity": "sha256-aPJwuJbH9g7UaWePaYAZCUhNjdwmS1ARQgm3DlEZdxg=",
+      "bytes": 19155,
+      "brotli": 6647,
+      "gzip": 7476,
+      "provides": [
+        {
+          "name": "render.canvas",
+          "version": "1.0.0"
+        },
+        {
+          "name": "zone.collection",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "bridge": {
+      "file": "aegis-bridge.58cb652b3dc2.js",
+      "sha256": "58cb652b3dc2b41b56235065d6883d2945a6b2c80f837db28eb3d593052c2567",
+      "integrity": "sha256-WMtlKz3CtBtWI1Bl1og9KUWmssgPg32yjrPVkwUsJWc=",
+      "bytes": 3039,
+      "brotli": 1101,
+      "gzip": 1297,
+      "provides": [
+        {
+          "name": "a11y.semantic-bridge",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "dynamic": {
+      "file": "aegis-dynamic.02c802d9f290.js",
+      "sha256": "02c802d9f2900a0e807070e361d72d2b81a98b47e93fa0655e00d5b5ae2ff092",
+      "integrity": "sha256-AsgC2fKQCg6AcHDjYdctK4Gpi0fpP6BlXgDVta4v8JI=",
+      "bytes": 1789,
+      "brotli": 729,
+      "gzip": 862,
+      "provides": [
+        {
+          "name": "projection.dynamic",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "poll": {
+      "file": "aegis-poll.11b64af57f26.js",
+      "sha256": "11b64af57f265086b217ba5c68ad52d3a768a13b16677d5a012994e943258221",
+      "integrity": "sha256-EbZK9X8mUIayF7pcaK1S06dooTsWZ31aASmU6UMlgiE=",
+      "bytes": 122,
+      "brotli": 106,
+      "gzip": 129,
+      "provides": [
+        {
+          "name": "refresh.poll",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "styles": {
+      "file": "aegis-styles.91cd0af5b82f.js",
+      "sha256": "91cd0af5b82f0af63a3cd8b968ee4492bf7aae212328def0cdce51c69a6ca4be",
+      "integrity": "sha256-kc0K9bgvCvY6PNi5aO5Ekr96riEjKN7wzc5RxppspL4=",
+      "bytes": 83,
+      "brotli": 75,
+      "gzip": 100,
+      "provides": [
+        {
+          "name": "css.deferred",
+          "version": "1.0.0"
+        }
+      ]
+    }
+  },
+  "renderers": {
+    "dom": {
+      "capability": "render.dom",
+      "module": "core",
+      "zones": {
+        "collection": "collection",
+        "number": "numeric"
+      },
+      "inputs": {
+        "select": "forms"
+      },
+      "unfilled": "dynamic",
+      "capabilities": {
+        "refresh.poll": "poll"
+      }
+    },
+    "visual": {
+      "capability": "render.canvas",
+      "module": "canvas",
+      "zones": {}
+    }
+  },
+  "profiles": {
+    "accessible": {
+      "module": "bridge"
+    }
+  },
+  "components": [
+    {
+      "name": "core (context, runtime, boot)",
+      "bytes": 10729,
+      "brotli": 3816
+    },
+    {
+      "name": "transport",
+      "bytes": 1937,
+      "brotli": 893
+    },
+    {
+      "name": "renderer-dom (resume)",
+      "bytes": 3776,
+      "brotli": 1432
+    },
+    {
+      "name": "protocol (what core uses)",
+      "bytes": 322,
+      "brotli": 148
+    },
+    {
+      "name": "renderer-canvas",
+      "bytes": 14957,
+      "brotli": 5043
+    },
+    {
+      "name": "ext render.canvas@1 (grammar)",
+      "bytes": 1821,
+      "brotli": 900
+    },
+    {
+      "name": "semantic-bridge",
+      "bytes": 2895,
+      "brotli": 1061
+    },
+    {
+      "name": "dynamic projection",
+      "bytes": 1789,
+      "brotli": 729
+    },
+    {
+      "name": "collection (DOM)",
+      "bytes": 1617,
+      "brotli": 726
+    },
+    {
+      "name": "forms (DOM)",
+      "bytes": 206,
+      "brotli": 124
+    },
+    {
+      "name": "numeric (DOM)",
+      "bytes": 289,
+      "brotli": 190
+    },
+    {
+      "name": "poll (DOM)",
+      "bytes": 122,
+      "brotli": 106
+    },
+    {
+      "name": "styles (DOM)",
+      "bytes": 83,
+      "brotli": 75
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "commits": {
+    "local": {
+      "commit": "9917266c6e1ad05839494194d56c64f3eba8d263",
+      "dirty": true,
+      "date": "2026-11-29T16:03:50.514Z"
+    },
+    "4g": {
+      "commit": "9917266c6e1ad05839494194d56c64f3eba8d263",
+      "dirty": true,
+      "date": "2026-11-29T16:42:12.348Z"
+    }
+  },
+  "criteria": {
+    "H-DELTA-REL v2": {
+      "verdict": "VERIFIED",
+      "delta": [
+        {
+          "target": "03-aegis-dom",
+          "aegis": 748,
+          "htmx": 961,
+          "smallerBy": 0.22164412070759626
+        },
+        {
+          "target": "03-aegis-visual",
+          "aegis": 748,
+          "htmx": 961,
+          "smallerBy": 0.22164412070759626
+        },
+        {
+          "target": "03-aegis-visual-pure",
+          "aegis": 748,
+          "htmx": 961,
+          "smallerBy": 0.22164412070759626
+        }
+      ]
+    },
+    "H-AMORTIZATION v2": {
+      "verdict": "PARTIALLY VERIFIED",
+      "amort": {
+        "A": {
+          "fBar": 1884,
+          "aegis": [
+            {
+              "target": "03-aegis-dom",
+              "dBar": 1699.1,
+              "dLessThanF": true,
+              "belowFrom": 0,
+              "B0": 2801,
+              "B20": 36783,
+              "H0": 6347,
+              "H20": 44026
+            },
+            {
+              "target": "03-aegis-visual",
+              "dBar": 1699.1,
+              "dLessThanF": true,
+              "belowFrom": 0,
+              "B0": 2804,
+              "B20": 36786,
+              "H0": 6347,
+              "H20": 44026
+            }
+          ],
+          "holds": true
+        },
+        "D-mini": {
+          "fBar": 1640,
+          "aegis": [
+            {
+              "target": "03-aegis-dom device-panel",
+              "dBar": 1769.85,
+              "dLessThanF": false,
+              "belowFrom": 0,
+              "B0": 3095,
+              "B20": 38486,
+              "H0": 8063,
+              "H20": 40849
+            },
+            {
+              "target": "03-aegis-visual device-panel",
+              "dBar": 1769.85,
+              "dLessThanF": false,
+              "belowFrom": 0,
+              "B0": 3099,
+              "B20": 38488,
+              "H0": 8063,
+              "H20": 40849
+            }
+          ],
+          "holds": false
+        }
+      }
+    },
+    "H-BOOT": {
+      "verdict": "REFUTED",
+      "aegisDomColdFvp": 497.266,
+      "astroColdFvp": 365.5,
+      "ratio": 1.3605088919288646,
+      "limit": 438.59999999999997
+    },
+    "ASEF (informative)": {
+      "aegisDistinctExecutables": 1,
+      "files": [
+        "/_aegis/r/aegis-runtime.bb05875b0ffc.js"
+      ]
+    }
+  }
+}

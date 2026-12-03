@@ -1,0 +1,2217 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/work/aegis/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "tests/e2e/playwright.config.mjs"
+    ],
+    "configFile": "/work/aegis/tests/e2e/playwright.config.mjs",
+    "rootDir": "/work/aegis/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 4
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/work/aegis/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/work/aegis/tests/e2e",
+        "testIgnore": [
+          "scenario-a.spec.mjs",
+          "sprint4-regressions.spec.mjs"
+        ],
+        "testMatch": [
+          "/.*\\.spec\\.mjs$/"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/work/aegis/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "",
+        "testDir": "/work/aegis/tests/e2e",
+        "snapshotDir": "/work/aegis/tests/e2e",
+        "testIgnore": [
+          "scenario-a.spec.mjs",
+          "sprint4-regressions.spec.mjs"
+        ],
+        "testMatch": {},
+        "timeout": 90000,
+        "use": {
+          "browserName": "chromium",
+          "headless": true,
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": ".results/e2e.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 4,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "htmx-device-panel.spec.mjs",
+      "file": "htmx-device-panel.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "GET /device-panel without a session redirects to /login",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:17.015Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "183ca84cc0162b82ef6e-7c4776686578444d9d42",
+          "file": "htmx-device-panel.spec.mjs",
+          "line": 106,
+          "column": 1
+        },
+        {
+          "title": "the page has the structure and texts of the Aegis DOM version",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 76,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:17.757Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "183ca84cc0162b82ef6e-a8cdcde4e6c8cf626718",
+          "file": "htmx-device-panel.spec.mjs",
+          "line": 112,
+          "column": 1
+        },
+        {
+          "title": "select an offline device: OOB fragment with only what changed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 172,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:17.851Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "183ca84cc0162b82ef6e-4b18c7cde2ae443325db",
+          "file": "htmx-device-panel.spec.mjs",
+          "line": 126,
+          "column": 1
+        },
+        {
+          "title": "restart: success notice and one row in aegis_device_actions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 80,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:18.035Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "183ca84cc0162b82ef6e-55520e12273be230c484",
+          "file": "htmx-device-panel.spec.mjs",
+          "line": 156,
+          "column": 1
+        },
+        {
+          "title": "restart again: the rule refuses it, no new row",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 111,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:18.130Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "183ca84cc0162b82ef6e-529ea258e68149cd4767",
+          "file": "htmx-device-panel.spec.mjs",
+          "line": 171,
+          "column": 1
+        },
+        {
+          "title": "double-click on restart restarts once",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 648,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:18.253Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "183ca84cc0162b82ef6e-9ac958beecd2288ea11a",
+          "file": "htmx-device-panel.spec.mjs",
+          "line": 186,
+          "column": 1
+        },
+        {
+          "title": "while a restart is in flight: busy label with spinner, every panel button disabled",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 132,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:18.918Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "183ca84cc0162b82ef6e-b801c49d7bef082246a2",
+          "file": "htmx-device-panel.spec.mjs",
+          "line": 202,
+          "column": 1
+        },
+        {
+          "title": "network failure: error notice, and the retry reuses the key (one restart)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 230,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:19.061Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "183ca84cc0162b82ef6e-a636d00439c0185a08f0",
+          "file": "htmx-device-panel.spec.mjs",
+          "line": 228,
+          "column": 1
+        },
+        {
+          "title": "the fragment endpoints answer the security controls like /htmx/transfer",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 68,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:19.304Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "183ca84cc0162b82ef6e-2b80c9b33491c98b807b",
+          "file": "htmx-device-panel.spec.mjs",
+          "line": 258,
+          "column": 1
+        },
+        {
+          "title": "rate limiting: 429 with Retry-After, shared with /htmx/transfer",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 229,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:19.383Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "183ca84cc0162b82ef6e-3528b14869da45122ad5",
+          "file": "htmx-device-panel.spec.mjs",
+          "line": 309,
+          "column": 1
+        },
+        {
+          "title": "no CSP violation on the panel page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:19.625Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/htmx-device-panel.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "183ca84cc0162b82ef6e-52ae7da6c1ccad9ab1fa",
+          "file": "htmx-device-panel.spec.mjs",
+          "line": 326,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "phase0-apps.spec.mjs",
+      "file": "phase0-apps.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "H-RUNTIME-SHARING (per module, decision 15): secure-transfer and device-panel run only universal runtime modules, the same file for the same module",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1453,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:17.022Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e61afdcd4a6f0c684c6d-8218746b98e90b3bd552",
+          "file": "phase0-apps.spec.mjs",
+          "line": 128,
+          "column": 1
+        },
+        {
+          "title": "D-mini (dom): select a device, restart it once, the server refuses a second restart",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5188,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:19.048Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e61afdcd4a6f0c684c6d-0d410ce32733cae59282",
+          "file": "phase0-apps.spec.mjs",
+          "line": 185,
+          "column": 3
+        },
+        {
+          "title": "D-mini (visual): select a device, restart it once, the server refuses a second restart",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5056,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:24.250Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e61afdcd4a6f0c684c6d-ffd447c9650e8d1fad5b",
+          "file": "phase0-apps.spec.mjs",
+          "line": 185,
+          "column": 3
+        },
+        {
+          "title": "D-mini (visual-pure): select a device, restart it once, the server refuses a second restart",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5133,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:29.317Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e61afdcd4a6f0c684c6d-7e714d702cce0ac090cd",
+          "file": "phase0-apps.spec.mjs",
+          "line": 185,
+          "column": 3
+        },
+        {
+          "title": "H-MULTICONTEXT smoke (dom): two contexts on one page do not touch each other",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2131,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:34.464Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e61afdcd4a6f0c684c6d-e8e9bd619e6be5a8a870",
+          "file": "phase0-apps.spec.mjs",
+          "line": 236,
+          "column": 3
+        },
+        {
+          "title": "H-MULTICONTEXT smoke (visual): two contexts on one page do not touch each other",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2064,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:36.604Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e61afdcd4a6f0c684c6d-7f242efb7eb84bebcc83",
+          "file": "phase0-apps.spec.mjs",
+          "line": 236,
+          "column": 3
+        },
+        {
+          "title": "H-MULTICONTEXT smoke (visual-pure): two contexts on one page do not touch each other",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2180,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:38.678Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/phase0-apps.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e61afdcd4a6f0c684c6d-14f9dd37cc14615aee95",
+          "file": "phase0-apps.spec.mjs",
+          "line": 236,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "sprint5-slots.spec.mjs",
+      "file": "sprint5-slots.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "H-RESUME: the runtime creates, removes and rewrites nothing until mounted; CLS 0",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 1216,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:17.022Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "74a213b4cf2ec19ff48f-6850f58937c7ba47d069",
+          "file": "sprint5-slots.spec.mjs",
+          "line": 119,
+          "column": 1
+        },
+        {
+          "title": "H-RESUME: the page reads complete without JavaScript (actions need the runtime)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 332,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:18.810Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "74a213b4cf2ec19ff48f-5ad18194673effa4a79b",
+          "file": "sprint5-slots.spec.mjs",
+          "line": 147,
+          "column": 1
+        },
+        {
+          "title": "updates change only the slots of the zones they touch",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 308,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:19.156Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "74a213b4cf2ec19ff48f-59803ff7735190431dab",
+          "file": "sprint5-slots.spec.mjs",
+          "line": 167,
+          "column": 1
+        },
+        {
+          "title": "H-NO-DUP: no slot text appears in the resume block",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 242,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:19.476Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "74a213b4cf2ec19ff48f-75ac8b69d9dc79459ea6",
+          "file": "sprint5-slots.spec.mjs",
+          "line": 197,
+          "column": 1
+        },
+        {
+          "title": "SEC-SLOTS: filled pages are private, never reused by another user; public files carry no user data",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 379,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:19.729Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "74a213b4cf2ec19ff48f-88bf8299b390ae2dd4fc",
+          "file": "sprint5-slots.spec.mjs",
+          "line": 231,
+          "column": 1
+        },
+        {
+          "title": "SEC-SLOTS: hostile data in the store is shown as text, or refused by the grammar (fails closed)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 310,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "{\"ts\":\"2026-11-30T02:18:20.405Z\",\"level\":\"error\",\"msg\":\"aegis.page\",\"path\":\"/dom/device-panel\",\"error\":\"view device-panel: message [0,\\\"<img src=x onerror=alert(1)>\\\",\\\"Puno\\\",\\\"En línea\\\"]: contains markup\"}\n"
+                    },
+                    {
+                      "text": "{\"ts\":\"2026-11-30T02:18:20.412Z\",\"level\":\"error\",\"msg\":\"aegis.page\",\"path\":\"/dom/device-panel\",\"error\":\"view device-panel: message [0,\\\"<img src=x onerror=alert(1)>\\\",\\\"Puno\\\",\\\"En línea\\\"]: contains markup\"}\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:20.118Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint5-slots.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "74a213b4cf2ec19ff48f-ac49edb84ec5dd6dd388",
+          "file": "sprint5-slots.spec.mjs",
+          "line": 298,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "sprint6.spec.mjs",
+      "file": "sprint6.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "H-RUNTIME-MODULES: /dom/secure-transfer downloads only the core module, ≤ 8 KiB Brotli on the wire",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 1366,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:17.042Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d75d73e3b0637aa166a-ec7962c6b99aa6048d2d",
+          "file": "sprint6.spec.mjs",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "H-DYN-MODULE: compiled views download 0 bytes of the dynamic module",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2302,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:18.991Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d75d73e3b0637aa166a-9644c1f228690f5bfcf7",
+          "file": "sprint6.spec.mjs",
+          "line": 122,
+          "column": 1
+        },
+        {
+          "title": "H-DYN-MODULE: the dynamic surface (/dom/assistant) is projected, addressed by path, and sends a transfer",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 313,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:21.305Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d75d73e3b0637aa166a-b3bc9df8e30b08463672",
+          "file": "sprint6.spec.mjs",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "H-DYN-MODULE: Canvas → DOM fallback (secure-transfer): no canvas, the declared fallback projects DOM on demand",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 301,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:21.631Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d75d73e3b0637aa166a-26e1fbdd044e0e2c6bfd",
+          "file": "sprint6.spec.mjs",
+          "line": 172,
+          "column": 3
+        },
+        {
+          "title": "H-DYN-MODULE: Canvas → DOM fallback (device-panel): no canvas, the declared fallback projects DOM on demand",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 278,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:21.948Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d75d73e3b0637aa166a-fc2b519be402db295d8a",
+          "file": "sprint6.spec.mjs",
+          "line": 172,
+          "column": 3
+        },
+        {
+          "title": "H-POLICY-GEN: surfaces that violate the policies are refused before projection (422, nothing registered)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 564,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "{\"ts\":\"2026-11-30T02:18:22.758Z\",\"level\":\"warn\",\"msg\":\"aegis.surface.refused\",\"surface\":\"assistant\",\"codes\":\"AEGIS-E007,AEGIS-E042\"}\n"
+                    },
+                    {
+                      "text": "{\"ts\":\"2026-11-30T02:18:22.765Z\",\"level\":\"warn\",\"msg\":\"aegis.surface.refused\",\"surface\":\"assistant\",\"codes\":\"AEGIS-E035\"}\n"
+                    },
+                    {
+                      "text": "{\"ts\":\"2026-11-30T02:18:22.769Z\",\"level\":\"warn\",\"msg\":\"aegis.surface.refused\",\"surface\":\"assistant\",\"codes\":\"AEGIS-E041\"}\n"
+                    },
+                    {
+                      "text": "{\"ts\":\"2026-11-30T02:18:22.774Z\",\"level\":\"warn\",\"msg\":\"aegis.surface.refused\",\"surface\":\"assistant\",\"codes\":\"AEGIS-E033\"}\n"
+                    },
+                    {
+                      "text": "{\"ts\":\"2026-11-30T02:18:22.778Z\",\"level\":\"warn\",\"msg\":\"aegis.surface.refused\",\"surface\":\"assistant\",\"codes\":\"AEGIS-E035\"}\n"
+                    },
+                    {
+                      "text": "{\"ts\":\"2026-11-30T02:18:22.782Z\",\"level\":\"warn\",\"msg\":\"aegis.surface.refused\",\"surface\":\"assistant\",\"codes\":\"AEGIS-E036\"}\n"
+                    },
+                    {
+                      "text": "{\"ts\":\"2026-11-30T02:18:22.785Z\",\"level\":\"warn\",\"msg\":\"aegis.surface.refused\",\"surface\":\"assistant\",\"codes\":\"AEGIS-E006\"}\n"
+                    },
+                    {
+                      "text": "{\"ts\":\"2026-11-30T02:18:22.789Z\",\"level\":\"warn\",\"msg\":\"aegis.surface.refused\",\"surface\":\"assistant\",\"codes\":\"AEGIS-E042\"}\n"
+                    },
+                    {
+                      "text": "{\"ts\":\"2026-11-30T02:18:22.792Z\",\"level\":\"warn\",\"msg\":\"aegis.surface.refused\",\"surface\":\"assistant\",\"codes\":\"AEGIS-E039\"}\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:22.238Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d75d73e3b0637aa166a-f2521ef0e916dadbd210",
+          "file": "sprint6.spec.mjs",
+          "line": 209,
+          "column": 1
+        },
+        {
+          "title": "SEC-WIRE: each page's CSP lists exactly the hashes of the modules it may run (and its import map, its inline CSS)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 167,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:22.813Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d75d73e3b0637aa166a-95e7a1511e29c726021b",
+          "file": "sprint6.spec.mjs",
+          "line": 232,
+          "column": 1
+        },
+        {
+          "title": "SEC-WIRE: a tampered runtime module is refused by its integrity and never runs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 1725,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:22.993Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d75d73e3b0637aa166a-10d7fa17816c8425f065",
+          "file": "sprint6.spec.mjs",
+          "line": 257,
+          "column": 1
+        },
+        {
+          "title": "SEC-WIRE: a tampered manifest is refused by its integrity (the context fails closed)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 203,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:24.737Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint6.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d75d73e3b0637aa166a-6a426636d8cdaa8e3558",
+          "file": "sprint6.spec.mjs",
+          "line": 274,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "sprint7.spec.mjs",
+      "file": "sprint7.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "H-MODULE-BUDGETS: the core does not grow; each new or extended module ≤ 2 KiB; each page downloads only what it uses",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1853,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:19.715Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b95fe70e2ae2c6b9f59f-58ed3f3541c7c6d081ab",
+          "file": "sprint7.spec.mjs",
+          "line": 84,
+          "column": 1
+        },
+        {
+          "title": "H-FORMS guide: recalculated by the server on leaving a field (never per key), 1 to 50 lines, server search, date, idempotent submit of every line",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 40068,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:18:22.120Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b95fe70e2ae2c6b9f59f-80604d0ab8b8f87ea653",
+          "file": "sprint7.spec.mjs",
+          "line": 114,
+          "column": 1
+        },
+        {
+          "title": "H-FORMS agencies: a table paginated and searched on the server, three actions per row",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 839,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:19:02.198Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b95fe70e2ae2c6b9f59f-1015e648ed14d014f268",
+          "file": "sprint7.spec.mjs",
+          "line": 184,
+          "column": 1
+        },
+        {
+          "title": "H-FORMS cobranza: chart scale and values from the server; a variable number of bars",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 263,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:19:03.047Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b95fe70e2ae2c6b9f59f-99261b3c8498c056ba38",
+          "file": "sprint7.spec.mjs",
+          "line": 221,
+          "column": 1
+        },
+        {
+          "title": "H-NO-CLIENT-COMPUTE: with the server's answers blocked, changing inputs changes no total, no chart and no page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2260,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:19:03.319Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b95fe70e2ae2c6b9f59f-721056149c61791382a0",
+          "file": "sprint7.spec.mjs",
+          "line": 245,
+          "column": 1
+        },
+        {
+          "title": "H-I18N-BASE: one view built in es and in en from catalogs; lang per page; keys and arguments on the wire; the same runtime file",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 318,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T02:19:05.588Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/work/aegis/tests/e2e/sprint7.spec.mjs",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b95fe70e2ae2c6b9f59f-b12237bebd1d972405ff",
+          "file": "sprint7.spec.mjs",
+          "line": 281,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-30T02:18:16.271Z",
+    "duration": 49757.295,
+    "expected": 39,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

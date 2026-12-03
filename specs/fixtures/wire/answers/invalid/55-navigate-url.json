@@ -1,0 +1,16 @@
+{
+  "description": "navigate is a viewId, not a URL",
+  "migratedFrom": "invalid/55-navigate-url.json (0.5 EventResponse)",
+  "message": [
+    4,
+    [
+      [
+        4
+      ]
+    ],
+    {
+      "n": "https://evil.example/"
+    }
+  ],
+  "expect": "extra"
+}

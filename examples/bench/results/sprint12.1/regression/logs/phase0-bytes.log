@@ -1,0 +1,182 @@
+phase0 bench: series=local runs=5 chromium=159.0.8154.6 targets=34
+  bytes run 1/5 05-htmx
+  bytes run 1/5 04-vanilla
+  bytes run 1/5 05-htmx-css
+  bytes run 1/5 02-react-astro-css
+  bytes run 1/5 01-react-spa
+  bytes run 1/5 02-react-astro
+  bytes run 1/5 03-luxel-dom
+  bytes run 1/5 04-vanilla-css
+  bytes run 1/5 03-luxel-visual-pure
+  bytes run 1/5 03-luxel-visual
+  bytes run 1/5 04-vanilla dashboard
+  bytes run 1/5 02-react-astro-css dashboard
+  bytes run 1/5 02-react-astro dashboard
+  bytes run 1/5 01-react-spa dashboard
+  bytes run 1/5 04-vanilla-css dashboard
+  bytes run 1/5 04-vanilla transactions
+  bytes run 1/5 02-react-astro-css transactions
+  bytes run 1/5 02-react-astro transactions
+  bytes run 1/5 01-react-spa transactions
+  bytes run 1/5 04-vanilla-css transactions
+  bytes run 1/5 05-htmx device-panel
+  bytes run 1/5 05-htmx-css device-panel
+  bytes run 1/5 03-luxel-dom device-panel
+  bytes run 1/5 03-luxel-visual device-panel
+  bytes run 1/5 03-luxel-visual-pure device-panel
+  bytes run 1/5 03-luxel-dom guide
+  bytes run 1/5 03-luxel-dom agencies
+  bytes run 1/5 03-luxel-dom cobranza
+  bytes run 1/5 05-htmx dashboard
+  bytes run 1/5 05-htmx-css dashboard
+  bytes run 1/5 05-htmx transactions
+  bytes run 1/5 05-htmx-css transactions
+  bytes run 2/5 04-vanilla
+  bytes run 1/5 03-luxel-dom dashboard
+  bytes run 2/5 02-react-astro-css
+  bytes run 2/5 02-react-astro
+  bytes run 2/5 01-react-spa
+  bytes run 2/5 04-vanilla-css
+  bytes run 1/5 03-luxel-dom transactions
+  bytes run 2/5 04-vanilla dashboard
+  bytes run 2/5 02-react-astro-css dashboard
+  bytes run 2/5 02-react-astro dashboard
+  bytes run 2/5 03-luxel-visual
+  bytes run 2/5 04-vanilla-css dashboard
+  bytes run 2/5 01-react-spa dashboard
+  bytes run 2/5 03-luxel-visual-pure
+  bytes run 2/5 04-vanilla transactions
+  bytes run 2/5 02-react-astro-css transactions
+  bytes run 2/5 02-react-astro transactions
+  bytes run 2/5 01-react-spa transactions
+  bytes run 2/5 04-vanilla-css transactions
+  bytes run 2/5 05-htmx
+  bytes run 2/5 05-htmx-css
+  bytes run 2/5 03-luxel-dom
+  bytes run 2/5 03-luxel-visual device-panel
+  bytes run 2/5 03-luxel-visual-pure device-panel
+  bytes run 3/5 04-vanilla
+  bytes run 3/5 02-react-astro-css
+  bytes run 3/5 04-vanilla-css
+  bytes run 3/5 01-react-spa
+  bytes run 3/5 02-react-astro
+  bytes run 2/5 05-htmx device-panel
+  bytes run 2/5 05-htmx-css device-panel
+  bytes run 3/5 04-vanilla dashboard
+  bytes run 3/5 02-react-astro-css dashboard
+  bytes run 3/5 04-vanilla-css dashboard
+  bytes run 3/5 01-react-spa dashboard
+  bytes run 3/5 04-vanilla transactions
+  bytes run 3/5 02-react-astro dashboard
+  bytes run 2/5 03-luxel-dom device-panel
+  bytes run 3/5 02-react-astro-css transactions
+  bytes run 3/5 04-vanilla-css transactions
+  bytes run 3/5 01-react-spa transactions
+  bytes run 3/5 02-react-astro transactions
+  bytes run 2/5 03-luxel-dom guide
+  bytes run 2/5 03-luxel-dom agencies
+  bytes run 2/5 03-luxel-dom cobranza
+  bytes run 2/5 05-htmx dashboard
+  bytes run 2/5 05-htmx-css dashboard
+  bytes run 2/5 05-htmx transactions
+  bytes run 2/5 05-htmx-css transactions
+  bytes run 3/5 03-luxel-visual
+  bytes run 3/5 03-luxel-visual-pure
+  bytes run 2/5 03-luxel-dom dashboard
+  bytes run 2/5 03-luxel-dom transactions
+  bytes run 4/5 04-vanilla
+  bytes run 4/5 04-vanilla-css
+  bytes run 4/5 02-react-astro-css
+  bytes run 4/5 01-react-spa
+  bytes run 4/5 02-react-astro
+  bytes run 3/5 03-luxel-visual device-panel
+  bytes run 3/5 05-htmx-css
+  bytes run 3/5 05-htmx
+  bytes run 3/5 03-luxel-visual-pure device-panel
+  bytes run 4/5 04-vanilla dashboard
+  bytes run 4/5 04-vanilla-css dashboard
+  bytes run 4/5 02-react-astro-css dashboard
+  bytes run 4/5 04-vanilla transactions
+  bytes run 4/5 01-react-spa dashboard
+  bytes run 4/5 02-react-astro dashboard
+  bytes run 4/5 04-vanilla-css transactions
+  bytes run 4/5 02-react-astro-css transactions
+  bytes run 4/5 01-react-spa transactions
+  bytes run 4/5 02-react-astro transactions
+  bytes run 3/5 03-luxel-dom
+  bytes run 3/5 05-htmx-css device-panel
+  bytes run 3/5 05-htmx device-panel
+  bytes run 4/5 03-luxel-visual
+  bytes run 4/5 03-luxel-visual-pure
+  bytes run 5/5 04-vanilla
+  bytes run 5/5 04-vanilla-css
+  bytes run 5/5 02-react-astro-css
+  bytes run 5/5 02-react-astro
+  bytes run 5/5 01-react-spa
+  bytes run 3/5 03-luxel-dom device-panel
+  bytes run 3/5 05-htmx-css dashboard
+  bytes run 3/5 05-htmx dashboard
+  bytes run 3/5 05-htmx-css transactions
+  bytes run 3/5 03-luxel-dom guide
+  bytes run 3/5 05-htmx transactions
+  bytes run 3/5 03-luxel-dom agencies
+  bytes run 3/5 03-luxel-dom cobranza
+  bytes run 5/5 04-vanilla dashboard
+  bytes run 5/5 04-vanilla-css dashboard
+  bytes run 5/5 02-react-astro-css dashboard
+  bytes run 5/5 04-vanilla transactions
+  bytes run 5/5 01-react-spa dashboard
+  bytes run 5/5 02-react-astro dashboard
+  bytes run 5/5 04-vanilla-css transactions
+  bytes run 5/5 02-react-astro-css transactions
+  bytes run 5/5 01-react-spa transactions
+  bytes run 5/5 02-react-astro transactions
+  bytes run 3/5 03-luxel-dom dashboard
+  bytes run 4/5 03-luxel-visual device-panel
+  bytes run 3/5 03-luxel-dom transactions
+  bytes run 4/5 03-luxel-visual-pure device-panel
+  bytes run 4/5 05-htmx
+  bytes run 4/5 05-htmx-css
+  bytes run 5/5 03-luxel-visual
+  bytes run 4/5 03-luxel-dom
+  bytes run 5/5 03-luxel-visual-pure
+  bytes run 4/5 05-htmx device-panel
+  bytes run 4/5 05-htmx-css device-panel
+  bytes run 4/5 05-htmx dashboard
+  bytes run 4/5 05-htmx-css dashboard
+  bytes run 4/5 05-htmx transactions
+  bytes run 4/5 05-htmx-css transactions
+  bytes run 5/5 03-luxel-visual device-panel
+  bytes run 4/5 03-luxel-dom device-panel
+  bytes run 5/5 03-luxel-visual-pure device-panel
+  bytes run 4/5 03-luxel-dom guide
+  bytes run 4/5 03-luxel-dom agencies
+  bytes run 4/5 03-luxel-dom cobranza
+  bytes run 4/5 03-luxel-dom dashboard
+  bytes run 4/5 03-luxel-dom transactions
+  bytes run 5/5 05-htmx
+  bytes run 5/5 05-htmx-css
+  bytes run 5/5 03-luxel-dom
+  bytes run 5/5 05-htmx-css device-panel
+  bytes run 5/5 05-htmx device-panel
+  bytes run 5/5 05-htmx-css dashboard
+  bytes run 5/5 05-htmx dashboard
+  bytes run 5/5 05-htmx-css transactions
+  bytes run 5/5 05-htmx transactions
+  bytes run 5/5 03-luxel-dom device-panel
+  bytes run 5/5 03-luxel-dom guide
+  bytes run 5/5 03-luxel-dom agencies
+  bytes run 5/5 03-luxel-dom cobranza
+  bytes run 5/5 03-luxel-dom dashboard
+  bytes run 5/5 03-luxel-dom transactions
+  delta 04-vanilla: response 363 B (identity 363 B)
+  delta 05-htmx: response 960 B (identity 1695 B)
+  delta 03-luxel-visual-pure: response 365 B (identity 365 B)
+  delta 05-htmx-css: response 959 B (identity 1695 B)
+  delta 03-luxel-dom: response 365 B (identity 365 B)
+  delta 03-luxel-visual: response 365 B (identity 365 B)
+  delta 04-vanilla-css: response 363 B (identity 363 B)
+  delta 02-react-astro-css: response 363 B (identity 363 B)
+  delta 01-react-spa: response 363 B (identity 363 B)
+  delta 02-react-astro: response 363 B (identity 363 B)
+wrote examples/bench/results/sprint12.1/regression/phase0-bytes.json and phase0-bytes.csv (11.2 min, commit f670a4a53926625bd43041290ded314f70d79407 + uncommitted changes)

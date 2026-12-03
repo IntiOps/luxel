@@ -1,0 +1,15 @@
+
+> test:consistency
+> node --test --test-force-exit --test-concurrency=1 "tests/consistency/**/*.test.mjs"
+
+✔ read strategies under a concurrent writer: mixes, round trips and time (ADR-024 alternatives) (9381.746309ms)
+✔ H-SNAPSHOT: 10000 filled pages of /dom/device-panel with a concurrent writer: none mixes versions (11472.941124ms)
+✔ round trips per read: Aegis /dom/secure-transfer does not make more than Astro /secure-transfer (855.952693ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21840.548755

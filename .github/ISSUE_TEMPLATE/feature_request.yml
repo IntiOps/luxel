@@ -1,0 +1,34 @@
+name: Feature request
+description: A need that Luxel does not cover yet.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Luxel's model has fixed rules: the browser computes nothing and decides nothing, no app code
+        reaches it (ASEF = 0), and the server is the only authority. A need that does not fit is still
+        welcome: it goes to GAPS.md with why it is open and where it would go. Please check GAPS.md and
+        ROADMAP.md first.
+  - type: textarea
+    id: need
+    attributes:
+      label: The need
+      description: What your application has to do, for whom, and why. Describe the problem before any solution.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today
+      description: How you work around it now, in Luxel or another framework.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: A possible shape
+      description: Optional. How it could work on the server, in the compiled view or in a universal runtime module.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: The rules
+      options:
+        - label: The request does not need computing, formatting or deciding anything in the browser, or it says why it might.

@@ -1,0 +1,140 @@
+{
+  "fixation": {
+    "newIdAfterLogin": true,
+    "carriedIdDropped": true,
+    "plantedIdIgnored": true
+  },
+  "enumeration": {
+    "knownMedianMs": 37.9,
+    "unknownMedianMs": 40.1,
+    "body": "{\"e\":\"VALIDATION\",\"m\":[1],\"r\":\"none\"}"
+  },
+  "no Origin": {
+    "status": 403,
+    "code": "FORBIDDEN"
+  },
+  "Origin of another site": {
+    "status": 403,
+    "code": "FORBIDDEN"
+  },
+  "no Fetch Metadata": {
+    "status": 403,
+    "code": "FORBIDDEN"
+  },
+  "Fetch Metadata cross-site": {
+    "status": 403,
+    "code": "FORBIDDEN"
+  },
+  "Fetch Metadata navigate (a form post)": {
+    "status": 403,
+    "code": "FORBIDDEN"
+  },
+  "no Avt header (the custom header)": {
+    "status": 400,
+    "code": "VALIDATION"
+  },
+  "a text/plain body (a simple request)": {
+    "status": 415,
+    "code": "VALIDATION"
+  },
+  "an expired token": {
+    "status": 401,
+    "code": "TOKEN_EXPIRED"
+  },
+  "another form's token": {
+    "status": 403,
+    "code": "TOKEN_INVALID"
+  },
+  "another build's token": {
+    "status": 403,
+    "code": "TOKEN_INVALID"
+  },
+  "a token signed with another key": {
+    "status": 403,
+    "code": "TOKEN_INVALID"
+  },
+  "a tampered MAC": {
+    "status": 403,
+    "code": "TOKEN_INVALID"
+  },
+  "a tampered nonce": {
+    "status": 403,
+    "code": "TOKEN_INVALID"
+  },
+  "a tampered expiry": {
+    "status": 403,
+    "code": "TOKEN_INVALID"
+  },
+  "a session view token (v2)": {
+    "status": 403,
+    "code": "TOKEN_INVALID"
+  },
+  "the placeholder token of the page": {
+    "status": 403,
+    "code": "TOKEN_INVALID"
+  },
+  "the 0.8.0 header (X-Aegis-View)": {
+    "status": 400,
+    "code": "INCOMPATIBLE"
+  },
+  "the 0.8.0 header beside a valid Avt": {
+    "status": 400,
+    "code": "INCOMPATIBLE"
+  },
+  "a token in the URL": {
+    "status": 400,
+    "code": "VALIDATION"
+  },
+  "first use (wrong password)": {
+    "status": 400,
+    "code": "VALIDATION"
+  },
+  "the same token again (reused)": {
+    "status": 403,
+    "code": "TOKEN_INVALID"
+  },
+  "rateLimit": {
+    "perAccount": [
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      429
+    ],
+    "perAddress": [
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      429
+    ]
+  },
+  "globalLimit": {
+    "nodes": 3,
+    "capacity": 6,
+    "attempts": 12,
+    "accepted": 6,
+    "refused": 6
+  },
+  "devErrors": {
+    "status": 500,
+    "escaped": true,
+    "csp": "default-src 'none'; script-src 'sha256-Ev2hmq23bs/dc5oyIh1oEt6RikbN/NIlRzADLqAiXx8='; style-src 'sha256-WfJwRCS0qvdwhhm9BLPX88FKFVUNAp3E0lMbCh/mjEc='; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+  },
+  "devInProduction": {
+    "exit": 1,
+    "stderr": "aegis dev: refused: AEGIS_ENV=production: aegis dev is for development only (it generates a key, injects a reload script and shows source code). Run `aegis build` and `aegis-host` in production."
+  }
+}

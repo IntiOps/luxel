@@ -1,0 +1,6 @@
+{
+  "description": "An answer is a JSON array or an error object",
+  "migratedFrom": "invalid/41-not-an-object.json (0.5 message)",
+  "message": "ok",
+  "expect": "answer is"
+}

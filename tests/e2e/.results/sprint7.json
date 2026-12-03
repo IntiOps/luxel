@@ -1,0 +1,81 @@
+{
+  "moduleBrotli": {
+    "core": 8143,
+    "collection": 726,
+    "forms": 124,
+    "numeric": 190,
+    "canvas": 6647,
+    "bridge": 1101,
+    "dynamic": 729,
+    "poll": 106,
+    "styles": 75
+  },
+  "modulesPerPage": {
+    "/dom/secure-transfer": [
+      "core"
+    ],
+    "/dom/guide": [
+      "collection",
+      "core",
+      "forms",
+      "styles"
+    ],
+    "/dom/agencies": [
+      "collection",
+      "core"
+    ],
+    "/dom/cobranza": [
+      "collection",
+      "core",
+      "numeric"
+    ]
+  },
+  "guide": {
+    "eventsPerKeystroke": 0,
+    "lines": {
+      "max": 50,
+      "min": 1
+    },
+    "search": 5,
+    "guideTotalCents": 15600,
+    "submitsOnDoubleClick": 1
+  },
+  "agencies": {
+    "pageSize": 10,
+    "pages": 4,
+    "actionsPerRow": 3,
+    "search": 5
+  },
+  "cobranza": {
+    "bars": {
+      "2025": 4,
+      "2026": 3
+    },
+    "viewBox": {
+      "2025": "0 0 12 1186591",
+      "2026": "0 0 12 1349102"
+    }
+  },
+  "noClientCompute": {
+    "/dom/guide": "unchanged",
+    "/dom/agencies": "unchanged",
+    "/dom/cobranza": "unchanged"
+  },
+  "i18n": {
+    "lang": {
+      "es": "es-PE",
+      "en": "en-US"
+    },
+    "sameCore": "/_luxel/r/luxel-core.937b0d1d161b.js",
+    "summaryWire": [
+      0,
+      {
+        "t": [
+          1,
+          "4",
+          "2025"
+        ]
+      }
+    ]
+  }
+}

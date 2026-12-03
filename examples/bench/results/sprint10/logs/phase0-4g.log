@@ -1,0 +1,432 @@
+phase0 bench: series=4g runs=5 chromium=159.0.8154.6 targets=86
+  run 1/5 01-react-spa: cold FVP 1190 ms, 76182 B; warm 3655 B
+  run 1/5 02-react-astro: cold FVP 364 ms, 82580 B; warm 4784 B
+  run 1/5 04-vanilla: cold FVP 609 ms, 11816 B; warm 6369 B
+  run 1/5 05-htmx: cold FVP 364 ms, 24924 B; warm 6282 B
+  run 1/5 05-htmx device-panel: cold FVP 366 ms, 27050 B; warm 8003 B
+  run 1/5 02-react-astro-css: cold FVP 209 ms, 80749 B; warm 6309 B
+  run 1/5 04-vanilla-css: cold FVP 562 ms, 8609 B; warm 5155 B
+  run 1/5 05-htmx-css: cold FVP 217 ms, 22096 B; warm 6440 B
+  run 1/5 05-htmx-css device-panel: cold FVP 211 ms, 22476 B; warm 6820 B
+  run 1/5 03-aegis-dom: cold FVP 210 ms, 15813 B; warm 3696 B
+  run 1/5 03-aegis-dom device-panel: cold FVP 249 ms, 18403 B; warm 4081 B
+  run 1/5 03-aegis-visual: cold FVP 744 ms, 32608 B; warm 2906 B
+  run 1/5 03-aegis-visual device-panel: cold FVP 796 ms, 34917 B; warm 3331 B
+  run 1/5 03-aegis-visual-pure: cold FVP 720 ms, 29913 B; warm 2857 B
+  run 1/5 03-aegis-visual-pure device-panel: cold FVP 714 ms, 32233 B; warm 3278 B
+  run 1/5 03-aegis-dom guide: cold FVP 225 ms, 25229 B; warm 4918 B
+  run 1/5 03-aegis-dom agencies: cold FVP 207 ms, 19026 B; warm 4727 B
+  run 1/5 03-aegis-dom cobranza: cold FVP 216 ms, 20466 B; warm 4437 B
+  run 1/5 01-react-spa dashboard: cold FVP 1233 ms, 76479 B; warm 3349 B
+  run 1/5 01-react-spa transactions: cold FVP 1251 ms, 77372 B; warm 4851 B
+  run 1/5 02-react-astro dashboard: cold FVP 367 ms, 83052 B; warm 6524 B
+  run 1/5 02-react-astro transactions: cold FVP 386 ms, 84937 B; warm 8312 B
+  run 1/5 02-react-astro-css dashboard: cold FVP 211 ms, 80305 B; warm 7168 B
+  run 1/5 02-react-astro-css transactions: cold FVP 213 ms, 82291 B; warm 9090 B
+  run 1/5 04-vanilla dashboard: cold FVP 617 ms, 13572 B; warm 6409 B
+  run 1/5 04-vanilla transactions: cold FVP 639 ms, 14762 B; warm 7918 B
+  run 1/5 04-vanilla-css dashboard: cold FVP 589 ms, 8030 B; warm 3857 B
+  run 1/5 04-vanilla-css transactions: cold FVP 590 ms, 9343 B; warm 5358 B
+  run 1/5 05-htmx dashboard: cold FVP 388 ms, 27680 B; warm 8035 B
+  run 1/5 05-htmx transactions: cold FVP 381 ms, 28603 B; warm 8958 B
+  run 1/5 05-htmx-css dashboard: cold FVP 239 ms, 22339 B; warm 6685 B
+  run 1/5 05-htmx-css transactions: cold FVP 215 ms, 23427 B; warm 7773 B
+  run 1/5 03-aegis-dom dashboard: cold FVP 228 ms, 20729 B; warm 4897 B
+  run 1/5 03-aegis-dom transactions: cold FVP 226 ms, 26165 B; warm 6087 B
+  run 1/5 01-react-spa dashboard @30ms: cold FVP 1306 ms, 76476 B; warm 3354 B
+  run 1/5 01-react-spa transactions @30ms: cold FVP 1320 ms, 77372 B; warm 4845 B
+  run 1/5 01-react-spa @30ms: cold FVP 1256 ms, 76193 B; warm 3660 B
+  run 1/5 02-react-astro dashboard @30ms: cold FVP 484 ms, 83063 B; warm 6509 B
+  run 1/5 02-react-astro transactions @30ms: cold FVP 482 ms, 84956 B; warm 8305 B
+  run 1/5 02-react-astro @30ms: cold FVP 443 ms, 82606 B; warm 4781 B
+  run 1/5 02-react-astro-css dashboard @30ms: cold FVP 262 ms, 80289 B; warm 7161 B
+  run 1/5 02-react-astro-css transactions @30ms: cold FVP 270 ms, 82313 B; warm 9088 B
+  run 1/5 02-react-astro-css @30ms: cold FVP 236 ms, 80772 B; warm 6305 B
+  run 1/5 04-vanilla dashboard @30ms: cold FVP 670 ms, 13568 B; warm 6419 B
+  run 1/5 04-vanilla transactions @30ms: cold FVP 678 ms, 14760 B; warm 7916 B
+  run 1/5 04-vanilla @30ms: cold FVP 649 ms, 11826 B; warm 6379 B
+  run 1/5 04-vanilla-css dashboard @30ms: cold FVP 679 ms, 8023 B; warm 3863 B
+  run 1/5 04-vanilla-css transactions @30ms: cold FVP 666 ms, 9339 B; warm 5354 B
+  run 1/5 04-vanilla-css @30ms: cold FVP 636 ms, 8617 B; warm 5163 B
+  run 1/5 05-htmx dashboard @30ms: cold FVP 435 ms, 27692 B; warm 8047 B
+  run 1/5 05-htmx transactions @30ms: cold FVP 429 ms, 28606 B; warm 8961 B
+  run 1/5 05-htmx @30ms: cold FVP 411 ms, 24933 B; warm 6289 B
+  run 1/5 05-htmx-css dashboard @30ms: cold FVP 238 ms, 22337 B; warm 6683 B
+  run 1/5 05-htmx-css transactions @30ms: cold FVP 221 ms, 23429 B; warm 7775 B
+  run 1/5 05-htmx-css @30ms: cold FVP 229 ms, 22101 B; warm 6444 B
+  run 1/5 03-aegis-dom dashboard @30ms: cold FVP 309 ms, 20739 B; warm 4899 B
+  run 1/5 03-aegis-dom transactions @30ms: cold FVP 311 ms, 26175 B; warm 6083 B
+  run 1/5 03-aegis-dom @30ms: cold FVP 268 ms, 15824 B; warm 3703 B
+  run 1/5 03-aegis-dom guide @30ms: cold FVP 279 ms, 25247 B; warm 4924 B
+  run 1/5 03-aegis-dom agencies @30ms: cold FVP 280 ms, 19025 B; warm 4718 B
+  run 1/5 01-react-spa dashboard @100ms: cold FVP 1367 ms, 76476 B; warm 3354 B
+  run 1/5 01-react-spa transactions @100ms: cold FVP 1371 ms, 77372 B; warm 4845 B
+  run 1/5 01-react-spa @100ms: cold FVP 1330 ms, 76193 B; warm 3660 B
+  run 1/5 02-react-astro dashboard @100ms: cold FVP 554 ms, 83063 B; warm 6509 B
+  run 1/5 02-react-astro transactions @100ms: cold FVP 561 ms, 84956 B; warm 8305 B
+  run 1/5 02-react-astro @100ms: cold FVP 502 ms, 82606 B; warm 4781 B
+  run 1/5 02-react-astro-css dashboard @100ms: cold FVP 326 ms, 80289 B; warm 7161 B
+  run 1/5 02-react-astro-css transactions @100ms: cold FVP 339 ms, 82343 B; warm 9088 B
+  run 1/5 02-react-astro-css @100ms: cold FVP 303 ms, 80776 B; warm 6309 B
+  run 1/5 04-vanilla dashboard @100ms: cold FVP 735 ms, 13568 B; warm 6419 B
+  run 1/5 04-vanilla transactions @100ms: cold FVP 739 ms, 14760 B; warm 7916 B
+  run 1/5 04-vanilla @100ms: cold FVP 717 ms, 11826 B; warm 6379 B
+  run 1/5 04-vanilla-css dashboard @100ms: cold FVP 733 ms, 8023 B; warm 3863 B
+  run 1/5 04-vanilla-css transactions @100ms: cold FVP 738 ms, 9339 B; warm 5354 B
+  run 1/5 04-vanilla-css @100ms: cold FVP 702 ms, 8617 B; warm 5163 B
+  run 1/5 05-htmx dashboard @100ms: cold FVP 504 ms, 27692 B; warm 8047 B
+  run 1/5 05-htmx transactions @100ms: cold FVP 501 ms, 28606 B; warm 8961 B
+  run 1/5 05-htmx @100ms: cold FVP 481 ms, 24929 B; warm 6289 B
+  run 1/5 05-htmx-css dashboard @100ms: cold FVP 309 ms, 22337 B; warm 6683 B
+  run 1/5 05-htmx-css transactions @100ms: cold FVP 309 ms, 23429 B; warm 7775 B
+  run 1/5 05-htmx-css @100ms: cold FVP 276 ms, 22101 B; warm 6447 B
+  run 1/5 03-aegis-dom dashboard @100ms: cold FVP 376 ms, 20741 B; warm 4896 B
+  run 1/5 03-aegis-dom transactions @100ms: cold FVP 372 ms, 26173 B; warm 6086 B
+  run 1/5 03-aegis-dom @100ms: cold FVP 339 ms, 15823 B; warm 3703 B
+  run 1/5 03-aegis-dom guide @100ms: cold FVP 400 ms, 25245 B; warm 4924 B
+  run 1/5 03-aegis-dom agencies @100ms: cold FVP 342 ms, 19025 B; warm 4722 B
+  run 2/5 01-react-spa: cold FVP 1210 ms, 76182 B; warm 3655 B
+  run 2/5 02-react-astro: cold FVP 365 ms, 82578 B; warm 4782 B
+  run 2/5 04-vanilla: cold FVP 579 ms, 11816 B; warm 6369 B
+  run 2/5 05-htmx: cold FVP 367 ms, 24929 B; warm 6286 B
+  run 2/5 05-htmx device-panel: cold FVP 364 ms, 27036 B; warm 7991 B
+  run 2/5 02-react-astro-css: cold FVP 210 ms, 80746 B; warm 6306 B
+  run 2/5 04-vanilla-css: cold FVP 566 ms, 8609 B; warm 5155 B
+  run 2/5 05-htmx-css: cold FVP 217 ms, 22094 B; warm 6440 B
+  run 2/5 05-htmx-css device-panel: cold FVP 212 ms, 22466 B; warm 6813 B
+  run 2/5 03-aegis-dom: cold FVP 204 ms, 15808 B; warm 3691 B
+  run 2/5 03-aegis-dom device-panel: cold FVP 202 ms, 18398 B; warm 4081 B
+  run 2/5 03-aegis-visual: cold FVP 733 ms, 32608 B; warm 2906 B
+  run 2/5 03-aegis-visual device-panel: cold FVP 779 ms, 34913 B; warm 3325 B
+  run 2/5 03-aegis-visual-pure: cold FVP 708 ms, 29913 B; warm 2857 B
+  run 2/5 03-aegis-visual-pure device-panel: cold FVP 714 ms, 32227 B; warm 3273 B
+  run 2/5 03-aegis-dom guide: cold FVP 215 ms, 25231 B; warm 4920 B
+  run 2/5 03-aegis-dom agencies: cold FVP 218 ms, 19021 B; warm 4721 B
+  run 2/5 03-aegis-dom cobranza: cold FVP 214 ms, 20466 B; warm 4435 B
+  run 2/5 01-react-spa dashboard: cold FVP 1222 ms, 76461 B; warm 3349 B
+  run 2/5 01-react-spa transactions: cold FVP 1260 ms, 77366 B; warm 4845 B
+  run 2/5 02-react-astro dashboard: cold FVP 370 ms, 83018 B; warm 6490 B
+  run 2/5 02-react-astro transactions: cold FVP 385 ms, 84902 B; warm 8277 B
+  run 2/5 02-react-astro-css dashboard: cold FVP 219 ms, 80262 B; warm 7125 B
+  run 2/5 02-react-astro-css transactions: cold FVP 205 ms, 82271 B; warm 9070 B
+  run 2/5 04-vanilla dashboard: cold FVP 615 ms, 13554 B; warm 6409 B
+  run 2/5 04-vanilla transactions: cold FVP 620 ms, 14755 B; warm 7911 B
+  run 2/5 04-vanilla-css dashboard: cold FVP 595 ms, 8015 B; warm 3857 B
+  run 2/5 04-vanilla-css transactions: cold FVP 601 ms, 9338 B; warm 5353 B
+  run 2/5 05-htmx dashboard: cold FVP 384 ms, 27653 B; warm 8008 B
+  run 2/5 05-htmx transactions: cold FVP 377 ms, 28587 B; warm 8942 B
+  run 2/5 05-htmx-css dashboard: cold FVP 207 ms, 22311 B; warm 6657 B
+  run 2/5 05-htmx-css transactions: cold FVP 222 ms, 23404 B; warm 7750 B
+  run 2/5 03-aegis-dom dashboard: cold FVP 239 ms, 20702 B; warm 4872 B
+  run 2/5 03-aegis-dom transactions: cold FVP 219 ms, 26145 B; warm 6067 B
+  run 2/5 01-react-spa dashboard @30ms: cold FVP 1294 ms, 76476 B; warm 3354 B
+  run 2/5 01-react-spa transactions @30ms: cold FVP 1331 ms, 77372 B; warm 4845 B
+  run 2/5 01-react-spa @30ms: cold FVP 1287 ms, 76193 B; warm 3660 B
+  run 2/5 02-react-astro dashboard @30ms: cold FVP 472 ms, 83063 B; warm 6509 B
+  run 2/5 02-react-astro transactions @30ms: cold FVP 482 ms, 84956 B; warm 8305 B
+  run 2/5 02-react-astro @30ms: cold FVP 442 ms, 82607 B; warm 4782 B
+  run 2/5 02-react-astro-css dashboard @30ms: cold FVP 260 ms, 80322 B; warm 7161 B
+  run 2/5 02-react-astro-css transactions @30ms: cold FVP 269 ms, 82343 B; warm 9088 B
+  run 2/5 02-react-astro-css @30ms: cold FVP 227 ms, 80769 B; warm 6302 B
+  run 2/5 04-vanilla dashboard @30ms: cold FVP 661 ms, 13568 B; warm 6419 B
+  run 2/5 04-vanilla transactions @30ms: cold FVP 668 ms, 14760 B; warm 7916 B
+  run 2/5 04-vanilla @30ms: cold FVP 632 ms, 11826 B; warm 6379 B
+  run 2/5 04-vanilla-css dashboard @30ms: cold FVP 685 ms, 8023 B; warm 3863 B
+  run 2/5 04-vanilla-css transactions @30ms: cold FVP 671 ms, 9339 B; warm 5354 B
+  run 2/5 04-vanilla-css @30ms: cold FVP 641 ms, 8617 B; warm 5163 B
+  run 2/5 05-htmx dashboard @30ms: cold FVP 429 ms, 27692 B; warm 8047 B
+  run 2/5 05-htmx transactions @30ms: cold FVP 424 ms, 28606 B; warm 8961 B
+  run 2/5 05-htmx @30ms: cold FVP 406 ms, 24931 B; warm 6288 B
+  run 2/5 05-htmx-css dashboard @30ms: cold FVP 242 ms, 22337 B; warm 6683 B
+  run 2/5 05-htmx-css transactions @30ms: cold FVP 226 ms, 23429 B; warm 7775 B
+  run 2/5 05-htmx-css @30ms: cold FVP 241 ms, 22101 B; warm 6447 B
+  run 2/5 03-aegis-dom dashboard @30ms: cold FVP 303 ms, 20738 B; warm 4897 B
+  run 2/5 03-aegis-dom transactions @30ms: cold FVP 301 ms, 26172 B; warm 6085 B
+  run 2/5 03-aegis-dom @30ms: cold FVP 263 ms, 15822 B; warm 3701 B
+  run 2/5 03-aegis-dom guide @30ms: cold FVP 293 ms, 25242 B; warm 4921 B
+  run 2/5 03-aegis-dom agencies @30ms: cold FVP 277 ms, 19024 B; warm 4721 B
+  run 2/5 01-react-spa dashboard @100ms: cold FVP 1376 ms, 76476 B; warm 3354 B
+  run 2/5 01-react-spa transactions @100ms: cold FVP 1398 ms, 77372 B; warm 4845 B
+  run 2/5 01-react-spa @100ms: cold FVP 1353 ms, 76193 B; warm 3660 B
+  run 2/5 02-react-astro dashboard @100ms: cold FVP 554 ms, 83063 B; warm 6509 B
+  run 2/5 02-react-astro transactions @100ms: cold FVP 567 ms, 84956 B; warm 8305 B
+  run 2/5 02-react-astro @100ms: cold FVP 516 ms, 82604 B; warm 4779 B
+  run 2/5 02-react-astro-css dashboard @100ms: cold FVP 326 ms, 80322 B; warm 7161 B
+  run 2/5 02-react-astro-css transactions @100ms: cold FVP 328 ms, 82343 B; warm 9088 B
+  run 2/5 02-react-astro-css @100ms: cold FVP 290 ms, 80771 B; warm 6304 B
+  run 2/5 04-vanilla dashboard @100ms: cold FVP 737 ms, 13568 B; warm 6419 B
+  run 2/5 04-vanilla transactions @100ms: cold FVP 746 ms, 14760 B; warm 7916 B
+  run 2/5 04-vanilla @100ms: cold FVP 716 ms, 11826 B; warm 6379 B
+  run 2/5 04-vanilla-css dashboard @100ms: cold FVP 756 ms, 8023 B; warm 3863 B
+  run 2/5 04-vanilla-css transactions @100ms: cold FVP 748 ms, 9339 B; warm 5354 B
+  run 2/5 04-vanilla-css @100ms: cold FVP 716 ms, 8617 B; warm 5163 B
+  run 2/5 05-htmx dashboard @100ms: cold FVP 504 ms, 27692 B; warm 8047 B
+  run 2/5 05-htmx transactions @100ms: cold FVP 498 ms, 28606 B; warm 8961 B
+  run 2/5 05-htmx @100ms: cold FVP 473 ms, 24931 B; warm 6292 B
+  run 2/5 05-htmx-css dashboard @100ms: cold FVP 294 ms, 22337 B; warm 6683 B
+  run 2/5 05-htmx-css transactions @100ms: cold FVP 295 ms, 23429 B; warm 7775 B
+  run 2/5 05-htmx-css @100ms: cold FVP 277 ms, 22100 B; warm 6445 B
+  run 2/5 03-aegis-dom dashboard @100ms: cold FVP 398 ms, 20736 B; warm 4896 B
+  run 2/5 03-aegis-dom transactions @100ms: cold FVP 480 ms, 26173 B; warm 6083 B
+  run 2/5 03-aegis-dom @100ms: cold FVP 397 ms, 15818 B; warm 3699 B
+  run 2/5 03-aegis-dom guide @100ms: cold FVP 350 ms, 25241 B; warm 4918 B
+  run 2/5 03-aegis-dom agencies @100ms: cold FVP 362 ms, 19022 B; warm 4717 B
+  run 3/5 01-react-spa: cold FVP 1193 ms, 76182 B; warm 3655 B
+  run 3/5 02-react-astro: cold FVP 364 ms, 82579 B; warm 4783 B
+  run 3/5 04-vanilla: cold FVP 567 ms, 11816 B; warm 6369 B
+  run 3/5 05-htmx: cold FVP 365 ms, 24924 B; warm 6284 B
+  run 3/5 05-htmx device-panel: cold FVP 378 ms, 27030 B; warm 7988 B
+  run 3/5 02-react-astro-css: cold FVP 217 ms, 80749 B; warm 6309 B
+  run 3/5 04-vanilla-css: cold FVP 566 ms, 8609 B; warm 5155 B
+  run 3/5 05-htmx-css: cold FVP 201 ms, 22093 B; warm 6441 B
+  run 3/5 05-htmx-css device-panel: cold FVP 236 ms, 22462 B; warm 6809 B
+  run 3/5 03-aegis-dom: cold FVP 214 ms, 15820 B; warm 3704 B
+  run 3/5 03-aegis-dom device-panel: cold FVP 213 ms, 18389 B; warm 4068 B
+  run 3/5 03-aegis-visual: cold FVP 729 ms, 32609 B; warm 2907 B
+  run 3/5 03-aegis-visual device-panel: cold FVP 778 ms, 34905 B; warm 3316 B
+  run 3/5 03-aegis-visual-pure: cold FVP 705 ms, 29914 B; warm 2858 B
+  run 3/5 03-aegis-visual-pure device-panel: cold FVP 716 ms, 32217 B; warm 3267 B
+  run 3/5 03-aegis-dom guide: cold FVP 210 ms, 25232 B; warm 4920 B
+  run 3/5 03-aegis-dom agencies: cold FVP 217 ms, 19027 B; warm 4730 B
+  run 3/5 03-aegis-dom cobranza: cold FVP 222 ms, 20467 B; warm 4441 B
+  run 3/5 01-react-spa dashboard: cold FVP 1210 ms, 76457 B; warm 3349 B
+  run 3/5 01-react-spa transactions: cold FVP 1257 ms, 77357 B; warm 4836 B
+  run 3/5 02-react-astro dashboard: cold FVP 371 ms, 82994 B; warm 6466 B
+  run 3/5 02-react-astro transactions: cold FVP 373 ms, 84892 B; warm 8267 B
+  run 3/5 02-react-astro-css dashboard: cold FVP 217 ms, 80266 B; warm 7129 B
+  run 3/5 02-react-astro-css transactions: cold FVP 218 ms, 82269 B; warm 9068 B
+  run 3/5 04-vanilla dashboard: cold FVP 604 ms, 13548 B; warm 6409 B
+  run 3/5 04-vanilla transactions: cold FVP 626 ms, 14747 B; warm 7903 B
+  run 3/5 04-vanilla-css dashboard: cold FVP 573 ms, 8008 B; warm 3857 B
+  run 3/5 04-vanilla-css transactions: cold FVP 595 ms, 9328 B; warm 5343 B
+  run 3/5 05-htmx dashboard: cold FVP 372 ms, 27637 B; warm 7992 B
+  run 3/5 05-htmx transactions: cold FVP 372 ms, 28581 B; warm 8936 B
+  run 3/5 05-htmx-css dashboard: cold FVP 220 ms, 22297 B; warm 6643 B
+  run 3/5 05-htmx-css transactions: cold FVP 224 ms, 23404 B; warm 7750 B
+  run 3/5 03-aegis-dom dashboard: cold FVP 216 ms, 20693 B; warm 4862 B
+  run 3/5 03-aegis-dom transactions: cold FVP 227 ms, 26141 B; warm 6065 B
+  run 3/5 01-react-spa dashboard @30ms: cold FVP 1310 ms, 76476 B; warm 3354 B
+  run 3/5 01-react-spa transactions @30ms: cold FVP 1349 ms, 77372 B; warm 4845 B
+  run 3/5 01-react-spa @30ms: cold FVP 1285 ms, 76193 B; warm 3660 B
+  run 3/5 02-react-astro dashboard @30ms: cold FVP 486 ms, 83063 B; warm 6509 B
+  run 3/5 02-react-astro transactions @30ms: cold FVP 487 ms, 84956 B; warm 8305 B
+  run 3/5 02-react-astro @30ms: cold FVP 439 ms, 82607 B; warm 4782 B
+  run 3/5 02-react-astro-css dashboard @30ms: cold FVP 271 ms, 80322 B; warm 7161 B
+  run 3/5 02-react-astro-css transactions @30ms: cold FVP 263 ms, 82343 B; warm 9088 B
+  run 3/5 02-react-astro-css @30ms: cold FVP 231 ms, 80772 B; warm 6305 B
+  run 3/5 04-vanilla dashboard @30ms: cold FVP 671 ms, 13568 B; warm 6419 B
+  run 3/5 04-vanilla transactions @30ms: cold FVP 681 ms, 14760 B; warm 7916 B
+  run 3/5 04-vanilla @30ms: cold FVP 640 ms, 11826 B; warm 6379 B
+  run 3/5 04-vanilla-css dashboard @30ms: cold FVP 668 ms, 8023 B; warm 3863 B
+  run 3/5 04-vanilla-css transactions @30ms: cold FVP 673 ms, 9339 B; warm 5354 B
+  run 3/5 04-vanilla-css @30ms: cold FVP 649 ms, 8617 B; warm 5163 B
+  run 3/5 05-htmx dashboard @30ms: cold FVP 429 ms, 27692 B; warm 8047 B
+  run 3/5 05-htmx transactions @30ms: cold FVP 419 ms, 28606 B; warm 8961 B
+  run 3/5 05-htmx @30ms: cold FVP 399 ms, 24932 B; warm 6289 B
+  run 3/5 05-htmx-css dashboard @30ms: cold FVP 215 ms, 22337 B; warm 6683 B
+  run 3/5 05-htmx-css transactions @30ms: cold FVP 234 ms, 23429 B; warm 7775 B
+  run 3/5 05-htmx-css @30ms: cold FVP 226 ms, 22098 B; warm 6446 B
+  run 3/5 03-aegis-dom dashboard @30ms: cold FVP 308 ms, 20740 B; warm 4902 B
+  run 3/5 03-aegis-dom transactions @30ms: cold FVP 314 ms, 26173 B; warm 6084 B
+  run 3/5 03-aegis-dom @30ms: cold FVP 270 ms, 15820 B; warm 3699 B
+  run 3/5 03-aegis-dom guide @30ms: cold FVP 276 ms, 25247 B; warm 4923 B
+  run 3/5 03-aegis-dom agencies @30ms: cold FVP 282 ms, 19027 B; warm 4723 B
+  run 3/5 01-react-spa dashboard @100ms: cold FVP 1384 ms, 76476 B; warm 3354 B
+  run 3/5 01-react-spa transactions @100ms: cold FVP 1393 ms, 77372 B; warm 4845 B
+  run 3/5 01-react-spa @100ms: cold FVP 1349 ms, 76193 B; warm 3660 B
+  run 3/5 02-react-astro dashboard @100ms: cold FVP 554 ms, 83063 B; warm 6509 B
+  run 3/5 02-react-astro transactions @100ms: cold FVP 558 ms, 84956 B; warm 8305 B
+  run 3/5 02-react-astro @100ms: cold FVP 519 ms, 82606 B; warm 4781 B
+  run 3/5 02-react-astro-css dashboard @100ms: cold FVP 336 ms, 80322 B; warm 7161 B
+  run 3/5 02-react-astro-css transactions @100ms: cold FVP 328 ms, 82343 B; warm 9088 B
+  run 3/5 02-react-astro-css @100ms: cold FVP 296 ms, 80774 B; warm 6307 B
+  run 3/5 04-vanilla dashboard @100ms: cold FVP 756 ms, 13568 B; warm 6419 B
+  run 3/5 04-vanilla transactions @100ms: cold FVP 744 ms, 14760 B; warm 7916 B
+  run 3/5 04-vanilla @100ms: cold FVP 722 ms, 11826 B; warm 6379 B
+  run 3/5 04-vanilla-css dashboard @100ms: cold FVP 753 ms, 8023 B; warm 3863 B
+  run 3/5 04-vanilla-css transactions @100ms: cold FVP 745 ms, 9339 B; warm 5354 B
+  run 3/5 04-vanilla-css @100ms: cold FVP 722 ms, 8617 B; warm 5163 B
+  run 3/5 05-htmx dashboard @100ms: cold FVP 496 ms, 27692 B; warm 8047 B
+  run 3/5 05-htmx transactions @100ms: cold FVP 493 ms, 28606 B; warm 8961 B
+  run 3/5 05-htmx @100ms: cold FVP 481 ms, 24933 B; warm 6289 B
+  run 3/5 05-htmx-css dashboard @100ms: cold FVP 287 ms, 22337 B; warm 6683 B
+  run 3/5 05-htmx-css transactions @100ms: cold FVP 304 ms, 23429 B; warm 7775 B
+  run 3/5 05-htmx-css @100ms: cold FVP 273 ms, 22103 B; warm 6446 B
+  run 3/5 03-aegis-dom dashboard @100ms: cold FVP 374 ms, 20738 B; warm 4898 B
+  run 3/5 03-aegis-dom transactions @100ms: cold FVP 381 ms, 26174 B; warm 6085 B
+  run 3/5 03-aegis-dom @100ms: cold FVP 346 ms, 15818 B; warm 3698 B
+  run 3/5 03-aegis-dom guide @100ms: cold FVP 357 ms, 25243 B; warm 4920 B
+  run 3/5 03-aegis-dom agencies @100ms: cold FVP 355 ms, 19024 B; warm 4721 B
+  run 4/5 01-react-spa: cold FVP 1227 ms, 76182 B; warm 3655 B
+  run 4/5 02-react-astro: cold FVP 375 ms, 82576 B; warm 4780 B
+  run 4/5 04-vanilla: cold FVP 577 ms, 11816 B; warm 6369 B
+  run 4/5 05-htmx: cold FVP 365 ms, 24928 B; warm 6291 B
+  run 4/5 05-htmx device-panel: cold FVP 364 ms, 27016 B; warm 7971 B
+  run 4/5 02-react-astro-css: cold FVP 219 ms, 80747 B; warm 6307 B
+  run 4/5 04-vanilla-css: cold FVP 580 ms, 8609 B; warm 5155 B
+  run 4/5 05-htmx-css: cold FVP 214 ms, 22096 B; warm 6442 B
+  run 4/5 05-htmx-css device-panel: cold FVP 212 ms, 22452 B; warm 6801 B
+  run 4/5 03-aegis-dom: cold FVP 209 ms, 15818 B; warm 3702 B
+  run 4/5 03-aegis-dom device-panel: cold FVP 215 ms, 18377 B; warm 4057 B
+  run 4/5 03-aegis-visual: cold FVP 733 ms, 32609 B; warm 2907 B
+  run 4/5 03-aegis-visual device-panel: cold FVP 781 ms, 34895 B; warm 3307 B
+  run 4/5 03-aegis-visual-pure: cold FVP 708 ms, 29914 B; warm 2858 B
+  run 4/5 03-aegis-visual-pure device-panel: cold FVP 713 ms, 32208 B; warm 3258 B
+  run 4/5 03-aegis-dom guide: cold FVP 210 ms, 25229 B; warm 4918 B
+  run 4/5 03-aegis-dom agencies: cold FVP 216 ms, 19021 B; warm 4722 B
+  run 4/5 03-aegis-dom cobranza: cold FVP 223 ms, 20463 B; warm 4436 B
+  run 4/5 01-react-spa dashboard: cold FVP 1222 ms, 76424 B; warm 3349 B
+  run 4/5 01-react-spa transactions: cold FVP 1256 ms, 77337 B; warm 4816 B
+  run 4/5 02-react-astro dashboard: cold FVP 369 ms, 82940 B; warm 6412 B
+  run 4/5 02-react-astro transactions: cold FVP 381 ms, 84893 B; warm 8268 B
+  run 4/5 02-react-astro-css dashboard: cold FVP 216 ms, 80207 B; warm 7070 B
+  run 4/5 02-react-astro-css transactions: cold FVP 217 ms, 82265 B; warm 9064 B
+  run 4/5 04-vanilla dashboard: cold FVP 622 ms, 13516 B; warm 6409 B
+  run 4/5 04-vanilla transactions: cold FVP 629 ms, 14725 B; warm 7881 B
+  run 4/5 04-vanilla-css dashboard: cold FVP 576 ms, 7974 B; warm 3857 B
+  run 4/5 04-vanilla-css transactions: cold FVP 594 ms, 9308 B; warm 5323 B
+  run 4/5 05-htmx dashboard: cold FVP 386 ms, 27608 B; warm 7963 B
+  run 4/5 05-htmx transactions: cold FVP 377 ms, 28580 B; warm 8935 B
+  run 4/5 05-htmx-css dashboard: cold FVP 209 ms, 22275 B; warm 6621 B
+  run 4/5 05-htmx-css transactions: cold FVP 210 ms, 23390 B; warm 7736 B
+  run 4/5 03-aegis-dom dashboard: cold FVP 213 ms, 20656 B; warm 4824 B
+  run 4/5 03-aegis-dom transactions: cold FVP 222 ms, 26123 B; warm 6043 B
+  run 4/5 01-react-spa dashboard @30ms: cold FVP 1305 ms, 76476 B; warm 3354 B
+  run 4/5 01-react-spa transactions @30ms: cold FVP 1302 ms, 77372 B; warm 4845 B
+  run 4/5 01-react-spa @30ms: cold FVP 1262 ms, 76193 B; warm 3660 B
+  run 4/5 02-react-astro dashboard @30ms: cold FVP 478 ms, 83063 B; warm 6509 B
+  run 4/5 02-react-astro transactions @30ms: cold FVP 489 ms, 84956 B; warm 8305 B
+  run 4/5 02-react-astro @30ms: cold FVP 446 ms, 82606 B; warm 4781 B
+  run 4/5 02-react-astro-css dashboard @30ms: cold FVP 253 ms, 80322 B; warm 7161 B
+  run 4/5 02-react-astro-css transactions @30ms: cold FVP 275 ms, 82343 B; warm 9088 B
+  run 4/5 02-react-astro-css @30ms: cold FVP 234 ms, 80772 B; warm 6305 B
+  run 4/5 04-vanilla dashboard @30ms: cold FVP 668 ms, 13568 B; warm 6419 B
+  run 4/5 04-vanilla transactions @30ms: cold FVP 665 ms, 14760 B; warm 7916 B
+  run 4/5 04-vanilla @30ms: cold FVP 643 ms, 11826 B; warm 6379 B
+  run 4/5 04-vanilla-css dashboard @30ms: cold FVP 661 ms, 8023 B; warm 3863 B
+  run 4/5 04-vanilla-css transactions @30ms: cold FVP 673 ms, 9339 B; warm 5354 B
+  run 4/5 04-vanilla-css @30ms: cold FVP 639 ms, 8617 B; warm 5163 B
+  run 4/5 05-htmx dashboard @30ms: cold FVP 424 ms, 27692 B; warm 8047 B
+  run 4/5 05-htmx transactions @30ms: cold FVP 419 ms, 28606 B; warm 8961 B
+  run 4/5 05-htmx @30ms: cold FVP 401 ms, 24931 B; warm 6290 B
+  run 4/5 05-htmx-css dashboard @30ms: cold FVP 226 ms, 22337 B; warm 6683 B
+  run 4/5 05-htmx-css transactions @30ms: cold FVP 225 ms, 23429 B; warm 7775 B
+  run 4/5 05-htmx-css @30ms: cold FVP 231 ms, 22100 B; warm 6446 B
+  run 4/5 03-aegis-dom dashboard @30ms: cold FVP 300 ms, 20738 B; warm 4898 B
+  run 4/5 03-aegis-dom transactions @30ms: cold FVP 310 ms, 26173 B; warm 6084 B
+  run 4/5 03-aegis-dom @30ms: cold FVP 257 ms, 15821 B; warm 3700 B
+  run 4/5 03-aegis-dom guide @30ms: cold FVP 277 ms, 25241 B; warm 4919 B
+  run 4/5 03-aegis-dom agencies @30ms: cold FVP 263 ms, 19022 B; warm 4719 B
+  run 4/5 01-react-spa dashboard @100ms: cold FVP 1368 ms, 76476 B; warm 3354 B
+  run 4/5 01-react-spa transactions @100ms: cold FVP 1358 ms, 77372 B; warm 4845 B
+  run 4/5 01-react-spa @100ms: cold FVP 1328 ms, 76193 B; warm 3660 B
+  run 4/5 02-react-astro dashboard @100ms: cold FVP 537 ms, 83063 B; warm 6509 B
+  run 4/5 02-react-astro transactions @100ms: cold FVP 547 ms, 84956 B; warm 8305 B
+  run 4/5 02-react-astro @100ms: cold FVP 502 ms, 82607 B; warm 4782 B
+  run 4/5 02-react-astro-css dashboard @100ms: cold FVP 332 ms, 80322 B; warm 7161 B
+  run 4/5 02-react-astro-css transactions @100ms: cold FVP 336 ms, 82343 B; warm 9088 B
+  run 4/5 02-react-astro-css @100ms: cold FVP 292 ms, 80774 B; warm 6307 B
+  run 4/5 04-vanilla dashboard @100ms: cold FVP 739 ms, 13568 B; warm 6419 B
+  run 4/5 04-vanilla transactions @100ms: cold FVP 732 ms, 14760 B; warm 7916 B
+  run 4/5 04-vanilla @100ms: cold FVP 714 ms, 11826 B; warm 6379 B
+  run 4/5 04-vanilla-css dashboard @100ms: cold FVP 730 ms, 8023 B; warm 3863 B
+  run 4/5 04-vanilla-css transactions @100ms: cold FVP 732 ms, 9339 B; warm 5354 B
+  run 4/5 04-vanilla-css @100ms: cold FVP 709 ms, 8617 B; warm 5163 B
+  run 4/5 05-htmx dashboard @100ms: cold FVP 504 ms, 27692 B; warm 8047 B
+  run 4/5 05-htmx transactions @100ms: cold FVP 492 ms, 28606 B; warm 8961 B
+  run 4/5 05-htmx @100ms: cold FVP 474 ms, 24932 B; warm 6288 B
+  run 4/5 05-htmx-css dashboard @100ms: cold FVP 293 ms, 22337 B; warm 6683 B
+  run 4/5 05-htmx-css transactions @100ms: cold FVP 291 ms, 23429 B; warm 7775 B
+  run 4/5 05-htmx-css @100ms: cold FVP 278 ms, 22099 B; warm 6446 B
+  run 4/5 03-aegis-dom dashboard @100ms: cold FVP 362 ms, 20739 B; warm 4901 B
+  run 4/5 03-aegis-dom transactions @100ms: cold FVP 376 ms, 26170 B; warm 6081 B
+  run 4/5 03-aegis-dom @100ms: cold FVP 345 ms, 15820 B; warm 3700 B
+  run 4/5 03-aegis-dom guide @100ms: cold FVP 361 ms, 25239 B; warm 4917 B
+  run 4/5 03-aegis-dom agencies @100ms: cold FVP 341 ms, 19021 B; warm 4718 B
+  run 5/5 01-react-spa: cold FVP 1218 ms, 76182 B; warm 3655 B
+  run 5/5 02-react-astro: cold FVP 366 ms, 82582 B; warm 4786 B
+  run 5/5 04-vanilla: cold FVP 597 ms, 11816 B; warm 6369 B
+  run 5/5 05-htmx: cold FVP 364 ms, 24927 B; warm 6284 B
+  run 5/5 05-htmx device-panel: cold FVP 364 ms, 27022 B; warm 7977 B
+  run 5/5 02-react-astro-css: cold FVP 219 ms, 80753 B; warm 6313 B
+  run 5/5 04-vanilla-css: cold FVP 579 ms, 8609 B; warm 5155 B
+  run 5/5 05-htmx-css: cold FVP 216 ms, 22098 B; warm 6444 B
+  run 5/5 05-htmx-css device-panel: cold FVP 220 ms, 22457 B; warm 6799 B
+  run 5/5 03-aegis-dom: cold FVP 233 ms, 15816 B; warm 3701 B
+  run 5/5 03-aegis-dom device-panel: cold FVP 214 ms, 18383 B; warm 4064 B
+  run 5/5 03-aegis-visual: cold FVP 733 ms, 32609 B; warm 2907 B
+  run 5/5 03-aegis-visual device-panel: cold FVP 795 ms, 34896 B; warm 3305 B
+  run 5/5 03-aegis-visual-pure: cold FVP 721 ms, 29914 B; warm 2858 B
+  run 5/5 03-aegis-visual-pure device-panel: cold FVP 727 ms, 32207 B; warm 3256 B
+  run 5/5 03-aegis-dom guide: cold FVP 211 ms, 25235 B; warm 4923 B
+  run 5/5 03-aegis-dom agencies: cold FVP 209 ms, 19024 B; warm 4726 B
+  run 5/5 03-aegis-dom cobranza: cold FVP 204 ms, 20465 B; warm 4438 B
+  run 5/5 01-react-spa dashboard: cold FVP 1246 ms, 76408 B; warm 3349 B
+  run 5/5 01-react-spa transactions: cold FVP 1248 ms, 77342 B; warm 4821 B
+  run 5/5 02-react-astro dashboard: cold FVP 367 ms, 82918 B; warm 6390 B
+  run 5/5 02-react-astro transactions: cold FVP 382 ms, 84872 B; warm 8247 B
+  run 5/5 02-react-astro-css dashboard: cold FVP 206 ms, 80164 B; warm 7027 B
+  run 5/5 02-react-astro-css transactions: cold FVP 210 ms, 82226 B; warm 9025 B
+  run 5/5 04-vanilla dashboard: cold FVP 607 ms, 13501 B; warm 6409 B
+  run 5/5 04-vanilla transactions: cold FVP 619 ms, 14733 B; warm 7889 B
+  run 5/5 04-vanilla-css dashboard: cold FVP 572 ms, 7959 B; warm 3857 B
+  run 5/5 04-vanilla-css transactions: cold FVP 579 ms, 9314 B; warm 5329 B
+  run 5/5 05-htmx dashboard: cold FVP 383 ms, 27593 B; warm 7948 B
+  run 5/5 05-htmx transactions: cold FVP 376 ms, 28558 B; warm 8913 B
+  run 5/5 05-htmx-css dashboard: cold FVP 213 ms, 22255 B; warm 6601 B
+  run 5/5 05-htmx-css transactions: cold FVP 214 ms, 23384 B; warm 7730 B
+  run 5/5 03-aegis-dom dashboard: cold FVP 228 ms, 20634 B; warm 4802 B
+  run 5/5 03-aegis-dom transactions: cold FVP 224 ms, 26119 B; warm 6041 B
+  run 5/5 01-react-spa dashboard @30ms: cold FVP 1306 ms, 76476 B; warm 3354 B
+  run 5/5 01-react-spa transactions @30ms: cold FVP 1325 ms, 77372 B; warm 4845 B
+  run 5/5 01-react-spa @30ms: cold FVP 1267 ms, 76193 B; warm 3660 B
+  run 5/5 02-react-astro dashboard @30ms: cold FVP 476 ms, 83063 B; warm 6509 B
+  run 5/5 02-react-astro transactions @30ms: cold FVP 486 ms, 84956 B; warm 8305 B
+  run 5/5 02-react-astro @30ms: cold FVP 432 ms, 82607 B; warm 4782 B
+  run 5/5 02-react-astro-css dashboard @30ms: cold FVP 255 ms, 80322 B; warm 7161 B
+  run 5/5 02-react-astro-css transactions @30ms: cold FVP 263 ms, 82343 B; warm 9088 B
+  run 5/5 02-react-astro-css @30ms: cold FVP 237 ms, 80778 B; warm 6311 B
+  run 5/5 04-vanilla dashboard @30ms: cold FVP 676 ms, 13568 B; warm 6419 B
+  run 5/5 04-vanilla transactions @30ms: cold FVP 646 ms, 14760 B; warm 7916 B
+  run 5/5 04-vanilla @30ms: cold FVP 625 ms, 11826 B; warm 6379 B
+  run 5/5 04-vanilla-css dashboard @30ms: cold FVP 680 ms, 8023 B; warm 3863 B
+  run 5/5 04-vanilla-css transactions @30ms: cold FVP 690 ms, 9339 B; warm 5354 B
+  run 5/5 04-vanilla-css @30ms: cold FVP 643 ms, 8617 B; warm 5163 B
+  run 5/5 05-htmx dashboard @30ms: cold FVP 430 ms, 27692 B; warm 8047 B
+  run 5/5 05-htmx transactions @30ms: cold FVP 430 ms, 28606 B; warm 8961 B
+  run 5/5 05-htmx @30ms: cold FVP 401 ms, 24931 B; warm 6289 B
+  run 5/5 05-htmx-css dashboard @30ms: cold FVP 243 ms, 22337 B; warm 6683 B
+  run 5/5 05-htmx-css transactions @30ms: cold FVP 220 ms, 23429 B; warm 7775 B
+  run 5/5 05-htmx-css @30ms: cold FVP 232 ms, 22101 B; warm 6444 B
+  run 5/5 03-aegis-dom dashboard @30ms: cold FVP 311 ms, 20735 B; warm 4897 B
+  run 5/5 03-aegis-dom transactions @30ms: cold FVP 303 ms, 26171 B; warm 6082 B
+  run 5/5 03-aegis-dom @30ms: cold FVP 263 ms, 15819 B; warm 3697 B
+  run 5/5 03-aegis-dom guide @30ms: cold FVP 276 ms, 25242 B; warm 4922 B
+  run 5/5 03-aegis-dom agencies @30ms: cold FVP 273 ms, 19022 B; warm 4718 B
+  run 5/5 01-react-spa dashboard @100ms: cold FVP 1350 ms, 76476 B; warm 3354 B
+  run 5/5 01-react-spa transactions @100ms: cold FVP 1378 ms, 77372 B; warm 4845 B
+  run 5/5 01-react-spa @100ms: cold FVP 1320 ms, 76193 B; warm 3660 B
+  run 5/5 02-react-astro dashboard @100ms: cold FVP 541 ms, 83063 B; warm 6509 B
+  run 5/5 02-react-astro transactions @100ms: cold FVP 555 ms, 84956 B; warm 8305 B
+  run 5/5 02-react-astro @100ms: cold FVP 519 ms, 82605 B; warm 4780 B
+  run 5/5 02-react-astro-css dashboard @100ms: cold FVP 320 ms, 80322 B; warm 7161 B
+  run 5/5 02-react-astro-css transactions @100ms: cold FVP 331 ms, 82343 B; warm 9088 B
+  run 5/5 02-react-astro-css @100ms: cold FVP 303 ms, 80772 B; warm 6305 B
+  run 5/5 04-vanilla dashboard @100ms: cold FVP 738 ms, 13568 B; warm 6419 B
+  run 5/5 04-vanilla transactions @100ms: cold FVP 737 ms, 14760 B; warm 7916 B
+  run 5/5 04-vanilla @100ms: cold FVP 694 ms, 11826 B; warm 6379 B
+  run 5/5 04-vanilla-css dashboard @100ms: cold FVP 748 ms, 8023 B; warm 3863 B
+  run 5/5 04-vanilla-css transactions @100ms: cold FVP 733 ms, 9339 B; warm 5354 B
+  run 5/5 04-vanilla-css @100ms: cold FVP 712 ms, 8617 B; warm 5163 B
+  run 5/5 05-htmx dashboard @100ms: cold FVP 495 ms, 27692 B; warm 8047 B
+  run 5/5 05-htmx transactions @100ms: cold FVP 487 ms, 28606 B; warm 8961 B
+  run 5/5 05-htmx @100ms: cold FVP 473 ms, 24928 B; warm 6289 B
+  run 5/5 05-htmx-css dashboard @100ms: cold FVP 295 ms, 22337 B; warm 6683 B
+  run 5/5 05-htmx-css transactions @100ms: cold FVP 295 ms, 23429 B; warm 7775 B
+  run 5/5 05-htmx-css @100ms: cold FVP 272 ms, 22100 B; warm 6446 B
+  run 5/5 03-aegis-dom dashboard @100ms: cold FVP 369 ms, 20736 B; warm 4896 B
+  run 5/5 03-aegis-dom transactions @100ms: cold FVP 384 ms, 26171 B; warm 6081 B
+  run 5/5 03-aegis-dom @100ms: cold FVP 339 ms, 15816 B; warm 3695 B
+  run 5/5 03-aegis-dom guide @100ms: cold FVP 351 ms, 25240 B; warm 4920 B
+  run 5/5 03-aegis-dom agencies @100ms: cold FVP 348 ms, 19023 B; warm 4719 B
+wrote examples/bench/results/sprint10/phase0-4g.json and phase0-4g.csv (72.2 min, commit 0d0746dc7a2196b75de8e1e7dd604c8e2a1421e5 + uncommitted changes)

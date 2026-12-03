@@ -1,0 +1,26 @@
+{
+  "description": "Smallest manifest: one text zone, no events, no optional capabilities",
+  "message": {
+    "vsa": "0.6.0",
+    "type": "StaticManifest",
+    "manifestVersion": "0.1.0",
+    "viewId": "home",
+    "title": "Inicio",
+    "requires": [
+      {
+        "name": "zone.text",
+        "version": "1.0.0"
+      }
+    ],
+    "optional": [],
+    "trustDomain": "self",
+    "dataClass": "public",
+    "zones": [
+      {
+        "zoneId": "greeting",
+        "kind": "text"
+      }
+    ],
+    "events": []
+  }
+}

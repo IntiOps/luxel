@@ -1,0 +1,1357 @@
+series,commit,target,app,build,informative,scenario,metric,p50,p95,n
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,ttfb,150.69999998807907,150.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,fcp,968,980,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,fvp,1126.752,1142.818,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,lcp,1168,1184,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,interactive,1157.5,1181.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,paintFromTtfb,817.2999999970198,829.2999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,fvpFromTtfb,976.0519999970197,992.2180000059604,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,interactiveFromTtfb,1006.8999999910593,1030.7999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,requests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,networkRequests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,wire,75084,75084,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,responseWire,71819,71819,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,appPayloadEncoded,68255,68255,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,appPayloadDecoded,255696,255696,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,cold,httpOverhead,6829,6829,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,ttfb,150.5,150.80000001192093,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,fcp,380,392,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,fvp,538.1,541.56,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,lcp,548,560,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,interactive,542.7,554.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,paintFromTtfb,229.5,241.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,fvpFromTtfb,387.68600000000004,391.05999999999995,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,interactiveFromTtfb,392.20000000000005,403.6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,requests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,networkRequests,3,3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,wire,4491,4491,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,responseWire,2479,2479,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,appPayloadEncoded,454,454,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,appPayloadDecoded,255696,255696,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,warm,httpOverhead,4037,4037,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,ttfb,150.69999998807907,150.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,fcp,412,416,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,fvp,372.4,375.2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,lcp,412,416,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,interactive,953.8,969.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,paintFromTtfb,261.30000001192093,265.30000001192093,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,fvpFromTtfb,221.69999999701975,224.50000001192092,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,interactiveFromTtfb,803.1000000119209,818.3999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,requests,11,11,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,networkRequests,11,11,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,wire,82679,82680,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,responseWire,75260,75261,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,appPayloadEncoded,68270,68271,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,appPayloadDecoded,244011,244011,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,cold,httpOverhead,14409,14409,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,ttfb,150.5,150.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,fcp,196,200,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,fvp,186.666,189.966,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,lcp,196,200,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,interactive,192.9,196.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,paintFromTtfb,45.29999999701977,49.6000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,fvpFromTtfb,35.999999997019756,39.566000008940705,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,interactiveFromTtfb,42.19999999701977,46.1000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,requests,11,11,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,networkRequests,1,1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,wire,4747,4748,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,responseWire,4002,4003,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,appPayloadEncoded,2854,2855,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,appPayloadDecoded,244011,244011,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,warm,httpOverhead,1893,1893,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,ttfb,150.69999998807907,150.79999999701977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,fcp,440,448,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,fvp,559.1,592.694,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,lcp,440,448,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,interactive,401.1000000089407,433.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,paintFromTtfb,289.20000000298023,297.3999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,fvpFromTtfb,408.30000000298025,442.09399999105926,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,interactiveFromTtfb,250.30000001192093,282.8999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,requests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,networkRequests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,wire,12599,12599,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,responseWire,9407,9407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,appPayloadEncoded,5853,5853,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,appPayloadDecoded,22061,22061,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,cold,httpOverhead,6746,6746,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,ttfb,150.5,150.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,fcp,336,344,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,fvp,507.3,524.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,lcp,336,344,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,interactive,340.19999998807907,348.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,paintFromTtfb,185.6000000089407,193.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,fvpFromTtfb,356.7000000059605,374,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,interactiveFromTtfb,189.79999999701977,198.20000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,requests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,networkRequests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,wire,7237,7237,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,responseWire,3907,3907,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,appPayloadEncoded,454,454,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,appPayloadDecoded,22061,22061,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,warm,httpOverhead,6783,6783,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,ttfb,150.70000000298023,150.79999999701977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,fcp,424,444,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,fvp,357.4,374.2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,lcp,424,444,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,interactive,445.70000000298023,452.3999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,paintFromTtfb,273.20000000298023,293.29999999701977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,fvpFromTtfb,206.7000000119209,223.40000000298022,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,interactiveFromTtfb,295,301.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,requests,4,4,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,networkRequests,4,4,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,wire,24867,24869,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,responseWire,22279,22281,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,appPayloadEncoded,19398,19400,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,appPayloadDecoded,68959,68959,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,cold,httpOverhead,5469,5469,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,ttfb,150.5,150.80000001192093,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,fcp,340,344,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,fvp,322.9,329.4,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,lcp,340,344,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,interactive,350.29999999701977,354.1000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,paintFromTtfb,189.5,193.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,fvpFromTtfb,172.30000000596044,178.59999998807905,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,interactiveFromTtfb,199.70000000298023,203.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,requests,4,4,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,networkRequests,4,4,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,wire,6347,6349,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,responseWire,3621,3623,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,appPayloadEncoded,842,844,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,appPayloadDecoded,68959,68959,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,warm,httpOverhead,5505,5505,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,ttfb,150.70000000298023,150.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,fcp,700,708,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,fvp,656.6,656.96,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,lcp,700,708,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,interactive,659.6000000089407,662.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,paintFromTtfb,549.4000000059605,557.3999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,fvpFromTtfb,505.8999999970198,506.2599999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,interactiveFromTtfb,508.90000000596046,511.8999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,requests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,networkRequests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,wire,25614,25614,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,responseWire,22509,22509,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,appPayloadEncoded,17926,17926,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,appPayloadDecoded,59991,59991,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,cold,httpOverhead,7688,7688,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,ttfb,150.40000000596046,150.6000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,fcp,352,356,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,fvp,334.9,340.3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,lcp,352,356,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,interactive,342,348.20000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,paintFromTtfb,201.6000000089407,205.3999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,fvpFromTtfb,184.50000000894067,189.69999999105931,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,interactiveFromTtfb,191.6000000089407,197.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,requests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,wire,3528,3528,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,responseWire,2125,2125,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,appPayloadEncoded,422,422,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,appPayloadDecoded,59991,59991,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,warm,httpOverhead,3106,3106,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,ttfb,150.70000000298023,150.80000001192093,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,fcp,720,728,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,fvp,659.5,672.3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,lcp,720,728,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,interactive,673.5,675.5999999940395,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,paintFromTtfb,569.2999999970198,577.1999999880791,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,fvpFromTtfb,508.79999999701977,521.7000000059604,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,interactiveFromTtfb,522.8999999910593,524.8999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,networkRequests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,wire,28001,28006,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,responseWire,24316,24321,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,appPayloadEncoded,18771,18776,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,appPayloadDecoded,70878,70911,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,cold,httpOverhead,9230,9230,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,ttfb,150.40000000596046,150.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,fcp,360,368,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,fvp,339.4,355.328,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,lcp,360,368,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,interactive,352.09999999403954,359.8999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,paintFromTtfb,209.6000000089407,217.6000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,fvpFromTtfb,188.89999999999998,204.92800000894067,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,interactiveFromTtfb,201.70000000298023,209.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,wire,3766,3774,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,responseWire,2369,2377,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,appPayloadEncoded,627,635,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,appPayloadDecoded,70878,70911,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,warm,httpOverhead,3139,3139,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,ttfb,150.70000000298023,150.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,fcp,684,700,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,fvp,814.226,823.62,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,lcp,684,700,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,interactive,816.2000000029802,841.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,paintFromTtfb,533.2999999970198,549.2999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,fvpFromTtfb,663.6259999910593,672.9199999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,interactiveFromTtfb,665.5,690.7999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,networkRequests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,wire,27436,27436,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,responseWire,23675,23675,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,appPayloadEncoded,18180,18180,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,appPayloadDecoded,60654,60654,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,cold,httpOverhead,9256,9256,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,ttfb,150.5,150.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,fcp,360,364,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,fvp,336.962,340.494,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,lcp,360,364,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,interactive,345.79999999701977,352.6000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,paintFromTtfb,209.5,213.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,fvpFromTtfb,186.462,189.99400000000003,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,interactiveFromTtfb,195.3999999910593,202.1000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,wire,3531,3531,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,responseWire,2125,2125,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,appPayloadEncoded,422,422,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,appPayloadDecoded,60654,60654,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,warm,httpOverhead,3109,3109,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,ttfb,150.70000000298023,150.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,fcp,744,764,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,fvp,831.5,841.426,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,lcp,NOT MEASURED,NOT MEASURED,0
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,interactive,839.1000000089407,848.2000000029802,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,paintFromTtfb,593.2999999970198,613.2999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,fvpFromTtfb,680.7999999970198,690.7259999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,interactiveFromTtfb,688.4000000059605,697.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,requests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,networkRequests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,wire,29769,29777,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,responseWire,25431,25439,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,appPayloadEncoded,18974,18982,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,appPayloadDecoded,71263,71296,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,cold,httpOverhead,10795,10795,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,ttfb,150.40000000596046,150.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,fcp,380,384,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,fvp,340.9,356.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,lcp,NOT MEASURED,NOT MEASURED,0
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,interactive,359.3999999910593,363.20000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,paintFromTtfb,229.40000000596046,233.6000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,fvpFromTtfb,190.4999999940395,206.1000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,interactiveFromTtfb,208.8999999910593,212.80000001192093,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,requests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,wire,3768,3776,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,responseWire,2368,2376,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,appPayloadEncoded,626,634,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,appPayloadDecoded,71263,71296,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,warm,httpOverhead,3142,3142,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,ttfb,150.6000000089407,150.80000001192093,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,fcp,684,684,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,fvp,814.96,825.854,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,lcp,684,684,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,interactive,818.4000000059605,831.6000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,paintFromTtfb,533.1999999880791,533.3999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,fvpFromTtfb,664.3599999910593,675.2539999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,interactiveFromTtfb,667.7999999970198,680.7999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,networkRequests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,wire,27445,27445,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,responseWire,23679,23679,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,appPayloadEncoded,18184,18184,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,appPayloadDecoded,60653,60653,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,cold,httpOverhead,9261,9261,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,ttfb,150.5,150.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,fcp,356,364,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,fvp,340.694,341.594,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,lcp,356,364,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,interactive,347.79999999701977,352.29999999701977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,paintFromTtfb,205.59999999403954,213.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,fvpFromTtfb,190.19400000000002,191.19399999403953,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,interactiveFromTtfb,197.3999999910593,201.8999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,wire,3536,3536,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,responseWire,2125,2125,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,appPayloadEncoded,422,422,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,appPayloadDecoded,60653,60653,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,warm,httpOverhead,3114,3114,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,ttfb,150.70000000298023,150.79999999701977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,fcp,912,916,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,fvp,822.66,837.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,lcp,NOT MEASURED,NOT MEASURED,0
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,interactive,830.5999999940395,842.1000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,paintFromTtfb,761.2999999970198,765.2999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,fvpFromTtfb,671.8600000029802,686.7000000029802,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,interactiveFromTtfb,679.7999999970198,691.3000000119209,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,requests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,networkRequests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,wire,29776,29785,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,responseWire,25433,25442,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,appPayloadEncoded,18976,18985,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,appPayloadDecoded,71262,71295,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,cold,httpOverhead,10800,10800,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,ttfb,150.5,150.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,fcp,376,384,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,fvp,343.8,357.328,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,lcp,NOT MEASURED,NOT MEASURED,0
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,interactive,359.8999999910593,361.40000000596046,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,paintFromTtfb,225.5,233.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,fvpFromTtfb,193.3,206.9279999940395,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,interactiveFromTtfb,209.3999999910593,211,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,requests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,wire,3777,3782,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,responseWire,2372,2377,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,appPayloadEncoded,630,635,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,appPayloadDecoded,71262,71295,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,warm,httpOverhead,3147,3147,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,ttfb,150.79999999701977,150.79999999701977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,fcp,668,680,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,fvp,621.26,623,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,lcp,668,680,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,interactive,629.0999999940395,633,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,paintFromTtfb,517.2000000029802,529.4000000059605,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,fvpFromTtfb,470.4600000029802,472.20000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,interactiveFromTtfb,478.5,482.20000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,requests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,networkRequests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,wire,20812,20812,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,responseWire,17703,17703,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,appPayloadEncoded,13121,13121,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,appPayloadDecoded,44049,44049,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,cold,httpOverhead,7691,7691,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,ttfb,150.40000000596046,150.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,fcp,352,356,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,fvp,336.9,340.062,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,lcp,352,356,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,interactive,344.6000000089407,345.6000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,paintFromTtfb,201.59999999403954,205.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,fvpFromTtfb,186.4999999940395,189.46200000596048,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,interactiveFromTtfb,194.20000000298023,195.20000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,requests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,wire,3528,3528,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,responseWire,2125,2125,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,appPayloadEncoded,422,422,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,appPayloadDecoded,44049,44049,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,warm,httpOverhead,3106,3106,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,ttfb,150.69999998807907,150.79999999701977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,fcp,688,704,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,fvp,640.5,652,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,lcp,688,704,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,interactive,645.2999999970198,654.1000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,paintFromTtfb,537.3999999910593,553.3999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,fvpFromTtfb,489.8999999910593,501.3999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,interactiveFromTtfb,494.5,503.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,networkRequests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,wire,23197,23205,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,responseWire,19508,19516,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,appPayloadEncoded,13964,13972,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,appPayloadDecoded,54936,54969,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,cold,httpOverhead,9233,9233,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,ttfb,150.5,150.6000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,fcp,364,368,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,fvp,339.062,354.828,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,lcp,364,368,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,interactive,354.30000001192093,356.30000001192093,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,paintFromTtfb,213.5,217.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,fvpFromTtfb,188.46199999105932,204.32799999999997,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,interactiveFromTtfb,203.70000000298023,205.80000001192093,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,wire,3767,3773,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,responseWire,2370,2376,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,appPayloadEncoded,628,634,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,appPayloadDecoded,54936,54969,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,warm,httpOverhead,3139,3139,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,ttfb,150.70000000298023,150.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,fcp,672,692,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,fvp,797.92,823.926,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,lcp,672,692,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,interactive,807.3000000119209,829.4000000059605,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,paintFromTtfb,521.2999999970198,541.2999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,fvpFromTtfb,647.2199999970197,673.2259999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,interactiveFromTtfb,656.6000000089407,678.7000000029802,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,networkRequests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,wire,26285,26285,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,responseWire,22517,22517,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,appPayloadEncoded,17022,17022,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,appPayloadDecoded,56491,56491,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,cold,httpOverhead,9263,9263,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,ttfb,150.5,150.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,fcp,364,368,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,fvp,337.794,349.3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,lcp,364,368,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,interactive,353.09999999403954,359.8999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,paintFromTtfb,213.5,217.6000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,fvpFromTtfb,187.39400000894068,198.9000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,interactiveFromTtfb,202.59999999403954,209.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,wire,3531,3531,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,responseWire,2125,2125,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,appPayloadEncoded,422,422,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,appPayloadDecoded,56491,56491,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,warm,httpOverhead,3109,3109,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,ttfb,150.70000000298023,150.80000001192093,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,fcp,740,752,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,fvp,823.154,842.26,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,lcp,NOT MEASURED,NOT MEASURED,0
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,interactive,836.7000000029802,846.2999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,paintFromTtfb,589.1999999880791,601.2000000029802,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,fvpFromTtfb,672.4540000119209,691.4600000029802,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,interactiveFromTtfb,686,695.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,requests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,networkRequests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,wire,28624,28628,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,responseWire,24279,24283,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,appPayloadEncoded,17822,17826,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,appPayloadDecoded,67100,67133,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,cold,httpOverhead,10802,10802,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,ttfb,150.5,150.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,fcp,380,388,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,fvp,343.162,355.6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,lcp,NOT MEASURED,NOT MEASURED,0
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,interactive,361.8999999910593,366.3999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,paintFromTtfb,229.59999999403954,237.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,fvpFromTtfb,192.46199999701975,205.10000000000002,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,interactiveFromTtfb,211.19999998807907,215.8999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,requests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,wire,3770,3779,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,responseWire,2370,2379,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,appPayloadEncoded,628,637,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,appPayloadDecoded,67100,67133,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,warm,httpOverhead,3142,3142,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,ttfb,150.70000000298023,150.79999999701977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,fcp,668,676,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,fvp,806.76,822.6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,lcp,668,676,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,interactive,815.7000000029802,824.3000000119209,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,paintFromTtfb,517.3000000119209,525.2999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,fvpFromTtfb,656.0600000119209,671.8999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,interactiveFromTtfb,664.9000000059605,673.6000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,networkRequests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,wire,26293,26293,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,responseWire,22520,22520,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,appPayloadEncoded,17025,17025,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,appPayloadDecoded,56490,56490,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,cold,httpOverhead,9268,9268,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,ttfb,150.5,150.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,fcp,356,368,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,fvp,337.494,343.5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,lcp,356,368,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,interactive,347.09999999403954,355.20000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,paintFromTtfb,205.5,217.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,fvpFromTtfb,186.99400000000003,192.90000000596046,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,interactiveFromTtfb,196.59999999403954,204.79999999701977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,requests,6,6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,wire,3536,3536,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,responseWire,2125,2125,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,appPayloadEncoded,422,422,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,appPayloadDecoded,56490,56490,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,warm,httpOverhead,3114,3114,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,ttfb,150.70000000298023,150.79999999701977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,fcp,920,920,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,fvp,822.7,826.2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,lcp,NOT MEASURED,NOT MEASURED,0
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,interactive,833.7000000029802,840.2000000029802,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,paintFromTtfb,769.2999999970198,769.4000000059605,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,fvpFromTtfb,672.0999999910593,675.6000000059605,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,interactiveFromTtfb,683.0999999940395,689.6000000089407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,requests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,networkRequests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,wire,28629,28633,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,responseWire,24279,24283,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,appPayloadEncoded,17822,17826,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,appPayloadDecoded,67099,67132,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,cold,httpOverhead,10807,10807,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,ttfb,150.5,150.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,fcp,368,372,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,fvp,338.2,338.6,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,lcp,NOT MEASURED,NOT MEASURED,0
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,interactive,353.1000000089407,356.30000001192093,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,paintFromTtfb,217.59999999403954,221.40000000596046,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,fvpFromTtfb,187.49999999701976,188.06199999403952,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,interactiveFromTtfb,202.70000000298023,205.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,requests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,networkRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,wire,3770,3778,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,responseWire,2365,2373,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,appPayloadEncoded,623,631,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,appPayloadDecoded,67099,67132,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,warm,httpOverhead,3147,3147,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,typical,sessionWire,78274,78274,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,typical,sessionRequests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,typical,interactionWire,3190,3190,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,typical,postRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,typical,inp,16,24,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,typical,latency.valid,194.2260000000001,195.39799999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,typical,latency.invalid,12.699999997019859,13.465999999999894,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,typical,latency.duplicate,179.9000000000001,196.56400000894064,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,typical,sessionWire,85531,85534,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,typical,sessionRequests,13,13,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,typical,interactionWire,2854,2854,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,typical,postRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,typical,inp,16,16,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,typical,latency.valid,194.3599999999999,195.20000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,typical,latency.invalid,12.700000002980232,13.200000000000045,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,typical,latency.duplicate,194.20000000596065,194.63200000000006,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,typical,sessionWire,15789,15789,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,typical,sessionRequests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,typical,interactionWire,3190,3190,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,typical,postRequests,2,2,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,typical,inp,16,16,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,typical,latency.valid,192.8319999970197,195.66000000596046,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,typical,latency.invalid,12.000000008940788,12.600000011920883,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,typical,latency.duplicate,194.63000001192086,195.69199999701982,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,typical,sessionWire,32248,32254,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,typical,sessionRequests,7,7,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,typical,interactionWire,7381,7386,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,typical,postRequests,3,3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,typical,inp,16,16,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,typical,latency.valid,211.625999988079,213.0000000089408,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,typical,latency.invalid,194.53199999701974,196.46000000000004,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,typical,latency.duplicate,178.1300000029803,195.3300000059603,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,typical,sessionWire,33229,33229,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,typical,sessionRequests,8,8,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,typical,interactionWire,7615,7615,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,typical,postRequests,3,3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,typical,inp,16,16,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,typical,latency.valid,195.09799999999996,211.59999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,typical,latency.invalid,179.03199999701974,196.06400000000008,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,typical,latency.duplicate,10.365999997019571,12.39999999403949,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,typical,sessionWire,40817,40820,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,typical,sessionRequests,11,11,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,typical,interactionWire,12818,12823,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,typical,postRequests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,typical,inp,16,32,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,typical,latency.select1,194.20000000000005,210.7000000089406,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,typical,latency.select2,195.1000000059605,195.29999999701977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,typical,latency.valid,194.70000000596042,197.0999999999999,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,typical,latency.invalid,195.20000000596065,197.39999999403972,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,typical,latency.duplicate,195.42600000298035,211.49999999403963,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,typical,sessionWire,35051,35051,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,typical,sessionRequests,9,9,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,typical,interactionWire,7615,7615,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,typical,postRequests,3,3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,typical,inp,32,32,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,typical,latency.valid,195.19999999105926,211.9999999910592,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,typical,latency.invalid,179.89999999701968,195.09999999105935,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,typical,latency.duplicate,11.765999997019662,13.16599999105938,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,typical,sessionWire,42591,42594,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,typical,sessionRequests,12,12,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,typical,interactionWire,12818,12823,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,typical,postRequests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,typical,inp,32,32,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,typical,latency.select1,193.0000000089408,193.30000000298014,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,typical,latency.select2,194.70000001192102,195.30000000894074,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,typical,latency.valid,194.79999999701977,196.9000000000001,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,typical,latency.invalid,180.09999999403954,194.49999999403963,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,typical,latency.duplicate,194.4000000000001,196.30000000894051,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,typical,sessionWire,35060,35060,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,typical,sessionRequests,9,9,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,typical,interactionWire,7615,7615,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,typical,postRequests,3,3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,typical,inp,24,24,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,typical,latency.valid,191.70000000298023,209.19999999701986,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,typical,latency.invalid,191.30000000596056,192.40000000894065,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,typical,latency.duplicate,8.300000002980141,9.20000001192102,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,typical,sessionWire,42591,42595,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,typical,sessionRequests,12,12,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,typical,interactionWire,12818,12823,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,typical,postRequests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,typical,inp,24,24,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,typical,latency.select1,191.79999999701977,209,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,typical,latency.select2,190.29999999403958,193.29999999999995,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,typical,latency.valid,191.79999999403935,208.70000000298023,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,typical,latency.invalid,192.59999999701995,193.09999999403954,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,typical,latency.duplicate,191.5000000029804,207.10000000298032,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,typical,sessionWire,28427,28427,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,typical,sessionRequests,8,8,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,typical,interactionWire,7615,7615,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,typical,postRequests,3,3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,typical,inp,16,16,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,typical,latency.valid,194.8979999999999,210.22999999403964,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,typical,latency.invalid,193.89800000298033,197.06000000298013,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,typical,latency.duplicate,11.266000008940637,13.065999997019844,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,typical,sessionWire,36012,36020,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,typical,sessionRequests,11,11,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,typical,interactionWire,12818,12823,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,typical,postRequests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,typical,inp,16,32,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,typical,latency.select1,192.9999999910592,195.00000000596037,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,typical,latency.select2,195.2999999910594,196.29999999403958,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,typical,latency.valid,195.79999999701977,212.5999999999999,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,typical,latency.invalid,195.5,197.0999999999999,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,typical,latency.duplicate,195.22799999701965,196.09200000596047,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,typical,sessionWire,33900,33900,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,typical,sessionRequests,9,9,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,typical,interactionWire,7615,7615,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,typical,postRequests,3,3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,typical,inp,32,32,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,typical,latency.valid,194.89999999701968,195.20000001192102,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,typical,latency.invalid,195.70000000000005,196.5000000089408,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,typical,latency.duplicate,12.765999997019662,13.266000000000076,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,typical,sessionWire,41439,41443,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,typical,sessionRequests,12,12,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,typical,interactionWire,12818,12823,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,typical,postRequests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,typical,inp,24,32,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,typical,latency.select1,192.3999999910593,195.60000001192088,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,typical,latency.select2,194.79999999701977,195.6000000059605,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,typical,latency.valid,195.2999999910594,196.40000000298005,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,typical,latency.invalid,179.09999999701995,196.2000000089406,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,typical,latency.duplicate,195.79999999701977,212.50000001192075,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,typical,sessionWire,33908,33908,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,typical,sessionRequests,9,9,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,typical,interactionWire,7615,7615,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,typical,postRequests,3,3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,typical,inp,24,32,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,typical,latency.valid,192.4999999970198,206.8999999910593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,typical,latency.invalid,176.0000000089408,192.4999999970198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,typical,latency.duplicate,7.90000000298005,10.400000011920838,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,typical,sessionWire,41444,41445,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,typical,sessionRequests,12,12,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,typical,interactionWire,12818,12823,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,typical,postRequests,5,5,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,typical,inp,24,24,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,typical,latency.select1,191.2999999910594,192.30000001192093,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,typical,latency.select2,190.90000000298028,207.59999999701972,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,typical,latency.valid,193.09999999105912,207.39999999403972,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,typical,latency.invalid,189.70000000596065,193.30000000298014,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,typical,latency.duplicate,193.09999999701995,210.0999999999999,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),75084,75084,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),76670,76670,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),78256,78256,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),79842,79842,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),81428,81428,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),83014,83014,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),84600,84600,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),86186,86186,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),87772,87772,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),89358,89358,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),90945,90945,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),92532,92532,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),94119,94119,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),95706,95706,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),97293,97293,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),98880,98880,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),100467,100467,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),102054,102054,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),103641,103641,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),105228,105228,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,B(5),106815,106815,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,bytesPerUpdate,1586.55,1586.55,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-cold,updateLatency,179.76600000894086,196.09999999403954,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),4491,4491,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),6077,6077,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),7663,7663,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),9249,9249,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),10835,10835,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),12421,12421,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),14007,14007,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),15593,15593,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),17179,17179,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),18765,18765,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),20352,20352,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),21939,21939,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),23526,23526,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),25113,25113,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),26700,26700,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),28287,28287,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),29874,29874,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),31461,31461,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),33048,33048,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),34635,34635,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,B(5),36222,36222,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,bytesPerUpdate,1586.55,1586.55,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,01-react-spa,transfer,,no,intensive-warm,updateLatency,180.05999999105916,196.4319999999998,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),82677,82682,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),84095,84100,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),85513,85518,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),86931,86936,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),88349,88354,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),89767,89772,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),91185,91190,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),92603,92608,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),94021,94026,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),95439,95444,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),96858,96863,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),98277,98282,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),99696,99701,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),101115,101120,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),102534,102539,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),103953,103958,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),105372,105377,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),106791,106796,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),108210,108215,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),109629,109634,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,B(5),111048,111053,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,bytesPerUpdate,1418.55,1418.55,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-cold,updateLatency,179.8319999940395,196.69999999999982,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),4746,4748,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),6164,6166,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),7582,7584,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),9000,9002,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),10418,10420,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),11836,11838,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),13254,13256,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),14672,14674,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),16090,16092,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),17508,17510,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),18927,18929,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),20346,20348,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),21765,21767,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),23184,23186,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),24603,24605,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),26022,26024,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),27441,27443,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),28860,28862,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),30279,30281,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),31698,31700,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,B(5),33117,33119,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,bytesPerUpdate,1418.55,1418.55,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,02-react-astro,transfer,,no,intensive-warm,updateLatency,180.1279999999997,196.6979999940395,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),12599,12599,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),14185,14185,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),15771,15771,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),17357,17357,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),18943,18943,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),20529,20529,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),22115,22115,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),23701,23701,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),25287,25287,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),26873,26873,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),28460,28460,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),30047,30047,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),31634,31634,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),33221,33221,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),34808,34808,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),36395,36395,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),37982,37982,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),39569,39569,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),41156,41156,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),42743,42743,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,B(5),44330,44330,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,bytesPerUpdate,1586.55,1586.55,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-cold,updateLatency,179.65999999403994,195.9999999910592,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),7237,7237,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),8823,8823,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),10409,10409,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),11995,11995,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),13581,13581,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),15167,15167,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),16753,16753,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),18339,18339,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),19925,19925,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),21511,21511,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),23098,23098,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),24685,24685,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),26272,26272,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),27859,27859,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),29446,29446,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),31033,31033,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),32620,32620,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),34207,34207,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),35794,35794,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),37381,37381,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,B(5),38968,38968,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,bytesPerUpdate,1586.55,1586.55,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,04-vanilla,transfer,,no,intensive-warm,updateLatency,179.5659999999998,195.7599999970198,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),24866,24868,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),27098,27102,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),29330,29337,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),31561,31571,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),33789,33802,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),36022,36032,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),38256,38265,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),40488,40499,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),42719,42732,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),44952,44968,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),47185,47205,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),49420,49437,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),51657,51670,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),53892,53906,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),56128,56140,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),58363,58376,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),60599,60615,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),62833,62850,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),65068,65086,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),67303,67320,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,B(5),69536,69554,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,bytesPerUpdate,2233.55,2234.3,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-cold,updateLatency,180.19999999999982,196.4960000000001,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),6346,6352,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),8579,8585,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),10811,10818,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),13046,13051,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),15280,15285,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),17512,17516,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),19746,19749,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),21979,21983,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),24213,24216,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),26446,26451,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),28681,28688,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),30916,30922,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),33152,33159,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),35387,35396,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),37624,37634,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),39860,39871,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),42096,42107,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),44333,44345,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),46570,46581,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),48807,48817,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,B(5),51043,51051,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,bytesPerUpdate,2234.8,2235.25,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,05-htmx,transfer,,no,intensive-warm,updateLatency,180.09800000596033,196.60000000000002,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),25614,25614,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),28337,28337,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),31060,31060,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),33783,33783,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),36506,36506,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),39229,39229,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),41952,41952,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),44675,44675,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),47398,47398,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),50121,50121,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),52846,52846,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),55571,55571,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),58296,58296,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),61021,61021,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),63746,63746,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),66471,66471,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),69196,69196,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),71921,71921,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),74646,74646,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),77371,77371,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,B(5),80096,80096,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-cold,updateLatency,12.400000011921293,14.865999999999985,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),3528,3528,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),6251,6251,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),8974,8974,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),11697,11697,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),14420,14420,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),17143,17143,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),19866,19866,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),22589,22589,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),25312,25312,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),28035,28035,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),30760,30760,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),33485,33485,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),36210,36210,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),38935,38935,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),41660,41660,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),44385,44385,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),47110,47110,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),49835,49835,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),52560,52560,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),55285,55285,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,B(5),58010,58010,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom,transfer,universal,no,intensive-warm,updateLatency,12.800000002980141,14.366000005960359,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),27996,28002,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),30633,30636,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),33270,33274,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),35906,35910,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),38536,38540,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),41169,41180,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),43799,43822,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),46430,46453,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),49059,49082,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),51684,51707,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),54320,54350,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),56967,57002,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),59605,59640,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),62241,62276,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),64871,64906,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),67515,67550,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),70157,70192,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),72788,72823,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),75417,75452,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),78042,78077,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,B(5),80685,80720,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,bytesPerUpdate,2634.15,2636.4,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-cold,updateLatency,194.99999999403917,197.10000000298032,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),3761,3767,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),6411,6419,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),9049,9057,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),11685,11693,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),14315,14323,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),16950,16967,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),19580,19609,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),22211,22240,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),24840,24869,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),27465,27494,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),30108,30137,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),32760,32789,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),35398,35427,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),38034,38063,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),40664,40693,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),43308,43337,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),45950,45979,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),48581,48610,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),51210,51239,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),53835,53864,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,B(5),56478,56507,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,bytesPerUpdate,2635.85,2637,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel,devices,universal,no,intensive-warm,updateLatency,195.6000000059605,197.90000000894088,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),27436,27436,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),30159,30159,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),32882,32882,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),35605,35605,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),38328,38328,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),41051,41051,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),43774,43774,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),46497,46497,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),49220,49220,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),51943,51943,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),54668,54668,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),57393,57393,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),60118,60118,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),62843,62843,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),65568,65568,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),68293,68293,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),71018,71018,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),73743,73743,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),76468,76468,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),79193,79193,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,B(5),81918,81918,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-cold,updateLatency,12.500000002980414,14.199999997019404,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),3531,3531,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),6254,6254,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),8977,8977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),11700,11700,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),14423,14423,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),17146,17146,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),19869,19869,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),22592,22592,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),25315,25315,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),28038,28038,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),30763,30763,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),33488,33488,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),36213,36213,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),38938,38938,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),41663,41663,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),44388,44388,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),47113,47113,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),49838,49838,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),52563,52563,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),55288,55288,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,B(5),58013,58013,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual,transfer,universal,no,intensive-warm,updateLatency,12.66600000596054,14.465999994039521,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),29767,29773,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),32406,32407,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),35042,35045,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),37678,37681,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),40308,40311,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),42941,42952,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),45571,45594,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),48202,48225,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),50831,50854,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),53456,53479,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),56091,56122,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),58738,58774,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),61376,61412,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),64012,64048,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),66642,66678,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),69286,69322,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),71928,71964,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),74559,74595,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),77188,77224,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),79813,79849,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,B(5),82456,82492,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,bytesPerUpdate,2634.15,2636.4,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-cold,updateLatency,194.5000000029802,196.80000000000018,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),3763,3771,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),6415,6423,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),9053,9061,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),11689,11697,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),14319,14327,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),16952,16971,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),19582,19613,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),22213,22244,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),24842,24873,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),27467,27498,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),30110,30141,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),32762,32793,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),35400,35431,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),38036,38067,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),40666,40697,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),43310,43341,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),45952,45983,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),48583,48614,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),51212,51243,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),53837,53868,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,B(5),56480,56511,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,bytesPerUpdate,2635.85,2637,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel,devices,universal,no,intensive-warm,updateLatency,194.0000000089408,196.79999999701977,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),27445,27445,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),30168,30168,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),32891,32891,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),35614,35614,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),38337,38337,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),41060,41060,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),43783,43783,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),46506,46506,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),49229,49229,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),51952,51952,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),54677,54677,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),57402,57402,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),60127,60127,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),62852,62852,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),65577,65577,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),68302,68302,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),71027,71027,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),73752,73752,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),76477,76477,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),79202,79202,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,B(5),81927,81927,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-cold,updateLatency,9.200000002980232,11.800000002980596,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),3536,3536,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),6259,6259,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),8982,8982,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),11705,11705,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),14428,14428,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),17151,17151,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),19874,19874,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),22597,22597,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),25320,25320,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),28043,28043,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),30768,30768,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),33493,33493,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),36218,36218,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),38943,38943,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),41668,41668,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),44393,44393,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),47118,47118,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),49843,49843,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),52568,52568,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),55293,55293,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,B(5),58018,58018,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure,transfer,universal,no,intensive-warm,updateLatency,9.199999997019404,12.100000005960283,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),29773,29779,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),32409,32413,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),35045,35051,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),37679,37687,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),40309,40317,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),42945,42953,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),45575,45595,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),48206,48226,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),50835,50855,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),53460,53480,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),56097,56123,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),58740,58775,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),61378,61413,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),64014,64049,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),66644,66679,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),69288,69323,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),71930,71965,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),74561,74596,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),77190,77225,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),79815,79850,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,B(5),82458,82493,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,bytesPerUpdate,2634.15,2636.4,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-cold,updateLatency,191.80000000894051,208,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),3771,3772,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),6418,6423,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),9056,9061,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),11692,11697,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),14322,14327,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),16960,16971,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),19590,19613,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),22221,22244,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),24850,24873,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),27475,27498,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),30113,30141,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),32765,32793,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),35403,35431,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),38039,38067,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),40669,40697,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),43313,43341,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),45955,45983,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),48586,48614,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),51215,51243,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),53840,53868,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,B(5),56483,56511,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,bytesPerUpdate,2635.85,2637,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel,devices,universal,no,intensive-warm,updateLatency,192.10000001192088,209.20000000298023,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),20812,20812,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),23535,23535,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),26258,26258,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),28981,28981,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),31704,31704,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),34427,34427,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),37150,37150,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),39873,39873,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),42596,42596,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),45319,45319,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),48044,48044,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),50769,50769,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),53494,53494,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),56219,56219,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),58944,58944,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),61669,61669,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),64394,64394,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),67119,67119,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),69844,69844,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),72569,72569,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,B(5),75294,75294,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-cold,updateLatency,12.765999999999622,14.466000011921096,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),3528,3528,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),6251,6251,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),8974,8974,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),11697,11697,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),14420,14420,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),17143,17143,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),19866,19866,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),22589,22589,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),25312,25312,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),28035,28035,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),30760,30760,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),33485,33485,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),36210,36210,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),38935,38935,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),41660,41660,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),44385,44385,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),47110,47110,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),49835,49835,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),52560,52560,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),55285,55285,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,B(5),58010,58010,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom [dom build],transfer,dom,yes,intensive-warm,updateLatency,13.065999997019844,14.365999994039612,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),23193,23199,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),25832,25833,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),28466,28471,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),31102,31107,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),33732,33737,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),36369,36376,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),38999,39018,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),41630,41649,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),44259,44278,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),46884,46903,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),49516,49546,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),52164,52198,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),54802,54836,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),57438,57472,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),60068,60102,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),62712,62746,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),65354,65388,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),67985,68019,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),70614,70648,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),73239,73273,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,B(5),75882,75916,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,bytesPerUpdate,2634.15,2636.4,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-cold,updateLatency,194.80000000298014,197.8000000029806,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),3760,3766,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),6411,6418,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),9049,9056,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),11685,11692,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),14315,14322,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),16949,16966,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),19579,19608,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),22210,22239,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),24839,24868,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),27464,27493,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),30106,30136,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),32758,32788,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),35396,35426,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),38032,38062,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),40662,40692,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),43306,43336,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),45948,45978,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),48579,48609,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),51208,51238,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),53833,53863,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,B(5),56476,56506,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,bytesPerUpdate,2635.85,2637,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-dom device-panel [dom build],devices,dom,yes,intensive-warm,updateLatency,195.4000000000001,204.99999999403963,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),26285,26285,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),29008,29008,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),31731,31731,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),34454,34454,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),37177,37177,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),39900,39900,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),42623,42623,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),45346,45346,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),48069,48069,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),50792,50792,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),53517,53517,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),56242,56242,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),58967,58967,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),61692,61692,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),64417,64417,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),67142,67142,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),69867,69867,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),72592,72592,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),75317,75317,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),78042,78042,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,B(5),80767,80767,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-cold,updateLatency,12.600000000000364,14.300000008940515,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),3531,3531,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),6254,6254,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),8977,8977,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),11700,11700,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),14423,14423,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),17146,17146,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),19869,19869,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),22592,22592,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),25315,25315,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),28038,28038,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),30763,30763,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),33488,33488,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),36213,36213,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),38938,38938,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),41663,41663,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),44388,44388,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),47113,47113,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),49838,49838,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),52563,52563,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),55288,55288,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,B(5),58013,58013,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual [canvas build],transfer,canvas,yes,intensive-warm,updateLatency,12.165999997019753,14.300000000000182,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),28618,28625,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),31256,31259,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),33892,33896,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),36528,36532,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),39158,39162,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),41793,41802,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),44423,44444,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),47054,47075,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),49683,49704,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),52308,52329,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),54940,54972,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),57590,57624,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),60228,60262,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),62864,62898,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),65494,65528,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),68138,68172,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),70780,70814,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),73411,73445,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),76040,76074,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),78665,78699,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),81308,81342,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,bytesPerUpdate,2634.15,2636.4,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-cold,updateLatency,194.09999999105912,196.50000000596037,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),3766,3770,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),6416,6422,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),9050,9060,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),11686,11696,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),14316,14326,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),16955,16970,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),19585,19612,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),22216,22243,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),24845,24872,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),27470,27497,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),30113,30140,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),32765,32792,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),35403,35430,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),38039,38066,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),40669,40696,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),43313,43340,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),45955,45982,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),48586,48613,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),51215,51242,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),53840,53867,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),56483,56510,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,bytesPerUpdate,2635.85,2637,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual device-panel [canvas build],devices,canvas,yes,intensive-warm,updateLatency,194.70000000298023,196.9000000000001,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),26293,26293,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),29016,29016,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),31739,31739,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),34462,34462,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),37185,37185,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),39908,39908,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),42631,42631,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),45354,45354,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),48077,48077,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),50800,50800,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),53525,53525,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),56250,56250,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),58975,58975,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),61700,61700,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),64425,64425,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),67150,67150,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),69875,69875,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),72600,72600,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),75325,75325,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),78050,78050,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,B(5),80775,80775,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-cold,updateLatency,9.6999999940399,12.300000005960555,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),3536,3536,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),6259,6259,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),8982,8982,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),11705,11705,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),14428,14428,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),17151,17151,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),19874,19874,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),22597,22597,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),25320,25320,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),28043,28043,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),30768,30768,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),33493,33493,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),36218,36218,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),38943,38943,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),41668,41668,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),44393,44393,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),47118,47118,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),49843,49843,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),52568,52568,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),55293,55293,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,B(5),58018,58018,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,bytesPerUpdate,2724.1,2724.1,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure [canvas build],transfer,canvas,yes,intensive-warm,updateLatency,9.266000008940637,11.666000002980581,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),28625,28630,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),31263,31265,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),33897,33903,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),36533,36539,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),39163,39169,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),41796,41809,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),44426,44451,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),47057,47082,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),49686,49711,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),52311,52336,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),54949,54979,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),57595,57631,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),60233,60269,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),62869,62905,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),65499,65535,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),68143,68179,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),70785,70821,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),73416,73452,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),76045,76081,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),78670,78706,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,B(5),81313,81349,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,bytesPerUpdate,2634.15,2636.4,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-cold,updateLatency,191.4999999970196,195.4999999970196,100
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),3768,3776,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),6419,6428,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),9055,9066,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),11691,11702,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),14321,14332,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),16957,16976,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),19587,19618,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),22218,22249,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),24847,24878,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),27472,27503,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),30115,30146,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),32767,32798,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),35405,35436,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),38041,38072,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),40671,40702,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),43315,43346,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),45957,45988,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),48588,48619,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),51217,51248,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),53842,53873,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,B(5),56485,56516,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,bytesPerUpdate,2635.85,2637,5
+4g,f623bfc0d56c5fd1da47aea9be86e08789cc701b,03-aegis-visual-pure device-panel [canvas build],devices,canvas,yes,intensive-warm,updateLatency,191.70000001192102,205,100

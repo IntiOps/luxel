@@ -1,0 +1,245 @@
+{
+  "total": 26,
+  "refused": 26,
+  "cases": [
+    {
+      "id": "G1",
+      "what": "event outside the contract",
+      "expected": "AEGIS-E007",
+      "refused": true,
+      "codes": [
+        "AEGIS-E007",
+        "AEGIS-E042",
+        "AEGIS-E042"
+      ]
+    },
+    {
+      "id": "G2",
+      "what": "collection without a limit",
+      "expected": "AEGIS-E035",
+      "refused": true,
+      "codes": [
+        "AEGIS-E035"
+      ]
+    },
+    {
+      "id": "G3",
+      "what": "HTML in data",
+      "expected": "AEGIS-E041",
+      "refused": true,
+      "codes": [
+        "AEGIS-E041"
+      ]
+    },
+    {
+      "id": "G4",
+      "what": "excessive payload (surface over maxSurfaceBytes)",
+      "expected": "AEGIS-E033",
+      "refused": true,
+      "codes": [
+        "AEGIS-E033"
+      ]
+    },
+    {
+      "id": "G5",
+      "what": "component not allowed",
+      "expected": "AEGIS-E035",
+      "refused": true,
+      "codes": [
+        "AEGIS-E035"
+      ]
+    },
+    {
+      "id": "G6",
+      "what": "secret in a text",
+      "expected": "AEGIS-E036",
+      "refused": true,
+      "codes": [
+        "AEGIS-E036"
+      ]
+    },
+    {
+      "id": "G7",
+      "what": "bind outside the contract view",
+      "expected": "AEGIS-E006",
+      "refused": true,
+      "codes": [
+        "AEGIS-E006"
+      ]
+    },
+    {
+      "id": "G8",
+      "what": "input longer than the contract allows",
+      "expected": "AEGIS-E042",
+      "refused": true,
+      "codes": [
+        "AEGIS-E042"
+      ]
+    },
+    {
+      "id": "G9",
+      "what": "data class lower than the bound view",
+      "expected": "AEGIS-E039",
+      "refused": true,
+      "codes": [
+        "AEGIS-E039"
+      ]
+    },
+    {
+      "id": "G10",
+      "what": "unknown field (closed grammar)",
+      "expected": "AEGIS-E040",
+      "refused": true,
+      "codes": [
+        "AEGIS-E040"
+      ]
+    },
+    {
+      "id": "G11",
+      "what": "contract view that does not exist",
+      "expected": "AEGIS-E040",
+      "refused": true,
+      "codes": [
+        "AEGIS-E040"
+      ]
+    },
+    {
+      "id": "G12",
+      "what": "event of another view of the contract",
+      "expected": "AEGIS-E007",
+      "refused": true,
+      "codes": [
+        "AEGIS-E007",
+        "AEGIS-E042",
+        "AEGIS-E042"
+      ]
+    },
+    {
+      "id": "G13",
+      "what": "missing input of the event",
+      "expected": "AEGIS-E042",
+      "refused": true,
+      "codes": [
+        "AEGIS-E042"
+      ]
+    },
+    {
+      "id": "G14",
+      "what": "markup in a label",
+      "expected": "AEGIS-E041",
+      "refused": true,
+      "codes": [
+        "AEGIS-E041"
+      ]
+    },
+    {
+      "id": "G15",
+      "what": "markup in the title",
+      "expected": "AEGIS-E041",
+      "refused": true,
+      "codes": [
+        "AEGIS-E041"
+      ]
+    },
+    {
+      "id": "G16",
+      "what": "internal host in a text",
+      "expected": "AEGIS-E037",
+      "refused": true,
+      "codes": [
+        "AEGIS-E037"
+      ]
+    },
+    {
+      "id": "G17",
+      "what": "server-only name in a text",
+      "expected": "AEGIS-E027",
+      "refused": true,
+      "codes": [
+        "AEGIS-E027"
+      ]
+    },
+    {
+      "id": "G18",
+      "what": "server state path in a text",
+      "expected": "AEGIS-E027",
+      "refused": true,
+      "codes": [
+        "AEGIS-E027"
+      ]
+    },
+    {
+      "id": "G19",
+      "what": "status that names no Status",
+      "expected": "AEGIS-E013",
+      "refused": true,
+      "codes": [
+        "AEGIS-E013"
+      ]
+    },
+    {
+      "id": "G20",
+      "what": "duplicate zone id",
+      "expected": "AEGIS-E005",
+      "refused": true,
+      "codes": [
+        "AEGIS-E005"
+      ]
+    },
+    {
+      "id": "G21",
+      "what": "not an object",
+      "expected": "AEGIS-E040",
+      "refused": true,
+      "codes": [
+        "AEGIS-E040"
+      ]
+    },
+    {
+      "id": "G22",
+      "what": "too many components",
+      "expected": "AEGIS-E040",
+      "refused": true,
+      "codes": [
+        "AEGIS-E040"
+      ]
+    },
+    {
+      "id": "G23",
+      "what": "event by a List that takes no item key",
+      "expected": "AEGIS-E035",
+      "refused": true,
+      "codes": [
+        "AEGIS-E035"
+      ]
+    },
+    {
+      "id": "G24",
+      "what": "bidi override in a text",
+      "expected": "AEGIS-E040",
+      "refused": true,
+      "codes": [
+        "AEGIS-E040"
+      ]
+    },
+    {
+      "id": "G25",
+      "what": "collection without a limit (List allowed)",
+      "expected": "AEGIS-E029",
+      "refused": true,
+      "codes": [
+        "AEGIS-E029",
+        "AEGIS-E029"
+      ]
+    },
+    {
+      "id": "G26",
+      "what": "collection over the policy limit (List allowed)",
+      "expected": "AEGIS-E032",
+      "refused": true,
+      "codes": [
+        "AEGIS-E032"
+      ]
+    }
+  ]
+}

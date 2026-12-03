@@ -1,0 +1,23 @@
+{
+  "description": "There is no html field",
+  "message": {
+    "vsa": "0.6.0",
+    "type": "DynamicState",
+    "viewId": "transfer",
+    "stateVersion": 3,
+    "viewToken": "v1.k2026a.eyJ2IjoidHJhbnNmZXIiLCJzdiI6MH0.c2lnbmF0dXJlLXBsYWNlaG9sZGVyLTMyYnl0ZXM",
+    "zones": {
+      "balance": {
+        "text": "$1,500.00",
+        "amountCents": 150000
+      },
+      "authorize": {
+        "disabled": false,
+        "status": "idle"
+      },
+      "result": {
+        "html": "<p>x</p>"
+      }
+    }
+  }
+}

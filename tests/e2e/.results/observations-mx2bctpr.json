@@ -1,0 +1,233 @@
+{
+  "idle": {
+    "01-react-spa": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0012,
+      "cpuShare": 0.00012
+    },
+    "02-react-astro": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0013,
+      "cpuShare": 0.00013
+    },
+    "03-luxel-dom": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0005,
+      "cpuShare": 0.00005
+    },
+    "03-luxel-visual": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0008,
+      "cpuShare": 0.00008
+    },
+    "03-luxel-visual-pure": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0006,
+      "cpuShare": 0.00006
+    },
+    "04-vanilla": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0006,
+      "cpuShare": 0.00006
+    },
+    "05-htmx": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0013,
+      "cpuShare": 0.00013
+    }
+  },
+  "f4": {
+    "01-react-spa": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "02-react-astro": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "03-luxel-dom": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgba(5, 0, 73, 0.8)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "04-vanilla": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "05-htmx": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    }
+  },
+  "csp": {
+    "01-react-spa": [],
+    "02-react-astro": [],
+    "03-luxel-dom": [],
+    "03-luxel-visual": [],
+    "03-luxel-visual-pure": [],
+    "04-vanilla": [],
+    "05-htmx": []
+  },
+  "vsa": {
+    "03-luxel-dom": {
+      "request": [
+        "string",
+        "string",
+        "number",
+        "string",
+        "number",
+        "string",
+        [
+          "string",
+          "string"
+        ]
+      ],
+      "response": [
+        "number",
+        [
+          [
+            "number",
+            {
+              "t": "string"
+            }
+          ],
+          [
+            "number",
+            {
+              "s": "string",
+              "t": [
+                "number",
+                "string",
+                "string",
+                "string",
+                "string"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    "03-luxel-visual": {
+      "request": [
+        "string",
+        "string",
+        "number",
+        "string",
+        "number",
+        "string",
+        [
+          "string",
+          "string"
+        ]
+      ],
+      "response": [
+        "number",
+        [
+          [
+            "number",
+            {
+              "t": "string"
+            }
+          ],
+          [
+            "number",
+            {
+              "s": "string",
+              "t": [
+                "number",
+                "string",
+                "string",
+                "string",
+                "string"
+              ]
+            }
+          ]
+        ]
+      ]
+    },
+    "03-luxel-visual-pure": {
+      "request": [
+        "string",
+        "string",
+        "number",
+        "string",
+        "number",
+        "string",
+        [
+          "string",
+          "string"
+        ]
+      ],
+      "response": [
+        "number",
+        [
+          [
+            "number",
+            {
+              "t": "string"
+            }
+          ],
+          [
+            "number",
+            {
+              "s": "string",
+              "t": [
+                "number",
+                "string",
+                "string",
+                "string",
+                "string"
+              ]
+            }
+          ]
+        ]
+      ]
+    }
+  },
+  "hover": {
+    "03-luxel-dom": 0,
+    "03-luxel-visual": 0,
+    "03-luxel-visual-pure": 0
+  },
+  "timeout": {
+    "03-luxel-dom": {
+      "msUntilNetworkError": 15250,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": "false"
+    },
+    "03-luxel-visual": {
+      "msUntilNetworkError": 15284,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": "false"
+    },
+    "03-luxel-visual-pure": {
+      "msUntilNetworkError": 15195,
+      "framesIn1500msAfter": 0,
+      "ariaBusyAfter": null
+    }
+  },
+  "spinner": {
+    "03-luxel-visual": {
+      "framesWhileProcessing800ms": 49,
+      "framesIn2sAfterSettling": 0
+    },
+    "03-luxel-visual-pure": {
+      "framesWhileProcessing800ms": 48,
+      "framesIn2sAfterSettling": 0
+    }
+  }
+}

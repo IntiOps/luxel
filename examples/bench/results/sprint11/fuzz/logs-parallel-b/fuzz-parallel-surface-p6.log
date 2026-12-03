@@ -1,0 +1,43 @@
+INFO: using inputs from: /work/luxel/tests/fuzz/corpus/surface
+Dictionary: 4 entries
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 20261207
+INFO: Loaded 15 modules   (2205 inline 8-bit counters): 512 [0x7f67d86fa010, 0x7f67d86fa210), 53 [0x1b634310, 0x1b634345), 45 [0x1b633990, 0x1b6339bd), 33 [0x1b6461d0, 0x1b6461f1), 29 [0x1b60ec50, 0x1b60ec6d), 23 [0x1b6a25b0, 0x1b6a25c7), 95 [0x1b62fd20, 0x1b62fd7f), 31 [0x1b62a030, 0x1b62a04f), 94 [0x1b62a120, 0x1b62a17e), 418 [0x1b62a230, 0x1b62a3d2), 244 [0x1b62dd90, 0x1b62de84), 41 [0x1b64f530, 0x1b64f559), 90 [0x1b62df70, 0x1b62dfca), 192 [0x1b62e050, 0x1b62e110), 305 [0x1b506f80, 0x1b5070b1), 
+INFO: Loaded 15 PC tables (2205 PCs): 512 [0x1b4d56b0,0x1b4d76b0), 53 [0x1b48f7e0,0x1b48fb30), 45 [0x1b3f4df0,0x1b3f50c0), 33 [0x1b648f20,0x1b649130), 29 [0x1b4a28f0,0x1b4a2ac0), 23 [0x1b62fba0,0x1b62fd10), 95 [0x1b651200,0x1b6517f0), 31 [0x1b4bdb70,0x1b4bdd60), 94 [0x1b5015e0,0x1b501bc0), 418 [0x1b4e21e0,0x1b4e3c00), 244 [0x1b64d1b0,0x1b64e0f0), 41 [0x1b4b7ab0,0x1b4b7d40), 90 [0x1b4e3c10,0x1b4e41b0), 192 [0x1b4ea650,0x1b4eb250), 305 [0x1b5078a0,0x1b508bb0), 
+INFO:      281 files found in /work/luxel/tests/fuzz/corpus/surface
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 281 min: 2b max: 214b total: 10020b rss: 217Mb
+#282	INITED cov: 439 ft: 1105 corp: 119/2689b exec/s: 0 rss: 233Mb
+#2048	pulse  cov: 439 ft: 1105 corp: 119/2689b lim: 222 exec/s: 1024 rss: 238Mb
+#4096	pulse  cov: 439 ft: 1105 corp: 119/2689b lim: 243 exec/s: 1024 rss: 241Mb
+#8192	pulse  cov: 439 ft: 1105 corp: 119/2689b lim: 289 exec/s: 1024 rss: 241Mb
+#16384	pulse  cov: 439 ft: 1105 corp: 119/2689b lim: 369 exec/s: 1092 rss: 241Mb
+#32768	pulse  cov: 439 ft: 1105 corp: 119/2689b lim: 531 exec/s: 1057 rss: 241Mb
+#65536	pulse  cov: 439 ft: 1105 corp: 119/2689b lim: 855 exec/s: 1024 rss: 274Mb
+#131072	pulse  cov: 439 ft: 1105 corp: 119/2689b lim: 1506 exec/s: 1065 rss: 274Mb
+#262144	pulse  cov: 439 ft: 1105 corp: 119/2689b lim: 2815 exec/s: 1096 rss: 274Mb
+#312221	REDUCE cov: 439 ft: 1105 corp: 119/2688b lim: 3310 exec/s: 1107 rss: 274Mb L: 34/208 MS: 1 EraseBytes-
+#348789	REDUCE cov: 439 ft: 1105 corp: 119/2687b lim: 3673 exec/s: 1117 rss: 274Mb L: 33/208 MS: 3 EraseBytes-ChangeByte-CopyPart-
+#524288	pulse  cov: 439 ft: 1105 corp: 119/2687b lim: 4096 exec/s: 1139 rss: 274Mb
+#992836	REDUCE cov: 439 ft: 1105 corp: 119/2686b lim: 4096 exec/s: 1145 rss: 274Mb L: 32/208 MS: 1 EraseBytes-
+#1048576	pulse  cov: 439 ft: 1105 corp: 119/2686b lim: 4096 exec/s: 1145 rss: 274Mb
+#1180196	REDUCE cov: 439 ft: 1105 corp: 119/2674b lim: 4096 exec/s: 1148 rss: 274Mb L: 27/208 MS: 3 InsertByte-EraseBytes-CopyPart-
+#1983780	RELOAD cov: 439 ft: 1107 corp: 120/2722b lim: 4096 exec/s: 1156 rss: 274Mb
+#1990209	REDUCE cov: 439 ft: 1107 corp: 120/2720b lim: 4096 exec/s: 1156 rss: 274Mb L: 46/208 MS: 1 EraseBytes-
+#2004576	REDUCE cov: 439 ft: 1107 corp: 120/2718b lim: 4096 exec/s: 1157 rss: 274Mb L: 44/208 MS: 1 EraseBytes-
+#2014725	REDUCE cov: 439 ft: 1107 corp: 120/2711b lim: 4096 exec/s: 1157 rss: 274Mb L: 37/208 MS: 1 EraseBytes-
+#2097152	pulse  cov: 439 ft: 1107 corp: 120/2711b lim: 4096 exec/s: 1156 rss: 274Mb
+#2887760	REDUCE cov: 439 ft: 1107 corp: 120/2708b lim: 4096 exec/s: 1158 rss: 274Mb L: 50/208 MS: 2 EraseBytes-CopyPart-
+#4194304	pulse  cov: 439 ft: 1107 corp: 120/2708b lim: 4096 exec/s: 1169 rss: 274Mb
+#4216121	DONE   cov: 439 ft: 1107 corp: 120/2708b lim: 4096 exec/s: 1170 rss: 274Mb
+Done 4216121 runs in 3601 second(s)
+stat::number_of_executed_units: 4216121
+stat::average_exec_per_sec:     1170
+stat::new_units_added:          8
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              274
+(node:1292) Warning: Accessing non-existent property 'default' of module exports inside circular dependency
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1292) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+exit 0
+times 58m20.416s 1m14.268s

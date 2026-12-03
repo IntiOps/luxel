@@ -1,0 +1,38 @@
+{
+  "memory": {
+    "anonymous": "ok",
+    "hashed": "ok",
+    "rotation": "ok",
+    "logout": "one node (shared: false)",
+    "revocation": 2,
+    "expiry": {
+      "purged": 1
+    },
+    "malformed": "ok",
+    "cookie": "ok"
+  },
+  "postgres": {
+    "anonymous": "ok",
+    "hashed": "ok",
+    "rotation": "ok",
+    "logout": "every node",
+    "revocation": 2,
+    "expiry": {
+      "purged": 2
+    },
+    "malformed": "ok",
+    "cookie": "ok"
+  },
+  "delegated": {
+    "anonymous": "ok",
+    "hashed": "ok",
+    "rotation": "ok",
+    "logout": "every node",
+    "revocation": 2,
+    "expiry": {
+      "purged": 2
+    },
+    "malformed": "ok",
+    "cookie": "ok"
+  }
+}

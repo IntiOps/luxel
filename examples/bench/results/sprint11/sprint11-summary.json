@@ -1,0 +1,396 @@
+{
+  "criteria": {
+    "H-READ-H2 v2": {
+      "rows": {
+        "C2: search": {
+          "luxel": 1440,
+          "best": "01-react-spa",
+          "bestBytes": 1546,
+          "ratio": 0.931,
+          "verdict": "VERIFIED",
+          "all": {
+            "01-react-spa": 1546,
+            "02-react-astro-css": 1546,
+            "04-vanilla-css": 1569,
+            "05-htmx-css": 1623,
+            "03-luxel-dom": 1440
+          }
+        },
+        "C2: sort": {
+          "luxel": 1294,
+          "best": "01-react-spa",
+          "bestBytes": 1256,
+          "ratio": 1.03,
+          "verdict": "REFUTED",
+          "all": {
+            "01-react-spa": 1256,
+            "02-react-astro-css": 1256,
+            "04-vanilla-css": 1279,
+            "05-htmx-css": 1395,
+            "03-luxel-dom": 1294
+          }
+        },
+        "C2: change page": {
+          "luxel": 1429,
+          "best": "01-react-spa",
+          "bestBytes": 1549,
+          "ratio": 0.923,
+          "verdict": "VERIFIED",
+          "all": {
+            "01-react-spa": 1549,
+            "02-react-astro-css": 1549,
+            "04-vanilla-css": 1558,
+            "05-htmx-css": 1635,
+            "03-luxel-dom": 1429
+          }
+        }
+      },
+      "eventId": {
+        "requestBodyBytes": 59,
+        "eventIdBytes": 0
+      },
+      "a2Informative": {
+        "01-react-spa": 360,
+        "02-react-astro-css": 359,
+        "04-vanilla-css": 337,
+        "05-htmx-css": 991,
+        "03-luxel-dom": 383
+      },
+      "verdict": "REFUTED"
+    },
+    "H-MODULE-BUDGETS v5": {
+      "core": 8106,
+      "coreVerdict": "VERIFIED",
+      "modules": {
+        "collection": 726,
+        "forms": 124,
+        "numeric": 190,
+        "canvas": 6643,
+        "bridge": 1100,
+        "dynamic": 727,
+        "poll": 108,
+        "styles": 74
+      },
+      "literal": {
+        "over": [
+          "canvas 6643"
+        ],
+        "verdict": "REFUTED"
+      },
+      "newOrEnlarged": {
+        "enlarged": [
+          {
+            "module": "poll",
+            "before": 106,
+            "now": 108,
+            "overBudget": false
+          }
+        ],
+        "over": [],
+        "verdict": "VERIFIED"
+      }
+    },
+    "SEC-FUZZ-DIFF": {
+      "differential": {
+        "inputs": 12000000,
+        "discrepancies": 0,
+        "seconds": 91,
+        "workers": 16
+      },
+      "guided": {
+        "mode": "parallel",
+        "started": "2026-12-01T18:29:33+00:00",
+        "ended": "2026-12-01T19:29:38+00:00",
+        "processesPerTarget": 8,
+        "secondsEach": 3600,
+        "totalCpuHours": 23.26,
+        "containerCgroupCpuHours": 23.27,
+        "targets": {
+          "projector": {
+            "processes": 8,
+            "wallHours": 1,
+            "cpuHours": 7.83,
+            "executions": 69050801,
+            "crashes": 0,
+            "exits": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "tokens": {
+            "processes": 8,
+            "wallHours": 1,
+            "cpuHours": 7.76,
+            "executions": 370502671,
+            "crashes": 0,
+            "exits": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "surface": {
+            "processes": 8,
+            "wallHours": 1,
+            "cpuHours": 7.67,
+            "executions": 29878392,
+            "crashes": 0,
+            "exits": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "run": "C",
+        "code": "61cf0fc (gateway, protocol and compiler dist identical to the final build)",
+        "cgroupNote": "host side, cpuacct.usage of the container from 13:29:33-05:00 to 14:29:54-05:00; the container ran nothing else"
+      }
+    },
+    "H-MUTATION": {
+      "total": {
+        "killed": 4045,
+        "total": 4211,
+        "score": 96.06
+      },
+      "groups": {
+        "gateway": {
+          "killed": 841,
+          "total": 896,
+          "score": 93.86,
+          "survivors": 55
+        },
+        "tokens": {
+          "killed": 181,
+          "total": 185,
+          "score": 97.84,
+          "survivors": 4
+        },
+        "support": {
+          "killed": 324,
+          "total": 358,
+          "score": 90.5,
+          "survivors": 34
+        },
+        "provenance": {
+          "killed": 309,
+          "total": 325,
+          "score": 95.08,
+          "survivors": 16
+        },
+        "protocol": {
+          "killed": 1215,
+          "total": 1239,
+          "score": 98.06,
+          "survivors": 24
+        },
+        "policies": {
+          "killed": 434,
+          "total": 450,
+          "score": 96.44,
+          "survivors": 16
+        },
+        "sessions": {
+          "killed": 290,
+          "total": 298,
+          "score": 97.32,
+          "survivors": 8
+        },
+        "projector": {
+          "killed": 451,
+          "total": 460,
+          "score": 98.04,
+          "survivors": 9
+        }
+      }
+    },
+    "Provenance cost (informative)": {
+      "startMs": {
+        "withProvenance": {
+          "median": 467.80974549999996,
+          "p95": 494.795492
+        },
+        "without": {
+          "median": 456.3078315,
+          "p95": 494.737899
+        },
+        "differenceMedian": 11.501913999999942
+      },
+      "inProcessMs": {
+        "buildFiles": {
+          "median": 3.85967,
+          "p95": 6.200358
+        },
+        "servedBytes": {
+          "median": 0.6256195,
+          "p95": 0.999816
+        }
+      },
+      "build": {
+        "files": 67,
+        "served": 59
+      },
+      "runs": 30
+    },
+    "H-PROVENANCE (reproducible build)": {
+      "commit": "61cf0fca2b3cd0f9916318f30a9150140eb42e86",
+      "containers": {
+        "digests": [
+          "00ed0e4b00a78f4a2c900d395d6926abbbfb622e4ea24795cc958b992f84830c",
+          "00ed0e4b00a78f4a2c900d395d6926abbbfb622e4ea24795cc958b992f84830c"
+        ],
+        "files": 397,
+        "differing": []
+      },
+      "verdict": "VERIFIED",
+      "mac": {
+        "digest": "7de5d8ea239e7407b0289daf56275333d969c571263cc16ad84d3c45e4be9813",
+        "differingFromContainer": [
+          "repo/packages/runtime/dist/runtime-manifest.json"
+        ]
+      }
+    }
+  },
+  "regressions": {
+    "H-INTERACTIVE v2": {
+      "verdict": "VERIFIED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-WIRE-D": {
+      "verdict": "VERIFIED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-CSS-CRITICAL": {
+      "verdict": "VERIFIED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-DASH (bytes)": {
+      "verdict": "VERIFIED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-INTERACTIVE-B-C": {
+      "verdict": "VERIFIED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-BOOT-ARCH": {
+      "verdict": "VERIFIED (tie, ±3 %)",
+      "ratio": 1.006,
+      "sprint8Verdict": "PARTIALLY VERIFIED",
+      "definition": "Sprint 8 definition, ratio ×1.006 (Sprint 8 thresholds alone: PARTIALLY VERIFIED); tie rule applied"
+    },
+    "H-TRANSACTIONS (refuted in Sprint 8; informative)": {
+      "verdict": "REFUTED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-STREAM (refuted in Sprint 8; informative)": {
+      "verdict": "REFUTED",
+      "definition": "Sprint 8 (regressions.json)"
+    },
+    "H-DEFAULTS": {
+      "each": {
+        "01-react-spa FVP": {
+          "ratio": 0.172,
+          "verdict": "VERIFIED"
+        },
+        "01-react-spa interactive": {
+          "ratio": 0.248,
+          "verdict": "VERIFIED"
+        },
+        "02-react-astro FVP": {
+          "ratio": 0.575,
+          "verdict": "VERIFIED"
+        },
+        "02-react-astro interactive": {
+          "ratio": 0.31,
+          "verdict": "VERIFIED"
+        },
+        "04-vanilla FVP": {
+          "ratio": 0.361,
+          "verdict": "VERIFIED"
+        },
+        "04-vanilla interactive": {
+          "ratio": 0.963,
+          "verdict": "VERIFIED"
+        },
+        "05-htmx FVP": {
+          "ratio": 0.571,
+          "verdict": "VERIFIED"
+        },
+        "05-htmx interactive": {
+          "ratio": 0.889,
+          "verdict": "VERIFIED"
+        }
+      },
+      "verdict": "VERIFIED"
+    },
+    "H-WIRE-A v2": {
+      "ratio": 0.997,
+      "verdict": "VERIFIED"
+    },
+    "H-PILOT v2": {
+      "failures": [],
+      "ties": [],
+      "verdict": "VERIFIED"
+    },
+    "H-PUBLIC-STATIC (CPU part)": {
+      "luxelMsPerView": 1.1,
+      "nextMsPerView": 2.3,
+      "ratio": 0.478,
+      "verdict": "VERIFIED",
+      "note": "the no-session and SEC-S10 halves are the security suite"
+    },
+    "H-CREATE": {
+      "ok": true,
+      "check": [
+        "ok",
+        "0",
+        "0"
+      ],
+      "asef": "pass",
+      "headerCount": 10,
+      "edits": 0,
+      "verdict": "VERIFIED"
+    },
+    "H-DEV-RELOAD": {
+      "lab": {
+        "coldBuildMaxMs": 324.4,
+        "reloadP95Ms": {
+          "view": 185,
+          "handler": 233.6,
+          "css": 159
+        },
+        "verdict": "VERIFIED"
+      },
+      "pilot": {
+        "coldBuildMaxMs": 664,
+        "reloadP95Ms": {
+          "view": 376.4,
+          "handler": 379.4,
+          "css": 330.5
+        },
+        "verdict": "VERIFIED"
+      }
+    },
+    "H-ERRORS": {
+      "cases": 26,
+      "useful": 26,
+      "verdict": "VERIFIED"
+    }
+  }
+}

@@ -1,0 +1,1009 @@
+{
+  "meta": {
+    "label": "the benchmark machine",
+    "date": "2026-11-29T23:31:24.602Z",
+    "commit": "b83792a760d905749e4a492dd1301f9c24c64331",
+    "dirty": true,
+    "s5": {
+      "examples": "/work/aegis-s5/examples",
+      "commit": "902dcc849272e9ece5c71cdee33ece1d2b066420"
+    },
+    "chromium": "159.0.8154.6",
+    "runs": 5,
+    "throttle": {
+      "latency": 150,
+      "downloadThroughput": 209715.2,
+      "uploadThroughput": 96000,
+      "cpu": 4
+    },
+    "node": "v26.13.1"
+  },
+  "targets": {
+    "02-react-astro": {
+      "p50": {
+        "ttfb": 151.40000009536743,
+        "documentEnd": 171.5,
+        "documentBytes": 3998,
+        "documentDecoded": 6792,
+        "serverMs": null,
+        "cssRequests": 1,
+        "cssBytes": 3106,
+        "cssBlockingMs": 199.3,
+        "fcp": 408,
+        "fvp": 376,
+        "interactive": 1025.5,
+        "interactiveFromTtfb": 874.2999999523163
+      },
+      "waterfall": [
+        {
+          "path": "/secure-transfer",
+          "type": "Document",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": null,
+          "start": 0,
+          "responseStart": 157.9,
+          "end": 171,
+          "encoded": 3998,
+          "decoded": 6792,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/jsx-runtime.pP1DpbCq.css",
+          "type": "Stylesheet",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": "blocking",
+          "start": 182.7,
+          "responseStart": 343.6,
+          "end": 363.6,
+          "encoded": 3106,
+          "decoded": 9816,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/secure-transfer.astro_astro_type_script_index_0_lang.DiPHvPjR.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 184,
+          "responseStart": 352.3,
+          "end": 350.4,
+          "encoded": 873,
+          "decoded": 320,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/SecureTransferView.Dq6lO1Zy.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 384.2,
+          "responseStart": 543.6,
+          "end": 542.7,
+          "encoded": 1222,
+          "decoded": 1603,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/client.Dnm24enK.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 386.7,
+          "responseStart": 859.8,
+          "end": 856.9,
+          "encoded": 57306,
+          "decoded": 212361,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/metrics.D3vdcCOl.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 412,
+          "responseStart": 572.3,
+          "end": 571.6,
+          "encoded": 1070,
+          "decoded": 923,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/jsx-runtime.COVxbW7g.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 545.6,
+          "responseStart": 708.2,
+          "end": 707.6,
+          "encoded": 1067,
+          "decoded": 947,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/TransferNotice.BImM5Xle.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 545.8,
+          "responseStart": 736.3,
+          "end": 735.5,
+          "encoded": 1964,
+          "decoded": 3145,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/useBenchmarkReport.Dz3zLjDU.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 546.8,
+          "responseStart": 722.6,
+          "end": 721.5,
+          "encoded": 722,
+          "decoded": 169,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/rolldown-runtime.DN1TCW_I.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 710.3,
+          "responseStart": 872,
+          "end": 865,
+          "encoded": 648,
+          "decoded": 96,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_astro/react.Cg_pLmHK.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 723.7,
+          "responseStart": 894.6,
+          "end": 893.6,
+          "encoded": 3294,
+          "decoded": 7876,
+          "encoding": null,
+          "serverTiming": null
+        }
+      ],
+      "preloads": [],
+      "beforeFcp": [
+        "/secure-transfer",
+        "/_astro/jsx-runtime.pP1DpbCq.css",
+        "/_astro/secure-transfer.astro_astro_type_script_index_0_lang.DiPHvPjR.js",
+        "/_astro/SecureTransferView.Dq6lO1Zy.js",
+        "/_astro/client.Dnm24enK.js",
+        "/_astro/metrics.D3vdcCOl.js"
+      ],
+      "runs": [
+        {
+          "ttfb": 151.40000009536743,
+          "documentEnd": 171.10000014305115,
+          "documentBytes": 3998,
+          "documentDecoded": 6792,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3106,
+          "cssBlockingMs": 205.70000000000002,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/_astro/jsx-runtime.pP1DpbCq.css",
+            "/_astro/secure-transfer.astro_astro_type_script_index_0_lang.DiPHvPjR.js",
+            "/_astro/SecureTransferView.Dq6lO1Zy.js",
+            "/_astro/client.Dnm24enK.js",
+            "/_astro/metrics.D3vdcCOl.js"
+          ],
+          "fcp": 416,
+          "fvp": 384.832,
+          "interactive": 1037
+        },
+        {
+          "ttfb": 151.40000009536743,
+          "documentEnd": 172,
+          "documentBytes": 3997,
+          "documentDecoded": 6791,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3106,
+          "cssBlockingMs": 199.29999999999998,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/_astro/jsx-runtime.pP1DpbCq.css",
+            "/_astro/secure-transfer.astro_astro_type_script_index_0_lang.DiPHvPjR.js",
+            "/_astro/SecureTransferView.Dq6lO1Zy.js",
+            "/_astro/client.Dnm24enK.js",
+            "/_astro/metrics.D3vdcCOl.js"
+          ],
+          "fcp": 400,
+          "fvp": 376,
+          "interactive": 1029.7
+        },
+        {
+          "ttfb": 151.20000004768372,
+          "documentEnd": 171.5,
+          "documentBytes": 4000,
+          "documentDecoded": 6792,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3106,
+          "cssBlockingMs": 206.39999999999998,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/_astro/jsx-runtime.pP1DpbCq.css",
+            "/_astro/secure-transfer.astro_astro_type_script_index_0_lang.DiPHvPjR.js",
+            "/_astro/SecureTransferView.Dq6lO1Zy.js",
+            "/_astro/client.Dnm24enK.js",
+            "/_astro/metrics.D3vdcCOl.js"
+          ],
+          "fcp": 408,
+          "fvp": 374.2,
+          "interactive": 1025.5
+        },
+        {
+          "ttfb": 151.40000009536743,
+          "documentEnd": 171.5,
+          "documentBytes": 3995,
+          "documentDecoded": 6791,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3106,
+          "cssBlockingMs": 199.3,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/_astro/jsx-runtime.pP1DpbCq.css",
+            "/_astro/secure-transfer.astro_astro_type_script_index_0_lang.DiPHvPjR.js",
+            "/_astro/SecureTransferView.Dq6lO1Zy.js",
+            "/_astro/client.Dnm24enK.js",
+            "/_astro/metrics.D3vdcCOl.js"
+          ],
+          "fcp": 408,
+          "fvp": 379.3,
+          "interactive": 1019.4
+        },
+        {
+          "ttfb": 151.29999995231628,
+          "documentEnd": 172.5,
+          "documentBytes": 3999,
+          "documentDecoded": 6792,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3106,
+          "cssBlockingMs": 198.99999999999997,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/_astro/jsx-runtime.pP1DpbCq.css",
+            "/_astro/secure-transfer.astro_astro_type_script_index_0_lang.DiPHvPjR.js",
+            "/_astro/SecureTransferView.Dq6lO1Zy.js",
+            "/_astro/client.Dnm24enK.js",
+            "/_astro/metrics.D3vdcCOl.js"
+          ],
+          "fcp": 404,
+          "fvp": 374.366,
+          "interactive": 1021.6
+        }
+      ]
+    },
+    "05-htmx": {
+      "p50": {
+        "ttfb": 151.20000004768372,
+        "documentEnd": 158,
+        "documentBytes": 1509,
+        "documentDecoded": 1887,
+        "serverMs": null,
+        "cssRequests": 1,
+        "cssBytes": 3733,
+        "cssBlockingMs": 213.7,
+        "fcp": 404,
+        "fvp": 366.5,
+        "interactive": 457.5,
+        "interactiveFromTtfb": 306.39999985694885
+      },
+      "waterfall": [
+        {
+          "path": "/secure-transfer",
+          "type": "Document",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": null,
+          "start": 0,
+          "responseStart": 158.3,
+          "end": 157.9,
+          "encoded": 1509,
+          "decoded": 1887,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/static/styles.css",
+          "type": "Stylesheet",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": "blocking",
+          "start": 175.6,
+          "responseStart": 337.7,
+          "end": 372,
+          "encoded": 3733,
+          "decoded": 14306,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/static/htmx.min.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 176.8,
+          "responseStart": 437.7,
+          "end": 436.1,
+          "encoded": 16000,
+          "decoded": 52182,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/static/network-errors.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 176.9,
+          "responseStart": 351.9,
+          "end": 351,
+          "encoded": 1158,
+          "decoded": 904,
+          "encoding": null,
+          "serverTiming": null
+        }
+      ],
+      "preloads": [],
+      "beforeFcp": [
+        "/secure-transfer",
+        "/static/styles.css",
+        "/static/htmx.min.js",
+        "/static/network-errors.js"
+      ],
+      "runs": [
+        {
+          "ttfb": 151.20000004768372,
+          "documentEnd": 158,
+          "documentBytes": 1509,
+          "documentDecoded": 1887,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3733,
+          "cssBlockingMs": 213.7,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/static/styles.css",
+            "/static/htmx.min.js",
+            "/static/network-errors.js"
+          ],
+          "fcp": 400,
+          "fvp": 364,
+          "interactive": 458.7000000476837
+        },
+        {
+          "ttfb": 151.20000004768372,
+          "documentEnd": 156.79999995231628,
+          "documentBytes": 1509,
+          "documentDecoded": 1887,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3733,
+          "cssBlockingMs": 220.7,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/static/styles.css",
+            "/static/htmx.min.js",
+            "/static/network-errors.js"
+          ],
+          "fcp": 416,
+          "fvp": 376.8,
+          "interactive": 462.2999999523163
+        },
+        {
+          "ttfb": 151.20000004768372,
+          "documentEnd": 157.5,
+          "documentBytes": 1511,
+          "documentDecoded": 1887,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3733,
+          "cssBlockingMs": 213.6,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/static/styles.css",
+            "/static/htmx.min.js",
+            "/static/network-errors.js"
+          ],
+          "fcp": 404,
+          "fvp": 366.5,
+          "interactive": 456.7999999523163
+        },
+        {
+          "ttfb": 151.29999995231628,
+          "documentEnd": 158.39999985694885,
+          "documentBytes": 1509,
+          "documentDecoded": 1887,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3733,
+          "cssBlockingMs": 214.1,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/static/styles.css",
+            "/static/htmx.min.js",
+            "/static/network-errors.js"
+          ],
+          "fcp": 416,
+          "fvp": 361.1,
+          "interactive": 457.2999999523163
+        },
+        {
+          "ttfb": 151.10000014305115,
+          "documentEnd": 163.90000009536743,
+          "documentBytes": 1512,
+          "documentDecoded": 1887,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3733,
+          "cssBlockingMs": 213.49999999999997,
+          "preloads": [],
+          "beforeFcp": [
+            "/secure-transfer",
+            "/static/styles.css",
+            "/static/htmx.min.js",
+            "/static/network-errors.js"
+          ],
+          "fcp": 404,
+          "fvp": 366.5,
+          "interactive": 457.5
+        }
+      ]
+    },
+    "03-aegis-dom": {
+      "p50": {
+        "ttfb": 151.20000004768372,
+        "documentEnd": 172.09999990463257,
+        "documentBytes": 3140,
+        "documentDecoded": 5467,
+        "serverMs": null,
+        "cssRequests": 0,
+        "cssBytes": 0,
+        "cssBlockingMs": 0,
+        "fcp": 244,
+        "fvp": 211.2,
+        "interactive": 432.7000000476837,
+        "interactiveFromTtfb": 281.5
+      },
+      "waterfall": [
+        {
+          "path": "/dom/secure-transfer",
+          "type": "Document",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": null,
+          "start": 0,
+          "responseStart": 158.8,
+          "end": 171.1,
+          "encoded": 3139,
+          "decoded": 5467,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+          "type": "Other",
+          "status": 200,
+          "initialPriority": "Low",
+          "finalPriority": "Low",
+          "preload": true,
+          "renderBlocking": "non-blocking",
+          "start": 192.8,
+          "responseStart": 351,
+          "end": 364.6,
+          "encoded": 1903,
+          "decoded": 3257,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_aegis/r/aegis-core.3624f6eb3a4f.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "Low",
+          "finalPriority": "Low",
+          "preload": false,
+          "renderBlocking": "non-blocking",
+          "start": 194.4,
+          "responseStart": 408.6,
+          "end": 407.2,
+          "encoded": 9051,
+          "decoded": 23644,
+          "encoding": null,
+          "serverTiming": null
+        }
+      ],
+      "preloads": [
+        {
+          "path": "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+          "priority": "Low",
+          "start": 192.8,
+          "end": 364.6
+        }
+      ],
+      "beforeFcp": [
+        "/dom/secure-transfer",
+        "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+        "/_aegis/r/aegis-core.3624f6eb3a4f.js"
+      ],
+      "runs": [
+        {
+          "ttfb": 151.20000004768372,
+          "documentEnd": 171.29999995231628,
+          "documentBytes": 3139,
+          "documentDecoded": 5467,
+          "serverMs": null,
+          "cssRequests": 0,
+          "cssBytes": 0,
+          "cssBlockingMs": 0,
+          "preloads": [
+            {
+              "path": "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+              "priority": "Low",
+              "start": 192.8,
+              "end": 364.6
+            }
+          ],
+          "beforeFcp": [
+            "/dom/secure-transfer",
+            "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+            "/_aegis/r/aegis-core.3624f6eb3a4f.js"
+          ],
+          "fcp": 244,
+          "fvp": 207,
+          "interactive": 477.5
+        },
+        {
+          "ttfb": 151.10000014305115,
+          "documentEnd": 172.40000009536743,
+          "documentBytes": 3139,
+          "documentDecoded": 5467,
+          "serverMs": null,
+          "cssRequests": 0,
+          "cssBytes": 0,
+          "cssBlockingMs": 0,
+          "preloads": [
+            {
+              "path": "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+              "priority": "Low",
+              "start": 196.1,
+              "end": 357.9
+            }
+          ],
+          "beforeFcp": [
+            "/dom/secure-transfer",
+            "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+            "/_aegis/r/aegis-core.3624f6eb3a4f.js"
+          ],
+          "fcp": 248,
+          "fvp": 215.3,
+          "interactive": 432.5
+        },
+        {
+          "ttfb": 151.29999995231628,
+          "documentEnd": 171.5,
+          "documentBytes": 3141,
+          "documentDecoded": 5467,
+          "serverMs": null,
+          "cssRequests": 0,
+          "cssBytes": 0,
+          "cssBlockingMs": 0,
+          "preloads": [
+            {
+              "path": "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+              "priority": "Low",
+              "start": 192.4,
+              "end": 364.6
+            }
+          ],
+          "beforeFcp": [
+            "/dom/secure-transfer",
+            "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+            "/_aegis/r/aegis-core.3624f6eb3a4f.js"
+          ],
+          "fcp": 244,
+          "fvp": 213.2,
+          "interactive": 431.90000009536743
+        },
+        {
+          "ttfb": 151.20000004768372,
+          "documentEnd": 172.09999990463257,
+          "documentBytes": 3140,
+          "documentDecoded": 5467,
+          "serverMs": null,
+          "cssRequests": 0,
+          "cssBytes": 0,
+          "cssBlockingMs": 0,
+          "preloads": [
+            {
+              "path": "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+              "priority": "Low",
+              "start": 193.4,
+              "end": 358.2
+            }
+          ],
+          "beforeFcp": [
+            "/dom/secure-transfer",
+            "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+            "/_aegis/r/aegis-core.3624f6eb3a4f.js"
+          ],
+          "fcp": 244,
+          "fvp": 202.9,
+          "interactive": 432.7000000476837
+        },
+        {
+          "ttfb": 151.20000004768372,
+          "documentEnd": 172.70000004768372,
+          "documentBytes": 3140,
+          "documentDecoded": 5467,
+          "serverMs": null,
+          "cssRequests": 0,
+          "cssBytes": 0,
+          "cssBlockingMs": 0,
+          "preloads": [
+            {
+              "path": "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+              "priority": "Low",
+              "start": 193.8,
+              "end": 365.5
+            }
+          ],
+          "beforeFcp": [
+            "/dom/secure-transfer",
+            "/_aegis/m/secure-transfer.27bcd8f7369c.json",
+            "/_aegis/r/aegis-core.3624f6eb3a4f.js"
+          ],
+          "fcp": 244,
+          "fvp": 211.2,
+          "interactive": 436
+        }
+      ]
+    },
+    "03-aegis-dom [sprint5 model]": {
+      "p50": {
+        "ttfb": 151.20000004768372,
+        "documentEnd": 165.40000009536743,
+        "documentBytes": 1787,
+        "documentDecoded": 2111,
+        "serverMs": null,
+        "cssRequests": 1,
+        "cssBytes": 3923,
+        "cssBlockingMs": 247.2,
+        "fcp": 440,
+        "fvp": 402.5,
+        "interactive": 522,
+        "interactiveFromTtfb": 370.7000000476837
+      },
+      "waterfall": [
+        {
+          "path": "/dom/secure-transfer",
+          "type": "Document",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": null,
+          "start": 0,
+          "responseStart": 160.5,
+          "end": 165,
+          "encoded": 1787,
+          "decoded": 2111,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+          "type": "Script",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": true,
+          "renderBlocking": "non-blocking",
+          "start": 195.5,
+          "responseStart": 473.6,
+          "end": 472,
+          "encoded": 17053,
+          "decoded": 51852,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+          "type": "Other",
+          "status": 200,
+          "initialPriority": "High",
+          "finalPriority": "High",
+          "preload": true,
+          "renderBlocking": "non-blocking",
+          "start": 196.7,
+          "responseStart": 372.8,
+          "end": 393.8,
+          "encoded": 1893,
+          "decoded": 3116,
+          "encoding": null,
+          "serverTiming": null
+        },
+        {
+          "path": "/_aegis/a/styles.a3216d17cdbb.css",
+          "type": "Stylesheet",
+          "status": 200,
+          "initialPriority": "VeryHigh",
+          "finalPriority": "VeryHigh",
+          "preload": false,
+          "renderBlocking": "blocking",
+          "start": 196.8,
+          "responseStart": 365.8,
+          "end": 407.7,
+          "encoded": 3923,
+          "decoded": 14306,
+          "encoding": null,
+          "serverTiming": null
+        }
+      ],
+      "preloads": [
+        {
+          "path": "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+          "priority": "High",
+          "start": 195.5,
+          "end": 472
+        },
+        {
+          "path": "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+          "priority": "High",
+          "start": 196.7,
+          "end": 393.8
+        }
+      ],
+      "beforeFcp": [
+        "/dom/secure-transfer",
+        "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+        "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+        "/_aegis/a/styles.a3216d17cdbb.css"
+      ],
+      "runs": [
+        {
+          "ttfb": 151.30000019073486,
+          "documentEnd": 165.10000014305115,
+          "documentBytes": 1787,
+          "documentDecoded": 2111,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3923,
+          "cssBlockingMs": 247.2,
+          "preloads": [
+            {
+              "path": "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+              "priority": "High",
+              "start": 195.5,
+              "end": 472
+            },
+            {
+              "path": "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+              "priority": "High",
+              "start": 196.7,
+              "end": 393.8
+            }
+          ],
+          "beforeFcp": [
+            "/dom/secure-transfer",
+            "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+            "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+            "/_aegis/a/styles.a3216d17cdbb.css"
+          ],
+          "fcp": 436,
+          "fvp": 397.6,
+          "interactive": 530.4000000953674
+        },
+        {
+          "ttfb": 151.20000004768372,
+          "documentEnd": 165.40000009536743,
+          "documentBytes": 1785,
+          "documentDecoded": 2111,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3923,
+          "cssBlockingMs": 247.2,
+          "preloads": [
+            {
+              "path": "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+              "priority": "High",
+              "start": 198.9,
+              "end": 472.1
+            },
+            {
+              "path": "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+              "priority": "High",
+              "start": 199.8,
+              "end": 393.7
+            }
+          ],
+          "beforeFcp": [
+            "/dom/secure-transfer",
+            "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+            "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+            "/_aegis/a/styles.a3216d17cdbb.css"
+          ],
+          "fcp": 444,
+          "fvp": 407.3,
+          "interactive": 525.9000000953674
+        },
+        {
+          "ttfb": 151.29999995231628,
+          "documentEnd": 164.39999985694885,
+          "documentBytes": 1786,
+          "documentDecoded": 2111,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3923,
+          "cssBlockingMs": 248.20000000000002,
+          "preloads": [
+            {
+              "path": "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+              "priority": "High",
+              "start": 194.1,
+              "end": 472.3
+            },
+            {
+              "path": "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+              "priority": "High",
+              "start": 195.2,
+              "end": 393.2
+            }
+          ],
+          "beforeFcp": [
+            "/dom/secure-transfer",
+            "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+            "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+            "/_aegis/a/styles.a3216d17cdbb.css"
+          ],
+          "fcp": 448,
+          "fvp": 409.9,
+          "interactive": 522
+        },
+        {
+          "ttfb": 151.20000004768372,
+          "documentEnd": 165.59999990463257,
+          "documentBytes": 1787,
+          "documentDecoded": 2111,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3923,
+          "cssBlockingMs": 247.20000000000002,
+          "preloads": [
+            {
+              "path": "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+              "priority": "High",
+              "start": 200.2,
+              "end": 472.6
+            },
+            {
+              "path": "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+              "priority": "High",
+              "start": 200.9,
+              "end": 394.3
+            }
+          ],
+          "beforeFcp": [
+            "/dom/secure-transfer",
+            "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+            "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+            "/_aegis/a/styles.a3216d17cdbb.css"
+          ],
+          "fcp": 436,
+          "fvp": 399.4,
+          "interactive": 520.7999999523163
+        },
+        {
+          "ttfb": 151.20000004768372,
+          "documentEnd": 165.5,
+          "documentBytes": 1787,
+          "documentDecoded": 2111,
+          "serverMs": null,
+          "cssRequests": 1,
+          "cssBytes": 3923,
+          "cssBlockingMs": 241.59999999999997,
+          "preloads": [
+            {
+              "path": "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+              "priority": "High",
+              "start": 192.9,
+              "end": 465
+            },
+            {
+              "path": "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+              "priority": "High",
+              "start": 194.4,
+              "end": 386.6
+            }
+          ],
+          "beforeFcp": [
+            "/dom/secure-transfer",
+            "/_aegis/r/aegis-runtime.f0a62a6eb423.js",
+            "/_aegis/m/secure-transfer.63110b1ffc7e.json",
+            "/_aegis/a/styles.a3216d17cdbb.css"
+          ],
+          "fcp": 440,
+          "fvp": 402.5,
+          "interactive": 513.5
+        }
+      ]
+    }
+  }
+}

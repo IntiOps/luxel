@@ -1,0 +1,38 @@
+INFO: using inputs from: /work/luxel/tests/fuzz/corpus/projector
+Dictionary: 4 entries
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 20261203
+INFO: Loaded 27 modules   (4788 inline 8-bit counters): 512 [0x7f974de3c010, 0x7f974de3c210), 29 [0x2a2ee400, 0x2a2ee41d), 23 [0x2a367420, 0x2a367437), 95 [0x2a2ccf90, 0x2a2ccfef), 31 [0x2a366580, 0x2a36659f), 94 [0x2a366820, 0x2a36687e), 418 [0x2a366a40, 0x2a366be2), 244 [0x2a37f530, 0x2a37f624), 41 [0x2a2ee430, 0x2a2ee459), 42 [0x2a2acc00, 0x2a2acc2a), 135 [0x2a37f7d0, 0x2a37f857), 49 [0x2a387230, 0x2a387261), 385 [0x2a387300, 0x2a387481), 96 [0x2a387550, 0x2a3875b0), 40 [0x2a3859a0, 0x2a3859c8), 19 [0x2a385a20, 0x2a385a33), 53 [0x2a387700, 0x2a387735), 45 [0x2a387890, 0x2a3878bd), 33 [0x2a387990, 0x2a3879b1), 90 [0x2a38d580, 0x2a38d5da), 192 [0x2a38b570, 0x2a38b630), 305 [0x2a38c310, 0x2a38c441), 522 [0x2a38c510, 0x2a38c71a), 191 [0x2a38c7f0, 0x2a38c8af), 159 [0x2a383260, 0x2a3832ff), 136 [0x2a383dd0, 0x2a383e58), 809 [0x2a3847b0, 0x2a384ad9), 
+INFO: Loaded 27 PC tables (4788 PCs): 512 [0x2a21d9e0,0x2a21f9e0), 29 [0x2a15b890,0x2a15ba60), 23 [0x2a22f5d0,0x2a22f740), 95 [0x2a37e940,0x2a37ef30), 31 [0x2a2e2130,0x2a2e2320), 94 [0x2a37ef40,0x2a37f520), 418 [0x2a387a70,0x2a389490), 244 [0x2a385a60,0x2a3869a0), 41 [0x2a1fb390,0x2a1fb620), 42 [0x2a19ee20,0x2a19f0c0), 135 [0x2a3869b0,0x2a387220), 49 [0x2a216180,0x2a216490), 385 [0x2a381a40,0x2a383250), 96 [0x2a385270,0x2a385870), 40 [0x2a229d90,0x2a22a010), 19 [0x2a299d30,0x2a299e60), 53 [0x2a1e6ec0,0x2a1e7210), 45 [0x2a19b320,0x2a19b5f0), 33 [0x7f97480410a0,0x7f97480412b0), 90 [0x2a38d690,0x2a38dc30), 192 [0x2a38b6e0,0x2a38c2e0), 305 [0x2a38dc60,0x2a38ef70), 522 [0x2a38ef80,0x2a391020), 191 [0x2a38c960,0x2a38d550), 159 [0x2a3833b0,0x2a383da0), 136 [0x2a383f00,0x2a384780), 809 [0x2a391030,0x2a3942c0), 
+INFO:       41 files found in /work/luxel/tests/fuzz/corpus/projector
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 41 min: 1b max: 68b total: 425b rss: 280Mb
+#42	INITED cov: 169 ft: 430 corp: 40/416b exec/s: 0 rss: 280Mb
+#5537	REDUCE cov: 169 ft: 430 corp: 40/415b lim: 122 exec/s: 2768 rss: 305Mb L: 6/68 MS: 3 InsertByte-EraseBytes-ChangeByte-
+#8192	pulse  cov: 169 ft: 430 corp: 40/415b lim: 142 exec/s: 2730 rss: 305Mb
+#16384	pulse  cov: 169 ft: 430 corp: 40/415b lim: 226 exec/s: 3276 rss: 308Mb
+#32768	pulse  cov: 169 ft: 430 corp: 40/415b lim: 389 exec/s: 3640 rss: 308Mb
+#65536	pulse  cov: 169 ft: 430 corp: 40/415b lim: 715 exec/s: 3640 rss: 308Mb
+#131072	pulse  cov: 169 ft: 430 corp: 40/415b lim: 1370 exec/s: 3744 rss: 310Mb
+#242073	REDUCE cov: 169 ft: 430 corp: 40/414b lim: 2468 exec/s: 3508 rss: 310Mb L: 11/68 MS: 5 CopyPart-InsertByte-EraseBytes-ChangeBinInt-ChangeBinInt-
+#262144	pulse  cov: 169 ft: 430 corp: 40/414b lim: 2666 exec/s: 3495 rss: 310Mb
+#524288	pulse  cov: 169 ft: 430 corp: 40/414b lim: 4096 exec/s: 3158 rss: 310Mb
+#1048576	pulse  cov: 169 ft: 430 corp: 40/414b lim: 4096 exec/s: 2987 rss: 310Mb
+#2097152	pulse  cov: 169 ft: 430 corp: 40/414b lim: 4096 exec/s: 2904 rss: 310Mb
+#4194304	pulse  cov: 169 ft: 430 corp: 40/414b lim: 4096 exec/s: 2853 rss: 310Mb
+#6810761	REDUCE cov: 169 ft: 430 corp: 40/408b lim: 4096 exec/s: 2879 rss: 310Mb L: 62/62 MS: 3 CopyPart-ChangeBinInt-EraseBytes-
+#6892534	REDUCE cov: 169 ft: 430 corp: 40/407b lim: 4096 exec/s: 2880 rss: 310Mb L: 61/61 MS: 2 ChangeByte-EraseBytes-
+#7059991	REDUCE cov: 169 ft: 430 corp: 40/406b lim: 4096 exec/s: 2875 rss: 310Mb L: 60/60 MS: 1 EraseBytes-
+#8388608	pulse  cov: 169 ft: 430 corp: 40/406b lim: 4096 exec/s: 2851 rss: 310Mb
+#10148072	DONE   cov: 169 ft: 430 corp: 40/406b lim: 4096 exec/s: 2818 rss: 310Mb
+Done 10148072 runs in 3601 second(s)
+stat::number_of_executed_units: 10148072
+stat::average_exec_per_sec:     2818
+stat::new_units_added:          5
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              310
+(node:277) Warning: Accessing non-existent property 'default' of module exports inside circular dependency
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:277) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+exit 0
+times 0m0.000s 0m0.000s

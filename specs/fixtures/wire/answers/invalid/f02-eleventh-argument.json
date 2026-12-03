@@ -1,0 +1,23 @@
+{
+  "description": "Sprint 11 (SEC-FUZZ-DIFF): placeholders are {0}..{9}; an 11th argument is refused even when the template writes \"{10}\" as text",
+  "message": {
+    "e": "VALIDATION",
+    "m": [
+      3,
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k"
+    ],
+    "r": "none"
+  },
+  "addressing": "index",
+  "expect": "argument not in the message"
+}

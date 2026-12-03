@@ -1,0 +1,13 @@
+{
+  "description": "0.6: a path names a zone of the view",
+  "message": [
+    4,
+    [
+      [
+        "ghost"
+      ]
+    ]
+  ],
+  "expect": "by path",
+  "addressing": "path"
+}

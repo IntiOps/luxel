@@ -1,0 +1,24 @@
+{
+  "name": "luxel-example-02-react-astro",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Baseline 2: the same React form as example 01, prerendered by Astro and hydrated as an island.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && astro build",
+    "build:css-control": "astro build --config astro.css-control.config.mjs",
+    "preview": "npm run serve",
+    "serve": "node ../shared/server/server.mjs dist",
+    "serve:css-control": "node ../shared/server/server.mjs dist-css"
+  },
+  "dependencies": {
+    "@luxel-examples/app-template": "*",
+    "@astrojs/node": "^11.1.14",
+    "@astrojs/react": "^7.1.9",
+    "astro": "^7.4.13",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

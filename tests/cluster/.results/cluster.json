@@ -1,0 +1,86 @@
+{
+  "parallel": {
+    "requests": 20,
+    "nodes": 3,
+    "charges": 1,
+    "answered200": 20,
+    "replayed": 0
+  },
+  "killedMidSubmit": {
+    "firstAttempt": "connection lost",
+    "retry": 200,
+    "charges": 1
+  },
+  "diedAfterCommit": {
+    "retry": 200,
+    "sameReference": true,
+    "charges": 1
+  },
+  "keyRotation": {
+    "rolling": [
+      {
+        "restarted": 0,
+        "oldToken": [
+          200,
+          200,
+          200
+        ]
+      },
+      {
+        "restarted": 1,
+        "oldToken": [
+          200,
+          200,
+          200
+        ]
+      },
+      {
+        "restarted": 2,
+        "oldToken": [
+          200,
+          200,
+          200
+        ]
+      }
+    ],
+    "newTokenKid": "k2",
+    "withdrawnKeyRefused": [
+      {
+        "status": 403,
+        "code": "TOKEN_INVALID"
+      },
+      {
+        "status": 403,
+        "code": "TOKEN_INVALID"
+      },
+      {
+        "status": 403,
+        "code": "TOKEN_INVALID"
+      }
+    ],
+    "sessionKept": true
+  },
+  "revokedSession": [
+    {
+      "node": 0,
+      "page": 302,
+      "event": 401
+    },
+    {
+      "node": 1,
+      "page": 302,
+      "event": 401
+    },
+    {
+      "node": 2,
+      "page": 302,
+      "event": 401
+    }
+  ],
+  "requestsPerNode": [
+    28,
+    24,
+    25
+  ],
+  "caddy": "docker caddy:2-alpine"
+}

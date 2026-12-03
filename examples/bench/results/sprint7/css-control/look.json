@@ -1,0 +1,1575 @@
+{
+  "date": "2026-11-30T00:37:26.003Z",
+  "chromium": "159.0.8154.6",
+  "platform": "darwin arm64",
+  "self": false,
+  "retries": 0,
+  "comparisons": [
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/login",
+      "state": "idle",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "61914cea70eab7305adb3c7f3116ff8f05d3654281404f29604cca779ed7ba36",
+        "control": "61914cea70eab7305adb3c7f3116ff8f05d3654281404f29604cca779ed7ba36"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/login",
+      "state": "error",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "3a6534908620846bb3b227d55c1f2ca0800401548230732594d4085f8096fa69",
+        "control": "3a6534908620846bb3b227d55c1f2ca0800401548230732594d4085f8096fa69"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/login",
+      "state": "busy",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "196653dfea621d0e0a6bc5d51c884a604a6e42cacbba09db19e1f15efb6d7a7d",
+        "control": "196653dfea621d0e0a6bc5d51c884a604a6e42cacbba09db19e1f15efb6d7a7d"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/login",
+      "state": "idle",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "2cd5fda4e09c061773c050aa11dbc7eca0bdf2f353c1aa29f63b5ae95bfafecc",
+        "control": "2cd5fda4e09c061773c050aa11dbc7eca0bdf2f353c1aa29f63b5ae95bfafecc"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/login",
+      "state": "error",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "abee75a7808b41a333baf7a93fc83e8e2d44c9e4974aa7e9264c63543081a98d",
+        "control": "abee75a7808b41a333baf7a93fc83e8e2d44c9e4974aa7e9264c63543081a98d"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/login",
+      "state": "busy",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "985f6d76545165f35b4046a02c59c4b26d219151089a605f3111f4e1feebd705",
+        "control": "985f6d76545165f35b4046a02c59c4b26d219151089a605f3111f4e1feebd705"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/login",
+      "state": "idle",
+      "scheme": "light",
+      "width": 390,
+      "height": 844,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "471aae6e93e616718f830447f3c5d3b99e2dc4f7f5b42e59651a9af9d5b9bf57",
+        "control": "471aae6e93e616718f830447f3c5d3b99e2dc4f7f5b42e59651a9af9d5b9bf57"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/secure-transfer",
+      "state": "idle",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "a0d97ad56549ee6a7f57881c85390222d440fc230e5f8ac345222fa2ae63138a",
+        "control": "a0d97ad56549ee6a7f57881c85390222d440fc230e5f8ac345222fa2ae63138a"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/secure-transfer",
+      "state": "error",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "ba525d563f8d7e58eae72727e394fb27b2d99627e3f694bf3a106739de792283",
+        "control": "ba525d563f8d7e58eae72727e394fb27b2d99627e3f694bf3a106739de792283"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/secure-transfer",
+      "state": "success",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "0c14858f9fcf55f9ee1603dfea181627903abbc05e7f4a164ce6ae0d98684dcf",
+        "control": "0c14858f9fcf55f9ee1603dfea181627903abbc05e7f4a164ce6ae0d98684dcf"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/secure-transfer",
+      "state": "busy",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "ca0ea9a695af8d7bebf9808a3ad03fc9e812a11dc07c606ff367815e19edee79",
+        "control": "ca0ea9a695af8d7bebf9808a3ad03fc9e812a11dc07c606ff367815e19edee79"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/secure-transfer",
+      "state": "idle",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "488a7645a5caac7739ad3237c478167840a49c61af2d48ca17414f34272e9855",
+        "control": "488a7645a5caac7739ad3237c478167840a49c61af2d48ca17414f34272e9855"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/secure-transfer",
+      "state": "error",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "cdcffbbac9799796296fbccdee1d4c4fdcd07d106cc63bf1c3e4809336f2170a",
+        "control": "cdcffbbac9799796296fbccdee1d4c4fdcd07d106cc63bf1c3e4809336f2170a"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/secure-transfer",
+      "state": "success",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "22c1caf8d8454ce109275821d66321ce32e44f58189161ccf980b02429819b41",
+        "control": "22c1caf8d8454ce109275821d66321ce32e44f58189161ccf980b02429819b41"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/secure-transfer",
+      "state": "busy",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "1d0d3e75a08cb338d192103bf8ffe80d7c91ce18c83e94870643245301f6a8b3",
+        "control": "1d0d3e75a08cb338d192103bf8ffe80d7c91ce18c83e94870643245301f6a8b3"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/secure-transfer",
+      "state": "idle",
+      "scheme": "light",
+      "width": 390,
+      "height": 844,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "64c3696da03e214ba0f162e5d3f82547a1a319470c9b20cd0056c35b264c5d6c",
+        "control": "64c3696da03e214ba0f162e5d3f82547a1a319470c9b20cd0056c35b264c5d6c"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/",
+      "state": "idle",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "540141c0b43364082c628e81a970374ca6e33fcc7b052190dfa45eb639a32e0b",
+        "control": "540141c0b43364082c628e81a970374ca6e33fcc7b052190dfa45eb639a32e0b"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/",
+      "state": "idle",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "d2dd0625aaccbdacd7c3bbe9eef27d3cd6e8b31ee51fd286cd73a2ce18bba09a",
+        "control": "d2dd0625aaccbdacd7c3bbe9eef27d3cd6e8b31ee51fd286cd73a2ce18bba09a"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/",
+      "state": "idle",
+      "scheme": "light",
+      "width": 390,
+      "height": 844,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "4e2c3e9da7ccd869568a76be1fcfb4c250829ae364b6acbf54c33df362178dfb",
+        "control": "4e2c3e9da7ccd869568a76be1fcfb4c250829ae364b6acbf54c33df362178dfb"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/transactions",
+      "state": "idle",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "51045fbda4a5170866b34719ce3d53ee44a75d66e326e56f5b0c35b61095ea9e",
+        "control": "51045fbda4a5170866b34719ce3d53ee44a75d66e326e56f5b0c35b61095ea9e"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/transactions",
+      "state": "idle",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "c5c040b7d8f2ab76b1ed5cea91ea544c73d34705ffdb411f78ac4066a85d7dd0",
+        "control": "c5c040b7d8f2ab76b1ed5cea91ea544c73d34705ffdb411f78ac4066a85d7dd0"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/transactions",
+      "state": "idle",
+      "scheme": "light",
+      "width": 390,
+      "height": 844,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "7a679e14df98897dca92932671f715ab32f849876c073e7c8a962d52ae83ae44",
+        "control": "7a679e14df98897dca92932671f715ab32f849876c073e7c8a962d52ae83ae44"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/transactions-static",
+      "state": "idle",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "51045fbda4a5170866b34719ce3d53ee44a75d66e326e56f5b0c35b61095ea9e",
+        "control": "51045fbda4a5170866b34719ce3d53ee44a75d66e326e56f5b0c35b61095ea9e"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/transactions-static",
+      "state": "idle",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "c5c040b7d8f2ab76b1ed5cea91ea544c73d34705ffdb411f78ac4066a85d7dd0",
+        "control": "c5c040b7d8f2ab76b1ed5cea91ea544c73d34705ffdb411f78ac4066a85d7dd0"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/transactions-static",
+      "state": "idle",
+      "scheme": "light",
+      "width": 390,
+      "height": 844,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "7a679e14df98897dca92932671f715ab32f849876c073e7c8a962d52ae83ae44",
+        "control": "7a679e14df98897dca92932671f715ab32f849876c073e7c8a962d52ae83ae44"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/transfer",
+      "state": "idle",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "fb244ab85a9967285a23a8a1decb898074cad75c4e9f486bc282fd90d536c04e",
+        "control": "fb244ab85a9967285a23a8a1decb898074cad75c4e9f486bc282fd90d536c04e"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/transfer",
+      "state": "idle",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "0700c46f9a45a6f57136c03cea91cb7c808b057e01ede42ea763f5ec4fa0834a",
+        "control": "0700c46f9a45a6f57136c03cea91cb7c808b057e01ede42ea763f5ec4fa0834a"
+      }
+    },
+    {
+      "pair": "02-react-astro vs 02-react-astro-css",
+      "page": "/transfer",
+      "state": "idle",
+      "scheme": "light",
+      "width": 390,
+      "height": 844,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "dea5e1e542cecb3c58cbb99b2d6531f060f797062c41c4587c57094d6c343e42",
+        "control": "dea5e1e542cecb3c58cbb99b2d6531f060f797062c41c4587c57094d6c343e42"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/login",
+      "state": "idle",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "61914cea70eab7305adb3c7f3116ff8f05d3654281404f29604cca779ed7ba36",
+        "control": "61914cea70eab7305adb3c7f3116ff8f05d3654281404f29604cca779ed7ba36"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/login",
+      "state": "error",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "61914cea70eab7305adb3c7f3116ff8f05d3654281404f29604cca779ed7ba36",
+        "control": "61914cea70eab7305adb3c7f3116ff8f05d3654281404f29604cca779ed7ba36"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/login",
+      "state": "busy",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "e9276118a56b3e7c4007ec32a7861c1995a505067e815cfa97b00edbbeea0270",
+        "control": "e9276118a56b3e7c4007ec32a7861c1995a505067e815cfa97b00edbbeea0270"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/login",
+      "state": "idle",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "2cd5fda4e09c061773c050aa11dbc7eca0bdf2f353c1aa29f63b5ae95bfafecc",
+        "control": "2cd5fda4e09c061773c050aa11dbc7eca0bdf2f353c1aa29f63b5ae95bfafecc"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/login",
+      "state": "error",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "2cd5fda4e09c061773c050aa11dbc7eca0bdf2f353c1aa29f63b5ae95bfafecc",
+        "control": "2cd5fda4e09c061773c050aa11dbc7eca0bdf2f353c1aa29f63b5ae95bfafecc"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/login",
+      "state": "busy",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "4f7b7d979a1300d9236b98f2dbb202e6a2805ae95f0e94b9825498c3f9987945",
+        "control": "4f7b7d979a1300d9236b98f2dbb202e6a2805ae95f0e94b9825498c3f9987945"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/login",
+      "state": "idle",
+      "scheme": "light",
+      "width": 390,
+      "height": 844,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "471aae6e93e616718f830447f3c5d3b99e2dc4f7f5b42e59651a9af9d5b9bf57",
+        "control": "471aae6e93e616718f830447f3c5d3b99e2dc4f7f5b42e59651a9af9d5b9bf57"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/secure-transfer",
+      "state": "idle",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "d8e7b3e0ce16160d09778746cf6ae4563c7f0510d56e20e7f61df8ec82490f14",
+        "control": "d8e7b3e0ce16160d09778746cf6ae4563c7f0510d56e20e7f61df8ec82490f14"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/secure-transfer",
+      "state": "error",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "ba525d563f8d7e58eae72727e394fb27b2d99627e3f694bf3a106739de792283",
+        "control": "ba525d563f8d7e58eae72727e394fb27b2d99627e3f694bf3a106739de792283"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/secure-transfer",
+      "state": "success",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "a73849e17cb6a810c9e3173c80605ce661898316fb5eb7ae7738eef7f026e159",
+        "control": "a73849e17cb6a810c9e3173c80605ce661898316fb5eb7ae7738eef7f026e159"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/secure-transfer",
+      "state": "busy",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "ca0ea9a695af8d7bebf9808a3ad03fc9e812a11dc07c606ff367815e19edee79",
+        "control": "ca0ea9a695af8d7bebf9808a3ad03fc9e812a11dc07c606ff367815e19edee79"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/secure-transfer",
+      "state": "idle",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "bcd9fbfa31fdefc44548e99bccf64a55c68c0689b331eada647c32e60ba51fa8",
+        "control": "bcd9fbfa31fdefc44548e99bccf64a55c68c0689b331eada647c32e60ba51fa8"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/secure-transfer",
+      "state": "error",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "cdcffbbac9799796296fbccdee1d4c4fdcd07d106cc63bf1c3e4809336f2170a",
+        "control": "cdcffbbac9799796296fbccdee1d4c4fdcd07d106cc63bf1c3e4809336f2170a"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/secure-transfer",
+      "state": "success",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "f96c71b96f43648a9be2e0a70f84ba0e7e8b6d1e8067550de52e7f19b68744f2",
+        "control": "f96c71b96f43648a9be2e0a70f84ba0e7e8b6d1e8067550de52e7f19b68744f2"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/secure-transfer",
+      "state": "busy",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "1d0d3e75a08cb338d192103bf8ffe80d7c91ce18c83e94870643245301f6a8b3",
+        "control": "1d0d3e75a08cb338d192103bf8ffe80d7c91ce18c83e94870643245301f6a8b3"
+      }
+    },
+    {
+      "pair": "04-vanilla vs 04-vanilla-css",
+      "page": "/secure-transfer",
+      "state": "idle",
+      "scheme": "light",
+      "width": 390,
+      "height": 844,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "55a75a9a627647ba5e719a6626a12626a48219bae884d775bff00653b3a44a1c",
+        "control": "55a75a9a627647ba5e719a6626a12626a48219bae884d775bff00653b3a44a1c"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/login",
+      "state": "idle",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "61914cea70eab7305adb3c7f3116ff8f05d3654281404f29604cca779ed7ba36",
+        "control": "61914cea70eab7305adb3c7f3116ff8f05d3654281404f29604cca779ed7ba36"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/login",
+      "state": "error",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "3a6534908620846bb3b227d55c1f2ca0800401548230732594d4085f8096fa69",
+        "control": "3a6534908620846bb3b227d55c1f2ca0800401548230732594d4085f8096fa69"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/login",
+      "state": "busy",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "196653dfea621d0e0a6bc5d51c884a604a6e42cacbba09db19e1f15efb6d7a7d",
+        "control": "196653dfea621d0e0a6bc5d51c884a604a6e42cacbba09db19e1f15efb6d7a7d"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/login",
+      "state": "idle",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "2cd5fda4e09c061773c050aa11dbc7eca0bdf2f353c1aa29f63b5ae95bfafecc",
+        "control": "2cd5fda4e09c061773c050aa11dbc7eca0bdf2f353c1aa29f63b5ae95bfafecc"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/login",
+      "state": "error",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "abee75a7808b41a333baf7a93fc83e8e2d44c9e4974aa7e9264c63543081a98d",
+        "control": "abee75a7808b41a333baf7a93fc83e8e2d44c9e4974aa7e9264c63543081a98d"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/login",
+      "state": "busy",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "985f6d76545165f35b4046a02c59c4b26d219151089a605f3111f4e1feebd705",
+        "control": "985f6d76545165f35b4046a02c59c4b26d219151089a605f3111f4e1feebd705"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/login",
+      "state": "idle",
+      "scheme": "light",
+      "width": 390,
+      "height": 844,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "471aae6e93e616718f830447f3c5d3b99e2dc4f7f5b42e59651a9af9d5b9bf57",
+        "control": "471aae6e93e616718f830447f3c5d3b99e2dc4f7f5b42e59651a9af9d5b9bf57"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/secure-transfer",
+      "state": "idle",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "a0d97ad56549ee6a7f57881c85390222d440fc230e5f8ac345222fa2ae63138a",
+        "control": "a0d97ad56549ee6a7f57881c85390222d440fc230e5f8ac345222fa2ae63138a"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/secure-transfer",
+      "state": "error",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "ebc49191ce22b9f00e0b4d88350ce8378c9f626da3593351174baa5d07142005",
+        "control": "ebc49191ce22b9f00e0b4d88350ce8378c9f626da3593351174baa5d07142005"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/secure-transfer",
+      "state": "success",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "c27e8743709eae15ebcabc5da62dc04b1c1393a8664505cdacce886ac8c06ded",
+        "control": "c27e8743709eae15ebcabc5da62dc04b1c1393a8664505cdacce886ac8c06ded"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/secure-transfer",
+      "state": "busy",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "ca0ea9a695af8d7bebf9808a3ad03fc9e812a11dc07c606ff367815e19edee79",
+        "control": "ca0ea9a695af8d7bebf9808a3ad03fc9e812a11dc07c606ff367815e19edee79"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/secure-transfer",
+      "state": "idle",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "488a7645a5caac7739ad3237c478167840a49c61af2d48ca17414f34272e9855",
+        "control": "488a7645a5caac7739ad3237c478167840a49c61af2d48ca17414f34272e9855"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/secure-transfer",
+      "state": "error",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "83a9856ac6d0414e13a5f6cc9e6336355ef40b23a8ee939ab65264bb444f0ba9",
+        "control": "83a9856ac6d0414e13a5f6cc9e6336355ef40b23a8ee939ab65264bb444f0ba9"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/secure-transfer",
+      "state": "success",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "0e7b52d58c525cd81936c3418bbe384da31dd26b1ce16953633d2bb2bdd91f50",
+        "control": "0e7b52d58c525cd81936c3418bbe384da31dd26b1ce16953633d2bb2bdd91f50"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/secure-transfer",
+      "state": "busy",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "1d0d3e75a08cb338d192103bf8ffe80d7c91ce18c83e94870643245301f6a8b3",
+        "control": "1d0d3e75a08cb338d192103bf8ffe80d7c91ce18c83e94870643245301f6a8b3"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/secure-transfer",
+      "state": "idle",
+      "scheme": "light",
+      "width": 390,
+      "height": 844,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "64c3696da03e214ba0f162e5d3f82547a1a319470c9b20cd0056c35b264c5d6c",
+        "control": "64c3696da03e214ba0f162e5d3f82547a1a319470c9b20cd0056c35b264c5d6c"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/device-panel",
+      "state": "idle",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "c3cc127f595fe8adf0d0d28b1ea2f4ffaaae3cd287c5348752b1ceef1773cd5e",
+        "control": "c3cc127f595fe8adf0d0d28b1ea2f4ffaaae3cd287c5348752b1ceef1773cd5e"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/device-panel",
+      "state": "select",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "3b5a7a2528b7224493ad041f47c307a42147e10416305c2533f087416aa9ffd9",
+        "control": "3b5a7a2528b7224493ad041f47c307a42147e10416305c2533f087416aa9ffd9"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/device-panel",
+      "state": "restart",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "f88506039bff3ea7e4ea4f7d8233839c50e4b8045133dfaccbb64e3c29f39462",
+        "control": "f88506039bff3ea7e4ea4f7d8233839c50e4b8045133dfaccbb64e3c29f39462"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/device-panel",
+      "state": "error",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "8ffb43b080e0e2fe600731fe296a74173701a8324ce4f405da1e9601a9169afe",
+        "control": "8ffb43b080e0e2fe600731fe296a74173701a8324ce4f405da1e9601a9169afe"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/device-panel",
+      "state": "busy",
+      "scheme": "light",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "ed5cb40478e68ac810cb07b7ac6ec161888da557c11d9e77264586d8f488d059",
+        "control": "ed5cb40478e68ac810cb07b7ac6ec161888da557c11d9e77264586d8f488d059"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/device-panel",
+      "state": "idle",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "452d06cf99a5db14fbae323c93b92f1bf868b60337f76fb90f19f125c69c919d",
+        "control": "452d06cf99a5db14fbae323c93b92f1bf868b60337f76fb90f19f125c69c919d"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/device-panel",
+      "state": "select",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "4d6c6615422a34b0f3c0dac1b06b2b83de5538ceef0efece004ea953031adc8a",
+        "control": "4d6c6615422a34b0f3c0dac1b06b2b83de5538ceef0efece004ea953031adc8a"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/device-panel",
+      "state": "restart",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "0c76cf97b9a3c6bac9bdb231bf4b5176394dd087b4779538d5760070f5859d69",
+        "control": "0c76cf97b9a3c6bac9bdb231bf4b5176394dd087b4779538d5760070f5859d69"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/device-panel",
+      "state": "error",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "b45264fb106e7a6cd33a937aa218d164c0b72813aa88d2777ff7853e373c99b7",
+        "control": "b45264fb106e7a6cd33a937aa218d164c0b72813aa88d2777ff7853e373c99b7"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/device-panel",
+      "state": "busy",
+      "scheme": "dark",
+      "width": 1280,
+      "height": 800,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "68fa28edae310b4bd9ce7386080f71e1696f659d3e05dc3eff5af43a2a9018fe",
+        "control": "68fa28edae310b4bd9ce7386080f71e1696f659d3e05dc3eff5af43a2a9018fe"
+      }
+    },
+    {
+      "pair": "05-htmx vs 05-htmx-css",
+      "page": "/device-panel",
+      "state": "idle",
+      "scheme": "light",
+      "width": 390,
+      "height": 844,
+      "identical": true,
+      "differingPixels": 0,
+      "box": null,
+      "sizeMismatch": false,
+      "attempts": [
+        {
+          "differingPixels": 0,
+          "box": null
+        }
+      ],
+      "sha256": {
+        "original": "4f7f24b9a506949f3c49a97055a0c3c670a82105ec48f296c8d150e706f30c56",
+        "control": "4f7f24b9a506949f3c49a97055a0c3c670a82105ec48f296c8d150e706f30c56"
+      }
+    }
+  ],
+  "summary": {
+    "comparisons": 71,
+    "identical": 71
+  }
+}

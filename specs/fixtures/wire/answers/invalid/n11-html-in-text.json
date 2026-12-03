@@ -1,0 +1,15 @@
+{
+  "description": "HTML never travels: text is plain",
+  "message": [
+    4,
+    [
+      [
+        0,
+        {
+          "t": "<img src=x onerror=alert(1)>"
+        }
+      ]
+    ]
+  ],
+  "expect": "markup"
+}

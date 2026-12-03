@@ -1,0 +1,516 @@
+{
+  "description": "The compiled slot map of cobranza, checked against its manifest. (Sprint 7: rows, selects, numbers, number lists, enumerated attributes.)",
+  "message": {
+    "type": "SlotMap",
+    "viewId": "cobranza",
+    "slots": [
+      {
+        "slot": 0,
+        "zone": "summary",
+        "kind": "text",
+        "path": "summary.text",
+        "escape": "text"
+      },
+      {
+        "slot": 1,
+        "zone": "periods",
+        "kind": "collection",
+        "path": "periods.items",
+        "maxItems": 4,
+        "item": {
+          "parts": [
+            "<button class=\"pager__page\" type=\"button\" data-zone=\"periods\" data-key=\"",
+            {
+              "h": "key"
+            },
+            "\" data-f=\"t0\"",
+            {
+              "h": "disabled"
+            },
+            ">",
+            {
+              "h": "text",
+              "i": 0
+            },
+            "</button>"
+          ]
+        }
+      },
+      {
+        "slot": 2,
+        "zone": "max",
+        "kind": "number",
+        "path": "max.number",
+        "attr": "viewBox",
+        "pre": "0 0 12 "
+      },
+      {
+        "slot": 3,
+        "zone": "months",
+        "kind": "numbers",
+        "path": "months.number",
+        "children": [
+          [
+            "<rect class=\"chart__column\" x=\"0.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ],
+          [
+            "<rect class=\"chart__column\" x=\"1.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ],
+          [
+            "<rect class=\"chart__column\" x=\"2.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ],
+          [
+            "<rect class=\"chart__column\" x=\"3.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ],
+          [
+            "<rect class=\"chart__column\" x=\"4.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ],
+          [
+            "<rect class=\"chart__column\" x=\"5.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ],
+          [
+            "<rect class=\"chart__column\" x=\"6.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ],
+          [
+            "<rect class=\"chart__column\" x=\"7.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ],
+          [
+            "<rect class=\"chart__column\" x=\"8.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ],
+          [
+            "<rect class=\"chart__column\" x=\"9.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ],
+          [
+            "<rect class=\"chart__column\" x=\"10.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ],
+          [
+            "<rect class=\"chart__column\" x=\"11.1\" width=\"0.8\" height=\"",
+            "\"></rect>"
+          ]
+        ]
+      },
+      {
+        "slot": 4,
+        "zone": "total",
+        "kind": "text",
+        "path": "total.text",
+        "escape": "text"
+      },
+      {
+        "slot": 5,
+        "zone": "updated",
+        "kind": "text",
+        "path": "updated.text",
+        "escape": "text"
+      },
+      {
+        "slot": 6,
+        "zone": "agencies",
+        "kind": "collection",
+        "path": "agencies.items",
+        "maxItems": 10,
+        "item": {
+          "parts": [
+            "<li class=\"bars__item\" data-zone=\"agencies\" data-key=\"",
+            {
+              "h": "key"
+            },
+            "\"><span class=\"bars__label\" data-f=\"t0\">",
+            {
+              "h": "text",
+              "i": 0
+            },
+            "</span><svg class=\"bars__track\" preserveAspectRatio=\"none\" aria-hidden=\"true\" data-f=\"n0\" viewBox=\"0 0 ",
+            {
+              "h": "number",
+              "i": 0
+            },
+            " 1\"><rect class=\"bars__bar\" height=\"1\" data-f=\"n1\" width=\"",
+            {
+              "h": "number",
+              "i": 1
+            },
+            "\"></rect></svg><span class=\"bars__value\" data-f=\"t1\">",
+            {
+              "h": "text",
+              "i": 1
+            },
+            "</span></li>"
+          ]
+        }
+      },
+      {
+        "slot": 7,
+        "zone": "result",
+        "kind": "status",
+        "path": "result.status",
+        "escape": "text",
+        "message": {
+          "el": "p",
+          "error": "notice notice--error",
+          "success": "notice notice--success"
+        }
+      }
+    ]
+  },
+  "manifest": {
+    "vsa": "0.7.0",
+    "type": "StaticManifest",
+    "manifestVersion": "1.0.0",
+    "viewId": "cobranza",
+    "title": "Cobranza",
+    "requires": [
+      {
+        "name": "zone.text",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.money",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.status",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.collection",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.number",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [
+      {
+        "name": "render.dom",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "projection.slots",
+        "version": "^1.0.0"
+      }
+    ],
+    "trustDomain": "self",
+    "dataClass": "internal",
+    "zones": [
+      {
+        "zoneId": "title",
+        "kind": "text",
+        "label": "Cobranza"
+      },
+      {
+        "zoneId": "summary",
+        "kind": "text"
+      },
+      {
+        "zoneId": "periods",
+        "kind": "collection",
+        "label": "Periodo",
+        "collection": {
+          "itemKind": "action",
+          "maxItems": 4,
+          "action": {
+            "event": "cobranza.period",
+            "statusZone": "result"
+          }
+        }
+      },
+      {
+        "zoneId": "max",
+        "kind": "number",
+        "label": "Cobranza mensual",
+        "number": {
+          "min": 1,
+          "max": 100000000000,
+          "attr": "viewBox",
+          "pre": "0 0 12 "
+        }
+      },
+      {
+        "zoneId": "months",
+        "kind": "number",
+        "number": {
+          "min": 0,
+          "max": 100000000000,
+          "attr": "height",
+          "list": 12
+        }
+      },
+      {
+        "zoneId": "m1",
+        "kind": "text",
+        "label": "Ene"
+      },
+      {
+        "zoneId": "m2",
+        "kind": "text",
+        "label": "Feb"
+      },
+      {
+        "zoneId": "m3",
+        "kind": "text",
+        "label": "Mar"
+      },
+      {
+        "zoneId": "m4",
+        "kind": "text",
+        "label": "Abr"
+      },
+      {
+        "zoneId": "m5",
+        "kind": "text",
+        "label": "May"
+      },
+      {
+        "zoneId": "m6",
+        "kind": "text",
+        "label": "Jun"
+      },
+      {
+        "zoneId": "m7",
+        "kind": "text",
+        "label": "Jul"
+      },
+      {
+        "zoneId": "m8",
+        "kind": "text",
+        "label": "Ago"
+      },
+      {
+        "zoneId": "m9",
+        "kind": "text",
+        "label": "Set"
+      },
+      {
+        "zoneId": "m10",
+        "kind": "text",
+        "label": "Oct"
+      },
+      {
+        "zoneId": "m11",
+        "kind": "text",
+        "label": "Nov"
+      },
+      {
+        "zoneId": "m12",
+        "kind": "text",
+        "label": "Dic"
+      },
+      {
+        "zoneId": "total",
+        "kind": "money",
+        "label": "Total del año"
+      },
+      {
+        "zoneId": "updated-label",
+        "kind": "text",
+        "label": "Actualizado al"
+      },
+      {
+        "zoneId": "updated",
+        "kind": "text"
+      },
+      {
+        "zoneId": "top",
+        "kind": "text",
+        "label": "Agencias con mayor cobranza"
+      },
+      {
+        "zoneId": "agencies",
+        "kind": "collection",
+        "label": "Agencias con mayor cobranza",
+        "collection": {
+          "itemKind": "row",
+          "maxItems": 10,
+          "row": {
+            "texts": 2,
+            "inputs": [],
+            "numbers": [
+              {
+                "min": 1,
+                "max": 100000000000,
+                "attr": "viewBox",
+                "pre": "0 0 ",
+                "post": " 1"
+              },
+              {
+                "min": 0,
+                "max": 100000000000,
+                "attr": "width"
+              }
+            ],
+            "enums": [],
+            "actions": []
+          }
+        }
+      },
+      {
+        "zoneId": "result",
+        "kind": "status"
+      }
+    ],
+    "events": [
+      {
+        "event": "cobranza.period",
+        "fields": [],
+        "param": {
+          "type": "key",
+          "collection": "periods"
+        }
+      }
+    ],
+    "messages": {
+      "network": "No se pudo contactar al servidor. Revisa tu conexión e inténtalo de nuevo.",
+      "unexpected": "Ocurrió un error inesperado. Vuelve a cargar la página."
+    },
+    "addresses": [
+      "summary",
+      "periods",
+      "max",
+      "months",
+      "total",
+      "updated",
+      "agencies",
+      "result"
+    ],
+    "texts": [
+      "{0} agencia con cobranza en {1}",
+      "{0} agencias con cobranza en {1}"
+    ],
+    "extensions": {
+      "render.dom@1": {
+        "root": {
+          "el": "main",
+          "class": "pilot",
+          "children": [
+            {
+              "el": "section",
+              "class": "card sheet",
+              "children": [
+                {
+                  "zone": "title",
+                  "el": "h1"
+                },
+                {
+                  "zone": "summary",
+                  "el": "p",
+                  "class": "sheet__count"
+                },
+                {
+                  "zone": "periods",
+                  "class": "pager"
+                },
+                {
+                  "zone": "max",
+                  "class": "chart"
+                },
+                {
+                  "el": "div",
+                  "class": "chart__labels",
+                  "children": [
+                    {
+                      "zone": "m1",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "m2",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "m3",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "m4",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "m5",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "m6",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "m7",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "m8",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "m9",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "m10",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "m11",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "m12",
+                      "el": "span"
+                    }
+                  ]
+                },
+                {
+                  "zone": "total",
+                  "class": "sheet__total",
+                  "labelClass": "sheet__label"
+                },
+                {
+                  "el": "p",
+                  "class": "sheet__detail",
+                  "children": [
+                    {
+                      "zone": "updated-label",
+                      "el": "span"
+                    },
+                    {
+                      "zone": "updated",
+                      "el": "span"
+                    }
+                  ]
+                },
+                {
+                  "zone": "top",
+                  "el": "h2"
+                },
+                {
+                  "zone": "agencies",
+                  "class": "bars"
+                },
+                {
+                  "zone": "result",
+                  "errorClass": "notice notice--error",
+                  "successClass": "notice notice--success"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "projection.slots@1": {
+        "template": "/_luxel/a/cobranza.000000000000.html",
+        "map": "/_luxel/a/cobranza.slots.000000000000.json"
+      }
+    }
+  }
+}

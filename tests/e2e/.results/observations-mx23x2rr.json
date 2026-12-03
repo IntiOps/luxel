@@ -1,0 +1,35 @@
+{
+  "idle": {
+    "01-react-spa": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0011,
+      "cpuShare": 0.00011
+    },
+    "02-react-astro": {
+      "rafCalls": 0,
+      "cpuSeconds": 0.0014,
+      "cpuShare": 0.00014
+    }
+  },
+  "f4": {
+    "01-react-spa": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    },
+    "02-react-astro": {
+      "width": "1px",
+      "style": "solid",
+      "color": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 255)",
+      "parentBackground": "rgba(255, 255, 255, 0)"
+    }
+  },
+  "csp": {
+    "01-react-spa": [],
+    "02-react-astro": [],
+    "03-luxel-dom": []
+  }
+}

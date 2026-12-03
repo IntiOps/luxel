@@ -1,0 +1,12 @@
+{
+  "width": 448,
+  "height": 508,
+  "slots": {
+    "title": {"box": {"x": 32, "y": 30, "w": 384, "h": 30}, "font": {"size": 20, "weight": 600}, "heading": 1},
+    "balance": {"box": {"x": 32, "y": 96, "w": 384, "h": 44}, "label": {"x": 32, "y": 76, "w": 384, "h": 18}, "font": {"size": 32, "weight": 650}, "labelFont": {"size": 13, "weight": 400}, "labelColor": "muted"},
+    "recipient": {"box": {"x": 32, "y": 192, "w": 384, "h": 44}, "label": {"x": 32, "y": 168, "w": 384, "h": 20}, "font": {"size": 16, "weight": 400}},
+    "amount": {"box": {"x": 32, "y": 278, "w": 384, "h": 44}, "label": {"x": 32, "y": 254, "w": 384, "h": 20}, "font": {"size": 16, "weight": 400}},
+    "authorize": {"box": {"x": 32, "y": 346, "w": 384, "h": 46}, "font": {"size": 16, "weight": 600}, "align": "center", "color": "on-accent"},
+    "result": {"box": {"x": 32, "y": 412, "w": 384, "h": 64}}
+  }
+}

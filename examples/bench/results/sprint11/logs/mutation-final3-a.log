@@ -1,0 +1,169 @@
+[32m21:06:40 (3797821) INFO ProjectReader[39m Found 1 of 3568 file(s) to be mutated.
+[32m21:06:40 (3797821) INFO Instrumenter[39m Instrumented 1 source file(s) with 450 mutant(s)
+[32m21:06:40 (3797821) INFO ConcurrencyTokenProvider[39m Creating 20 test runner process(es).
+[32m21:06:40 (3797821) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-policies/backup-ON6nfL
+[32m21:06:40 (3797821) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m21:07:11 (3797821) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 30 seconds (net 30208 ms, overhead 2 ms).
+
+All tests
+  ✓ All tests (killed 434)
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:197:21
+-               return (spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max);
++               return (true && n < spec.min) || (spec.max !== undefined && n > spec.max);
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:197:65
+-               return (spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max);
++               return (spec.min !== undefined && n < spec.min) || (true && n > spec.max);
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:203:9
+-           default:
+-               return false;
++           default:
+
+[Survived] ArrayDeclaration
+packages/server/dist/src/index.js:494:64
+-               return Boolean(session.userId) && (policy.roles ?? []).some((r) => session.roles?.includes(r));
++               return Boolean(session.userId) && (policy.roles ?? ["Stryker was here"]).some((r) => session.roles?.includes(r));
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:547:74
+-                   if (!session.userId && !options.isPublic?.(scopeView) && spec.policy?.public !== true)
++                   if (!session.userId && !options.isPublic?.(scopeView) && spec.policy.public !== true)
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:604:34
+-                       const refs = spec.policy?.refs ?? {};
++                       const refs = spec.policy.refs ?? {};
+
+[Survived] ArrayDeclaration
+packages/server/dist/src/index.js:609:71
+-                                   for (const column of field.columns ?? [])
++                                   for (const column of field.columns ?? ["Stryker was here"])
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:615:36
+-                           const fn = options.scopes?.[kind];
++                           const fn = options.scopes[kind];
+
+[Survived] ArrayDeclaration
+packages/server/dist/src/index.js:639:36
+-                           ...changes([]),
++                           ...changes(["Stryker was here"]),
+
+[Survived] OptionalChaining
+packages/server/dist/src/index.js:664:21
+-                   if (spec.policy?.effect === 'read') {
++                   if (spec.policy.effect === 'read') {
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:682:107
+-                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
++                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(false ? { stateVersion: result.version } : {}) };
+
+[Survived] ObjectLiteral
+packages/server/dist/src/index.js:682:138
+-                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
++                       return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? {} : {}) };
+
+[Survived] ConditionalExpression
+packages/server/dist/src/index.js:685:21
+-                   if (ops.length === 0)
++                   if (false)
+
+[Survived] ArrowFunction
+packages/server/dist/src/index.js:686:62
+-                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear', zoneId })));
++                       ops.push(...statusZones(event.event).map(() => undefined));
+
+[Survived] ObjectLiteral
+packages/server/dist/src/index.js:686:75
+-                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear', zoneId })));
++                       ops.push(...statusZones(event.event).map((zoneId) => ({})));
+
+[Survived] StringLiteral
+packages/server/dist/src/index.js:686:81
+-                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear', zoneId })));
++                       ops.push(...statusZones(event.event).map((zoneId) => ({ op: "", zoneId })));
+
+Ran 1.00 tests per mutant on average.
+----------|------------------|----------|-----------|------------|----------|----------|
+          | % Mutation score |          |           |            |          |          |
+File      |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------|--------|---------|----------|-----------|------------|----------|----------|
+All files |  96.44 |   96.44 |      434 |         0 |         16 |        0 |        0 |
+ index.js |  96.44 |   96.44 |      434 |         0 |         16 |        0 |        0 |
+----------|--------|---------|----------|-----------|------------|----------|----------|
+[32m21:27:45 (3797821) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final3-a/policies.json
+[32m21:27:45 (3797821) INFO MutationTestExecutor[39m Done in 21 minutes and 5 seconds.
+[32m21:27:45 (3797821) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-policies/backup-ON6nfL.
+mutation policies: 434/450 killed (96.44 %), 16 survivors, 1274 s
+[32m21:27:53 (29366) INFO ProjectReader[39m Found 1 of 3568 file(s) to be mutated.
+[32m21:27:53 (29366) INFO Instrumenter[39m Instrumented 1 source file(s) with 298 mutant(s)
+[32m21:27:53 (29366) INFO ConcurrencyTokenProvider[39m Creating 20 test runner process(es).
+[32m21:27:54 (29366) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-sessions/backup-qBKyUU
+[32m21:27:54 (29366) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m21:28:03 (29366) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 9 seconds (net 9280 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 290)
+
+[Survived] CallExpression
+packages/gateway/dist/src/session-store.js:81:5
+-       sweeper.unref();
++       ;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:109:17
+-               if (!isSessionId(id))
++               if (false)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:125:17
+-               if (previousId && isSessionId(previousId))
++               if (true)
+
+[Survived] LogicalOperator
+packages/gateway/dist/src/session-store.js:125:17
+-               if (previousId && isSessionId(previousId))
++               if (previousId || isSessionId(previousId))
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:130:17
+-               if (isSessionId(id))
++               if (true)
+
+[Survived] BlockStatement
+packages/gateway/dist/src/session-store.js:143:23
+-           async close() {
+-               clearInterval(sweeper);
+-           },
++           async close() {},
+
+[Survived] CallExpression
+packages/gateway/dist/src/session-store.js:144:13
+-               clearInterval(sweeper);
++               ;
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/session-store.js:163:17
+-               if (!isSessionId(id))
++               if (false)
+
+Ran 1.00 tests per mutant on average.
+------------------|------------------|----------|-----------|------------|----------|----------|
+                  | % Mutation score |          |           |            |          |          |
+File              |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files         |  97.32 |   97.32 |      290 |         0 |          8 |        0 |        0 |
+ session-store.js |  97.32 |   97.32 |      290 |         0 |          8 |        0 |        0 |
+------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m21:32:27 (29366) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final3-a/sessions.json
+[32m21:32:27 (29366) INFO MutationTestExecutor[39m Done in 4 minutes and 33 seconds.
+[32m21:32:27 (29366) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-sessions/backup-qBKyUU.
+mutation sessions: 290/298 killed (97.32 %), 8 survivors, 282 s
+mutation: 724/748 killed (96.79 %)
+exit 0

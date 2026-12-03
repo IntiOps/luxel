@@ -1,0 +1,14 @@
+{
+  "description": "0.6: the event index names an event of the view (Sprint 11: index 9; the context manifest now has 5 events)",
+  "message": [
+    "0.6.0",
+    "transfer",
+    9,
+    "01JH8Z3Q9V6X2K4M7N5P",
+    3,
+    []
+  ],
+  "expect": "no such event",
+  "viewToken": "v2.k1.tpa0dx.tpa12x.iuyy70P3ASdyCzEPKTjLYQ",
+  "wire": "0.8: the view token travels in the Avt header (0.8.1; X-Luxel-View in 0.8.0) (viewToken); the body has no token"
+}

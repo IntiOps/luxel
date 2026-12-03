@@ -1,0 +1,40 @@
+# The npm scope of the packages was `@luxel` until 2026-12-03 and is `@luxel-framework` since (owner
+# decision 9, docs/sprints/12.3-owner-decisions-2026-12-03d.md). The old scope may appear only in
+# the files below: scripts/rename-scope.mjs does not rewrite them and fails when it is left anywhere
+# else (also as a tarball name, `luxel-<name>-<version>.tgz`); tests/conformance/scope.test.mjs
+# checks the same.
+#
+# Same format as scripts/history-exceptions.txt: a line is a glob (`*` within one path segment, `**`
+# across segments) of tracked paths; a line `<glob> :: <literal>` keeps the old scope only inside
+# that literal text, in the matching files (a sentence that names it on purpose). Historical
+# documents and results are not rewritten: they keep the package names (`@luxel/<name>`) and the
+# version they were written or measured with.
+
+# Sprint reports, owner decisions, proposals and the queue; the frozen criteria; the security
+# changelog (dated entries).
+docs/sprints/**
+docs/criteria*.md
+docs/security/CHANGELOG.md
+
+# Measurement results and their logs, of every sprint (never modified), and test result files.
+examples/results.md
+examples/.bench-v1/**
+examples/bench/results/**
+tests/**/.results/**
+
+# The run scripts of earlier sprints (they produced those results, on the commits of their time).
+# They are kept as they were run and are not maintained: on the renamed tree they do not run as
+# they are (they name the workspace `@luxel/runtime`, and the pilot's imports of `@luxel/compiler`).
+
+# The test of the earlier rename of the product (scripts/rename-to-luxel.mjs) states what that tool
+# writes: the old product name becomes `luxel`, so its scope becomes `@luxel`.
+tests/conformance/name.test.mjs :: import '@luxel/gateway'
+
+# The table of the product's rename keeps what that rename produced (step one), next to the present
+# scope (step two, 2026-12-03).
+docs/migration-aegis-to-luxel.md :: `@luxel/protocol`, `@luxel/runtime`, `@luxel/compiler`, `@luxel/check`, `@luxel/server`, `@luxel/ui`, `@luxel/gateway`, `@luxel/cli`, `@luxel/postgres`
+
+# The rename itself: this list, the tool that applies it and its test.
+scripts/scope-history.txt
+scripts/rename-scope.mjs
+scripts/rename-scope.test.mjs

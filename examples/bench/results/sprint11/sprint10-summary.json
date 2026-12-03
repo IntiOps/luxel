@@ -1,0 +1,581 @@
+{
+  "criteria": {
+    "H-WIRE-A v2": {
+      "http1": {
+        "luxel": 1173.84,
+        "bestJson": 1176.92,
+        "ratio": 0.997,
+        "json": {
+          "01-react-spa": 1176.92,
+          "02-react-astro": 1176.92,
+          "04-vanilla": 1176.92
+        },
+        "htmx": 1870.01
+      },
+      "http2Informative": {
+        "luxel": 383,
+        "best": "04-vanilla-css",
+        "bestBytes": 337,
+        "ratio": 1.136,
+        "all": {
+          "01-react-spa": 360,
+          "02-react-astro-css": 359,
+          "04-vanilla-css": 337,
+          "05-htmx-css": 991,
+          "03-luxel-dom": 383
+        }
+      }
+    },
+    "H-PILOT v2": {
+      "screens": {
+        "login": {
+          "comparable": true,
+          "next": {
+            "fvp": 395,
+            "interactive": 1383,
+            "js": 154539,
+            "bytes": 161833,
+            "cpuMsPerView": 2.3
+          },
+          "luxel": {
+            "fvp": 207,
+            "interactive": 452,
+            "js": 9950,
+            "bytes": 17107,
+            "cpuMsPerView": 1.1
+          },
+          "ratios": {
+            "interactive": 0.327,
+            "fvp": 0.524,
+            "js": 0.064,
+            "cpu": 0.478
+          }
+        },
+        "home": {
+          "comparable": true,
+          "next": {
+            "fvp": 1524,
+            "interactive": 1586,
+            "js": 171737,
+            "bytes": 209164,
+            "cpuMsPerView": 57.9
+          },
+          "luxel": {
+            "fvp": 392,
+            "interactive": 530,
+            "js": 10603,
+            "bytes": 18970,
+            "cpuMsPerView": 3.5
+          },
+          "ratios": {
+            "interactive": 0.334,
+            "fvp": 0.257,
+            "js": 0.062,
+            "cpu": 0.06
+          }
+        },
+        "agencies": {
+          "comparable": true,
+          "next": {
+            "fvp": 1780,
+            "interactive": 1602,
+            "js": 171737,
+            "bytes": 211770,
+            "cpuMsPerView": 60.8
+          },
+          "luxel": {
+            "fvp": 393,
+            "interactive": 555,
+            "js": 11612,
+            "bytes": 20070,
+            "cpuMsPerView": 4
+          },
+          "ratios": {
+            "interactive": 0.346,
+            "fvp": 0.221,
+            "js": 0.068,
+            "cpu": 0.066
+          }
+        },
+        "collections": {
+          "comparable": true,
+          "next": {
+            "fvp": 1780,
+            "interactive": 1825,
+            "js": 175842,
+            "bytes": 235291,
+            "cpuMsPerView": 101.3
+          },
+          "luxel": {
+            "fvp": 392,
+            "interactive": 558,
+            "js": 11612,
+            "bytes": 20208,
+            "cpuMsPerView": 3.7
+          },
+          "ratios": {
+            "interactive": 0.306,
+            "fvp": 0.22,
+            "js": 0.066,
+            "cpu": 0.037
+          }
+        },
+        "products": {
+          "comparable": true,
+          "next": {
+            "fvp": 1772,
+            "interactive": 1590,
+            "js": 171737,
+            "bytes": 211035,
+            "cpuMsPerView": 53
+          },
+          "luxel": {
+            "fvp": 395,
+            "interactive": 535,
+            "js": 11612,
+            "bytes": 19876,
+            "cpuMsPerView": 3.3
+          },
+          "ratios": {
+            "interactive": 0.336,
+            "fvp": 0.223,
+            "js": 0.068,
+            "cpu": 0.062
+          }
+        },
+        "guides": {
+          "comparable": true,
+          "next": {
+            "fvp": 1783,
+            "interactive": 1601,
+            "js": 179707,
+            "bytes": 247249,
+            "cpuMsPerView": 98
+          },
+          "luxel": {
+            "fvp": 395,
+            "interactive": 555,
+            "js": 11612,
+            "bytes": 19929,
+            "cpuMsPerView": 3.4
+          },
+          "ratios": {
+            "interactive": 0.347,
+            "fvp": 0.222,
+            "js": 0.065,
+            "cpu": 0.035
+          }
+        },
+        "guide-form": {
+          "comparable": true,
+          "next": {
+            "fvp": 1551,
+            "interactive": 1641,
+            "js": 175602,
+            "bytes": 214887,
+            "cpuMsPerView": 49.2
+          },
+          "luxel": {
+            "fvp": 398,
+            "interactive": 571,
+            "js": 11612,
+            "bytes": 21019,
+            "cpuMsPerView": 3.5
+          },
+          "ratios": {
+            "interactive": 0.348,
+            "fvp": 0.257,
+            "js": 0.066,
+            "cpu": 0.071
+          }
+        },
+        "liquidations": {
+          "comparable": true,
+          "next": {
+            "fvp": 1771,
+            "interactive": 1835,
+            "js": 176535,
+            "bytes": 263222,
+            "cpuMsPerView": 131
+          },
+          "luxel": {
+            "fvp": 397,
+            "interactive": 546,
+            "js": 10603,
+            "bytes": 18542,
+            "cpuMsPerView": 4
+          },
+          "ratios": {
+            "interactive": 0.298,
+            "fvp": 0.224,
+            "js": 0.06,
+            "cpu": 0.031
+          }
+        },
+        "inventory": {
+          "comparable": true,
+          "next": {
+            "fvp": 1808,
+            "interactive": 1622,
+            "js": 171737,
+            "bytes": 213111,
+            "cpuMsPerView": 46.7
+          },
+          "luxel": {
+            "fvp": 389,
+            "interactive": 518,
+            "js": 10603,
+            "bytes": 18429,
+            "cpuMsPerView": 3.2
+          },
+          "ratios": {
+            "interactive": 0.319,
+            "fvp": 0.215,
+            "js": 0.062,
+            "cpu": 0.069
+          }
+        },
+        "users": {
+          "comparable": true,
+          "next": {
+            "fvp": 1768,
+            "interactive": 1777,
+            "js": 171737,
+            "bytes": 209212,
+            "cpuMsPerView": 37.6
+          },
+          "luxel": {
+            "fvp": 392,
+            "interactive": 520,
+            "js": 10603,
+            "bytes": 18425,
+            "cpuMsPerView": 3.6
+          },
+          "ratios": {
+            "interactive": 0.293,
+            "fvp": 0.222,
+            "js": 0.062,
+            "cpu": 0.096
+          }
+        },
+        "agency-detail": {
+          "comparable": false,
+          "next": "NOT MEASURED: the screen does not exist in this implementation",
+          "luxel": {
+            "fvp": 365,
+            "interactive": 505,
+            "js": 10603,
+            "bytes": 17659,
+            "cpuMsPerView": 3.2
+          },
+          "ratios": "NOT MEASURED"
+        }
+      },
+      "failures": [],
+      "verdict": "VERIFIED",
+      "ops": {
+        "agencies: search": {
+          "next": {
+            "total": 847,
+            "up": 533,
+            "down": 314,
+            "requests": 1,
+            "samples": [
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              }
+            ]
+          },
+          "luxel": {
+            "total": 1099,
+            "up": 519,
+            "down": 580,
+            "requests": 1,
+            "samples": [
+              {
+                "requests": 1,
+                "up": 519,
+                "down": 580,
+                "total": 1099,
+                "urls": [
+                  "/_luxel/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 519,
+                "down": 580,
+                "total": 1099,
+                "urls": [
+                  "/_luxel/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 519,
+                "down": 580,
+                "total": 1099,
+                "urls": [
+                  "/_luxel/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 519,
+                "down": 580,
+                "total": 1099,
+                "urls": [
+                  "/_luxel/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 519,
+                "down": 580,
+                "total": 1099,
+                "urls": [
+                  "/_luxel/event"
+                ]
+              }
+            ]
+          }
+        },
+        "agencies: next page": {
+          "next": "NOT MEASURED: the operation does not exist in this implementation",
+          "luxel": {
+            "total": 1144,
+            "up": 499,
+            "down": 645,
+            "requests": 1,
+            "samples": [
+              {
+                "requests": 1,
+                "up": 499,
+                "down": 645,
+                "total": 1144,
+                "urls": [
+                  "/_luxel/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 499,
+                "down": 645,
+                "total": 1144,
+                "urls": [
+                  "/_luxel/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 499,
+                "down": 645,
+                "total": 1144,
+                "urls": [
+                  "/_luxel/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 499,
+                "down": 645,
+                "total": 1144,
+                "urls": [
+                  "/_luxel/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 499,
+                "down": 645,
+                "total": 1144,
+                "urls": [
+                  "/_luxel/event"
+                ]
+              }
+            ]
+          }
+        },
+        "collection: pay the balance": {
+          "next": "NOT MEASURED: the operation does not exist in this implementation",
+          "luxel": "NOT MEASURED: the operation does not exist in this implementation"
+        }
+      },
+      "patch": {
+        "vendorBefore": "bb118b441a7a286eaa49cdfff20f81abb38f9bf6",
+        "vendorAfter": "16fdc23a66785af568388b608fb01aca82a1d6e0",
+        "rename": "changed 46 file(s), moved 12",
+        "kept": [
+          "/aegis-api/v1"
+        ],
+        "replaced": [
+          "@luxel/check@0.1.0",
+          "@luxel/cli@0.1.0",
+          "@luxel/compiler@0.1.0",
+          "@luxel/gateway@0.2.0",
+          "@luxel/protocol@0.5.0",
+          "@luxel/runtime@0.1.0",
+          "@luxel/server@0.1.0",
+          "@luxel/ui@0.1.0"
+        ],
+        "config": {
+          "login": "{ public: true, whenAuthenticated: 'dashboard' } → { public: true, static: true, identity: 'username' }"
+        },
+        "bindings": {
+          "readsMintAnId": 15
+        }
+      },
+      "seed": {
+        "products": 1,
+        "agencies": 60,
+        "pendingCollections": 40
+      }
+    },
+    "H-PUBLIC-STATIC (CPU part)": {
+      "luxelMsPerView": 1.1,
+      "nextMsPerView": 2.3,
+      "ratio": 0.478
+    },
+    "H-DEV-RELOAD": {
+      "lab": {
+        "coldBuildMaxMs": 324.4,
+        "coldBuildP50Ms": 304,
+        "views": 10,
+        "reloadP95Ms": {
+          "view": 185,
+          "handler": 233.6,
+          "css": 159
+        },
+        "reloadP50Ms": {
+          "view": 169.7,
+          "handler": 217.7,
+          "css": 148.3
+        }
+      },
+      "pilot": {
+        "coldBuildMaxMs": 664,
+        "coldBuildP50Ms": 562.6,
+        "views": 22,
+        "reloadP95Ms": {
+          "view": 376.4,
+          "handler": 379.4,
+          "css": 330.5
+        },
+        "reloadP50Ms": {
+          "view": 349.5,
+          "handler": 365.6,
+          "css": 319.5
+        }
+      }
+    },
+    "H-CREATE": {
+      "ok": true,
+      "steps": [
+        {
+          "name": "create-luxel",
+          "exit": 0,
+          "seconds": 1
+        },
+        {
+          "name": "npm install",
+          "exit": 0,
+          "seconds": 5.8
+        },
+        {
+          "name": "npm run build",
+          "exit": 0,
+          "seconds": 0.4
+        },
+        {
+          "name": "npx playwright install chromium",
+          "exit": 0,
+          "seconds": 0.8
+        },
+        {
+          "name": "npm run test:e2e",
+          "exit": 0,
+          "seconds": 3.5
+        }
+      ],
+      "check": [
+        "ok",
+        "0",
+        "0"
+      ],
+      "asef": "pass",
+      "headers": {
+        "CSP": true,
+        "Trusted Types": true,
+        "COOP": true,
+        "CORP": true,
+        "nosniff": true,
+        "frame-ancestors": true,
+        "Referrer-Policy": true,
+        "cookie HttpOnly": true,
+        "cookie Secure": true,
+        "cookie SameSite": true
+      },
+      "headerCount": 10,
+      "edits": {
+        "changedFiles": []
+      }
+    },
+    "H-MODULE-BUDGETS v4": {
+      "core": 8106,
+      "budget": 8144,
+      "modules": {
+        "core": 8106,
+        "collection": 726,
+        "forms": 124,
+        "numeric": 190,
+        "canvas": 6643,
+        "bridge": 1100,
+        "dynamic": 727,
+        "poll": 108,
+        "styles": 74
+      }
+    }
+  }
+}

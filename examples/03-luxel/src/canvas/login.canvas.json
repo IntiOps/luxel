@@ -1,0 +1,14 @@
+{
+  "width": 448,
+  "height": 520,
+  "slots": {
+    "brand": {"box": {"x": 66, "y": 30, "w": 350, "h": 24}, "font": {"size": 16, "weight": 650}},
+    "title": {"box": {"x": 32, "y": 68, "w": 384, "h": 32}, "font": {"size": 22, "weight": 600}, "heading": 1},
+    "subtitle": {"box": {"x": 32, "y": 102, "w": 384, "h": 22}, "font": {"size": 16, "weight": 400}, "color": "muted"},
+    "username": {"box": {"x": 32, "y": 170, "w": 384, "h": 44}, "label": {"x": 32, "y": 146, "w": 384, "h": 20}, "font": {"size": 16, "weight": 400}},
+    "password": {"box": {"x": 32, "y": 256, "w": 384, "h": 44}, "label": {"x": 32, "y": 232, "w": 384, "h": 20}, "font": {"size": 16, "weight": 400}},
+    "submit": {"box": {"x": 32, "y": 324, "w": 384, "h": 46}, "font": {"size": 16, "weight": 600}, "align": "center", "color": "on-accent"},
+    "error": {"box": {"x": 32, "y": 384, "w": 384, "h": 56}},
+    "hint": {"box": {"x": 32, "y": 452, "w": 384, "h": 44}, "font": {"size": 13, "weight": 400}, "color": "muted"}
+  }
+}

@@ -1,0 +1,102 @@
+phase0 bench: series=local runs=5 chromium=159.0.8154.6 targets=18
+  bytes run 1/5 05-htmx-css
+  bytes run 1/5 04-vanilla-css
+  bytes run 1/5 05-htmx
+  bytes run 1/5 04-vanilla
+  bytes run 1/5 03-aegis-visual
+  bytes run 1/5 02-react-astro
+  bytes run 1/5 01-react-spa
+  bytes run 1/5 02-react-astro-css
+  bytes run 1/5 03-aegis-dom
+  bytes run 1/5 03-aegis-visual-pure
+  bytes run 1/5 05-htmx-css device-panel
+  bytes run 1/5 05-htmx device-panel
+  bytes run 1/5 03-aegis-visual device-panel
+  bytes run 1/5 03-aegis-dom device-panel
+  bytes run 1/5 03-aegis-visual-pure device-panel
+  bytes run 1/5 03-aegis-dom guide
+  bytes run 2/5 04-vanilla-css
+  bytes run 2/5 01-react-spa
+  bytes run 2/5 02-react-astro-css
+  bytes run 2/5 04-vanilla
+  bytes run 2/5 02-react-astro
+  bytes run 1/5 03-aegis-dom agencies
+  bytes run 1/5 03-aegis-dom cobranza
+  bytes run 2/5 05-htmx-css
+  bytes run 2/5 05-htmx
+  bytes run 2/5 03-aegis-visual
+  bytes run 2/5 03-aegis-visual-pure
+  bytes run 3/5 02-react-astro-css
+  bytes run 3/5 04-vanilla-css
+  bytes run 3/5 04-vanilla
+  bytes run 3/5 01-react-spa
+  bytes run 3/5 02-react-astro
+  bytes run 2/5 03-aegis-dom
+  bytes run 2/5 05-htmx-css device-panel
+  bytes run 2/5 05-htmx device-panel
+  bytes run 2/5 03-aegis-visual device-panel
+  bytes run 2/5 03-aegis-visual-pure device-panel
+  bytes run 2/5 03-aegis-dom device-panel
+  bytes run 4/5 02-react-astro-css
+  bytes run 4/5 04-vanilla-css
+  bytes run 4/5 04-vanilla
+  bytes run 4/5 01-react-spa
+  bytes run 4/5 02-react-astro
+  bytes run 2/5 03-aegis-dom guide
+  bytes run 2/5 03-aegis-dom agencies
+  bytes run 2/5 03-aegis-dom cobranza
+  bytes run 3/5 05-htmx-css
+  bytes run 3/5 05-htmx
+  bytes run 3/5 03-aegis-visual
+  bytes run 3/5 03-aegis-visual-pure
+  bytes run 5/5 02-react-astro-css
+  bytes run 5/5 04-vanilla-css
+  bytes run 5/5 01-react-spa
+  bytes run 5/5 04-vanilla
+  bytes run 5/5 02-react-astro
+  bytes run 3/5 03-aegis-dom
+  bytes run 3/5 05-htmx-css device-panel
+  bytes run 3/5 05-htmx device-panel
+  bytes run 3/5 03-aegis-visual device-panel
+  bytes run 3/5 03-aegis-visual-pure device-panel
+  bytes run 3/5 03-aegis-dom device-panel
+  bytes run 3/5 03-aegis-dom guide
+  bytes run 3/5 03-aegis-dom agencies
+  bytes run 3/5 03-aegis-dom cobranza
+  bytes run 4/5 05-htmx-css
+  bytes run 4/5 05-htmx
+  bytes run 4/5 03-aegis-visual
+  bytes run 4/5 03-aegis-visual-pure
+  bytes run 4/5 03-aegis-dom
+  bytes run 4/5 05-htmx device-panel
+  bytes run 4/5 05-htmx-css device-panel
+  bytes run 4/5 03-aegis-visual device-panel
+  bytes run 4/5 03-aegis-visual-pure device-panel
+  bytes run 4/5 03-aegis-dom device-panel
+  bytes run 4/5 03-aegis-dom guide
+  bytes run 4/5 03-aegis-dom agencies
+  bytes run 4/5 03-aegis-dom cobranza
+  bytes run 5/5 05-htmx-css
+  bytes run 5/5 05-htmx
+  bytes run 5/5 03-aegis-visual
+  bytes run 5/5 03-aegis-visual-pure
+  bytes run 5/5 03-aegis-dom
+  bytes run 5/5 05-htmx-css device-panel
+  bytes run 5/5 05-htmx device-panel
+  bytes run 5/5 03-aegis-visual device-panel
+  bytes run 5/5 03-aegis-visual-pure device-panel
+  bytes run 5/5 03-aegis-dom device-panel
+  bytes run 5/5 03-aegis-dom guide
+  bytes run 5/5 03-aegis-dom agencies
+  bytes run 5/5 03-aegis-dom cobranza
+  delta 05-htmx-css: response 960 B (identity 1695 B)
+  delta 03-aegis-dom: response 365 B (identity 365 B)
+  delta 04-vanilla: response 363 B (identity 363 B)
+  delta 04-vanilla-css: response 363 B (identity 363 B)
+  delta 05-htmx: response 958 B (identity 1695 B)
+  delta 03-aegis-visual: response 365 B (identity 365 B)
+  delta 02-react-astro-css: response 363 B (identity 363 B)
+  delta 02-react-astro: response 363 B (identity 363 B)
+  delta 03-aegis-visual-pure: response 365 B (identity 365 B)
+  delta 01-react-spa: response 363 B (identity 363 B)
+wrote examples/bench/results/sprint7/phase0-bytes.json and phase0-bytes.csv (9.2 min, commit e69ebe5c17205438e157377e34693d2db8d14dc6 + uncommitted changes)

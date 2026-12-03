@@ -1,0 +1,427 @@
+{
+  "pages": [
+    {
+      "round": 0,
+      "path": "/dom/dashboard",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 0,
+      "path": "/dom/transactions",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 0,
+      "path": "/dom/secure-transfer",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 0,
+      "path": "/dom/agencies",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 0,
+      "path": "/dom/cobranza",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 0,
+      "path": "/dom/device-panel",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 0,
+      "path": "/_aegis/view/dashboard",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 0,
+      "path": "/_aegis/view/agencies",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 1,
+      "path": "/dom/dashboard",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 1,
+      "path": "/dom/transactions",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 1,
+      "path": "/dom/secure-transfer",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 1,
+      "path": "/dom/agencies",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 1,
+      "path": "/dom/cobranza",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 1,
+      "path": "/dom/device-panel",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 1,
+      "path": "/_aegis/view/dashboard",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    },
+    {
+      "round": 1,
+      "path": "/_aegis/view/agencies",
+      "a": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "b": {
+        "status": 200,
+        "cache": "MISS",
+        "cacheControl": "no-store"
+      },
+      "bGotFromA": []
+    }
+  ],
+  "misconfigured": {
+    "ignore-cache-control": {
+      "config": "\nuser root;\nworker_processes 1;\npid /tmp/aegis-nginx-6Eh6Wn/nginx.pid;\nerror_log /tmp/aegis-nginx-6Eh6Wn/error.log warn;\nevents { worker_connections 256; }\nhttp {\n  access_log off;\n  client_body_temp_path /tmp/aegis-nginx-6Eh6Wn/body; proxy_temp_path /tmp/aegis-nginx-6Eh6Wn/proxy; fastcgi_temp_path /tmp/aegis-nginx-6Eh6Wn/fcgi; uwsgi_temp_path /tmp/aegis-nginx-6Eh6Wn/uwsgi; scgi_temp_path /tmp/aegis-nginx-6Eh6Wn/scgi;\n  proxy_cache_path /tmp/aegis-nginx-6Eh6Wn/cache levels=1:2 keys_zone=aegis:10m max_size=100m inactive=10m use_temp_path=off;\n  server {\n    listen 11881;\n    location / {\n      proxy_pass http://127.0.0.1:11871;\n      proxy_http_version 1.1;\n      proxy_set_header Host $http_host;\n      proxy_set_header Connection \"\";\n      proxy_cache aegis;\n      proxy_ignore_headers Cache-Control Expires;\n      proxy_cache_valid 200 10m;\n      add_header X-Cache-Status $upstream_cache_status always;\n    }\n  }\n}\n",
+      "loginOfBThroughTheCache": "ok",
+      "observed": [
+        {
+          "path": "/dom/dashboard",
+          "b": {
+            "status": 200,
+            "cache": "MISS"
+          },
+          "bGotFromA": []
+        },
+        {
+          "path": "/dom/transactions",
+          "b": {
+            "status": 200,
+            "cache": "MISS"
+          },
+          "bGotFromA": []
+        },
+        {
+          "path": "/dom/secure-transfer",
+          "b": {
+            "status": 200,
+            "cache": "MISS"
+          },
+          "bGotFromA": []
+        },
+        {
+          "path": "/dom/agencies",
+          "b": {
+            "status": 200,
+            "cache": "MISS"
+          },
+          "bGotFromA": []
+        },
+        {
+          "path": "/dom/cobranza",
+          "b": {
+            "status": 200,
+            "cache": "MISS"
+          },
+          "bGotFromA": []
+        },
+        {
+          "path": "/dom/device-panel",
+          "b": {
+            "status": 200,
+            "cache": "MISS"
+          },
+          "bGotFromA": []
+        },
+        {
+          "path": "/_aegis/view/dashboard",
+          "b": {
+            "status": 200,
+            "cache": "MISS"
+          },
+          "bGotFromA": []
+        }
+      ],
+      "useOfLeakedTokens": "nothing leaked: B got its own page"
+    },
+    "ignore-all": {
+      "config": "\nuser root;\nworker_processes 1;\npid /tmp/aegis-nginx-ZBGbbE/nginx.pid;\nerror_log /tmp/aegis-nginx-ZBGbbE/error.log warn;\nevents { worker_connections 256; }\nhttp {\n  access_log off;\n  client_body_temp_path /tmp/aegis-nginx-ZBGbbE/body; proxy_temp_path /tmp/aegis-nginx-ZBGbbE/proxy; fastcgi_temp_path /tmp/aegis-nginx-ZBGbbE/fcgi; uwsgi_temp_path /tmp/aegis-nginx-ZBGbbE/uwsgi; scgi_temp_path /tmp/aegis-nginx-ZBGbbE/scgi;\n  proxy_cache_path /tmp/aegis-nginx-ZBGbbE/cache levels=1:2 keys_zone=aegis:10m max_size=100m inactive=10m use_temp_path=off;\n  server {\n    listen 11881;\n    location / {\n      proxy_pass http://127.0.0.1:11871;\n      proxy_http_version 1.1;\n      proxy_set_header Host $http_host;\n      proxy_set_header Connection \"\";\n      proxy_cache aegis;\n      proxy_ignore_headers Cache-Control Expires Set-Cookie Vary;\n      proxy_cache_valid 200 10m;\n      add_header X-Cache-Status $upstream_cache_status always;\n    }\n  }\n}\n",
+      "loginOfBThroughTheCache": "Aegis login http://127.0.0.1:11881: HTTP 401 {\"e\":\"UNAUTHENTICATED\",\"m\":\"Sesión no válida.\",\"r\":\"none\"}",
+      "observed": [
+        {
+          "path": "/dom/dashboard",
+          "b": {
+            "status": 200,
+            "cache": "HIT"
+          },
+          "bGotFromA": [
+            "XB9D8aCrsu15XgIELV5zeRXZlupx8A2XJq3CnfWyd7I",
+            "v2.c.tpbs40.tpbst0.7qH0gcLZmCGiSepaTQNpaw",
+            "$94,583.02"
+          ]
+        },
+        {
+          "path": "/dom/transactions",
+          "b": {
+            "status": 200,
+            "cache": "HIT"
+          },
+          "bGotFromA": [
+            "XB9D8aCrsu15XgIELV5zeRXZlupx8A2XJq3CnfWyd7I"
+          ]
+        },
+        {
+          "path": "/dom/secure-transfer",
+          "b": {
+            "status": 200,
+            "cache": "HIT"
+          },
+          "bGotFromA": [
+            "XB9D8aCrsu15XgIELV5zeRXZlupx8A2XJq3CnfWyd7I"
+          ]
+        },
+        {
+          "path": "/dom/agencies",
+          "b": {
+            "status": 200,
+            "cache": "HIT"
+          },
+          "bGotFromA": [
+            "XB9D8aCrsu15XgIELV5zeRXZlupx8A2XJq3CnfWyd7I",
+            "v2.c.tpbs40.tpbst0.Ijx1C5-jXyovHWcTe8WBug",
+            "AG-001"
+          ]
+        },
+        {
+          "path": "/dom/cobranza",
+          "b": {
+            "status": 200,
+            "cache": "HIT"
+          },
+          "bGotFromA": [
+            "XB9D8aCrsu15XgIELV5zeRXZlupx8A2XJq3CnfWyd7I"
+          ]
+        },
+        {
+          "path": "/dom/device-panel",
+          "b": {
+            "status": 200,
+            "cache": "HIT"
+          },
+          "bGotFromA": [
+            "XB9D8aCrsu15XgIELV5zeRXZlupx8A2XJq3CnfWyd7I"
+          ]
+        },
+        {
+          "path": "/_aegis/view/dashboard",
+          "b": {
+            "status": 200,
+            "cache": "HIT"
+          },
+          "bGotFromA": [
+            "XB9D8aCrsu15XgIELV5zeRXZlupx8A2XJq3CnfWyd7I",
+            "v2.c.tpbs40.tpbst0.7qH0gcLZmCGiSepaTQNpaw",
+            "$94,583.02"
+          ]
+        }
+      ],
+      "useOfLeakedTokens": {
+        "withLeakedCsrf": {
+          "status": 403,
+          "code": "FORBIDDEN"
+        },
+        "withOwnCsrfAndLeakedViewToken": {
+          "status": 403,
+          "code": "TOKEN_INVALID"
+        }
+      }
+    }
+  },
+  "cache": "binary /usr/sbin/nginx",
+  "event": {
+    "status": 200,
+    "cache": null,
+    "cacheControl": "no-store"
+  },
+  "publicFiles": [
+    {
+      "path": "/_aegis/m/dashboard.7c55dc1536a1.json",
+      "first": "MISS",
+      "second": "HIT",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/_aegis/r/aegis-core.d491d92d5570.js",
+      "first": "MISS",
+      "second": "HIT",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/_aegis/r/aegis-poll.11b64af57f26.js",
+      "first": "MISS",
+      "second": "HIT",
+      "cacheControl": "public, max-age=31536000, immutable"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+326bfe2 Sprint 11: sessions: below the caps, opening a session purges nothing (a new test)

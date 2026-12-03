@@ -1,0 +1,16 @@
+(node:35905) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+(Use `node --trace-warnings ...` to show where the warning was created)
+01-react-spa h2 {"A: a valid transfer":427,"A2: a valid transfer":360,"B: refresh without change":166,"B: refresh with change":729,"C: change page":1668,"C: search":1112,"C: sort":1143,"C2: change page":1558,"C2: search":1546,"C2: sort":1256}
+01-react-spa h1 {"A: a valid transfer":1202,"A2: a valid transfer":1206,"B: refresh without change":889,"B: refresh with change":1496,"C: change page":2442,"C: search":1927,"C: sort":1957,"C2: change page":2384,"C2: search":2384,"C2: sort":2093}
+02-react-astro-css h2 {"A: a valid transfer":501,"A2: a valid transfer":360,"B: refresh without change":166,"B: refresh with change":727,"C: change page":1753,"C: search":1197,"C: sort":1228,"C2: change page":1558,"C2: search":1569,"C2: sort":1278}
+02-react-astro-css h1 {"A: a valid transfer":1202,"A2: a valid transfer":1206,"B: refresh without change":889,"B: refresh with change":1497,"C: change page":2443,"C: search":1927,"C: sort":1957,"C2: change page":2384,"C2: search":2384,"C2: sort":2093}
+04-vanilla-css h2 {"A: a valid transfer":427,"A2: a valid transfer":360,"B: refresh without change":166,"B: refresh with change":731,"C: change page":1668,"C: search":1112,"C: sort":1143,"C2: change page":1558,"C2: search":1546,"C2: sort":1256}
+file:///work/luxel/tests/cluster/infra.mjs:32
+  throw new Error(`${origin} did not become healthy`);
+        ^
+
+Error: https://localhost:13311 did not become healthy
+    at waitHealthy (file:///work/luxel/tests/cluster/infra.mjs:32:9)
+    at async file:///work/luxel/examples/bench/h2-bytes.mjs:197:5
+
+Node.js v26.13.1

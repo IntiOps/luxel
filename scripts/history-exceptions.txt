@@ -1,0 +1,83 @@
+# The old name of the framework may appear only in the files below (Sprint 11, H-RENAME).
+# tests/conformance/name.test.mjs fails when it appears anywhere else, in a path or in a file's
+# text, whatever its case.
+#
+# A line is a glob (`*` within one path segment, `**` across segments) of tracked paths. A line
+# `<glob> :: <literal>` allows the old name only inside that literal text, in the matching files.
+# Historical documents are not rewritten: they keep the name they were written with.
+
+# Sprint reports, frozen criteria, earlier ADRs, the security changelog, gate decisions.
+docs/sprints/**
+docs/criteria*.md
+docs/adr/ADR-00*.md
+docs/adr/ADR-01*.md
+docs/adr/ADR-02*.md
+docs/adr/ADR-03*.md
+docs/adr/ADR-040-*.md
+docs/adr/ADR-041-*.md
+docs/adr/ADR-042-*.md
+docs/adr/ADR-043-*.md
+docs/adr/ADR-044-*.md
+docs/adr/ADR-045-*.md
+docs/adr/ADR-046-*.md
+docs/adr/ADR-047-*.md
+docs/security/CHANGELOG.md
+docs/gate-1-decision.md
+docs/gate-2-decision.md
+docs/gate-2-evidence.md
+docs/decisions/**
+docs/phase0-*.md
+docs/proposal-v0.2.1.md
+
+# Measurement results of earlier sprints, and the scripts that produced them (they read those
+# results and the pinned commits of their time).
+examples/results.md
+examples/bench/results/phase0/**
+examples/bench/results/sprint4/**
+examples/bench/results/sprint5/**
+examples/bench/results/sprint6/**
+examples/bench/results/sprint7/**
+examples/bench/results/sprint8/**
+examples/bench/results/sprint9/**
+examples/bench/results/sprint10/**
+examples/bench/sprint4-summary.mjs
+examples/bench/sprint5-summary.mjs
+examples/bench/sprint6-summary.mjs
+examples/bench/sprint7-summary.mjs
+examples/bench/sprint8-summary.mjs
+examples/bench/sprint9-summary.mjs
+examples/bench/sprint10-summary.mjs
+
+# Sprint 11 inventories of what exists: real paths on the measurement host (the working directory on the benchmark machine),
+# earlier results' file names, the database user before the rename.
+docs/security/secret-scan.md
+
+# The rename itself: the note, the table for the pilot application, this list and the tools that apply or check it.
+CLAUDE.md :: Aegis pasó a llamarse Luxel
+README.md :: Aegis was renamed Luxel
+docs/migration-aegis-to-luxel.md
+scripts/history-exceptions.txt
+scripts/rename-to-luxel.mjs
+
+# Sprint 12: the public export and its scanner match the old name in internal paths and branch
+# names in order to remove them (neither file is exported).
+# 12.3 K2: the rules' regression fixture holds one instance of what each rule removes (not exported either).
+scripts/fixtures/public-export/rewrite.md
+tests/conformance/name.test.mjs
+
+# Names that belong to the pilot application's repository (read-only): its pilot branch and the old names that the
+# measurement renames in its pilot copy.
+** :: a branch in the private pilot repository
+# The pilot application's backend route, which the measured pilot copy keeps (`rename-to-luxel.mjs --keep`, Sprint 11).
+docs/claims.md :: /aegis-api/v1
+examples/bench/results/sprint11/** :: /aegis-api/v1
+docs/adr/ADR-055-next-rsc-baseline.md :: /aegis-api/v1
+site/src/views/** :: /aegis-api/v1
+docs/release/export-scan.md :: /aegis-api/v1
+docs/adr/ADR-057-sprint-12-measurement.md :: /aegis-api/v1
+examples/bench/results/sprint12-smoke/** :: /aegis-api/v1
+examples/bench/results/sprint12/** :: /aegis-api/v1
+examples/bench/results/sprint12.1/** :: /aegis-api/v1
+
+# The name of the migration table's file, wherever it is linked from.
+** :: migration-aegis-to-luxel

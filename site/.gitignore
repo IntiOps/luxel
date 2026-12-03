@@ -1,0 +1,6 @@
+# Build outputs (luxel build --root site): regenerated, never committed.
+luxel.config.json
+manifests/
+pages/
+assets/
+.luxel/

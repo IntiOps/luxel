@@ -1,0 +1,7 @@
+{
+  "//": "Ends every tsconfig lookup inside examples/: the lab must not inherit the framework's root tsconfig (ADR-001). Not used to typecheck: each example has its own tsconfig.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": ["node"], "allowJs": true, "checkJs": false, "noEmit": true },
+  "include": ["shared/**/*", "0*/src/**/*", "0*/*.ts", "0*/server/**/*", "bench/**/*", "tests/**/*"],
+  "exclude": ["**/node_modules", "**/dist"]
+}

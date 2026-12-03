@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "date": "2026-11-30T23:54:52.146Z",
+    "project": "03-aegis",
+    "page": "/dom/login",
+    "runs": 20,
+    "node": "v26.13.1"
+  },
+  "coldBuild": {
+    "runs": 5,
+    "samplesMs": [
+      350.6,
+      273.2,
+      272.6,
+      293.3,
+      284.4
+    ],
+    "p50Ms": 284.4,
+    "maxMs": 350.6,
+    "views": 10
+  },
+  "reload": {
+    "view": {
+      "file": "src/views/login.view.tsx",
+      "runs": 20,
+      "samplesMs": [
+        186.2,
+        167.2,
+        169.4,
+        167.3,
+        183.2,
+        169.3,
+        173.6,
+        174.4,
+        160.9,
+        174.3,
+        166.2,
+        166.2,
+        162.5,
+        163.4,
+        164.9,
+        163.4,
+        163.1,
+        177.8,
+        163.6,
+        163.1
+      ],
+      "p50Ms": 166.2,
+      "p95Ms": 183.2,
+      "maxMs": 186.2,
+      "devLog": [
+        "aegis dev: built in 97 ms (2 view(s) compiled, 7 reused; handlers reused; host reloaded)",
+        "aegis dev: built in 84 ms (2 view(s) compiled, 7 reused; handlers reused; host reloaded)",
+        "aegis dev: built in 83 ms (2 view(s) compiled, 7 reused; handlers reused; host reloaded)",
+        "aegis dev: built in 83 ms (2 view(s) compiled, 7 reused; handlers reused; host reloaded)",
+        "aegis dev: built in 89 ms (2 view(s) compiled, 7 reused; handlers reused; host reloaded)"
+      ]
+    },
+    "handler": {
+      "file": "server/events.ts",
+      "runs": 20,
+      "samplesMs": [
+        205.2,
+        204.8,
+        210.9,
+        205.3,
+        219.6,
+        203.9,
+        211.5,
+        206.1,
+        210.8,
+        210.2,
+        203.9,
+        221.7,
+        204,
+        207.9,
+        209.2,
+        217.4,
+        211,
+        209.5,
+        215.4,
+        206.1
+      ],
+      "p50Ms": 209.2,
+      "p95Ms": 219.6,
+      "maxMs": 221.7,
+      "devLog": [
+        "aegis dev: built in 131 ms (1 view(s) compiled, 8 reused; handlers bundled; host restarted)",
+        "aegis dev: built in 130 ms (1 view(s) compiled, 8 reused; handlers bundled; host restarted)",
+        "aegis dev: built in 135 ms (1 view(s) compiled, 8 reused; handlers bundled; host restarted)",
+        "aegis dev: built in 131 ms (1 view(s) compiled, 8 reused; handlers bundled; host restarted)",
+        "aegis dev: built in 143 ms (1 view(s) compiled, 8 reused; handlers bundled; host restarted)"
+      ]
+    },
+    "css": {
+      "file": "../shared/app-template/src/styles.css",
+      "runs": 20,
+      "samplesMs": [
+        161.8,
+        172,
+        146.4,
+        139.1,
+        143.4,
+        143.3,
+        146.4,
+        146.8,
+        149.7,
+        140.1,
+        143.1,
+        145,
+        152.3,
+        141.1,
+        139.6,
+        140.8,
+        139.5,
+        145.8,
+        142.2,
+        141.6
+      ],
+      "p50Ms": 143.3,
+      "p95Ms": 161.8,
+      "maxMs": 172,
+      "devLog": [
+        "aegis dev: built in 80 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+        "aegis dev: built in 72 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+        "aegis dev: built in 78 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+        "aegis dev: built in 71 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+        "aegis dev: built in 74 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)"
+      ]
+    }
+  },
+  "devLogTail": [
+    "{\"ts\":\"2026-11-30T23:55:18.567Z\",\"level\":\"info\",\"msg\":\"aegis.start\",\"port\":45351,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\"}",
+    "aegis dev: built in 72 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+    "{\"ts\":\"2026-11-30T23:55:18.957Z\",\"level\":\"info\",\"msg\":\"aegis.start\",\"port\":39059,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\"}",
+    "aegis dev: built in 70 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+    "{\"ts\":\"2026-11-30T23:55:19.352Z\",\"level\":\"info\",\"msg\":\"aegis.start\",\"port\":35303,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\"}",
+    "aegis dev: built in 75 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+    "{\"ts\":\"2026-11-30T23:55:19.747Z\",\"level\":\"info\",\"msg\":\"aegis.start\",\"port\":44095,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\"}",
+    "aegis dev: built in 72 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+    "{\"ts\":\"2026-11-30T23:55:20.135Z\",\"level\":\"info\",\"msg\":\"aegis.start\",\"port\":39851,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\"}",
+    "aegis dev: built in 68 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)",
+    "{\"ts\":\"2026-11-30T23:55:20.530Z\",\"level\":\"info\",\"msg\":\"aegis.start\",\"port\":42271,\"env\":\"development\",\"sessions\":\"memory\",\"rateLimiter\":\"memory\",\"nodes\":1,\"viewKeys\":\"dev\"}",
+    "aegis dev: built in 72 ms (1 view(s) compiled, 8 reused; handlers reused; host reloaded)"
+  ]
+}

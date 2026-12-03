@@ -1,0 +1,154 @@
+/* The documentation site: readable text, no framework, no custom properties the browser has to compute. */
+html {
+  color-scheme: light;
+}
+body {
+  margin: 0;
+  background: #fbfaf7;
+  color: #1d2129;
+  font: 17px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.docs {
+  display: block;
+}
+/* Long URLs and identifiers wrap instead of making the page scroll sideways (reflow at 320 px). */
+h1,
+h2,
+p,
+li,
+td,
+th {
+  overflow-wrap: anywhere;
+}
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.9rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid #e3e0d8;
+  background: #fff;
+}
+.brand {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+}
+.nav-link,
+.topic {
+  border: 0;
+  padding: 0.15rem 0;
+  background: none;
+  color: #1f4fbf;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.nav-link:hover,
+.topic:hover {
+  color: #133a91;
+}
+.nav-link:focus-visible,
+.topic:focus-visible {
+  outline: 3px solid #1f4fbf;
+  outline-offset: 2px;
+}
+.content {
+  display: block;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2rem clamp(1rem, 4vw, 2rem) 4rem;
+}
+h1 {
+  margin: 0 0 1rem;
+  font-size: 2.1rem;
+  line-height: 1.2;
+}
+h2.h2 {
+  margin: 2.2rem 0 0.6rem;
+  font-size: 1.45rem;
+  line-height: 1.3;
+}
+h2.h3 {
+  margin: 1.6rem 0 0.4rem;
+  font-size: 1.15rem;
+}
+p {
+  margin: 0 0 1rem;
+}
+.code {
+  overflow-x: auto;
+  padding: 0.8rem 1rem;
+  border-radius: 6px;
+  background: #1e2230;
+  color: #f2f2ee;
+  font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+.note {
+  padding: 0.6rem 1rem;
+  border-left: 4px solid #c9a227;
+  background: #fbf3d9;
+}
+.list {
+  margin: 0 0 1rem;
+  padding-left: 1.4rem;
+}
+.list li {
+  margin: 0.2rem 0;
+}
+.depth-1 {
+  margin-left: 1.4rem;
+}
+.depth-2 {
+  margin-left: 2.8rem;
+}
+.table {
+  display: block;
+  overflow-x: auto;
+  margin: 0 0 1.2rem;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.table th,
+.table td {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #e3e0d8;
+  text-align: left;
+  vertical-align: top;
+}
+.table th {
+  background: #f1eee6;
+}
+.topics {
+  padding-left: 1.2rem;
+}
+/* Sprint 12.1: the links of a group are written side by side with no space between them (compiled
+   templates hold no whitespace text); as flex items they wrap one by one, like the header's. */
+.part-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+}
+a {
+  overflow-wrap: anywhere;
+}
+.notice {
+  margin: 0;
+}
+.notice--error {
+  color: #a1261b;
+}
+.site-footer {
+  display: block;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem);
+  border-top: 1px solid #e3e0d8;
+  color: #545a66;
+  font-size: 0.9rem;
+}

@@ -1,0 +1,17 @@
+2026-12-02 16:43:04 pipeline v5 started (CPU only, cores 48-95, nice 19)
+2026-12-02 16:43:04 voice: designing and recording on CPU (slow, no GPU)
+2026-12-02 16:49:29 voice: done
+2026-12-02 16:49:29 fit: bridge 3.44s -> 3.51s (tempo x0.977)
+2026-12-02 16:49:30 fit: today 10.56s -> 11.58s (tempo x0.910)
+2026-12-02 16:49:30 fit: projected 9.20s -> 9.35s (tempo x0.983)
+2026-12-02 16:49:30 fit: numbers 9.20s -> 11.01s (tempo x0.833)
+2026-12-02 16:49:31 fit: close 3.12s -> 3.51s (tempo x0.886)
+2026-12-02 16:50:01 render: 5_01_bridge 129 frames in 30s
+2026-12-02 16:50:54 render: 5_02_spa 234 frames in 53s
+2026-12-02 16:51:33 render: 5_03_ssr 168 frames in 39s
+2026-12-02 16:52:43 render: 5_04_luxel 306 frames in 69s
+2026-12-02 16:53:59 render: 5_05_stats 354 frames in 77s
+2026-12-02 16:54:32 render: 5_07_close 138 frames in 32s
+2026-12-02 16:54:56 intro: 15.50s
+2026-12-02 16:55:24 DONE: the working directory on the benchmark machine/v5/out/luxel_v5.mp4 (58.6s)
+2026-12-02 16:55:25 render container removed

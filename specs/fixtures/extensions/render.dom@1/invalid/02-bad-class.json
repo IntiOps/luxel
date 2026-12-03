@@ -1,0 +1,154 @@
+{
+  "description": "render.dom@1: class tokens only",
+  "message": {
+    "vsa": "0.6.0",
+    "type": "StaticManifest",
+    "manifestVersion": "1.0.0",
+    "viewId": "transfer",
+    "title": "Transferencia Segura",
+    "requires": [
+      {
+        "name": "zone.text",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.input",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.action",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [
+      {
+        "name": "render.dom",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "render.canvas",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.overlay",
+        "version": "~1.1.0"
+      }
+    ],
+    "trustDomain": "self",
+    "dataClass": "confidential",
+    "zones": [
+      {
+        "zoneId": "balance",
+        "kind": "money",
+        "label": "Saldo disponible"
+      },
+      {
+        "zoneId": "recipient",
+        "kind": "input",
+        "label": "Destinatario",
+        "input": {
+          "inputType": "text",
+          "maxLength": 80,
+          "required": true
+        }
+      },
+      {
+        "zoneId": "amount",
+        "kind": "input",
+        "label": "Monto",
+        "input": {
+          "inputType": "money",
+          "maxLength": 16,
+          "required": true
+        }
+      },
+      {
+        "zoneId": "authorize",
+        "kind": "action",
+        "label": "Autorizar Pago",
+        "action": {
+          "event": "transfer.submit",
+          "statusZone": "result",
+          "busyLabel": "Autorizando…"
+        }
+      },
+      {
+        "zoneId": "result",
+        "kind": "status"
+      }
+    ],
+    "events": [
+      {
+        "event": "transfer.submit",
+        "fields": [
+          {
+            "name": "recipient",
+            "type": "text"
+          },
+          {
+            "name": "amount",
+            "type": "text"
+          }
+        ]
+      }
+    ],
+    "fallbacks": [
+      {
+        "capability": "render.canvas",
+        "use": "render.dom"
+      }
+    ],
+    "extensions": {
+      "render.dom@1": {
+        "root": {
+          "el": "main",
+          "class": "x\" onclick=\"alert(1)",
+          "children": [
+            {
+              "el": "section",
+              "class": "card transfer",
+              "children": [
+                {
+                  "el": "header",
+                  "class": "transfer__header",
+                  "children": [
+                    {
+                      "el": "p",
+                      "class": "balance",
+                      "children": [
+                        {
+                          "zone": "balance",
+                          "class": "balance__value",
+                          "labelClass": "balance__label"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "el": "form",
+                  "class": "form",
+                  "children": [
+                    {
+                      "zone": "recipient"
+                    },
+                    {
+                      "zone": "amount"
+                    },
+                    {
+                      "zone": "authorize",
+                      "class": "button"
+                    }
+                  ]
+                },
+                {
+                  "zone": "result"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

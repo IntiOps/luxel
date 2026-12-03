@@ -1,0 +1,55 @@
+{
+  "name": "@luxel-framework/protocol",
+  "version": "0.1.0-beta.1",
+  "description": "VSA (Visual State Atlas): core message types, closed-grammar validators and versioning, plus the capability extension grammars (ext/). Zero runtime dependencies. Part of Luxel, a framework for CWP (Compiled Web Projection).",
+  "keywords": [
+    "luxel",
+    "vsa",
+    "protocol",
+    "validator"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/IntiOps/luxel/tree/main/packages/protocol#readme",
+  "bugs": {
+    "url": "https://github.com/IntiOps/luxel/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IntiOps/luxel.git",
+    "directory": "packages/protocol"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./ext": {
+      "types": "./dist/src/ext/index.d.ts",
+      "default": "./dist/src/ext/index.js"
+    },
+    "./ext/render-dom": {
+      "types": "./dist/src/ext/render-dom.d.ts",
+      "default": "./dist/src/ext/render-dom.js"
+    },
+    "./ext/render-canvas": {
+      "types": "./dist/src/ext/render-canvas.d.ts",
+      "default": "./dist/src/ext/render-canvas.js"
+    },
+    "./ext/projection-slots": {
+      "types": "./dist/src/ext/projection-slots.d.ts",
+      "default": "./dist/src/ext/projection-slots.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist/src",
+    "NOTICE",
+    "!**/*.map"
+  ]
+}

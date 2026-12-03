@@ -1,0 +1,60 @@
+== before lab Block A 2026-12-02T01:55:40+00:00
+48
+Mem:              94           9          83           0           3          85
+1.33 1.22 1.21 1/2534 42347
+%CPU %MEM COMMAND
+42.8  0.0 bash
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+== before 4g regression series 2026-12-02T02:24:33+00:00
+48
+Mem:              94           8          83           0           4          85
+1.33 1.49 1.43 1/2506 60869
+%CPU %MEM COMMAND
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+== before defaults 2026-12-02T04:26:45+00:00
+48
+Mem:              94           8          83           0           4          86
+0.81 1.19 1.29 2/2479 94921
+%CPU %MEM COMMAND
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+== before dev reload 2026-12-02T04:26:49+00:00
+48
+Mem:              94           8          83           0           4          86
+0.82 1.19 1.29 1/2472 94997
+%CPU %MEM COMMAND
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+ 0.0  0.1 node-MainThread
+== after 2026-12-02T04:27:21+00:00
+48
+Mem:              94           8          83           0           4          86
+0.93 1.19 1.29 1/2489 95510
+%CPU %MEM COMMAND
+16.1  0.0 esbuild
+12.5  0.0 node-MainThread
+ 1.2  0.0 node-MainThread
+ 0.5  0.0 esbuild
+ 0.5  0.0 esbuild
+ 0.5  0.0 esbuild
+ 0.5  0.0 esbuild

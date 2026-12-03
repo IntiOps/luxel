@@ -1,0 +1,281 @@
+{
+  "run": "2026-11-30T02:18:17.000Z",
+  "runtimeSharing": {
+    "dom": {
+      "secure-transfer": {
+        "modules": [
+          {
+            "name": "core",
+            "src": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "integrity": "sha256-VT61m1O3Y9SVkBPvd9J1PgTBKzYxOcVnFB8hV9ScK50=",
+            "sha256": "553eb59b53b763d4959013ef77d2753e04c12b363139c567141f2157d49c2b9d",
+            "bytes": 23661
+          }
+        ],
+        "executables": [
+          {
+            "path": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "decodedBytes": 23661
+          }
+        ],
+        "appSpecificExecutableBytes": 0
+      },
+      "device-panel": {
+        "modules": [
+          {
+            "name": "core",
+            "src": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "integrity": "sha256-VT61m1O3Y9SVkBPvd9J1PgTBKzYxOcVnFB8hV9ScK50=",
+            "sha256": "553eb59b53b763d4959013ef77d2753e04c12b363139c567141f2157d49c2b9d",
+            "bytes": 23661
+          },
+          {
+            "name": "collection",
+            "src": "/_aegis/r/aegis-collection.81c520ecf300.js",
+            "integrity": "sha256-gcUg7PMA56WMGFauG0PH+BLD++XngXbIGhI7/K9huhs=",
+            "sha256": "81c520ecf300e7a58c1856ae1b43c7f812c3fbe5e78176c81a123bfcaf61ba1b",
+            "bytes": 1617
+          }
+        ],
+        "executables": [
+          {
+            "path": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "decodedBytes": 23661
+          },
+          {
+            "path": "/_aegis/r/aegis-collection.81c520ecf300.js",
+            "decodedBytes": 1617
+          }
+        ],
+        "appSpecificExecutableBytes": 0
+      }
+    },
+    "visual": {
+      "secure-transfer": {
+        "modules": [
+          {
+            "name": "core",
+            "src": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "integrity": "sha256-VT61m1O3Y9SVkBPvd9J1PgTBKzYxOcVnFB8hV9ScK50=",
+            "sha256": "553eb59b53b763d4959013ef77d2753e04c12b363139c567141f2157d49c2b9d",
+            "bytes": 23661
+          },
+          {
+            "name": "bridge",
+            "src": "/_aegis/r/aegis-bridge.58cb652b3dc2.js",
+            "integrity": "sha256-WMtlKz3CtBtWI1Bl1og9KUWmssgPg32yjrPVkwUsJWc=",
+            "sha256": "58cb652b3dc2b41b56235065d6883d2945a6b2c80f837db28eb3d593052c2567",
+            "bytes": 3039
+          },
+          {
+            "name": "canvas",
+            "src": "/_aegis/r/aegis-canvas.7b07e9aa6321.js",
+            "integrity": "sha256-ewfpqmMh/rFRwP6KmmSKxO2YXQBRl1hMQx+zZ3DZYEU=",
+            "sha256": "7b07e9aa6321feb151c0fe8a9a648ac4ed985d005197584c431fb36770d96045",
+            "bytes": 19155
+          }
+        ],
+        "executables": [
+          {
+            "path": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "decodedBytes": 23661
+          },
+          {
+            "path": "/_aegis/r/aegis-bridge.58cb652b3dc2.js",
+            "decodedBytes": 3039
+          },
+          {
+            "path": "/_aegis/r/aegis-canvas.7b07e9aa6321.js",
+            "decodedBytes": 19155
+          }
+        ],
+        "appSpecificExecutableBytes": 0
+      },
+      "device-panel": {
+        "modules": [
+          {
+            "name": "core",
+            "src": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "integrity": "sha256-VT61m1O3Y9SVkBPvd9J1PgTBKzYxOcVnFB8hV9ScK50=",
+            "sha256": "553eb59b53b763d4959013ef77d2753e04c12b363139c567141f2157d49c2b9d",
+            "bytes": 23661
+          },
+          {
+            "name": "bridge",
+            "src": "/_aegis/r/aegis-bridge.58cb652b3dc2.js",
+            "integrity": "sha256-WMtlKz3CtBtWI1Bl1og9KUWmssgPg32yjrPVkwUsJWc=",
+            "sha256": "58cb652b3dc2b41b56235065d6883d2945a6b2c80f837db28eb3d593052c2567",
+            "bytes": 3039
+          },
+          {
+            "name": "canvas",
+            "src": "/_aegis/r/aegis-canvas.7b07e9aa6321.js",
+            "integrity": "sha256-ewfpqmMh/rFRwP6KmmSKxO2YXQBRl1hMQx+zZ3DZYEU=",
+            "sha256": "7b07e9aa6321feb151c0fe8a9a648ac4ed985d005197584c431fb36770d96045",
+            "bytes": 19155
+          }
+        ],
+        "executables": [
+          {
+            "path": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "decodedBytes": 23661
+          },
+          {
+            "path": "/_aegis/r/aegis-bridge.58cb652b3dc2.js",
+            "decodedBytes": 3039
+          },
+          {
+            "path": "/_aegis/r/aegis-canvas.7b07e9aa6321.js",
+            "decodedBytes": 19155
+          }
+        ],
+        "appSpecificExecutableBytes": 0
+      }
+    },
+    "visual-pure": {
+      "secure-transfer": {
+        "modules": [
+          {
+            "name": "core",
+            "src": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "integrity": "sha256-VT61m1O3Y9SVkBPvd9J1PgTBKzYxOcVnFB8hV9ScK50=",
+            "sha256": "553eb59b53b763d4959013ef77d2753e04c12b363139c567141f2157d49c2b9d",
+            "bytes": 23661
+          },
+          {
+            "name": "canvas",
+            "src": "/_aegis/r/aegis-canvas.7b07e9aa6321.js",
+            "integrity": "sha256-ewfpqmMh/rFRwP6KmmSKxO2YXQBRl1hMQx+zZ3DZYEU=",
+            "sha256": "7b07e9aa6321feb151c0fe8a9a648ac4ed985d005197584c431fb36770d96045",
+            "bytes": 19155
+          }
+        ],
+        "executables": [
+          {
+            "path": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "decodedBytes": 23661
+          },
+          {
+            "path": "/_aegis/r/aegis-canvas.7b07e9aa6321.js",
+            "decodedBytes": 19155
+          }
+        ],
+        "appSpecificExecutableBytes": 0
+      },
+      "device-panel": {
+        "modules": [
+          {
+            "name": "core",
+            "src": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "integrity": "sha256-VT61m1O3Y9SVkBPvd9J1PgTBKzYxOcVnFB8hV9ScK50=",
+            "sha256": "553eb59b53b763d4959013ef77d2753e04c12b363139c567141f2157d49c2b9d",
+            "bytes": 23661
+          },
+          {
+            "name": "canvas",
+            "src": "/_aegis/r/aegis-canvas.7b07e9aa6321.js",
+            "integrity": "sha256-ewfpqmMh/rFRwP6KmmSKxO2YXQBRl1hMQx+zZ3DZYEU=",
+            "sha256": "7b07e9aa6321feb151c0fe8a9a648ac4ed985d005197584c431fb36770d96045",
+            "bytes": 19155
+          }
+        ],
+        "executables": [
+          {
+            "path": "/_aegis/r/aegis-core.553eb59b53b7.js",
+            "decodedBytes": 23661
+          },
+          {
+            "path": "/_aegis/r/aegis-canvas.7b07e9aa6321.js",
+            "decodedBytes": 19155
+          }
+        ],
+        "appSpecificExecutableBytes": 0
+      }
+    }
+  },
+  "devicePanel": {
+    "dom": {
+      "device": "d14",
+      "restartEvents": [
+        "device.restart",
+        "device.restart"
+      ],
+      "hoverRequests": 0,
+      "idleFrames3s": 0
+    },
+    "visual": {
+      "device": "d21",
+      "restartEvents": [
+        "device.restart",
+        "device.restart"
+      ],
+      "hoverRequests": 0,
+      "idleFrames3s": 0
+    },
+    "visual-pure": {
+      "device": "d28",
+      "restartEvents": [
+        "device.restart",
+        "device.restart"
+      ],
+      "hoverRequests": 0,
+      "idleFrames3s": 0
+    }
+  },
+  "multicontext": {
+    "dom": {
+      "events": [
+        {
+          "viewId": "secure-transfer",
+          "event": 0,
+          "ownToken": true,
+          "otherViewsToken": false
+        },
+        {
+          "viewId": "device-panel",
+          "event": 0,
+          "ownToken": true,
+          "otherViewsToken": false
+        }
+      ],
+      "devicePanelUnchangedByTransfer": true,
+      "transferUnchangedBySelection": true
+    },
+    "visual": {
+      "events": [
+        {
+          "viewId": "secure-transfer",
+          "event": 0,
+          "ownToken": true,
+          "otherViewsToken": false
+        },
+        {
+          "viewId": "device-panel",
+          "event": 0,
+          "ownToken": true,
+          "otherViewsToken": false
+        }
+      ],
+      "devicePanelUnchangedByTransfer": true,
+      "transferUnchangedBySelection": true
+    },
+    "visual-pure": {
+      "events": [
+        {
+          "viewId": "secure-transfer",
+          "event": 0,
+          "ownToken": true,
+          "otherViewsToken": false
+        },
+        {
+          "viewId": "device-panel",
+          "event": 0,
+          "ownToken": true,
+          "otherViewsToken": false
+        }
+      ],
+      "devicePanelUnchangedByTransfer": true,
+      "transferUnchangedBySelection": true
+    }
+  }
+}

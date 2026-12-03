@@ -1,0 +1,146 @@
+{
+  "description": "The view every wire fixture is decoded against (0.6): its events give the event and input indices, its address table the zone indices, its texts the message templates.",
+  "manifest": {
+    "vsa": "0.6.0",
+    "type": "StaticManifest",
+    "manifestVersion": "1.0.0",
+    "viewId": "transfer",
+    "title": "Transferencia",
+    "requires": [
+      {
+        "name": "zone.text",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [],
+    "trustDomain": "self",
+    "dataClass": "confidential",
+    "zones": [
+      {
+        "zoneId": "balance",
+        "kind": "money",
+        "label": "Saldo"
+      },
+      {
+        "zoneId": "recipient",
+        "kind": "input",
+        "label": "Destinatario",
+        "input": {
+          "inputType": "text",
+          "maxLength": 80,
+          "required": true
+        }
+      },
+      {
+        "zoneId": "amount",
+        "kind": "input",
+        "label": "Monto",
+        "input": {
+          "inputType": "money",
+          "maxLength": 16,
+          "required": true
+        }
+      },
+      {
+        "zoneId": "go",
+        "kind": "action",
+        "label": "Pagar",
+        "action": {
+          "event": "transfer.submit",
+          "statusZone": "result"
+        }
+      },
+      {
+        "zoneId": "result",
+        "kind": "status"
+      },
+      {
+        "zoneId": "devices",
+        "kind": "collection",
+        "label": "Dispositivos",
+        "collection": {
+          "itemKind": "action",
+          "maxItems": 30,
+          "action": {
+            "event": "device.select",
+            "statusZone": "result"
+          }
+        }
+      },
+      {
+        "zoneId": "restart",
+        "kind": "action",
+        "label": "Reiniciar",
+        "action": {
+          "event": "device.restart",
+          "statusZone": "result"
+        }
+      }
+    ],
+    "events": [
+      {
+        "event": "transfer.submit",
+        "fields": [
+          {
+            "name": "recipient",
+            "type": "text"
+          },
+          {
+            "name": "amount",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "event": "device.select",
+        "fields": [],
+        "param": {
+          "type": "key",
+          "collection": "devices"
+        }
+      },
+      {
+        "event": "device.restart",
+        "fields": []
+      },
+      {
+        "event": "transfer.preview",
+        "fields": [
+          {
+            "name": "recipient",
+            "type": "text"
+          },
+          {
+            "name": "amount",
+            "type": "text"
+          }
+        ],
+        "read": true
+      },
+      {
+        "event": "device.peek",
+        "fields": [],
+        "param": {
+          "type": "key",
+          "collection": "devices"
+        },
+        "read": true
+      }
+    ],
+    "addresses": [
+      "balance",
+      "recipient",
+      "amount",
+      "go",
+      "result",
+      "devices",
+      "restart"
+    ],
+    "texts": [
+      "Pago de {0} a {1} autorizado. Nuevo saldo: {2}. Referencia {3}",
+      "{0} \u00b7 {1}",
+      "a<{0}",
+      "{0}{1}{2}{3}{4}{5}{6}{7}{8}{9}{10}"
+    ]
+  }
+}

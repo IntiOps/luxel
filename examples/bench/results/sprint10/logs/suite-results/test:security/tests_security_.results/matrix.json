@@ -1,0 +1,1496 @@
+{
+  "run": "2026-11-30T21:27:07.239Z",
+  "results": [
+    {
+      "implementation": "01-react-spa",
+      "attack": "no session: GET /secure-transfer",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 302,
+      "passed": true
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "no session: GET /api/accounts",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 401,
+      "passed": true
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "no session: GET /api/dashboard",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 401,
+      "passed": true
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "no session: transfer",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "CSRF: missing token",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "CSRF: wrong token",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "CSRF: foreign Origin",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "CSRF: no Origin",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "tampered CSRF token (one character)",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "tampered session cookie",
+      "expected": [
+        401,
+        403
+      ],
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "expired session",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "expired session: read data",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 302,
+      "passed": true
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "foreign CSRF token (other user's)",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "replay: original",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "replay: identical duplicate",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "replay: same key, different amount",
+      "expected": 409,
+      "status": 409,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "replay after logout",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "invalid amount: -100",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "invalid amount: 0",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "invalid amount: 1.5",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "invalid amount: \"100\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "invalid amount: 100000000000000000000",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "invalid amount: null",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "invalid amount: 9007199254740991",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "invalid recipient: empty",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "insufficient funds",
+      "expected": 422,
+      "status": 422,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "20 concurrent, same key",
+      "expected": "1 charge",
+      "status": "1 charge(s); HTTP 200",
+      "passed": true
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "oversized body",
+      "expected": 413,
+      "status": 413,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "malformed: not JSON / not a form",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "malformed: JSON array",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "malformed: wrong content type",
+      "expected": [
+        400,
+        415
+      ],
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "malformed: missing Idempotency-Key",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "01-react-spa",
+      "attack": "rate limit: 60 requests in a burst",
+      "expected": "some 429",
+      "status": "29×429",
+      "passed": true
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "no session: GET /secure-transfer",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 302,
+      "passed": true
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "no session: GET /api/accounts",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 401,
+      "passed": true
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "no session: GET /api/dashboard",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 401,
+      "passed": true
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "no session: transfer",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "CSRF: missing token",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "CSRF: wrong token",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "CSRF: foreign Origin",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "CSRF: no Origin",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "tampered CSRF token (one character)",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "tampered session cookie",
+      "expected": [
+        401,
+        403
+      ],
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "expired session",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "expired session: read data",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 302,
+      "passed": true
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "foreign CSRF token (other user's)",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "replay: original",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "replay: identical duplicate",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "replay: same key, different amount",
+      "expected": 409,
+      "status": 409,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "replay after logout",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "invalid amount: -100",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "invalid amount: 0",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "invalid amount: 1.5",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "invalid amount: \"100\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "invalid amount: 100000000000000000000",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "invalid amount: null",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "invalid amount: 9007199254740991",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "invalid recipient: empty",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "insufficient funds",
+      "expected": 422,
+      "status": 422,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "20 concurrent, same key",
+      "expected": "1 charge",
+      "status": "1 charge(s); HTTP 200",
+      "passed": true
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "oversized body",
+      "expected": 413,
+      "status": 413,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "malformed: not JSON / not a form",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "malformed: JSON array",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "malformed: wrong content type",
+      "expected": [
+        400,
+        415
+      ],
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "malformed: missing Idempotency-Key",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "02-react-astro",
+      "attack": "rate limit: 60 requests in a burst",
+      "expected": "some 429",
+      "status": "30×429",
+      "passed": true
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "no session: GET /secure-transfer",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 302,
+      "passed": true
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "no session: GET /api/accounts",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 401,
+      "passed": true
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "no session: transfer",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "CSRF: missing token",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "CSRF: wrong token",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "CSRF: foreign Origin",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "CSRF: no Origin",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "tampered CSRF token (one character)",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "tampered session cookie",
+      "expected": [
+        401,
+        403
+      ],
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "expired session",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "expired session: read data",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 302,
+      "passed": true
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "foreign CSRF token (other user's)",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "replay: original",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "replay: identical duplicate",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "replay: same key, different amount",
+      "expected": 409,
+      "status": 409,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "replay after logout",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "invalid amount: -100",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "invalid amount: 0",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "invalid amount: 1.5",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "invalid amount: \"100\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "invalid amount: 100000000000000000000",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "invalid amount: null",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "invalid amount: 9007199254740991",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "invalid recipient: empty",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "insufficient funds",
+      "expected": 422,
+      "status": 422,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "20 concurrent, same key",
+      "expected": "1 charge",
+      "status": "1 charge(s); HTTP 200",
+      "passed": true
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "oversized body",
+      "expected": 413,
+      "status": 413,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "malformed: not JSON / not a form",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "malformed: JSON array",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "malformed: wrong content type",
+      "expected": [
+        400,
+        415
+      ],
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "malformed: missing Idempotency-Key",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "04-vanilla",
+      "attack": "rate limit: 60 requests in a burst",
+      "expected": "some 429",
+      "status": "30×429",
+      "passed": true
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "no session: GET /secure-transfer",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 302,
+      "passed": true
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "no session: GET /api/accounts",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 401,
+      "passed": true
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "no session: transfer",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "CSRF: missing token",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "CSRF: wrong token",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "CSRF: foreign Origin",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "CSRF: no Origin",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "tampered CSRF token (one character)",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "tampered session cookie",
+      "expected": [
+        401,
+        403
+      ],
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "expired session",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "expired session: read data",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 302,
+      "passed": true
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "foreign CSRF token (other user's)",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "replay: original",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "replay: identical duplicate",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "replay: same key, different amount",
+      "expected": 409,
+      "status": 409,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "replay after logout",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "invalid amount: \"-1.00\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "invalid amount: \"0\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "invalid amount: \"0.00\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "invalid amount: \"abc\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "invalid amount: \"1.555\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "invalid amount: \"1e5\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "invalid amount: \"\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "invalid amount: \"10000000.00\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "invalid recipient: empty",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "insufficient funds",
+      "expected": 422,
+      "status": 422,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "20 concurrent, same key",
+      "expected": "1 charge",
+      "status": "1 charge(s); HTTP 200",
+      "passed": true
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "oversized body",
+      "expected": 413,
+      "status": 413,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "malformed: not JSON / not a form",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "malformed: JSON instead of a form",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "malformed: missing idempotency key",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "malformed: missing Idempotency-Key",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "05-htmx",
+      "attack": "rate limit: 60 requests in a burst",
+      "expected": "some 429",
+      "status": "30×429",
+      "passed": true
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "no session: GET /_aegis/view/secure-transfer",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 401,
+      "passed": true
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "no session: GET /api/accounts",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 401,
+      "passed": true
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "no session: transfer",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "CSRF: missing token",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "CSRF: wrong token",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "CSRF: foreign Origin",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "CSRF: no Origin",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "tampered viewToken: extended expiry",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "tampered viewToken: signature",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "tampered viewToken: unknown kid",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "tampered viewToken: v1 format",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "stateVersion mismatch with a valid token",
+      "expected": 409,
+      "status": 409,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "expired session",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "expired session: read data",
+      "expected": [
+        302,
+        401
+      ],
+      "status": 401,
+      "passed": true
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "expired viewToken",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "foreign viewToken (other user's)",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "foreign CSRF token (other user's)",
+      "expected": 403,
+      "status": 403,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "replay: original",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "replay: identical duplicate",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "replay: same key, different amount",
+      "expected": 409,
+      "status": 409,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "replay: stale stateVersion with a new eventId",
+      "expected": 409,
+      "status": 409,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "replay after logout",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "invalid amount: \"-1.00\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "invalid amount: \"0\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "invalid amount: \"0.00\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "invalid amount: \"abc\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "invalid amount: \"1.555\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "invalid amount: \"1e5\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "invalid amount: \"\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "invalid amount: \"10000000.00\"",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "invalid amount: 250",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "invalid amount: true",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "invalid recipient: empty",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "insufficient funds",
+      "expected": 422,
+      "status": 422,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "20 concurrent, same key",
+      "expected": "1 charge",
+      "status": "1 charge(s); HTTP 200",
+      "passed": true
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "oversized body",
+      "expected": 413,
+      "status": 413,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: not JSON / not a form",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: JSON array",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: a 0.5 EventRequest object",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: event index out of range",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: event by name instead of index",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: input over its maxLength",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: wrong content type",
+      "expected": [
+        400,
+        415
+      ],
+      "status": 415,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: unknown field (closed grammar)",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: HTML in recipient",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: extra payload field",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: incompatible protocol version",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "malformed: event of another view",
+      "expected": [
+        400,
+        403
+      ],
+      "status": 400,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "implementation": "aegis-gateway",
+      "attack": "rate limit: 60 requests in a burst",
+      "expected": "some 429",
+      "status": "30×429",
+      "passed": true
+    }
+  ]
+}

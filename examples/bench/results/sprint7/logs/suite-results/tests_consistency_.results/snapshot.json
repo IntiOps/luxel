@@ -1,0 +1,41 @@
+{
+  "reads": 10000,
+  "schema": "s7snap_7b942f",
+  "strategies": {
+    "s6-version-first": {
+      "reads": 10000,
+      "mixed": 6114,
+      "writerSteps": 2264,
+      "roundTripsPerRead": 3,
+      "msPerRead": 0.313
+    },
+    "repeatable-read": {
+      "reads": 10000,
+      "mixed": 0,
+      "writerSteps": 3227,
+      "roundTripsPerRead": 5,
+      "msPerRead": 0.438
+    },
+    "single-statement": {
+      "reads": 10000,
+      "mixed": 0,
+      "writerSteps": 1379,
+      "roundTripsPerRead": 1,
+      "msPerRead": 0.18
+    }
+  },
+  "pages": {
+    "reads": 10000,
+    "mixed": 0,
+    "writerSteps": 5179,
+    "samples": []
+  },
+  "roundTrips": {
+    "03-aegis-dom /dom/secure-transfer": 2,
+    "03-aegis-dom /dom/device-panel": 2,
+    "03-aegis-dom /dom/agencies": 1,
+    "03-aegis-dom /dom/guide": 2,
+    "03-aegis-dom /dom/cobranza": 1,
+    "02-react-astro /secure-transfer": 2
+  }
+}

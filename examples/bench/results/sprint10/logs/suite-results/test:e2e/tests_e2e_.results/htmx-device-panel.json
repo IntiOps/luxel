@@ -1,0 +1,37 @@
+{
+  "run": "2026-11-30T21:34:09.630Z",
+  "fragments": {
+    "selectFirst": {
+      "status": 200,
+      "decodedBytes": 373,
+      "encodedBodyBytes": 373,
+      "headerBytes": 266,
+      "encoding": null
+    },
+    "selectMove": {
+      "status": 200,
+      "decodedBytes": 472,
+      "encodedBodyBytes": 472,
+      "headerBytes": 266,
+      "encoding": null
+    },
+    "restartOk": {
+      "status": 200,
+      "decodedBytes": 620,
+      "encodedBodyBytes": 620,
+      "headerBytes": 266,
+      "encoding": null
+    },
+    "restartRefused": {
+      "status": 400,
+      "decodedBytes": 277,
+      "encodedBodyBytes": 277,
+      "headerBytes": 275,
+      "encoding": null
+    }
+  },
+  "doubleClick": {
+    "restartRequests": 1,
+    "rowsAdded": 1
+  }
+}

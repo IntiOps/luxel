@@ -1,0 +1,21 @@
+---
+// Benchmark report for the Sprint 8 pages (/dashboard, /transactions), the same rule as Scenario
+// A's page script: the page is interactive once every island has hydrated (Astro drops the `ssr`
+// attribute).
+---
+
+<script>
+  import { markInteractive } from '@luxel-examples/app-template/metrics';
+
+  const variant = document.documentElement.dataset.variant ?? 'unknown';
+  const pending = (): number => document.querySelectorAll('astro-island[ssr]').length;
+  if (pending() === 0) markInteractive(variant);
+  else {
+    const observer = new MutationObserver(() => {
+      if (pending() > 0) return;
+      observer.disconnect();
+      markInteractive(variant);
+    });
+    observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['ssr'] });
+  }
+</script>

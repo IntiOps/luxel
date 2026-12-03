@@ -1,0 +1,41 @@
+{
+  "name": "@luxel-framework/postgres",
+  "version": "0.1.0-beta.1",
+  "description": "Optional PostgreSQL adapters for luxel-host: a shared SessionStore and a shared rate limiter (several nodes). Takes a pg Pool; no dependency of its own. Part of Luxel, a framework for CWP (Compiled Web Projection).",
+  "keywords": [
+    "luxel",
+    "postgresql",
+    "sessions",
+    "rate-limit"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/IntiOps/luxel/tree/main/packages/postgres#readme",
+  "bugs": {
+    "url": "https://github.com/IntiOps/luxel/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IntiOps/luxel.git",
+    "directory": "packages/postgres"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "dependencies": {
+    "@luxel-framework/gateway": "file:../gateway"
+  },
+  "files": [
+    "dist/src",
+    "NOTICE",
+    "!**/*.map"
+  ]
+}

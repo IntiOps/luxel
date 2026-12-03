@@ -1,0 +1,31 @@
+/* Sprint 7 views (guide, agencies, cobranza): layout only. Every value is the server's. */
+.sheet { display: grid; gap: 16px; max-width: 960px; }
+.sheet__header { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; }
+.sheet__header label, .sheet__search label { display: block; font-size: 0.85rem; color: var(--muted, #5b6472); margin-bottom: 4px; }
+.sheet__header input, .sheet__header select, .sheet__search input, .table select, .table input { width: 100%; padding: 8px 10px; border: 1px solid #cdd3dc; border-radius: 8px; font: inherit; background: #fff; }
+.sheet__search { display: flex; gap: 8px; align-items: end; }
+.sheet__search > input { flex: 1; }
+.sheet__qty { max-width: 6em; text-align: right; }
+.sheet__footer { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.sheet__count, .sheet__detail { color: var(--muted, #5b6472); margin: 0; }
+.sheet__detail { display: flex; gap: 0.35em; }
+.sheet__field label { display: block; }
+.sheet__total { font-size: 1.25rem; font-weight: 600; }
+.sheet__label { margin-right: 8px; color: var(--muted, #5b6472); }
+.sheet__actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; }
+.badge--on { background: #e3f6ea; color: #1d6b3a; }
+.badge--off { background: #f4e5e5; color: #8a2b2b; }
+.pager { display: flex; gap: 4px; flex-wrap: wrap; }
+.pager__page { min-width: 2.25rem; padding: 4px 8px; border: 1px solid #cdd3dc; border-radius: 6px; background: #fff; font: inherit; cursor: pointer; }
+.pager__page:disabled { background: #eef1f5; cursor: default; }
+/* A column chart: the SVG's viewBox height is the scale the server sends; columns grow upwards. */
+.chart { display: block; width: 100%; height: 160px; transform: scaleY(-1); background: #f7f9fb; border-radius: 8px; }
+.chart__column { fill: #3a6ea5; }
+.chart__labels { display: grid; grid-template-columns: repeat(12, 1fr); text-align: center; font-size: 0.75rem; color: var(--muted, #5b6472); }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bars__item { display: grid; grid-template-columns: 14rem 1fr 8rem; gap: 8px; align-items: center; }
+.bars__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars__track { display: block; width: 100%; height: 14px; background: #eef1f5; border-radius: 4px; }
+.bars__bar { fill: #3a6ea5; }
+.bars__value { text-align: right; font-variant-numeric: tabular-nums; }

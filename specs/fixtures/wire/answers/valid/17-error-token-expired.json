@@ -1,0 +1,9 @@
+{
+  "description": "Expired view token requires refresh",
+  "migratedFrom": "valid/17-error-token-expired.json (0.5 ErrorResponse)",
+  "message": {
+    "e": "TOKEN_EXPIRED",
+    "m": "La vista caducó.",
+    "r": "refresh"
+  }
+}

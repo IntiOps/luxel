@@ -1,0 +1,1365 @@
+// @luxel-framework/server — the server side of a Luxel app (Sprint 6, ADR-018; Sprint 7, ADR-024/025).
+//
+//   defineEvent(events.transferSubmit, async (input, ctx) => ctx.set('account.balance', cents).success('paymentAuthorized', …), { lock })
+//   defineLoad(views.secureTransfer, async (ctx) => ctx.snapshot(row.version, { 'account.balance': row.balanceCents }))
+//
+// A handler works with the server contract's names: STATE PATHS ('account.balance'), message keys
+// and input field names. It never writes a zone id or an index. The compiler generates the types
+// of every view (.luxel/server.ts), so an unknown path, a value of the wrong type, an unknown
+// event, input or message, or a wrong number of message arguments is a TypeScript error.
+//
+// Built in, not optional, for every event (createViewAdapters):
+//   - authorization, deny by default (Sprint 7): the event's policy from the contract (roles or
+//     public) must allow the session; an event without one is refused. Every id the event carries
+//     (its param, a select, a select column of a rows input) is re-checked against the session by
+//     the app's scope function for its kind, inside the same transaction, before the handler runs;
+//   - inputs re-validated by kind (integer, date, select key, required, rows bounds);
+//   - writes: one transaction per event through the app's EventStore: the idempotency key (the
+//     event id) is claimed in it, the resources the event changes are locked and their version
+//     compared with the one the person saw (`lock`), the handler runs, the answer is stored, or
+//     nothing happens; a duplicate event id gets the stored answer (replayed), never a second effect;
+//   - reads (`effect: 'read'`: a search, a page, a recalculation): no claim, nothing stored;
+//   - the changes a handler returns are translated to zone changes by the view's bindings, values
+//     formatted by the host (money, dates, quantities) in the view's language (and the gateway
+//     translates zones to slot indices on the wire).
+//
+// State versions (Sprint 7, ADR-024): a view's version is derived from the RESOURCES it shows (a
+// version column per row; a shared sequence for shared resources), never a counter per view and
+// user. A load reads the state and its version in one statement (`ctx.snapshot`), so the two always
+// belong together; an event's `lock` reads the current version of what it changes, under lock.
+import { createHash } from 'node:crypto';
+import { composeMessage, type ErrorCode, ITEM_KEY, type SourceItem, type SourceItemState, type SourceOp, type SourceState, type StaticManifest, type TextValue, type ZoneState } from '@luxel-framework/protocol';
+
+/** Sprint 11 (red team observation): an anonymous session's scope names a hash, never the session id. */
+const anonymousScope = (sessionId: string): string => `anonymous:${createHash('sha256').update(`luxel-scope:${sessionId}`).digest('base64url').slice(0, 22)}`;
+
+/* ------------------------------------------------------------------ */
+/* Contract types (the compiler generates a ViewSpec per view)         */
+/* ------------------------------------------------------------------ */
+
+export interface MoneyLeaf {
+  readonly type: 'money';
+}
+export interface TextLeaf {
+  readonly type: 'text';
+}
+/** Sprint 7: an ISO 8601 date (yyyy-mm-dd), formatted by the host. */
+export interface DateLeaf {
+  readonly type: 'date';
+}
+/** Sprint 7: a number shown as text, formatted by the host. */
+export interface QuantityLeaf {
+  readonly type: 'quantity';
+}
+/** Sprint 7: a raw finite number for a number slot. */
+export interface NumberLeaf {
+  readonly type: 'number';
+}
+/** Sprint 7: a list of raw finite numbers for a number-list slot. */
+export interface NumbersLeaf {
+  readonly type: 'numbers';
+}
+/** Sprint 7: the options of a select. */
+export interface OptionsLeaf {
+  readonly type: 'options';
+}
+/** An item field's type: a text kind, a number, a row input's value, or the states of a status. */
+export type FieldType = 'text' | 'money' | 'date' | 'quantity' | 'number' | 'value' | readonly string[];
+export interface CollectionLeaf<K extends string = string, F extends Record<string, FieldType> = Record<string, FieldType>> {
+  readonly type: 'collection';
+  readonly key: K;
+  readonly fields: F;
+}
+export type Leaf = MoneyLeaf | TextLeaf | DateLeaf | QuantityLeaf | NumberLeaf | NumbersLeaf | OptionsLeaf | CollectionLeaf;
+
+export interface EventSpec {
+  readonly inputs: Readonly<Record<string, unknown>>;
+  /** true when the event carries an item key (an action of a collection item). */
+  readonly param: boolean;
+  /** Sprint 11 (ADR-050): a read (the contract's `effect: 'read'`): its handler gets a ReadContext. */
+  readonly read?: true;
+}
+
+export interface ViewSpec {
+  readonly state: Readonly<Record<string, Leaf>>;
+  /** Message key → its arguments (one string per placeholder). */
+  readonly messages: Readonly<Record<string, string[]>>;
+  readonly events: Readonly<Record<string, EventSpec>>;
+}
+
+declare const SPEC: unique symbol;
+
+/** A compiled message of view V: its key and arguments (sent as [index, ...args] on the wire). */
+export interface MessageRef<V extends ViewSpec = ViewSpec> {
+  readonly [SPEC]?: V;
+  readonly message: keyof V['messages'] & string;
+  readonly args: readonly string[];
+}
+
+type MessageKey<V extends ViewSpec> = keyof V['messages'] & string;
+/**
+ * Sprint 12.3 (D7): the plural messages of a view: every `<key>` whose `<key>.other` variant is
+ * declared. A view typed without its message names (plain `string` keys) accepts any key.
+ */
+type PluralKey<V extends ViewSpec> = string extends MessageKey<V> ? string : MessageKey<V> extends infer K ? (K extends `${infer P}.other` ? P : never) : never;
+type Text<V extends ViewSpec> = string | MessageRef<V>;
+type StatePath<V extends ViewSpec> = keyof V['state'] & string;
+
+/** What an item field takes. */
+export type FieldValue<V extends ViewSpec, T> = T extends 'money' | 'number' | 'quantity' ? number : T extends 'date' | 'value' ? string : T extends readonly (infer S)[] ? S : Text<V>;
+type ItemValue<V extends ViewSpec, F> = { readonly [f in keyof F]?: FieldValue<V, F[f]> };
+
+/** What a path takes. */
+export type ValueOf<V extends ViewSpec, L> = L extends MoneyLeaf | NumberLeaf | QuantityLeaf
+  ? number
+  : L extends TextLeaf
+    ? Text<V>
+    : L extends DateLeaf
+      ? string
+      : L extends NumbersLeaf
+        ? readonly number[]
+        : L extends OptionsLeaf
+          ? ReadonlyArray<{ readonly key: string; readonly label: Text<V> }>
+          : L extends CollectionLeaf<infer K, infer F>
+            ? ReadonlyArray<{ readonly [k in K]: string } & ItemValue<V, F>>
+            : never;
+
+type CollectionPath<V extends ViewSpec> = { [P in StatePath<V>]: V['state'][P] extends CollectionLeaf ? P : never }[StatePath<V>];
+type ItemFields<V extends ViewSpec, P extends StatePath<V>> = V['state'][P] extends CollectionLeaf<string, infer F> ? ItemValue<V, F> : never;
+
+/** An event of view V, as the generated `events` object exposes it. */
+export interface EventRef<V extends ViewSpec, E extends keyof V['events'] & string> {
+  readonly view: string;
+  readonly event: E;
+  readonly [SPEC]?: V;
+}
+/** A view, as the generated `views` object exposes it. */
+export interface ViewRef<V extends ViewSpec> {
+  readonly view: string;
+  readonly [SPEC]?: V;
+}
+
+export const eventRef = <V extends ViewSpec, E extends keyof V['events'] & string>(view: string, event: E): EventRef<V, E> => Object.freeze({ view, event });
+export const viewRef = <V extends ViewSpec>(view: string): ViewRef<V> => Object.freeze({ view });
+
+/* ------------------------------------------------------------------ */
+/* Changes and handlers                                                */
+/* ------------------------------------------------------------------ */
+
+/** What a handler returns, recorded by path (serializable: stored for replays). */
+export type Change =
+  | { kind: 'set'; path: string; value: unknown }
+  | { kind: 'item'; path: string; key: string; fields: Record<string, unknown> }
+  | { kind: 'insert'; path: string; key: string; fields: Record<string, unknown>; after: string }
+  | { kind: 'remove'; path: string; key: string }
+  | { kind: 'move'; path: string; key: string; after: string }
+  /** Sprint 12.3 (C14): the keys a collection holds after a `sync` (the handler gave the whole list). */
+  | { kind: 'size'; path: string; keys: readonly string[] }
+  | { kind: 'success'; message: string; args: string[] }
+  | { kind: 'navigate'; view: string }
+  | { kind: 'version'; version: number }
+  | { kind: 'signIn'; principal: SignInPrincipal }
+  | { kind: 'signOut' };
+
+/** Sprint 10: who signs in (the session store keeps it; the page never sees it). */
+export interface SignInPrincipal {
+  userId: string;
+  roles?: readonly string[];
+  /** Shown by the app (e.g. "Valeria Quispe"); never a secret. */
+  displayName?: string;
+}
+
+const CHANGES = Symbol('luxel.changes');
+const REJECTION = Symbol('luxel.rejection');
+const SNAPSHOT = Symbol('luxel.snapshot');
+
+export interface Changes<V extends ViewSpec> {
+  /** The new value of a state path; every zone bound to it changes. */
+  set<P extends StatePath<V>>(path: P, value: ValueOf<V, V['state'][P]>): Changes<V>;
+  /** One item of a collection, by key (only the fields given). */
+  item<P extends CollectionPath<V>>(path: P, key: string, fields: ItemFields<V, P>): Changes<V>;
+  /** Sprint 7: a new item, right after the item `after` ("" = first). */
+  insert<P extends CollectionPath<V>>(path: P, key: string, fields: ItemFields<V, P>, after: string): Changes<V>;
+  /** Sprint 7: removes one item. */
+  remove<P extends CollectionPath<V>>(path: P, key: string): Changes<V>;
+  /** Sprint 7: moves one item right after the item `after` ("" = first). */
+  move<P extends CollectionPath<V>>(path: P, key: string, after: string): Changes<V>;
+  /**
+   * Sprint 9 (versioned collections, tombstones; ADR-043): brings a collection the page showed at
+   * version `seen` (its keys in order, `before`) to what it is now (`now`: each item with its key,
+   * the version of its row and its fields). A key gone is removed (a deletion or an annulment); a
+   * key kept whose version is above `seen` is replaced whole (a correction by key); a new key is
+   * inserted where it goes; a kept key whose place changed is moved. Exact for every older version:
+   * the server computes `before` at `seen`; the browser computes nothing.
+   */
+  sync<P extends CollectionPath<V>>(path: P, before: readonly string[], now: readonly VersionedItem<ItemFields<V, P>>[], seen: number): Changes<V>;
+  /** The message the action's status zone shows. Without one, the status zone is cleared. */
+  success<K extends MessageKey<V>>(message: K, ...args: V['messages'][K]): Changes<V>;
+  /** Ask the page to load another view next. */
+  navigate(view: string): Changes<V>;
+  /**
+   * Sprint 10: sign this user in after the answer. The framework opens a NEW session (new id, new
+   * CSRF token), drops the one the request carried (no session fixation) and sets the HttpOnly
+   * cookie; the handler never sees or writes a cookie. Typical: `ctx.signIn({ userId, roles })
+   * .navigate('home')` in the login event, after checking the credentials on the server.
+   */
+  signIn(principal: SignInPrincipal): Changes<V>;
+  /**
+   * Sprint 10: end this session after the answer (every node, with a shared store) and clear its
+   * cookie. Typical: `ctx.signOut().navigate('login')`.
+   */
+  signOut(): Changes<V>;
+  /**
+   * Sprint 7: the view's version after this answer, when the handler read it with the state it
+   * returns (e.g. the highest row version of a new page). Otherwise: the locked version after a
+   * write, or the version the person sent for a read.
+   */
+  version(version: number): Changes<V>;
+  readonly [CHANGES]: Change[];
+}
+
+/** An item of a versioned collection: its key, the version of the row behind it, its fields. */
+export interface VersionedItem<F> {
+  key: string;
+  version: number;
+  fields: F;
+}
+
+export type KeyedOp<F> =
+  | { op: 'remove'; key: string }
+  | { op: 'item'; key: string; fields: F }
+  | { op: 'insert'; key: string; fields: F; after: string }
+  | { op: 'move'; key: string; after: string };
+
+/**
+ * The operations that turn the list `before` (keys, in order, as the page showed them at `seen`)
+ * into `now` (Sprint 9, ADR-043). Applied in order by the browser's collection module, they give
+ * exactly `now`: removals first, then each item of `now` in order is placed after its predecessor
+ * (inserted if new, moved if it was elsewhere, replaced if its version is above `seen`).
+ */
+export function keyedDelta<F>(before: readonly string[], now: readonly VersionedItem<F>[], seen: number): KeyedOp<F>[] {
+  const keys = new Set<string>();
+  for (const item of now) {
+    if (keys.has(item.key)) throw new Error(`keyedDelta: duplicate key ${item.key}`);
+    keys.add(item.key);
+  }
+  const ops: KeyedOp<F>[] = [];
+  const order: string[] = [];
+  for (const key of before) {
+    if (keys.has(key)) order.push(key);
+    else ops.push({ op: 'remove', key });
+  }
+  const had = new Set(order);
+  // `order` is what the page holds after the removals; walk `now` and fix each position in turn.
+  let at = 0;
+  now.forEach((item, i) => {
+    const after = i === 0 ? '' : (now[i - 1] as VersionedItem<F>).key;
+    if (!had.has(item.key)) {
+      ops.push({ op: 'insert', key: item.key, fields: item.fields, after });
+      order.splice(at, 0, item.key);
+    } else {
+      if (order[at] !== item.key) {
+        ops.push({ op: 'move', key: item.key, after });
+        order.splice(order.indexOf(item.key), 1);
+        order.splice(at, 0, item.key);
+      }
+      if (item.version > seen) ops.push({ op: 'item', key: item.key, fields: item.fields });
+    }
+    at += 1;
+  });
+  return ops;
+}
+
+/** Business refusals a handler may return; the protocol's other codes are the framework's. */
+export type RejectCode = 'VALIDATION' | 'INSUFFICIENT_FUNDS' | 'FORBIDDEN' | 'NOT_FOUND';
+export interface Rejection {
+  readonly [REJECTION]: { code: RejectCode; message: TextValue };
+}
+
+/** A load's answer (Sprint 7): the state and the version it was read with, from one statement. */
+export interface Snapshot<V extends ViewSpec> {
+  readonly [SNAPSHOT]: { version: number; values: LoadValues<V>; fill?: FillValues<V> };
+}
+
+export interface Session {
+  readonly id: string;
+  readonly userId: string | null;
+  /** Sprint 7: the roles the session holds (the policies of the contract's events name them). */
+  readonly roles?: readonly string[];
+  /** Sprint 12.3 (D7): the name the sign-in gave (`ctx.signIn({ displayName })`), if any. Text to show, not an identity. */
+  readonly displayName?: string;
+}
+
+interface ContextBase<V extends ViewSpec, Tx> {
+  readonly session: Session;
+  /** The store's transaction (a write) or connection (a read or a load). */
+  readonly tx: Tx;
+  /** The page's language (Sprint 7), for anything language-dependent the handler chooses. */
+  readonly lang: string;
+  /** A message of this view, to use as a text value. */
+  message<K extends MessageKey<V>>(message: K, ...args: V['messages'][K]): MessageRef<V>;
+  /**
+   * Sprint 7: a plural message: the variant `<key>.<category>` that the page's language selects for
+   * `count` (Intl.PluralRules: zero, one, two, few, many, other), falling back to `<key>.other`.
+   * The server chooses; the browser only fills the template.
+   */
+  plural(key: PluralKey<V>, count: number, ...args: string[]): MessageRef<V>;
+}
+
+/** Inputs as a handler gets them: strings, and (Sprint 7) rows as keyed objects. */
+export type Inputs = Readonly<Record<string, string | ReadonlyArray<Readonly<Record<string, string>>>>>;
+
+export interface EventContext<V extends ViewSpec, E extends keyof V['events'] & string, Tx = unknown> extends ContextBase<V, Tx>, Changes<V> {
+  readonly eventId: string;
+  /** The version the person saw (what `lock` is compared with). */
+  readonly seen: number;
+  /**
+   * Sprint 11 (ADR-049): true when the account this sign-in names has spent its login limit and the
+   * static view's accountLimit is "handler": ask for a second factor or a CAPTCHA before signing in.
+   */
+  readonly throttled?: boolean;
+  /** The item key, for an event of a collection item. */
+  readonly param: V['events'][E]['param'] extends true ? string : undefined;
+  /** A refusal; the message may be a message of the view (keys and arguments, never a phrase: i18n). */
+  reject(code: RejectCode, message: string | MessageRef<V>): Rejection;
+}
+
+/**
+ * Sprint 11 (ADR-050): the context of a READ (`effect: 'read'`: a search, a page, a recalculation).
+ * No event id: a read has no effect to deduplicate. `tx` is the store's read-only connection (an
+ * EventStore that can, runs it in a READ ONLY transaction: a write fails and changes nothing).
+ * It can change what the page shows (`set`, `insert`…), never stored data. `luxel build` refuses a
+ * read handler that writes (LUXEL-E055).
+ */
+export type ReadContext<V extends ViewSpec, E extends keyof V['events'] & string, Tx = unknown> = Omit<EventContext<V, E, Tx>, 'eventId'>;
+
+/** The handler's context: a ReadContext for a read, an EventContext for a write. */
+export type HandlerContext<V extends ViewSpec, E extends keyof V['events'] & string, Tx = unknown> = V['events'][E] extends { read: true } ? ReadContext<V, E, Tx> : EventContext<V, E, Tx>;
+
+/**
+ * Sprint 11 (SEC-STATIC-REVIEW, ADR-049): the context of a STATIC view's load. It runs once, at
+ * start-up, and what it returns is shown to everyone: there is no session (no user, roles or
+ * scopes). Reading `ctx.session` throws; `luxel build` refuses a static load that reads it (LUXEL-E056).
+ */
+export type StaticLoadContext<V extends ViewSpec, Tx = unknown> = Omit<LoadContext<V, Tx>, 'session'>;
+
+export interface LoadContext<V extends ViewSpec, Tx = unknown> extends ContextBase<V, Tx> {
+  /** The state and the version read with it, in the same statement (Sprint 7). */
+  snapshot(version: number, values: LoadValues<V>, fill?: FillValues<V>): Snapshot<V>;
+}
+export type LoadValues<V extends ViewSpec> = { readonly [P in StatePath<V>]?: ValueOf<V, V['state'][P]> };
+/** Data only the page shows and nothing updates (Sprint 7): the options every row select lists. */
+export type FillValues<V extends ViewSpec> = { readonly [P in StatePath<V>]?: V['state'][P] extends OptionsLeaf ? ValueOf<V, V['state'][P]> : never };
+
+/** The current version of what an event changes, read under lock in the event's transaction. */
+export type LockFn = (ctx: { session: Session; tx: unknown; param: string | undefined; input: Inputs; seen: number }) => Promise<Locked>;
+/**
+ * What a lock reads: the current version, or (for "not-newer") the current version and `max`, the
+ * highest version ever issued (e.g. the shared sequence's last value): a version above it was never
+ * seen by anyone and is a conflict.
+ */
+export type Locked = number | { version: number; max: number };
+
+export interface EventDefinition {
+  readonly kind: 'event';
+  readonly view: string;
+  readonly event: string;
+  readonly handler: (input: Inputs, ctx: EventContext<ViewSpec, string, unknown>) => Promise<Changes<ViewSpec> | Rejection>;
+  /** Extra checks beyond the contract's policy (it can only refuse more, never allow more). */
+  readonly authorize?: (ctx: { session: Session; param: string | undefined }) => boolean | Promise<boolean>;
+  readonly lock?: LockFn;
+  readonly compare?: 'equal' | 'not-newer';
+}
+export interface LoadDefinition {
+  readonly kind: 'load';
+  readonly view: string;
+  readonly load: (ctx: LoadContext<ViewSpec, unknown>) => Promise<LoadValues<ViewSpec> | Snapshot<ViewSpec>>;
+}
+export type Definition = EventDefinition | LoadDefinition;
+
+export interface EventOptions<Tx> {
+  authorize?: (ctx: { session: Session; param: string | undefined }) => boolean | Promise<boolean>;
+  /**
+   * Sprint 7: the version of the resources this event changes, read under lock in its transaction
+   * (e.g. `SELECT version … FOR UPDATE`). When it is above the version the person saw, the event
+   * is refused with STATE_CONFLICT and nothing changes. Without it, the event changes nothing the
+   * person saw (e.g. it creates a new record) and no version is compared.
+   */
+  lock?: (ctx: { session: Session; tx: Tx; param: string | undefined; input: Inputs; seen: number }) => Promise<Locked>;
+  /**
+   * How the locked version is compared with the one the person saw. "equal" (default): the view
+   * shows exactly this resource, so any other version is a conflict. "not-newer": the view's version
+   * is the highest of several resources (a page of rows), so the locked row may be older than it; it
+   * must not be newer. With "not-newer" the lock also returns `max`, the highest version ever issued,
+   * and a claimed version above it is refused.
+   */
+  compare?: 'equal' | 'not-newer';
+}
+
+export function defineEvent<V extends ViewSpec, E extends keyof V['events'] & string, Tx = unknown>(
+  ref: EventRef<V, E>,
+  handler: (input: V['events'][E]['inputs'], ctx: HandlerContext<V, E, Tx>) => Promise<Changes<V> | Rejection>,
+  options: EventOptions<Tx> = {},
+): EventDefinition {
+  return Object.freeze({
+    kind: 'event',
+    view: ref.view,
+    event: ref.event,
+    handler: handler as unknown as EventDefinition['handler'],
+    ...(options.authorize ? { authorize: options.authorize } : {}),
+    ...(options.lock ? { lock: options.lock as unknown as LockFn } : {}),
+    ...(options.compare ? { compare: options.compare } : {}),
+  });
+}
+
+export function defineLoad<V extends ViewSpec, Tx = unknown>(ref: ViewRef<V>, load: (ctx: V extends { static: true } ? StaticLoadContext<V, Tx> : LoadContext<V, Tx>) => Promise<LoadValues<V> | Snapshot<V>>): LoadDefinition {
+  return Object.freeze({ kind: 'load', view: ref.view, load: load as unknown as LoadDefinition['load'] });
+}
+
+/**
+ * Sprint 12.3 (C14): a collection with more items than its zone declares (the manifest's `maxItems`).
+ * The request is refused whole (a server error, never a shortened list: which rows to drop is a
+ * decision about data); luxel-host logs the message, which names the collection, the count, the bound
+ * and the fix. `path` is the state path, where the adapter knows it.
+ */
+export class CollectionBoundError extends Error {
+  readonly code = 'LUXEL-E029';
+  constructor(
+    readonly viewId: string,
+    readonly zoneId: string,
+    readonly count: number,
+    readonly maxItems: number,
+    readonly path?: string,
+  ) {
+    super(
+      `LUXEL-E029 (collection-without-limit): view ${viewId}: ${path === undefined ? '' : `"${path}": `}collection "${zoneId}" has ${count} items; it allows at most ${maxItems} (maxItems). ` +
+        `Return at most ${maxItems} items and paginate on the server, or raise the bound where it is declared: maxItems on <Collection>, or collection({ …, page: false, maxItems }) for a short, fixed list.`,
+    );
+    this.name = 'CollectionBoundError';
+  }
+}
+
+/** The declared bound of each collection zone of a view. */
+const boundsOf = (manifest: StaticManifest) => new Map(manifest.zones.flatMap((z) => (z.collection ? [[z.zoneId, z.collection.maxItems] as const] : [])));
+
+/**
+ * THE rule (one place, every adapter): a state never leaves the server with a collection over its
+ * declared bound. The gateway calls it on every state it is about to send or fill a page with,
+ * whoever wrote the adapter (defineLoad, a screen, or a hand-written one in `bindings.views`).
+ */
+export function stateWithinBounds(manifest: StaticManifest, zones: Readonly<Record<string, { items?: readonly unknown[] } | undefined>>): void {
+  for (const [zoneId, max] of boundsOf(manifest)) {
+    const count = zones[zoneId]?.items?.length ?? 0;
+    if (count > max) throw new CollectionBoundError(manifest.viewId, zoneId, count, max);
+  }
+}
+
+/** One step of an answer, as far as a collection's size goes. */
+export type BoundStep =
+  | { zoneId: string; kind: 'whole'; keys: readonly string[] }
+  | { zoneId: string; kind: 'insert' | 'remove'; key: string };
+
+/** What an answer does to a collection it did not give whole: the keys it leaves inserted and removed. */
+export type PendingKeys = Map<string, { inserted: Set<string>; removed: Set<string> }>;
+
+/**
+ * The same rule for an event's answer, step by step. Per collection, the keys the list holds as far
+ * as the server knows: all of them when the list is KNOWN, and then every insert and remove applies
+ * to that known list and the count is exact. A list is known when the answer gives it whole (`set`,
+ * `sync`), or when the event carried it (`held`: the rows of a row collection with inputs, sent by the
+ * browser as the event's rows input and already limited to maxItems by the decoder). For a list that
+ * is not known, only the inserted keys are counted (the least the page's list holds), and the function
+ * returns what the answer inserts into and removes from it: the caller settles those against the
+ * view's state after the event (`answerMatchesState`).
+ */
+export function stepsWithinBounds(
+  manifest: StaticManifest,
+  steps: Iterable<BoundStep>,
+  options: { held?: ReadonlyMap<string, readonly string[]>; pathOf?: (zoneId: string) => string | undefined } = {},
+): PendingKeys {
+  const bounds = boundsOf(manifest);
+  const keysOf = new Map<string, Set<string>>();
+  const known = new Set<string>();
+  const pending: PendingKeys = new Map();
+  for (const [zoneId, keys] of options.held ?? []) {
+    keysOf.set(zoneId, new Set(keys));
+    known.add(zoneId);
+  }
+  for (const step of steps) {
+    const max = bounds.get(step.zoneId);
+    if (max === undefined) continue;
+    let keys = keysOf.get(step.zoneId) ?? new Set<string>();
+    if (step.kind === 'whole') {
+      keys = new Set(step.keys);
+      known.add(step.zoneId);
+      pending.delete(step.zoneId);
+    } else {
+      if (step.kind === 'insert') keys.add(step.key);
+      else keys.delete(step.key);
+      if (!known.has(step.zoneId)) {
+        const p = pending.get(step.zoneId) ?? { inserted: new Set<string>(), removed: new Set<string>() };
+        (step.kind === 'insert' ? p.removed : p.inserted).delete(step.key);
+        (step.kind === 'insert' ? p.inserted : p.removed).add(step.key);
+        pending.set(step.zoneId, p);
+      }
+    }
+    keysOf.set(step.zoneId, keys);
+    const count = step.kind === 'whole' ? step.keys.length : keys.size;
+    if (count > max) throw new CollectionBoundError(manifest.viewId, step.zoneId, count, max, options.pathOf?.(step.zoneId));
+  }
+  // Only an insert needs the state: a list the answer only removes from does not grow.
+  for (const [zoneId, p] of pending) if (p.inserted.size === 0) pending.delete(zoneId);
+  return pending;
+}
+
+/**
+ * The rows an event carried, per collection zone: a `rows` input is named after its collection (the
+ * compiler's rule), so the compiled manifest alone says which collection an event holds whole.
+ */
+export function rowsHeld(manifest: StaticManifest, event: string, payload: Readonly<Record<string, unknown>>): Map<string, string[]> {
+  const held = new Map<string, string[]>();
+  for (const field of manifest.events.find((e) => e.event === event)?.fields ?? []) {
+    const rows = payload[field.name];
+    if (field.type === 'rows' && Array.isArray(rows)) held.set(field.name, rows.map((row) => String((row as unknown[])[0])));
+  }
+  return held;
+}
+
+/**
+ * Sprint 12.3 (C14): an answer whose item operations disagree with the view's state after the event.
+ * The message names the collection and how many keys disagree, never a key or its data.
+ */
+export class CollectionAnswerError extends Error {
+  readonly code = 'LUXEL-E029';
+  constructor(
+    readonly viewId: string,
+    readonly zoneId: string,
+    readonly missing: number,
+    readonly kept: number,
+  ) {
+    super(
+      `LUXEL-E029 (collection-without-limit): view ${viewId}: the answer does not match collection "${zoneId}" as the view's load gives it after the event: ` +
+        `${missing} item(s) it inserts are not in the list, ${kept} item(s) it removes are still in it. ` +
+        'Store what the answer inserts and delete what it removes before answering (the load must read them through the same transaction), or give the list whole with ctx.sync or ctx.set.',
+    );
+    this.name = 'CollectionAnswerError';
+  }
+}
+
+/**
+ * Settles what `stepsWithinBounds` left pending against the state the view's load gives AFTER the
+ * event: every key the answer inserts is in the list, every key it removes is not (otherwise the
+ * answer is not the state's: refused), and the list is within its bound. What the browser holds after
+ * applying the answer is then the list the server just counted, as far as the browser's list was the
+ * server's before the event (see ADR-061 section 8 for what state-version control guarantees of that).
+ */
+export function answerMatchesState(manifest: StaticManifest, pending: PendingKeys, zones: Readonly<Record<string, { items?: readonly { key: string }[] } | undefined>>): void {
+  for (const [zoneId, { inserted, removed }] of pending) {
+    const now = new Set((zones[zoneId]?.items ?? []).map((item) => item.key));
+    const missing = [...inserted].filter((key) => !now.has(key)).length;
+    const kept = [...removed].filter((key) => now.has(key)).length;
+    if (missing || kept) throw new CollectionAnswerError(manifest.viewId, zoneId, missing, kept);
+  }
+  stateWithinBounds(manifest, zones);
+}
+
+/**
+ * The adapters this module built: they count a collection after an insert themselves, inside the
+ * event's transaction. The set is private to the module: an adapter written by hand cannot claim it
+ * (a property on the object means nothing), so the gateway always counts for those.
+ */
+const BUILT = new WeakSet<object>();
+/** Whether `adapter` was built by `createAdapterFactory` (and so counts inserts inside its transaction). */
+export const countsInsertsItself = (adapter: object): boolean => BUILT.has(adapter);
+
+/** The steps of an answer's ops (what the gateway is about to encode), for `stepsWithinBounds`. */
+export function* stepsOfOps(ops: readonly SourceOp[]): Iterable<BoundStep> {
+  for (const op of ops) {
+    if (op.op === 'set' && op.state.items) yield { zoneId: op.zoneId, kind: 'whole', keys: op.state.items.map((item) => item.key) };
+    else if (op.op === 'insert' || op.op === 'remove') yield { zoneId: op.zoneId, kind: op.op, key: op.key };
+  }
+}
+
+function changes<V extends ViewSpec>(list: Change[]): Changes<V> {
+  const self: Changes<V> = {
+    set: (path, value) => changes<V>([...list, { kind: 'set', path, value }]),
+    item: (path, key, fields) => changes<V>([...list, { kind: 'item', path, key, fields: fields as Record<string, unknown> }]),
+    insert: (path, key, fields, after) => changes<V>([...list, { kind: 'insert', path, key, fields: fields as Record<string, unknown>, after }]),
+    remove: (path, key) => changes<V>([...list, { kind: 'remove', path, key }]),
+    move: (path, key, after) => changes<V>([...list, { kind: 'move', path, key, after }]),
+    sync: (path, before, now, seen) =>
+      changes<V>([
+        ...list,
+        ...keyedDelta(before, now, seen).map((o): Change =>
+          o.op === 'remove'
+            ? { kind: 'remove', path, key: o.key }
+            : o.op === 'move'
+              ? { kind: 'move', path, key: o.key, after: o.after }
+              : o.op === 'insert'
+                ? { kind: 'insert', path, key: o.key, fields: o.fields as Record<string, unknown>, after: o.after }
+                : { kind: 'item', path, key: o.key, fields: o.fields as Record<string, unknown> },
+        ),
+        { kind: 'size', path, keys: now.map((item) => item.key) },
+      ]),
+    success: (message, ...args) => changes<V>([...list, { kind: 'success', message, args: args as string[] }]),
+    navigate: (view) => changes<V>([...list, { kind: 'navigate', view }]),
+    signIn: (principal) => changes<V>([...list, { kind: 'signIn', principal: { userId: principal.userId, ...(principal.roles ? { roles: [...principal.roles] } : {}), ...(principal.displayName ? { displayName: principal.displayName } : {}) } }]),
+    signOut: () => changes<V>([...list, { kind: 'signOut' }]),
+    version: (version) => changes<V>([...list, { kind: 'version', version }]),
+    [CHANGES]: list,
+  };
+  return self;
+}
+
+/* ------------------------------------------------------------------ */
+/* The store                                                           */
+/* ------------------------------------------------------------------ */
+
+export interface Scope {
+  viewId: string;
+  userId: string;
+}
+
+/** What is stored for a replay (JSON): the changes and the version, a refusal, or a conflict. */
+export type StoredResult =
+  | { ok: true; changes: Change[]; version: number }
+  | { ok: false; code: RejectCode; message: TextValue; version?: number }
+  | { ok: false; code: 'STATE_CONFLICT'; version: number };
+
+export type WriteOutcome = { kind: 'done'; result: StoredResult; replayed: boolean } | { kind: 'mismatch' };
+
+/**
+ * The app's persistence of events (Sprint 7 contract):
+ *   read   runs `work` on a connection, without a transaction: a load reads its state and version
+ *          in ONE statement (ctx.snapshot), so they come from one snapshot. `{ snapshot: true }`
+ *          asks for a REPEATABLE READ transaction instead, for a load that cannot be one statement;
+ *   write  in ONE transaction: claims (user, eventId) with `requestHash` (a claimed key returns its
+ *          stored result, or `mismatch` for another request); runs `work` (which locks, compares
+ *          versions, and runs the handler); stores the result with the key; commits. Claimed keys
+ *          may expire (the store decides when; a replay after that runs again).
+ */
+export interface EventStore<Tx = unknown> {
+  /**
+   * Sprint 11 (ADR-050): `readOnly: true` for a read event's handler. A store that can SHOULD run
+   * `work` in a READ ONLY transaction (PostgreSQL: START TRANSACTION READ ONLY), so a write
+   * attempted through `tx` fails and changes nothing.
+   */
+  read<T>(scope: Scope, work: (tx: Tx) => Promise<T>, options?: { snapshot?: boolean; readOnly?: boolean }): Promise<T>;
+  write(scope: Scope & { eventId: string; requestHash: string }, work: (tx: Tx) => Promise<StoredResult>): Promise<WriteOutcome>;
+}
+
+/** An in-memory EventStore with the same contract, for unit tests only (decision 12). */
+export function createMemoryEventStore(): EventStore<null> & { claims: Map<string, { hash: string; result: StoredResult }> } {
+  const claims = new Map<string, { hash: string; result: StoredResult }>();
+  let queue = Promise.resolve();
+  const serial = <T>(fn: () => Promise<T>): Promise<T> => {
+    const run = queue.then(fn);
+    queue = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  };
+  return {
+    claims,
+    read: (_scope, work) => serial(() => work(null)),
+    write: (scope, work) =>
+      serial(async () => {
+        const id = `${scope.viewId}|${scope.userId}|${scope.eventId}`;
+        const known = claims.get(id);
+        if (known) return known.hash === scope.requestHash ? { kind: 'done' as const, result: known.result, replayed: true } : { kind: 'mismatch' as const };
+        const result = await work(null);
+        claims.set(id, { hash: scope.requestHash, result });
+        return { kind: 'done' as const, result, replayed: false };
+      }),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Formatting (the host formats; the browser never does)               */
+/* ------------------------------------------------------------------ */
+
+export interface Formatters {
+  money(cents: number): string;
+  date(iso: string): string;
+  quantity(value: number): string;
+}
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Formatters for a language and currency (Intl, on the server). Money stays integer cents. */
+export function intlFormatters(lang: string, currency: string): Formatters {
+  const money = new Intl.NumberFormat(lang, { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const date = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' });
+  const quantity = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
+  return {
+    // Integer cents → an exact decimal string first (no float arithmetic on the amount).
+    money: (cents) => money.format(`${cents < 0 ? '-' : ''}${String(Math.abs(cents)).padStart(3, '0').replace(/(\d\d)$/, '.$1')}` as unknown as number),
+    date: (iso) => {
+      const m = ISO_DATE.exec(iso);
+      if (!m) throw new Error(`not an ISO date: ${iso}`);
+      return date.format(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+    },
+    quantity: (value) => quantity.format(value),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* From definitions to the gateway's view adapters                     */
+/* ------------------------------------------------------------------ */
+
+export interface ServerRowContract {
+  texts: { field: string; format?: 'money' | 'date' | 'quantity' }[];
+  values: string[];
+  numbers: { field: string; min: number; max: number }[];
+  enums: { field: string; values: string[] }[];
+  options?: string;
+}
+export interface ServerColumnContract {
+  name: string;
+  input: string;
+  maxLength: number;
+  required: boolean;
+  min?: number;
+  max?: number;
+}
+export interface ServerFieldContract extends Partial<ServerColumnContract> {
+  name: string;
+  type?: 'text' | 'rows';
+  columns?: ServerColumnContract[];
+}
+/** An event's authorization policy, as the compiler copies it from the contract (Sprint 7). */
+export interface PolicyContract {
+  roles?: readonly string[];
+  public?: true;
+  effect?: 'write' | 'read';
+  refs?: Readonly<Record<string, string>>;
+}
+
+/** The server-only contract the compiler writes (.luxel/events.json), per view. */
+export interface ServerViewContract {
+  zones: Record<
+    string,
+    {
+      kind: string;
+      bind?: string;
+      itemKey?: string;
+      itemText?: string;
+      format?: 'money' | 'date' | 'quantity';
+      options?: string;
+      min?: number;
+      max?: number;
+      length?: number;
+      row?: ServerRowContract;
+      /** Sprint 12.3 (C14): a collection the contract exempts from `policies.pageSize`, and the bound it declares. */
+      page?: false;
+      maxItems?: number;
+    }
+  >;
+  events: Record<string, { fields: ServerFieldContract[]; param?: { collection: string }; policy?: PolicyContract | null }>;
+  messages?: Record<string, number>;
+  /** Sprint 12 (SEC-S12): who may load the view. A contract without it (built by hand) keeps the Sprint 11 rule. */
+  load?: PolicyContract | null;
+}
+
+type AdapterSession = { id: string; userId: string | null; csrfToken: string; roles?: readonly string[]; displayName?: string };
+
+/** The gateway's ViewAdapter shape (kept structural: @luxel-framework/server does not depend on the gateway). */
+export interface ServerViewAdapter {
+  viewId: string;
+  public?: boolean;
+  load(session: AdapterSession): Promise<{ stateVersion: number; zones: Record<string, ZoneState>; fill?: Record<string, { options: { key: string; text: string }[] }> }>;
+  /** Sprint 12 (SEC-S12): whether this session may load the view (its load policy), asked before any load. */
+  mayLoad?(session: AdapterSession): boolean;
+  handleEvent(
+    session: AdapterSession,
+    event: { event: string; eventId?: string; stateVersion: number; payload: Record<string, string | number | boolean | string[][]>; param?: string; throttled?: true },
+  ): Promise<
+    | { ok: true; stateVersion: number; ops: SourceOp[]; replayed: boolean; navigate?: string; signIn?: SignInPrincipal; endSession?: true }
+    | { ok: false; code: ErrorCode; message: TextValue; recovery: 'none' | 'refresh'; stateVersion?: number }
+  >;
+}
+
+/**
+ * Object authorization (Sprint 7): for each resource kind the contract's `refs` name, the ids the
+ * session may use. Called with every id an event carries, inside its transaction (or connection, for
+ * a read); any id not returned refuses the event (VALIDATION with the generic message: the same
+ * answer for an id that does not exist and one of another scope).
+ */
+export type ScopeFn<Tx = unknown> = (tx: Tx, session: Session, ids: readonly string[]) => Promise<Iterable<string>>;
+
+export interface AdapterOptions<Tx> {
+  /** .luxel/events.json `views`. */
+  contract: Record<string, ServerViewContract>;
+  definitions: readonly Definition[];
+  store: EventStore<Tx>;
+  /** The view's manifest (message templates, status zones of each event). */
+  manifest: (viewId: string) => StaticManifest | undefined;
+  /** Formats money (integer cents) as the text a money zone shows (the app's own rule). */
+  formatMoney: (cents: number) => string;
+  /** Sprint 7: the host's formatters per language (dates, quantities; money for views with a language). */
+  formatters?: (lang: string) => Formatters;
+  /**
+   * Sprint 7: the language a view declares (its page's `lang`), or undefined. A view with a declared
+   * language gets its money formatted by `formatters` too; others keep `formatMoney`.
+   */
+  lang?: (viewId: string) => string | undefined;
+  /** The app's language, for views that declare none (default "en"). */
+  defaultLang?: string;
+  /** Sprint 7: the scope function of each resource kind the contract's refs name. */
+  scopes?: Readonly<Record<string, ScopeFn<Tx>>>;
+  /** Views that accept anonymous sessions. */
+  isPublic?: (viewId: string) => boolean;
+  /** Sprint 11 (ADR-049): static views: their load gets no session (reading ctx.session throws). */
+  isStatic?: (viewId: string) => boolean;
+  /**
+   * Messages the framework itself answers with (the app owns every string). Sprint 7: generic, they
+   * say what to do, never which rule refused (no business rule is revealed).
+   */
+  texts?: { unsupported?: string; conflict?: string; mismatch?: string; forbidden?: string; invalid?: string };
+}
+
+const DEFAULT_TEXTS = {
+  unsupported: 'Evento no soportado por la vista.',
+  conflict: 'La vista cambió. Vuelve a cargar el estado.',
+  mismatch: 'El eventId ya se usó con otra solicitud.',
+  forbidden: 'Acción no permitida.',
+  invalid: 'Revisa los datos ingresados.',
+};
+/** Sprint 10: the framework's own refusals in English, for views whose language is not Spanish. */
+const DEFAULT_TEXTS_EN = {
+  unsupported: 'This view does not handle that event.',
+  conflict: 'The view changed. Reload its state.',
+  mismatch: 'This event id was already used for another request.',
+  forbidden: 'Action not allowed.',
+  invalid: 'Check the data you entered.',
+};
+
+const isMessage = (value: unknown): value is { message: string; args: string[] } =>
+  typeof value === 'object' && value !== null && typeof (value as { message?: unknown }).message === 'string' && Array.isArray((value as { args?: unknown }).args);
+const isSnapshot = (value: unknown): value is Snapshot<ViewSpec> => typeof value === 'object' && value !== null && SNAPSHOT in value;
+const INTEGER = /^-?\d{1,15}$/;
+const validDate = (value: string) => {
+  const m = ISO_DATE.exec(value);
+  if (!m) return false;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3]);
+};
+
+/** A value of one input, re-validated by its kind (Sprint 7). The browser never decides. */
+function inputProblem(spec: Partial<ServerColumnContract>, value: string): boolean {
+  if (value === '') return spec.required === true;
+  switch (spec.input) {
+    case 'integer': {
+      if (!INTEGER.test(value)) return true;
+      const n = Number(value);
+      return (spec.min !== undefined && n < spec.min) || (spec.max !== undefined && n > spec.max);
+    }
+    case 'date':
+      return !validDate(value);
+    case 'select':
+      return !ITEM_KEY.test(value);
+    default:
+      return false;
+  }
+}
+
+export function createViewAdapters<Tx>(options: AdapterOptions<Tx>): ServerViewAdapter[] {
+  return createAdapterFactory(options).adapters;
+}
+
+/**
+ * The adapters of the defined views, and `surface()`: the adapter of a dynamic surface (ADR-017)
+ * bound to a contract view. A surface runs that view's handlers and store scope with its own zone
+ * bindings and manifest, so the framework's guarantees are the same for a compiled view and for a UI
+ * an agent generated. Sprint 7: `alias()`: a compiled view bound to another contract view (the same
+ * view in another language).
+ */
+export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
+  adapters: ServerViewAdapter[];
+  surface(spec: { viewId: string; contractView: string; zones: ServerViewContract['zones']; manifest: StaticManifest }): ServerViewAdapter;
+} {
+  // Sprint 10: the defaults follow the view's language (Spanish, else English); options.texts and
+  // the contract's `luxel.*` messages still win.
+  const textsFor = (lang: string) => ({ ...(/^es\b/i.test(lang) ? DEFAULT_TEXTS : DEFAULT_TEXTS_EN), ...options.texts });
+  type Defined = { events: Map<string, EventDefinition>; load?: LoadDefinition };
+  const byView = new Map<string, Defined>();
+  for (const definition of options.definitions) {
+    const view: Defined = byView.get(definition.view) ?? { events: new Map() };
+    if (!Object.hasOwn(options.contract, definition.view)) throw new Error(`defineEvent/defineLoad: view "${definition.view}" is not in the compiled contract`);
+    if (definition.kind === 'load') {
+      if (view.load) throw new Error(`defineLoad: view "${definition.view}" has two loads`);
+      view.load = definition;
+    } else {
+      if (!Object.hasOwn(options.contract[definition.view]?.events ?? {}, definition.event)) throw new Error(`defineEvent: "${definition.event}" is not an event of view "${definition.view}" in the compiled contract`);
+      if (view.events.has(definition.event)) throw new Error(`defineEvent: "${definition.event}" of "${definition.view}" is defined twice`);
+      view.events.set(definition.event, definition);
+    }
+    byView.set(definition.view, view);
+  }
+  // Sprint 12.1: a view with no events that shows no server state (text and links only, such as a page of
+  // the documentation site) needs no handler at all; it gets an adapter with an empty load, like a
+  // stateless sign-in form without defineLoad (Sprint 10). Its load policy still applies (mayLoad).
+  for (const [viewId, view] of Object.entries(options.contract)) {
+    if (byView.has(viewId) || Object.keys(view.events ?? {}).length > 0) continue;
+    if (Object.values(view.zones ?? {}).every((zone) => !zone.bind && !zone.options)) byView.set(viewId, { events: new Map() });
+  }
+  // Sprint 7: every kind the contract's refs name has a scope function (deny by default: a host
+  // that cannot check an id does not start).
+  for (const [viewId, view] of Object.entries(options.contract)) {
+    for (const [event, spec] of Object.entries(view.events)) {
+      for (const kind of Object.values(spec.policy?.refs ?? {})) {
+        if (kind !== 'local' && !options.scopes?.[kind]) throw new Error(`view "${viewId}", event "${event}": no scope function for resource kind "${kind}" (bindings.scopes.${kind})`);
+      }
+    }
+  }
+
+  const build = (viewId: string, scopeView: string, contract: ServerViewContract, defined: Defined, manifestOf: () => StaticManifest | undefined): ServerViewAdapter => {
+    // Sprint 10: a view that shows no server state (a login form) needs no defineLoad.
+    const stateless = Object.values(contract.zones ?? {}).every((zone) => !zone.bind && !zone.options);
+    if (!defined.load && !stateless) throw new Error(`view "${scopeView}" has events but no defineLoad (it shows server state: write defineLoad(views.<view>, …))`);
+    const load: LoadDefinition = defined.load ?? { kind: 'load', view: scopeView, load: async () => ({}) };
+    const declared = options.lang?.(viewId);
+    const lang = declared ?? options.defaultLang ?? 'en';
+    const texts = textsFor(lang);
+    const formats: Formatters = options.formatters ? options.formatters(lang) : { money: options.formatMoney, date: (d) => d, quantity: (q) => String(q) };
+    const formatMoney = declared && options.formatters ? formats.money : options.formatMoney;
+    const plurals = new Intl.PluralRules(lang);
+    const manifest = () => {
+      const m = manifestOf();
+      if (!m) throw new Error(`no manifest for view ${viewId}`);
+      return m;
+    };
+    const messageIndex = (key: string): number => {
+      const index = contract.messages?.[key];
+      if (index === undefined) throw new Error(`view ${viewId}: no message "${key}" in the compiled contract`);
+      return index;
+    };
+    /** A text value as the wire carries it: plain, or [index, ...args]. */
+    const wireText = (value: unknown): TextValue => {
+      if (typeof value === 'string') return value;
+      if (isMessage(value)) return [messageIndex(value.message), ...value.args];
+      throw new Error(`view ${viewId}: a text value must be a string or a message`);
+    };
+    /** A text value composed (pages and DynamicState carry plain text). */
+    const plainText = (value: unknown): string => {
+      const wire = wireText(value);
+      if (typeof wire === 'string') return wire;
+      const composed = composeMessage(manifest().texts, wire);
+      if (!composed.ok) throw new Error(`view ${viewId}: message ${JSON.stringify(wire)}: ${composed.errors[0]?.message}`);
+      return composed.value;
+    };
+    const formatted = (format: 'money' | 'date' | 'quantity' | undefined, value: unknown, text: (v: unknown) => TextValue, where: string): TextValue => {
+      if (format === 'money' || format === 'quantity') {
+        if (typeof value !== 'number' || !Number.isFinite(value) || (format === 'money' && !Number.isSafeInteger(value))) throw new Error(`view ${viewId}: "${where}" is ${format}: a ${format === 'money' ? 'safe integer (cents)' : 'finite number'}`);
+        return format === 'money' ? formatMoney(value) : formats.quantity(value);
+      }
+      if (format === 'date') {
+        if (typeof value !== 'string' || !validDate(value)) throw new Error(`view ${viewId}: "${where}" is a date: ISO 8601 yyyy-mm-dd`);
+        return formats.date(value);
+      }
+      return text(value);
+    };
+    const bounded = (value: unknown, min: number, max: number, where: string): number => {
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) throw new Error(`view ${viewId}: "${where}" must be a finite number in [${min}, ${max}]`);
+      return value;
+    };
+    const zonesOf = (path: string) => Object.entries(contract.zones).filter(([, z]) => z.bind === path || z.options === path);
+    /**
+     * Sprint 12.3 (C14): the bound of a collection (`stepsWithinBounds`) on the changes of an event,
+     * BEFORE its transaction ends: a refusal undoes the write, as an error in the handler does. The
+     * gateway applies the same rule to every adapter's answer, but after the adapter returned (its
+     * transaction is over); and only here is the list a `sync` gives known (in the answer's ops a sync
+     * is removes and inserts). A load's state is checked by the gateway alone (`stateWithinBounds`).
+     */
+    const changesWithinBound = (list: readonly Change[], held: ReadonlyMap<string, readonly string[]>): PendingKeys => {
+      const pathOf = new Map<string, string>();
+      const steps: BoundStep[] = [];
+      for (const change of list) {
+        if (change.kind !== 'set' && change.kind !== 'size' && change.kind !== 'insert' && change.kind !== 'remove') continue;
+        for (const [zoneId, zone] of zonesOf(change.path)) {
+          if (zone.kind !== 'collection') continue;
+          pathOf.set(zoneId, change.path);
+          if (change.kind === 'size') steps.push({ zoneId, kind: 'whole', keys: change.keys });
+          else if (change.kind === 'set') steps.push({ zoneId, kind: 'whole', keys: Array.isArray(change.value) ? change.value.map((item: Record<string, unknown>, i) => String(item?.[zone.itemKey as string] ?? `#${i}`)) : [] });
+          else steps.push({ zoneId, kind: change.kind, key: change.key });
+        }
+      }
+      return stepsWithinBounds(manifest(), steps, { held, pathOf: (zoneId) => pathOf.get(zoneId) });
+    };
+    type ZoneSpec = ServerViewContract['zones'][string];
+    /** One item, or the fields given of it, as the item's slots take them. */
+    const itemState = (zone: ZoneSpec, fields: Record<string, unknown>, text: (v: unknown) => TextValue, where: string, full: boolean): SourceItemState => {
+      // Sprint 8: an item may say its actions are unavailable (`disabled: true`, e.g. a pager's
+      // "previous" on the first page). The server decides; the page only writes the attribute.
+      const disabled = fields['disabled'];
+      if (disabled !== undefined && typeof disabled !== 'boolean') throw new Error(`view ${viewId}: "${where}.disabled" must be a boolean`);
+      const off = disabled === undefined ? {} : { disabled };
+      if (!zone.row) {
+        const shown = fields[zone.itemText as string];
+        return shown === undefined ? off : { text: formatted(zone.format, shown, text, where), ...off };
+      }
+      const row = zone.row;
+      const out: SourceItemState = { ...off };
+      const pick = <T>(list: T[], f: (spec: T) => [string, unknown]): unknown[] | undefined => {
+        if (list.length === 0) return undefined;
+        const values = list.map((spec) => f(spec));
+        if (!full && values.every(([field]) => fields[field] === undefined)) return undefined;
+        return values.map(([field, value]) => {
+          if (value === undefined) throw new Error(`view ${viewId}: "${where}" needs every ${field === '' ? 'slot' : `field (${field})`} of a row when it changes one of a kind`);
+          return value;
+        });
+      };
+      const t = pick(row.texts, (s) => [s.field, fields[s.field] === undefined ? undefined : formatted(s.format, fields[s.field], text, `${where}.${s.field}`)]);
+      if (t) out.text = t as TextValue[];
+      const v = pick(row.values, (name) => [name, fields[name] === undefined ? undefined : String(fields[name])]);
+      if (v) out.values = v as string[];
+      const n = pick(row.numbers, (s) => [s.field, fields[s.field] === undefined ? undefined : bounded(fields[s.field], s.min, s.max, `${where}.${s.field}`)]);
+      if (n) out.numbers = n as number[];
+      const e = pick(row.enums, (s) => {
+        const value = fields[s.field];
+        if (value === undefined) return [s.field, undefined];
+        const index = s.values.indexOf(value as string);
+        if (index < 0) throw new Error(`view ${viewId}: "${where}.${s.field}" must be one of ${s.values.join(', ')}`);
+        return [s.field, index];
+      });
+      if (e) out.enums = e as number[];
+      return out;
+    };
+    /** State paths → zone states (text composed, or as the wire carries it). */
+    const stateFor = (path: string, value: unknown, text: (v: unknown) => TextValue): [string, SourceState][] =>
+      // A path no zone of this view shows changes nothing here (a surface may show a subset).
+      zonesOf(path).map(([zoneId, zone]) => {
+        if (zone.kind === 'money') return [zoneId, { text: formatted('money', value, text, path) }];
+        if (zone.kind === 'number') {
+          if (zone.length !== undefined) {
+            if (!Array.isArray(value) || value.length !== zone.length) throw new Error(`view ${viewId}: "${path}" is a list of exactly ${zone.length} numbers`);
+            return [zoneId, { number: value.map((n, i) => bounded(n, zone.min as number, zone.max as number, `${path}[${i}]`)) }];
+          }
+          return [zoneId, { number: bounded(value, zone.min as number, zone.max as number, path) }];
+        }
+        if (zone.kind === 'input') {
+          // A select's options (Sprint 7): key + label, bounded by the manifest's maxOptions.
+          const max = manifest().zones.find((z) => z.zoneId === zoneId)?.input?.maxOptions ?? 0;
+          if (!Array.isArray(value) || value.length > max) throw new Error(`view ${viewId}: "${path}" is a list of at most ${max} options`);
+          return [zoneId, { items: value.map((o: { key: unknown; label: unknown }) => ({ key: optionKey(o.key, path), text: text(o.label) })) }];
+        }
+        if (zone.kind === 'collection') {
+          if (!Array.isArray(value)) throw new Error(`view ${viewId}: "${path}" is a collection: a list`);
+          return [
+            zoneId,
+            {
+              items: value.map((item: Record<string, unknown>) => {
+                const key = item[zone.itemKey as string];
+                if (typeof key !== 'string') throw new Error(`view ${viewId}: an item of "${path}" has no key "${zone.itemKey}"`);
+                return { key, ...itemState(zone, item, text, path, true) } as SourceItem;
+              }),
+            },
+          ];
+        }
+        return [zoneId, { text: formatted(zone.format, value, text, path) }];
+      });
+    const optionKey = (key: unknown, where: string): string => {
+      if (typeof key !== 'string' || !ITEM_KEY.test(key)) throw new Error(`view ${viewId}: an option of "${where}" has an invalid key`);
+      return key;
+    };
+    /** Status zones of the actions that send `event` (manifest). */
+    const statusZones = (event: string): string[] => {
+      const zones = new Set<string>();
+      for (const z of manifest().zones) {
+        if (z.action?.event === event && z.action.statusZone) zones.add(z.action.statusZone);
+        if (z.collection?.action?.event === event && z.collection.action.statusZone) zones.add(z.collection.action.statusZone);
+        for (const a of [...(z.collection?.row?.actions ?? []), ...(z.collection?.row?.change ? [z.collection.row.change] : [])]) if (a.event === event && a.statusZone) zones.add(a.statusZone);
+      }
+      return [...zones];
+    };
+    const toOps = (event: string, list: Change[]): { ops: SourceOp[]; navigate?: string; signIn?: SignInPrincipal; signOut?: true } => {
+      const ops = new Map<string, SourceOp>();
+      let success = false;
+      let navigate: string | undefined;
+      let signIn: SignInPrincipal | undefined;
+      let signOut = false;
+      const collectionZones = (path: string) =>
+        zonesOf(path).map(([zoneId, zone]) => {
+          if (zone.kind !== 'collection') throw new Error(`view ${viewId}: "${path}" is not a collection`);
+          return [zoneId, zone] as const;
+        });
+      for (const change of list) {
+        switch (change.kind) {
+          case 'set':
+            for (const [zoneId, state] of stateFor(change.path, change.value, wireText)) ops.set(zoneId, { op: 'set', zoneId, state });
+            break;
+          case 'item':
+          case 'insert':
+            for (const [zoneId, zone] of collectionZones(change.path)) {
+              const state = itemState(zone, change.fields, wireText, change.path, change.kind === 'insert');
+              if (change.kind === 'item' && Object.keys(state).length === 0) continue;
+              ops.set(`${zoneId}#${change.key}`, change.kind === 'item' ? { op: 'item', zoneId, key: change.key, state } : { op: 'insert', zoneId, key: change.key, state, after: change.after });
+            }
+            break;
+          case 'remove':
+            for (const [zoneId] of collectionZones(change.path)) ops.set(`${zoneId}#${change.key}`, { op: 'remove', zoneId, key: change.key });
+            break;
+          case 'move':
+            for (const [zoneId] of collectionZones(change.path)) ops.set(`${zoneId}#${change.key}`, { op: 'move', zoneId, key: change.key, after: change.after });
+            break;
+          case 'success': {
+            success = true;
+            const text: TextValue = [messageIndex(change.message), ...change.args];
+            for (const zoneId of statusZones(event)) ops.set(zoneId, { op: 'set', zoneId, state: { status: 'success', text } });
+            break;
+          }
+          case 'signIn':
+            signIn = change.principal;
+            break;
+          case 'signOut':
+            signOut = true;
+            break;
+          case 'navigate':
+            navigate = change.view;
+            break;
+          default:
+            break;
+        }
+      }
+      // Each answer replaces what the action's status zone showed: no message, no stale message.
+      if (!success) for (const zoneId of statusZones(event)) if (!ops.has(zoneId)) ops.set(zoneId, { op: 'clear', zoneId });
+      return { ops: [...ops.values()], ...(navigate ? { navigate } : {}), ...(signIn ? { signIn } : {}), ...(signOut ? { signOut: true as const } : {}) };
+    };
+    const messageFn = (message: string, ...args: string[]) => ({ message, args });
+    /**
+     * A framework message (Sprint 7, i18n): a key of the view's messages when its contract declares
+     * `luxel.<name>` (the client fills it in the page's language), else the configured text.
+     */
+    const framework = (name: keyof typeof texts): TextValue => (contract.messages && Object.hasOwn(contract.messages, `luxel.${name}`) ? [messageIndex(`luxel.${name}`)] : texts[name]);
+    const pluralFn = (key: string, count: number, ...args: string[]) => {
+      const variant = `${key}.${plurals.select(count)}`;
+      return { message: contract.messages && Object.hasOwn(contract.messages, variant) ? variant : `${key}.other`, args };
+    };
+    const contextBase = (session: AdapterSession, tx: unknown) => ({ session: { id: session.id, userId: session.userId, ...(session.roles ? { roles: session.roles } : {}), ...(session.displayName ? { displayName: session.displayName } : {}) }, tx, lang, message: messageFn, plural: pluralFn });
+    const allowedBy = (policy: PolicyContract | null | undefined, session: AdapterSession): boolean => {
+      // Deny by default (Sprint 7): no policy, no roles, or none of the session's.
+      if (!policy) return false;
+      if (policy.public === true) return true;
+      return Boolean(session.userId) && (policy.roles ?? []).some((r) => session.roles?.includes(r));
+    };
+
+    /** Sprint 12 (SEC-S12): the view's load policy (deny by default); without one, the Sprint 11 rule. */
+    const mayLoad = (session: AdapterSession): boolean => (contract.load !== undefined ? allowedBy(contract.load, session) : Boolean(session.userId) || options.isPublic?.(scopeView) === true);
+
+    /** The view's state as its load gives it inside the transaction `tx` (the mapping to zones included). */
+    const loadIn = async (session: AdapterSession, tx: unknown): Promise<{ stateVersion: number; zones: Record<string, ZoneState>; fill?: Record<string, { options: { key: string; text: string }[] }> }> => {
+        const isStatic = options.isStatic?.(scopeView) === true;
+          const ctx: Record<string, unknown> = {
+            ...contextBase(session, tx),
+            snapshot: (version: number, values: LoadValues<ViewSpec>, fill?: FillValues<ViewSpec>) => ({ [SNAPSHOT]: { version, values, ...(fill ? { fill } : {}) } }),
+          };
+          // Sprint 11 (ADR-049): a static view's load has no session at all, not even an anonymous one.
+          if (isStatic)
+            Object.defineProperty(ctx, 'session', {
+              get() {
+                throw new Error(`view ${viewId} is static: its load runs once, for everyone, and has no session`);
+              },
+            });
+          const returned = await load.load(ctx as unknown as LoadContext<ViewSpec, unknown>);
+        // A load without a snapshot shows no versioned resource (e.g. a new, empty form): version 0.
+        const { version, values, fill } = isSnapshot(returned) ? returned[SNAPSHOT] : { version: 0, values: returned, fill: undefined };
+        if (!Number.isSafeInteger(version) || version < 0) throw new Error(`view ${viewId}: a version is a non-negative safe integer`);
+        const zones: Record<string, ZoneState> = {};
+        for (const [path, v] of Object.entries(values as Record<string, unknown>)) {
+          if (v === undefined) continue;
+          for (const [zoneId, state] of stateFor(path, v, plainText)) zones[zoneId] = state as ZoneState;
+        }
+        // Fill data: the options every row select of a collection lists (fixed for the page).
+        const filled: Record<string, { options: { key: string; text: string }[] }> = {};
+        for (const [zoneId, zone] of Object.entries(contract.zones)) {
+          const path = zone.row?.options;
+          const list = path ? (fill as Record<string, unknown> | undefined)?.[path] : undefined;
+          if (!path) continue;
+          if (!Array.isArray(list)) throw new Error(`view ${viewId}: the load must give ctx.snapshot(…, …, { "${path}": options }) for the selects of "${zoneId}"`);
+          filled[zoneId] = { options: list.map((o: { key: unknown; label: unknown }) => ({ key: optionKey(o.key, path), text: plainText(o.label) })) };
+        }
+        return { stateVersion: version, zones, ...(Object.keys(filled).length ? { fill: filled } : {}) };
+    };
+
+    const adapter: ServerViewAdapter = {
+      viewId,
+      ...(options.isPublic?.(scopeView) ? { public: true } : {}),
+      mayLoad,
+
+      async load(session) {
+        if (contract.load !== undefined) {
+          if (!mayLoad(session)) throw new Error(`view ${viewId}: this session may not load it (its load policy)`);
+        } else if (!session.userId && !options.isPublic?.(scopeView)) throw new Error(`view ${viewId} needs a signed-in session`);
+        const scope = { viewId: scopeView, userId: session.userId ?? anonymousScope(session.id) };
+        return options.store.read(scope, (tx) => loadIn(session, tx));
+      },
+
+      async handleEvent(session, event) {
+        const definition = defined.events.get(event.event);
+        const spec = contract.events[event.event];
+        if (!definition || !spec) return { ok: false, code: 'VALIDATION', message: framework('unsupported'), recovery: 'none' };
+        if (!session.userId && !options.isPublic?.(scopeView) && spec.policy?.public !== true) return { ok: false, code: 'UNAUTHENTICATED', message: framework('forbidden'), recovery: 'none' };
+        if (!allowedBy(spec.policy, session)) return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: 'none' };
+        const names = spec.fields.map((f) => f.name);
+        // The gateway decoded the inputs by field index; check them against the contract again.
+        if (Object.keys(event.payload).length !== names.length) return { ok: false, code: 'VALIDATION', message: framework('unsupported'), recovery: 'none' };
+        if ((spec.param !== undefined) !== (event.param !== undefined)) return { ok: false, code: 'VALIDATION', message: framework('unsupported'), recovery: 'none' };
+        // Inputs by kind; rows as keyed objects (Sprint 7). Any problem: one generic answer.
+        const input: Record<string, string | Record<string, string>[]> = {};
+        for (const field of spec.fields) {
+          const value = event.payload[field.name];
+          if (field.type === 'rows') {
+            if (!Array.isArray(value)) return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
+            const columns = field.columns ?? [];
+            const rows: Record<string, string>[] = [];
+            const keys = new Set<string>();
+            for (const cells of value as unknown[]) {
+              // Sprint 11 (found by mutation testing): the adapter checks a row's shape itself, as the
+              // gateway's decoder does (exactly one key and one cell per column, a unique item key); a
+              // short row reached the handler with undefined cells and skipped their scope check.
+              if (!Array.isArray(cells) || cells.length !== columns.length + 1 || typeof cells[0] !== 'string' || !ITEM_KEY.test(cells[0]) || keys.has(cells[0])) return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
+              keys.add(cells[0]);
+              const row: Record<string, string> = { key: cells[0] };
+              for (const [c, column] of columns.entries()) {
+                const cell = cells[c + 1] as string;
+                if (inputProblem(column, cell)) return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
+                row[column.name] = cell;
+              }
+              rows.push(row);
+            }
+            input[field.name] = rows;
+          } else {
+            if (typeof value !== 'string' || inputProblem(field, value)) return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
+            input[field.name] = value;
+          }
+        }
+        if (definition.authorize && !(await definition.authorize({ session: { id: session.id, userId: session.userId, ...(session.roles ? { roles: session.roles } : {}) }, param: event.param }))) {
+          return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: 'none' };
+        }
+        /** Object authorization: every id the event carries, against the session's scope. */
+        const scoped = async (tx: unknown): Promise<boolean> => {
+          const byKind = new Map<string, Set<string>>();
+          const add = (kind: string | undefined, id: string | undefined) => {
+            if (!kind || kind === 'local' || id === undefined || id === '') return;
+            const set = byKind.get(kind) ?? new Set();
+            set.add(id);
+            byKind.set(kind, set);
+          };
+          const refs = spec.policy?.refs ?? {};
+          add(refs['param'], event.param);
+          for (const field of spec.fields) {
+            if (field.type === 'rows') for (const row of input[field.name] as Record<string, string>[]) for (const column of field.columns ?? []) add(refs[`${field.name}.${column.name}`], row[column.name]);
+            else add(refs[field.name], input[field.name] as string);
+          }
+          for (const [kind, ids] of byKind) {
+            const fn = options.scopes?.[kind] as ScopeFn<unknown>;
+            const allowed = new Set(await fn(tx, { id: session.id, userId: session.userId, ...(session.roles ? { roles: session.roles } : {}) }, [...ids]));
+            for (const id of ids) if (!allowed.has(id)) return false;
+          }
+          return true;
+        };
+        // An id outside the session's scope is answered exactly like an id that does not exist: a
+        // generic VALIDATION, which says nothing of other scopes (a missing role is FORBIDDEN).
+        const outOfScope: StoredResult = { ok: false, code: 'VALIDATION', message: framework('invalid') };
+        const run = async (tx: unknown, write: boolean): Promise<StoredResult> => {
+          if (!(await scoped(tx))) return outOfScope;
+          const lockCtx = { session: { id: session.id, userId: session.userId }, tx, param: event.param, input, seen: event.stateVersion };
+          if (write && definition.lock) {
+            const locked = await definition.lock(lockCtx);
+            const current = typeof locked === 'number' ? locked : locked.version;
+            const max = typeof locked === 'number' ? current : locked.max;
+            const conflict = definition.compare === 'not-newer' ? current > event.stateVersion || event.stateVersion > max : current !== event.stateVersion;
+            if (conflict) return { ok: false, code: 'STATE_CONFLICT', version: current };
+          }
+          const ctx = {
+            ...changes<ViewSpec>([]),
+            ...contextBase(session, tx),
+            // Sprint 11 (ADR-050): a read's context has no event id.
+            ...(write ? { eventId: event.eventId } : {}),
+            ...(event.throttled ? { throttled: true } : {}),
+            seen: event.stateVersion,
+            param: event.param,
+            reject: (code: RejectCode, message: string | { message: string; args: string[] }): Rejection => ({ [REJECTION]: { code, message: wireText(message) } }),
+          };
+          // Sprint 12 (LUXEL-E055 at run time): reading a read's event id fails loudly instead of giving undefined.
+          const handlerCtx = write ? ctx : withoutEventId(ctx, `${viewId}/${event.event}`);
+          const returned = await definition.handler(input, handlerCtx as unknown as EventContext<ViewSpec, string, unknown>);
+          if (REJECTION in returned) return { ok: false, ...returned[REJECTION] };
+          if (!(CHANGES in returned)) throw new Error(`defineEvent ${viewId}/${event.event}: the handler must return ctx changes or ctx.reject()`);
+          const list = returned[CHANGES];
+          // Sprint 12.3 (C14): the bound on what the answer leaves. A list the answer gives whole, or
+          // that this event carried as its rows input (form rows the browser holds), is counted exactly
+          // from the request and the answer. For an insert into any other list, the server does not hold
+          // the page's list: it runs the view's own load NOW, in this same transaction (it sees what
+          // the handler wrote), and the answer must match that state (the inserted keys in it, the
+          // removed ones not) and the state its bound. Refused before anything is committed. Only
+          // such answers pay this second load; a handler avoids it with ctx.sync.
+          const pending = changesWithinBound(list, rowsHeld(manifest(), event.event, event.payload));
+          if (pending.size) answerMatchesState(manifest(), pending, (await loadIn(session, tx)).zones);
+          const chosen = list.findLast((c) => c.kind === 'version') as { version: number } | undefined;
+          // The version after the answer: the handler's, else the locked resources' after a write,
+          // else the one the person saw.
+          const relocked = !chosen && write && definition.lock ? await definition.lock(lockCtx) : undefined;
+          const version = chosen?.version ?? (relocked === undefined ? event.stateVersion : typeof relocked === 'number' ? relocked : relocked.version);
+          return { ok: true, changes: list, version };
+        };
+        const scope = { viewId: scopeView, userId: session.userId ?? anonymousScope(session.id) };
+        let result: StoredResult;
+        let replayed = false;
+        if (spec.policy?.effect === 'read') {
+          result = await options.store.read(scope, (tx) => run(tx, false), { readOnly: true });
+        } else if (!event.eventId) {
+          // The decoder never lets a write through without an id; a hand-built call could.
+          return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
+        } else {
+          const requestHash = createHash('sha256').update(JSON.stringify([event.event, names.map((n) => event.payload[n]), event.param ?? null, event.stateVersion])).digest('base64url');
+          const outcome = await options.store.write({ ...scope, eventId: event.eventId, requestHash }, (tx) => run(tx, true));
+          if (outcome.kind === 'mismatch') return { ok: false, code: 'IDEMPOTENCY_MISMATCH', message: framework('mismatch'), recovery: 'none' };
+          result = outcome.result;
+          replayed = outcome.replayed;
+        }
+        if (!result.ok) {
+          if (result.code === 'STATE_CONFLICT') return { ok: false, code: 'STATE_CONFLICT', message: framework('conflict'), recovery: 'refresh', stateVersion: result.version };
+          return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
+        }
+        const { ops, navigate, signIn, signOut } = toOps(event.event, result.changes);
+        if (ops.length === 0) ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear' as const, zoneId })));
+        // Sprint 10: a replayed answer never signs in again (the session was opened the first time).
+        return { ok: true, stateVersion: result.version, ops, replayed, ...(navigate ? { navigate } : {}), ...(signIn && !replayed ? { signIn } : {}), ...(signOut ? { endSession: true as const } : {}) };
+      },
+    };
+    BUILT.add(adapter);
+    return adapter;
+  };
+
+  const adapters: ServerViewAdapter[] = [];
+  for (const [viewId, defined] of byView) adapters.push(build(viewId, viewId, options.contract[viewId] as ServerViewContract, defined, () => options.manifest(viewId)));
+  return {
+    adapters,
+    surface: ({ viewId, contractView, zones, manifest }) => {
+      const defined = byView.get(contractView);
+      if (!defined) throw new Error(`surface ${viewId}: view "${contractView}" has no defineEvent/defineLoad`);
+      const base = options.contract[contractView] as ServerViewContract;
+      return build(viewId, contractView, { ...base, zones }, defined, () => manifest);
+    },
+  };
+}
+
+/**
+ * Sprint 12 (LUXEL-E055 at run time, ADR-050): a read has no event id. The build refuses a read handler
+ * whose own text reads it; code it calls (a helper, hand-written bindings) is caught here instead:
+ * reading `eventId` throws a clear error, while `'eventId' in x` stays false and spreads never see it.
+ */
+export function withoutEventId<T extends object>(target: T, label: string): T {
+  return new Proxy(target, {
+    get(t, key, receiver) {
+      if (key === 'eventId')
+        throw new Error(`LUXEL-E055: ${label} is a read, and a read has no event id (VSA 0.9, ADR-050). If another service needs an id, make one (crypto.randomUUID()); check \`'eventId' in event\` first. Writes keep theirs.`);
+      return Reflect.get(t, key, receiver);
+    },
+  });
+}
+
+/* Sprint 12.3 (ADR-061): the server half of screen files. */
+export { screenDefinitions } from './screen-adapter.js';

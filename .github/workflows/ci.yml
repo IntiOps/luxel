@@ -1,0 +1,168 @@
+# CI: lint, unit, conformance, security and E2E on every push to main and every pull request.
+# Actions are pinned by commit SHA (the tag is in the comment). Node is pinned to the version the
+# reproducible build was verified with (Sprint 11); package.json requires >= 22.12.0.
+# Local check of this file: docs/release/ci-local-check.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 26.13.1
+  # The PostgreSQL password below is the documented local-development default (docker-compose.yml);
+  # it protects only a disposable container bound to loopback.
+  DATABASE_URL: postgres://luxel:luxel_local_dev@127.0.0.1:54329/luxel
+  CI: '1'
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - name: typecheck
+        run: npx tsc -b
+
+  unit:
+    name: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      - name: build the framework
+        run: npx tsc -b && npm run bundle -w @luxel-framework/runtime
+      - run: npm run test:unit
+
+  conformance:
+    name: conformance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      # The examples workspace links the framework's binaries, which exist only after the first build.
+      - name: build (framework, then the lab)
+        run: |
+          npx tsc -b
+          npm run bundle -w @luxel-framework/runtime
+          npm --prefix examples ci --no-audit --no-fund
+          npm run build
+      - run: npm run test:conformance
+
+  security:
+    name: security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      - name: build (framework, then the lab)
+        run: |
+          npx tsc -b
+          npm run bundle -w @luxel-framework/runtime
+          npm --prefix examples ci --no-audit --no-fund
+          npm run build
+      # The mXSS test parses hostile values in Chromium, Firefox and WebKit.
+      - name: Playwright browsers (the version in package-lock.json)
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: PostgreSQL (docker compose, 127.0.0.1:54329)
+        run: npm run db:up
+      - run: npm run test:security
+      - run: npm run test:sessions
+      - run: npm run test:consistency
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      - name: build (framework, then the lab)
+        run: |
+          npx tsc -b
+          npm run bundle -w @luxel-framework/runtime
+          npm --prefix examples ci --no-audit --no-fund
+          npm run build
+      - name: Playwright browsers (the version in package-lock.json)
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: PostgreSQL (docker compose, 127.0.0.1:54329)
+        run: npm run db:up
+      - run: npm run test:e2e
+      - run: npm run test:browsers
+      - name: Playwright reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-reports
+          path: |
+            test-results/
+            playwright-report/
+            tests/**/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  create-luxel:
+    name: create-luxel (H-CREATE from packed tarballs)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      - name: build and pack the framework
+        run: |
+          npx tsc -b
+          npm run bundle -w @luxel-framework/runtime
+          npm run pack:local -- --out "$RUNNER_TEMP/packs"
+      # The runner's system libraries for Chromium (not part of the app; the check itself runs the
+      # documented `npx playwright install chromium`).
+      - name: Chromium's system dependencies
+        run: npx playwright install-deps chromium
+      - name: an app from the tarballs, with the documented commands only
+        run: node examples/bench/create-luxel-check.mjs --packs "$RUNNER_TEMP/packs" --work "$RUNNER_TEMP/create-luxel" --out "$RUNNER_TEMP/create-luxel.json"
+      - name: the check's record
+        if: always()
+        run: cat "$RUNNER_TEMP/create-luxel.json" || true

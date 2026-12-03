@@ -1,0 +1,92 @@
+phase0 bench: series=local runs=5 chromium=159.0.8154.6 targets=18
+  run 1/5 01-react-spa: cold FVP 106 ms, 74230 B; warm 3655 B
+  run 1/5 02-react-astro: cold FVP 47 ms, 82509 B; warm 4727 B
+  run 1/5 04-vanilla: cold FVP 51 ms, 11816 B; warm 6369 B
+  run 1/5 05-htmx: cold FVP 18 ms, 24924 B; warm 6282 B
+  run 1/5 05-htmx device-panel: cold FVP 16 ms, 27046 B; warm 8001 B
+  run 1/5 02-react-astro-css: cold FVP 32 ms, 80209 B; warm 6152 B
+  run 1/5 04-vanilla-css: cold FVP 51 ms, 8527 B; warm 5073 B
+  run 1/5 05-htmx-css: cold FVP 18 ms, 21933 B; warm 6279 B
+  run 1/5 05-htmx-css device-panel: cold FVP 16 ms, 22352 B; warm 6699 B
+  run 1/5 03-aegis-dom: cold FVP 48 ms, 15996 B; warm 3882 B
+  run 1/5 03-aegis-dom device-panel: cold FVP 35 ms, 18584 B; warm 4265 B
+  run 1/5 03-aegis-visual: cold FVP 67 ms, 32610 B; warm 2892 B
+  run 1/5 03-aegis-visual device-panel: cold FVP 66 ms, 34909 B; warm 3321 B
+  run 1/5 03-aegis-visual-pure: cold FVP 79 ms, 29897 B; warm 2843 B
+  run 1/5 03-aegis-visual-pure device-panel: cold FVP 68 ms, 32220 B; warm 3274 B
+  run 1/5 03-aegis-dom guide: cold FVP 47 ms, 22473 B; warm 3572 B
+  run 1/5 03-aegis-dom agencies: cold FVP 40 ms, 20366 B; warm 3290 B
+  run 1/5 03-aegis-dom cobranza: cold FVP 40 ms, 20680 B; warm 4653 B
+  run 2/5 01-react-spa: cold FVP 90 ms, 74230 B; warm 3655 B
+  run 2/5 02-react-astro: cold FVP 36 ms, 82510 B; warm 4728 B
+  run 2/5 04-vanilla: cold FVP 64 ms, 11816 B; warm 6369 B
+  run 2/5 05-htmx: cold FVP 18 ms, 24926 B; warm 6285 B
+  run 2/5 05-htmx device-panel: cold FVP 18 ms, 27035 B; warm 7990 B
+  run 2/5 02-react-astro-css: cold FVP 17 ms, 80208 B; warm 6151 B
+  run 2/5 04-vanilla-css: cold FVP 49 ms, 8527 B; warm 5073 B
+  run 2/5 05-htmx-css: cold FVP 18 ms, 21930 B; warm 6277 B
+  run 2/5 05-htmx-css device-panel: cold FVP 12 ms, 22344 B; warm 6689 B
+  run 2/5 03-aegis-dom: cold FVP 34 ms, 15995 B; warm 3881 B
+  run 2/5 03-aegis-dom device-panel: cold FVP 35 ms, 18564 B; warm 4245 B
+  run 2/5 03-aegis-visual: cold FVP 68 ms, 32610 B; warm 2892 B
+  run 2/5 03-aegis-visual device-panel: cold FVP 68 ms, 34904 B; warm 3316 B
+  run 2/5 03-aegis-visual-pure: cold FVP 65 ms, 29897 B; warm 2843 B
+  run 2/5 03-aegis-visual-pure device-panel: cold FVP 64 ms, 32212 B; warm 3266 B
+  run 2/5 03-aegis-dom guide: cold FVP 66 ms, 22478 B; warm 3579 B
+  run 2/5 03-aegis-dom agencies: cold FVP 36 ms, 20370 B; warm 3293 B
+  run 2/5 03-aegis-dom cobranza: cold FVP 39 ms, 20682 B; warm 4651 B
+  run 3/5 01-react-spa: cold FVP 90 ms, 74230 B; warm 3655 B
+  run 3/5 02-react-astro: cold FVP 32 ms, 82509 B; warm 4727 B
+  run 3/5 04-vanilla: cold FVP 52 ms, 11816 B; warm 6369 B
+  run 3/5 05-htmx: cold FVP 18 ms, 24925 B; warm 6283 B
+  run 3/5 05-htmx device-panel: cold FVP 15 ms, 27032 B; warm 7986 B
+  run 3/5 02-react-astro-css: cold FVP 15 ms, 80206 B; warm 6149 B
+  run 3/5 04-vanilla-css: cold FVP 64 ms, 8527 B; warm 5073 B
+  run 3/5 05-htmx-css: cold FVP 17 ms, 21931 B; warm 6279 B
+  run 3/5 05-htmx-css device-panel: cold FVP 15 ms, 22333 B; warm 6679 B
+  run 3/5 03-aegis-dom: cold FVP 33 ms, 15990 B; warm 3876 B
+  run 3/5 03-aegis-dom device-panel: cold FVP 35 ms, 18571 B; warm 4252 B
+  run 3/5 03-aegis-visual: cold FVP 65 ms, 32611 B; warm 2893 B
+  run 3/5 03-aegis-visual device-panel: cold FVP 67 ms, 34895 B; warm 3307 B
+  run 3/5 03-aegis-visual-pure: cold FVP 66 ms, 29898 B; warm 2844 B
+  run 3/5 03-aegis-visual-pure device-panel: cold FVP 66 ms, 32204 B; warm 3258 B
+  run 3/5 03-aegis-dom guide: cold FVP 49 ms, 22473 B; warm 3575 B
+  run 3/5 03-aegis-dom agencies: cold FVP 38 ms, 20369 B; warm 3295 B
+  run 3/5 03-aegis-dom cobranza: cold FVP 40 ms, 20682 B; warm 4650 B
+  run 4/5 01-react-spa: cold FVP 88 ms, 74230 B; warm 3655 B
+  run 4/5 02-react-astro: cold FVP 33 ms, 82510 B; warm 4728 B
+  run 4/5 04-vanilla: cold FVP 66 ms, 11816 B; warm 6369 B
+  run 4/5 05-htmx: cold FVP 16 ms, 24930 B; warm 6288 B
+  run 4/5 05-htmx device-panel: cold FVP 16 ms, 27016 B; warm 7972 B
+  run 4/5 02-react-astro-css: cold FVP 27 ms, 80210 B; warm 6153 B
+  run 4/5 04-vanilla-css: cold FVP 51 ms, 8527 B; warm 5073 B
+  run 4/5 05-htmx-css: cold FVP 18 ms, 21934 B; warm 6279 B
+  run 4/5 05-htmx-css device-panel: cold FVP 18 ms, 22329 B; warm 6674 B
+  run 4/5 03-aegis-dom: cold FVP 46 ms, 15997 B; warm 3883 B
+  run 4/5 03-aegis-dom device-panel: cold FVP 34 ms, 18562 B; warm 4243 B
+  run 4/5 03-aegis-visual: cold FVP 68 ms, 32611 B; warm 2893 B
+  run 4/5 03-aegis-visual device-panel: cold FVP 52 ms, 34887 B; warm 3299 B
+  run 4/5 03-aegis-visual-pure: cold FVP 51 ms, 29898 B; warm 2844 B
+  run 4/5 03-aegis-visual-pure device-panel: cold FVP 66 ms, 32195 B; warm 3249 B
+  run 4/5 03-aegis-dom guide: cold FVP 50 ms, 22482 B; warm 3583 B
+  run 4/5 03-aegis-dom agencies: cold FVP 38 ms, 20371 B; warm 3294 B
+  run 4/5 03-aegis-dom cobranza: cold FVP 39 ms, 20681 B; warm 4651 B
+  run 5/5 01-react-spa: cold FVP 106 ms, 74230 B; warm 3655 B
+  run 5/5 02-react-astro: cold FVP 33 ms, 82510 B; warm 4728 B
+  run 5/5 04-vanilla: cold FVP 52 ms, 11816 B; warm 6369 B
+  run 5/5 05-htmx: cold FVP 18 ms, 24924 B; warm 6286 B
+  run 5/5 05-htmx device-panel: cold FVP 18 ms, 27023 B; warm 7973 B
+  run 5/5 02-react-astro-css: cold FVP 16 ms, 80208 B; warm 6151 B
+  run 5/5 04-vanilla-css: cold FVP 51 ms, 8527 B; warm 5073 B
+  run 5/5 05-htmx-css: cold FVP 20 ms, 21932 B; warm 6279 B
+  run 5/5 05-htmx-css device-panel: cold FVP 19 ms, 22328 B; warm 6678 B
+  run 5/5 03-aegis-dom: cold FVP 35 ms, 15997 B; warm 3882 B
+  run 5/5 03-aegis-dom device-panel: cold FVP 35 ms, 18565 B; warm 4248 B
+  run 5/5 03-aegis-visual: cold FVP 68 ms, 32611 B; warm 2893 B
+  run 5/5 03-aegis-visual device-panel: cold FVP 51 ms, 34887 B; warm 3298 B
+  run 5/5 03-aegis-visual-pure: cold FVP 66 ms, 29898 B; warm 2844 B
+  run 5/5 03-aegis-visual-pure device-panel: cold FVP 51 ms, 32195 B; warm 3249 B
+  run 5/5 03-aegis-dom guide: cold FVP 49 ms, 22477 B; warm 3578 B
+  run 5/5 03-aegis-dom agencies: cold FVP 40 ms, 20369 B; warm 3292 B
+  run 5/5 03-aegis-dom cobranza: cold FVP 39 ms, 20681 B; warm 4651 B
+wrote examples/bench/results/sprint7/phase0-local.json and phase0-local.csv (20.2 min, commit e69ebe5c17205438e157377e34693d2db8d14dc6 + uncommitted changes)

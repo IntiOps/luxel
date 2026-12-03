@@ -1,0 +1,16 @@
+{
+  "description": "0.9: a write must carry its event id (idempotency)",
+  "message": [
+    "0.9.0",
+    "transfer",
+    0,
+    3,
+    [
+      "Ana",
+      "1.00"
+    ]
+  ],
+  "viewToken": "v2.k1.tpa0dx.tpa12x.iuyy70P3ASdyCzEPKTjLYQ",
+  "expect": "for a write",
+  "wire": "0.9 (Sprint 11, ADR-050): a read event (read: true in the manifest) carries no event id"
+}

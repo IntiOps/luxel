@@ -1,0 +1,10 @@
+✔ H-ERRORS: 26 React mistakes, each with code, file:line:column, explanation and alternative (161.00284ms)
+✔ H-ERRORS: a fetch in a view never reaches the network at build time; the globals are restored after (16.159979ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 281.783519

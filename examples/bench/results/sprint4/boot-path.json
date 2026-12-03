@@ -1,0 +1,369 @@
+{
+  "meta": {
+    "date": "2026-11-29T15:41:31.127Z",
+    "commit": "9917266c6e1ad05839494194d56c64f3eba8d263",
+    "dirty": false,
+    "runs": 5,
+    "throttle": {
+      "latency": 150,
+      "downloadThroughput": 209715.2,
+      "uploadThroughput": 96000,
+      "cpu": 4
+    },
+    "chromium": "159.0.8154.6"
+  },
+  "results": {
+    "dom | sequential (no preload)": {
+      "p50": {
+        "ttfb": 150.59999999403954,
+        "documentEnd": 156.8999999910593,
+        "runtimeStart": 200.29999999701977,
+        "runtimeEnd": 450.90000000596046,
+        "manifestStart": 467.5,
+        "manifestEnd": 637,
+        "stateStart": 468.20000000298023,
+        "stateEnd": 629.5,
+        "stateRequests": 1,
+        "mounted": 647,
+        "fcp": 688
+      },
+      "preloadWarnings": [],
+      "samples": [
+        {
+          "ttfb": 150.5,
+          "documentEnd": 156.8999999910593,
+          "runtimeStart": 197.8999999910593,
+          "runtimeEnd": 449.79999999701977,
+          "manifestStart": 467.5,
+          "manifestEnd": 636.7999999970198,
+          "stateStart": 468.19999998807907,
+          "stateEnd": 629.5,
+          "stateRequests": 1,
+          "mounted": 647,
+          "fcp": 688,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.69999998807907,
+          "documentEnd": 157.5,
+          "runtimeStart": 205.59999999403954,
+          "runtimeEnd": 457.29999999701977,
+          "manifestStart": 472.69999998807907,
+          "manifestEnd": 643.5,
+          "stateStart": 472.79999999701977,
+          "stateEnd": 636.3999999910593,
+          "stateRequests": 1,
+          "mounted": 652.7999999970198,
+          "fcp": 688,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.59999999403954,
+          "documentEnd": 157.40000000596046,
+          "runtimeStart": 198,
+          "runtimeEnd": 450.90000000596046,
+          "manifestStart": 466.70000000298023,
+          "manifestEnd": 637,
+          "stateStart": 467.40000000596046,
+          "stateEnd": 629.4000000059605,
+          "stateRequests": 1,
+          "mounted": 645.4000000059605,
+          "fcp": 680,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.59999999403954,
+          "documentEnd": 156.29999999701977,
+          "runtimeStart": 201.5,
+          "runtimeEnd": 450.79999999701977,
+          "manifestStart": 466.79999999701977,
+          "manifestEnd": 636.2000000029802,
+          "stateStart": 468.20000000298023,
+          "stateEnd": 629.5,
+          "stateRequests": 1,
+          "mounted": 645.0999999940395,
+          "fcp": 688,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.5,
+          "documentEnd": 156.8999999910593,
+          "runtimeStart": 200.29999999701977,
+          "runtimeEnd": 451.09999999403954,
+          "manifestStart": 469.8999999910593,
+          "manifestEnd": 643,
+          "stateStart": 470.8999999910593,
+          "stateEnd": 635.7999999970198,
+          "stateRequests": 1,
+          "mounted": 652.8999999910593,
+          "fcp": 696,
+          "preloadWarnings": []
+        }
+      ]
+    },
+    "dom | preload runtime + manifest + state": {
+      "p50": {
+        "ttfb": 150.6000000089407,
+        "documentEnd": 156.59999999403954,
+        "runtimeStart": 197.59999999403954,
+        "runtimeEnd": 471.70000000298023,
+        "manifestStart": 198.29999999701977,
+        "manifestEnd": 400.3999999910593,
+        "stateStart": 198.29999999701977,
+        "stateEnd": 379.40000000596046,
+        "stateRequests": 1,
+        "mounted": 500.5,
+        "fcp": 552
+      },
+      "preloadWarnings": [],
+      "samples": [
+        {
+          "ttfb": 150.70000000298023,
+          "documentEnd": 156.70000000298023,
+          "runtimeStart": 197.3999999910593,
+          "runtimeEnd": 471.70000000298023,
+          "manifestStart": 197.5,
+          "manifestEnd": 400.3999999910593,
+          "stateStart": 197.5,
+          "stateEnd": 378.20000000298023,
+          "stateRequests": 1,
+          "mounted": 500.5,
+          "fcp": 552,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.70000000298023,
+          "documentEnd": 156.5,
+          "runtimeStart": 214,
+          "runtimeEnd": 486.29999999701977,
+          "manifestStart": 214.79999999701977,
+          "manifestEnd": 406.8999999910593,
+          "stateStart": 215.20000000298023,
+          "stateEnd": 393.79999999701977,
+          "stateRequests": 1,
+          "mounted": 549,
+          "fcp": 612,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.6000000089407,
+          "documentEnd": 156.80000001192093,
+          "runtimeStart": 202.80000001192093,
+          "runtimeEnd": 478.80000001192093,
+          "manifestStart": 203.40000000596046,
+          "manifestEnd": 400.30000001192093,
+          "stateStart": 203.40000000596046,
+          "stateEnd": 385.6000000089407,
+          "stateRequests": 1,
+          "mounted": 508.80000001192093,
+          "fcp": 568,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.5,
+          "documentEnd": 156.40000000596046,
+          "runtimeStart": 197.59999999403954,
+          "runtimeEnd": 471.09999999403954,
+          "manifestStart": 198.29999999701977,
+          "manifestEnd": 400.59999999403954,
+          "stateStart": 198.29999999701977,
+          "stateEnd": 379.40000000596046,
+          "stateRequests": 1,
+          "mounted": 496.5,
+          "fcp": 548,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.59999999403954,
+          "documentEnd": 156.59999999403954,
+          "runtimeStart": 196.79999999701977,
+          "runtimeEnd": 471.3999999910593,
+          "manifestStart": 197,
+          "manifestEnd": 399.79999999701977,
+          "stateStart": 197,
+          "stateEnd": 379.19999998807907,
+          "stateRequests": 1,
+          "mounted": 498.79999999701977,
+          "fcp": 552,
+          "preloadWarnings": []
+        }
+      ]
+    },
+    "visual | sequential (no preload)": {
+      "p50": {
+        "ttfb": 150.69999998807907,
+        "documentEnd": 156.69999998807907,
+        "runtimeStart": 201,
+        "runtimeEnd": 458,
+        "manifestStart": 474.3999999910593,
+        "manifestEnd": 643.7999999970198,
+        "stateStart": 475.3999999910593,
+        "stateEnd": 636.4000000059605,
+        "stateRequests": 1,
+        "mounted": 821.2999999970198,
+        "fcp": 688
+      },
+      "preloadWarnings": [],
+      "samples": [
+        {
+          "ttfb": 150.69999998807907,
+          "documentEnd": 156.8999999910593,
+          "runtimeStart": 201,
+          "runtimeEnd": 458.19999998807907,
+          "manifestStart": 474.3999999910593,
+          "manifestEnd": 643.6999999880791,
+          "stateStart": 475.3999999910593,
+          "stateEnd": 636.2999999970198,
+          "stateRequests": 1,
+          "mounted": 821.2999999970198,
+          "fcp": 688,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.70000000298023,
+          "documentEnd": 156.6000000089407,
+          "runtimeStart": 203.90000000596046,
+          "runtimeEnd": 458.20000000298023,
+          "manifestStart": 476.30000001192093,
+          "manifestEnd": 650.7000000029802,
+          "stateStart": 477.5,
+          "stateEnd": 644.2000000029802,
+          "stateRequests": 1,
+          "mounted": 829.5,
+          "fcp": 696,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.5,
+          "documentEnd": 156.70000000298023,
+          "runtimeStart": 204.70000000298023,
+          "runtimeEnd": 458,
+          "manifestStart": 474.40000000596046,
+          "manifestEnd": 644.1000000089407,
+          "stateStart": 475.40000000596046,
+          "stateEnd": 637.2999999970198,
+          "stateRequests": 1,
+          "mounted": 814,
+          "fcp": 684,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.69999998807907,
+          "documentEnd": 156.69999998807907,
+          "runtimeStart": 199.19999998807907,
+          "runtimeEnd": 451.19999998807907,
+          "manifestStart": 467.59999999403954,
+          "manifestEnd": 635.7999999970198,
+          "stateStart": 468.29999999701977,
+          "stateEnd": 630.1999999880791,
+          "stateRequests": 1,
+          "mounted": 807.3999999910593,
+          "fcp": 676,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.59999999403954,
+          "documentEnd": 156.5,
+          "runtimeStart": 196.5,
+          "runtimeEnd": 450.5,
+          "manifestStart": 468.29999999701977,
+          "manifestEnd": 643.7999999970198,
+          "stateStart": 469.40000000596046,
+          "stateEnd": 636.4000000059605,
+          "stateRequests": 1,
+          "mounted": 830.5,
+          "fcp": 688,
+          "preloadWarnings": []
+        }
+      ]
+    },
+    "visual | preload runtime + manifest + state": {
+      "p50": {
+        "ttfb": 150.59999999403954,
+        "documentEnd": 156.59999999403954,
+        "runtimeStart": 202.79999999701977,
+        "runtimeEnd": 478.79999999701977,
+        "manifestStart": 203.5,
+        "manifestEnd": 400.6000000089407,
+        "stateStart": 203.5,
+        "stateEnd": 386.09999999403954,
+        "stateRequests": 1,
+        "mounted": 679.2000000029802,
+        "fcp": 568
+      },
+      "preloadWarnings": [],
+      "samples": [
+        {
+          "ttfb": 150.59999999403954,
+          "documentEnd": 156.8999999910593,
+          "runtimeStart": 202,
+          "runtimeEnd": 479.3999999910593,
+          "manifestStart": 202.59999999403954,
+          "manifestEnd": 400.20000000298023,
+          "stateStart": 202.59999999403954,
+          "stateEnd": 387,
+          "stateRequests": 1,
+          "mounted": 679.2000000029802,
+          "fcp": 572,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.6000000089407,
+          "documentEnd": 156.70000000298023,
+          "runtimeStart": 198.70000000298023,
+          "runtimeEnd": 472.40000000596046,
+          "manifestStart": 199.5,
+          "manifestEnd": 400.6000000089407,
+          "stateStart": 199.5,
+          "stateEnd": 378.79999999701977,
+          "stateRequests": 1,
+          "mounted": 665.5,
+          "fcp": 552,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.59999999403954,
+          "documentEnd": 156.40000000596046,
+          "runtimeStart": 202.79999999701977,
+          "runtimeEnd": 478.79999999701977,
+          "manifestStart": 203.70000000298023,
+          "manifestEnd": 406.79999999701977,
+          "stateStart": 203.79999999701977,
+          "stateEnd": 386.09999999403954,
+          "stateRequests": 1,
+          "mounted": 672.2000000029802,
+          "fcp": 564,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.5,
+          "documentEnd": 156.59999999403954,
+          "runtimeStart": 204.90000000596046,
+          "runtimeEnd": 479.29999999701977,
+          "manifestStart": 205,
+          "manifestEnd": 407.29999999701977,
+          "stateStart": 205,
+          "stateEnd": 386.40000000596046,
+          "stateRequests": 1,
+          "mounted": 708.7999999970198,
+          "fcp": 576,
+          "preloadWarnings": []
+        },
+        {
+          "ttfb": 150.79999999701977,
+          "documentEnd": 156.59999999403954,
+          "runtimeStart": 203.29999999701977,
+          "runtimeEnd": 478.59999999403954,
+          "manifestStart": 203.5,
+          "manifestEnd": 399.79999999701977,
+          "stateStart": 203.5,
+          "stateEnd": 386,
+          "stateRequests": 1,
+          "mounted": 687.3999999910593,
+          "fcp": 568,
+          "preloadWarnings": []
+        }
+      ]
+    }
+  }
+}

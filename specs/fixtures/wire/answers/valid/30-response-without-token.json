@@ -1,0 +1,15 @@
+{
+  "description": "0.4: an answer without viewToken (the client keeps its token)",
+  "migratedFrom": "valid/30-response-without-token.json (0.5 EventResponse)",
+  "message": [
+    5,
+    [
+      [
+        0,
+        {
+          "t": "$1.00"
+        }
+      ]
+    ]
+  ]
+}

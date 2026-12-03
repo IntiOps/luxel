@@ -1,0 +1,69 @@
+{
+  "lab": {
+    "agencies.json": {
+      "jsonDepth": 12,
+      "elements": 5
+    },
+    "cobranza-en.json": {
+      "jsonDepth": 8,
+      "elements": 3
+    },
+    "cobranza.json": {
+      "jsonDepth": 8,
+      "elements": 3
+    },
+    "corrections.json": {
+      "jsonDepth": 12,
+      "elements": 5
+    },
+    "dashboard.json": {
+      "jsonDepth": 12,
+      "elements": 5
+    },
+    "device-panel.json": {
+      "jsonDepth": 6,
+      "elements": 2
+    },
+    "guide.json": {
+      "jsonDepth": 12,
+      "elements": 5
+    },
+    "login.json": {
+      "jsonDepth": 9,
+      "elements": 4
+    },
+    "secure-transfer.json": {
+      "jsonDepth": 10,
+      "elements": 4
+    },
+    "transactions.json": {
+      "jsonDepth": 12,
+      "elements": 5
+    }
+  },
+  "limits": {
+    "maxExtensionDepth": 40,
+    "renderDomElements": 16,
+    "before": {
+      "maxExtensionDepth": 12,
+      "renderDomElements": 8
+    }
+  },
+  "gridPanelTable": {
+    "wrappers": 3,
+    "jsonDepth": 18,
+    "elements": 8,
+    "compiles": true,
+    "sprint8Limit": "refused (depth > 12)"
+  },
+  "tooDeep": {
+    "wrappers": 14,
+    "code": "AEGIS-E050",
+    "message": "The layout nests more than 16 elements (at root.children[1].children[0].children[0].children[0].children[0].children[0].children[0].children[0].children[0].children[0].children[0].children[0].children[0].children[0].children[0].children[0].children[0])."
+  },
+  "cost": {
+    "everyLabManifestMs": 1.2373,
+    "sixteenElementManifestMs": 0.1232,
+    "note": "per validation, this machine; the runtime does not validate manifests (SRI, ADR-016)"
+  }
+}

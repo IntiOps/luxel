@@ -1,0 +1,18 @@
+{
+  "description": "0.6: inputs are strings (a boolean payload value was valid in 0.5)",
+  "migratedFrom": "valid/13-event-boolean-payload.json (0.5 EventRequest, valid then)",
+  "message": [
+    "0.6.0",
+    "transfer",
+    0,
+    "01JH8Z3Q9V6X2K4M7N5P",
+    3,
+    [
+      true,
+      "1"
+    ]
+  ],
+  "expect": "string",
+  "viewToken": "v2.k1.tpa0dx.tpa12x.iuyy70P3ASdyCzEPKTjLYQ",
+  "wire": "0.8: the view token travels in the Avt header (0.8.1; X-Luxel-View in 0.8.0) (viewToken); the body has no token"
+}

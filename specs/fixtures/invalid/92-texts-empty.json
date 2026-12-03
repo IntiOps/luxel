@@ -1,0 +1,118 @@
+{
+  "description": "0.6: texts, when present, has at least one template",
+  "message": {
+    "vsa": "0.6.0",
+    "type": "StaticManifest",
+    "manifestVersion": "1.0.0",
+    "viewId": "transfer",
+    "title": "Transferencia",
+    "requires": [
+      {
+        "name": "zone.text",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [],
+    "trustDomain": "self",
+    "dataClass": "confidential",
+    "zones": [
+      {
+        "zoneId": "balance",
+        "kind": "money",
+        "label": "Saldo"
+      },
+      {
+        "zoneId": "recipient",
+        "kind": "input",
+        "label": "Destinatario",
+        "input": {
+          "inputType": "text",
+          "maxLength": 80,
+          "required": true
+        }
+      },
+      {
+        "zoneId": "amount",
+        "kind": "input",
+        "label": "Monto",
+        "input": {
+          "inputType": "money",
+          "maxLength": 16,
+          "required": true
+        }
+      },
+      {
+        "zoneId": "go",
+        "kind": "action",
+        "label": "Pagar",
+        "action": {
+          "event": "transfer.submit",
+          "statusZone": "result"
+        }
+      },
+      {
+        "zoneId": "result",
+        "kind": "status"
+      },
+      {
+        "zoneId": "devices",
+        "kind": "collection",
+        "label": "Dispositivos",
+        "collection": {
+          "itemKind": "action",
+          "maxItems": 30,
+          "action": {
+            "event": "device.select",
+            "statusZone": "result"
+          }
+        }
+      },
+      {
+        "zoneId": "restart",
+        "kind": "action",
+        "label": "Reiniciar",
+        "action": {
+          "event": "device.restart",
+          "statusZone": "result"
+        }
+      }
+    ],
+    "events": [
+      {
+        "event": "transfer.submit",
+        "fields": [
+          {
+            "name": "recipient",
+            "type": "text"
+          },
+          {
+            "name": "amount",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "event": "device.select",
+        "fields": [],
+        "param": {
+          "type": "key",
+          "collection": "devices"
+        }
+      },
+      {
+        "event": "device.restart",
+        "fields": []
+      }
+    ],
+    "addresses": [
+      "balance",
+      "recipient",
+      "amount",
+      "go",
+      "result",
+      "devices",
+      "restart"
+    ],
+    "texts": []
+  }
+}

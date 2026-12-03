@@ -1,0 +1,14 @@
+02-react-astro                       p50 3.276 ms  p95 4.574 ms  CPU 2.53 ms/view  2834 B encoded (6792 B decoded)
+03-aegis-dom [slots]                 p50 2.003 ms  p95 2.391 ms  CPU 1 ms/view  2218 B encoded (5469 B decoded)
+03-aegis-dom device-panel [slots]    p50 2.552 ms  p95 2.937 ms  CPU 1.27 ms/view  2489 B encoded (9436 B decoded)
+03-aegis-dom guide                   p50 1.98 ms  p95 2.352 ms  CPU 1.26 ms/view  1826 B encoded (6513 B decoded)
+03-aegis-dom agencies                p50 2.139 ms  p95 2.515 ms  CPU 1.08 ms/view  1588 B encoded (8594 B decoded)
+03-aegis-dom cobranza                p50 3.78 ms  p95 4.344 ms  CPU 1.24 ms/view  2840 B encoded (8858 B decoded)
+02-react-astro                       breakdown p50: send 0.039, session 0.005, query 0.848, compress 0.669, remainder 1.106, total 2.66 ms
+03-aegis-dom [slots]                 breakdown p50: send 0.081, session 0.006, query 0.836, token 0.042, projection 0.064, compress 0.224, remainder 0.099, total 1.352 ms
+03-aegis-dom device-panel [slots]    breakdown p50: send 0.083, session 0.006, query 1.167, token 0.044, projection 0.089, compress 0.252, remainder 0.211, total 1.872 ms
+03-aegis-dom guide                   breakdown p50: send 0.082, session 0.006, query 0.641, token 0.043, projection 0.094, compress 0.214, remainder 0.167, total 1.26 ms
+03-aegis-dom agencies                breakdown p50: send 0.082, session 0.006, query 0.922, token 0.043, projection 0.083, compress 0.2, remainder 0.174, total 1.523 ms
+03-aegis-dom cobranza                breakdown p50: send 0.088, session 0.006, query 2.346, token 0.044, projection 0.1, compress 0.269, remainder 0.19, total 3.066 ms
+Aegis p50 / Astro p50 = 0.611 (informative in Sprint 6)
+wrote examples/bench/results/sprint7/server-cost.json

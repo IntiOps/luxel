@@ -1,0 +1,22 @@
+{
+  "description": "Two set operations, by slot index",
+  "migratedFrom": "valid/09-delta-set.json (0.5 Delta)",
+  "message": [
+    4,
+    [
+      [
+        0,
+        {
+          "t": "$1,234.50"
+        }
+      ],
+      [
+        4,
+        {
+          "s": "s",
+          "t": "Listo."
+        }
+      ]
+    ]
+  ]
+}

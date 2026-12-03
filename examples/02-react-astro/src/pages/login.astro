@@ -1,0 +1,26 @@
+---
+// No island: LoginView is rendered to HTML and its form posts to /login (the
+// shared form handler), so it works with JavaScript disabled. The script below
+// only adds the loading state while the browser submits.
+import Page from '../layouts/Page.astro';
+import LoginView from '@luxel-examples/app-template/views/LoginView';
+
+const session = Astro.locals.session;
+const flash = session.flash;
+session.flash = null;
+---
+
+<Page title="Iniciar sesión">
+  <LoginView csrfToken={session.csrfToken} error={flash?.error ?? null} username={flash?.username ?? ''} />
+  <script>
+    const form = document.querySelector<HTMLFormElement>('form[action="/login"]');
+    form?.addEventListener('submit', () => {
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (!button) return;
+      button.setAttribute('aria-busy', 'true');
+      button.innerHTML = '<span class="spinner" aria-hidden="true"></span>Verificando…';
+      form.querySelectorAll('input').forEach((input) => (input.readOnly = true));
+      setTimeout(() => (button.disabled = true)); // after the submission has started
+    });
+  </script>
+</Page>

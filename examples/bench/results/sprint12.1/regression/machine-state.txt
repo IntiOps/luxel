@@ -1,0 +1,168 @@
+== before lab Block A 2026-12-02T19:05:16+00:00
+48
+Mem:              94           6          85           0           3          87
+2.63 1.71 1.54 3/2440 336312
+%CPU %MEM COMMAND
+40.0  0.0 bash
+17.6  0.0 node-MainThread
+17.0  0.0 esbuild
+ 1.0  0.0 node-MainThread
+ 0.7  0.0 esbuild
+ 0.7  0.0 esbuild
+ 0.6  0.0 esbuild
+== before 4g regression series 2026-12-02T19:34:18+00:00
+48
+Mem:              94           6          85           0           3          87
+1.64 1.50 1.46 2/2430 354840
+%CPU %MEM COMMAND
+ 0.3  0.0 esbuild
+ 0.3  0.0 chrome-headless
+ 0.1  0.0 node-MainThread
+ 0.1  0.0 chrome-headless
+ 0.0  0.0 chrome-headless
+ 0.0  0.0 chrome-headless
+ 0.0  0.0 node-MainThread
+== before 4g regression series (window 7b) 2026-12-02T21:11:20+00:00
+48
+Mem:              94           8          81           0           5          85
+1.07 1.37 1.52 2/2820 382142
+%CPU %MEM COMMAND
+90.0  0.1 chrome-headless
+75.0  0.0 bash
+ 3.1  0.1 chrome-headless
+ 1.8  0.1 node-MainThread
+ 1.6  0.0 chrome-headless
+ 0.5  0.0 chrome-headless
+ 0.2  0.0 chrome-headless
+== before defaults (window 7b) 2026-12-02T21:11:21+00:00
+48
+Mem:              94           8          81           0           5          85
+1.07 1.37 1.52 33/3036 382411
+%CPU %MEM COMMAND
+ 200  0.0 ps
+ 166  0.0 node-MainThread
+ 133  0.0 node-MainThread
+ 133  0.0 node-MainThread
+ 133  0.0 node-MainThread
+ 128  0.0 node-MainThread
+ 128  0.0 node-MainThread
+== before dev reload (window 7b) 2026-12-02T21:11:25+00:00
+48
+Mem:              94           8          81           0           5          85
+1.22 1.40 1.53 3/2881 382518
+%CPU %MEM COMMAND
+93.6  0.1 chrome-headless
+22.3  0.0 node-MainThread
+22.0  0.0 node-MainThread
+21.6  0.0 node-MainThread
+20.6  0.0 node-MainThread
+20.2  0.0 node-MainThread
+20.2  0.0 node-MainThread
+== after (window 7b) 2026-12-02T21:11:57+00:00
+48
+Mem:              94           8          81           0           5          85
+1.06 1.34 1.51 2/2833 383195
+%CPU %MEM COMMAND
+91.3  0.1 chrome-headless
+15.3  0.0 esbuild
+13.3  0.0 chrome-headless
+13.2  0.0 node-MainThread
+ 3.1  0.1 chrome-headless
+ 2.7  0.0 node-MainThread
+ 2.6  0.0 node-MainThread
+== before 4g regression series (window 7b) 2026-12-02T21:12:25+00:00
+48
+Mem:              94           7          82           0           5          87
+1.04 1.32 1.50 2/2582 383258
+%CPU %MEM COMMAND
+ 100  0.0 bash
+85.0  0.1 chrome-headless
+ 7.8  0.0 esbuild
+ 6.7  0.0 chrome-headless
+ 3.2  0.0 node-MainThread
+ 3.1  0.1 chrome-headless
+ 1.8  0.2 node-MainThread
+== before defaults (window 7b) 2026-12-02T21:12:26+00:00
+48
+Mem:              94           7          82           0           5          86
+1.04 1.32 1.50 31/2764 383525
+%CPU %MEM COMMAND
+ 200  0.0 node-MainThread
+ 200  0.0 node-MainThread
+ 175  0.0 node-MainThread
+ 166  0.0 node-MainThread
+ 166  0.0 node-MainThread
+ 150  0.0 node-MainThread
+ 150  0.0 node-MainThread
+== before dev reload (window 7b) 2026-12-02T21:12:30+00:00
+48
+Mem:              94           7          82           0           5          86
+1.04 1.32 1.50 3/2769 383632
+%CPU %MEM COMMAND
+84.8  0.1 chrome-headless
+24.0  0.0 node-MainThread
+23.3  0.0 node-MainThread
+21.4  0.0 node-MainThread
+20.2  0.0 node-MainThread
+20.2  0.0 node-MainThread
+20.0  0.1 node-MainThread
+== after (window 7b) 2026-12-02T21:13:02+00:00
+48
+Mem:              94           7          82           0           5          86
+1.33 1.36 1.51 2/2777 384236
+%CPU %MEM COMMAND
+89.2  0.1 chrome-headless
+15.2  0.0 esbuild
+13.7  0.0 node-MainThread
+13.3  0.0 chrome-headless
+ 4.7  0.0 esbuild
+ 4.0  0.0 chrome-headless
+ 3.1  0.1 chrome-headless
+== before 4g regression series (window 7b) 2026-12-02T21:15:09+00:00
+48
+Mem:              94           8          75           0          12          85
+1.63 1.45 1.52 3/2821 384608
+%CPU %MEM COMMAND
+75.0  0.0 bash
+ 3.1  0.0 chrome-headless
+ 2.9  0.0 chrome-headless
+ 2.8  0.0 esbuild
+ 2.4  0.0 chrome-headless
+ 2.0  0.0 esbuild
+ 1.8  0.0 node-MainThread
+== before defaults (window 7b) 2026-12-03T01:27:42+00:00
+48
+Mem:              94           6          69           0          19          87
+0.91 1.07 1.18 1/2538 455032
+%CPU %MEM COMMAND
+ 0.8  0.0 chrome-headless
+ 0.5  0.0 node-MainThread
+ 0.4  0.0 chrome-headless
+ 0.1  0.0 chrome-headless
+ 0.1  0.0 chrome-headless
+ 0.0  0.0 chrome-headless
+ 0.0  0.0 chrome-headless
+== before dev reload (window 7b) 2026-12-03T01:27:46+00:00
+48
+Mem:              94           6          69           0          19          87
+1.00 1.08 1.19 1/2536 455109
+%CPU %MEM COMMAND
+ 0.8  0.0 chrome-headless
+ 0.5  0.0 node-MainThread
+ 0.4  0.0 chrome-headless
+ 0.1  0.0 chrome-headless
+ 0.1  0.0 chrome-headless
+ 0.0  0.0 chrome-headless
+ 0.0  0.0 chrome-headless
+== after (window 7b) 2026-12-03T01:28:18+00:00
+48
+Mem:              94           6          69           0          19          87
+0.97 1.07 1.18 2/2557 455633
+%CPU %MEM COMMAND
+15.1  0.0 esbuild
+13.0  0.0 node-MainThread
+ 1.5  0.0 node-MainThread
+ 0.8  0.0 chrome-headless
+ 0.5  0.0 esbuild
+ 0.5  0.0 esbuild
+ 0.5  0.0 node-MainThread

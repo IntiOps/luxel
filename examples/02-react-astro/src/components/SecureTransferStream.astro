@@ -1,0 +1,13 @@
+---
+// Control build only (src/streaming/secure-transfer.astro): Scenario A's data read, awaited here
+// instead of in the page's frontmatter, so Astro has already streamed the document's head when it
+// waits for PostgreSQL. Renders exactly what the original page renders in <body>.
+import SecureTransferView from '@luxel-examples/app-template/views/SecureTransferView';
+import { getTransferService } from '../../../shared/server/business.mjs';
+
+const { csrfToken, user } = Astro.locals.session;
+const service = await getTransferService();
+const balanceCents = service ? (await service.getCheckingAccount(user!.id)).balanceCents : null;
+---
+
+{balanceCents === null ? <p>Almacenamiento no configurado (DATABASE_URL).</p> : <SecureTransferView client:load initialBalanceCents={balanceCents} csrfToken={csrfToken} />}

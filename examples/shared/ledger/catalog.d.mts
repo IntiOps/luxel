@@ -1,0 +1,33 @@
+export type SortKey = 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc' | 'description';
+export type MovementStatus = 'posted' | 'pending';
+
+export declare const SPEND_CATEGORIES: readonly string[];
+export declare const CATEGORIES: readonly string[];
+export declare const SORT_LABELS: Readonly<Record<SortKey, string>>;
+export declare const DEFAULT_SORT: SortKey;
+export declare const MAX_QUERY_LENGTH: number;
+export declare const DASHBOARD_POLL_MS: number;
+export declare const STATUS_LABELS: Readonly<Record<MovementStatus, string>>;
+export declare function formatLedgerDate(iso: string): string;
+export declare function formatCount(n: number): string;
+export declare function captionText(count: number): string;
+export declare function summaryText(page: { total: number; page: number; pages: number }): string;
+export declare const TEXT: {
+  readonly dashboardTitle: string;
+  readonly kpiIncome: string;
+  readonly kpiSpend: string;
+  readonly kpiNet: string;
+  readonly recent: string;
+  readonly chart: string;
+  readonly columns: readonly string[];
+  readonly transactionsTitle: string;
+  readonly search: string;
+  readonly searchPlaceholder: string;
+  readonly category: string;
+  readonly allCategories: string;
+  readonly sort: string;
+  readonly apply: string;
+  readonly previous: string;
+  readonly next: string;
+  readonly loading: string;
+};

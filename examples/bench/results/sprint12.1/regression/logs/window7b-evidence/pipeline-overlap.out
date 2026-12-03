@@ -1,0 +1,89 @@
+pipeline start 2026-12-02 16:43:04, end 2026-12-02 16:55:25; sampler entries 213
+target | n with | n without | median with | median without | difference %
+01-react-spa | 1 | 19 | 1435 | 1219 | +17.7
+02-react-astro | 1 | 19 | 374 | 366 | +2.2
+04-vanilla | 1 | 19 | 712 | 587 | +21.3
+05-htmx | 1 | 19 | 371 | 366 | +1.4
+05-htmx device-panel | 0 | 20 | - | - | -
+02-react-astro-css | 0 | 20 | - | - | -
+04-vanilla-css | 0 | 20 | - | - | -
+05-htmx-css | 0 | 20 | - | - | -
+05-htmx-css device-panel | 0 | 20 | - | - | -
+03-luxel-dom | 0 | 20 | - | - | -
+03-luxel-dom device-panel | 0 | 20 | - | - | -
+03-luxel-visual | 0 | 20 | - | - | -
+03-luxel-visual device-panel | 0 | 20 | - | - | -
+03-luxel-visual-pure | 0 | 20 | - | - | -
+03-luxel-visual-pure device-panel | 0 | 20 | - | - | -
+03-luxel-dom guide | 0 | 20 | - | - | -
+03-luxel-dom agencies | 0 | 20 | - | - | -
+03-luxel-dom cobranza | 0 | 20 | - | - | -
+01-react-spa dashboard | 0 | 20 | - | - | -
+01-react-spa transactions | 0 | 20 | - | - | -
+02-react-astro dashboard | 0 | 20 | - | - | -
+02-react-astro transactions | 0 | 20 | - | - | -
+02-react-astro-css dashboard | 0 | 20 | - | - | -
+02-react-astro-css transactions | 0 | 20 | - | - | -
+04-vanilla dashboard | 0 | 20 | - | - | -
+04-vanilla transactions | 0 | 20 | - | - | -
+04-vanilla-css dashboard | 0 | 20 | - | - | -
+04-vanilla-css transactions | 0 | 20 | - | - | -
+05-htmx dashboard | 0 | 20 | - | - | -
+05-htmx transactions | 0 | 20 | - | - | -
+05-htmx-css dashboard | 0 | 20 | - | - | -
+05-htmx-css transactions | 0 | 20 | - | - | -
+03-luxel-dom dashboard | 0 | 20 | - | - | -
+03-luxel-dom transactions | 0 | 20 | - | - | -
+01-react-spa dashboard @30ms | 0 | 20 | - | - | -
+01-react-spa transactions @30ms | 0 | 20 | - | - | -
+01-react-spa @30ms | 1 | 19 | 1496 | 1269 | +17.9
+02-react-astro dashboard @30ms | 1 | 19 | 556 | 473 | +17.5
+02-react-astro transactions @30ms | 1 | 19 | 496 | 482 | +2.9
+02-react-astro @30ms | 1 | 19 | 456 | 435 | +4.8
+02-react-astro-css dashboard @30ms | 1 | 19 | 302 | 249 | +21.3
+02-react-astro-css transactions @30ms | 1 | 19 | 298 | 262 | +13.7
+02-react-astro-css @30ms | 1 | 19 | 327 | 228 | +43.4
+04-vanilla dashboard @30ms | 1 | 19 | 662 | 660 | +0.3
+04-vanilla transactions @30ms | 1 | 19 | 686 | 670 | +2.4
+04-vanilla @30ms | 1 | 19 | 671 | 637 | +5.3
+04-vanilla-css dashboard @30ms | 1 | 19 | 801 | 669 | +19.7
+04-vanilla-css transactions @30ms | 1 | 19 | 705 | 666 | +5.9
+04-vanilla-css @30ms | 1 | 19 | 710 | 641 | +10.8
+05-htmx dashboard @30ms | 1 | 19 | 483 | 425 | +13.6
+05-htmx transactions @30ms | 1 | 19 | 440 | 425 | +3.5
+05-htmx @30ms | 1 | 19 | 419 | 401 | +4.5
+05-htmx-css dashboard @30ms | 1 | 19 | 271 | 235 | +15.3
+05-htmx-css transactions @30ms | 1 | 19 | 295 | 221 | +33.5
+05-htmx-css @30ms | 1 | 19 | 224 | 226 | -0.9
+03-luxel-dom dashboard @30ms | 1 | 19 | 327 | 299 | +9.4
+03-luxel-dom transactions @30ms | 1 | 19 | 365 | 302 | +20.9
+03-luxel-dom @30ms | 1 | 19 | 314 | 261 | +20.3
+03-luxel-dom guide @30ms | 1 | 19 | 311 | 284 | +9.5
+03-luxel-dom agencies @30ms | 1 | 19 | 307 | 267 | +15.0
+01-react-spa dashboard @100ms | 1 | 19 | 1563 | 1361 | +14.8
+01-react-spa transactions @100ms | 1 | 19 | 1464 | 1381 | +6.0
+01-react-spa @100ms | 1 | 19 | 1455 | 1340 | +8.6
+02-react-astro dashboard @100ms | 1 | 19 | 648 | 542 | +19.6
+02-react-astro transactions @100ms | 1 | 19 | 625 | 556 | +12.4
+02-react-astro @100ms | 1 | 19 | 549 | 507 | +8.3
+02-react-astro-css dashboard @100ms | 1 | 19 | 338 | 323 | +4.6
+02-react-astro-css transactions @100ms | 1 | 19 | 358 | 331 | +8.2
+02-react-astro-css @100ms | 1 | 19 | 323 | 296 | +9.1
+04-vanilla dashboard @100ms | 1 | 19 | 827 | 729 | +13.4
+04-vanilla transactions @100ms | 1 | 19 | 864 | 739 | +16.9
+04-vanilla @100ms | 1 | 19 | 760 | 713 | +6.6
+04-vanilla-css dashboard @100ms | 1 | 19 | 856 | 738 | +16.0
+04-vanilla-css transactions @100ms | 1 | 19 | 801 | 736 | +8.8
+04-vanilla-css @100ms | 1 | 19 | 797 | 712 | +11.9
+05-htmx dashboard @100ms | 1 | 19 | 516 | 499 | +3.4
+05-htmx transactions @100ms | 1 | 19 | 534 | 490 | +9.0
+05-htmx @100ms | 1 | 19 | 489 | 475 | +2.9
+05-htmx-css dashboard @100ms | 1 | 19 | 319 | 299 | +6.7
+05-htmx-css transactions @100ms | 1 | 19 | 340 | 302 | +12.6
+05-htmx-css @100ms | 1 | 19 | 281 | 276 | +1.8
+03-luxel-dom dashboard @100ms | 1 | 19 | 390 | 370 | +5.4
+03-luxel-dom transactions @100ms | 1 | 19 | 434 | 371 | +17.0
+03-luxel-dom @100ms | 1 | 19 | 355 | 334 | +6.3
+03-luxel-dom guide @100ms | 1 | 19 | 358 | 350 | +2.3
+03-luxel-dom agencies @100ms | 1 | 19 | 364 | 343 | +6.1
+targets whose two medians differ by more than 3 %: 45 of 86

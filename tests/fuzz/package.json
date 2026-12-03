@@ -1,0 +1,9 @@
+{
+  "name": "luxel-fuzz",
+  "private": true,
+  "description": "Sprint 11 (SEC-FUZZ-DIFF): the coverage-guided fuzzer, kept out of the framework's workspaces and lockfile.",
+  "type": "module",
+  "devDependencies": {
+    "@jazzer.js/core": "4.0.0"
+  }
+}

@@ -1,0 +1,59 @@
+// Decision 15: which universal runtime modules a view needs in a variant, from the runtime's own
+// layout (runtime-manifest.json). Shared by the host (what a page loads) and luxel check (the JS
+// budget of each page): one function, so what is checked is what is served.
+import type { Capability, StaticManifest } from '@luxel-framework/protocol';
+
+export interface RuntimeLayout {
+  renderers: Record<string, { capability: string; module: string; zones: Record<string, string>; inputs?: Record<string, string>; unfilled?: string; capabilities?: Record<string, string> }>;
+  profiles: Record<string, { module: string }>;
+}
+
+export interface RuntimeModuleInfo {
+  file: string;
+  sha256: string;
+  integrity: string;
+  bytes: number;
+  brotli: number;
+  provides: Capability[];
+}
+
+export interface RuntimeShipment extends RuntimeLayout {
+  protocol: string;
+  modules: Record<string, RuntimeModuleInfo>;
+}
+
+export interface VariantSettings {
+  renderer: string;
+  profile?: string;
+  projection?: 'slots';
+}
+
+/**
+ * `load`: the modules in the page (core first); `onDemand`: only through the import map, for the
+ * manifest's declared fallback on a page the server did not fill for it.
+ */
+export function modulesFor(manifest: Pick<StaticManifest, 'zones' | 'fallbacks'> & Partial<Pick<StaticManifest, 'requires'>>, variant: VariantSettings, layout: RuntimeLayout): { load: string[]; onDemand: string[] } {
+  const renderer = layout.renderers[variant.renderer];
+  if (!renderer) throw new Error(`variant renderer "${variant.renderer}" is not one the runtime provides`);
+  const kinds = [...new Set(manifest.zones.map((z) => z.kind))];
+  // Sprint 7: an input type may need its own module too (the options of a select: "forms").
+  const inputTypes = [...new Set(manifest.zones.flatMap((z) => (z.input ? [z.input.inputType] : [])))];
+  // Sprint 8: a required capability may have its own module too (refresh.poll: "poll").
+  const required = (manifest.requires ?? []).map((c) => c.name);
+  const needs = (r: RuntimeLayout['renderers'][string], filled: boolean) => [
+    r.module,
+    ...kinds.flatMap((k) => (r.zones[k] ? [r.zones[k] as string] : [])),
+    ...inputTypes.flatMap((t) => (r.inputs?.[t] ? [r.inputs[t] as string] : [])),
+    ...required.flatMap((c) => (r.capabilities?.[c] ? [r.capabilities[c] as string] : [])),
+    ...(!filled && r.unfilled ? [r.unfilled] : []),
+  ];
+  const profile = variant.profile ? layout.profiles[variant.profile] : undefined;
+  const load = [...new Set(['core', ...needs(renderer, variant.projection === 'slots'), ...(profile ? [profile.module] : [])])];
+  const onDemand = new Set<string>();
+  for (const fallback of manifest.fallbacks ?? []) {
+    if (fallback.capability !== renderer.capability) continue;
+    const other = Object.values(layout.renderers).find((r) => r.capability === fallback.use);
+    for (const m of other ? needs(other, false) : []) if (!load.includes(m)) onDemand.add(m);
+  }
+  return { load, onDemand: [...onDemand] };
+}

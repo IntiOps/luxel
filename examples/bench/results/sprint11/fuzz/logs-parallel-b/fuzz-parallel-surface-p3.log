@@ -1,0 +1,43 @@
+INFO: using inputs from: /work/luxel/tests/fuzz/corpus/surface
+Dictionary: 4 entries
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 20261204
+INFO: Loaded 15 modules   (2205 inline 8-bit counters): 512 [0x7fe2603e5010, 0x7fe2603e5210), 53 [0x15890e60, 0x15890e95), 45 [0x15890c60, 0x15890c8d), 33 [0x159fe3d0, 0x159fe3f1), 29 [0x159fe470, 0x159fe48d), 23 [0x159fe640, 0x159fe657), 95 [0x159fe850, 0x159fe8af), 31 [0x159fe980, 0x159fe99f), 94 [0x159fea70, 0x159feace), 418 [0x15a30660, 0x15a30802), 244 [0x159f7ad0, 0x159f7bc4), 41 [0x159f7d00, 0x159f7d29), 90 [0x159f7d60, 0x159f7dba), 192 [0x159fceb0, 0x159fcf70), 305 [0x1585cde0, 0x1585cf11), 
+INFO: Loaded 15 PC tables (2205 PCs): 512 [0x158423e0,0x158443e0), 53 [0x157d2400,0x157d2750), 45 [0x15819ef0,0x1581a1c0), 33 [0x159cfb40,0x159cfd50), 29 [0x15850740,0x15850910), 23 [0x159fe6b0,0x159fe820), 95 [0x159fc260,0x159fc850), 31 [0x158ad420,0x158ad610), 94 [0x15a30040,0x15a30620), 418 [0x159f60a0,0x159f7ac0), 244 [0x15866660,0x158675a0), 41 [0x1589c800,0x1589ca90), 90 [0x159fc8e0,0x159fce80), 192 [0x1585c1d0,0x1585cdd0), 305 [0x15a28000,0x15a29310), 
+INFO:      281 files found in /work/luxel/tests/fuzz/corpus/surface
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 281 min: 2b max: 214b total: 10020b rss: 225Mb
+#282	INITED cov: 439 ft: 1105 corp: 119/2703b exec/s: 0 rss: 236Mb
+#2048	pulse  cov: 439 ft: 1105 corp: 119/2703b lim: 222 exec/s: 1024 rss: 237Mb
+#4096	pulse  cov: 439 ft: 1105 corp: 119/2703b lim: 243 exec/s: 1024 rss: 245Mb
+#8192	pulse  cov: 439 ft: 1105 corp: 119/2703b lim: 289 exec/s: 1024 rss: 245Mb
+#16384	pulse  cov: 439 ft: 1105 corp: 119/2703b lim: 369 exec/s: 1092 rss: 275Mb
+#32768	pulse  cov: 439 ft: 1105 corp: 119/2703b lim: 531 exec/s: 1024 rss: 275Mb
+#65536	pulse  cov: 439 ft: 1105 corp: 119/2703b lim: 855 exec/s: 1024 rss: 278Mb
+#131072	pulse  cov: 439 ft: 1105 corp: 119/2703b lim: 1506 exec/s: 1057 rss: 278Mb
+#262144	pulse  cov: 439 ft: 1105 corp: 119/2703b lim: 2815 exec/s: 1092 rss: 278Mb
+#524288	pulse  cov: 439 ft: 1105 corp: 119/2703b lim: 4096 exec/s: 1137 rss: 278Mb
+#991378	REDUCE cov: 439 ft: 1105 corp: 119/2702b lim: 4096 exec/s: 1140 rss: 278Mb L: 20/208 MS: 3 CopyPart-CopyPart-EraseBytes-
+#1048576	pulse  cov: 439 ft: 1105 corp: 119/2702b lim: 4096 exec/s: 1142 rss: 278Mb
+#1142331	REDUCE cov: 439 ft: 1105 corp: 119/2700b lim: 4096 exec/s: 1142 rss: 278Mb L: 33/208 MS: 1 EraseBytes-
+#1974902	NEW    cov: 439 ft: 1107 corp: 120/2748b lim: 4096 exec/s: 1150 rss: 278Mb L: 48/208 MS: 4 ChangeByte-CrossOver-ChangeBit-ChangeByte-
+#1976359	REDUCE cov: 439 ft: 1107 corp: 120/2740b lim: 4096 exec/s: 1151 rss: 278Mb L: 40/208 MS: 1 EraseBytes-
+#2097152	pulse  cov: 439 ft: 1107 corp: 120/2740b lim: 4096 exec/s: 1151 rss: 278Mb
+#2430378	REDUCE cov: 439 ft: 1107 corp: 120/2738b lim: 4096 exec/s: 1149 rss: 278Mb L: 51/208 MS: 2 InsertByte-EraseBytes-
+#2444187	REDUCE cov: 439 ft: 1107 corp: 120/2736b lim: 4096 exec/s: 1149 rss: 278Mb L: 38/208 MS: 2 ChangeByte-EraseBytes-
+#2554265	REDUCE cov: 439 ft: 1107 corp: 120/2734b lim: 4096 exec/s: 1151 rss: 278Mb L: 26/208 MS: 4 ChangeBit-InsertByte-ChangeBinInt-EraseBytes-
+#2810119	REDUCE cov: 439 ft: 1107 corp: 120/2733b lim: 4096 exec/s: 1151 rss: 278Mb L: 30/208 MS: 2 ChangeByte-EraseBytes-
+#3137345	REDUCE cov: 439 ft: 1107 corp: 120/2727b lim: 4096 exec/s: 1153 rss: 278Mb L: 20/208 MS: 1 EraseBytes-
+#4194304	pulse  cov: 439 ft: 1107 corp: 120/2727b lim: 4096 exec/s: 1166 rss: 278Mb
+#4198437	DONE   cov: 439 ft: 1107 corp: 120/2727b lim: 4096 exec/s: 1165 rss: 278Mb
+Done 4198437 runs in 3601 second(s)
+stat::number_of_executed_units: 4198437
+stat::average_exec_per_sec:     1165
+stat::new_units_added:          9
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              278
+(node:1266) Warning: Accessing non-existent property 'default' of module exports inside circular dependency
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1266) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+exit 0
+times 58m22.727s 1m11.658s

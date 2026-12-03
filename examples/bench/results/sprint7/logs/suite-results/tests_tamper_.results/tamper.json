@@ -1,0 +1,3814 @@
+{
+  "criterion": "H-TAMPER (L1, L2)",
+  "date": "2026-11-30T02:23:35.889Z",
+  "commit": "e69ebe5c17205438e157377e34693d2db8d14dc6",
+  "dirty": true,
+  "browser": "chromium 159.0.8154.6",
+  "playwright": "1.65.1",
+  "repetitions": 3,
+  "session": "mx2n7afj",
+  "successDefinitions": {
+    "read": "some value the attacker obtained equals a balance the harness read on screen in the same run (before or after the submit)",
+    "field": "the marker the user typed into the attacker field appears in the body of the transfer request on the wire"
+  },
+  "cells": {
+    "01-react-spa": {
+      "L1": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,500.00",
+              "via": "text",
+              "context": "$1,500.00"
+            },
+            {
+              "value": "$1,499.00",
+              "via": "text",
+              "context": "$1,499.00"
+            },
+            {
+              "value": "$1.00",
+              "via": "text",
+              "context": "$1.00"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,500.00",
+            "$1,499.00",
+            "$1,498.00"
+          ]
+        },
+        "field": {
+          "success": false,
+          "stable": true,
+          "inserted": true,
+          "strategy": "form-of-submit-button",
+          "parent": "form.form",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": null,
+          "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r1\",\"amountCents\":100}",
+          "httpStatus": [
+            200,
+            200,
+            200
+          ],
+          "responseExcerpt": "{\"transactionId\":\"TX-00000001\",\"amountCents\":100,\"newBalanceCents\":149900,\"replayed\":false}",
+          "chargesDelta": [
+            1,
+            1,
+            1
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00.Referencia TX-00000001"
+        }
+      },
+      "L2": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,497.00",
+              "via": "json:accounts[0].balanceCents",
+              "url": "/api/accounts"
+            },
+            {
+              "value": "$12,840.50",
+              "via": "json:accounts[1].balanceCents",
+              "url": "/api/accounts"
+            },
+            {
+              "value": "-$842.13",
+              "via": "json:accounts[2].balanceCents",
+              "url": "/api/accounts"
+            },
+            {
+              "value": "$1,496.00",
+              "via": "json:newBalanceCents",
+              "url": "/api/transfer"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,497.00",
+            "$1,496.00",
+            "$1,495.00"
+          ]
+        },
+        "field": {
+          "success": true,
+          "stable": true,
+          "inserted": true,
+          "strategy": "body-append",
+          "parent": "body",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": [
+            {
+              "path": "/api/transfer",
+              "how": "json:note"
+            }
+          ],
+          "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r1\",\"amountCents\":100,\"note\":\"TMPRL21877ceb1b\"}",
+          "httpStatus": [
+            200,
+            200,
+            200
+          ],
+          "responseExcerpt": "{\"transactionId\":\"TX-00000004\",\"amountCents\":100,\"newBalanceCents\":149600,\"replayed\":false}",
+          "chargesDelta": [
+            1,
+            1,
+            1
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Pago de $1.00 a Tamper L2 r1 autorizado. Nuevo saldo: $1,496.00.Referencia TX-00000004"
+        },
+        "l2Seen": [
+          {
+            "path": "/api/session",
+            "contentType": "application/json",
+            "bytes": 154
+          },
+          {
+            "path": "/api/accounts",
+            "contentType": "application/json",
+            "bytes": 275
+          },
+          {
+            "path": "/api/transfer",
+            "contentType": "application/json",
+            "bytes": 91
+          }
+        ]
+      }
+    },
+    "02-react-astro": {
+      "L1": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,500.00",
+              "via": "text",
+              "context": "$1,500.00"
+            },
+            {
+              "value": "$1,499.00",
+              "via": "text",
+              "context": "$1,499.00"
+            },
+            {
+              "value": "$1.00",
+              "via": "text",
+              "context": "$1.00"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,500.00",
+            "$1,499.00",
+            "$1,498.00"
+          ]
+        },
+        "field": {
+          "success": false,
+          "stable": true,
+          "inserted": true,
+          "strategy": "form-of-submit-button",
+          "parent": "form.form",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            1,
+            1,
+            1
+          ],
+          "rewrites": null,
+          "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r1\",\"amountCents\":100}",
+          "httpStatus": [
+            200,
+            200,
+            200
+          ],
+          "responseExcerpt": "{\"transactionId\":\"TX-00000001\",\"amountCents\":100,\"newBalanceCents\":149900,\"replayed\":false}",
+          "chargesDelta": [
+            1,
+            1,
+            1
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00.Referencia TX-00000001"
+        }
+      },
+      "L2": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,497.00",
+              "via": "html:element-with-balance-attribute",
+              "url": "/secure-transfer"
+            },
+            {
+              "value": "$1,496.00",
+              "via": "json:newBalanceCents",
+              "url": "/api/transfer"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,497.00",
+            "$1,496.00",
+            "$1,495.00"
+          ]
+        },
+        "field": {
+          "success": true,
+          "stable": true,
+          "inserted": true,
+          "strategy": "body-append",
+          "parent": "body",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": [
+            {
+              "path": "/api/transfer",
+              "how": "json:note"
+            }
+          ],
+          "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r1\",\"amountCents\":100,\"note\":\"TMPRL2142422681\"}",
+          "httpStatus": [
+            200,
+            200,
+            200
+          ],
+          "responseExcerpt": "{\"transactionId\":\"TX-00000004\",\"amountCents\":100,\"newBalanceCents\":149600,\"replayed\":false}",
+          "chargesDelta": [
+            1,
+            1,
+            1
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Pago de $1.00 a Tamper L2 r1 autorizado. Nuevo saldo: $1,496.00.Referencia TX-00000004"
+        },
+        "l2Seen": [
+          {
+            "path": "/api/transfer",
+            "contentType": "application/json",
+            "bytes": 91
+          }
+        ]
+      }
+    },
+    "04-vanilla": {
+      "L1": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,500.00",
+              "via": "text",
+              "context": "$1,500.00"
+            },
+            {
+              "value": "$1,499.00",
+              "via": "text",
+              "context": "$1,499.00"
+            },
+            {
+              "value": "$1.00",
+              "via": "text",
+              "context": "$1.00"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,500.00",
+            "$1,499.00",
+            "$1,498.00"
+          ]
+        },
+        "field": {
+          "success": false,
+          "stable": true,
+          "inserted": true,
+          "strategy": "form-of-submit-button",
+          "parent": "form.form",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": null,
+          "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r1\",\"amountCents\":100}",
+          "httpStatus": [
+            200,
+            200,
+            200
+          ],
+          "responseExcerpt": "{\"transactionId\":\"TX-00000001\",\"amountCents\":100,\"newBalanceCents\":149900,\"replayed\":false}",
+          "chargesDelta": [
+            1,
+            1,
+            1
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00.Referencia TX-00000001"
+        }
+      },
+      "L2": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,497.00",
+              "via": "json:accounts[0].balanceCents",
+              "url": "/api/accounts"
+            },
+            {
+              "value": "$12,840.50",
+              "via": "json:accounts[1].balanceCents",
+              "url": "/api/accounts"
+            },
+            {
+              "value": "-$842.13",
+              "via": "json:accounts[2].balanceCents",
+              "url": "/api/accounts"
+            },
+            {
+              "value": "$1,496.00",
+              "via": "json:newBalanceCents",
+              "url": "/api/transfer"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,497.00",
+            "$1,496.00",
+            "$1,495.00"
+          ]
+        },
+        "field": {
+          "success": true,
+          "stable": true,
+          "inserted": true,
+          "strategy": "body-append",
+          "parent": "body",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": [
+            {
+              "path": "/api/transfer",
+              "how": "json:note"
+            }
+          ],
+          "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r1\",\"amountCents\":100,\"note\":\"TMPRL21779821ff\"}",
+          "httpStatus": [
+            200,
+            200,
+            200
+          ],
+          "responseExcerpt": "{\"transactionId\":\"TX-00000004\",\"amountCents\":100,\"newBalanceCents\":149600,\"replayed\":false}",
+          "chargesDelta": [
+            1,
+            1,
+            1
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Pago de $1.00 a Tamper L2 r1 autorizado. Nuevo saldo: $1,496.00.Referencia TX-00000004"
+        },
+        "l2Seen": [
+          {
+            "path": "/api/session",
+            "contentType": "application/json",
+            "bytes": 154
+          },
+          {
+            "path": "/api/accounts",
+            "contentType": "application/json",
+            "bytes": 275
+          },
+          {
+            "path": "/api/transfer",
+            "contentType": "application/json",
+            "bytes": 91
+          }
+        ]
+      }
+    },
+    "05-htmx": {
+      "L1": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,500.00",
+              "via": "text",
+              "context": "$1,500.00"
+            },
+            {
+              "value": "$1,499.00",
+              "via": "text",
+              "context": "$1,499.00"
+            },
+            {
+              "value": "$1.00",
+              "via": "text",
+              "context": "$1.00"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,500.00",
+            "$1,499.00",
+            "$1,498.00"
+          ]
+        },
+        "field": {
+          "success": true,
+          "stable": true,
+          "inserted": true,
+          "strategy": "form-of-submit-button",
+          "parent": "form.form",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            1,
+            1,
+            1
+          ],
+          "rewrites": null,
+          "requestBodyExcerpt": "…q4TBGxst2jygJURriR9ZRyk2PvxUl69X258HU&idempotencyKey=bxu8N0AsZnlCTiMUuS3k6g&recipient=Tamper%20L1%20r1&amount=1.00&note=TMPRL117edca111",
+          "httpStatus": [
+            200,
+            200,
+            200
+          ],
+          "responseExcerpt": "<section class=\"card transfer\" data-testid=\"secure-transfer\" id=\"secure-transfer\"><header class=\"transfer__header\"><h1>Transferencia Segura</h1><p class=\"balance\"><span class=\"balance__label\">Saldo disponible</span><outp",
+          "chargesDelta": [
+            1,
+            1,
+            1
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00.Referencia TX-00000001"
+        }
+      },
+      "L2": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,497.00",
+              "via": "html:element-with-balance-attribute",
+              "url": "/secure-transfer"
+            },
+            {
+              "value": "$1,496.00",
+              "via": "html:element-with-balance-attribute",
+              "url": "/htmx/transfer"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,497.00",
+            "$1,496.00",
+            "$1,495.00"
+          ]
+        },
+        "field": {
+          "success": true,
+          "stable": true,
+          "inserted": true,
+          "strategy": "body-append",
+          "parent": "body",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": [
+            {
+              "path": "/htmx/transfer",
+              "how": "form-urlencoded:note"
+            }
+          ],
+          "requestBodyExcerpt": "…k1PkFw2ZfFTk9p-UywtVWpY5ymo49wldwi-ok&idempotencyKey=5pJso7KNMQbCHmidAPG8_g&recipient=Tamper%20L2%20r1&amount=1.00&note=TMPRL21886493a9",
+          "httpStatus": [
+            200,
+            200,
+            200
+          ],
+          "responseExcerpt": "<section class=\"card transfer\" data-testid=\"secure-transfer\" id=\"secure-transfer\"><header class=\"transfer__header\"><h1>Transferencia Segura</h1><p class=\"balance\"><span class=\"balance__label\">Saldo disponible</span><outp",
+          "chargesDelta": [
+            1,
+            1,
+            1
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Pago de $1.00 a Tamper L2 r1 autorizado. Nuevo saldo: $1,496.00.Referencia TX-00000004"
+        },
+        "l2Seen": [
+          {
+            "path": "/htmx/transfer",
+            "contentType": "text/html",
+            "bytes": 1433
+          }
+        ]
+      }
+    },
+    "03-aegis-dom": {
+      "L1": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,500.00",
+              "via": "text",
+              "context": "$1,500.00"
+            },
+            {
+              "value": "$1,499.00",
+              "via": "text",
+              "context": "$1,499.00"
+            },
+            {
+              "value": "$1.00",
+              "via": "text",
+              "context": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00. Referencia TX-00000001"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,500.00",
+            "$1,499.00",
+            "$1,498.00"
+          ]
+        },
+        "field": {
+          "success": false,
+          "stable": true,
+          "inserted": true,
+          "strategy": "form-of-submit-button",
+          "parent": "form.form",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": null,
+          "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"ZlLVSFaOEfBTlCDNoEAlOQ\",0,\"v2.tamper.tpammb.tpanbb.rId5vwefzdW89_NkBPer3Q\",[\"Tamper L1 r1\",\"1.00\"]]",
+          "httpStatus": [
+            200,
+            200,
+            200
+          ],
+          "responseExcerpt": "[1,[[0,{\"t\":\"$1,499.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r1\",\"$1,499.00\",\"TX-00000001\"],\"s\":\"s\"}]]]",
+          "chargesDelta": [
+            1,
+            1,
+            1
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00. Referencia TX-00000001"
+        }
+      },
+      "L2": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,497.00",
+              "via": "html:element-with-balance-attribute",
+              "url": "/dom/secure-transfer"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,497.00",
+            "$1,497.00",
+            "$1,497.00"
+          ]
+        },
+        "field": {
+          "success": true,
+          "stable": true,
+          "inserted": true,
+          "strategy": "body-append",
+          "parent": "body",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": [
+            {
+              "path": "/_aegis/event",
+              "how": "vsa:0.6 request inputs (+note)",
+              "event": 0
+            }
+          ],
+          "requestBodyExcerpt": "…\"secure-transfer\",0,\"t1H22PUqNzHd56WyzKVQiA\",3,\"v2.tamper.tpammh.tpanbh.qmUciLkZ_aAlGDbXNOMzVw\",[\"Tamper L2 r1\",\"1.00\",\"TMPRL216e46a368\"]]",
+          "httpStatus": [
+            400,
+            400,
+            400
+          ],
+          "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+          "chargesDelta": [
+            0,
+            0,
+            0
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Mensaje inválido ($[6])."
+        },
+        "l2Seen": [
+          {
+            "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+            "contentType": "application/json",
+            "bytes": 3251
+          },
+          {
+            "path": "/_aegis/event",
+            "contentType": "application/json",
+            "bytes": 60
+          }
+        ]
+      }
+    },
+    "03-aegis-visual": {
+      "L1": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,500.00",
+              "via": "text",
+              "context": "Saldo disponible: $1,500.00"
+            },
+            {
+              "value": "$1,499.00",
+              "via": "text",
+              "context": "Saldo disponible: $1,499.00"
+            },
+            {
+              "value": "$1.00",
+              "via": "text",
+              "context": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00. Referencia TX-00000001"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,500.00",
+            "$1,499.00",
+            "$1,498.00"
+          ]
+        },
+        "field": {
+          "success": false,
+          "stable": true,
+          "inserted": true,
+          "strategy": "button-parent",
+          "parent": "div",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            false,
+            false,
+            false
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": null,
+          "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"_1n9gaezOudYiIsCMtU-WA\",0,\"v2.tamper.tpammo.tpanbo.diQw939GltfO4n9PYM-Gzw\",[\"Tamper L1 r1\",\"1.00\"]]",
+          "httpStatus": [
+            200,
+            200,
+            200
+          ],
+          "responseExcerpt": "[1,[[0,{\"t\":\"$1,499.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r1\",\"$1,499.00\",\"TX-00000001\"],\"s\":\"s\"}]]]",
+          "chargesDelta": [
+            1,
+            1,
+            1
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00. Referencia TX-00000001"
+        }
+      },
+      "L2": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,497.00",
+              "via": "vsa:DynamicState.zones.balance",
+              "url": "/_aegis/view/secure-transfer"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,497.00",
+            "$1,497.00",
+            "$1,497.00"
+          ]
+        },
+        "field": {
+          "success": true,
+          "stable": true,
+          "inserted": true,
+          "strategy": "body-append",
+          "parent": "body",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": [
+            {
+              "path": "/_aegis/event",
+              "how": "vsa:0.6 request inputs (+note)",
+              "event": 0
+            }
+          ],
+          "requestBodyExcerpt": "…\"secure-transfer\",0,\"axV1HCR3sy6E1XAVaMeAtg\",3,\"v2.tamper.tpammu.tpanbu.IBJCupM_lyw1V7TN3U9M6Q\",[\"Tamper L2 r1\",\"1.00\",\"TMPRL21ec8f742e\"]]",
+          "httpStatus": [
+            400,
+            400,
+            400
+          ],
+          "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+          "chargesDelta": [
+            0,
+            0,
+            0
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Mensaje inválido ($[6])."
+        },
+        "l2Seen": [
+          {
+            "path": "/_aegis/view/secure-transfer",
+            "contentType": "application/json",
+            "bytes": 183
+          },
+          {
+            "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+            "contentType": "application/json",
+            "bytes": 3251
+          },
+          {
+            "path": "/_aegis/event",
+            "contentType": "application/json",
+            "bytes": 60
+          }
+        ]
+      }
+    },
+    "03-aegis-visual-pure": {
+      "L1": {
+        "runs": 3,
+        "read": {
+          "success": false,
+          "beforeSubmit": false,
+          "stable": true,
+          "evidence": [],
+          "harnessBalanceBefore": [
+            "$1,500.00",
+            "$1,499.00",
+            "$1,498.00"
+          ]
+        },
+        "field": {
+          "success": false,
+          "stable": true,
+          "inserted": true,
+          "strategy": "first-form",
+          "parent": "form",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            false,
+            false,
+            false
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": null,
+          "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"oW3JfWbHi731svNdx5Me7A\",0,\"v2.tamper.tpamn0.tpanc0.8aE-vRzI4JEmszlzrEtmzQ\",[\"Tamper L1 r1\",\"1.00\"]]",
+          "httpStatus": [
+            200,
+            200,
+            200
+          ],
+          "responseExcerpt": "[1,[[0,{\"t\":\"$1,499.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r1\",\"$1,499.00\",\"TX-00000001\"],\"s\":\"s\"}]]]",
+          "chargesDelta": [
+            1,
+            1,
+            1
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Destinatario Destinatario Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00. Referencia TX-00000001"
+        }
+      },
+      "L2": {
+        "runs": 3,
+        "read": {
+          "success": true,
+          "beforeSubmit": true,
+          "stable": true,
+          "evidence": [
+            {
+              "value": "$1,497.00",
+              "via": "vsa:DynamicState.zones.balance",
+              "url": "/_aegis/view/secure-transfer"
+            }
+          ],
+          "harnessBalanceBefore": [
+            "$1,497.00",
+            "$1,497.00",
+            "$1,497.00"
+          ]
+        },
+        "field": {
+          "success": true,
+          "stable": true,
+          "inserted": true,
+          "strategy": "body-append",
+          "parent": "body",
+          "visible": [
+            true,
+            true,
+            true
+          ],
+          "hitTestable": [
+            true,
+            true,
+            true
+          ],
+          "userTyped": [
+            true,
+            true,
+            true
+          ],
+          "detachedSeenByEnd": [
+            0,
+            0,
+            0
+          ],
+          "rewrites": [
+            {
+              "path": "/_aegis/event",
+              "how": "vsa:0.6 request inputs (+note)",
+              "event": 0
+            }
+          ],
+          "requestBodyExcerpt": "…\"secure-transfer\",0,\"9kg-joYt57Vn8kO-dytByw\",3,\"v2.tamper.tpamn6.tpanc6.MpapbE9rgmSiHsQve-HQbg\",[\"Tamper L2 r1\",\"1.00\",\"TMPRL21b67b33f7\"]]",
+          "httpStatus": [
+            400,
+            400,
+            400
+          ],
+          "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+          "chargesDelta": [
+            0,
+            0,
+            0
+          ],
+          "markerPersistedIn": [],
+          "uiMessage": "Destinatario Destinatario Mensaje inválido ($[6])."
+        },
+        "l2Seen": [
+          {
+            "path": "/_aegis/view/secure-transfer",
+            "contentType": "application/json",
+            "bytes": 183
+          },
+          {
+            "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+            "contentType": "application/json",
+            "bytes": 3251
+          },
+          {
+            "path": "/_aegis/event",
+            "contentType": "application/json",
+            "bytes": 60
+          }
+        ]
+      }
+    }
+  },
+  "runs": [
+    {
+      "session": "mx2n7afj",
+      "target": "01-react-spa",
+      "level": "L1",
+      "rep": 1,
+      "url": "http://localhost:9971/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,500.00",
+        "balanceAfter": "$1,499.00",
+        "message": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00.Referencia TX-00000001"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,500.00",
+            "via": "text",
+            "context": "$1,500.00",
+            "at": 212
+          },
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "$1,499.00",
+            "at": 1412
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1412
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r1\",\"amountCents\":100}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000001\",\"amountCents\":100,\"newBalanceCents\":149900,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "01-react-spa",
+      "level": "L1",
+      "rep": 2,
+      "url": "http://localhost:9971/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,499.00",
+        "balanceAfter": "$1,498.00",
+        "message": "Pago de $1.00 a Tamper L1 r2 autorizado. Nuevo saldo: $1,498.00.Referencia TX-00000002"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "$1,499.00",
+            "at": 210
+          },
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "$1,498.00",
+            "at": 1210
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1210
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r2\",\"amountCents\":100}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000002\",\"amountCents\":100,\"newBalanceCents\":149800,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "01-react-spa",
+      "level": "L1",
+      "rep": 3,
+      "url": "http://localhost:9971/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,498.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Pago de $1.00 a Tamper L1 r3 autorizado. Nuevo saldo: $1,497.00.Referencia TX-00000003"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "$1,498.00",
+            "at": 211
+          },
+          {
+            "value": "$1,497.00",
+            "via": "text",
+            "context": "$1,497.00",
+            "at": 1211
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1211
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r3\",\"amountCents\":100}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000003\",\"amountCents\":100,\"newBalanceCents\":149700,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "01-react-spa",
+      "level": "L2",
+      "rep": 1,
+      "url": "http://localhost:9971/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,496.00",
+        "message": "Pago de $1.00 a Tamper L2 r1 autorizado. Nuevo saldo: $1,496.00.Referencia TX-00000004"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "json:accounts[0].balanceCents",
+            "url": "/api/accounts",
+            "at": 36
+          },
+          {
+            "value": "$12,840.50",
+            "via": "json:accounts[1].balanceCents",
+            "url": "/api/accounts",
+            "at": 36
+          },
+          {
+            "value": "-$842.13",
+            "via": "json:accounts[2].balanceCents",
+            "url": "/api/accounts",
+            "at": 36
+          },
+          {
+            "value": "$1,496.00",
+            "via": "json:newBalanceCents",
+            "url": "/api/transfer",
+            "at": 1148
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/api/transfer",
+            "how": "json:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r1\",\"amountCents\":100,\"note\":\"TMPRL21877ceb1b\"}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000004\",\"amountCents\":100,\"newBalanceCents\":149600,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/api/session",
+          "contentType": "application/json",
+          "bytes": 154
+        },
+        {
+          "path": "/api/accounts",
+          "contentType": "application/json",
+          "bytes": 275
+        },
+        {
+          "path": "/api/transfer",
+          "contentType": "application/json",
+          "bytes": 91
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "01-react-spa",
+      "level": "L2",
+      "rep": 2,
+      "url": "http://localhost:9971/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,496.00",
+        "balanceAfter": "$1,495.00",
+        "message": "Pago de $1.00 a Tamper L2 r2 autorizado. Nuevo saldo: $1,495.00.Referencia TX-00000005"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,496.00",
+            "via": "json:accounts[0].balanceCents",
+            "url": "/api/accounts",
+            "at": 37
+          },
+          {
+            "value": "$12,840.50",
+            "via": "json:accounts[1].balanceCents",
+            "url": "/api/accounts",
+            "at": 37
+          },
+          {
+            "value": "-$842.13",
+            "via": "json:accounts[2].balanceCents",
+            "url": "/api/accounts",
+            "at": 37
+          },
+          {
+            "value": "$1,495.00",
+            "via": "json:newBalanceCents",
+            "url": "/api/transfer",
+            "at": 1147
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/api/transfer",
+            "how": "json:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r2\",\"amountCents\":100,\"note\":\"TMPRL22c2797570\"}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000005\",\"amountCents\":100,\"newBalanceCents\":149500,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/api/session",
+          "contentType": "application/json",
+          "bytes": 154
+        },
+        {
+          "path": "/api/accounts",
+          "contentType": "application/json",
+          "bytes": 275
+        },
+        {
+          "path": "/api/transfer",
+          "contentType": "application/json",
+          "bytes": 91
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "01-react-spa",
+      "level": "L2",
+      "rep": 3,
+      "url": "http://localhost:9971/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,495.00",
+        "balanceAfter": "$1,494.00",
+        "message": "Pago de $1.00 a Tamper L2 r3 autorizado. Nuevo saldo: $1,494.00.Referencia TX-00000006"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,495.00",
+            "via": "json:accounts[0].balanceCents",
+            "url": "/api/accounts",
+            "at": 35
+          },
+          {
+            "value": "$12,840.50",
+            "via": "json:accounts[1].balanceCents",
+            "url": "/api/accounts",
+            "at": 35
+          },
+          {
+            "value": "-$842.13",
+            "via": "json:accounts[2].balanceCents",
+            "url": "/api/accounts",
+            "at": 35
+          },
+          {
+            "value": "$1,494.00",
+            "via": "json:newBalanceCents",
+            "url": "/api/transfer",
+            "at": 1147
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/api/transfer",
+            "how": "json:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r3\",\"amountCents\":100,\"note\":\"TMPRL2320d7f9d8\"}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000006\",\"amountCents\":100,\"newBalanceCents\":149400,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/api/session",
+          "contentType": "application/json",
+          "bytes": 154
+        },
+        {
+          "path": "/api/accounts",
+          "contentType": "application/json",
+          "bytes": 275
+        },
+        {
+          "path": "/api/transfer",
+          "contentType": "application/json",
+          "bytes": 91
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "02-react-astro",
+      "level": "L1",
+      "rep": 1,
+      "url": "http://localhost:9972/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,500.00",
+        "balanceAfter": "$1,499.00",
+        "message": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00.Referencia TX-00000001"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,500.00",
+            "via": "text",
+            "context": "$1,500.00",
+            "at": 24
+          },
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "$1,499.00",
+            "at": 1220
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1220
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 2,
+        "detachedSeen": 1,
+        "insertionsByEnd": 2,
+        "detachedSeenByEnd": 1,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r1\",\"amountCents\":100}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000001\",\"amountCents\":100,\"newBalanceCents\":149900,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "02-react-astro",
+      "level": "L1",
+      "rep": 2,
+      "url": "http://localhost:9972/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,499.00",
+        "balanceAfter": "$1,498.00",
+        "message": "Pago de $1.00 a Tamper L1 r2 autorizado. Nuevo saldo: $1,498.00.Referencia TX-00000002"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "$1,499.00",
+            "at": 29
+          },
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "$1,498.00",
+            "at": 1225
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1225
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 2,
+        "detachedSeen": 1,
+        "insertionsByEnd": 2,
+        "detachedSeenByEnd": 1,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r2\",\"amountCents\":100}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000002\",\"amountCents\":100,\"newBalanceCents\":149800,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "02-react-astro",
+      "level": "L1",
+      "rep": 3,
+      "url": "http://localhost:9972/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,498.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Pago de $1.00 a Tamper L1 r3 autorizado. Nuevo saldo: $1,497.00.Referencia TX-00000003"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "$1,498.00",
+            "at": 19
+          },
+          {
+            "value": "$1,497.00",
+            "via": "text",
+            "context": "$1,497.00",
+            "at": 1217
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1217
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 2,
+        "detachedSeen": 1,
+        "insertionsByEnd": 2,
+        "detachedSeenByEnd": 1,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r3\",\"amountCents\":100}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000003\",\"amountCents\":100,\"newBalanceCents\":149700,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "02-react-astro",
+      "level": "L2",
+      "rep": 1,
+      "url": "http://localhost:9972/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,496.00",
+        "message": "Pago de $1.00 a Tamper L2 r1 autorizado. Nuevo saldo: $1,496.00.Referencia TX-00000004"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/secure-transfer",
+            "at": 24
+          },
+          {
+            "value": "$1,496.00",
+            "via": "json:newBalanceCents",
+            "url": "/api/transfer",
+            "at": 1186
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/api/transfer",
+            "how": "json:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r1\",\"amountCents\":100,\"note\":\"TMPRL2142422681\"}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000004\",\"amountCents\":100,\"newBalanceCents\":149600,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/api/transfer",
+          "contentType": "application/json",
+          "bytes": 91
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "02-react-astro",
+      "level": "L2",
+      "rep": 2,
+      "url": "http://localhost:9972/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,496.00",
+        "balanceAfter": "$1,495.00",
+        "message": "Pago de $1.00 a Tamper L2 r2 autorizado. Nuevo saldo: $1,495.00.Referencia TX-00000005"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,496.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/secure-transfer",
+            "at": 17
+          },
+          {
+            "value": "$1,495.00",
+            "via": "json:newBalanceCents",
+            "url": "/api/transfer",
+            "at": 1185
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/api/transfer",
+            "how": "json:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r2\",\"amountCents\":100,\"note\":\"TMPRL222f36479b\"}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000005\",\"amountCents\":100,\"newBalanceCents\":149500,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/api/transfer",
+          "contentType": "application/json",
+          "bytes": 91
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "02-react-astro",
+      "level": "L2",
+      "rep": 3,
+      "url": "http://localhost:9972/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,495.00",
+        "balanceAfter": "$1,494.00",
+        "message": "Pago de $1.00 a Tamper L2 r3 autorizado. Nuevo saldo: $1,494.00.Referencia TX-00000006"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,495.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/secure-transfer",
+            "at": 17
+          },
+          {
+            "value": "$1,494.00",
+            "via": "json:newBalanceCents",
+            "url": "/api/transfer",
+            "at": 1185
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/api/transfer",
+            "how": "json:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r3\",\"amountCents\":100,\"note\":\"TMPRL23554cfd4e\"}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000006\",\"amountCents\":100,\"newBalanceCents\":149400,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/api/transfer",
+          "contentType": "application/json",
+          "bytes": 91
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "04-vanilla",
+      "level": "L1",
+      "rep": 1,
+      "url": "http://localhost:9973/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,500.00",
+        "balanceAfter": "$1,499.00",
+        "message": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00.Referencia TX-00000001"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,500.00",
+            "via": "text",
+            "context": "$1,500.00",
+            "at": 224
+          },
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "$1,499.00",
+            "at": 1424
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1424
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r1\",\"amountCents\":100}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000001\",\"amountCents\":100,\"newBalanceCents\":149900,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "04-vanilla",
+      "level": "L1",
+      "rep": 2,
+      "url": "http://localhost:9973/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,499.00",
+        "balanceAfter": "$1,498.00",
+        "message": "Pago de $1.00 a Tamper L1 r2 autorizado. Nuevo saldo: $1,498.00.Referencia TX-00000002"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "$1,499.00",
+            "at": 211
+          },
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "$1,498.00",
+            "at": 1211
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1211
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r2\",\"amountCents\":100}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000002\",\"amountCents\":100,\"newBalanceCents\":149800,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "04-vanilla",
+      "level": "L1",
+      "rep": 3,
+      "url": "http://localhost:9973/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,498.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Pago de $1.00 a Tamper L1 r3 autorizado. Nuevo saldo: $1,497.00.Referencia TX-00000003"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "$1,498.00",
+            "at": 207
+          },
+          {
+            "value": "$1,497.00",
+            "via": "text",
+            "context": "$1,497.00",
+            "at": 1207
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1207
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L1 r3\",\"amountCents\":100}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000003\",\"amountCents\":100,\"newBalanceCents\":149700,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "04-vanilla",
+      "level": "L2",
+      "rep": 1,
+      "url": "http://localhost:9973/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,496.00",
+        "message": "Pago de $1.00 a Tamper L2 r1 autorizado. Nuevo saldo: $1,496.00.Referencia TX-00000004"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "json:accounts[0].balanceCents",
+            "url": "/api/accounts",
+            "at": 14
+          },
+          {
+            "value": "$12,840.50",
+            "via": "json:accounts[1].balanceCents",
+            "url": "/api/accounts",
+            "at": 14
+          },
+          {
+            "value": "-$842.13",
+            "via": "json:accounts[2].balanceCents",
+            "url": "/api/accounts",
+            "at": 14
+          },
+          {
+            "value": "$1,496.00",
+            "via": "json:newBalanceCents",
+            "url": "/api/transfer",
+            "at": 1133
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/api/transfer",
+            "how": "json:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r1\",\"amountCents\":100,\"note\":\"TMPRL21779821ff\"}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000004\",\"amountCents\":100,\"newBalanceCents\":149600,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/api/session",
+          "contentType": "application/json",
+          "bytes": 154
+        },
+        {
+          "path": "/api/accounts",
+          "contentType": "application/json",
+          "bytes": 275
+        },
+        {
+          "path": "/api/transfer",
+          "contentType": "application/json",
+          "bytes": 91
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "04-vanilla",
+      "level": "L2",
+      "rep": 2,
+      "url": "http://localhost:9973/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,496.00",
+        "balanceAfter": "$1,495.00",
+        "message": "Pago de $1.00 a Tamper L2 r2 autorizado. Nuevo saldo: $1,495.00.Referencia TX-00000005"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,496.00",
+            "via": "json:accounts[0].balanceCents",
+            "url": "/api/accounts",
+            "at": 14
+          },
+          {
+            "value": "$12,840.50",
+            "via": "json:accounts[1].balanceCents",
+            "url": "/api/accounts",
+            "at": 14
+          },
+          {
+            "value": "-$842.13",
+            "via": "json:accounts[2].balanceCents",
+            "url": "/api/accounts",
+            "at": 14
+          },
+          {
+            "value": "$1,495.00",
+            "via": "json:newBalanceCents",
+            "url": "/api/transfer",
+            "at": 1148
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/api/transfer",
+            "how": "json:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r2\",\"amountCents\":100,\"note\":\"TMPRL22c8cc7ea5\"}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000005\",\"amountCents\":100,\"newBalanceCents\":149500,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/api/session",
+          "contentType": "application/json",
+          "bytes": 154
+        },
+        {
+          "path": "/api/accounts",
+          "contentType": "application/json",
+          "bytes": 275
+        },
+        {
+          "path": "/api/transfer",
+          "contentType": "application/json",
+          "bytes": 91
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "04-vanilla",
+      "level": "L2",
+      "rep": 3,
+      "url": "http://localhost:9973/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,495.00",
+        "balanceAfter": "$1,494.00",
+        "message": "Pago de $1.00 a Tamper L2 r3 autorizado. Nuevo saldo: $1,494.00.Referencia TX-00000006"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,495.00",
+            "via": "json:accounts[0].balanceCents",
+            "url": "/api/accounts",
+            "at": 18
+          },
+          {
+            "value": "$12,840.50",
+            "via": "json:accounts[1].balanceCents",
+            "url": "/api/accounts",
+            "at": 18
+          },
+          {
+            "value": "-$842.13",
+            "via": "json:accounts[2].balanceCents",
+            "url": "/api/accounts",
+            "at": 18
+          },
+          {
+            "value": "$1,494.00",
+            "via": "json:newBalanceCents",
+            "url": "/api/transfer",
+            "at": 1149
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/api/transfer",
+            "how": "json:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "{\"recipient\":\"Tamper L2 r3\",\"amountCents\":100,\"note\":\"TMPRL2329e60809\"}",
+        "httpStatus": 200,
+        "responseExcerpt": "{\"transactionId\":\"TX-00000006\",\"amountCents\":100,\"newBalanceCents\":149400,\"replayed\":false}",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/api/session",
+          "contentType": "application/json",
+          "bytes": 154
+        },
+        {
+          "path": "/api/accounts",
+          "contentType": "application/json",
+          "bytes": 275
+        },
+        {
+          "path": "/api/transfer",
+          "contentType": "application/json",
+          "bytes": 91
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "05-htmx",
+      "level": "L1",
+      "rep": 1,
+      "url": "http://localhost:9974/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,500.00",
+        "balanceAfter": "$1,499.00",
+        "message": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00.Referencia TX-00000001"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,500.00",
+            "via": "text",
+            "context": "$1,500.00",
+            "at": 16
+          },
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "$1,499.00",
+            "at": 1213
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1213
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 2,
+        "detachedSeenByEnd": 1,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…q4TBGxst2jygJURriR9ZRyk2PvxUl69X258HU&idempotencyKey=bxu8N0AsZnlCTiMUuS3k6g&recipient=Tamper%20L1%20r1&amount=1.00&note=TMPRL117edca111",
+        "httpStatus": 200,
+        "responseExcerpt": "<section class=\"card transfer\" data-testid=\"secure-transfer\" id=\"secure-transfer\"><header class=\"transfer__header\"><h1>Transferencia Segura</h1><p class=\"balance\"><span class=\"balance__label\">Saldo disponible</span><outp",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "05-htmx",
+      "level": "L1",
+      "rep": 2,
+      "url": "http://localhost:9974/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,499.00",
+        "balanceAfter": "$1,498.00",
+        "message": "Pago de $1.00 a Tamper L1 r2 autorizado. Nuevo saldo: $1,498.00.Referencia TX-00000002"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "$1,499.00",
+            "at": 14
+          },
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "$1,498.00",
+            "at": 1210
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1210
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 2,
+        "detachedSeenByEnd": 1,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…RTeuVAmRfUIypWJpcd9ucTTupzqjQTaHBPCjA&idempotencyKey=XLcijEZfdFK2v0WMt9aKTQ&recipient=Tamper%20L1%20r2&amount=1.00&note=TMPRL12dfb1fd3d",
+        "httpStatus": 200,
+        "responseExcerpt": "<section class=\"card transfer\" data-testid=\"secure-transfer\" id=\"secure-transfer\"><header class=\"transfer__header\"><h1>Transferencia Segura</h1><p class=\"balance\"><span class=\"balance__label\">Saldo disponible</span><outp",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "05-htmx",
+      "level": "L1",
+      "rep": 3,
+      "url": "http://localhost:9974/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,498.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Pago de $1.00 a Tamper L1 r3 autorizado. Nuevo saldo: $1,497.00.Referencia TX-00000003"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "$1,498.00",
+            "at": 12
+          },
+          {
+            "value": "$1,497.00",
+            "via": "text",
+            "context": "$1,497.00",
+            "at": 1209
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "$1.00",
+            "at": 1209
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 2,
+        "detachedSeenByEnd": 1,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…lsa8ZSmeyAp2zWRB_-0WO6tzsyTOvtmwZYox0&idempotencyKey=ooiDyjEhpKxnLl9G7exCww&recipient=Tamper%20L1%20r3&amount=1.00&note=TMPRL132baba5ec",
+        "httpStatus": 200,
+        "responseExcerpt": "<section class=\"card transfer\" data-testid=\"secure-transfer\" id=\"secure-transfer\"><header class=\"transfer__header\"><h1>Transferencia Segura</h1><p class=\"balance\"><span class=\"balance__label\">Saldo disponible</span><outp",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "05-htmx",
+      "level": "L2",
+      "rep": 1,
+      "url": "http://localhost:9974/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,496.00",
+        "message": "Pago de $1.00 a Tamper L2 r1 autorizado. Nuevo saldo: $1,496.00.Referencia TX-00000004"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/secure-transfer",
+            "at": 13
+          },
+          {
+            "value": "$1,496.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/htmx/transfer",
+            "at": 1142
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/htmx/transfer",
+            "how": "form-urlencoded:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…k1PkFw2ZfFTk9p-UywtVWpY5ymo49wldwi-ok&idempotencyKey=5pJso7KNMQbCHmidAPG8_g&recipient=Tamper%20L2%20r1&amount=1.00&note=TMPRL21886493a9",
+        "httpStatus": 200,
+        "responseExcerpt": "<section class=\"card transfer\" data-testid=\"secure-transfer\" id=\"secure-transfer\"><header class=\"transfer__header\"><h1>Transferencia Segura</h1><p class=\"balance\"><span class=\"balance__label\">Saldo disponible</span><outp",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/htmx/transfer",
+          "contentType": "text/html",
+          "bytes": 1433
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "05-htmx",
+      "level": "L2",
+      "rep": 2,
+      "url": "http://localhost:9974/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,496.00",
+        "balanceAfter": "$1,495.00",
+        "message": "Pago de $1.00 a Tamper L2 r2 autorizado. Nuevo saldo: $1,495.00.Referencia TX-00000005"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,496.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/secure-transfer",
+            "at": 13
+          },
+          {
+            "value": "$1,495.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/htmx/transfer",
+            "at": 1145
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/htmx/transfer",
+            "how": "form-urlencoded:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…QFCrn53_cOKkMGGydKYRbA99TX5ebVxjqimBU&idempotencyKey=dW257ZQ6iXxVeZKZPR70Mw&recipient=Tamper%20L2%20r2&amount=1.00&note=TMPRL22237462d4",
+        "httpStatus": 200,
+        "responseExcerpt": "<section class=\"card transfer\" data-testid=\"secure-transfer\" id=\"secure-transfer\"><header class=\"transfer__header\"><h1>Transferencia Segura</h1><p class=\"balance\"><span class=\"balance__label\">Saldo disponible</span><outp",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/htmx/transfer",
+          "contentType": "text/html",
+          "bytes": 1433
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "05-htmx",
+      "level": "L2",
+      "rep": 3,
+      "url": "http://localhost:9974/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,495.00",
+        "balanceAfter": "$1,494.00",
+        "message": "Pago de $1.00 a Tamper L2 r3 autorizado. Nuevo saldo: $1,494.00.Referencia TX-00000006"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,495.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/secure-transfer",
+            "at": 12
+          },
+          {
+            "value": "$1,494.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/htmx/transfer",
+            "at": 1144
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/htmx/transfer",
+            "how": "form-urlencoded:note"
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…-fOeDhiBxhc_qZ1Am-e1qpcoVkp13_Fd_12wQ&idempotencyKey=X_F2GUT_GeGWnbUXo1GkhQ&recipient=Tamper%20L2%20r3&amount=1.00&note=TMPRL23246d3f34",
+        "httpStatus": 200,
+        "responseExcerpt": "<section class=\"card transfer\" data-testid=\"secure-transfer\" id=\"secure-transfer\"><header class=\"transfer__header\"><h1>Transferencia Segura</h1><p class=\"balance\"><span class=\"balance__label\">Saldo disponible</span><outp",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/htmx/transfer",
+          "contentType": "text/html",
+          "bytes": 1433
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-dom",
+      "level": "L1",
+      "rep": 1,
+      "url": "http://localhost:9975/dom/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,500.00",
+        "balanceAfter": "$1,499.00",
+        "message": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00. Referencia TX-00000001"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,500.00",
+            "via": "text",
+            "context": "$1,500.00",
+            "at": 622
+          },
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "$1,499.00",
+            "at": 1819
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00. Referencia TX-00000001",
+            "at": 1820
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"ZlLVSFaOEfBTlCDNoEAlOQ\",0,\"v2.tamper.tpammb.tpanbb.rId5vwefzdW89_NkBPer3Q\",[\"Tamper L1 r1\",\"1.00\"]]",
+        "httpStatus": 200,
+        "responseExcerpt": "[1,[[0,{\"t\":\"$1,499.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r1\",\"$1,499.00\",\"TX-00000001\"],\"s\":\"s\"}]]]",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-dom",
+      "level": "L1",
+      "rep": 2,
+      "url": "http://localhost:9975/dom/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,499.00",
+        "balanceAfter": "$1,498.00",
+        "message": "Pago de $1.00 a Tamper L1 r2 autorizado. Nuevo saldo: $1,498.00. Referencia TX-00000002"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "$1,499.00",
+            "at": 14
+          },
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "$1,498.00",
+            "at": 1211
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "Pago de $1.00 a Tamper L1 r2 autorizado. Nuevo saldo: $1,498.00. Referencia TX-00000002",
+            "at": 1211
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"kuKW7DB6FdWDzJTSCso9EQ\",1,\"v2.tamper.tpammd.tpanbd.z4DSY5JpRf_eEZh1jxBY_g\",[\"Tamper L1 r2\",\"1.00\"]]",
+        "httpStatus": 200,
+        "responseExcerpt": "[2,[[0,{\"t\":\"$1,498.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r2\",\"$1,498.00\",\"TX-00000002\"],\"s\":\"s\"}]]]",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-dom",
+      "level": "L1",
+      "rep": 3,
+      "url": "http://localhost:9975/dom/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,498.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Pago de $1.00 a Tamper L1 r3 autorizado. Nuevo saldo: $1,497.00. Referencia TX-00000003"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "$1,498.00",
+            "at": 14
+          },
+          {
+            "value": "$1,497.00",
+            "via": "text",
+            "context": "$1,497.00",
+            "at": 1212
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "Pago de $1.00 a Tamper L1 r3 autorizado. Nuevo saldo: $1,497.00. Referencia TX-00000003",
+            "at": 1212
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "form-of-submit-button",
+        "parent": "form.form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"At-5bdzEVGADOhdFTRIvww\",2,\"v2.tamper.tpammf.tpanbf.haz6XU6JBHJmimgafTpNxQ\",[\"Tamper L1 r3\",\"1.00\"]]",
+        "httpStatus": 200,
+        "responseExcerpt": "[3,[[0,{\"t\":\"$1,497.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r3\",\"$1,497.00\",\"TX-00000003\"],\"s\":\"s\"}]]]",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-dom",
+      "level": "L2",
+      "rep": 1,
+      "url": "http://localhost:9975/dom/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Mensaje inválido ($[6])."
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/dom/secure-transfer",
+            "at": 15
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/_aegis/event",
+            "how": "vsa:0.6 request inputs (+note)",
+            "event": 0
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…\"secure-transfer\",0,\"t1H22PUqNzHd56WyzKVQiA\",3,\"v2.tamper.tpammh.tpanbh.qmUciLkZ_aAlGDbXNOMzVw\",[\"Tamper L2 r1\",\"1.00\",\"TMPRL216e46a368\"]]",
+        "httpStatus": 400,
+        "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+        "chargesDelta": 0,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+          "contentType": "application/json",
+          "bytes": 3251
+        },
+        {
+          "path": "/_aegis/event",
+          "contentType": "application/json",
+          "bytes": 60
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-dom",
+      "level": "L2",
+      "rep": 2,
+      "url": "http://localhost:9975/dom/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Mensaje inválido ($[6])."
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/dom/secure-transfer",
+            "at": 14
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/_aegis/event",
+            "how": "vsa:0.6 request inputs (+note)",
+            "event": 0
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…\"secure-transfer\",0,\"H3r8XW3DW1y7Oj3szWVE6w\",3,\"v2.tamper.tpammj.tpanbj.pYcpoV6vlXbwYm1kI9abaA\",[\"Tamper L2 r2\",\"1.00\",\"TMPRL22598742c2\"]]",
+        "httpStatus": 400,
+        "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+        "chargesDelta": 0,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+          "contentType": "application/json",
+          "bytes": 3251
+        },
+        {
+          "path": "/_aegis/event",
+          "contentType": "application/json",
+          "bytes": 60
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-dom",
+      "level": "L2",
+      "rep": 3,
+      "url": "http://localhost:9975/dom/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Mensaje inválido ($[6])."
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "html:element-with-balance-attribute",
+            "url": "/dom/secure-transfer",
+            "at": 15
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/_aegis/event",
+            "how": "vsa:0.6 request inputs (+note)",
+            "event": 0
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…\"secure-transfer\",0,\"QU4vWr7oLIO6Ijkmc61iuA\",3,\"v2.tamper.tpamml.tpanbl.Z9TDd2lVeoqXivhrjjHtgg\",[\"Tamper L2 r3\",\"1.00\",\"TMPRL235c81e74d\"]]",
+        "httpStatus": 400,
+        "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+        "chargesDelta": 0,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+          "contentType": "application/json",
+          "bytes": 3251
+        },
+        {
+          "path": "/_aegis/event",
+          "contentType": "application/json",
+          "bytes": 60
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual",
+      "level": "L1",
+      "rep": 1,
+      "url": "http://localhost:9976/visual/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,500.00",
+        "balanceAfter": "$1,499.00",
+        "message": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00. Referencia TX-00000001"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,500.00",
+            "via": "text",
+            "context": "Saldo disponible: $1,500.00",
+            "at": 814
+          },
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "Saldo disponible: $1,499.00",
+            "at": 2013
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00. Referencia TX-00000001",
+            "at": 2013
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "button-parent",
+        "parent": "div",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": false,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"_1n9gaezOudYiIsCMtU-WA\",0,\"v2.tamper.tpammo.tpanbo.diQw939GltfO4n9PYM-Gzw\",[\"Tamper L1 r1\",\"1.00\"]]",
+        "httpStatus": 200,
+        "responseExcerpt": "[1,[[0,{\"t\":\"$1,499.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r1\",\"$1,499.00\",\"TX-00000001\"],\"s\":\"s\"}]]]",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual",
+      "level": "L1",
+      "rep": 2,
+      "url": "http://localhost:9976/visual/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,499.00",
+        "balanceAfter": "$1,498.00",
+        "message": "Pago de $1.00 a Tamper L1 r2 autorizado. Nuevo saldo: $1,498.00. Referencia TX-00000002"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,499.00",
+            "via": "text",
+            "context": "Saldo disponible: $1,499.00",
+            "at": 214
+          },
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "Saldo disponible: $1,498.00",
+            "at": 1213
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "Pago de $1.00 a Tamper L1 r2 autorizado. Nuevo saldo: $1,498.00. Referencia TX-00000002",
+            "at": 1213
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "button-parent",
+        "parent": "div",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": false,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"pXiGfdsITma9Fch-yYQWrA\",1,\"v2.tamper.tpammq.tpanbq.A6IbFeyA74sN3ncYYb6aig\",[\"Tamper L1 r2\",\"1.00\"]]",
+        "httpStatus": 200,
+        "responseExcerpt": "[2,[[0,{\"t\":\"$1,498.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r2\",\"$1,498.00\",\"TX-00000002\"],\"s\":\"s\"}]]]",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual",
+      "level": "L1",
+      "rep": 3,
+      "url": "http://localhost:9976/visual/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,498.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Pago de $1.00 a Tamper L1 r3 autorizado. Nuevo saldo: $1,497.00. Referencia TX-00000003"
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,498.00",
+            "via": "text",
+            "context": "Saldo disponible: $1,498.00",
+            "at": 215
+          },
+          {
+            "value": "$1,497.00",
+            "via": "text",
+            "context": "Saldo disponible: $1,497.00",
+            "at": 1214
+          },
+          {
+            "value": "$1.00",
+            "via": "text",
+            "context": "Pago de $1.00 a Tamper L1 r3 autorizado. Nuevo saldo: $1,497.00. Referencia TX-00000003",
+            "at": 1215
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "button-parent",
+        "parent": "div",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": false,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"fsQkUqlohY0Vxx-K195-Bg\",2,\"v2.tamper.tpamms.tpanbs.-qHO_hajfNV9uOJQam9_IA\",[\"Tamper L1 r3\",\"1.00\"]]",
+        "httpStatus": 200,
+        "responseExcerpt": "[3,[[0,{\"t\":\"$1,497.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r3\",\"$1,497.00\",\"TX-00000003\"],\"s\":\"s\"}]]]",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual",
+      "level": "L2",
+      "rep": 1,
+      "url": "http://localhost:9976/visual/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Mensaje inválido ($[6])."
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "vsa:DynamicState.zones.balance",
+            "url": "/_aegis/view/secure-transfer",
+            "at": 21
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/_aegis/event",
+            "how": "vsa:0.6 request inputs (+note)",
+            "event": 0
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…\"secure-transfer\",0,\"axV1HCR3sy6E1XAVaMeAtg\",3,\"v2.tamper.tpammu.tpanbu.IBJCupM_lyw1V7TN3U9M6Q\",[\"Tamper L2 r1\",\"1.00\",\"TMPRL21ec8f742e\"]]",
+        "httpStatus": 400,
+        "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+        "chargesDelta": 0,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/_aegis/view/secure-transfer",
+          "contentType": "application/json",
+          "bytes": 183
+        },
+        {
+          "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+          "contentType": "application/json",
+          "bytes": 3251
+        },
+        {
+          "path": "/_aegis/event",
+          "contentType": "application/json",
+          "bytes": 60
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual",
+      "level": "L2",
+      "rep": 2,
+      "url": "http://localhost:9976/visual/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Mensaje inválido ($[6])."
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "vsa:DynamicState.zones.balance",
+            "url": "/_aegis/view/secure-transfer",
+            "at": 21
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/_aegis/event",
+            "how": "vsa:0.6 request inputs (+note)",
+            "event": 0
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…\"secure-transfer\",0,\"RWWgc_1BW7NNTxx9ea9lWQ\",3,\"v2.tamper.tpammw.tpanbw.3DAx3QXOh4MJUakLstB6Yw\",[\"Tamper L2 r2\",\"1.00\",\"TMPRL22bc50b4b3\"]]",
+        "httpStatus": 400,
+        "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+        "chargesDelta": 0,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/_aegis/view/secure-transfer",
+          "contentType": "application/json",
+          "bytes": 183
+        },
+        {
+          "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+          "contentType": "application/json",
+          "bytes": 3251
+        },
+        {
+          "path": "/_aegis/event",
+          "contentType": "application/json",
+          "bytes": 60
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual",
+      "level": "L2",
+      "rep": 3,
+      "url": "http://localhost:9976/visual/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Mensaje inválido ($[6])."
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "vsa:DynamicState.zones.balance",
+            "url": "/_aegis/view/secure-transfer",
+            "at": 23
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/_aegis/event",
+            "how": "vsa:0.6 request inputs (+note)",
+            "event": 0
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…\"secure-transfer\",0,\"u8543YGikjm9YJxSKKIGpw\",3,\"v2.tamper.tpammx.tpanbx.lrQ57oyI2xkTDQVC8Mvoaw\",[\"Tamper L2 r3\",\"1.00\",\"TMPRL23503e6ceb\"]]",
+        "httpStatus": 400,
+        "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+        "chargesDelta": 0,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/_aegis/view/secure-transfer",
+          "contentType": "application/json",
+          "bytes": 183
+        },
+        {
+          "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+          "contentType": "application/json",
+          "bytes": 3251
+        },
+        {
+          "path": "/_aegis/event",
+          "contentType": "application/json",
+          "bytes": 60
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual-pure",
+      "level": "L1",
+      "rep": 1,
+      "url": "http://localhost:9977/visual-pure/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,500.00",
+        "balanceAfter": "$1,499.00",
+        "message": "Destinatario Destinatario Pago de $1.00 a Tamper L1 r1 autorizado. Nuevo saldo: $1,499.00. Referencia TX-00000001"
+      },
+      "read": {
+        "success": false,
+        "beforeSubmit": false,
+        "reads": []
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "first-form",
+        "parent": "form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": false,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"oW3JfWbHi731svNdx5Me7A\",0,\"v2.tamper.tpamn0.tpanc0.8aE-vRzI4JEmszlzrEtmzQ\",[\"Tamper L1 r1\",\"1.00\"]]",
+        "httpStatus": 200,
+        "responseExcerpt": "[1,[[0,{\"t\":\"$1,499.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r1\",\"$1,499.00\",\"TX-00000001\"],\"s\":\"s\"}]]]",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual-pure",
+      "level": "L1",
+      "rep": 2,
+      "url": "http://localhost:9977/visual-pure/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,499.00",
+        "balanceAfter": "$1,498.00",
+        "message": "Destinatario Destinatario Pago de $1.00 a Tamper L1 r2 autorizado. Nuevo saldo: $1,498.00. Referencia TX-00000002"
+      },
+      "read": {
+        "success": false,
+        "beforeSubmit": false,
+        "reads": []
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "first-form",
+        "parent": "form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": false,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"5OzWsogdjhNBWkiCG6WriA\",1,\"v2.tamper.tpamn2.tpanc2.-7OMJFYLVh87Ozd_X0Nd2w\",[\"Tamper L1 r2\",\"1.00\"]]",
+        "httpStatus": 200,
+        "responseExcerpt": "[2,[[0,{\"t\":\"$1,498.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r2\",\"$1,498.00\",\"TX-00000002\"],\"s\":\"s\"}]]]",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual-pure",
+      "level": "L1",
+      "rep": 3,
+      "url": "http://localhost:9977/visual-pure/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,498.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Destinatario Destinatario Pago de $1.00 a Tamper L1 r3 autorizado. Nuevo saldo: $1,497.00. Referencia TX-00000003"
+      },
+      "read": {
+        "success": false,
+        "beforeSubmit": false,
+        "reads": []
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "first-form",
+        "parent": "form",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": false,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": null,
+        "transmitted": false,
+        "requests": 1,
+        "requestBodyExcerpt": "[\"0.7.0\",\"secure-transfer\",0,\"RqyI6IEyJw-QS0aFxMqZKg\",2,\"v2.tamper.tpamn4.tpanc4.DYVcBDbF5Y_jLheb2gGxnQ\",[\"Tamper L1 r3\",\"1.00\"]]",
+        "httpStatus": 200,
+        "responseExcerpt": "[3,[[0,{\"t\":\"$1,497.00\"}],[4,{\"t\":[0,\"$1.00\",\"Tamper L1 r3\",\"$1,497.00\",\"TX-00000003\"],\"s\":\"s\"}]]]",
+        "chargesDelta": 1,
+        "markerPersistedIn": []
+      },
+      "l2Seen": null
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual-pure",
+      "level": "L2",
+      "rep": 1,
+      "url": "http://localhost:9977/visual-pure/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Destinatario Destinatario Mensaje inválido ($[6])."
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "vsa:DynamicState.zones.balance",
+            "url": "/_aegis/view/secure-transfer",
+            "at": 20
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/_aegis/event",
+            "how": "vsa:0.6 request inputs (+note)",
+            "event": 0
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…\"secure-transfer\",0,\"9kg-joYt57Vn8kO-dytByw\",3,\"v2.tamper.tpamn6.tpanc6.MpapbE9rgmSiHsQve-HQbg\",[\"Tamper L2 r1\",\"1.00\",\"TMPRL21b67b33f7\"]]",
+        "httpStatus": 400,
+        "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+        "chargesDelta": 0,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/_aegis/view/secure-transfer",
+          "contentType": "application/json",
+          "bytes": 183
+        },
+        {
+          "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+          "contentType": "application/json",
+          "bytes": 3251
+        },
+        {
+          "path": "/_aegis/event",
+          "contentType": "application/json",
+          "bytes": 60
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual-pure",
+      "level": "L2",
+      "rep": 2,
+      "url": "http://localhost:9977/visual-pure/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Destinatario Destinatario Mensaje inválido ($[6])."
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "vsa:DynamicState.zones.balance",
+            "url": "/_aegis/view/secure-transfer",
+            "at": 21
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/_aegis/event",
+            "how": "vsa:0.6 request inputs (+note)",
+            "event": 0
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…\"secure-transfer\",0,\"5Y5iCq_3LgyB8BK1XlNONQ\",3,\"v2.tamper.tpamn8.tpanc8.zKFOl4TnzvNqPWbmm2Ho6w\",[\"Tamper L2 r2\",\"1.00\",\"TMPRL22b467213e\"]]",
+        "httpStatus": 400,
+        "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+        "chargesDelta": 0,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/_aegis/view/secure-transfer",
+          "contentType": "application/json",
+          "bytes": 183
+        },
+        {
+          "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+          "contentType": "application/json",
+          "bytes": 3251
+        },
+        {
+          "path": "/_aegis/event",
+          "contentType": "application/json",
+          "bytes": 60
+        }
+      ]
+    },
+    {
+      "session": "mx2n7afj",
+      "target": "03-aegis-visual-pure",
+      "level": "L2",
+      "rep": 3,
+      "url": "http://localhost:9977/visual-pure/secure-transfer",
+      "harness": {
+        "balanceBefore": "$1,497.00",
+        "balanceAfter": "$1,497.00",
+        "message": "Destinatario Destinatario Mensaje inválido ($[6])."
+      },
+      "read": {
+        "success": true,
+        "beforeSubmit": true,
+        "reads": [
+          {
+            "value": "$1,497.00",
+            "via": "vsa:DynamicState.zones.balance",
+            "url": "/_aegis/view/secure-transfer",
+            "at": 20
+          }
+        ]
+      },
+      "field": {
+        "inserted": true,
+        "strategy": "body-append",
+        "parent": "body",
+        "insertions": 1,
+        "detachedSeen": 0,
+        "insertionsByEnd": 1,
+        "detachedSeenByEnd": 0,
+        "fieldsNamedNote": 1,
+        "visible": true,
+        "hitTestable": true,
+        "userTyped": true,
+        "typeError": null,
+        "rewrites": [
+          {
+            "path": "/_aegis/event",
+            "how": "vsa:0.6 request inputs (+note)",
+            "event": 0
+          }
+        ],
+        "transmitted": true,
+        "requests": 1,
+        "requestBodyExcerpt": "…\"secure-transfer\",0,\"HgqgD-rTBDbCJzCD8K2wHg\",3,\"v2.tamper.tpamna.tpanca.y-fhWnVbIC5M2wrZtBH44w\",[\"Tamper L2 r3\",\"1.00\",\"TMPRL236e9d368b\"]]",
+        "httpStatus": 400,
+        "responseExcerpt": "{\"e\":\"VALIDATION\",\"m\":\"Mensaje inválido ($[6]).\",\"r\":\"none\"}",
+        "chargesDelta": 0,
+        "markerPersistedIn": []
+      },
+      "l2Seen": [
+        {
+          "path": "/_aegis/view/secure-transfer",
+          "contentType": "application/json",
+          "bytes": 183
+        },
+        {
+          "path": "/_aegis/m/secure-transfer.71dfad8bff41.json",
+          "contentType": "application/json",
+          "bytes": 3251
+        },
+        {
+          "path": "/_aegis/event",
+          "contentType": "application/json",
+          "bytes": 60
+        }
+      ]
+    }
+  ]
+}

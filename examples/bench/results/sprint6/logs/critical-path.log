@@ -1,0 +1,29 @@
+  warm-up 02-react-astro: TTFB 152 FCP 412 FVP 380 interactive 1044
+  warm-up 05-htmx: TTFB 151 FCP 408 FVP 369 interactive 456
+  warm-up 03-aegis-dom: TTFB 151 FCP 244 FVP 207 interactive 432
+  warm-up 03-aegis-dom [sprint5 model]: TTFB 151 FCP 452 FVP 398 interactive 520
+  run 1/5 02-react-astro: TTFB 151 FCP 416 FVP 385 interactive 1037
+  run 1/5 05-htmx: TTFB 151 FCP 400 FVP 364 interactive 459
+  run 1/5 03-aegis-dom: TTFB 151 FCP 244 FVP 207 interactive 478
+  run 1/5 03-aegis-dom [sprint5 model]: TTFB 151 FCP 436 FVP 398 interactive 530
+  run 2/5 02-react-astro: TTFB 151 FCP 400 FVP 376 interactive 1030
+  run 2/5 05-htmx: TTFB 151 FCP 416 FVP 377 interactive 462
+  run 2/5 03-aegis-dom: TTFB 151 FCP 248 FVP 215 interactive 433
+  run 2/5 03-aegis-dom [sprint5 model]: TTFB 151 FCP 444 FVP 407 interactive 526
+  run 3/5 02-react-astro: TTFB 151 FCP 408 FVP 374 interactive 1026
+  run 3/5 05-htmx: TTFB 151 FCP 404 FVP 367 interactive 457
+  run 3/5 03-aegis-dom: TTFB 151 FCP 244 FVP 213 interactive 432
+  run 3/5 03-aegis-dom [sprint5 model]: TTFB 151 FCP 448 FVP 410 interactive 522
+  run 4/5 02-react-astro: TTFB 151 FCP 408 FVP 379 interactive 1019
+  run 4/5 05-htmx: TTFB 151 FCP 416 FVP 361 interactive 457
+  run 4/5 03-aegis-dom: TTFB 151 FCP 244 FVP 203 interactive 433
+  run 4/5 03-aegis-dom [sprint5 model]: TTFB 151 FCP 436 FVP 399 interactive 521
+  run 5/5 02-react-astro: TTFB 151 FCP 404 FVP 374 interactive 1022
+  run 5/5 05-htmx: TTFB 151 FCP 404 FVP 367 interactive 458
+  run 5/5 03-aegis-dom: TTFB 151 FCP 244 FVP 211 interactive 436
+  run 5/5 03-aegis-dom [sprint5 model]: TTFB 151 FCP 440 FVP 403 interactive 514
+wrote examples/bench/results/sprint6/critical-path/critical-path.json
+02-react-astro                 {"ttfb":151.40000009536743,"documentEnd":171.5,"documentBytes":3998,"documentDecoded":6792,"serverMs":null,"cssRequests":1,"cssBytes":3106,"cssBlockingMs":199.3,"fcp":408,"fvp":376,"interactive":1025.5,"interactiveFromTtfb":874.2999999523163}
+05-htmx                        {"ttfb":151.20000004768372,"documentEnd":158,"documentBytes":1509,"documentDecoded":1887,"serverMs":null,"cssRequests":1,"cssBytes":3733,"cssBlockingMs":213.7,"fcp":404,"fvp":366.5,"interactive":457.5,"interactiveFromTtfb":306.39999985694885}
+03-aegis-dom                   {"ttfb":151.20000004768372,"documentEnd":172.09999990463257,"documentBytes":3140,"documentDecoded":5467,"serverMs":null,"cssRequests":0,"cssBytes":0,"cssBlockingMs":0,"fcp":244,"fvp":211.2,"interactive":432.7000000476837,"interactiveFromTtfb":281.5}
+03-aegis-dom [sprint5 model]   {"ttfb":151.20000004768372,"documentEnd":165.40000009536743,"documentBytes":1787,"documentDecoded":2111,"serverMs":null,"cssRequests":1,"cssBytes":3923,"cssBlockingMs":247.2,"fcp":440,"fvp":402.5,"interactive":522,"interactiveFromTtfb":370.7000000476837}

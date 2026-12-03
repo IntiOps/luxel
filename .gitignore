@@ -1,0 +1,17 @@
+node_modules
+dist
+.astro
+*.tsbuildinfo
+.bench-v1
+.env
+test-results
+playwright-report
+verify-clean.json
+dist-css
+dist-css.json
+.packs/
+.claude/worktrees/
+dist-release/
+
+# tests/e2e/sprint8.spec.mjs: H-CSS-CRITICAL builds this copy and removes it after the run
+/examples/03-a measurement container/

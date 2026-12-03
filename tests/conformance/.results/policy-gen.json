@@ -1,0 +1,245 @@
+{
+  "total": 26,
+  "refused": 26,
+  "cases": [
+    {
+      "id": "G1",
+      "what": "event outside the contract",
+      "expected": "LUXEL-E007",
+      "refused": true,
+      "codes": [
+        "LUXEL-E007",
+        "LUXEL-E042",
+        "LUXEL-E042"
+      ]
+    },
+    {
+      "id": "G2",
+      "what": "collection without a limit",
+      "expected": "LUXEL-E035",
+      "refused": true,
+      "codes": [
+        "LUXEL-E035"
+      ]
+    },
+    {
+      "id": "G3",
+      "what": "HTML in data",
+      "expected": "LUXEL-E041",
+      "refused": true,
+      "codes": [
+        "LUXEL-E041"
+      ]
+    },
+    {
+      "id": "G4",
+      "what": "excessive payload (surface over maxSurfaceBytes)",
+      "expected": "LUXEL-E033",
+      "refused": true,
+      "codes": [
+        "LUXEL-E033"
+      ]
+    },
+    {
+      "id": "G5",
+      "what": "component not allowed",
+      "expected": "LUXEL-E035",
+      "refused": true,
+      "codes": [
+        "LUXEL-E035"
+      ]
+    },
+    {
+      "id": "G6",
+      "what": "secret in a text",
+      "expected": "LUXEL-E036",
+      "refused": true,
+      "codes": [
+        "LUXEL-E036"
+      ]
+    },
+    {
+      "id": "G7",
+      "what": "bind outside the contract view",
+      "expected": "LUXEL-E006",
+      "refused": true,
+      "codes": [
+        "LUXEL-E006"
+      ]
+    },
+    {
+      "id": "G8",
+      "what": "input longer than the contract allows",
+      "expected": "LUXEL-E042",
+      "refused": true,
+      "codes": [
+        "LUXEL-E042"
+      ]
+    },
+    {
+      "id": "G9",
+      "what": "data class lower than the bound view",
+      "expected": "LUXEL-E039",
+      "refused": true,
+      "codes": [
+        "LUXEL-E039"
+      ]
+    },
+    {
+      "id": "G10",
+      "what": "unknown field (closed grammar)",
+      "expected": "LUXEL-E040",
+      "refused": true,
+      "codes": [
+        "LUXEL-E040"
+      ]
+    },
+    {
+      "id": "G11",
+      "what": "contract view that does not exist",
+      "expected": "LUXEL-E040",
+      "refused": true,
+      "codes": [
+        "LUXEL-E040"
+      ]
+    },
+    {
+      "id": "G12",
+      "what": "event of another view of the contract",
+      "expected": "LUXEL-E007",
+      "refused": true,
+      "codes": [
+        "LUXEL-E007",
+        "LUXEL-E042",
+        "LUXEL-E042"
+      ]
+    },
+    {
+      "id": "G13",
+      "what": "missing input of the event",
+      "expected": "LUXEL-E042",
+      "refused": true,
+      "codes": [
+        "LUXEL-E042"
+      ]
+    },
+    {
+      "id": "G14",
+      "what": "markup in a label",
+      "expected": "LUXEL-E041",
+      "refused": true,
+      "codes": [
+        "LUXEL-E041"
+      ]
+    },
+    {
+      "id": "G15",
+      "what": "markup in the title",
+      "expected": "LUXEL-E041",
+      "refused": true,
+      "codes": [
+        "LUXEL-E041"
+      ]
+    },
+    {
+      "id": "G16",
+      "what": "internal host in a text",
+      "expected": "LUXEL-E037",
+      "refused": true,
+      "codes": [
+        "LUXEL-E037"
+      ]
+    },
+    {
+      "id": "G17",
+      "what": "server-only name in a text",
+      "expected": "LUXEL-E027",
+      "refused": true,
+      "codes": [
+        "LUXEL-E027"
+      ]
+    },
+    {
+      "id": "G18",
+      "what": "server state path in a text",
+      "expected": "LUXEL-E027",
+      "refused": true,
+      "codes": [
+        "LUXEL-E027"
+      ]
+    },
+    {
+      "id": "G19",
+      "what": "status that names no Status",
+      "expected": "LUXEL-E013",
+      "refused": true,
+      "codes": [
+        "LUXEL-E013"
+      ]
+    },
+    {
+      "id": "G20",
+      "what": "duplicate zone id",
+      "expected": "LUXEL-E005",
+      "refused": true,
+      "codes": [
+        "LUXEL-E005"
+      ]
+    },
+    {
+      "id": "G21",
+      "what": "not an object",
+      "expected": "LUXEL-E040",
+      "refused": true,
+      "codes": [
+        "LUXEL-E040"
+      ]
+    },
+    {
+      "id": "G22",
+      "what": "too many components",
+      "expected": "LUXEL-E040",
+      "refused": true,
+      "codes": [
+        "LUXEL-E040"
+      ]
+    },
+    {
+      "id": "G23",
+      "what": "event by a List that takes no item key",
+      "expected": "LUXEL-E035",
+      "refused": true,
+      "codes": [
+        "LUXEL-E035"
+      ]
+    },
+    {
+      "id": "G24",
+      "what": "bidi override in a text",
+      "expected": "LUXEL-E040",
+      "refused": true,
+      "codes": [
+        "LUXEL-E040"
+      ]
+    },
+    {
+      "id": "G25",
+      "what": "collection without a limit (List allowed)",
+      "expected": "LUXEL-E029",
+      "refused": true,
+      "codes": [
+        "LUXEL-E029",
+        "LUXEL-E029"
+      ]
+    },
+    {
+      "id": "G26",
+      "what": "collection over the policy limit (List allowed)",
+      "expected": "LUXEL-E032",
+      "refused": true,
+      "codes": [
+        "LUXEL-E032"
+      ]
+    }
+  ]
+}

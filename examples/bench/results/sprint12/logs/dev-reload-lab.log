@@ -1,0 +1,4 @@
+cold build {"runs":5,"samplesMs":[443.3,348.9,343.4,350.1,336.8],"p50Ms":348.9,"maxMs":443.3,"views":10}
+reload view {"p50":187.9,"p95":201.2,"max":236.9}
+reload handler {"p50":263.4,"p95":282.3,"max":288.2}
+reload css {"p50":164.3,"p95":182.6,"max":202.5}

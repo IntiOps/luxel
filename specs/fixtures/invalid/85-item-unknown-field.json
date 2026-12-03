@@ -1,0 +1,21 @@
+{
+  "description": "0.4: closed grammar inside items",
+  "message": {
+    "vsa": "0.6.0",
+    "type": "DynamicState",
+    "viewId": "device-panel",
+    "stateVersion": 3,
+    "viewToken": "v2.k1.mg0abcd.mg0zzzz.AAAAAAAAAAAAAAAAAAAAAA",
+    "zones": {
+      "devices": {
+        "items": [
+          {
+            "key": "d01",
+            "text": "x",
+            "href": "javascript:alert(1)"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+INFO: using inputs from: /work/luxel/tests/fuzz/corpus/surface
+Dictionary: 4 entries
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 20261204
+INFO: Loaded 15 modules   (2205 inline 8-bit counters): 512 [0x7f2510044010, 0x7f2510044210), 53 [0x24906680, 0x249066b5), 45 [0x2490e460, 0x2490e48d), 33 [0x248fe150, 0x248fe171), 29 [0x248f3eb0, 0x248f3ecd), 23 [0x248f2640, 0x248f2657), 95 [0x248fc640, 0x248fc69f), 31 [0x248fc770, 0x248fc78f), 94 [0x2499cfd0, 0x2499d02e), 418 [0x2490b300, 0x2490b4a2), 244 [0x2490b4b0, 0x2490b5a4), 41 [0x2499b7e0, 0x2499b809), 90 [0x249054c0, 0x2490551a), 192 [0x248fa390, 0x248fa450), 305 [0x248fa500, 0x248fa631), 
+INFO: Loaded 15 PC tables (2205 PCs): 512 [0x2483e820,0x24840820), 53 [0x247b7f30,0x247b8280), 45 [0x247b5840,0x247b5b10), 33 [0x2490d3a0,0x2490d5b0), 29 [0x7f24c4004a50,0x7f24c4004c20), 23 [0x248f5830,0x248f59a0), 95 [0x2499c9b0,0x2499cfa0), 31 [0x2482e800,0x2482e9f0), 94 [0x24857070,0x24857650), 418 [0x2488e2f0,0x2488fd10), 244 [0x2499a800,0x2499b740), 41 [0x24818a30,0x24818cc0), 90 [0x2485faf0,0x24860090), 192 [0x249024e0,0x249030e0), 305 [0x24886b90,0x24887ea0), 
+INFO:      131 files found in /work/luxel/tests/fuzz/corpus/surface
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 131 min: 2b max: 214b total: 3207b rss: 216Mb
+#132	INITED cov: 439 ft: 1104 corp: 118/2879b exec/s: 0 rss: 231Mb
+#2048	pulse  cov: 439 ft: 1104 corp: 118/2879b lim: 228 exec/s: 1024 rss: 233Mb
+#4096	pulse  cov: 439 ft: 1104 corp: 118/2879b lim: 249 exec/s: 1365 rss: 239Mb
+#8192	pulse  cov: 439 ft: 1104 corp: 118/2879b lim: 288 exec/s: 1365 rss: 239Mb
+#13122	REDUCE cov: 439 ft: 1104 corp: 118/2877b lim: 344 exec/s: 1312 rss: 239Mb L: 13/214 MS: 1 EraseBytes-
+#16384	pulse  cov: 439 ft: 1104 corp: 118/2877b lim: 376 exec/s: 1365 rss: 239Mb
+#32768	pulse  cov: 439 ft: 1104 corp: 118/2877b lim: 539 exec/s: 1365 rss: 239Mb
+#65536	pulse  cov: 439 ft: 1104 corp: 118/2877b lim: 863 exec/s: 1424 rss: 269Mb
+#98084	REDUCE cov: 439 ft: 1104 corp: 118/2876b lim: 1185 exec/s: 1381 rss: 274Mb L: 16/214 MS: 2 EraseBytes-ChangeByte-
+#131072	pulse  cov: 439 ft: 1104 corp: 118/2876b lim: 1505 exec/s: 1365 rss: 274Mb
+#244834	REDUCE cov: 439 ft: 1104 corp: 118/2875b lim: 2638 exec/s: 1281 rss: 274Mb L: 12/214 MS: 1 EraseBytes-
+#262144	pulse  cov: 439 ft: 1104 corp: 118/2875b lim: 2803 exec/s: 1272 rss: 274Mb
+#411496	REDUCE cov: 439 ft: 1104 corp: 118/2868b lim: 4096 exec/s: 1243 rss: 274Mb L: 36/214 MS: 2 ShuffleBytes-EraseBytes-
+#503025	REDUCE cov: 439 ft: 1104 corp: 118/2867b lim: 4096 exec/s: 1235 rss: 274Mb L: 34/214 MS: 5 CrossOver-CrossOver-ChangeByte-InsertByte-EraseBytes-
+#524288	pulse  cov: 439 ft: 1104 corp: 118/2867b lim: 4096 exec/s: 1236 rss: 274Mb
+#552259	REDUCE cov: 439 ft: 1104 corp: 118/2861b lim: 4096 exec/s: 1238 rss: 274Mb L: 28/214 MS: 1 EraseBytes-
+#826681	REDUCE cov: 439 ft: 1104 corp: 118/2857b lim: 4096 exec/s: 1221 rss: 274Mb L: 210/210 MS: 5 EraseBytes-CMP-ChangeBinInt-ChangeBinInt-ManualDict- DE: "../../jaz_zer"-"constructor"-
+#924609	REDUCE cov: 439 ft: 1104 corp: 118/2855b lim: 4096 exec/s: 1237 rss: 274Mb L: 38/210 MS: 1 EraseBytes-
+#1048576	pulse  cov: 439 ft: 1104 corp: 118/2855b lim: 4096 exec/s: 1245 rss: 274Mb
+#1077284	REDUCE cov: 439 ft: 1104 corp: 118/2854b lim: 4096 exec/s: 1242 rss: 274Mb L: 38/210 MS: 5 InsertByte-ManualDict-ChangeByte-PersAutoDict-EraseBytes- DE: "prototype"-"../../jaz_zer"-
+#1210421	REDUCE cov: 439 ft: 1104 corp: 118/2852b lim: 4096 exec/s: 1228 rss: 274Mb L: 55/210 MS: 2 ChangeBit-EraseBytes-
+#1387167	REDUCE cov: 439 ft: 1104 corp: 118/2851b lim: 4096 exec/s: 1225 rss: 274Mb L: 27/210 MS: 1 EraseBytes-
+#1570946	REDUCE cov: 439 ft: 1104 corp: 118/2848b lim: 4096 exec/s: 1236 rss: 274Mb L: 43/210 MS: 3 CMP-ChangeByte-EraseBytes- DE: "Fiel"-
+#1632808	REDUCE cov: 439 ft: 1104 corp: 118/2847b lim: 4096 exec/s: 1231 rss: 274Mb L: 14/210 MS: 3 EraseBytes-ChangeByte-CrossOver-
+#1913833	RELOAD cov: 439 ft: 1105 corp: 119/2879b lim: 4096 exec/s: 1220 rss: 274Mb
+#2097152	pulse  cov: 439 ft: 1105 corp: 119/2879b lim: 4096 exec/s: 1215 rss: 274Mb
+#2293479	REDUCE cov: 439 ft: 1105 corp: 119/2877b lim: 4096 exec/s: 1221 rss: 274Mb L: 56/210 MS: 4 EraseBytes-ShuffleBytes-EraseBytes-InsertByte-
+#2577607	REDUCE cov: 439 ft: 1105 corp: 119/2869b lim: 4096 exec/s: 1247 rss: 274Mb L: 85/210 MS: 2 ManualDict-EraseBytes- DE: "constructor.prototype"-
+#3233089	REDUCE cov: 439 ft: 1105 corp: 119/2867b lim: 4096 exec/s: 1236 rss: 274Mb L: 208/208 MS: 4 PersAutoDict-ChangeASCIIInt-ManualDict-EraseBytes- DE: "Fiel"-"__proto__"-
+#3471669	REDUCE cov: 439 ft: 1105 corp: 119/2864b lim: 4096 exec/s: 1232 rss: 274Mb L: 73/208 MS: 2 ChangeBit-EraseBytes-
+#3577775	REDUCE cov: 439 ft: 1105 corp: 119/2862b lim: 4096 exec/s: 1230 rss: 274Mb L: 27/208 MS: 2 EraseBytes-ChangeBinInt-
+#4194304	pulse  cov: 439 ft: 1105 corp: 119/2862b lim: 4096 exec/s: 1221 rss: 274Mb
+#4387130	DONE   cov: 439 ft: 1105 corp: 119/2862b lim: 4096 exec/s: 1218 rss: 274Mb
+###### Recommended dictionary. ######
+"../../jaz_zer" # Uses: 66710
+"Fiel" # Uses: 47490
+###### End of recommended dictionary. ######
+Done 4387130 runs in 3601 second(s)
+stat::number_of_executed_units: 4387130
+stat::average_exec_per_sec:     1218
+stat::new_units_added:          18
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              274
+(node:429) Warning: Accessing non-existent property 'default' of module exports inside circular dependency
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:429) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+exit 0
+times 0m0.000s 0m0.000s

@@ -1,0 +1,1241 @@
+{
+ "meta": {
+  "runs": 15,
+  "throttle": {
+   "latency": 150,
+   "downloadThroughput": 209715.2,
+   "uploadThroughput": 96000,
+   "cpu": 4
+  },
+  "chromium": "159.0.8154.6",
+  "date": "2026-11-30T14:58:21.433Z"
+ },
+ "rows": [
+  {
+   "name": "htmx-control",
+   "note": "05-htmx-css as captured",
+   "encodedBytes": 2120,
+   "ttfb": 151.09999990463257,
+   "responseEnd": 163.5,
+   "fcp": 236,
+   "fvp": 207.1,
+   "fvpFromResponseEnd": 44
+  },
+  {
+   "name": "htmx-control + COOP",
+   "note": "the HTMX page with Aegis's COOP header",
+   "encodedBytes": 2120,
+   "ttfb": 151.09999990463257,
+   "responseEnd": 163.89999985694885,
+   "fcp": 240,
+   "fvp": 208,
+   "fvpFromResponseEnd": 44.500000095367426
+  },
+  {
+   "name": "aegis-dom",
+   "note": "Aegis DOM as captured",
+   "encodedBytes": 2052,
+   "ttfb": 151.10000014305115,
+   "responseEnd": 163.70000004768372,
+   "fcp": 244,
+   "fvp": 209.1,
+   "fvpFromResponseEnd": 45.30000004768371
+  },
+  {
+   "name": "aegis-dom − COOP",
+   "note": "without Cross-Origin-Opener-Policy",
+   "encodedBytes": 2052,
+   "ttfb": 151.09999990463257,
+   "responseEnd": 163.40000009536743,
+   "fcp": 216,
+   "fvp": 177.7,
+   "fvpFromResponseEnd": 14.300000143051136
+  },
+  {
+   "name": "aegis-dom − COOP − resume/runtime",
+   "note": "also without the resume block, the manifest preload and the module script",
+   "encodedBytes": 1789,
+   "ttfb": 151.09999990463257,
+   "responseEnd": 163.59999990463257,
+   "fcp": 212,
+   "fvp": 173.3,
+   "fvpFromResponseEnd": 10.39999990463258
+  },
+  {
+   "name": "aegis-dom − COOP − resume block",
+   "note": "without COOP and the resume block only",
+   "encodedBytes": 1927,
+   "ttfb": 151.10000014305115,
+   "responseEnd": 163.40000009536743,
+   "fcp": 216,
+   "fvp": 182.7,
+   "fvpFromResponseEnd": 18.60000004768372
+  },
+  {
+   "name": "aegis-dom − COOP − preload",
+   "note": "without COOP and the manifest preload only",
+   "encodedBytes": 2011,
+   "ttfb": 151,
+   "responseEnd": 163.40000009536743,
+   "fcp": 216,
+   "fvp": 186.3,
+   "fvpFromResponseEnd": 23.099999952316296
+  },
+  {
+   "name": "aegis-dom − COOP − module script",
+   "note": "without COOP and the module script only",
+   "encodedBytes": 1962,
+   "ttfb": 151.09999990463257,
+   "responseEnd": 163.69999980926514,
+   "fcp": 220,
+   "fvp": 183.3,
+   "fvpFromResponseEnd": 19.80000000000001
+  },
+  {
+   "name": "aegis-dom − COOP − resume block + padding",
+   "note": "the resume block replaced by an incompressible HTML comment of about its encoded size (bytes, not a script element)",
+   "encodedBytes": 2050,
+   "ttfb": 151,
+   "responseEnd": 163.60000014305115,
+   "fcp": 220,
+   "fvp": 175.9,
+   "fvpFromResponseEnd": 12.599999809265142
+  },
+  {
+   "name": "aegis-dom − COOP, resume block after the runtime",
+   "note": "the resume block moved to the very end of the body",
+   "encodedBytes": 2039,
+   "ttfb": 151.09999990463257,
+   "responseEnd": 163.70000004768372,
+   "fcp": 220,
+   "fvp": 182.8,
+   "fvpFromResponseEnd": 19.30000000000001
+  },
+  {
+   "name": "aegis-dom − COOP, minified",
+   "note": "also without the whitespace between tags",
+   "encodedBytes": 2025,
+   "ttfb": 151.10000014305115,
+   "responseEnd": 163.79999995231628,
+   "fcp": 216,
+   "fvp": 177.1,
+   "fvpFromResponseEnd": 13.799999809265131
+  },
+  {
+   "name": "aegis-dom with HTMX headers",
+   "note": "every header from the HTMX page except its CSP",
+   "encodedBytes": 2052,
+   "ttfb": 151.10000014305115,
+   "responseEnd": 163.40000009536743,
+   "fcp": 240,
+   "fvp": 207.5,
+   "fvpFromResponseEnd": 44.20000009536744
+  }
+ ],
+ "samples": {
+  "htmx-control": [
+   {
+    "ttfb": 151,
+    "responseEnd": 163.5,
+    "fcp": 236,
+    "fvp": 200.5
+   },
+   {
+    "ttfb": 151.19999980926514,
+    "responseEnd": 163.19999980926514,
+    "fcp": 244,
+    "fvp": 215.2
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163,
+    "fcp": 236,
+    "fvp": 210.1
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 162.79999995231628,
+    "fcp": 236,
+    "fvp": 207.1
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.40000009536743,
+    "fcp": 240,
+    "fvp": 206.3
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.70000004768372,
+    "fcp": 244,
+    "fvp": 202.9
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 162.70000004768372,
+    "fcp": 232,
+    "fvp": 199.9
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 164,
+    "fcp": 232,
+    "fvp": 216.6
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.39999985694885,
+    "fcp": 240,
+    "fvp": 214.2
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.5,
+    "fcp": 236,
+    "fvp": 206.7
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 164.10000014305115,
+    "fcp": 236,
+    "fvp": 204.1
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 164,
+    "fcp": 236,
+    "fvp": 208
+   },
+   {
+    "ttfb": 151.30000019073486,
+    "responseEnd": 162.80000019073486,
+    "fcp": 240,
+    "fvp": 200.3
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 164,
+    "fcp": 248,
+    "fvp": 212.9
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164.09999990463257,
+    "fcp": 236,
+    "fvp": 210.2
+   }
+  ],
+  "htmx-control + COOP": [
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164,
+    "fcp": 244,
+    "fvp": 213.3
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.09999990463257,
+    "fcp": 240,
+    "fvp": 207.6
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.90000009536743,
+    "fcp": 236,
+    "fvp": 208
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.90000009536743,
+    "fcp": 248,
+    "fvp": 210.4
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.20000004768372,
+    "fcp": 232,
+    "fvp": 200.1
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.59999990463257,
+    "fcp": 232,
+    "fvp": 206.1
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.59999990463257,
+    "fcp": 248,
+    "fvp": 215.2
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 164.09999990463257,
+    "fcp": 240,
+    "fvp": 205
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 164.10000014305115,
+    "fcp": 244,
+    "fvp": 212.2
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164.29999995231628,
+    "fcp": 236,
+    "fvp": 196.1
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.60000014305115,
+    "fcp": 240,
+    "fvp": 200.6
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.79999995231628,
+    "fcp": 236,
+    "fvp": 211.7
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.89999985694885,
+    "fcp": 240,
+    "fvp": 198.3
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 164.09999990463257,
+    "fcp": 240,
+    "fvp": 213.4
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.5,
+    "fcp": 240,
+    "fvp": 208.5
+   }
+  ],
+  "aegis-dom": [
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.79999995231628,
+    "fcp": 236,
+    "fvp": 203.5
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.39999985694885,
+    "fcp": 244,
+    "fvp": 206.9
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.70000004768372,
+    "fcp": 240,
+    "fvp": 223.1
+   },
+   {
+    "ttfb": 151.19999980926514,
+    "responseEnd": 162.89999985694885,
+    "fcp": 244,
+    "fvp": 212.6
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.89999985694885,
+    "fcp": 244,
+    "fvp": 215.1
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 164.09999990463257,
+    "fcp": 244,
+    "fvp": 219.5
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.70000004768372,
+    "fcp": 240,
+    "fvp": 205.7
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.20000004768372,
+    "fcp": 224,
+    "fvp": 211.7
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.79999995231628,
+    "fcp": 264,
+    "fvp": 209.1
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.10000014305115,
+    "fcp": 240,
+    "fvp": 206.5
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 164.10000014305115,
+    "fcp": 244,
+    "fvp": 215.9
+   },
+   {
+    "ttfb": 150.90000009536743,
+    "responseEnd": 163.80000019073486,
+    "fcp": 236,
+    "fvp": 199.3
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.59999990463257,
+    "fcp": 260,
+    "fvp": 207.4
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.29999995231628,
+    "fcp": 248,
+    "fvp": 209.4
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.20000004768372,
+    "fcp": 236,
+    "fvp": 203.7
+   }
+  ],
+  "aegis-dom − COOP": [
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.39999985694885,
+    "fcp": 216,
+    "fvp": 190.9
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.60000014305115,
+    "fcp": 212,
+    "fvp": 176.3
+   },
+   {
+    "ttfb": 151.19999980926514,
+    "responseEnd": 163.29999995231628,
+    "fcp": 220,
+    "fvp": 175.5
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.20000004768372,
+    "fcp": 224,
+    "fvp": 186.6
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.40000009536743,
+    "fcp": 216,
+    "fvp": 182.1
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.5,
+    "fcp": 216,
+    "fvp": 177.2
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.89999985694885,
+    "fcp": 220,
+    "fvp": 177.1
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164,
+    "fcp": 224,
+    "fvp": 184.4
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.29999995231628,
+    "fcp": 216,
+    "fvp": 181.8
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164.20000004768372,
+    "fcp": 220,
+    "fvp": 179.7
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.40000009536743,
+    "fcp": 216,
+    "fvp": 174.6
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.20000004768372,
+    "fcp": 220,
+    "fvp": 174.7
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.39999985694885,
+    "fcp": 212,
+    "fvp": 177.7
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.79999995231628,
+    "fcp": 216,
+    "fvp": 183
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.79999995231628,
+    "fcp": 216,
+    "fvp": 175.8
+   }
+  ],
+  "aegis-dom − COOP − resume/runtime": [
+   {
+    "ttfb": 151,
+    "responseEnd": 163.20000004768372,
+    "fcp": 216,
+    "fvp": 184.2
+   },
+   {
+    "ttfb": 151.19999980926514,
+    "responseEnd": 163.59999990463257,
+    "fcp": 216,
+    "fvp": 170
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.59999990463257,
+    "fcp": 208,
+    "fvp": 177.9
+   },
+   {
+    "ttfb": 151.40000009536743,
+    "responseEnd": 162.90000009536743,
+    "fcp": 216,
+    "fvp": 173.3
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 164,
+    "fcp": 212,
+    "fvp": 176.2
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.70000004768372,
+    "fcp": 212,
+    "fvp": 177.1
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.39999985694885,
+    "fcp": 212,
+    "fvp": 167.3
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.70000004768372,
+    "fcp": 212,
+    "fvp": 171.5
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.30000019073486,
+    "fcp": 208,
+    "fvp": 175.9
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.5,
+    "fcp": 216,
+    "fvp": 169.7
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.29999995231628,
+    "fcp": 212,
+    "fvp": 167.9
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.60000014305115,
+    "fcp": 216,
+    "fvp": 180.6
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.70000004768372,
+    "fcp": 212,
+    "fvp": 164.6
+   },
+   {
+    "ttfb": 151.19999980926514,
+    "responseEnd": 163.89999985694885,
+    "fcp": 212,
+    "fvp": 164.6
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.30000019073486,
+    "fcp": 212,
+    "fvp": 177.7
+   }
+  ],
+  "aegis-dom − COOP − resume block": [
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.70000004768372,
+    "fcp": 220,
+    "fvp": 184.8
+   },
+   {
+    "ttfb": 151.29999995231628,
+    "responseEnd": 163.5,
+    "fcp": 224,
+    "fvp": 186.3
+   },
+   {
+    "ttfb": 150.89999985694885,
+    "responseEnd": 163.29999995231628,
+    "fcp": 216,
+    "fvp": 181.9
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.90000009536743,
+    "fcp": 224,
+    "fvp": 200.8
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 162.90000009536743,
+    "fcp": 216,
+    "fvp": 171.1
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164.20000004768372,
+    "fcp": 216,
+    "fvp": 178.2
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.79999995231628,
+    "fcp": 216,
+    "fvp": 180
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.20000004768372,
+    "fcp": 220,
+    "fvp": 179.5
+   },
+   {
+    "ttfb": 151.29999995231628,
+    "responseEnd": 163.5,
+    "fcp": 216,
+    "fvp": 193.8
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 164.10000014305115,
+    "fcp": 216,
+    "fvp": 182.7
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.20000004768372,
+    "fcp": 216,
+    "fvp": 180.6
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.39999985694885,
+    "fcp": 224,
+    "fvp": 201.3
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.40000009536743,
+    "fcp": 216,
+    "fvp": 183.8
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.40000009536743,
+    "fcp": 220,
+    "fvp": 199.8
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.40000009536743,
+    "fcp": 216,
+    "fvp": 173.3
+   }
+  ],
+  "aegis-dom − COOP − preload": [
+   {
+    "ttfb": 151,
+    "responseEnd": 163.89999985694885,
+    "fcp": 216,
+    "fvp": 173.9
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.20000004768372,
+    "fcp": 212,
+    "fvp": 167.9
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.80000019073486,
+    "fcp": 220,
+    "fvp": 190.7
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.5,
+    "fcp": 244,
+    "fvp": 208.7
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.60000014305115,
+    "fcp": 216,
+    "fvp": 175.4
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.20000004768372,
+    "fcp": 212,
+    "fvp": 180.3
+   },
+   {
+    "ttfb": 151.29999995231628,
+    "responseEnd": 162.70000004768372,
+    "fcp": 228,
+    "fvp": 205.1
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.5,
+    "fcp": 216,
+    "fvp": 189.7
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.20000004768372,
+    "fcp": 220,
+    "fvp": 186.3
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.09999990463257,
+    "fcp": 216,
+    "fvp": 183.7
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.40000009536743,
+    "fcp": 224,
+    "fvp": 202.9
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.5,
+    "fcp": 220,
+    "fvp": 190.1
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.29999995231628,
+    "fcp": 212,
+    "fvp": 178.8
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.80000019073486,
+    "fcp": 216,
+    "fvp": 169.7
+   },
+   {
+    "ttfb": 151.29999995231628,
+    "responseEnd": 163.09999990463257,
+    "fcp": 224,
+    "fvp": 200.5
+   }
+  ],
+  "aegis-dom − COOP − module script": [
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.89999985694885,
+    "fcp": 224,
+    "fvp": 174.2
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.40000009536743,
+    "fcp": 220,
+    "fvp": 191
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.69999980926514,
+    "fcp": 220,
+    "fvp": 176.5
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.5,
+    "fcp": 216,
+    "fvp": 183.3
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.80000019073486,
+    "fcp": 216,
+    "fvp": 178.8
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.20000004768372,
+    "fcp": 224,
+    "fvp": 203.2
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.09999990463257,
+    "fcp": 220,
+    "fvp": 189.8
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.79999995231628,
+    "fcp": 220,
+    "fvp": 178.5
+   },
+   {
+    "ttfb": 151.30000019073486,
+    "responseEnd": 163.90000009536743,
+    "fcp": 220,
+    "fvp": 203.3
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 164.29999995231628,
+    "fcp": 224,
+    "fvp": 179
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163,
+    "fcp": 220,
+    "fvp": 187
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.20000004768372,
+    "fcp": 216,
+    "fvp": 179.3
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164.20000004768372,
+    "fcp": 216,
+    "fvp": 177.8
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 164.5,
+    "fcp": 220,
+    "fvp": 189
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.29999995231628,
+    "fcp": 216,
+    "fvp": 193
+   }
+  ],
+  "aegis-dom − COOP − resume block + padding": [
+   {
+    "ttfb": 151,
+    "responseEnd": 163.70000004768372,
+    "fcp": 216,
+    "fvp": 175.1
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.40000009536743,
+    "fcp": 216,
+    "fvp": 186.2
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.39999985694885,
+    "fcp": 224,
+    "fvp": 198.1
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.29999995231628,
+    "fcp": 220,
+    "fvp": 186
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164,
+    "fcp": 220,
+    "fvp": 168.4
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.30000019073486,
+    "fcp": 216,
+    "fvp": 175.9
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 164,
+    "fcp": 220,
+    "fvp": 172.8
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 164.20000004768372,
+    "fcp": 220,
+    "fvp": 174.7
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.5,
+    "fcp": 228,
+    "fvp": 202.1
+   },
+   {
+    "ttfb": 151.19999980926514,
+    "responseEnd": 164.29999995231628,
+    "fcp": 224,
+    "fvp": 200.6
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164.39999985694885,
+    "fcp": 216,
+    "fvp": 172.1
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.79999995231628,
+    "fcp": 228,
+    "fvp": 202.9
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.60000014305115,
+    "fcp": 220,
+    "fvp": 169.2
+   },
+   {
+    "ttfb": 150.89999985694885,
+    "responseEnd": 163.29999995231628,
+    "fcp": 216,
+    "fvp": 178.4
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.30000019073486,
+    "fcp": 216,
+    "fvp": 171.9
+   }
+  ],
+  "aegis-dom − COOP, resume block after the runtime": [
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.59999990463257,
+    "fcp": 216,
+    "fvp": 184.7
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.70000004768372,
+    "fcp": 216,
+    "fvp": 183.3
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 164.10000014305115,
+    "fcp": 220,
+    "fvp": 178.3
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.39999985694885,
+    "fcp": 216,
+    "fvp": 172
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164.09999990463257,
+    "fcp": 220,
+    "fvp": 192.1
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.5,
+    "fcp": 220,
+    "fvp": 182.8
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.5,
+    "fcp": 220,
+    "fvp": 182.3
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164.20000004768372,
+    "fcp": 220,
+    "fvp": 184.2
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 164,
+    "fcp": 216,
+    "fvp": 180.1
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164.39999985694885,
+    "fcp": 220,
+    "fvp": 180
+   },
+   {
+    "ttfb": 151.29999995231628,
+    "responseEnd": 164.19999980926514,
+    "fcp": 228,
+    "fvp": 180.2
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 162.80000019073486,
+    "fcp": 216,
+    "fvp": 183.5
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 164.20000004768372,
+    "fcp": 216,
+    "fvp": 171.7
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.20000004768372,
+    "fcp": 216,
+    "fvp": 183.7
+   },
+   {
+    "ttfb": 151.19999980926514,
+    "responseEnd": 163.39999985694885,
+    "fcp": 224,
+    "fvp": 202.4
+   }
+  ],
+  "aegis-dom − COOP, minified": [
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163,
+    "fcp": 220,
+    "fvp": 173.8
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 164,
+    "fcp": 220,
+    "fvp": 179.5
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 164,
+    "fcp": 220,
+    "fvp": 182.9
+   },
+   {
+    "ttfb": 151.19999980926514,
+    "responseEnd": 163.79999995231628,
+    "fcp": 220,
+    "fvp": 186.4
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 164.20000004768372,
+    "fcp": 212,
+    "fvp": 175.1
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.79999995231628,
+    "fcp": 220,
+    "fvp": 180.6
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.79999995231628,
+    "fcp": 216,
+    "fvp": 171.7
+   },
+   {
+    "ttfb": 151.39999985694885,
+    "responseEnd": 163.79999995231628,
+    "fcp": 220,
+    "fvp": 174.9
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 164,
+    "fcp": 212,
+    "fvp": 168
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.70000004768372,
+    "fcp": 212,
+    "fvp": 168.4
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 163.30000019073486,
+    "fcp": 216,
+    "fvp": 185.1
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.60000014305115,
+    "fcp": 216,
+    "fvp": 175.5
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.5,
+    "fcp": 220,
+    "fvp": 190.9
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.30000019073486,
+    "fcp": 216,
+    "fvp": 177.1
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163.5,
+    "fcp": 216,
+    "fvp": 181.3
+   }
+  ],
+  "aegis-dom with HTMX headers": [
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.70000004768372,
+    "fcp": 240,
+    "fvp": 200
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.90000009536743,
+    "fcp": 236,
+    "fvp": 209.5
+   },
+   {
+    "ttfb": 151.29999995231628,
+    "responseEnd": 163.20000004768372,
+    "fcp": 240,
+    "fvp": 198
+   },
+   {
+    "ttfb": 151.40000009536743,
+    "responseEnd": 162.90000009536743,
+    "fcp": 240,
+    "fvp": 199
+   },
+   {
+    "ttfb": 151.29999995231628,
+    "responseEnd": 163.69999980926514,
+    "fcp": 240,
+    "fvp": 205.7
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163,
+    "fcp": 236,
+    "fvp": 207.5
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.40000009536743,
+    "fcp": 240,
+    "fvp": 198.5
+   },
+   {
+    "ttfb": 151.10000014305115,
+    "responseEnd": 163,
+    "fcp": 236,
+    "fvp": 210.6
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.5,
+    "fcp": 236,
+    "fvp": 212
+   },
+   {
+    "ttfb": 151.39999985694885,
+    "responseEnd": 163.29999995231628,
+    "fcp": 232,
+    "fvp": 206.4
+   },
+   {
+    "ttfb": 151.19999980926514,
+    "responseEnd": 162.5,
+    "fcp": 244,
+    "fvp": 215.5
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 164.19999980926514,
+    "fcp": 236,
+    "fvp": 203.5
+   },
+   {
+    "ttfb": 151.09999990463257,
+    "responseEnd": 163.59999990463257,
+    "fcp": 240,
+    "fvp": 207.8
+   },
+   {
+    "ttfb": 151,
+    "responseEnd": 162.89999985694885,
+    "fcp": 236,
+    "fvp": 209.1
+   },
+   {
+    "ttfb": 151.20000004768372,
+    "responseEnd": 163.79999995231628,
+    "fcp": 240,
+    "fvp": 216.8
+   }
+  ]
+ }
+}

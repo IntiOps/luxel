@@ -1,0 +1,64 @@
+{
+  "mode": "parallel",
+  "started": "2026-12-01T15:52:33+00:00",
+  "ended": "2026-12-01T16:52:38+00:00",
+  "processesPerTarget": 8,
+  "secondsEach": 3600,
+  "totalCpuHours": 24.03,
+  "containerCgroupCpuHours": 23.78,
+  "targets": {
+    "projector": {
+      "processes": 8,
+      "wallHours": 1,
+      "cpuHours": 8.01,
+      "executions": 77243732,
+      "crashes": 0,
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tokens": {
+      "processes": 8,
+      "wallHours": 1,
+      "cpuHours": 8.07,
+      "executions": 420364991,
+      "crashes": 0,
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "surface": {
+      "processes": 8,
+      "wallHours": 1,
+      "cpuHours": 7.95,
+      "executions": 33660076,
+      "crashes": 0,
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "run": "B",
+  "cgroupNote": "host side, cpuacct.usage of the container from 10:53:08-05:00 (about 25 s after the start) to 11:52:40-05:00; the container ran nothing else"
+}

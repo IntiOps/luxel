@@ -1,0 +1,574 @@
+{
+  "criteria": {
+    "H-WIRE-A v2": {
+      "http1": {
+        "aegis": 1173.84,
+        "bestJson": 1176.92,
+        "ratio": 0.997,
+        "json": {
+          "01-react-spa": 1176.92,
+          "02-react-astro": 1176.92,
+          "04-vanilla": 1176.92
+        },
+        "htmx": 1869.48
+      },
+      "http2Informative": {
+        "aegis": 361,
+        "best": "02-react-astro-css",
+        "bestBytes": 337,
+        "ratio": 1.071,
+        "all": {
+          "01-react-spa": 338,
+          "02-react-astro-css": 337,
+          "04-vanilla-css": 360,
+          "05-htmx-css": 971,
+          "03-aegis-dom": 361
+        }
+      }
+    },
+    "H-PILOT v2": {
+      "screens": {
+        "login": {
+          "comparable": true,
+          "next": {
+            "fvp": 389,
+            "interactive": 1364,
+            "js": 154539,
+            "bytes": 161835,
+            "cpuMsPerView": 1.5
+          },
+          "aegis": {
+            "fvp": 202,
+            "interactive": 460,
+            "js": 9983,
+            "bytes": 17137,
+            "cpuMsPerView": 1.2
+          },
+          "ratios": {
+            "interactive": 0.337,
+            "fvp": 0.519,
+            "js": 0.065,
+            "cpu": 0.8
+          }
+        },
+        "home": {
+          "comparable": true,
+          "next": {
+            "fvp": 1509,
+            "interactive": 1574,
+            "js": 171737,
+            "bytes": 209223,
+            "cpuMsPerView": 54.2
+          },
+          "aegis": {
+            "fvp": 391,
+            "interactive": 519,
+            "js": 10635,
+            "bytes": 18984,
+            "cpuMsPerView": 3.1
+          },
+          "ratios": {
+            "interactive": 0.33,
+            "fvp": 0.259,
+            "js": 0.062,
+            "cpu": 0.057
+          }
+        },
+        "agencies": {
+          "comparable": true,
+          "next": {
+            "fvp": 1759,
+            "interactive": 1586,
+            "js": 171737,
+            "bytes": 211828,
+            "cpuMsPerView": 56.7
+          },
+          "aegis": {
+            "fvp": 391,
+            "interactive": 550,
+            "js": 11641,
+            "bytes": 20090,
+            "cpuMsPerView": 3.6
+          },
+          "ratios": {
+            "interactive": 0.347,
+            "fvp": 0.222,
+            "js": 0.068,
+            "cpu": 0.063
+          }
+        },
+        "collections": {
+          "comparable": true,
+          "next": {
+            "fvp": 1767,
+            "interactive": 1814,
+            "js": 175842,
+            "bytes": 235371,
+            "cpuMsPerView": 91.4
+          },
+          "aegis": {
+            "fvp": 393,
+            "interactive": 552,
+            "js": 11641,
+            "bytes": 20217,
+            "cpuMsPerView": 3.5
+          },
+          "ratios": {
+            "interactive": 0.304,
+            "fvp": 0.222,
+            "js": 0.066,
+            "cpu": 0.038
+          }
+        },
+        "products": {
+          "comparable": true,
+          "next": {
+            "fvp": 1793,
+            "interactive": 1612,
+            "js": 171737,
+            "bytes": 211095,
+            "cpuMsPerView": 52.5
+          },
+          "aegis": {
+            "fvp": 394,
+            "interactive": 531,
+            "js": 11641,
+            "bytes": 19891,
+            "cpuMsPerView": 3.7
+          },
+          "ratios": {
+            "interactive": 0.329,
+            "fvp": 0.22,
+            "js": 0.068,
+            "cpu": 0.07
+          }
+        },
+        "guides": {
+          "comparable": true,
+          "next": {
+            "fvp": 1791,
+            "interactive": 1613,
+            "js": 179707,
+            "bytes": 247341,
+            "cpuMsPerView": 97.2
+          },
+          "aegis": {
+            "fvp": 401,
+            "interactive": 555,
+            "js": 11641,
+            "bytes": 19942,
+            "cpuMsPerView": 3.8
+          },
+          "ratios": {
+            "interactive": 0.344,
+            "fvp": 0.224,
+            "js": 0.065,
+            "cpu": 0.039
+          }
+        },
+        "guide-form": {
+          "comparable": true,
+          "next": {
+            "fvp": 1570,
+            "interactive": 1684,
+            "js": 175602,
+            "bytes": 214946,
+            "cpuMsPerView": 51.4
+          },
+          "aegis": {
+            "fvp": 397,
+            "interactive": 549,
+            "js": 11641,
+            "bytes": 21087,
+            "cpuMsPerView": 3.8
+          },
+          "ratios": {
+            "interactive": 0.326,
+            "fvp": 0.253,
+            "js": 0.066,
+            "cpu": 0.074
+          }
+        },
+        "liquidations": {
+          "comparable": true,
+          "next": {
+            "fvp": 1789,
+            "interactive": 1854,
+            "js": 176535,
+            "bytes": 263327,
+            "cpuMsPerView": 130.1
+          },
+          "aegis": {
+            "fvp": 385,
+            "interactive": 543,
+            "js": 10635,
+            "bytes": 18543,
+            "cpuMsPerView": 3.1
+          },
+          "ratios": {
+            "interactive": 0.293,
+            "fvp": 0.215,
+            "js": 0.06,
+            "cpu": 0.024
+          }
+        },
+        "inventory": {
+          "comparable": true,
+          "next": {
+            "fvp": 1809,
+            "interactive": 1623,
+            "js": 171737,
+            "bytes": 213172,
+            "cpuMsPerView": 44.3
+          },
+          "aegis": {
+            "fvp": 385,
+            "interactive": 520,
+            "js": 10635,
+            "bytes": 18448,
+            "cpuMsPerView": 3.2
+          },
+          "ratios": {
+            "interactive": 0.32,
+            "fvp": 0.213,
+            "js": 0.062,
+            "cpu": 0.072
+          }
+        },
+        "users": {
+          "comparable": true,
+          "next": {
+            "fvp": 1785,
+            "interactive": 1794,
+            "js": 171737,
+            "bytes": 209267,
+            "cpuMsPerView": 35.9
+          },
+          "aegis": {
+            "fvp": 388,
+            "interactive": 519,
+            "js": 10635,
+            "bytes": 18437,
+            "cpuMsPerView": 3
+          },
+          "ratios": {
+            "interactive": 0.289,
+            "fvp": 0.217,
+            "js": 0.062,
+            "cpu": 0.084
+          }
+        },
+        "agency-detail": {
+          "comparable": false,
+          "next": "NOT MEASURED: the screen does not exist in this implementation",
+          "aegis": {
+            "fvp": 365,
+            "interactive": 510,
+            "js": 10635,
+            "bytes": 17667,
+            "cpuMsPerView": 3.2
+          },
+          "ratios": "NOT MEASURED"
+        }
+      },
+      "failures": [],
+      "verdict": "VERIFIED",
+      "ops": {
+        "agencies: search": {
+          "next": {
+            "total": 847,
+            "up": 533,
+            "down": 314,
+            "requests": 1,
+            "samples": [
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 533,
+                "down": 314,
+                "total": 847,
+                "urls": [
+                  "/api/agencias"
+                ]
+              }
+            ]
+          },
+          "aegis": {
+            "total": 1124,
+            "up": 544,
+            "down": 580,
+            "requests": 1,
+            "samples": [
+              {
+                "requests": 1,
+                "up": 544,
+                "down": 580,
+                "total": 1124,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 544,
+                "down": 580,
+                "total": 1124,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 544,
+                "down": 580,
+                "total": 1124,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 544,
+                "down": 580,
+                "total": 1124,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 544,
+                "down": 580,
+                "total": 1124,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              }
+            ]
+          }
+        },
+        "agencies: next page": {
+          "next": "NOT MEASURED: the operation does not exist in this implementation",
+          "aegis": {
+            "total": 1169,
+            "up": 524,
+            "down": 645,
+            "requests": 1,
+            "samples": [
+              {
+                "requests": 1,
+                "up": 524,
+                "down": 645,
+                "total": 1169,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 524,
+                "down": 645,
+                "total": 1169,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 524,
+                "down": 645,
+                "total": 1169,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 524,
+                "down": 645,
+                "total": 1169,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              },
+              {
+                "requests": 1,
+                "up": 524,
+                "down": 645,
+                "total": 1169,
+                "urls": [
+                  "/_aegis/event"
+                ]
+              }
+            ]
+          }
+        },
+        "collection: pay the balance": {
+          "next": "NOT MEASURED: the operation does not exist in this implementation",
+          "aegis": "NOT MEASURED: the operation does not exist in this implementation"
+        }
+      },
+      "patch": {
+        "vendorBefore": "bb118b441a7a286eaa49cdfff20f81abb38f9bf6",
+        "vendorAfter": "0d0746dc7a2196b75de8e1e7dd604c8e2a1421e5",
+        "replaced": [
+          "@aegis/check@0.1.0",
+          "@aegis/cli@0.1.0",
+          "@aegis/compiler@0.1.0",
+          "@aegis/gateway@0.2.0",
+          "@aegis/protocol@0.5.0",
+          "@aegis/runtime@0.1.0",
+          "@aegis/server@0.1.0",
+          "@aegis/ui@0.1.0"
+        ],
+        "config": {
+          "login": "{ public: true, whenAuthenticated: 'dashboard' } → { public: true, static: true, identity: 'username' }"
+        }
+      },
+      "seed": {
+        "products": 1,
+        "agencies": 60,
+        "pendingCollections": 40
+      }
+    },
+    "H-PUBLIC-STATIC (CPU part)": {
+      "aegisMsPerView": 1.2,
+      "nextMsPerView": 1.5,
+      "ratio": 0.8
+    },
+    "H-DEV-RELOAD": {
+      "lab": {
+        "coldBuildMaxMs": 350.6,
+        "coldBuildP50Ms": 284.4,
+        "views": 10,
+        "reloadP95Ms": {
+          "view": 183.2,
+          "handler": 219.6,
+          "css": 161.8
+        },
+        "reloadP50Ms": {
+          "view": 166.2,
+          "handler": 209.2,
+          "css": 143.3
+        }
+      },
+      "pilot": {
+        "coldBuildMaxMs": 606,
+        "coldBuildP50Ms": 527.5,
+        "views": 22,
+        "reloadP95Ms": {
+          "view": 348.3,
+          "handler": 359.7,
+          "css": 322.2
+        },
+        "reloadP50Ms": {
+          "view": 333.1,
+          "handler": 355.4,
+          "css": 311.6
+        }
+      }
+    },
+    "H-CREATE": {
+      "ok": true,
+      "steps": [
+        {
+          "name": "create-aegis",
+          "exit": 0,
+          "seconds": 1
+        },
+        {
+          "name": "npm install",
+          "exit": 0,
+          "seconds": 5
+        },
+        {
+          "name": "npm run build",
+          "exit": 0,
+          "seconds": 0.4
+        },
+        {
+          "name": "npx playwright install chromium",
+          "exit": 0,
+          "seconds": 0.8
+        },
+        {
+          "name": "npm run test:e2e",
+          "exit": 0,
+          "seconds": 3.5
+        }
+      ],
+      "check": [
+        "ok",
+        "0",
+        "0"
+      ],
+      "asef": "pass",
+      "headers": {
+        "CSP": true,
+        "Trusted Types": true,
+        "COOP": true,
+        "CORP": true,
+        "nosniff": true,
+        "frame-ancestors": true,
+        "Referrer-Policy": true,
+        "cookie HttpOnly": true,
+        "cookie Secure": true,
+        "cookie SameSite": true
+      },
+      "headerCount": 10,
+      "edits": {
+        "changedFiles": []
+      }
+    },
+    "H-MODULE-BUDGETS v4": {
+      "core": 8144,
+      "budget": 8144,
+      "modules": {
+        "core": 8144,
+        "collection": 726,
+        "forms": 124,
+        "numeric": 190,
+        "canvas": 6647,
+        "bridge": 1101,
+        "dynamic": 729,
+        "poll": 106,
+        "styles": 75
+      }
+    }
+  }
+}

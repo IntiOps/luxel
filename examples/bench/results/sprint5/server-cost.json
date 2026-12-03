@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "date": "2026-11-29T18:54:14.668Z",
+    "commit": "24fa1aaa390d2ea930e62a7b489c3bef003d15b3",
+    "dirty": true,
+    "node": "v26.13.1",
+    "postgres": "PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "os": "linux 5.15.167.4-microsoft-standard-WSL2 x64",
+    "cpu": "Intel(R) Xeon(R) Platinum 8260 CPU @ 2.40GHz ×96",
+    "ramGiB": 94,
+    "loadAverageAtEnd": [
+      1.6,
+      1.91,
+      1.96
+    ],
+    "gpu": null,
+    "method": "sequential requests on one keep-alive connection; time = request sent → last body byte on localhost; CPU = server process user+system over the measured requests",
+    "percentiles": "nearest rank"
+  },
+  "verdictRatio": {
+    "metric": "p50 time per page view",
+    "aegisOverAstro": 0.507,
+    "threshold": 0.25
+  },
+  "results": [
+    {
+      "name": "02-react-astro",
+      "informative": false,
+      "paths": [
+        "/secure-transfer"
+      ],
+      "requests": 1000,
+      "warmup": 100,
+      "ms": {
+        "p50": 3.313,
+        "p95": 4.351,
+        "mean": 3.455,
+        "min": 2.737,
+        "max": 8.267
+      },
+      "cpuMsPerView": 2.46,
+      "wallSeconds": 3.457,
+      "encodedBytesPerView": 6792
+    },
+    {
+      "name": "03-aegis-dom [slots]",
+      "informative": false,
+      "paths": [
+        "/dom/secure-transfer"
+      ],
+      "requests": 1000,
+      "warmup": 100,
+      "ms": {
+        "p50": 1.679,
+        "p95": 2.252,
+        "mean": 1.775,
+        "min": 1.34,
+        "max": 9.305
+      },
+      "cpuMsPerView": 0.8,
+      "wallSeconds": 1.776,
+      "encodedBytesPerView": 2113
+    },
+    {
+      "name": "03-aegis [sprint4 model]",
+      "informative": true,
+      "paths": [
+        "/visual/secure-transfer",
+        "/_aegis/view/secure-transfer"
+      ],
+      "requests": 1000,
+      "warmup": 100,
+      "ms": {
+        "p50": 4.297,
+        "p95": 5.073,
+        "mean": 4.41,
+        "min": 3.909,
+        "max": 12.269
+      },
+      "cpuMsPerView": 3.05,
+      "wallSeconds": 4.411,
+      "encodedBytesPerView": 1310
+    },
+    {
+      "name": "03-aegis-dom device-panel [slots]",
+      "informative": true,
+      "paths": [
+        "/dom/device-panel"
+      ],
+      "requests": 1000,
+      "warmup": 100,
+      "ms": {
+        "p50": 2.651,
+        "p95": 3.335,
+        "mean": 2.736,
+        "min": 2.17,
+        "max": 10.252
+      },
+      "cpuMsPerView": 1.29,
+      "wallSeconds": 2.737,
+      "encodedBytesPerView": 5266
+    }
+  ]
+}

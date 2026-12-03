@@ -1,0 +1,72 @@
+== before 4g series 2026-12-01T11:40:29+00:00
+48
+Mem:              94          25          57           1          14          69
+8.28 14.56 15.85 1/48730 1884780
+%CPU %MEM COMMAND
+75.0  0.0 bash
+ 7.9  0.0 node-MainThread
+ 7.1  0.0 node-MainThread
+ 6.1  0.0 node-MainThread
+ 5.7  0.0 node-MainThread
+ 4.8  0.0 node-MainThread
+ 3.5  0.0 node-MainThread
+== before h2 bytes 2026-12-01T12:52:38+00:00
+48
+Mem:              94          25          57           1          14          69
+0.94 1.33 1.45 1/48721 1906711
+%CPU %MEM COMMAND
+ 1.8  0.0 node-MainThread
+ 0.6  0.0 node-MainThread
+ 0.6  0.0 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+== before defaults 2026-12-01T13:35:00+00:00
+48
+Mem:              94          25          65           1           6          69
+1.17 1.04 1.00 3/48797 1920202
+%CPU %MEM COMMAND
+ 1.3  0.0 node-MainThread
+ 0.5  0.0 node-MainThread
+ 0.5  0.0 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+== before provenance cost 2026-12-01T13:35:04+00:00
+48
+Mem:              94          25          65           1           6          69
+1.16 1.04 1.00 2/48797 1920278
+%CPU %MEM COMMAND
+ 1.3  0.0 node-MainThread
+ 0.5  0.0 node-MainThread
+ 0.5  0.0 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+== after 2026-12-01T13:35:35+00:00
+48
+Mem:              94          25          65           1           6          69
+1.70 1.18 1.05 2/48796 1920828
+%CPU %MEM COMMAND
+ 1.3  0.0 node-MainThread
+ 0.7  0.0 esbuild
+ 0.5  0.0 node-MainThread
+ 0.5  0.0 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread
+== before dev reload 2026-12-01T13:35:36+00:00
+48
+Mem:              94          25          65           1           6          69
+1.70 1.18 1.05 2/48795 1920842
+%CPU %MEM COMMAND
+75.0  0.0 bash
+ 1.3  0.0 node-MainThread
+ 0.7  0.0 esbuild
+ 0.5  0.0 node-MainThread
+ 0.5  0.0 node-MainThread
+ 0.1  0.1 node-MainThread
+ 0.1  0.1 node-MainThread

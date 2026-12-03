@@ -1,0 +1,2432 @@
+{
+  "meta": {
+    "bench": "lab-real.mjs (Sprint 12, Block A)",
+    "date": "2026-12-02T13:42:12.859Z",
+    "durationMinutes": 1.7,
+    "commit": "365119c1e8e26fde434f7fe3ee487a86ba18bc4e",
+    "dirty": true,
+    "chromium": "159.0.8154.6",
+    "chromiumArgs": [
+      "--disable-gpu"
+    ],
+    "node": "v26.13.1",
+    "os": "linux 5.15.167.4-microsoft-standard-WSL2 x64",
+    "cpu": "Intel(R) Xeon(R) Platinum 8260 CPU @ 2.40GHz ×96",
+    "ramGiB": 94,
+    "loadAverageAtEnd": [
+      0.86,
+      0.97,
+      1.05
+    ],
+    "runs": 20,
+    "warmupRuns": 1,
+    "throttle": {
+      "latency": 150,
+      "downloadThroughput": 209715.2,
+      "uploadThroughput": 96000,
+      "cpu": 4
+    },
+    "trace": {
+      "categories": [
+        "devtools.timeline",
+        "loading",
+        "blink.user_timing",
+        "disabled-by-default-devtools.screenshot"
+      ]
+    },
+    "filmstrip": {
+      "pixelThreshold": 16,
+      "changeThreshold": 0.0005,
+      "completeTolerance": 0.002
+    },
+    "typing": "keys",
+    "controls": [
+      "02-react-astro-css",
+      "04-vanilla-css",
+      "05-htmx-css"
+    ],
+    "luxel": "03-luxel-dom",
+    "primaryMetrics": {
+      "paint": "fcp = PerformanceObserver first-contentful-paint (traceFcp beside it)",
+      "task": "taskMs (method per run: filmstrip or text-check)"
+    },
+    "percentiles": "nearest rank; ci95 = bootstrap of the median (2 000 resamples, seeded by the series label)",
+    "targets": [
+      {
+        "name": "03-luxel-dom",
+        "login": "vsa",
+        "interactive": "luxel",
+        "prefix": "/dom",
+        "kind": "zone"
+      }
+    ]
+  },
+  "stats": {
+    "loads": {
+      "03-luxel-dom": {
+        "A": {
+          "fcp": {
+            "n": 20,
+            "p50": 256,
+            "p75": 256,
+            "p95": 264,
+            "ci95": {
+              "low": 252,
+              "high": 256,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1213720987
+            },
+            "min": 248,
+            "max": 264
+          },
+          "lcp": {
+            "n": 20,
+            "p50": 256,
+            "p75": 256,
+            "p95": 264,
+            "ci95": {
+              "low": 252,
+              "high": 256,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 630096757
+            },
+            "min": 248,
+            "max": 264
+          },
+          "traceFcp": {
+            "n": 20,
+            "p50": 252.4,
+            "p75": 255.2,
+            "p95": 262,
+            "ci95": {
+              "low": 251.4,
+              "high": 254.5,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 296429104
+            },
+            "min": 247.1,
+            "max": 263.9
+          },
+          "traceLcp": {
+            "n": 20,
+            "p50": 252.4,
+            "p75": 255.2,
+            "p95": 262,
+            "ci95": {
+              "low": 251.4,
+              "high": 254.5,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3646255302
+            },
+            "min": 247.1,
+            "max": 263.9
+          },
+          "firstVisualChange": {
+            "n": 20,
+            "p50": 253.2,
+            "p75": 255.6,
+            "p95": 262.7,
+            "ci95": {
+              "low": 251.9,
+              "high": 254.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3483567630
+            },
+            "min": 247.7,
+            "max": 264.6
+          },
+          "visuallyComplete": {
+            "n": 20,
+            "p50": 253.2,
+            "p75": 255.6,
+            "p95": 262.7,
+            "ci95": {
+              "low": 251.9,
+              "high": 254.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 233711082
+            },
+            "min": 247.7,
+            "max": 264.6
+          },
+          "speedIndex": {
+            "n": 20,
+            "p50": 253.2,
+            "p75": 255.6,
+            "p95": 262.7,
+            "ci95": {
+              "low": 251.9,
+              "high": 254.9,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3029700865
+            },
+            "min": 247.7,
+            "max": 264.6
+          },
+          "fvp": {
+            "n": 20,
+            "p50": 211,
+            "p75": 215.8,
+            "p95": 217.9,
+            "ci95": {
+              "low": 208.1,
+              "high": 214.8,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3617962284
+            },
+            "min": 199.3,
+            "max": 219
+          },
+          "ttfb": {
+            "n": 20,
+            "p50": 151.2,
+            "p75": 151.2,
+            "p95": 151.3,
+            "ci95": {
+              "low": 151.1,
+              "high": 151.2,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2500043522
+            },
+            "min": 151,
+            "max": 151.3
+          },
+          "bytes": {
+            "n": 20,
+            "p50": 13871,
+            "p75": 13871,
+            "p95": 13874,
+            "ci95": {
+              "low": 13870,
+              "high": 13871,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1910550361
+            },
+            "min": 13866,
+            "max": 13875
+          },
+          "jsBytes": {
+            "n": 20,
+            "p50": 8992,
+            "p75": 8992,
+            "p95": 8992,
+            "ci95": {
+              "low": 8992,
+              "high": 8992,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2950441418
+            },
+            "min": 8992,
+            "max": 8992
+          }
+        },
+        "B": {
+          "fcp": {
+            "n": 20,
+            "p50": 272,
+            "p75": 276,
+            "p95": 276,
+            "ci95": {
+              "low": 272,
+              "high": 276,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1907393424
+            },
+            "min": 264,
+            "max": 288
+          },
+          "lcp": {
+            "n": 20,
+            "p50": 272,
+            "p75": 276,
+            "p95": 276,
+            "ci95": {
+              "low": 272,
+              "high": 276,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1985665318
+            },
+            "min": 264,
+            "max": 288
+          },
+          "traceFcp": {
+            "n": 20,
+            "p50": 270.2,
+            "p75": 273.1,
+            "p95": 275.2,
+            "ci95": {
+              "low": 269.2,
+              "high": 273,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2198337665
+            },
+            "min": 262.1,
+            "max": 286.4
+          },
+          "traceLcp": {
+            "n": 20,
+            "p50": 270.2,
+            "p75": 273.1,
+            "p95": 275.2,
+            "ci95": {
+              "low": 269.2,
+              "high": 273,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1382524055
+            },
+            "min": 262.1,
+            "max": 286.4
+          },
+          "firstVisualChange": {
+            "n": 20,
+            "p50": 270.7,
+            "p75": 273.6,
+            "p95": 275.6,
+            "ci95": {
+              "low": 269.6,
+              "high": 273.5,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 919689957
+            },
+            "min": 262.6,
+            "max": 287.1
+          },
+          "visuallyComplete": {
+            "n": 20,
+            "p50": 270.7,
+            "p75": 273.6,
+            "p95": 275.6,
+            "ci95": {
+              "low": 269.6,
+              "high": 273.5,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3324300255
+            },
+            "min": 262.6,
+            "max": 287.1
+          },
+          "speedIndex": {
+            "n": 20,
+            "p50": 270.7,
+            "p75": 273.6,
+            "p95": 275.6,
+            "ci95": {
+              "low": 269.6,
+              "high": 273.5,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1620050140
+            },
+            "min": 262.6,
+            "max": 287.1
+          },
+          "fvp": {
+            "n": 20,
+            "p50": 210.4,
+            "p75": 213.3,
+            "p95": 220.8,
+            "ci95": {
+              "low": 209.1,
+              "high": 212.4,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3664378391
+            },
+            "min": 201.3,
+            "max": 223.1
+          },
+          "ttfb": {
+            "n": 20,
+            "p50": 151.2,
+            "p75": 151.2,
+            "p95": 151.3,
+            "ci95": {
+              "low": 151.1,
+              "high": 151.2,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3062163319
+            },
+            "min": 151,
+            "max": 151.3
+          },
+          "bytes": {
+            "n": 20,
+            "p50": 17619,
+            "p75": 17620,
+            "p95": 17622,
+            "ci95": {
+              "low": 17618,
+              "high": 17620,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2441774318
+            },
+            "min": 17617,
+            "max": 17622
+          },
+          "jsBytes": {
+            "n": 20,
+            "p50": 11596,
+            "p75": 11596,
+            "p95": 11596,
+            "ci95": {
+              "low": 11596,
+              "high": 11596,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2753955473
+            },
+            "min": 11596,
+            "max": 11596
+          }
+        },
+        "C": {
+          "fcp": {
+            "n": 20,
+            "p50": 308,
+            "p75": 316,
+            "p95": 324,
+            "ci95": {
+              "low": 300,
+              "high": 316,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2816004157
+            },
+            "min": 296,
+            "max": 324
+          },
+          "lcp": {
+            "n": 20,
+            "p50": 308,
+            "p75": 316,
+            "p95": 324,
+            "ci95": {
+              "low": 300,
+              "high": 316,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2598051507
+            },
+            "min": 296,
+            "max": 324
+          },
+          "traceFcp": {
+            "n": 20,
+            "p50": 304.6,
+            "p75": 313.4,
+            "p95": 322.5,
+            "ci95": {
+              "low": 299.2,
+              "high": 312.7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1284334790
+            },
+            "min": 292.2,
+            "max": 322.6
+          },
+          "traceLcp": {
+            "n": 20,
+            "p50": 304.6,
+            "p75": 313.4,
+            "p95": 322.5,
+            "ci95": {
+              "low": 299.2,
+              "high": 312.7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 2229475888
+            },
+            "min": 292.2,
+            "max": 322.6
+          },
+          "firstVisualChange": {
+            "n": 20,
+            "p50": 305.4,
+            "p75": 313.9,
+            "p95": 323.1,
+            "ci95": {
+              "low": 299.6,
+              "high": 313.3,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 4210095240
+            },
+            "min": 292.6,
+            "max": 323.3
+          },
+          "visuallyComplete": {
+            "n": 20,
+            "p50": 305.4,
+            "p75": 313.9,
+            "p95": 323.1,
+            "ci95": {
+              "low": 299.6,
+              "high": 313.3,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 771587176
+            },
+            "min": 292.6,
+            "max": 323.3
+          },
+          "speedIndex": {
+            "n": 20,
+            "p50": 305.4,
+            "p75": 313.9,
+            "p95": 323.1,
+            "ci95": {
+              "low": 299.6,
+              "high": 313.3,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 3212619375
+            },
+            "min": 292.6,
+            "max": 323.3
+          },
+          "fvp": {
+            "n": 20,
+            "p50": 218.9,
+            "p75": 221.6,
+            "p95": 226.3,
+            "ci95": {
+              "low": 214.9,
+              "high": 220.7,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1438362806
+            },
+            "min": 207.5,
+            "max": 230
+          },
+          "ttfb": {
+            "n": 20,
+            "p50": 151.2,
+            "p75": 151.2,
+            "p95": 151.3,
+            "ci95": {
+              "low": 151.1,
+              "high": 151.2,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1619876032
+            },
+            "min": 151,
+            "max": 151.5
+          },
+          "bytes": {
+            "n": 20,
+            "p50": 18793,
+            "p75": 18795,
+            "p95": 18796,
+            "ci95": {
+              "low": 18792,
+              "high": 18794,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 1489505555
+            },
+            "min": 18789,
+            "max": 18798
+          },
+          "jsBytes": {
+            "n": 20,
+            "p50": 11612,
+            "p75": 11612,
+            "p95": 11612,
+            "ci95": {
+              "low": 11612,
+              "high": 11612,
+              "level": 0.95,
+              "resamples": 2000,
+              "seed": 318171940
+            },
+            "min": 11612,
+            "max": 11612
+          }
+        }
+      }
+    },
+    "tasks": {
+      "03-luxel-dom": {
+        "transfer": "NOT MEASURED: the implementation has no such screen (or it was not selected)",
+        "search": "NOT MEASURED: the implementation has no such screen (or it was not selected)"
+      }
+    }
+  },
+  "verdicts": {
+    "H-PAINT-REAL (lab, Scenario A)": {
+      "verdict": "NOT MEASURED",
+      "luxel": 256,
+      "best": null
+    },
+    "H-TASK (lab)": {
+      "verdict": "NOT MEASURED",
+      "tasks": {
+        "transfer": {
+          "verdict": "NOT MEASURED",
+          "luxel": null,
+          "best": null
+        },
+        "search": {
+          "verdict": "NOT MEASURED",
+          "luxel": null,
+          "best": null
+        }
+      }
+    }
+  },
+  "raw": {
+    "loads": {
+      "03-luxel-dom": {
+        "A": [
+          {
+            "ttfb": 151.2,
+            "fcp": 264,
+            "lcp": 264,
+            "lcpElement": "OUTPUT",
+            "fvp": 217.8,
+            "fvpSource": "dom",
+            "domContentLoaded": 423.9,
+            "requests": 3,
+            "bytes": 13870,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 262,
+            "traceLcp": 262,
+            "firstVisualChange": 262.7,
+            "visuallyComplete": 262.7,
+            "speedIndex": 262.7,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                15,
+                262.7
+              ]
+            }
+          },
+          {
+            "ttfb": 151,
+            "fcp": 252,
+            "lcp": 252,
+            "lcpElement": "OUTPUT",
+            "fvp": 208.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 415.7,
+            "requests": 3,
+            "bytes": 13872,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 250.6,
+            "traceLcp": 250.6,
+            "firstVisualChange": 251.4,
+            "visuallyComplete": 251.4,
+            "speedIndex": 251.4,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                19.9,
+                251.4
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 256,
+            "lcp": 256,
+            "lcpElement": "OUTPUT",
+            "fvp": 217.4,
+            "fvpSource": "dom",
+            "domContentLoaded": 407.8,
+            "requests": 3,
+            "bytes": 13871,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 252.4,
+            "traceLcp": 252.4,
+            "firstVisualChange": 253.2,
+            "visuallyComplete": 253.2,
+            "speedIndex": 253.2,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                12.9,
+                253.2
+              ]
+            }
+          },
+          {
+            "ttfb": 151.3,
+            "fcp": 252,
+            "lcp": 252,
+            "lcpElement": "OUTPUT",
+            "fvp": 217.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 408.3,
+            "requests": 3,
+            "bytes": 13869,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 250.8,
+            "traceLcp": 250.8,
+            "firstVisualChange": 251.5,
+            "visuallyComplete": 251.5,
+            "speedIndex": 251.5,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.4,
+                251.5
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 264,
+            "lcp": 264,
+            "lcpElement": "OUTPUT",
+            "fvp": 215.8,
+            "fvpSource": "dom",
+            "domContentLoaded": 425.4,
+            "requests": 3,
+            "bytes": 13868,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 263.9,
+            "traceLcp": 263.9,
+            "firstVisualChange": 264.6,
+            "visuallyComplete": 264.6,
+            "speedIndex": 264.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                10.9,
+                264.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.3,
+            "fcp": 256,
+            "lcp": 256,
+            "lcpElement": "OUTPUT",
+            "fvp": 216.4,
+            "fvpSource": "dom",
+            "domContentLoaded": 415.9,
+            "requests": 3,
+            "bytes": 13871,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 252,
+            "traceLcp": 252,
+            "firstVisualChange": 252.7,
+            "visuallyComplete": 252.7,
+            "speedIndex": 252.7,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                11.3,
+                252.7
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 264,
+            "lcp": 264,
+            "lcpElement": "OUTPUT",
+            "fvp": 209.2,
+            "fvpSource": "dom",
+            "domContentLoaded": 408.4,
+            "requests": 3,
+            "bytes": 13870,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 260,
+            "traceLcp": 260,
+            "firstVisualChange": 260.8,
+            "visuallyComplete": 260.8,
+            "speedIndex": 260.8,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                21.1,
+                260.8
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 256,
+            "lcp": 256,
+            "lcpElement": "OUTPUT",
+            "fvp": 204.3,
+            "fvpSource": "dom",
+            "domContentLoaded": 414.7,
+            "requests": 3,
+            "bytes": 13875,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 252.3,
+            "traceLcp": 252.3,
+            "firstVisualChange": 253,
+            "visuallyComplete": 253,
+            "speedIndex": 253,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.1,
+                253
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 248,
+            "lcp": 248,
+            "lcpElement": "OUTPUT",
+            "fvp": 199.3,
+            "fvpSource": "dom",
+            "domContentLoaded": 409.4,
+            "requests": 3,
+            "bytes": 13871,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 247.1,
+            "traceLcp": 247.1,
+            "firstVisualChange": 247.7,
+            "visuallyComplete": 247.7,
+            "speedIndex": 247.7,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                11.4,
+                247.7
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 260,
+            "lcp": 260,
+            "lcpElement": "OUTPUT",
+            "fvp": 204.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 417.2,
+            "requests": 3,
+            "bytes": 13872,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 258.1,
+            "traceLcp": 258.1,
+            "firstVisualChange": 258.6,
+            "visuallyComplete": 258.6,
+            "speedIndex": 258.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.5,
+                258.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 256,
+            "lcp": 256,
+            "lcpElement": "OUTPUT",
+            "fvp": 210.4,
+            "fvpSource": "dom",
+            "domContentLoaded": 415.9,
+            "requests": 3,
+            "bytes": 13874,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 254.5,
+            "traceLcp": 254.5,
+            "firstVisualChange": 254.9,
+            "visuallyComplete": 254.9,
+            "speedIndex": 254.9,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                22.1,
+                254.9
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 256,
+            "lcp": 256,
+            "lcpElement": "OUTPUT",
+            "fvp": 210.4,
+            "fvpSource": "dom",
+            "domContentLoaded": 418.2,
+            "requests": 3,
+            "bytes": 13870,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 254.1,
+            "traceLcp": 254.1,
+            "firstVisualChange": 254.8,
+            "visuallyComplete": 254.8,
+            "speedIndex": 254.8,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                23.8,
+                254.8
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 256,
+            "lcp": 256,
+            "lcpElement": "OUTPUT",
+            "fvp": 204.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 416.3,
+            "requests": 3,
+            "bytes": 13870,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 253.3,
+            "traceLcp": 253.3,
+            "firstVisualChange": 253.6,
+            "visuallyComplete": 253.6,
+            "speedIndex": 253.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                17.4,
+                253.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.3,
+            "fcp": 256,
+            "lcp": 256,
+            "lcpElement": "OUTPUT",
+            "fvp": 214.8,
+            "fvpSource": "dom",
+            "domContentLoaded": 416.4,
+            "requests": 3,
+            "bytes": 13866,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 255.2,
+            "traceLcp": 255.2,
+            "firstVisualChange": 255.6,
+            "visuallyComplete": 255.6,
+            "speedIndex": 255.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                22.2,
+                255.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.3,
+            "fcp": 252,
+            "lcp": 252,
+            "lcpElement": "OUTPUT",
+            "fvp": 212.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 414.6,
+            "requests": 3,
+            "bytes": 13871,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 250.1,
+            "traceLcp": 250.1,
+            "firstVisualChange": 250.6,
+            "visuallyComplete": 250.6,
+            "speedIndex": 250.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                19.9,
+                250.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 256,
+            "lcp": 256,
+            "lcpElement": "OUTPUT",
+            "fvp": 214.7,
+            "fvpSource": "dom",
+            "domContentLoaded": 416.3,
+            "requests": 3,
+            "bytes": 13871,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 253.1,
+            "traceLcp": 253.1,
+            "firstVisualChange": 253.6,
+            "visuallyComplete": 253.6,
+            "speedIndex": 253.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                21.9,
+                253.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.3,
+            "fcp": 252,
+            "lcp": 252,
+            "lcpElement": "OUTPUT",
+            "fvp": 212.4,
+            "fvpSource": "dom",
+            "domContentLoaded": 416.5,
+            "requests": 3,
+            "bytes": 13870,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 250.8,
+            "traceLcp": 250.8,
+            "firstVisualChange": 251.3,
+            "visuallyComplete": 251.3,
+            "speedIndex": 251.3,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                20,
+                251.3
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 260,
+            "lcp": 260,
+            "lcpElement": "OUTPUT",
+            "fvp": 219,
+            "fvpSource": "dom",
+            "domContentLoaded": 415.2,
+            "requests": 3,
+            "bytes": 13871,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 257.6,
+            "traceLcp": 257.6,
+            "firstVisualChange": 258,
+            "visuallyComplete": 258,
+            "speedIndex": 258,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                14.6,
+                258
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 256,
+            "lcp": 256,
+            "lcpElement": "OUTPUT",
+            "fvp": 207.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 415,
+            "requests": 3,
+            "bytes": 13872,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 252.1,
+            "traceLcp": 252.1,
+            "firstVisualChange": 252.6,
+            "visuallyComplete": 252.6,
+            "speedIndex": 252.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                19.6,
+                252.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 252,
+            "lcp": 252,
+            "lcpElement": "OUTPUT",
+            "fvp": 211,
+            "fvpSource": "dom",
+            "domContentLoaded": 416.4,
+            "requests": 3,
+            "bytes": 13870,
+            "jsBytes": 8992,
+            "jsRequests": 1,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js"
+            ],
+            "traceFcp": 251.4,
+            "traceLcp": 251.4,
+            "firstVisualChange": 251.9,
+            "visuallyComplete": 251.9,
+            "speedIndex": 251.9,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                18.8,
+                251.9
+              ]
+            }
+          }
+        ],
+        "B": [
+          {
+            "ttfb": 151.1,
+            "fcp": 276,
+            "lcp": 276,
+            "lcpElement": "P",
+            "fvp": 210.7,
+            "fvpSource": "dom",
+            "domContentLoaded": 436.3,
+            "requests": 5,
+            "bytes": 17617,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 273,
+            "traceLcp": 273,
+            "firstVisualChange": 273.6,
+            "visuallyComplete": 273.6,
+            "speedIndex": 273.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                18.2,
+                273.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151,
+            "fcp": 276,
+            "lcp": 276,
+            "lcpElement": "P",
+            "fvp": 223.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 438.6,
+            "requests": 5,
+            "bytes": 17620,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 274.6,
+            "traceLcp": 274.6,
+            "firstVisualChange": 275.3,
+            "visuallyComplete": 275.3,
+            "speedIndex": 275.3,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                17.9,
+                275.3
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 276,
+            "lcp": 276,
+            "lcpElement": "P",
+            "fvp": 210,
+            "fvpSource": "dom",
+            "domContentLoaded": 436,
+            "requests": 5,
+            "bytes": 17619,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 272.5,
+            "traceLcp": 272.5,
+            "firstVisualChange": 273.3,
+            "visuallyComplete": 273.3,
+            "speedIndex": 273.3,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                17.6,
+                273.3
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 272,
+            "lcp": 272,
+            "lcpElement": "P",
+            "fvp": 213.3,
+            "fvpSource": "dom",
+            "domContentLoaded": 430.3,
+            "requests": 5,
+            "bytes": 17622,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 269.3,
+            "traceLcp": 269.3,
+            "firstVisualChange": 270.4,
+            "visuallyComplete": 270.4,
+            "speedIndex": 270.4,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                20.5,
+                270.4
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 264,
+            "lcp": 264,
+            "lcpElement": "P",
+            "fvp": 209.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 429.8,
+            "requests": 5,
+            "bytes": 17618,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 263.5,
+            "traceLcp": 263.5,
+            "firstVisualChange": 264.2,
+            "visuallyComplete": 264.2,
+            "speedIndex": 264.2,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                21.5,
+                264.2
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 288,
+            "lcp": 288,
+            "lcpElement": "P",
+            "fvp": 204.8,
+            "fvpSource": "dom",
+            "domContentLoaded": 430.2,
+            "requests": 5,
+            "bytes": 17618,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 286.4,
+            "traceLcp": 286.4,
+            "firstVisualChange": 287.1,
+            "visuallyComplete": 287.1,
+            "speedIndex": 287.1,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                11.7,
+                287.1
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 272,
+            "lcp": 272,
+            "lcpElement": "P",
+            "fvp": 208.8,
+            "fvpSource": "dom",
+            "domContentLoaded": 430.8,
+            "requests": 5,
+            "bytes": 17620,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 270.4,
+            "traceLcp": 270.4,
+            "firstVisualChange": 271.3,
+            "visuallyComplete": 271.3,
+            "speedIndex": 271.3,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                20.8,
+                271.3
+              ]
+            }
+          },
+          {
+            "ttfb": 151.3,
+            "fcp": 272,
+            "lcp": 272,
+            "lcpElement": "P",
+            "fvp": 220.8,
+            "fvpSource": "dom",
+            "domContentLoaded": 436.7,
+            "requests": 5,
+            "bytes": 17621,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 269.4,
+            "traceLcp": 269.4,
+            "firstVisualChange": 270.2,
+            "visuallyComplete": 270.2,
+            "speedIndex": 270.2,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16,
+                270.2
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 276,
+            "lcp": 276,
+            "lcpElement": "P",
+            "fvp": 212.4,
+            "fvpSource": "dom",
+            "domContentLoaded": 436.9,
+            "requests": 5,
+            "bytes": 17617,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 275.2,
+            "traceLcp": 275.2,
+            "firstVisualChange": 275.6,
+            "visuallyComplete": 275.6,
+            "speedIndex": 275.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                19.8,
+                275.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.3,
+            "fcp": 276,
+            "lcp": 276,
+            "lcpElement": "P",
+            "fvp": 210.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 437,
+            "requests": 5,
+            "bytes": 17619,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 273.7,
+            "traceLcp": 273.7,
+            "firstVisualChange": 274.1,
+            "visuallyComplete": 274.1,
+            "speedIndex": 274.1,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                22.3,
+                274.1
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 276,
+            "lcp": 276,
+            "lcpElement": "P",
+            "fvp": 211.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 437.8,
+            "requests": 5,
+            "bytes": 17619,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 274.9,
+            "traceLcp": 274.9,
+            "firstVisualChange": 275.5,
+            "visuallyComplete": 275.5,
+            "speedIndex": 275.5,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                6.4,
+                275.5
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 268,
+            "lcp": 268,
+            "lcpElement": "P",
+            "fvp": 209.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 432.1,
+            "requests": 5,
+            "bytes": 17619,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 264.1,
+            "traceLcp": 264.1,
+            "firstVisualChange": 264.6,
+            "visuallyComplete": 264.6,
+            "speedIndex": 264.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                26.3,
+                264.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 264,
+            "lcp": 264,
+            "lcpElement": "P",
+            "fvp": 210.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 430.2,
+            "requests": 5,
+            "bytes": 17617,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 262.1,
+            "traceLcp": 262.1,
+            "firstVisualChange": 262.6,
+            "visuallyComplete": 262.6,
+            "speedIndex": 262.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                17.9,
+                262.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 272,
+            "lcp": 272,
+            "lcpElement": "P",
+            "fvp": 206.5,
+            "fvpSource": "dom",
+            "domContentLoaded": 431.7,
+            "requests": 5,
+            "bytes": 17621,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 269.2,
+            "traceLcp": 269.2,
+            "firstVisualChange": 269.6,
+            "visuallyComplete": 269.6,
+            "speedIndex": 269.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                18.5,
+                269.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.3,
+            "fcp": 268,
+            "lcp": 268,
+            "lcpElement": "P",
+            "fvp": 203.7,
+            "fvpSource": "dom",
+            "domContentLoaded": 431.1,
+            "requests": 5,
+            "bytes": 17618,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 267.2,
+            "traceLcp": 267.2,
+            "firstVisualChange": 267.8,
+            "visuallyComplete": 267.8,
+            "speedIndex": 267.8,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.1,
+                267.8
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 268,
+            "lcp": 268,
+            "lcpElement": "P",
+            "fvp": 201.3,
+            "fvpSource": "dom",
+            "domContentLoaded": 431.3,
+            "requests": 5,
+            "bytes": 17622,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 267.4,
+            "traceLcp": 267.4,
+            "firstVisualChange": 267.9,
+            "visuallyComplete": 267.9,
+            "speedIndex": 267.9,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                13.4,
+                267.9
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 272,
+            "lcp": 272,
+            "lcpElement": "P",
+            "fvp": 215.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 429.4,
+            "requests": 5,
+            "bytes": 17621,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 270.2,
+            "traceLcp": 270.2,
+            "firstVisualChange": 270.7,
+            "visuallyComplete": 270.7,
+            "speedIndex": 270.7,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                11.3,
+                270.7
+              ]
+            }
+          },
+          {
+            "ttfb": 151.3,
+            "fcp": 276,
+            "lcp": 276,
+            "lcpElement": "P",
+            "fvp": 210.4,
+            "fvpSource": "dom",
+            "domContentLoaded": 437.5,
+            "requests": 5,
+            "bytes": 17619,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 273.1,
+            "traceLcp": 273.1,
+            "firstVisualChange": 273.5,
+            "visuallyComplete": 273.5,
+            "speedIndex": 273.5,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                22.2,
+                273.5
+              ]
+            }
+          },
+          {
+            "ttfb": 151.3,
+            "fcp": 272,
+            "lcp": 272,
+            "lcpElement": "P",
+            "fvp": 219.8,
+            "fvpSource": "dom",
+            "domContentLoaded": 437.2,
+            "requests": 5,
+            "bytes": 17618,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 270,
+            "traceLcp": 270,
+            "firstVisualChange": 270.4,
+            "visuallyComplete": 270.4,
+            "speedIndex": 270.4,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.8,
+                270.4
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 276,
+            "lcp": 276,
+            "lcpElement": "P",
+            "fvp": 213.5,
+            "fvpSource": "dom",
+            "domContentLoaded": 436.4,
+            "requests": 5,
+            "bytes": 17620,
+            "jsBytes": 11596,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-poll.377709c3d3f7.js"
+            ],
+            "traceFcp": 272.6,
+            "traceLcp": 272.6,
+            "firstVisualChange": 273.3,
+            "visuallyComplete": 273.3,
+            "speedIndex": 273.3,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                21.3,
+                273.3
+              ]
+            }
+          }
+        ],
+        "C": [
+          {
+            "ttfb": 151,
+            "fcp": 320,
+            "lcp": 320,
+            "lcpElement": "P",
+            "fvp": 219.8,
+            "fvpSource": "dom",
+            "domContentLoaded": 443.5,
+            "requests": 5,
+            "bytes": 18789,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 316.2,
+            "traceLcp": 316.2,
+            "firstVisualChange": 316.9,
+            "visuallyComplete": 316.9,
+            "speedIndex": 316.9,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                15.1,
+                316.9
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 324,
+            "lcp": 324,
+            "lcpElement": "P",
+            "fvp": 225.5,
+            "fvpSource": "dom",
+            "domContentLoaded": 436.1,
+            "requests": 5,
+            "bytes": 18795,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 322.6,
+            "traceLcp": 322.6,
+            "firstVisualChange": 323.3,
+            "visuallyComplete": 323.3,
+            "speedIndex": 323.3,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                20.9,
+                323.3
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 324,
+            "lcp": 324,
+            "lcpElement": "P",
+            "fvp": 226.3,
+            "fvpSource": "dom",
+            "domContentLoaded": 443.1,
+            "requests": 5,
+            "bytes": 18796,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 322.5,
+            "traceLcp": 322.5,
+            "firstVisualChange": 323.1,
+            "visuallyComplete": 323.1,
+            "speedIndex": 323.1,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                17.1,
+                323.1
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 304,
+            "lcp": 304,
+            "lcpElement": "P",
+            "fvp": 222.3,
+            "fvpSource": "dom",
+            "domContentLoaded": 437.4,
+            "requests": 5,
+            "bytes": 18795,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 301.9,
+            "traceLcp": 301.9,
+            "firstVisualChange": 302.5,
+            "visuallyComplete": 302.5,
+            "speedIndex": 302.5,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                17.1,
+                302.5
+              ]
+            }
+          },
+          {
+            "ttfb": 151.3,
+            "fcp": 316,
+            "lcp": 316,
+            "lcpElement": "P",
+            "fvp": 230,
+            "fvpSource": "dom",
+            "domContentLoaded": 437.2,
+            "requests": 5,
+            "bytes": 18792,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 312.7,
+            "traceLcp": 312.7,
+            "firstVisualChange": 313.3,
+            "visuallyComplete": 313.3,
+            "speedIndex": 313.3,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                21.4,
+                313.3
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 300,
+            "lcp": 300,
+            "lcpElement": "P",
+            "fvp": 218,
+            "fvpSource": "dom",
+            "domContentLoaded": 439.1,
+            "requests": 5,
+            "bytes": 18793,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 298.2,
+            "traceLcp": 298.2,
+            "firstVisualChange": 298.7,
+            "visuallyComplete": 298.7,
+            "speedIndex": 298.7,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                13.1,
+                298.7
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 316,
+            "lcp": 316,
+            "lcpElement": "P",
+            "fvp": 218.5,
+            "fvpSource": "dom",
+            "domContentLoaded": 437.6,
+            "requests": 5,
+            "bytes": 18793,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 315.4,
+            "traceLcp": 315.4,
+            "firstVisualChange": 316.1,
+            "visuallyComplete": 316.1,
+            "speedIndex": 316.1,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                14,
+                316.1
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 300,
+            "lcp": 300,
+            "lcpElement": "P",
+            "fvp": 224.8,
+            "fvpSource": "dom",
+            "domContentLoaded": 437.7,
+            "requests": 5,
+            "bytes": 18791,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 298.5,
+            "traceLcp": 298.5,
+            "firstVisualChange": 299.3,
+            "visuallyComplete": 299.3,
+            "speedIndex": 299.3,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                19.9,
+                299.3
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 296,
+            "lcp": 296,
+            "lcpElement": "P",
+            "fvp": 214.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 429.5,
+            "requests": 5,
+            "bytes": 18794,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 293.7,
+            "traceLcp": 293.7,
+            "firstVisualChange": 294.1,
+            "visuallyComplete": 294.1,
+            "speedIndex": 294.1,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                21.1,
+                294.1
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 300,
+            "lcp": 300,
+            "lcpElement": "P",
+            "fvp": 219.3,
+            "fvpSource": "dom",
+            "domContentLoaded": 443.6,
+            "requests": 5,
+            "bytes": 18794,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 299.2,
+            "traceLcp": 299.2,
+            "firstVisualChange": 299.6,
+            "visuallyComplete": 299.6,
+            "speedIndex": 299.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                14.5,
+                299.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 320,
+            "lcp": 320,
+            "lcpElement": "P",
+            "fvp": 218.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 444.7,
+            "requests": 5,
+            "bytes": 18793,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 318.5,
+            "traceLcp": 318.5,
+            "firstVisualChange": 319,
+            "visuallyComplete": 319,
+            "speedIndex": 319,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                14.3,
+                319
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 304,
+            "lcp": 304,
+            "lcpElement": "P",
+            "fvp": 221.6,
+            "fvpSource": "dom",
+            "domContentLoaded": 436.6,
+            "requests": 5,
+            "bytes": 18793,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 301.5,
+            "traceLcp": 301.5,
+            "firstVisualChange": 302,
+            "visuallyComplete": 302,
+            "speedIndex": 302,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.8,
+                302
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 308,
+            "lcp": 308,
+            "lcpElement": "P",
+            "fvp": 207.5,
+            "fvpSource": "dom",
+            "domContentLoaded": 432.5,
+            "requests": 5,
+            "bytes": 18795,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 304.6,
+            "traceLcp": 304.6,
+            "firstVisualChange": 305.4,
+            "visuallyComplete": 305.4,
+            "speedIndex": 305.4,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                19.6,
+                305.4
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 300,
+            "lcp": 300,
+            "lcpElement": "P",
+            "fvp": 220.7,
+            "fvpSource": "dom",
+            "domContentLoaded": 436.6,
+            "requests": 5,
+            "bytes": 18798,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 300,
+            "traceLcp": 300,
+            "firstVisualChange": 300.4,
+            "visuallyComplete": 300.4,
+            "speedIndex": 300.4,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                16.8,
+                300.4
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 312,
+            "lcp": 312,
+            "lcpElement": "P",
+            "fvp": 214.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 438.6,
+            "requests": 5,
+            "bytes": 18792,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 311.2,
+            "traceLcp": 311.2,
+            "firstVisualChange": 311.7,
+            "visuallyComplete": 311.7,
+            "speedIndex": 311.7,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                22.3,
+                311.7
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 296,
+            "lcp": 296,
+            "lcpElement": "P",
+            "fvp": 212,
+            "fvpSource": "dom",
+            "domContentLoaded": 433.1,
+            "requests": 5,
+            "bytes": 18796,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 292.2,
+            "traceLcp": 292.2,
+            "firstVisualChange": 292.6,
+            "visuallyComplete": 292.6,
+            "speedIndex": 292.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                18.9,
+                292.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.1,
+            "fcp": 316,
+            "lcp": 316,
+            "lcpElement": "P",
+            "fvp": 217.2,
+            "fvpSource": "dom",
+            "domContentLoaded": 438,
+            "requests": 5,
+            "bytes": 18793,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 313.4,
+            "traceLcp": 313.4,
+            "firstVisualChange": 313.9,
+            "visuallyComplete": 313.9,
+            "speedIndex": 313.9,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                13.1,
+                313.9
+              ]
+            }
+          },
+          {
+            "ttfb": 151.5,
+            "fcp": 308,
+            "lcp": 308,
+            "lcpElement": "P",
+            "fvp": 213.4,
+            "fvpSource": "dom",
+            "domContentLoaded": 436.5,
+            "requests": 5,
+            "bytes": 18791,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 306.1,
+            "traceLcp": 306.1,
+            "firstVisualChange": 306.6,
+            "visuallyComplete": 306.6,
+            "speedIndex": 306.6,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                21.5,
+                306.6
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 312,
+            "lcp": 312,
+            "lcpElement": "P",
+            "fvp": 214.1,
+            "fvpSource": "dom",
+            "domContentLoaded": 438.1,
+            "requests": 5,
+            "bytes": 18791,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 310.6,
+            "traceLcp": 310.6,
+            "firstVisualChange": 311.1,
+            "visuallyComplete": 311.1,
+            "speedIndex": 311.1,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                21.8,
+                311.1
+              ]
+            }
+          },
+          {
+            "ttfb": 151.2,
+            "fcp": 300,
+            "lcp": 300,
+            "lcpElement": "P",
+            "fvp": 218.9,
+            "fvpSource": "dom",
+            "domContentLoaded": 437,
+            "requests": 5,
+            "bytes": 18793,
+            "jsBytes": 11612,
+            "jsRequests": 3,
+            "jsFiles": [
+              "/_luxel/r/luxel-core.c20fb96ded81.js",
+              "/_luxel/r/luxel-collection.81c520ecf300.js",
+              "/_luxel/r/luxel-forms.0ece47337212.js"
+            ],
+            "traceFcp": 298.9,
+            "traceLcp": 298.9,
+            "firstVisualChange": 299.5,
+            "visuallyComplete": 299.5,
+            "speedIndex": 299.5,
+            "filmstrip": {
+              "frames": 2,
+              "reference": "synthetic white frame",
+              "frameTimes": [
+                15.9,
+                299.5
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "tasks": {}
+  }
+}

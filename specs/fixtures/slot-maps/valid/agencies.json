@@ -1,0 +1,477 @@
+{
+  "description": "The compiled slot map of agencies, checked against its manifest. (Sprint 7: rows, selects, numbers, number lists, enumerated attributes.)",
+  "message": {
+    "type": "SlotMap",
+    "viewId": "agencies",
+    "slots": [
+      {
+        "slot": 0,
+        "zone": "q",
+        "kind": "attr",
+        "attr": "disabled",
+        "path": "q.disabled",
+        "escape": "boolean"
+      },
+      {
+        "slot": 1,
+        "zone": "search",
+        "kind": "attr",
+        "attr": "disabled",
+        "path": "search.disabled",
+        "escape": "boolean"
+      },
+      {
+        "slot": 2,
+        "zone": "summary",
+        "kind": "text",
+        "path": "summary.text",
+        "escape": "text"
+      },
+      {
+        "slot": 3,
+        "zone": "rows",
+        "kind": "collection",
+        "path": "rows.items",
+        "maxItems": 10,
+        "item": {
+          "parts": [
+            "<tr data-zone=\"rows\" data-key=\"",
+            {
+              "h": "key"
+            },
+            "\"><td data-f=\"t0\">",
+            {
+              "h": "text",
+              "i": 0
+            },
+            "</td><td data-f=\"t1\">",
+            {
+              "h": "text",
+              "i": 1
+            },
+            "</td><td data-f=\"t2\">",
+            {
+              "h": "text",
+              "i": 2
+            },
+            "</td><td><span data-f=\"e0 t3\" class=\"",
+            {
+              "h": "enum",
+              "i": 0,
+              "values": [
+                "badge badge--on",
+                "badge badge--off"
+              ]
+            },
+            "\">",
+            {
+              "h": "text",
+              "i": 3
+            },
+            "</span></td><td class=\"table__amount\" data-f=\"t4\">",
+            {
+              "h": "text",
+              "i": 4
+            },
+            "</td><td class=\"sheet__actions\"><button class=\"button button--ghost\" type=\"button\" data-a=\"0\"",
+            {
+              "h": "disabled"
+            },
+            ">",
+            {
+              "h": "text",
+              "i": 5
+            },
+            "</button><button class=\"button button--ghost\" type=\"button\" data-a=\"1\"",
+            {
+              "h": "disabled"
+            },
+            ">",
+            {
+              "h": "text",
+              "i": 6
+            },
+            "</button><button class=\"button button--ghost\" type=\"button\" data-a=\"2\"",
+            {
+              "h": "disabled"
+            },
+            ">Ver</button></td></tr>"
+          ]
+        }
+      },
+      {
+        "slot": 4,
+        "zone": "pages",
+        "kind": "collection",
+        "path": "pages.items",
+        "maxItems": 12,
+        "item": {
+          "parts": [
+            "<button class=\"pager__page\" type=\"button\" data-zone=\"pages\" data-key=\"",
+            {
+              "h": "key"
+            },
+            "\" data-f=\"t0\"",
+            {
+              "h": "disabled"
+            },
+            ">",
+            {
+              "h": "text",
+              "i": 0
+            },
+            "</button>"
+          ]
+        }
+      },
+      {
+        "slot": 5,
+        "zone": "detail",
+        "kind": "text",
+        "path": "detail.text",
+        "escape": "text"
+      },
+      {
+        "slot": 6,
+        "zone": "result",
+        "kind": "status",
+        "path": "result.status",
+        "escape": "text",
+        "message": {
+          "el": "p",
+          "error": "notice notice--error",
+          "success": "notice notice--success"
+        }
+      }
+    ]
+  },
+  "manifest": {
+    "vsa": "0.7.0",
+    "type": "StaticManifest",
+    "manifestVersion": "1.0.0",
+    "viewId": "agencies",
+    "title": "Agencias",
+    "requires": [
+      {
+        "name": "zone.text",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.input",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.action",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.status",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "zone.collection",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [
+      {
+        "name": "render.dom",
+        "version": "^1.0.0"
+      },
+      {
+        "name": "projection.slots",
+        "version": "^1.0.0"
+      }
+    ],
+    "trustDomain": "self",
+    "dataClass": "internal",
+    "zones": [
+      {
+        "zoneId": "title",
+        "kind": "text",
+        "label": "Agencias"
+      },
+      {
+        "zoneId": "q",
+        "kind": "input",
+        "label": "Buscar",
+        "input": {
+          "inputType": "text",
+          "maxLength": 40,
+          "required": false,
+          "autocomplete": "off",
+          "placeholder": "Código, nombre o ciudad"
+        }
+      },
+      {
+        "zoneId": "search",
+        "kind": "action",
+        "label": "Buscar",
+        "action": {
+          "event": "agencies.search",
+          "statusZone": "result"
+        }
+      },
+      {
+        "zoneId": "summary",
+        "kind": "text"
+      },
+      {
+        "zoneId": "h-code",
+        "kind": "text",
+        "label": "Código"
+      },
+      {
+        "zoneId": "h-name",
+        "kind": "text",
+        "label": "Nombre"
+      },
+      {
+        "zoneId": "h-city",
+        "kind": "text",
+        "label": "Ciudad"
+      },
+      {
+        "zoneId": "h-state",
+        "kind": "text",
+        "label": "Estado"
+      },
+      {
+        "zoneId": "h-balance",
+        "kind": "text",
+        "label": "Saldo"
+      },
+      {
+        "zoneId": "h-actions",
+        "kind": "text",
+        "label": "Acciones"
+      },
+      {
+        "zoneId": "rows",
+        "kind": "collection",
+        "label": "Agencias",
+        "collection": {
+          "itemKind": "row",
+          "maxItems": 10,
+          "row": {
+            "texts": 7,
+            "inputs": [],
+            "numbers": [],
+            "enums": [
+              {
+                "attr": "class",
+                "values": [
+                  "badge badge--on",
+                  "badge badge--off"
+                ]
+              }
+            ],
+            "actions": [
+              {
+                "event": "agency.toggle",
+                "statusZone": "result"
+              },
+              {
+                "event": "agency.flag",
+                "statusZone": "result"
+              },
+              {
+                "event": "agency.show",
+                "statusZone": "result"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "zoneId": "pages",
+        "kind": "collection",
+        "label": "Páginas",
+        "collection": {
+          "itemKind": "action",
+          "maxItems": 12,
+          "action": {
+            "event": "agencies.page",
+            "statusZone": "result"
+          }
+        }
+      },
+      {
+        "zoneId": "detail",
+        "kind": "text"
+      },
+      {
+        "zoneId": "result",
+        "kind": "status"
+      }
+    ],
+    "events": [
+      {
+        "event": "agencies.search",
+        "fields": [
+          {
+            "name": "q",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "event": "agency.toggle",
+        "fields": [],
+        "param": {
+          "type": "key",
+          "collection": "rows"
+        }
+      },
+      {
+        "event": "agency.flag",
+        "fields": [],
+        "param": {
+          "type": "key",
+          "collection": "rows"
+        }
+      },
+      {
+        "event": "agency.show",
+        "fields": [],
+        "param": {
+          "type": "key",
+          "collection": "rows"
+        }
+      },
+      {
+        "event": "agencies.page",
+        "fields": [
+          {
+            "name": "q",
+            "type": "text"
+          }
+        ],
+        "param": {
+          "type": "key",
+          "collection": "pages"
+        }
+      }
+    ],
+    "messages": {
+      "network": "No se pudo contactar al servidor. Revisa tu conexión e inténtalo de nuevo.",
+      "unexpected": "Ocurrió un error inesperado. Vuelve a cargar la página."
+    },
+    "addresses": [
+      "q",
+      "search",
+      "summary",
+      "rows",
+      "pages",
+      "detail",
+      "result"
+    ],
+    "texts": [
+      "Ninguna agencia coincide con «{0}».",
+      "{0} agencia · página {1} de {2}",
+      "{0} agencias · página {1} de {2}",
+      "{0} ({1}) · {2} · saldo {3} · {4}",
+      "Agencia {0}: {1}.",
+      "Agencia {0}: {1}."
+    ],
+    "extensions": {
+      "render.dom@1": {
+        "root": {
+          "el": "main",
+          "class": "pilot",
+          "children": [
+            {
+              "el": "section",
+              "class": "card sheet",
+              "children": [
+                {
+                  "zone": "title",
+                  "el": "h1"
+                },
+                {
+                  "el": "div",
+                  "class": "sheet__search",
+                  "children": [
+                    {
+                      "zone": "q"
+                    },
+                    {
+                      "zone": "search",
+                      "class": "button button--ghost"
+                    }
+                  ]
+                },
+                {
+                  "zone": "summary",
+                  "el": "p",
+                  "class": "sheet__count"
+                },
+                {
+                  "el": "table",
+                  "class": "table",
+                  "children": [
+                    {
+                      "el": "thead",
+                      "children": [
+                        {
+                          "el": "tr",
+                          "children": [
+                            {
+                              "zone": "h-code",
+                              "el": "th"
+                            },
+                            {
+                              "zone": "h-name",
+                              "el": "th"
+                            },
+                            {
+                              "zone": "h-city",
+                              "el": "th"
+                            },
+                            {
+                              "zone": "h-state",
+                              "el": "th"
+                            },
+                            {
+                              "zone": "h-balance",
+                              "el": "th"
+                            },
+                            {
+                              "zone": "h-actions",
+                              "el": "th"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "zone": "rows"
+                    }
+                  ]
+                },
+                {
+                  "zone": "pages",
+                  "class": "pager"
+                },
+                {
+                  "zone": "detail",
+                  "el": "p",
+                  "class": "sheet__detail"
+                },
+                {
+                  "zone": "result",
+                  "errorClass": "notice notice--error",
+                  "successClass": "notice notice--success"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "projection.slots@1": {
+        "template": "/_luxel/a/agencies.000000000000.html",
+        "map": "/_luxel/a/agencies.slots.000000000000.json"
+      }
+    }
+  }
+}

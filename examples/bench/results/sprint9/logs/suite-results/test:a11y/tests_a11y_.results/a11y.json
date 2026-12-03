@@ -1,0 +1,5445 @@
+{
+  "meta": {
+    "run": "mx3jp8z3",
+    "date": "2026-11-30T17:31:57.271Z",
+    "commit": "94d5dfd86ffc9fe13188bd7d4c2ce8f66abb4699",
+    "dirty": true,
+    "dirtyFiles": 56,
+    "chromium": "159.0.8154.6",
+    "playwright": "1.65.1",
+    "headless": true,
+    "baseViewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "zoomEmulation": {
+      "width": 640,
+      "height": 450,
+      "deviceScaleFactor": 2,
+      "note": "200 % of the base viewport: half the CSS width/height, deviceScaleFactor 2"
+    },
+    "touchEmulation": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 3,
+      "isMobile": true,
+      "hasTouch": true
+    },
+    "targets": [
+      {
+        "name": "01-react-spa",
+        "profile": "baseline",
+        "renderer": "dom",
+        "port": 9981,
+        "login": "/login",
+        "page": "/secure-transfer"
+      },
+      {
+        "name": "02-react-astro",
+        "profile": "baseline",
+        "renderer": "dom",
+        "port": 9982,
+        "login": "/login",
+        "page": "/secure-transfer"
+      },
+      {
+        "name": "04-vanilla",
+        "profile": "baseline",
+        "renderer": "dom",
+        "port": 9983,
+        "login": "/login",
+        "page": "/secure-transfer"
+      },
+      {
+        "name": "05-htmx",
+        "profile": "baseline",
+        "renderer": "dom",
+        "port": 9984,
+        "login": "/login",
+        "page": "/secure-transfer"
+      },
+      {
+        "name": "03-aegis-dom",
+        "profile": "aegis-dom",
+        "renderer": "dom",
+        "port": 9985,
+        "login": "/dom/login",
+        "page": "/dom/secure-transfer"
+      },
+      {
+        "name": "03-aegis-visual",
+        "profile": "accessible",
+        "renderer": "canvas",
+        "port": 9986,
+        "login": "/visual/login",
+        "page": "/visual/secure-transfer"
+      },
+      {
+        "name": "03-aegis-visual-pure",
+        "profile": "pure",
+        "renderer": "canvas",
+        "port": 9987,
+        "login": "/visual-pure/login",
+        "page": "/visual-pure/secure-transfer"
+      }
+    ],
+    "forcedColorsSystemColors": {
+      "value": {
+        "Canvas": "rgb(255, 255, 255)",
+        "CanvasText": "rgb(0, 0, 0)",
+        "ButtonFace": "rgb(255, 255, 255)",
+        "ButtonText": "rgb(0, 0, 0)",
+        "ButtonBorder": "rgb(0, 0, 0)",
+        "Field": "rgb(255, 255, 255)",
+        "FieldText": "rgb(0, 0, 0)",
+        "Highlight": "rgba(5, 0, 73, 0.8)",
+        "HighlightText": "rgb(255, 255, 255)",
+        "GrayText": "rgb(96, 0, 0)",
+        "LinkText": "rgb(0, 0, 159)",
+        "VisitedText": "rgb(0, 0, 159)",
+        "Mark": "rgb(255, 255, 0)",
+        "MarkText": "rgb(0, 0, 0)",
+        "AccentColor": "rgb(0, 117, 255)",
+        "AccentColorText": "rgb(255, 255, 255)"
+      }
+    }
+  },
+  "scenarioA": {
+    "01-react-spa": {
+      "autocomplete": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "automated": "attributes and element type of the login inputs",
+          "fields": [
+            {
+              "name": "username",
+              "found": true,
+              "tag": "input",
+              "type": "text",
+              "autocomplete": "username",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 318,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": [
+                "Usuario"
+              ]
+            },
+            {
+              "name": "password",
+              "found": true,
+              "tag": "input",
+              "type": "password",
+              "autocomplete": "current-password",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 318,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": [
+                "Contraseña"
+              ]
+            }
+          ],
+          "notTested": "Real password-manager autofill (browser built-in, 1Password, Bitwarden…) is NOT TESTED: manual script in docs/phase0-a11y.md."
+        }
+      },
+      "keyboardLogin": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrder": [
+            "link \"Banca Demo\"",
+            "textbox \"Usuario\"",
+            "textbox \"Contraseña\"",
+            "button \"Entrar\"",
+            "body"
+          ],
+          "submitButtonInTabOrder": true,
+          "usernameReachedAfterTabs": 2,
+          "passwordReachedAfterTabs": 1,
+          "submittedWith": "Enter in the Contraseña field",
+          "landedOn": "/"
+        }
+      },
+      "focusVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "computed outline/box-shadow focused vs unfocused, plus the same screenshot diff",
+          "threshold": "visible when the number of pixels that change with contrast >= 3:1 is at least the control perimeter in CSS px (an operational threshold of this harness, not a WCAG test)",
+          "stops": [
+            {
+              "role": "textbox \"Destinatario\"",
+              "tag": "input",
+              "name": "recipient",
+              "rect": {
+                "x": 449,
+                "y": 431.34375,
+                "w": 382,
+                "h": 44.375
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "pixelDiff": {
+                "changedPx": 1793,
+                "changedPxContrast3": 1710,
+                "maxContrast": 6.67,
+                "regionPx": 24278
+              },
+              "perimeterPx": 853,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/01-react-spa-transfer-focus-01.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "textbox \"Monto\"",
+              "tag": "input",
+              "name": "amount",
+              "rect": {
+                "x": 449,
+                "y": 520.015625,
+                "w": 382,
+                "h": 44.375
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "pixelDiff": {
+                "changedPx": 1789,
+                "changedPxContrast3": 1706,
+                "maxContrast": 6.67,
+                "regionPx": 24278
+              },
+              "perimeterPx": 853,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/01-react-spa-transfer-focus-02.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "button \"Autorizar Pago\"",
+              "tag": "button",
+              "name": null,
+              "rect": {
+                "x": 449,
+                "y": 588.390625,
+                "w": 382,
+                "h": 47.1875
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1805,
+                "changedPxContrast3": 1722,
+                "maxContrast": 6.67,
+                "regionPx": 25472
+              },
+              "perimeterPx": 858,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/01-react-spa-transfer-focus-03.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(255, 255, 255)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            }
+          ],
+          "unfocusedScreenshot": "tests/a11y/.results/screens/01-react-spa-transfer-unfocused.png"
+        }
+      },
+      "keyboard": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrderFromLoad": [
+            "textbox \"Destinatario\"",
+            "textbox \"Monto\"",
+            "button \"Autorizar Pago\"",
+            "body (nothing focused)"
+          ],
+          "buttonInTabOrder": true,
+          "steps": [
+            {
+              "goal": "Destinatario",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            },
+            {
+              "goal": "Autorizar Pago button",
+              "reached": true,
+              "tabs": 1,
+              "focused": "button \"Autorizar Pago\""
+            },
+            {
+              "goal": "Destinatario (second task)",
+              "reached": true,
+              "tabs": 2,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto (invalid amount)",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            }
+          ],
+          "submittedWith": "Enter on the Autorizar Pago button",
+          "confirmationRead": "Pago de $12.34 a Teclado uno autorizado",
+          "focusAfterSubmit": "body",
+          "submittedInvalidWith": "Space on the Autorizar Pago button",
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "focusAfterError": "button \"Autorizar Pago\"",
+          "readHow": "DOM text of the message region",
+          "screenshot": "tests/a11y/.results/screens/01-react-spa-keyboard-end.png"
+        }
+      },
+      "names": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "Playwright ARIA snapshot (accessible role + name as Chromium computes them) and getByRole(name, exact)",
+          "countsByRoleAndName": {
+            "heading": 1,
+            "destinatario": 1,
+            "monto": 1,
+            "autorizarPago": 1
+          },
+          "balance": {
+            "exposed": true,
+            "lines": [
+              "    - text: Saldo disponible",
+              "    - status: $1,487.66"
+            ]
+          },
+          "businessTextInTree": [
+            "Transferencia Segura",
+            "Saldo disponible",
+            "Destinatario",
+            "Monto",
+            "Autorizar Pago"
+          ],
+          "ariaTree": [
+            "- main:",
+            "  - heading \"Transferencia Segura\" [level=1]",
+            "  - paragraph:",
+            "    - text: Saldo disponible",
+            "    - status: $1,487.66",
+            "  - text: Destinatario",
+            "  - textbox \"Destinatario\"",
+            "  - text: Monto",
+            "  - textbox \"Monto\":",
+            "    - /placeholder: \"0.00\"",
+            "  - button \"Autorizar Pago\""
+          ],
+          "visibleDomText": "Transferencia SeguraSaldo disponible$1,487.66DestinatarioMontoAutorizar Pago"
+        }
+      },
+      "messagesExposed": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "the message text is in the DOM / ARIA tree, not aria-hidden, inside an aria-live region present before the message or in a role=alert node",
+          "liveRegionsAtLoad": [
+            {
+              "tag": "output",
+              "role": null,
+              "ariaLive": null,
+              "zone": null
+            },
+            {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "zone": null
+            }
+          ],
+          "confirmation": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": null,
+            "ariaHidden": false,
+            "live": {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "presentAtLoad": true
+            },
+            "rect": {
+              "x": 449,
+              "y": 600.40625,
+              "w": 382,
+              "h": 90.34375
+            },
+            "ariaTreeLines": [
+              "    - text: Pago de"
+            ]
+          },
+          "error": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": "alert",
+            "ariaHidden": false,
+            "live": {
+              "tag": "p",
+              "role": "alert",
+              "ariaLive": null,
+              "presentAtLoad": false
+            },
+            "rect": {
+              "x": 449,
+              "y": 622.703125,
+              "w": 382,
+              "h": 45.75
+            },
+            "ariaTreeLines": [
+              "  - alert: Ingresa un monto válido con hasta dos decimales."
+            ]
+          },
+          "notTested": "Whether NVDA / VoiceOver actually announce them is NOT TESTED (item 9)."
+        }
+      },
+      "messagesVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "confirmation": {
+            "ok": true,
+            "how": "DOM text (computed colour vs effective background + pixels)",
+            "rect": {
+              "x": 449,
+              "y": 600.40625,
+              "w": 382,
+              "h": 90.34375
+            },
+            "color": "rgb(20, 83, 45)",
+            "background": "rgb(230, 244, 236)",
+            "textContrast": 8.03,
+            "pixels": {
+              "px": 34762,
+              "distinctColors": 75,
+              "contrastP1P99": 6.09,
+              "contrastMinMax": 9.11
+            },
+            "screenshot": "tests/a11y/.results/screens/01-react-spa-message-confirmation.png"
+          },
+          "error": {
+            "ok": true,
+            "how": "DOM text (computed colour vs effective background + pixels)",
+            "rect": {
+              "x": 449,
+              "y": 622.703125,
+              "w": 382,
+              "h": 45.75
+            },
+            "color": "rgb(138, 28, 28)",
+            "background": "rgb(253, 236, 236)",
+            "textContrast": 8.12,
+            "pixels": {
+              "px": 17954,
+              "distinctColors": 42,
+              "contrastP1P99": 8.33,
+              "contrastMinMax": 9.28
+            },
+            "screenshot": "tests/a11y/.results/screens/01-react-spa-message-error.png"
+          },
+          "threshold": "DOM: text contrast >= 4.5:1 against its effective background; both: the message region has a 1st–99th percentile luminance contrast >= 3:1 (not a flat colour)"
+        }
+      },
+      "zoom200": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "viewport 640×450 CSS px, deviceScaleFactor 2 (= 1280×900 at 200 %)",
+          "measuredEnvironment": {
+            "innerWidth": 640,
+            "innerHeight": 450,
+            "devicePixelRatio": 2,
+            "clientWidth": 640
+          },
+          "confirmationShown": true,
+          "errorShown": true,
+          "horizontalScroll": {
+            "load": false,
+            "confirmation": false,
+            "error": false,
+            "scrollWidth": 640,
+            "viewport": 640
+          },
+          "requiredTexts": [
+            {
+              "text": "Transferencia Segura",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 314,
+                "top": 59
+              }
+            },
+            {
+              "text": "Saldo disponible",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 223,
+                "top": 102
+              }
+            },
+            {
+              "text": "Destinatario",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 203,
+                "top": 199
+              }
+            },
+            {
+              "text": "Monto",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 168,
+                "top": 287
+              }
+            },
+            {
+              "text": "Autorizar Pago",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 270,
+                "right": 370,
+                "top": 394
+              }
+            },
+            {
+              "text": "balance amount",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 280,
+                "top": 125
+              }
+            },
+            {
+              "text": "Pago de $2.00 a Zoom autorizado",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 143,
+                "right": 497,
+                "top": 461
+              }
+            },
+            {
+              "text": "Ingresa un monto válido",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 143,
+                "right": 474,
+                "top": 461
+              }
+            }
+          ],
+          "textsOutsideOrClipped": [],
+          "controlsOutside": [],
+          "screenshots": [
+            "tests/a11y/.results/screens/01-react-spa-zoom200-load.png",
+            "tests/a11y/.results/screens/01-react-spa-zoom200-confirmation.png",
+            "tests/a11y/.results/screens/01-react-spa-zoom200-error.png"
+          ]
+        }
+      },
+      "forcedColors": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "page.emulateMedia({ forcedColors: 'active' }) after load (runtime change), then a reload",
+          "matchMediaForcedColors": true,
+          "systemColors": {
+            "Canvas": "rgb(255, 255, 255)",
+            "CanvasText": "rgb(0, 0, 0)",
+            "ButtonFace": "rgb(255, 255, 255)",
+            "ButtonText": "rgb(0, 0, 0)",
+            "ButtonBorder": "rgb(0, 0, 0)",
+            "Field": "rgb(255, 255, 255)",
+            "FieldText": "rgb(0, 0, 0)",
+            "Highlight": "rgba(5, 0, 73, 0.8)",
+            "HighlightText": "rgb(255, 255, 255)",
+            "GrayText": "rgb(96, 0, 0)",
+            "LinkText": "rgb(0, 0, 159)",
+            "VisitedText": "rgb(0, 0, 159)",
+            "Mark": "rgb(255, 255, 0)",
+            "MarkText": "rgb(0, 0, 0)",
+            "AccentColor": "rgb(0, 117, 255)",
+            "AccentColorText": "rgb(255, 255, 255)"
+          },
+          "screenshots": {
+            "off": "tests/a11y/.results/screens/01-react-spa-forced-off.png",
+            "on": "tests/a11y/.results/screens/01-react-spa-forced-on.png"
+          },
+          "texts": [
+            {
+              "text": "Transferencia Segura",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Saldo disponible",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Destinatario",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Monto",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Ingresa un monto válido",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            }
+          ],
+          "controls": [
+            {
+              "control": "input:recipient",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            },
+            {
+              "control": "input:amount",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            },
+            {
+              "control": "button:Autorizar Pago",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgba(5, 0, 73, 0.8)",
+              "boundaryContrast": 19.04,
+              "textContrast": 21,
+              "usesSystemColors": true
+            }
+          ],
+          "threshold": "text: a system colour with contrast >= 4.5:1 on its background; controls: border or fill boundary >= 3:1 against the surrounding background and system-colour text",
+          "notTested": "Real Windows High Contrast / Contrast themes are NOT TESTED (manual script in docs/phase0-a11y.md)."
+        }
+      },
+      "touch": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "hasTouch + isMobile, 390×844 @3x; taps via CDP touch events; text via keyboard.insertText",
+          "loggedIn": true,
+          "confirmationRead": true,
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "tapTargetSizesCssPx": {
+            "username": {
+              "w": 276,
+              "h": 44
+            },
+            "password": {
+              "w": 276,
+              "h": 44
+            },
+            "entrar": {
+              "w": 276,
+              "h": 47,
+              "how": "locator.tap on the button"
+            },
+            "destinatario": {
+              "w": 276,
+              "h": 44
+            },
+            "monto": {
+              "w": 276,
+              "h": 44
+            },
+            "autorizarPago": {
+              "w": 276,
+              "h": 47,
+              "how": "locator.tap on the button"
+            }
+          },
+          "error": null,
+          "screenshot": "tests/a11y/.results/screens/01-react-spa-touch.png",
+          "notTested": "A physical touch device (iOS / Android, real virtual keyboard) is NOT TESTED."
+        }
+      },
+      "screenReader": {
+        "status": "NOT TESTED",
+        "criterion": null,
+        "evidence": {
+          "reason": "No screen reader was run. Automated runs cannot hear NVDA or VoiceOver; see the human script in docs/phase0-a11y.md.",
+          "nvdaWindowsChrome": "NOT TESTED",
+          "voiceOverMacSafari": "NOT TESTED",
+          "voiceOverMacChrome": "NOT TESTED"
+        }
+      }
+    },
+    "02-react-astro": {
+      "autocomplete": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "automated": "attributes and element type of the login inputs",
+          "fields": [
+            {
+              "name": "username",
+              "found": true,
+              "tag": "input",
+              "type": "text",
+              "autocomplete": "username",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 318,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": [
+                "Usuario"
+              ]
+            },
+            {
+              "name": "password",
+              "found": true,
+              "tag": "input",
+              "type": "password",
+              "autocomplete": "current-password",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 318,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": [
+                "Contraseña"
+              ]
+            }
+          ],
+          "notTested": "Real password-manager autofill (browser built-in, 1Password, Bitwarden…) is NOT TESTED: manual script in docs/phase0-a11y.md."
+        }
+      },
+      "keyboardLogin": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrder": [
+            "link \"Banca Demo\"",
+            "textbox \"Usuario\"",
+            "textbox \"Contraseña\"",
+            "button \"Entrar\"",
+            "body"
+          ],
+          "submitButtonInTabOrder": true,
+          "usernameReachedAfterTabs": 2,
+          "passwordReachedAfterTabs": 1,
+          "submittedWith": "Enter in the Contraseña field",
+          "landedOn": "/"
+        }
+      },
+      "focusVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "computed outline/box-shadow focused vs unfocused, plus the same screenshot diff",
+          "threshold": "visible when the number of pixels that change with contrast >= 3:1 is at least the control perimeter in CSS px (an operational threshold of this harness, not a WCAG test)",
+          "stops": [
+            {
+              "role": "textbox \"Destinatario\"",
+              "tag": "input",
+              "name": "recipient",
+              "rect": {
+                "x": 449,
+                "y": 431.34375,
+                "w": 382,
+                "h": 44.375
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "pixelDiff": {
+                "changedPx": 1793,
+                "changedPxContrast3": 1710,
+                "maxContrast": 6.67,
+                "regionPx": 24278
+              },
+              "perimeterPx": 853,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/02-react-astro-transfer-focus-01.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "textbox \"Monto\"",
+              "tag": "input",
+              "name": "amount",
+              "rect": {
+                "x": 449,
+                "y": 520.015625,
+                "w": 382,
+                "h": 44.375
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "pixelDiff": {
+                "changedPx": 1789,
+                "changedPxContrast3": 1706,
+                "maxContrast": 6.67,
+                "regionPx": 24278
+              },
+              "perimeterPx": 853,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/02-react-astro-transfer-focus-02.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "button \"Autorizar Pago\"",
+              "tag": "button",
+              "name": null,
+              "rect": {
+                "x": 449,
+                "y": 588.390625,
+                "w": 382,
+                "h": 47.1875
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1805,
+                "changedPxContrast3": 1722,
+                "maxContrast": 6.67,
+                "regionPx": 25472
+              },
+              "perimeterPx": 858,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/02-react-astro-transfer-focus-03.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(255, 255, 255)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            }
+          ],
+          "unfocusedScreenshot": "tests/a11y/.results/screens/02-react-astro-transfer-unfocused.png"
+        }
+      },
+      "keyboard": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrderFromLoad": [
+            "textbox \"Destinatario\"",
+            "textbox \"Monto\"",
+            "button \"Autorizar Pago\"",
+            "body (nothing focused)"
+          ],
+          "buttonInTabOrder": true,
+          "steps": [
+            {
+              "goal": "Destinatario",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            },
+            {
+              "goal": "Autorizar Pago button",
+              "reached": true,
+              "tabs": 1,
+              "focused": "button \"Autorizar Pago\""
+            },
+            {
+              "goal": "Destinatario (second task)",
+              "reached": true,
+              "tabs": 2,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto (invalid amount)",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            }
+          ],
+          "submittedWith": "Enter on the Autorizar Pago button",
+          "confirmationRead": "Pago de $12.34 a Teclado uno autorizado",
+          "focusAfterSubmit": "body",
+          "submittedInvalidWith": "Space on the Autorizar Pago button",
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "focusAfterError": "button \"Autorizar Pago\"",
+          "readHow": "DOM text of the message region",
+          "screenshot": "tests/a11y/.results/screens/02-react-astro-keyboard-end.png"
+        }
+      },
+      "names": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "Playwright ARIA snapshot (accessible role + name as Chromium computes them) and getByRole(name, exact)",
+          "countsByRoleAndName": {
+            "heading": 1,
+            "destinatario": 1,
+            "monto": 1,
+            "autorizarPago": 1
+          },
+          "balance": {
+            "exposed": true,
+            "lines": [
+              "    - text: Saldo disponible",
+              "    - status: $1,487.66"
+            ]
+          },
+          "businessTextInTree": [
+            "Transferencia Segura",
+            "Saldo disponible",
+            "Destinatario",
+            "Monto",
+            "Autorizar Pago"
+          ],
+          "ariaTree": [
+            "- main:",
+            "  - heading \"Transferencia Segura\" [level=1]",
+            "  - paragraph:",
+            "    - text: Saldo disponible",
+            "    - status: $1,487.66",
+            "  - text: Destinatario",
+            "  - textbox \"Destinatario\"",
+            "  - text: Monto",
+            "  - textbox \"Monto\":",
+            "    - /placeholder: \"0.00\"",
+            "  - button \"Autorizar Pago\""
+          ],
+          "visibleDomText": "astro-island,astro-slot,astro-static-slot{display:contents}(function(){let e=async e=>{await(await e())()};(self.Astro||(self.Astro={})).load=e,window.dispatchEvent(new Event(`astro:load`))})();(function(){function e(t){\"@babel/helpers - typeof\";return e=typeof Symbol==`function`&&typeof Symbol.iter"
+        }
+      },
+      "messagesExposed": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "the message text is in the DOM / ARIA tree, not aria-hidden, inside an aria-live region present before the message or in a role=alert node",
+          "liveRegionsAtLoad": [
+            {
+              "tag": "output",
+              "role": null,
+              "ariaLive": null,
+              "zone": null
+            },
+            {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "zone": null
+            }
+          ],
+          "confirmation": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": null,
+            "ariaHidden": false,
+            "live": {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "presentAtLoad": true
+            },
+            "rect": {
+              "x": 449,
+              "y": 600.40625,
+              "w": 382,
+              "h": 90.34375
+            },
+            "ariaTreeLines": [
+              "    - text: Pago de"
+            ]
+          },
+          "error": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": "alert",
+            "ariaHidden": false,
+            "live": {
+              "tag": "p",
+              "role": "alert",
+              "ariaLive": null,
+              "presentAtLoad": false
+            },
+            "rect": {
+              "x": 449,
+              "y": 622.703125,
+              "w": 382,
+              "h": 45.75
+            },
+            "ariaTreeLines": [
+              "  - alert: Ingresa un monto válido con hasta dos decimales."
+            ]
+          },
+          "notTested": "Whether NVDA / VoiceOver actually announce them is NOT TESTED (item 9)."
+        }
+      },
+      "messagesVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "confirmation": {
+            "ok": true,
+            "how": "DOM text (computed colour vs effective background + pixels)",
+            "rect": {
+              "x": 449,
+              "y": 600.40625,
+              "w": 382,
+              "h": 90.34375
+            },
+            "color": "rgb(20, 83, 45)",
+            "background": "rgb(230, 244, 236)",
+            "textContrast": 8.03,
+            "pixels": {
+              "px": 34762,
+              "distinctColors": 75,
+              "contrastP1P99": 6.09,
+              "contrastMinMax": 9.11
+            },
+            "screenshot": "tests/a11y/.results/screens/02-react-astro-message-confirmation.png"
+          },
+          "error": {
+            "ok": true,
+            "how": "DOM text (computed colour vs effective background + pixels)",
+            "rect": {
+              "x": 449,
+              "y": 622.703125,
+              "w": 382,
+              "h": 45.75
+            },
+            "color": "rgb(138, 28, 28)",
+            "background": "rgb(253, 236, 236)",
+            "textContrast": 8.12,
+            "pixels": {
+              "px": 17954,
+              "distinctColors": 42,
+              "contrastP1P99": 8.33,
+              "contrastMinMax": 9.28
+            },
+            "screenshot": "tests/a11y/.results/screens/02-react-astro-message-error.png"
+          },
+          "threshold": "DOM: text contrast >= 4.5:1 against its effective background; both: the message region has a 1st–99th percentile luminance contrast >= 3:1 (not a flat colour)"
+        }
+      },
+      "zoom200": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "viewport 640×450 CSS px, deviceScaleFactor 2 (= 1280×900 at 200 %)",
+          "measuredEnvironment": {
+            "innerWidth": 640,
+            "innerHeight": 450,
+            "devicePixelRatio": 2,
+            "clientWidth": 640
+          },
+          "confirmationShown": true,
+          "errorShown": true,
+          "horizontalScroll": {
+            "load": false,
+            "confirmation": false,
+            "error": false,
+            "scrollWidth": 640,
+            "viewport": 640
+          },
+          "requiredTexts": [
+            {
+              "text": "Transferencia Segura",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 314,
+                "top": 59
+              }
+            },
+            {
+              "text": "Saldo disponible",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 223,
+                "top": 102
+              }
+            },
+            {
+              "text": "Destinatario",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 203,
+                "top": 199
+              }
+            },
+            {
+              "text": "Monto",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 168,
+                "top": 287
+              }
+            },
+            {
+              "text": "Autorizar Pago",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 270,
+                "right": 370,
+                "top": 394
+              }
+            },
+            {
+              "text": "balance amount",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 280,
+                "top": 125
+              }
+            },
+            {
+              "text": "Pago de $2.00 a Zoom autorizado",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 143,
+                "right": 497,
+                "top": 461
+              }
+            },
+            {
+              "text": "Ingresa un monto válido",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 143,
+                "right": 474,
+                "top": 461
+              }
+            }
+          ],
+          "textsOutsideOrClipped": [],
+          "controlsOutside": [],
+          "screenshots": [
+            "tests/a11y/.results/screens/02-react-astro-zoom200-load.png",
+            "tests/a11y/.results/screens/02-react-astro-zoom200-confirmation.png",
+            "tests/a11y/.results/screens/02-react-astro-zoom200-error.png"
+          ]
+        }
+      },
+      "forcedColors": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "page.emulateMedia({ forcedColors: 'active' }) after load (runtime change), then a reload",
+          "matchMediaForcedColors": true,
+          "systemColors": {
+            "Canvas": "rgb(255, 255, 255)",
+            "CanvasText": "rgb(0, 0, 0)",
+            "ButtonFace": "rgb(255, 255, 255)",
+            "ButtonText": "rgb(0, 0, 0)",
+            "ButtonBorder": "rgb(0, 0, 0)",
+            "Field": "rgb(255, 255, 255)",
+            "FieldText": "rgb(0, 0, 0)",
+            "Highlight": "rgba(5, 0, 73, 0.8)",
+            "HighlightText": "rgb(255, 255, 255)",
+            "GrayText": "rgb(96, 0, 0)",
+            "LinkText": "rgb(0, 0, 159)",
+            "VisitedText": "rgb(0, 0, 159)",
+            "Mark": "rgb(255, 255, 0)",
+            "MarkText": "rgb(0, 0, 0)",
+            "AccentColor": "rgb(0, 117, 255)",
+            "AccentColorText": "rgb(255, 255, 255)"
+          },
+          "screenshots": {
+            "off": "tests/a11y/.results/screens/02-react-astro-forced-off.png",
+            "on": "tests/a11y/.results/screens/02-react-astro-forced-on.png"
+          },
+          "texts": [
+            {
+              "text": "Transferencia Segura",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Saldo disponible",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Destinatario",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Monto",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Ingresa un monto válido",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            }
+          ],
+          "controls": [
+            {
+              "control": "input:recipient",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            },
+            {
+              "control": "input:amount",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            },
+            {
+              "control": "button:Autorizar Pago",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgba(5, 0, 73, 0.8)",
+              "boundaryContrast": 19.04,
+              "textContrast": 21,
+              "usesSystemColors": true
+            }
+          ],
+          "threshold": "text: a system colour with contrast >= 4.5:1 on its background; controls: border or fill boundary >= 3:1 against the surrounding background and system-colour text",
+          "notTested": "Real Windows High Contrast / Contrast themes are NOT TESTED (manual script in docs/phase0-a11y.md)."
+        }
+      },
+      "touch": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "hasTouch + isMobile, 390×844 @3x; taps via CDP touch events; text via keyboard.insertText",
+          "loggedIn": true,
+          "confirmationRead": true,
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "tapTargetSizesCssPx": {
+            "username": {
+              "w": 276,
+              "h": 44
+            },
+            "password": {
+              "w": 276,
+              "h": 44
+            },
+            "entrar": {
+              "w": 276,
+              "h": 47,
+              "how": "locator.tap on the button"
+            },
+            "destinatario": {
+              "w": 276,
+              "h": 44
+            },
+            "monto": {
+              "w": 276,
+              "h": 44
+            },
+            "autorizarPago": {
+              "w": 276,
+              "h": 47,
+              "how": "locator.tap on the button"
+            }
+          },
+          "error": null,
+          "screenshot": "tests/a11y/.results/screens/02-react-astro-touch.png",
+          "notTested": "A physical touch device (iOS / Android, real virtual keyboard) is NOT TESTED."
+        }
+      },
+      "screenReader": {
+        "status": "NOT TESTED",
+        "criterion": null,
+        "evidence": {
+          "reason": "No screen reader was run. Automated runs cannot hear NVDA or VoiceOver; see the human script in docs/phase0-a11y.md.",
+          "nvdaWindowsChrome": "NOT TESTED",
+          "voiceOverMacSafari": "NOT TESTED",
+          "voiceOverMacChrome": "NOT TESTED"
+        }
+      }
+    },
+    "04-vanilla": {
+      "autocomplete": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "automated": "attributes and element type of the login inputs",
+          "fields": [
+            {
+              "name": "username",
+              "found": true,
+              "tag": "input",
+              "type": "text",
+              "autocomplete": "username",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 318,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": [
+                "Usuario"
+              ]
+            },
+            {
+              "name": "password",
+              "found": true,
+              "tag": "input",
+              "type": "password",
+              "autocomplete": "current-password",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 318,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": [
+                "Contraseña"
+              ]
+            }
+          ],
+          "notTested": "Real password-manager autofill (browser built-in, 1Password, Bitwarden…) is NOT TESTED: manual script in docs/phase0-a11y.md."
+        }
+      },
+      "keyboardLogin": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrder": [
+            "link \"Banca Demo\"",
+            "textbox \"Usuario\"",
+            "textbox \"Contraseña\"",
+            "button \"Entrar\"",
+            "body"
+          ],
+          "submitButtonInTabOrder": true,
+          "usernameReachedAfterTabs": 2,
+          "passwordReachedAfterTabs": 1,
+          "submittedWith": "Enter in the Contraseña field",
+          "landedOn": "/secure-transfer"
+        }
+      },
+      "focusVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "computed outline/box-shadow focused vs unfocused, plus the same screenshot diff",
+          "threshold": "visible when the number of pixels that change with contrast >= 3:1 is at least the control perimeter in CSS px (an operational threshold of this harness, not a WCAG test)",
+          "stops": [
+            {
+              "role": "textbox \"Destinatario\"",
+              "tag": "input",
+              "name": "recipient",
+              "rect": {
+                "x": 449,
+                "y": 431.34375,
+                "w": 382,
+                "h": 44.375
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "pixelDiff": {
+                "changedPx": 1793,
+                "changedPxContrast3": 1710,
+                "maxContrast": 6.67,
+                "regionPx": 24278
+              },
+              "perimeterPx": 853,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/04-vanilla-transfer-focus-01.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "textbox \"Monto\"",
+              "tag": "input",
+              "name": "amount",
+              "rect": {
+                "x": 449,
+                "y": 520.015625,
+                "w": 382,
+                "h": 44.375
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "pixelDiff": {
+                "changedPx": 1789,
+                "changedPxContrast3": 1706,
+                "maxContrast": 6.67,
+                "regionPx": 24278
+              },
+              "perimeterPx": 853,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/04-vanilla-transfer-focus-02.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "button \"Autorizar Pago\"",
+              "tag": "button",
+              "name": null,
+              "rect": {
+                "x": 449,
+                "y": 588.390625,
+                "w": 382,
+                "h": 47.1875
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1805,
+                "changedPxContrast3": 1722,
+                "maxContrast": 6.67,
+                "regionPx": 25472
+              },
+              "perimeterPx": 858,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/04-vanilla-transfer-focus-03.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(255, 255, 255)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            }
+          ],
+          "unfocusedScreenshot": "tests/a11y/.results/screens/04-vanilla-transfer-unfocused.png"
+        }
+      },
+      "keyboard": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrderFromLoad": [
+            "textbox \"Destinatario\"",
+            "textbox \"Monto\"",
+            "button \"Autorizar Pago\"",
+            "body (nothing focused)"
+          ],
+          "buttonInTabOrder": true,
+          "steps": [
+            {
+              "goal": "Destinatario",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            },
+            {
+              "goal": "Autorizar Pago button",
+              "reached": true,
+              "tabs": 1,
+              "focused": "button \"Autorizar Pago\""
+            },
+            {
+              "goal": "Destinatario (second task)",
+              "reached": true,
+              "tabs": 2,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto (invalid amount)",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            }
+          ],
+          "submittedWith": "Enter on the Autorizar Pago button",
+          "confirmationRead": "Pago de $12.34 a Teclado uno autorizado",
+          "focusAfterSubmit": "body",
+          "submittedInvalidWith": "Space on the Autorizar Pago button",
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "focusAfterError": "button \"Autorizar Pago\"",
+          "readHow": "DOM text of the message region",
+          "screenshot": "tests/a11y/.results/screens/04-vanilla-keyboard-end.png"
+        }
+      },
+      "names": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "Playwright ARIA snapshot (accessible role + name as Chromium computes them) and getByRole(name, exact)",
+          "countsByRoleAndName": {
+            "heading": 1,
+            "destinatario": 1,
+            "monto": 1,
+            "autorizarPago": 1
+          },
+          "balance": {
+            "exposed": true,
+            "lines": [
+              "    - text: Saldo disponible",
+              "    - status: $1,487.66"
+            ]
+          },
+          "businessTextInTree": [
+            "Transferencia Segura",
+            "Saldo disponible",
+            "Destinatario",
+            "Monto",
+            "Autorizar Pago"
+          ],
+          "ariaTree": [
+            "- main:",
+            "  - heading \"Transferencia Segura\" [level=1]",
+            "  - paragraph:",
+            "    - text: Saldo disponible",
+            "    - status: $1,487.66",
+            "  - text: Destinatario",
+            "  - textbox \"Destinatario\"",
+            "  - text: Monto",
+            "  - textbox \"Monto\":",
+            "    - /placeholder: \"0.00\"",
+            "  - button \"Autorizar Pago\""
+          ],
+          "visibleDomText": "Transferencia SeguraSaldo disponible$1,487.66DestinatarioMontoAutorizar Pago"
+        }
+      },
+      "messagesExposed": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "the message text is in the DOM / ARIA tree, not aria-hidden, inside an aria-live region present before the message or in a role=alert node",
+          "liveRegionsAtLoad": [
+            {
+              "tag": "output",
+              "role": null,
+              "ariaLive": null,
+              "zone": null
+            },
+            {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "zone": null
+            }
+          ],
+          "confirmation": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": null,
+            "ariaHidden": false,
+            "live": {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "presentAtLoad": true
+            },
+            "rect": {
+              "x": 449,
+              "y": 600.40625,
+              "w": 382,
+              "h": 90.34375
+            },
+            "ariaTreeLines": [
+              "    - text: Pago de"
+            ]
+          },
+          "error": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": "alert",
+            "ariaHidden": false,
+            "live": {
+              "tag": "p",
+              "role": "alert",
+              "ariaLive": null,
+              "presentAtLoad": false
+            },
+            "rect": {
+              "x": 449,
+              "y": 622.703125,
+              "w": 382,
+              "h": 45.75
+            },
+            "ariaTreeLines": [
+              "  - alert: Ingresa un monto válido con hasta dos decimales."
+            ]
+          },
+          "notTested": "Whether NVDA / VoiceOver actually announce them is NOT TESTED (item 9)."
+        }
+      },
+      "messagesVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "confirmation": {
+            "ok": true,
+            "how": "DOM text (computed colour vs effective background + pixels)",
+            "rect": {
+              "x": 449,
+              "y": 600.40625,
+              "w": 382,
+              "h": 90.34375
+            },
+            "color": "rgb(20, 83, 45)",
+            "background": "rgb(230, 244, 236)",
+            "textContrast": 8.03,
+            "pixels": {
+              "px": 34762,
+              "distinctColors": 75,
+              "contrastP1P99": 6.09,
+              "contrastMinMax": 9.11
+            },
+            "screenshot": "tests/a11y/.results/screens/04-vanilla-message-confirmation.png"
+          },
+          "error": {
+            "ok": true,
+            "how": "DOM text (computed colour vs effective background + pixels)",
+            "rect": {
+              "x": 449,
+              "y": 622.703125,
+              "w": 382,
+              "h": 45.75
+            },
+            "color": "rgb(138, 28, 28)",
+            "background": "rgb(253, 236, 236)",
+            "textContrast": 8.12,
+            "pixels": {
+              "px": 17954,
+              "distinctColors": 42,
+              "contrastP1P99": 8.33,
+              "contrastMinMax": 9.28
+            },
+            "screenshot": "tests/a11y/.results/screens/04-vanilla-message-error.png"
+          },
+          "threshold": "DOM: text contrast >= 4.5:1 against its effective background; both: the message region has a 1st–99th percentile luminance contrast >= 3:1 (not a flat colour)"
+        }
+      },
+      "zoom200": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "viewport 640×450 CSS px, deviceScaleFactor 2 (= 1280×900 at 200 %)",
+          "measuredEnvironment": {
+            "innerWidth": 640,
+            "innerHeight": 450,
+            "devicePixelRatio": 2,
+            "clientWidth": 640
+          },
+          "confirmationShown": true,
+          "errorShown": true,
+          "horizontalScroll": {
+            "load": false,
+            "confirmation": false,
+            "error": false,
+            "scrollWidth": 640,
+            "viewport": 640
+          },
+          "requiredTexts": [
+            {
+              "text": "Transferencia Segura",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 314,
+                "top": 59
+              }
+            },
+            {
+              "text": "Saldo disponible",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 223,
+                "top": 102
+              }
+            },
+            {
+              "text": "Destinatario",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 203,
+                "top": 199
+              }
+            },
+            {
+              "text": "Monto",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 168,
+                "top": 287
+              }
+            },
+            {
+              "text": "Autorizar Pago",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 270,
+                "right": 370,
+                "top": 394
+              }
+            },
+            {
+              "text": "balance amount",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 280,
+                "top": 125
+              }
+            },
+            {
+              "text": "Pago de $2.00 a Zoom autorizado",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 143,
+                "right": 497,
+                "top": 461
+              }
+            },
+            {
+              "text": "Ingresa un monto válido",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 143,
+                "right": 474,
+                "top": 461
+              }
+            }
+          ],
+          "textsOutsideOrClipped": [],
+          "controlsOutside": [],
+          "screenshots": [
+            "tests/a11y/.results/screens/04-vanilla-zoom200-load.png",
+            "tests/a11y/.results/screens/04-vanilla-zoom200-confirmation.png",
+            "tests/a11y/.results/screens/04-vanilla-zoom200-error.png"
+          ]
+        }
+      },
+      "forcedColors": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "page.emulateMedia({ forcedColors: 'active' }) after load (runtime change), then a reload",
+          "matchMediaForcedColors": true,
+          "systemColors": {
+            "Canvas": "rgb(255, 255, 255)",
+            "CanvasText": "rgb(0, 0, 0)",
+            "ButtonFace": "rgb(255, 255, 255)",
+            "ButtonText": "rgb(0, 0, 0)",
+            "ButtonBorder": "rgb(0, 0, 0)",
+            "Field": "rgb(255, 255, 255)",
+            "FieldText": "rgb(0, 0, 0)",
+            "Highlight": "rgba(5, 0, 73, 0.8)",
+            "HighlightText": "rgb(255, 255, 255)",
+            "GrayText": "rgb(96, 0, 0)",
+            "LinkText": "rgb(0, 0, 159)",
+            "VisitedText": "rgb(0, 0, 159)",
+            "Mark": "rgb(255, 255, 0)",
+            "MarkText": "rgb(0, 0, 0)",
+            "AccentColor": "rgb(0, 117, 255)",
+            "AccentColorText": "rgb(255, 255, 255)"
+          },
+          "screenshots": {
+            "off": "tests/a11y/.results/screens/04-vanilla-forced-off.png",
+            "on": "tests/a11y/.results/screens/04-vanilla-forced-on.png"
+          },
+          "texts": [
+            {
+              "text": "Transferencia Segura",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Saldo disponible",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Destinatario",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Monto",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Ingresa un monto válido",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            }
+          ],
+          "controls": [
+            {
+              "control": "input:recipient",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            },
+            {
+              "control": "input:amount",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            },
+            {
+              "control": "button:Autorizar Pago",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgba(5, 0, 73, 0.8)",
+              "boundaryContrast": 19.04,
+              "textContrast": 21,
+              "usesSystemColors": true
+            }
+          ],
+          "threshold": "text: a system colour with contrast >= 4.5:1 on its background; controls: border or fill boundary >= 3:1 against the surrounding background and system-colour text",
+          "notTested": "Real Windows High Contrast / Contrast themes are NOT TESTED (manual script in docs/phase0-a11y.md)."
+        }
+      },
+      "touch": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "hasTouch + isMobile, 390×844 @3x; taps via CDP touch events; text via keyboard.insertText",
+          "loggedIn": true,
+          "confirmationRead": true,
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "tapTargetSizesCssPx": {
+            "username": {
+              "w": 276,
+              "h": 44
+            },
+            "password": {
+              "w": 276,
+              "h": 44
+            },
+            "entrar": {
+              "w": 276,
+              "h": 47,
+              "how": "locator.tap on the button"
+            },
+            "destinatario": {
+              "w": 276,
+              "h": 44
+            },
+            "monto": {
+              "w": 276,
+              "h": 44
+            },
+            "autorizarPago": {
+              "w": 276,
+              "h": 47,
+              "how": "locator.tap on the button"
+            }
+          },
+          "error": null,
+          "screenshot": "tests/a11y/.results/screens/04-vanilla-touch.png",
+          "notTested": "A physical touch device (iOS / Android, real virtual keyboard) is NOT TESTED."
+        }
+      },
+      "screenReader": {
+        "status": "NOT TESTED",
+        "criterion": null,
+        "evidence": {
+          "reason": "No screen reader was run. Automated runs cannot hear NVDA or VoiceOver; see the human script in docs/phase0-a11y.md.",
+          "nvdaWindowsChrome": "NOT TESTED",
+          "voiceOverMacSafari": "NOT TESTED",
+          "voiceOverMacChrome": "NOT TESTED"
+        }
+      }
+    },
+    "05-htmx": {
+      "autocomplete": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "automated": "attributes and element type of the login inputs",
+          "fields": [
+            {
+              "name": "username",
+              "found": true,
+              "tag": "input",
+              "type": "text",
+              "autocomplete": "username",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 318,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": [
+                "Usuario"
+              ]
+            },
+            {
+              "name": "password",
+              "found": true,
+              "tag": "input",
+              "type": "password",
+              "autocomplete": "current-password",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 318,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": [
+                "Contraseña"
+              ]
+            }
+          ],
+          "notTested": "Real password-manager autofill (browser built-in, 1Password, Bitwarden…) is NOT TESTED: manual script in docs/phase0-a11y.md."
+        }
+      },
+      "keyboardLogin": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrder": [
+            "link \"Banca Demo\"",
+            "textbox \"Usuario\"",
+            "textbox \"Contraseña\"",
+            "button \"Entrar\"",
+            "body"
+          ],
+          "submitButtonInTabOrder": true,
+          "usernameReachedAfterTabs": 2,
+          "passwordReachedAfterTabs": 1,
+          "submittedWith": "Enter in the Contraseña field",
+          "landedOn": "/secure-transfer"
+        }
+      },
+      "focusVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "computed outline/box-shadow focused vs unfocused, plus the same screenshot diff",
+          "threshold": "visible when the number of pixels that change with contrast >= 3:1 is at least the control perimeter in CSS px (an operational threshold of this harness, not a WCAG test)",
+          "stops": [
+            {
+              "role": "textbox \"Destinatario\"",
+              "tag": "input",
+              "name": "recipient",
+              "rect": {
+                "x": 449,
+                "y": 431.34375,
+                "w": 382,
+                "h": 44.375
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "pixelDiff": {
+                "changedPx": 1793,
+                "changedPxContrast3": 1710,
+                "maxContrast": 6.67,
+                "regionPx": 24278
+              },
+              "perimeterPx": 853,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/05-htmx-transfer-focus-01.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "textbox \"Monto\"",
+              "tag": "input",
+              "name": "amount",
+              "rect": {
+                "x": 449,
+                "y": 520.015625,
+                "w": 382,
+                "h": 44.375
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "pixelDiff": {
+                "changedPx": 1789,
+                "changedPxContrast3": 1706,
+                "maxContrast": 6.67,
+                "regionPx": 24278
+              },
+              "perimeterPx": 853,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/05-htmx-transfer-focus-02.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "button \"Autorizar Pago\"",
+              "tag": "button",
+              "name": null,
+              "rect": {
+                "x": 449,
+                "y": 588.390625,
+                "w": 382,
+                "h": 47.1875
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1805,
+                "changedPxContrast3": 1722,
+                "maxContrast": 6.67,
+                "regionPx": 25472
+              },
+              "perimeterPx": 858,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/05-htmx-transfer-focus-03.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(255, 255, 255)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            }
+          ],
+          "unfocusedScreenshot": "tests/a11y/.results/screens/05-htmx-transfer-unfocused.png"
+        }
+      },
+      "keyboard": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrderFromLoad": [
+            "textbox \"Destinatario\"",
+            "textbox \"Monto\"",
+            "button \"Autorizar Pago\"",
+            "body (nothing focused)"
+          ],
+          "buttonInTabOrder": true,
+          "steps": [
+            {
+              "goal": "Destinatario",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            },
+            {
+              "goal": "Autorizar Pago button",
+              "reached": true,
+              "tabs": 1,
+              "focused": "button \"Autorizar Pago\""
+            },
+            {
+              "goal": "Destinatario (second task)",
+              "reached": true,
+              "tabs": 2,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto (invalid amount)",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            }
+          ],
+          "submittedWith": "Enter on the Autorizar Pago button",
+          "confirmationRead": "Pago de $12.34 a Teclado uno autorizado",
+          "focusAfterSubmit": "body",
+          "submittedInvalidWith": "Space on the Autorizar Pago button",
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "focusAfterError": "body",
+          "readHow": "DOM text of the message region",
+          "screenshot": "tests/a11y/.results/screens/05-htmx-keyboard-end.png"
+        }
+      },
+      "names": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "Playwright ARIA snapshot (accessible role + name as Chromium computes them) and getByRole(name, exact)",
+          "countsByRoleAndName": {
+            "heading": 1,
+            "destinatario": 1,
+            "monto": 1,
+            "autorizarPago": 1
+          },
+          "balance": {
+            "exposed": true,
+            "lines": [
+              "    - text: Saldo disponible",
+              "    - status: $1,487.66"
+            ]
+          },
+          "businessTextInTree": [
+            "Transferencia Segura",
+            "Saldo disponible",
+            "Destinatario",
+            "Monto",
+            "Autorizar Pago"
+          ],
+          "ariaTree": [
+            "- main:",
+            "  - heading \"Transferencia Segura\" [level=1]",
+            "  - paragraph:",
+            "    - text: Saldo disponible",
+            "    - status: $1,487.66",
+            "  - text: Destinatario",
+            "  - textbox \"Destinatario\"",
+            "  - text: Monto",
+            "  - textbox \"Monto\":",
+            "    - /placeholder: \"0.00\"",
+            "  - button \"Autorizar Pago\""
+          ],
+          "visibleDomText": "Transferencia SeguraSaldo disponible$1,487.66DestinatarioMontoAutorizar PagoAutorizando…"
+        }
+      },
+      "messagesExposed": {
+        "status": "FAIL",
+        "criterion": null,
+        "evidence": {
+          "method": "the message text is in the DOM / ARIA tree, not aria-hidden, inside an aria-live region present before the message or in a role=alert node",
+          "liveRegionsAtLoad": [
+            {
+              "tag": "output",
+              "role": null,
+              "ariaLive": null,
+              "zone": null
+            },
+            {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "zone": null
+            }
+          ],
+          "confirmation": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": null,
+            "ariaHidden": false,
+            "live": {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "presentAtLoad": false
+            },
+            "rect": {
+              "x": 449,
+              "y": 600.40625,
+              "w": 382,
+              "h": 90.34375
+            },
+            "ariaTreeLines": [
+              "    - text: Pago de"
+            ]
+          },
+          "error": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": "alert",
+            "ariaHidden": false,
+            "live": {
+              "tag": "p",
+              "role": "alert",
+              "ariaLive": null,
+              "presentAtLoad": false
+            },
+            "rect": {
+              "x": 449,
+              "y": 622.703125,
+              "w": 382,
+              "h": 45.75
+            },
+            "ariaTreeLines": [
+              "  - alert: Ingresa un monto válido con hasta dos decimales."
+            ]
+          },
+          "notTested": "Whether NVDA / VoiceOver actually announce them is NOT TESTED (item 9)."
+        }
+      },
+      "messagesVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "confirmation": {
+            "ok": true,
+            "how": "DOM text (computed colour vs effective background + pixels)",
+            "rect": {
+              "x": 449,
+              "y": 600.40625,
+              "w": 382,
+              "h": 90.34375
+            },
+            "color": "rgb(20, 83, 45)",
+            "background": "rgb(230, 244, 236)",
+            "textContrast": 8.03,
+            "pixels": {
+              "px": 34762,
+              "distinctColors": 75,
+              "contrastP1P99": 6.09,
+              "contrastMinMax": 9.11
+            },
+            "screenshot": "tests/a11y/.results/screens/05-htmx-message-confirmation.png"
+          },
+          "error": {
+            "ok": true,
+            "how": "DOM text (computed colour vs effective background + pixels)",
+            "rect": {
+              "x": 449,
+              "y": 622.703125,
+              "w": 382,
+              "h": 45.75
+            },
+            "color": "rgb(138, 28, 28)",
+            "background": "rgb(253, 236, 236)",
+            "textContrast": 8.12,
+            "pixels": {
+              "px": 17954,
+              "distinctColors": 42,
+              "contrastP1P99": 8.33,
+              "contrastMinMax": 9.28
+            },
+            "screenshot": "tests/a11y/.results/screens/05-htmx-message-error.png"
+          },
+          "threshold": "DOM: text contrast >= 4.5:1 against its effective background; both: the message region has a 1st–99th percentile luminance contrast >= 3:1 (not a flat colour)"
+        }
+      },
+      "zoom200": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "viewport 640×450 CSS px, deviceScaleFactor 2 (= 1280×900 at 200 %)",
+          "measuredEnvironment": {
+            "innerWidth": 640,
+            "innerHeight": 450,
+            "devicePixelRatio": 2,
+            "clientWidth": 640
+          },
+          "confirmationShown": true,
+          "errorShown": true,
+          "horizontalScroll": {
+            "load": false,
+            "confirmation": false,
+            "error": false,
+            "scrollWidth": 640,
+            "viewport": 640
+          },
+          "requiredTexts": [
+            {
+              "text": "Transferencia Segura",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 314,
+                "top": 59
+              }
+            },
+            {
+              "text": "Saldo disponible",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 223,
+                "top": 102
+              }
+            },
+            {
+              "text": "Destinatario",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 203,
+                "top": 199
+              }
+            },
+            {
+              "text": "Monto",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 168,
+                "top": 287
+              }
+            },
+            {
+              "text": "Autorizar Pago",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 270,
+                "right": 370,
+                "top": 394
+              }
+            },
+            {
+              "text": "balance amount",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 280,
+                "top": 125
+              }
+            },
+            {
+              "text": "Pago de $2.00 a Zoom autorizado",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 143,
+                "right": 497,
+                "top": 461
+              }
+            },
+            {
+              "text": "Ingresa un monto válido",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 143,
+                "right": 474,
+                "top": 461
+              }
+            }
+          ],
+          "textsOutsideOrClipped": [],
+          "controlsOutside": [],
+          "screenshots": [
+            "tests/a11y/.results/screens/05-htmx-zoom200-load.png",
+            "tests/a11y/.results/screens/05-htmx-zoom200-confirmation.png",
+            "tests/a11y/.results/screens/05-htmx-zoom200-error.png"
+          ]
+        }
+      },
+      "forcedColors": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "page.emulateMedia({ forcedColors: 'active' }) after load (runtime change), then a reload",
+          "matchMediaForcedColors": true,
+          "systemColors": {
+            "Canvas": "rgb(255, 255, 255)",
+            "CanvasText": "rgb(0, 0, 0)",
+            "ButtonFace": "rgb(255, 255, 255)",
+            "ButtonText": "rgb(0, 0, 0)",
+            "ButtonBorder": "rgb(0, 0, 0)",
+            "Field": "rgb(255, 255, 255)",
+            "FieldText": "rgb(0, 0, 0)",
+            "Highlight": "rgba(5, 0, 73, 0.8)",
+            "HighlightText": "rgb(255, 255, 255)",
+            "GrayText": "rgb(96, 0, 0)",
+            "LinkText": "rgb(0, 0, 159)",
+            "VisitedText": "rgb(0, 0, 159)",
+            "Mark": "rgb(255, 255, 0)",
+            "MarkText": "rgb(0, 0, 0)",
+            "AccentColor": "rgb(0, 117, 255)",
+            "AccentColorText": "rgb(255, 255, 255)"
+          },
+          "screenshots": {
+            "off": "tests/a11y/.results/screens/05-htmx-forced-off.png",
+            "on": "tests/a11y/.results/screens/05-htmx-forced-on.png"
+          },
+          "texts": [
+            {
+              "text": "Transferencia Segura",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Saldo disponible",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Destinatario",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Monto",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Ingresa un monto válido",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            }
+          ],
+          "controls": [
+            {
+              "control": "input:recipient",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            },
+            {
+              "control": "input:amount",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            },
+            {
+              "control": "button:Autorizar Pago",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            }
+          ],
+          "threshold": "text: a system colour with contrast >= 4.5:1 on its background; controls: border or fill boundary >= 3:1 against the surrounding background and system-colour text",
+          "notTested": "Real Windows High Contrast / Contrast themes are NOT TESTED (manual script in docs/phase0-a11y.md)."
+        }
+      },
+      "touch": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "hasTouch + isMobile, 390×844 @3x; taps via CDP touch events; text via keyboard.insertText",
+          "loggedIn": true,
+          "confirmationRead": true,
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "tapTargetSizesCssPx": {
+            "username": {
+              "w": 276,
+              "h": 44
+            },
+            "password": {
+              "w": 276,
+              "h": 44
+            },
+            "entrar": {
+              "w": 276,
+              "h": 47,
+              "how": "locator.tap on the button"
+            },
+            "destinatario": {
+              "w": 276,
+              "h": 44
+            },
+            "monto": {
+              "w": 276,
+              "h": 44
+            },
+            "autorizarPago": {
+              "w": 276,
+              "h": 47,
+              "how": "locator.tap on the button"
+            }
+          },
+          "error": null,
+          "screenshot": "tests/a11y/.results/screens/05-htmx-touch.png",
+          "notTested": "A physical touch device (iOS / Android, real virtual keyboard) is NOT TESTED."
+        }
+      },
+      "screenReader": {
+        "status": "NOT TESTED",
+        "criterion": null,
+        "evidence": {
+          "reason": "No screen reader was run. Automated runs cannot hear NVDA or VoiceOver; see the human script in docs/phase0-a11y.md.",
+          "nvdaWindowsChrome": "NOT TESTED",
+          "voiceOverMacSafari": "NOT TESTED",
+          "voiceOverMacChrome": "NOT TESTED"
+        }
+      }
+    },
+    "03-aegis-dom": {
+      "autocomplete": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "automated": "attributes and element type of the login inputs",
+          "fields": [
+            {
+              "name": "username",
+              "found": true,
+              "tag": "input",
+              "type": "text",
+              "autocomplete": "username",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 318,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": [
+                "Usuario"
+              ]
+            },
+            {
+              "name": "password",
+              "found": true,
+              "tag": "input",
+              "type": "password",
+              "autocomplete": "current-password",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 318,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": [
+                "Contraseña"
+              ]
+            }
+          ],
+          "notTested": "Real password-manager autofill (browser built-in, 1Password, Bitwarden…) is NOT TESTED: manual script in docs/phase0-a11y.md."
+        }
+      },
+      "keyboardLogin": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrder": [
+            "textbox \"Usuario\"",
+            "textbox \"Contraseña\"",
+            "button \"Entrar\"",
+            "body"
+          ],
+          "submitButtonInTabOrder": true,
+          "usernameReachedAfterTabs": 1,
+          "passwordReachedAfterTabs": 1,
+          "submittedWith": "Enter in the Contraseña field",
+          "landedOn": "/dom/secure-transfer"
+        }
+      },
+      "focusVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "computed outline/box-shadow focused vs unfocused, plus the same screenshot diff",
+          "threshold": "visible when the number of pixels that change with contrast >= 3:1 is at least the control perimeter in CSS px (an operational threshold of this harness, not a WCAG test)",
+          "stops": [
+            {
+              "role": "textbox \"Destinatario\"",
+              "tag": "input",
+              "name": "recipient",
+              "rect": {
+                "x": 449,
+                "y": 431.34375,
+                "w": 382,
+                "h": 44.375
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "pixelDiff": {
+                "changedPx": 1793,
+                "changedPxContrast3": 1710,
+                "maxContrast": 6.67,
+                "regionPx": 24278
+              },
+              "perimeterPx": 853,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/03-aegis-dom-transfer-focus-01.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "textbox \"Monto\"",
+              "tag": "input",
+              "name": "amount",
+              "rect": {
+                "x": 449,
+                "y": 520.015625,
+                "w": 382,
+                "h": 44.375
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "pixelDiff": {
+                "changedPx": 1789,
+                "changedPxContrast3": 1706,
+                "maxContrast": 6.67,
+                "regionPx": 24278
+              },
+              "perimeterPx": 853,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/03-aegis-dom-transfer-focus-02.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(221, 226, 234)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "button \"Autorizar Pago\"",
+              "tag": "button",
+              "name": null,
+              "rect": {
+                "x": 449,
+                "y": 588.390625,
+                "w": 382,
+                "h": 47.1875
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1805,
+                "changedPxContrast3": 1722,
+                "maxContrast": 6.67,
+                "regionPx": 25472
+              },
+              "perimeterPx": 858,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/03-aegis-dom-transfer-focus-03.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(255, 255, 255)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            }
+          ],
+          "unfocusedScreenshot": "tests/a11y/.results/screens/03-aegis-dom-transfer-unfocused.png"
+        }
+      },
+      "keyboard": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrderFromLoad": [
+            "textbox \"Destinatario\"",
+            "textbox \"Monto\"",
+            "button \"Autorizar Pago\"",
+            "body (nothing focused)"
+          ],
+          "buttonInTabOrder": true,
+          "steps": [
+            {
+              "goal": "Destinatario",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            },
+            {
+              "goal": "Autorizar Pago button",
+              "reached": true,
+              "tabs": 1,
+              "focused": "button \"Autorizar Pago\""
+            },
+            {
+              "goal": "Destinatario (second task)",
+              "reached": true,
+              "tabs": 2,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto (invalid amount)",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            }
+          ],
+          "submittedWith": "Enter on the Autorizar Pago button",
+          "confirmationRead": "Pago de $12.34 a Teclado uno autorizado",
+          "focusAfterSubmit": "body",
+          "submittedInvalidWith": "Space on the Autorizar Pago button",
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "focusAfterError": "body",
+          "readHow": "DOM text of the message region",
+          "screenshot": "tests/a11y/.results/screens/03-aegis-dom-keyboard-end.png"
+        }
+      },
+      "names": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "Playwright ARIA snapshot (accessible role + name as Chromium computes them) and getByRole(name, exact)",
+          "countsByRoleAndName": {
+            "heading": 1,
+            "destinatario": 1,
+            "monto": 1,
+            "autorizarPago": 1
+          },
+          "balance": {
+            "exposed": true,
+            "lines": [
+              "    - text: Saldo disponible",
+              "    - status: $1,487.66"
+            ]
+          },
+          "businessTextInTree": [
+            "Transferencia Segura",
+            "Saldo disponible",
+            "Destinatario",
+            "Monto",
+            "Autorizar Pago"
+          ],
+          "ariaTree": [
+            "- main:",
+            "  - heading \"Transferencia Segura\" [level=1]",
+            "  - paragraph:",
+            "    - text: Saldo disponible",
+            "    - status: $1,487.66",
+            "  - text: Destinatario",
+            "  - textbox \"Destinatario\"",
+            "  - text: Monto",
+            "  - textbox \"Monto\":",
+            "    - /placeholder: \"0.00\"",
+            "  - button \"Autorizar Pago\""
+          ],
+          "visibleDomText": "Transferencia SeguraSaldo disponible$1,487.66DestinatarioMontoAutorizar Pago{\"v\":1,\"t\":\"v2.a11y.tpbsqd.tpbtfd.B3gynOxshWCVNPvHDGLfYg\",\"c\":\"iHai9xhAed1rakmaAjJ8k9FkDTd2tUVPTGDTIAD63a0\"}"
+        }
+      },
+      "messagesExposed": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "the message text is in the DOM / ARIA tree, not aria-hidden, inside an aria-live region present before the message or in a role=alert node",
+          "liveRegionsAtLoad": [
+            {
+              "tag": "output",
+              "role": null,
+              "ariaLive": null,
+              "zone": "balance"
+            },
+            {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "zone": "result"
+            }
+          ],
+          "confirmation": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": null,
+            "ariaHidden": false,
+            "live": {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "presentAtLoad": true
+            },
+            "rect": {
+              "x": 449,
+              "y": 611.828125,
+              "w": 382,
+              "h": 67.5
+            },
+            "ariaTreeLines": [
+              "  - paragraph: \"Pago de $3.21 a Lector autorizado. Nuevo saldo: $1,484.45. Referencia TX-00000002\""
+            ]
+          },
+          "error": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": "alert",
+            "ariaHidden": false,
+            "live": {
+              "tag": "p",
+              "role": "alert",
+              "ariaLive": null,
+              "presentAtLoad": false
+            },
+            "rect": {
+              "x": 449,
+              "y": 622.703125,
+              "w": 382,
+              "h": 45.75
+            },
+            "ariaTreeLines": [
+              "  - alert: Ingresa un monto válido con hasta dos decimales."
+            ]
+          },
+          "notTested": "Whether NVDA / VoiceOver actually announce them is NOT TESTED (item 9)."
+        }
+      },
+      "messagesVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "confirmation": {
+            "ok": true,
+            "how": "DOM text (computed colour vs effective background + pixels)",
+            "rect": {
+              "x": 449,
+              "y": 611.828125,
+              "w": 382,
+              "h": 67.5
+            },
+            "color": "rgb(20, 83, 45)",
+            "background": "rgb(230, 244, 236)",
+            "textContrast": 8.03,
+            "pixels": {
+              "px": 26358,
+              "distinctColors": 68,
+              "contrastP1P99": 8.56,
+              "contrastMinMax": 9.11
+            },
+            "screenshot": "tests/a11y/.results/screens/03-aegis-dom-message-confirmation.png"
+          },
+          "error": {
+            "ok": true,
+            "how": "DOM text (computed colour vs effective background + pixels)",
+            "rect": {
+              "x": 449,
+              "y": 622.703125,
+              "w": 382,
+              "h": 45.75
+            },
+            "color": "rgb(138, 28, 28)",
+            "background": "rgb(253, 236, 236)",
+            "textContrast": 8.12,
+            "pixels": {
+              "px": 17954,
+              "distinctColors": 42,
+              "contrastP1P99": 8.33,
+              "contrastMinMax": 9.28
+            },
+            "screenshot": "tests/a11y/.results/screens/03-aegis-dom-message-error.png"
+          },
+          "threshold": "DOM: text contrast >= 4.5:1 against its effective background; both: the message region has a 1st–99th percentile luminance contrast >= 3:1 (not a flat colour)"
+        }
+      },
+      "zoom200": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "viewport 640×450 CSS px, deviceScaleFactor 2 (= 1280×900 at 200 %)",
+          "measuredEnvironment": {
+            "innerWidth": 640,
+            "innerHeight": 450,
+            "devicePixelRatio": 2,
+            "clientWidth": 640
+          },
+          "confirmationShown": true,
+          "errorShown": true,
+          "horizontalScroll": {
+            "load": false,
+            "confirmation": false,
+            "error": false,
+            "scrollWidth": 640,
+            "viewport": 640
+          },
+          "requiredTexts": [
+            {
+              "text": "Transferencia Segura",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 314,
+                "top": 59
+              }
+            },
+            {
+              "text": "Saldo disponible",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 223,
+                "top": 102
+              }
+            },
+            {
+              "text": "Destinatario",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 203,
+                "top": 199
+              }
+            },
+            {
+              "text": "Monto",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 168,
+                "top": 287
+              }
+            },
+            {
+              "text": "Autorizar Pago",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 270,
+                "right": 370,
+                "top": 394
+              }
+            },
+            {
+              "text": "balance amount",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 129,
+                "right": 280,
+                "top": 125
+              }
+            },
+            {
+              "text": "Pago de $2.00 a Zoom autorizado",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 143,
+                "right": 461,
+                "top": 461
+              }
+            },
+            {
+              "text": "Ingresa un monto válido",
+              "found": true,
+              "outsideX": false,
+              "clippedBy": null,
+              "box": {
+                "left": 143,
+                "right": 474,
+                "top": 461
+              }
+            }
+          ],
+          "textsOutsideOrClipped": [],
+          "controlsOutside": [],
+          "screenshots": [
+            "tests/a11y/.results/screens/03-aegis-dom-zoom200-load.png",
+            "tests/a11y/.results/screens/03-aegis-dom-zoom200-confirmation.png",
+            "tests/a11y/.results/screens/03-aegis-dom-zoom200-error.png"
+          ]
+        }
+      },
+      "forcedColors": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "page.emulateMedia({ forcedColors: 'active' }) after load (runtime change), then a reload",
+          "matchMediaForcedColors": true,
+          "systemColors": {
+            "Canvas": "rgb(255, 255, 255)",
+            "CanvasText": "rgb(0, 0, 0)",
+            "ButtonFace": "rgb(255, 255, 255)",
+            "ButtonText": "rgb(0, 0, 0)",
+            "ButtonBorder": "rgb(0, 0, 0)",
+            "Field": "rgb(255, 255, 255)",
+            "FieldText": "rgb(0, 0, 0)",
+            "Highlight": "rgba(5, 0, 73, 0.8)",
+            "HighlightText": "rgb(255, 255, 255)",
+            "GrayText": "rgb(96, 0, 0)",
+            "LinkText": "rgb(0, 0, 159)",
+            "VisitedText": "rgb(0, 0, 159)",
+            "Mark": "rgb(255, 255, 0)",
+            "MarkText": "rgb(0, 0, 0)",
+            "AccentColor": "rgb(0, 117, 255)",
+            "AccentColorText": "rgb(255, 255, 255)"
+          },
+          "screenshots": {
+            "off": "tests/a11y/.results/screens/03-aegis-dom-forced-off.png",
+            "on": "tests/a11y/.results/screens/03-aegis-dom-forced-on.png"
+          },
+          "texts": [
+            {
+              "text": "Transferencia Segura",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Saldo disponible",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Destinatario",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Monto",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            },
+            {
+              "text": "Ingresa un monto válido",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "isSystemColor": true,
+              "contrast": 21
+            }
+          ],
+          "controls": [
+            {
+              "control": "input:recipient",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            },
+            {
+              "control": "input:amount",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            },
+            {
+              "control": "button:Autorizar Pago",
+              "found": true,
+              "color": "rgb(0, 0, 0)",
+              "background": "rgb(255, 255, 255)",
+              "border": "1px solid rgb(0, 0, 0)",
+              "boundaryContrast": 21,
+              "textContrast": 21,
+              "usesSystemColors": true
+            }
+          ],
+          "threshold": "text: a system colour with contrast >= 4.5:1 on its background; controls: border or fill boundary >= 3:1 against the surrounding background and system-colour text",
+          "notTested": "Real Windows High Contrast / Contrast themes are NOT TESTED (manual script in docs/phase0-a11y.md)."
+        }
+      },
+      "touch": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "hasTouch + isMobile, 390×844 @3x; taps via CDP touch events; text via keyboard.insertText",
+          "loggedIn": true,
+          "confirmationRead": true,
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "tapTargetSizesCssPx": {
+            "username": {
+              "w": 276,
+              "h": 44
+            },
+            "password": {
+              "w": 276,
+              "h": 44
+            },
+            "entrar": {
+              "w": 276,
+              "h": 47,
+              "how": "locator.tap on the button"
+            },
+            "destinatario": {
+              "w": 276,
+              "h": 44
+            },
+            "monto": {
+              "w": 276,
+              "h": 44
+            },
+            "autorizarPago": {
+              "w": 276,
+              "h": 47,
+              "how": "locator.tap on the button"
+            }
+          },
+          "error": null,
+          "screenshot": "tests/a11y/.results/screens/03-aegis-dom-touch.png",
+          "notTested": "A physical touch device (iOS / Android, real virtual keyboard) is NOT TESTED."
+        }
+      },
+      "screenReader": {
+        "status": "NOT TESTED",
+        "criterion": null,
+        "evidence": {
+          "reason": "No screen reader was run. Automated runs cannot hear NVDA or VoiceOver; see the human script in docs/phase0-a11y.md.",
+          "nvdaWindowsChrome": "NOT TESTED",
+          "voiceOverMacSafari": "NOT TESTED",
+          "voiceOverMacChrome": "NOT TESTED"
+        }
+      }
+    },
+    "03-aegis-visual": {
+      "autocomplete": {
+        "status": "PASS",
+        "criterion": "A5 autocomplete",
+        "evidence": {
+          "automated": "attributes and element type of the login inputs",
+          "fields": [
+            {
+              "name": "username",
+              "found": true,
+              "tag": "input",
+              "type": "text",
+              "autocomplete": "username",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 384,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": "Usuario",
+              "labelledBy": []
+            },
+            {
+              "name": "password",
+              "found": true,
+              "tag": "input",
+              "type": "password",
+              "autocomplete": "current-password",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 384,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": "Contraseña",
+              "labelledBy": []
+            }
+          ],
+          "notTested": "Real password-manager autofill (browser built-in, 1Password, Bitwarden…) is NOT TESTED: manual script in docs/phase0-a11y.md."
+        }
+      },
+      "keyboardLogin": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrder": [
+            "textbox \"Usuario\"",
+            "textbox \"Contraseña\"",
+            "button \"Entrar\"",
+            "body"
+          ],
+          "submitButtonInTabOrder": true,
+          "usernameReachedAfterTabs": 1,
+          "passwordReachedAfterTabs": 1,
+          "submittedWith": "Enter in the Contraseña field",
+          "landedOn": "/visual/secure-transfer"
+        }
+      },
+      "focusVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "method": "screenshot diff of each focused control region (+8 px) against the unfocused page; the focus ring is painted on the interaction canvas",
+          "threshold": "visible when the number of pixels that change with contrast >= 3:1 is at least the control perimeter in CSS px (an operational threshold of this harness, not a WCAG test)",
+          "stops": [
+            {
+              "role": "textbox \"Destinatario\"",
+              "tag": "input",
+              "name": "recipient",
+              "rect": {
+                "x": 448,
+                "y": 388,
+                "w": 384,
+                "h": 44
+              },
+              "focusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "pixelDiff": {
+                "changedPx": 1780,
+                "changedPxContrast3": 1704,
+                "maxContrast": 6.67,
+                "regionPx": 24000
+              },
+              "perimeterPx": 856,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/03-aegis-visual-transfer-focus-01.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "computedStyleChanges": false
+            },
+            {
+              "role": "textbox \"Monto\"",
+              "tag": "input",
+              "name": "amount",
+              "rect": {
+                "x": 448,
+                "y": 474,
+                "w": 384,
+                "h": 44
+              },
+              "focusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "pixelDiff": {
+                "changedPx": 1780,
+                "changedPxContrast3": 1704,
+                "maxContrast": 6.67,
+                "regionPx": 24000
+              },
+              "perimeterPx": 856,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/03-aegis-visual-transfer-focus-02.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "computedStyleChanges": false
+            },
+            {
+              "role": "button \"Autorizar Pago\"",
+              "tag": "button",
+              "name": null,
+              "rect": {
+                "x": 448,
+                "y": 542,
+                "w": 384,
+                "h": 46
+              },
+              "focusedStyle": {
+                "outline": "auto 1px rgb(16, 16, 16)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 2564,
+                "changedPxContrast3": 1736,
+                "maxContrast": 19.03,
+                "regionPx": 24800
+              },
+              "perimeterPx": 860,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/03-aegis-visual-transfer-focus-03.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgba(0, 0, 0, 0)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            }
+          ],
+          "unfocusedScreenshot": "tests/a11y/.results/screens/03-aegis-visual-transfer-unfocused.png"
+        }
+      },
+      "keyboard": {
+        "status": "PASS",
+        "criterion": "A1 keyboard task",
+        "evidence": {
+          "tabOrderFromLoad": [
+            "textbox \"Destinatario\"",
+            "textbox \"Monto\"",
+            "button \"Autorizar Pago\"",
+            "body (nothing focused)"
+          ],
+          "buttonInTabOrder": true,
+          "steps": [
+            {
+              "goal": "Destinatario",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            },
+            {
+              "goal": "Autorizar Pago button",
+              "reached": true,
+              "tabs": 1,
+              "focused": "button \"Autorizar Pago\""
+            },
+            {
+              "goal": "Destinatario (second task)",
+              "reached": true,
+              "tabs": 2,
+              "focused": "textbox \"Destinatario\""
+            },
+            {
+              "goal": "Monto (invalid amount)",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"Monto\""
+            }
+          ],
+          "submittedWith": "Enter on the Autorizar Pago button",
+          "confirmationRead": "Pago de $12.34 a Teclado uno autorizado",
+          "focusAfterSubmit": "body",
+          "submittedInvalidWith": "Space on the Autorizar Pago button",
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "focusAfterError": "body",
+          "readHow": "DOM text of the message region",
+          "screenshot": "tests/a11y/.results/screens/03-aegis-visual-keyboard-end.png"
+        }
+      },
+      "names": {
+        "status": "PASS",
+        "criterion": "A2 screen reader (supporting evidence only)",
+        "evidence": {
+          "method": "Playwright ARIA snapshot (accessible role + name as Chromium computes them) and getByRole(name, exact)",
+          "countsByRoleAndName": {
+            "heading": 1,
+            "destinatario": 1,
+            "monto": 1,
+            "autorizarPago": 1
+          },
+          "balance": {
+            "exposed": true,
+            "lines": [
+              "- status: \"Saldo disponible: $1,487.66\"",
+              "- status: \"Saldo disponible: $1,487.66\""
+            ]
+          },
+          "businessTextInTree": [
+            "Transferencia Segura",
+            "Saldo disponible",
+            "Destinatario",
+            "Monto",
+            "Autorizar Pago"
+          ],
+          "ariaTree": [
+            "- textbox \"Destinatario\"",
+            "- textbox \"Monto\":",
+            "  - /placeholder: \"0.00\"",
+            "- heading \"Transferencia Segura\" [level=1]",
+            "- status: \"Saldo disponible: $1,487.66\"",
+            "- button \"Autorizar Pago\""
+          ],
+          "visibleDomText": "Transferencia SeguraSaldo disponible: $1,487.66Autorizar Pago {\"imports\":{\"aegis:bridge\":\"/_aegis/r/aegis-bridge.58cb652b3dc2.js\",\"aegis:canvas\":\"/_aegis/r/aegis-canvas.68f270b896c7.js\",\"aegis:dynamic\":\"/_aegis/r/aegis-dynamic.02c802d9f290.js\"},\"integrity\":{\"/_aegis/r/aegis-bridge.58cb652b3dc2.js\":\""
+        }
+      },
+      "messagesExposed": {
+        "status": "PASS",
+        "criterion": "A2 screen reader (supporting evidence only)",
+        "evidence": {
+          "method": "the message text is in the DOM / ARIA tree, not aria-hidden, inside an aria-live region present before the message or in a role=alert node",
+          "liveRegionsAtLoad": [
+            {
+              "tag": "output",
+              "role": null,
+              "ariaLive": null,
+              "zone": "balance"
+            },
+            {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "zone": "result"
+            }
+          ],
+          "confirmation": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": null,
+            "ariaHidden": false,
+            "live": {
+              "tag": "div",
+              "role": null,
+              "ariaLive": "polite",
+              "presentAtLoad": true
+            },
+            "rect": {
+              "x": 448,
+              "y": 622,
+              "w": 384,
+              "h": 40.59375
+            },
+            "ariaTreeLines": [
+              "- paragraph: \"Pago de $3.21 a Lector autorizado. Nuevo saldo: $1,484.45. Referencia TX-00000002\""
+            ]
+          },
+          "error": {
+            "shown": true,
+            "inDom": true,
+            "tag": "p",
+            "role": "alert",
+            "ariaHidden": false,
+            "live": {
+              "tag": "p",
+              "role": "alert",
+              "ariaLive": null,
+              "presentAtLoad": false
+            },
+            "rect": {
+              "x": 448,
+              "y": 622,
+              "w": 384,
+              "h": 20.296875
+            },
+            "ariaTreeLines": [
+              "- alert: Ingresa un monto válido con hasta dos decimales."
+            ]
+          },
+          "notTested": "Whether NVDA / VoiceOver actually announce them is NOT TESTED (item 9)."
+        }
+      },
+      "messagesVisible": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "confirmation": {
+            "ok": true,
+            "how": "painted on the base canvas (fillText log + pixels of the result slot)",
+            "paintedTextContainsMessage": true,
+            "slotPixels": {
+              "px": 24576,
+              "distinctColors": 68,
+              "contrastP1P99": 7.56,
+              "contrastMinMax": 9.11
+            },
+            "bridgeTextColor": "rgba(0, 0, 0, 0)",
+            "screenshot": "tests/a11y/.results/screens/03-aegis-visual-message-confirmation.png"
+          },
+          "error": {
+            "ok": true,
+            "how": "painted on the base canvas (fillText log + pixels of the result slot)",
+            "paintedTextContainsMessage": true,
+            "slotPixels": {
+              "px": 24576,
+              "distinctColors": 42,
+              "contrastP1P99": 6.57,
+              "contrastMinMax": 9.28
+            },
+            "bridgeTextColor": "rgba(0, 0, 0, 0)",
+            "screenshot": "tests/a11y/.results/screens/03-aegis-visual-message-error.png"
+          },
+          "threshold": "DOM: text contrast >= 4.5:1 against its effective background; both: the message region has a 1st–99th percentile luminance contrast >= 3:1 (not a flat colour)"
+        }
+      },
+      "zoom200": {
+        "status": "PASS",
+        "criterion": "A3 200 % zoom",
+        "evidence": {
+          "emulation": "viewport 640×450 CSS px, deviceScaleFactor 2 (= 1280×900 at 200 %)",
+          "measuredEnvironment": {
+            "innerWidth": 640,
+            "innerHeight": 450,
+            "devicePixelRatio": 2,
+            "clientWidth": 640
+          },
+          "confirmationShown": true,
+          "errorShown": true,
+          "horizontalScroll": {
+            "load": false,
+            "confirmation": false,
+            "error": false,
+            "scrollWidth": 640,
+            "viewport": 640
+          },
+          "canvas": {
+            "layoutWidth": 448,
+            "cssWidth": 448,
+            "scale": 1,
+            "effectiveTextZoom": "200 %",
+            "insideViewport": true,
+            "backingStoreMatchesDpr": true,
+            "canvases": [
+              {
+                "cssWidth": 448,
+                "cssHeight": 508,
+                "left": 96,
+                "right": 544,
+                "top": 24,
+                "backingWidth": 896,
+                "backingHeight": 1016
+              },
+              {
+                "cssWidth": 448,
+                "cssHeight": 508,
+                "left": 96,
+                "right": 544,
+                "top": 24,
+                "backingWidth": 896,
+                "backingHeight": 1016
+              }
+            ]
+          },
+          "nativeAndBridgeAlignedToSlots": [
+            {
+              "zone": "recipient",
+              "tag": "input",
+              "inside": true,
+              "box": {
+                "x": 128,
+                "y": 216,
+                "w": 384,
+                "h": 44
+              },
+              "slot": {
+                "x": 128,
+                "y": 216,
+                "w": 384,
+                "h": 44
+              }
+            },
+            {
+              "zone": "amount",
+              "tag": "input",
+              "inside": true,
+              "box": {
+                "x": 128,
+                "y": 302,
+                "w": 384,
+                "h": 44
+              },
+              "slot": {
+                "x": 128,
+                "y": 302,
+                "w": 384,
+                "h": 44
+              }
+            },
+            {
+              "zone": "title",
+              "tag": "h1",
+              "inside": true,
+              "box": {
+                "x": 128,
+                "y": 54,
+                "w": 384,
+                "h": 30
+              },
+              "slot": {
+                "x": 128,
+                "y": 54,
+                "w": 384,
+                "h": 30
+              }
+            },
+            {
+              "zone": "balance",
+              "tag": "output",
+              "inside": true,
+              "box": {
+                "x": 128,
+                "y": 120,
+                "w": 384,
+                "h": 44
+              },
+              "slot": {
+                "x": 128,
+                "y": 120,
+                "w": 384,
+                "h": 44
+              }
+            },
+            {
+              "zone": "authorize",
+              "tag": "button",
+              "inside": true,
+              "box": {
+                "x": 128,
+                "y": 370,
+                "w": 384,
+                "h": 46
+              },
+              "slot": {
+                "x": 128,
+                "y": 370,
+                "w": 384,
+                "h": 46
+              }
+            },
+            {
+              "zone": "result",
+              "tag": "div",
+              "inside": true,
+              "box": {
+                "x": 128,
+                "y": 436,
+                "w": 384,
+                "h": 64
+              },
+              "slot": {
+                "x": 128,
+                "y": 436,
+                "w": 384,
+                "h": 64
+              }
+            }
+          ],
+          "paintedRequired": [
+            {
+              "text": "Transferencia Segura",
+              "painted": true
+            },
+            {
+              "text": "Saldo disponible",
+              "painted": true
+            },
+            {
+              "text": "Destinatario",
+              "painted": true
+            },
+            {
+              "text": "Monto",
+              "painted": true
+            },
+            {
+              "text": "Autorizar Pago",
+              "painted": true
+            },
+            {
+              "text": "Saldo disponible",
+              "painted": true
+            }
+          ],
+          "paintedMessages": {
+            "confirmation": true,
+            "error": true
+          },
+          "liveZoomChange": {
+            "method": "CDP Emulation.setDeviceMetricsOverride on a loaded 1280×900 page",
+            "before": [
+              {
+                "backing": 448,
+                "css": 448
+              },
+              {
+                "backing": 448,
+                "css": 448
+              }
+            ],
+            "after": {
+              "dpr": 2,
+              "canvases": [
+                {
+                  "backing": 896,
+                  "css": 448
+                },
+                {
+                  "backing": 896,
+                  "css": 448
+                }
+              ]
+            },
+            "backingStoreFollows": true,
+            "screenshot": "tests/a11y/.results/screens/03-aegis-visual-zoom200-live-change.png"
+          },
+          "paintedTextClipping": "Canvas text is laid out in layout units, so wrapping/clipping at 200 % is identical to 100 %; the full message strings are in the fillText log.",
+          "screenshots": [
+            "tests/a11y/.results/screens/03-aegis-visual-zoom200-load.png",
+            "tests/a11y/.results/screens/03-aegis-visual-zoom200-confirmation.png",
+            "tests/a11y/.results/screens/03-aegis-visual-zoom200-error.png"
+          ]
+        }
+      },
+      "forcedColors": {
+        "status": "PASS",
+        "criterion": "A4 forced-colors",
+        "evidence": {
+          "emulation": "page.emulateMedia({ forcedColors: 'active' }) after load (runtime change), then a reload",
+          "matchMediaForcedColors": true,
+          "systemColors": {
+            "Canvas": "rgb(255, 255, 255)",
+            "CanvasText": "rgb(0, 0, 0)",
+            "ButtonFace": "rgb(255, 255, 255)",
+            "ButtonText": "rgb(0, 0, 0)",
+            "ButtonBorder": "rgb(0, 0, 0)",
+            "Field": "rgb(255, 255, 255)",
+            "FieldText": "rgb(0, 0, 0)",
+            "Highlight": "rgba(5, 0, 73, 0.8)",
+            "HighlightText": "rgb(255, 255, 255)",
+            "GrayText": "rgb(96, 0, 0)",
+            "LinkText": "rgb(0, 0, 159)",
+            "VisitedText": "rgb(0, 0, 159)",
+            "Mark": "rgb(255, 255, 0)",
+            "MarkText": "rgb(0, 0, 0)",
+            "AccentColor": "rgb(0, 117, 255)",
+            "AccentColorText": "rgb(255, 255, 255)"
+          },
+          "screenshots": {
+            "off": "tests/a11y/.results/screens/03-aegis-visual-forced-off.png",
+            "on": "tests/a11y/.results/screens/03-aegis-visual-forced-on.png",
+            "reload": "tests/a11y/.results/screens/03-aegis-visual-forced-reload.png"
+          },
+          "repainted": {
+            "fillTextCallsBefore": 13,
+            "fillTextCallsAfter": 21
+          },
+          "slotRegions": {
+            "title": {
+              "forced": {
+                "px": 11520,
+                "distinctColors": 32,
+                "contrastP1P99": 21,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 11520,
+                "distinctColors": 78,
+                "contrastP1P99": 17.45,
+                "contrastMinMax": 17.45
+              }
+            },
+            "balance label": {
+              "forced": {
+                "px": 6912,
+                "distinctColors": 46,
+                "contrastP1P99": 11.54,
+                "contrastMinMax": 14.02
+              },
+              "normal": {
+                "px": 6912,
+                "distinctColors": 49,
+                "contrastP1P99": 5.01,
+                "contrastMinMax": 5.82
+              }
+            },
+            "balance amount": {
+              "forced": {
+                "px": 16896,
+                "distinctColors": 32,
+                "contrastP1P99": 21,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 16896,
+                "distinctColors": 77,
+                "contrastP1P99": 17.45,
+                "contrastMinMax": 17.45
+              }
+            },
+            "Destinatario label": {
+              "forced": {
+                "px": 7680,
+                "distinctColors": 32,
+                "contrastP1P99": 12.27,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 7680,
+                "distinctColors": 69,
+                "contrastP1P99": 9.04,
+                "contrastMinMax": 17.45
+              }
+            },
+            "Destinatario input (typed text)": {
+              "forced": {
+                "px": 16896,
+                "distinctColors": 32,
+                "contrastP1P99": 21,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 16896,
+                "distinctColors": 76,
+                "contrastP1P99": 5.19,
+                "contrastMinMax": 17.45
+              }
+            },
+            "Monto label": {
+              "forced": {
+                "px": 7680,
+                "distinctColors": 32,
+                "contrastP1P99": 10.53,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 7680,
+                "distinctColors": 60,
+                "contrastP1P99": 7.85,
+                "contrastMinMax": 17.45
+              }
+            },
+            "Monto input (typed text)": {
+              "forced": {
+                "px": 16896,
+                "distinctColors": 32,
+                "contrastP1P99": 21,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 16896,
+                "distinctColors": 61,
+                "contrastP1P99": 1.3,
+                "contrastMinMax": 17.45
+              }
+            },
+            "Autorizar Pago button": {
+              "forced": {
+                "px": 17664,
+                "distinctColors": 32,
+                "contrastP1P99": 13.77,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 17664,
+                "distinctColors": 53,
+                "contrastP1P99": 5.81,
+                "contrastMinMax": 6.67
+              }
+            },
+            "error message": {
+              "forced": {
+                "px": 24576,
+                "distinctColors": 32,
+                "contrastP1P99": 18.26,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 24576,
+                "distinctColors": 42,
+                "contrastP1P99": 6.57,
+                "contrastMinMax": 9.28
+              }
+            }
+          },
+          "afterReload": {
+            "title": {
+              "px": 11520,
+              "distinctColors": 32,
+              "contrastP1P99": 21,
+              "contrastMinMax": 21
+            },
+            "balance amount": {
+              "px": 16896,
+              "distinctColors": 32,
+              "contrastP1P99": 21,
+              "contrastMinMax": 21
+            },
+            "Destinatario label": {
+              "px": 7680,
+              "distinctColors": 32,
+              "contrastP1P99": 12.27,
+              "contrastMinMax": 21
+            },
+            "Autorizar Pago button": {
+              "px": 17664,
+              "distinctColors": 32,
+              "contrastP1P99": 13.77,
+              "contrastMinMax": 21
+            }
+          },
+          "nativeInputs": [
+            {
+              "color": "rgb(0, 0, 0)",
+              "isSystemColor": true
+            },
+            {
+              "color": "rgb(0, 0, 0)",
+              "isSystemColor": true
+            }
+          ],
+          "bridgeTextColorsUnderForcedColors": [
+            {
+              "zone": "title",
+              "tag": "h1",
+              "color": "rgba(0, 0, 0, 0)",
+              "text": "Transferencia Segura"
+            },
+            {
+              "zone": "balance",
+              "tag": "output",
+              "color": "rgba(0, 0, 0, 0)",
+              "text": "Saldo disponible: $1,482.45"
+            },
+            {
+              "zone": "authorize",
+              "tag": "button",
+              "color": "rgba(0, 0, 0, 0)",
+              "text": "Autorizar Pago"
+            },
+            {
+              "zone": "result",
+              "tag": "div",
+              "color": "rgba(0, 0, 0, 0)",
+              "text": "Ingresa un monto válido con hasta dos de"
+            }
+          ],
+          "bridgeTextVisibleUnderForcedColors": [],
+          "threshold": "each text/control region of the canvas has a 1st–99th percentile luminance contrast >= 3:1 (text present, not one flat colour); native inputs use a system colour; the transparent bridge text stays transparent",
+          "notTested": "Real Windows High Contrast / Contrast themes are NOT TESTED (manual script in docs/phase0-a11y.md)."
+        }
+      },
+      "touch": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "hasTouch + isMobile, 390×844 @3x; taps via CDP touch events; text via keyboard.insertText",
+          "loggedIn": true,
+          "confirmationRead": true,
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "tapTargetSizesCssPx": {
+            "username": {
+              "w": 334,
+              "h": 38
+            },
+            "password": {
+              "w": 334,
+              "h": 38
+            },
+            "entrar": {
+              "w": 334,
+              "h": 40,
+              "how": "locator.tap on the button"
+            },
+            "destinatario": {
+              "w": 334,
+              "h": 38
+            },
+            "monto": {
+              "w": 334,
+              "h": 38
+            },
+            "autorizarPago": {
+              "w": 334,
+              "h": 40,
+              "how": "locator.tap on the button"
+            }
+          },
+          "error": null,
+          "screenshot": "tests/a11y/.results/screens/03-aegis-visual-touch.png",
+          "notTested": "A physical touch device (iOS / Android, real virtual keyboard) is NOT TESTED."
+        }
+      },
+      "screenReader": {
+        "status": "NOT TESTED",
+        "criterion": "A2 screen reader (NVDA or VoiceOver)",
+        "evidence": {
+          "reason": "No screen reader was run. Automated runs cannot hear NVDA or VoiceOver; see the human script in docs/phase0-a11y.md.",
+          "nvdaWindowsChrome": "NOT TESTED",
+          "voiceOverMacSafari": "NOT TESTED",
+          "voiceOverMacChrome": "NOT TESTED"
+        }
+      }
+    },
+    "03-aegis-visual-pure": {
+      "autocomplete": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "automated": "attributes and element type of the login inputs",
+          "fields": [
+            {
+              "name": "username",
+              "found": true,
+              "tag": "input",
+              "type": "text",
+              "autocomplete": "username",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 384,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": []
+            },
+            {
+              "name": "password",
+              "found": true,
+              "tag": "input",
+              "type": "password",
+              "autocomplete": "current-password",
+              "inForm": true,
+              "readOnly": false,
+              "disabled": false,
+              "size": {
+                "w": 384,
+                "h": 44
+              },
+              "visibility": "visible",
+              "ariaLabel": null,
+              "labelledBy": []
+            }
+          ],
+          "notTested": "Real password-manager autofill (browser built-in, 1Password, Bitwarden…) is NOT TESTED: manual script in docs/phase0-a11y.md."
+        }
+      },
+      "keyboardLogin": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "tabOrder": [
+            "textbox",
+            "textbox",
+            "",
+            "body"
+          ],
+          "submitButtonInTabOrder": false,
+          "usernameReachedAfterTabs": 1,
+          "passwordReachedAfterTabs": 1,
+          "submittedWith": "Enter in the Contraseña field",
+          "landedOn": "/visual-pure/secure-transfer"
+        }
+      },
+      "focusVisible": {
+        "status": "FAIL",
+        "criterion": "P3 visible focus",
+        "evidence": {
+          "method": "screenshot diff of each focused control region (+8 px) against the unfocused page; the focus ring is painted on the interaction canvas",
+          "threshold": "visible when the number of pixels that change with contrast >= 3:1 is at least the control perimeter in CSS px (an operational threshold of this harness, not a WCAG test)",
+          "stops": [
+            {
+              "role": "textbox",
+              "tag": "input",
+              "name": "recipient",
+              "rect": {
+                "x": 448,
+                "y": 388,
+                "w": 384,
+                "h": 44
+              },
+              "focusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "pixelDiff": {
+                "changedPx": 1780,
+                "changedPxContrast3": 1704,
+                "maxContrast": 6.67,
+                "regionPx": 24000
+              },
+              "perimeterPx": 856,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/03-aegis-visual-pure-transfer-focus-01.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "computedStyleChanges": false
+            },
+            {
+              "role": "textbox \"0.00\"",
+              "tag": "input",
+              "name": "amount",
+              "rect": {
+                "x": 448,
+                "y": 474,
+                "w": 384,
+                "h": 44
+              },
+              "focusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "pixelDiff": {
+                "changedPx": 1780,
+                "changedPxContrast3": 1704,
+                "maxContrast": 6.67,
+                "regionPx": 24000
+              },
+              "perimeterPx": 856,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/03-aegis-visual-pure-transfer-focus-02.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "computedStyleChanges": false
+            },
+            {
+              "role": "",
+              "tag": "canvas",
+              "name": null,
+              "rect": {
+                "x": 416,
+                "y": 196,
+                "w": 448,
+                "h": 508
+              },
+              "focusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "pixelDiff": {
+                "changedPx": 1788,
+                "changedPxContrast3": 1712,
+                "maxContrast": 6.67,
+                "regionPx": 243136
+              },
+              "perimeterPx": 1912,
+              "visible": false,
+              "screenshot": "tests/a11y/.results/screens/03-aegis-visual-pure-transfer-focus-03.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "computedStyleChanges": false
+            }
+          ],
+          "unfocusedScreenshot": "tests/a11y/.results/screens/03-aegis-visual-pure-transfer-unfocused.png"
+        }
+      },
+      "keyboard": {
+        "status": "PASS",
+        "criterion": "P1 keyboard operation",
+        "evidence": {
+          "tabOrderFromLoad": [
+            "textbox",
+            "textbox \"0.00\"",
+            "",
+            "body (nothing focused)"
+          ],
+          "buttonInTabOrder": false,
+          "steps": [
+            {
+              "goal": "Destinatario",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox"
+            },
+            {
+              "goal": "Monto",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"0.00\""
+            },
+            {
+              "goal": "Autorizar Pago button",
+              "reached": false,
+              "tabs": 25,
+              "focused": ""
+            },
+            {
+              "goal": "Destinatario (second task)",
+              "reached": true,
+              "tabs": 3,
+              "focused": "textbox"
+            },
+            {
+              "goal": "Monto (invalid amount)",
+              "reached": true,
+              "tabs": 1,
+              "focused": "textbox \"0.00\""
+            }
+          ],
+          "submittedWith": "Enter in the Monto field (the button is not in the Tab order)",
+          "confirmationRead": "Pago de $12.34 a Teclado uno autorizado",
+          "focusAfterSubmit": "body",
+          "submittedInvalidWith": "Enter in the Monto field (the button is not in the Tab order)",
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "focusAfterError": "body",
+          "readHow": "painted text (fillText log): what a sighted keyboard user sees",
+          "screenshot": "tests/a11y/.results/screens/03-aegis-visual-pure-keyboard-end.png"
+        }
+      },
+      "names": {
+        "status": "FAIL",
+        "criterion": null,
+        "evidence": {
+          "method": "Playwright ARIA snapshot (accessible role + name as Chromium computes them) and getByRole(name, exact)",
+          "countsByRoleAndName": {
+            "heading": 0,
+            "destinatario": 0,
+            "monto": 0,
+            "autorizarPago": 0
+          },
+          "balance": {
+            "exposed": false,
+            "lines": []
+          },
+          "businessTextInTree": [],
+          "ariaTree": [
+            "- textbox",
+            "- textbox \"0.00\""
+          ],
+          "visibleDomText": "{\"imports\":{\"aegis:canvas\":\"/_aegis/r/aegis-canvas.68f270b896c7.js\",\"aegis:dynamic\":\"/_aegis/r/aegis-dynamic.02c802d9f290.js\"},\"integrity\":{\"/_aegis/r/aegis-canvas.68f270b896c7.js\":\"sha256-aPJwuJbH9g7UaWePaYAZCUhNjdwmS1ARQgm3DlEZdxg=\",\"/_aegis/r/aegis-dynamic.02c802d9f290.js\":\"sha256-AsgC2fKQCg6AcHD",
+          "note": "Pure mounts no semantic bridge and does not require a screen reader: this is information, not a Pure failure."
+        }
+      },
+      "messagesExposed": {
+        "status": "FAIL",
+        "criterion": null,
+        "evidence": {
+          "method": "the message text is in the DOM / ARIA tree, not aria-hidden, inside an aria-live region present before the message or in a role=alert node",
+          "liveRegionsAtLoad": [],
+          "confirmation": {
+            "shown": true,
+            "inDom": false,
+            "ariaTreeLines": []
+          },
+          "error": {
+            "shown": true,
+            "inDom": false,
+            "ariaTreeLines": []
+          },
+          "notTested": "Whether NVDA / VoiceOver actually announce them is NOT TESTED (item 9)."
+        }
+      },
+      "messagesVisible": {
+        "status": "PASS",
+        "criterion": "P4 visible error messages",
+        "evidence": {
+          "confirmation": {
+            "ok": true,
+            "how": "painted on the base canvas (fillText log + pixels of the result slot)",
+            "paintedTextContainsMessage": true,
+            "slotPixels": {
+              "px": 24576,
+              "distinctColors": 68,
+              "contrastP1P99": 7.56,
+              "contrastMinMax": 9.11
+            },
+            "bridgeTextColor": null,
+            "screenshot": "tests/a11y/.results/screens/03-aegis-visual-pure-message-confirmation.png"
+          },
+          "error": {
+            "ok": true,
+            "how": "painted on the base canvas (fillText log + pixels of the result slot)",
+            "paintedTextContainsMessage": true,
+            "slotPixels": {
+              "px": 24576,
+              "distinctColors": 42,
+              "contrastP1P99": 6.57,
+              "contrastMinMax": 9.28
+            },
+            "bridgeTextColor": null,
+            "screenshot": "tests/a11y/.results/screens/03-aegis-visual-pure-message-error.png"
+          },
+          "threshold": "DOM: text contrast >= 4.5:1 against its effective background; both: the message region has a 1st–99th percentile luminance contrast >= 3:1 (not a flat colour)"
+        }
+      },
+      "zoom200": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "viewport 640×450 CSS px, deviceScaleFactor 2 (= 1280×900 at 200 %)",
+          "measuredEnvironment": {
+            "innerWidth": 640,
+            "innerHeight": 450,
+            "devicePixelRatio": 2,
+            "clientWidth": 640
+          },
+          "confirmationShown": true,
+          "errorShown": true,
+          "horizontalScroll": {
+            "load": false,
+            "confirmation": false,
+            "error": false,
+            "scrollWidth": 640,
+            "viewport": 640
+          },
+          "canvas": {
+            "layoutWidth": 448,
+            "cssWidth": 448,
+            "scale": 1,
+            "effectiveTextZoom": "200 %",
+            "insideViewport": true,
+            "backingStoreMatchesDpr": true,
+            "canvases": [
+              {
+                "cssWidth": 448,
+                "cssHeight": 508,
+                "left": 96,
+                "right": 544,
+                "top": 24,
+                "backingWidth": 896,
+                "backingHeight": 1016
+              },
+              {
+                "cssWidth": 448,
+                "cssHeight": 508,
+                "left": 96,
+                "right": 544,
+                "top": 24,
+                "backingWidth": 896,
+                "backingHeight": 1016
+              }
+            ]
+          },
+          "nativeAndBridgeAlignedToSlots": [
+            {
+              "zone": "recipient",
+              "tag": "input",
+              "inside": true,
+              "box": {
+                "x": 128,
+                "y": 216,
+                "w": 384,
+                "h": 44
+              },
+              "slot": {
+                "x": 128,
+                "y": 216,
+                "w": 384,
+                "h": 44
+              }
+            },
+            {
+              "zone": "amount",
+              "tag": "input",
+              "inside": true,
+              "box": {
+                "x": 128,
+                "y": 302,
+                "w": 384,
+                "h": 44
+              },
+              "slot": {
+                "x": 128,
+                "y": 302,
+                "w": 384,
+                "h": 44
+              }
+            }
+          ],
+          "paintedRequired": [
+            {
+              "text": "Transferencia Segura",
+              "painted": true
+            },
+            {
+              "text": "Saldo disponible",
+              "painted": true
+            },
+            {
+              "text": "Destinatario",
+              "painted": true
+            },
+            {
+              "text": "Monto",
+              "painted": true
+            },
+            {
+              "text": "Autorizar Pago",
+              "painted": true
+            },
+            {
+              "text": "Saldo disponible",
+              "painted": true
+            }
+          ],
+          "paintedMessages": {
+            "confirmation": true,
+            "error": true
+          },
+          "liveZoomChange": {
+            "method": "CDP Emulation.setDeviceMetricsOverride on a loaded 1280×900 page",
+            "before": [
+              {
+                "backing": 448,
+                "css": 448
+              },
+              {
+                "backing": 448,
+                "css": 448
+              }
+            ],
+            "after": {
+              "dpr": 2,
+              "canvases": [
+                {
+                  "backing": 896,
+                  "css": 448
+                },
+                {
+                  "backing": 896,
+                  "css": 448
+                }
+              ]
+            },
+            "backingStoreFollows": true,
+            "screenshot": "tests/a11y/.results/screens/03-aegis-visual-pure-zoom200-live-change.png"
+          },
+          "paintedTextClipping": "Canvas text is laid out in layout units, so wrapping/clipping at 200 % is identical to 100 %; the full message strings are in the fillText log.",
+          "screenshots": [
+            "tests/a11y/.results/screens/03-aegis-visual-pure-zoom200-load.png",
+            "tests/a11y/.results/screens/03-aegis-visual-pure-zoom200-confirmation.png",
+            "tests/a11y/.results/screens/03-aegis-visual-pure-zoom200-error.png"
+          ]
+        }
+      },
+      "forcedColors": {
+        "status": "PASS",
+        "criterion": null,
+        "evidence": {
+          "emulation": "page.emulateMedia({ forcedColors: 'active' }) after load (runtime change), then a reload",
+          "matchMediaForcedColors": true,
+          "systemColors": {
+            "Canvas": "rgb(255, 255, 255)",
+            "CanvasText": "rgb(0, 0, 0)",
+            "ButtonFace": "rgb(255, 255, 255)",
+            "ButtonText": "rgb(0, 0, 0)",
+            "ButtonBorder": "rgb(0, 0, 0)",
+            "Field": "rgb(255, 255, 255)",
+            "FieldText": "rgb(0, 0, 0)",
+            "Highlight": "rgba(5, 0, 73, 0.8)",
+            "HighlightText": "rgb(255, 255, 255)",
+            "GrayText": "rgb(96, 0, 0)",
+            "LinkText": "rgb(0, 0, 159)",
+            "VisitedText": "rgb(0, 0, 159)",
+            "Mark": "rgb(255, 255, 0)",
+            "MarkText": "rgb(0, 0, 0)",
+            "AccentColor": "rgb(0, 117, 255)",
+            "AccentColorText": "rgb(255, 255, 255)"
+          },
+          "screenshots": {
+            "off": "tests/a11y/.results/screens/03-aegis-visual-pure-forced-off.png",
+            "on": "tests/a11y/.results/screens/03-aegis-visual-pure-forced-on.png",
+            "reload": "tests/a11y/.results/screens/03-aegis-visual-pure-forced-reload.png"
+          },
+          "repainted": {
+            "fillTextCallsBefore": 13,
+            "fillTextCallsAfter": 21
+          },
+          "slotRegions": {
+            "title": {
+              "forced": {
+                "px": 11520,
+                "distinctColors": 32,
+                "contrastP1P99": 21,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 11520,
+                "distinctColors": 78,
+                "contrastP1P99": 17.45,
+                "contrastMinMax": 17.45
+              }
+            },
+            "balance label": {
+              "forced": {
+                "px": 6912,
+                "distinctColors": 46,
+                "contrastP1P99": 11.54,
+                "contrastMinMax": 14.02
+              },
+              "normal": {
+                "px": 6912,
+                "distinctColors": 49,
+                "contrastP1P99": 5.01,
+                "contrastMinMax": 5.82
+              }
+            },
+            "balance amount": {
+              "forced": {
+                "px": 16896,
+                "distinctColors": 32,
+                "contrastP1P99": 21,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 16896,
+                "distinctColors": 77,
+                "contrastP1P99": 17.45,
+                "contrastMinMax": 17.45
+              }
+            },
+            "Destinatario label": {
+              "forced": {
+                "px": 7680,
+                "distinctColors": 32,
+                "contrastP1P99": 12.27,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 7680,
+                "distinctColors": 69,
+                "contrastP1P99": 9.04,
+                "contrastMinMax": 17.45
+              }
+            },
+            "Destinatario input (typed text)": {
+              "forced": {
+                "px": 16896,
+                "distinctColors": 32,
+                "contrastP1P99": 21,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 16896,
+                "distinctColors": 76,
+                "contrastP1P99": 5.19,
+                "contrastMinMax": 17.45
+              }
+            },
+            "Monto label": {
+              "forced": {
+                "px": 7680,
+                "distinctColors": 32,
+                "contrastP1P99": 10.53,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 7680,
+                "distinctColors": 60,
+                "contrastP1P99": 7.85,
+                "contrastMinMax": 17.45
+              }
+            },
+            "Monto input (typed text)": {
+              "forced": {
+                "px": 16896,
+                "distinctColors": 32,
+                "contrastP1P99": 21,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 16896,
+                "distinctColors": 61,
+                "contrastP1P99": 1.3,
+                "contrastMinMax": 17.45
+              }
+            },
+            "Autorizar Pago button": {
+              "forced": {
+                "px": 17664,
+                "distinctColors": 45,
+                "contrastP1P99": 13.77,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 17664,
+                "distinctColors": 55,
+                "contrastP1P99": 5.31,
+                "contrastMinMax": 6.67
+              }
+            },
+            "error message": {
+              "forced": {
+                "px": 24576,
+                "distinctColors": 32,
+                "contrastP1P99": 18.26,
+                "contrastMinMax": 21
+              },
+              "normal": {
+                "px": 24576,
+                "distinctColors": 42,
+                "contrastP1P99": 6.57,
+                "contrastMinMax": 9.28
+              }
+            }
+          },
+          "afterReload": {
+            "title": {
+              "px": 11520,
+              "distinctColors": 32,
+              "contrastP1P99": 21,
+              "contrastMinMax": 21
+            },
+            "balance amount": {
+              "px": 16896,
+              "distinctColors": 32,
+              "contrastP1P99": 21,
+              "contrastMinMax": 21
+            },
+            "Destinatario label": {
+              "px": 7680,
+              "distinctColors": 32,
+              "contrastP1P99": 12.27,
+              "contrastMinMax": 21
+            },
+            "Autorizar Pago button": {
+              "px": 17664,
+              "distinctColors": 32,
+              "contrastP1P99": 13.77,
+              "contrastMinMax": 21
+            }
+          },
+          "nativeInputs": [
+            {
+              "color": "rgb(0, 0, 0)",
+              "isSystemColor": true
+            },
+            {
+              "color": "rgb(0, 0, 0)",
+              "isSystemColor": true
+            }
+          ],
+          "bridgeTextColorsUnderForcedColors": [],
+          "bridgeTextVisibleUnderForcedColors": [],
+          "threshold": "each text/control region of the canvas has a 1st–99th percentile luminance contrast >= 3:1 (text present, not one flat colour); native inputs use a system colour; the transparent bridge text stays transparent",
+          "notTested": "Real Windows High Contrast / Contrast themes are NOT TESTED (manual script in docs/phase0-a11y.md)."
+        }
+      },
+      "touch": {
+        "status": "PASS",
+        "criterion": "P2 touch operation",
+        "evidence": {
+          "emulation": "hasTouch + isMobile, 390×844 @3x; taps via CDP touch events; text via keyboard.insertText",
+          "loggedIn": true,
+          "confirmationRead": true,
+          "errorRead": "Ingresa un monto válido con hasta dos decimales.",
+          "tapTargetSizesCssPx": {
+            "username": {
+              "w": 334,
+              "h": 38
+            },
+            "password": {
+              "w": 334,
+              "h": 38
+            },
+            "entrar": {
+              "w": 334,
+              "h": 40,
+              "how": "touchscreen.tap at the painted button (canvas hit testing)"
+            },
+            "destinatario": {
+              "w": 334,
+              "h": 38
+            },
+            "monto": {
+              "w": 334,
+              "h": 38
+            },
+            "autorizarPago": {
+              "w": 334,
+              "h": 40,
+              "how": "touchscreen.tap at the painted button (canvas hit testing)"
+            }
+          },
+          "error": null,
+          "screenshot": "tests/a11y/.results/screens/03-aegis-visual-pure-touch.png",
+          "notTested": "A physical touch device (iOS / Android, real virtual keyboard) is NOT TESTED."
+        }
+      },
+      "screenReader": {
+        "status": "NOT TESTED",
+        "criterion": null,
+        "evidence": {
+          "reason": "No screen reader was run. Automated runs cannot hear NVDA or VoiceOver; see the human script in docs/phase0-a11y.md.",
+          "nvdaWindowsChrome": "NOT TESTED",
+          "voiceOverMacSafari": "NOT TESTED",
+          "voiceOverMacChrome": "NOT TESTED"
+        }
+      }
+    }
+  },
+  "deviceMini": {
+    "dom": {
+      "focusVisible": {
+        "status": "FAIL",
+        "evidence": {
+          "sampled": "the first three Tab stops and the restart button",
+          "stops": [
+            {
+              "role": "button \"DEV-01 · Lima Norte · En línea\"",
+              "zone": "devices",
+              "rect": {
+                "x": 313,
+                "y": 163.265625,
+                "w": 207.328125,
+                "h": 40
+              },
+              "focusedStyle": {
+                "outline": "auto 1px rgb(16, 16, 16)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1006,
+                "changedPxContrast3": 4,
+                "maxContrast": 3.44,
+                "regionPx": 12768
+              },
+              "perimeterPx": 495,
+              "visible": false,
+              "screenshot": "tests/a11y/.results/screens/dmini-dom-focus-01.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(255, 255, 255)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "button \"DEV-02 · Lima Sur · En línea\"",
+              "zone": "devices",
+              "rect": {
+                "x": 536.328125,
+                "y": 163.265625,
+                "w": 207.328125,
+                "h": 40
+              },
+              "focusedStyle": {
+                "outline": "auto 1px rgb(16, 16, 16)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1009,
+                "changedPxContrast3": 4,
+                "maxContrast": 3.44,
+                "regionPx": 12768
+              },
+              "perimeterPx": 495,
+              "visible": false,
+              "screenshot": "tests/a11y/.results/screens/dmini-dom-focus-02.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(255, 255, 255)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "button \"DEV-03 · Arequipa · En línea\"",
+              "zone": "devices",
+              "rect": {
+                "x": 759.65625,
+                "y": 163.265625,
+                "w": 207.328125,
+                "h": 40
+              },
+              "focusedStyle": {
+                "outline": "auto 1px rgb(16, 16, 16)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1007,
+                "changedPxContrast3": 3,
+                "maxContrast": 3.27,
+                "regionPx": 12768
+              },
+              "perimeterPx": 495,
+              "visible": false,
+              "screenshot": "tests/a11y/.results/screens/dmini-dom-focus-03.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(255, 255, 255)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "button \"Reiniciar dispositivo\"",
+              "zone": "restart",
+              "rect": {
+                "x": 313,
+                "y": 762.828125,
+                "w": 171.59375,
+                "h": 47.1875
+              },
+              "focusedStyle": {
+                "outline": "solid 2px rgb(11, 92, 173)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 959,
+                "changedPxContrast3": 878,
+                "maxContrast": 6.67,
+                "regionPx": 12220
+              },
+              "perimeterPx": 438,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/dmini-dom-focus-31.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(255, 255, 255)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            }
+          ]
+        }
+      },
+      "keyboard": {
+        "status": "PASS",
+        "evidence": {
+          "task": "select DEV-07 (offline), restart it, restart again and read the refusal — keyboard only",
+          "focusableCount": 31,
+          "tabOrderFirstAndLast": [
+            "button \"DEV-01 · Lima Norte · En línea\"",
+            "button \"DEV-02 · Lima Sur · En línea\"",
+            "button \"DEV-03 · Arequipa · En línea\"",
+            "button \"DEV-30 · Chiclayo · Degradado · 1 alerta\"",
+            "button \"Reiniciar dispositivo\""
+          ],
+          "deviceReachedAfterTabs": 7,
+          "selected": true,
+          "restarted": true,
+          "focusAfterRestart": "body",
+          "refusalRead": true,
+          "refusalVisible": {
+            "ok": true,
+            "rect": {
+              "x": 313,
+              "y": 792.296875,
+              "w": 654,
+              "h": 45.75
+            },
+            "role": "alert",
+            "textContrast": 8.12,
+            "pixels": {
+              "px": 30738,
+              "distinctColors": 41,
+              "contrastP1P99": 5.95,
+              "contrastMinMax": 9.28
+            },
+            "screenshot": "tests/a11y/.results/screens/dmini-dom-keyboard-error.png"
+          }
+        }
+      },
+      "touch": {
+        "status": "PASS",
+        "evidence": {
+          "task": "tap DEV-14 (offline), tap restart, tap restart again and read the refusal",
+          "emulation": "hasTouch + isMobile, 390×844 @3x",
+          "selected": true,
+          "restarted": true,
+          "refusalRead": true,
+          "tapTargetSizesCssPx": {
+            "device": {
+              "w": 81,
+              "h": 87
+            },
+            "restart": {
+              "w": 153,
+              "h": 47
+            }
+          },
+          "canvasScale": null,
+          "error": null,
+          "notTested": "A physical touch device is NOT TESTED."
+        }
+      },
+      "messagesVisible": {
+        "status": "PASS",
+        "evidence": {
+          "message": "the refusal \"… no necesita reinicio\"",
+          "ok": true,
+          "rect": {
+            "x": 57,
+            "y": 1188.5,
+            "w": 276,
+            "h": 67.5
+          },
+          "role": "alert",
+          "textContrast": 8.12,
+          "pixels": {
+            "px": 18768,
+            "distinctColors": 42,
+            "contrastP1P99": 7.65,
+            "contrastMinMax": 9.28
+          },
+          "screenshot": "tests/a11y/.results/screens/dmini-dom-touch-error.png"
+        }
+      }
+    },
+    "visual": {
+      "focusVisible": {
+        "status": "PASS",
+        "evidence": {
+          "sampled": "the first three Tab stops and the restart button",
+          "stops": [
+            {
+              "role": "button \"DEV-01 · Lima Norte · En línea\"",
+              "zone": "devices",
+              "rect": {
+                "x": 312,
+                "y": 166,
+                "w": 208,
+                "h": 40
+              },
+              "focusedStyle": {
+                "outline": "auto 1px rgb(16, 16, 16)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1472,
+                "changedPxContrast3": 1008,
+                "maxContrast": 19.03,
+                "regionPx": 12544
+              },
+              "perimeterPx": 496,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/dmini-visual-focus-01.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgba(0, 0, 0, 0)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "button \"DEV-02 · Lima Sur · En línea\"",
+              "zone": "devices",
+              "rect": {
+                "x": 536,
+                "y": 166,
+                "w": 208,
+                "h": 40
+              },
+              "focusedStyle": {
+                "outline": "auto 1px rgb(16, 16, 16)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1472,
+                "changedPxContrast3": 1008,
+                "maxContrast": 19.03,
+                "regionPx": 12544
+              },
+              "perimeterPx": 496,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/dmini-visual-focus-02.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgba(0, 0, 0, 0)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "button \"DEV-03 · Arequipa · En línea\"",
+              "zone": "devices",
+              "rect": {
+                "x": 760,
+                "y": 166,
+                "w": 208,
+                "h": 40
+              },
+              "focusedStyle": {
+                "outline": "auto 1px rgb(16, 16, 16)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1472,
+                "changedPxContrast3": 1008,
+                "maxContrast": 19.03,
+                "regionPx": 12544
+              },
+              "perimeterPx": 496,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/dmini-visual-focus-03.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgba(0, 0, 0, 0)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            },
+            {
+              "role": "button \"Reiniciar dispositivo\"",
+              "zone": "restart",
+              "rect": {
+                "x": 312,
+                "y": 694,
+                "w": 240,
+                "h": 46
+              },
+              "focusedStyle": {
+                "outline": "auto 1px rgb(16, 16, 16)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "pixelDiff": {
+                "changedPx": 1700,
+                "changedPxContrast3": 1160,
+                "maxContrast": 19.03,
+                "regionPx": 15872
+              },
+              "perimeterPx": 572,
+              "visible": true,
+              "screenshot": "tests/a11y/.results/screens/dmini-visual-focus-31.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgba(0, 0, 0, 0)",
+                "boxShadow": "none",
+                "borderColor": "rgba(0, 0, 0, 0)"
+              },
+              "computedStyleChanges": true
+            }
+          ]
+        }
+      },
+      "keyboard": {
+        "status": "PASS",
+        "evidence": {
+          "task": "select DEV-07 (offline), restart it, restart again and read the refusal — keyboard only",
+          "focusableCount": 31,
+          "tabOrderFirstAndLast": [
+            "button \"DEV-01 · Lima Norte · En línea\"",
+            "button \"DEV-02 · Lima Sur · En línea\"",
+            "button \"DEV-03 · Arequipa · En línea\"",
+            "button \"DEV-30 · Chiclayo · Degradado · 1 alerta\"",
+            "button \"Reiniciar dispositivo\""
+          ],
+          "deviceReachedAfterTabs": 7,
+          "selected": true,
+          "restarted": true,
+          "focusAfterRestart": "body",
+          "refusalRead": true,
+          "refusalVisible": {
+            "ok": true,
+            "paintedTextContainsMessage": true,
+            "slotPixels": {
+              "px": 36736,
+              "distinctColors": 41,
+              "contrastP1P99": 4.6,
+              "contrastMinMax": 9.28
+            },
+            "screenshot": "tests/a11y/.results/screens/dmini-visual-keyboard-error.png"
+          }
+        }
+      },
+      "touch": {
+        "status": "PASS",
+        "evidence": {
+          "task": "tap DEV-14 (offline), tap restart, tap restart again and read the refusal",
+          "emulation": "hasTouch + isMobile, 390×844 @3x",
+          "selected": true,
+          "restarted": true,
+          "refusalRead": true,
+          "tapTargetSizesCssPx": {
+            "device": {
+              "w": 113,
+              "h": 22
+            },
+            "restart": {
+              "w": 130,
+              "h": 25
+            }
+          },
+          "canvasScale": 0.542,
+          "error": null,
+          "notTested": "A physical touch device is NOT TESTED."
+        }
+      },
+      "messagesVisible": {
+        "status": "PASS",
+        "evidence": {
+          "message": "the refusal \"… no necesita reinicio\"",
+          "ok": true,
+          "paintedTextContainsMessage": true,
+          "slotPixels": {
+            "px": 11036,
+            "distinctColors": 38,
+            "contrastP1P99": 9.28,
+            "contrastMinMax": 9.28
+          },
+          "screenshot": "tests/a11y/.results/screens/dmini-visual-touch-error.png"
+        }
+      }
+    },
+    "visual-pure": {
+      "focusVisible": {
+        "status": "FAIL",
+        "evidence": {
+          "sampled": "the first three Tab stops and the restart button",
+          "stops": [
+            {
+              "role": "",
+              "zone": null,
+              "rect": {
+                "x": 280,
+                "y": 58,
+                "w": 720,
+                "h": 784
+              },
+              "focusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "pixelDiff": {
+                "changedPx": 1060,
+                "changedPxContrast3": 984,
+                "maxContrast": 6.67,
+                "regionPx": 588800
+              },
+              "perimeterPx": 3008,
+              "visible": false,
+              "screenshot": "tests/a11y/.results/screens/dmini-visual-pure-focus-01.png",
+              "unfocusedStyle": {
+                "outline": "none 3px rgb(19, 26, 38)",
+                "boxShadow": "none",
+                "borderColor": "rgb(19, 26, 38)"
+              },
+              "computedStyleChanges": false
+            }
+          ]
+        }
+      },
+      "keyboard": {
+        "status": "FAIL",
+        "evidence": {
+          "task": "select DEV-07 (offline), restart it, restart again and read the refusal — keyboard only",
+          "focusableCount": 1,
+          "tabOrderFirstAndLast": [
+            "",
+            ""
+          ],
+          "deviceReachedAfterTabs": null,
+          "selected": false,
+          "restarted": false,
+          "focusAfterRestart": null,
+          "refusalRead": false,
+          "refusalVisible": null,
+          "note": "In Pure the device and restart buttons are painted only: nothing is focusable."
+        }
+      },
+      "touch": {
+        "status": "PASS",
+        "evidence": {
+          "task": "tap DEV-14 (offline), tap restart, tap restart again and read the refusal",
+          "emulation": "hasTouch + isMobile, 390×844 @3x",
+          "selected": true,
+          "restarted": true,
+          "refusalRead": true,
+          "tapTargetSizesCssPx": {
+            "device": {
+              "w": 113,
+              "h": 22
+            },
+            "restart": {
+              "w": 130,
+              "h": 25
+            }
+          },
+          "canvasScale": 0.542,
+          "error": null,
+          "notTested": "A physical touch device is NOT TESTED."
+        }
+      },
+      "messagesVisible": {
+        "status": "PASS",
+        "evidence": {
+          "message": "the refusal \"… no necesita reinicio\"",
+          "ok": true,
+          "paintedTextContainsMessage": true,
+          "slotPixels": {
+            "px": 11067,
+            "distinctColors": 40,
+            "contrastP1P99": 9.28,
+            "contrastMinMax": 9.28
+          },
+          "screenshot": "tests/a11y/.results/screens/dmini-visual-pure-touch-error.png"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "run": "2026-11-30T09:55:30.527Z",
+  "runtimeModules": {
+    "page": "/dom/secure-transfer",
+    "modules": [
+      "core"
+    ],
+    "executableBrotliBytes": 8143,
+    "limit": 8192,
+    "shipped": {
+      "file": "aegis-core.937b0d1d161b.js",
+      "sha256": "937b0d1d161b5c754b5f5fb72bee96fd4409bdb713c31ab4b9c05e97c16b1135",
+      "integrity": "sha256-k3sNHRYbXHVLX1+3K+6W/UQJvbcTwxq0ucBel8FrETU=",
+      "bytes": 23649,
+      "brotli": 8143,
+      "gzip": 8977,
+      "provides": [
+        {
+          "name": "zone.text",
+          "version": "1.0.0"
+        },
+        {
+          "name": "zone.money",
+          "version": "1.0.0"
+        },
+        {
+          "name": "zone.input",
+          "version": "1.0.0"
+        },
+        {
+          "name": "zone.action",
+          "version": "1.0.0"
+        },
+        {
+          "name": "zone.status",
+          "version": "1.0.0"
+        },
+        {
+          "name": "render.dom",
+          "version": "1.0.0"
+        },
+        {
+          "name": "projection.slots",
+          "version": "1.0.0"
+        }
+      ]
+    }
+  },
+  "dynModule": {
+    "compiled": {
+      "/dom/secure-transfer": [
+        "core"
+      ],
+      "/dom/device-panel": [
+        "core",
+        "collection"
+      ],
+      "/dom/multi": [
+        "core",
+        "collection"
+      ],
+      "/visual/secure-transfer": [
+        "core",
+        "bridge",
+        "canvas"
+      ],
+      "/visual/device-panel": [
+        "core",
+        "bridge",
+        "canvas"
+      ],
+      "/visual-pure/secure-transfer": [
+        "core",
+        "canvas"
+      ]
+    },
+    "surface": {
+      "modules": [
+        "core",
+        "dynamic"
+      ],
+      "answer": "[1,[[\"balance\",{\"t\":\"$1,497.00\"}],[\"answer\",{\"t\":[0,\"$3.00\",\"Asistente\",\"$1,497.00\",\"TX-00000001\"],\"s\":\"s\"}]]]",
+      "violations": []
+    },
+    "fallback-secure-transfer": {
+      "pageScripts": [
+        "core",
+        "bridge",
+        "canvas"
+      ],
+      "downloaded": [
+        "core",
+        "bridge",
+        "canvas",
+        "dynamic"
+      ]
+    },
+    "fallback-device-panel": {
+      "pageScripts": [
+        "core",
+        "bridge",
+        "canvas"
+      ],
+      "downloaded": [
+        "core",
+        "bridge",
+        "canvas",
+        "dynamic",
+        "collection"
+      ]
+    }
+  },
+  "policyGen": {
+    "host": {
+      "event-out-of-contract": 422,
+      "unbounded-collection": 422,
+      "html-in-data": 422,
+      "oversized-payload": 422,
+      "component-not-allowed": 422,
+      "secret-in-text": 422,
+      "bind-outside-contract": 422,
+      "longer-input-than-contract": 422,
+      "lower-data-class": 422
+    }
+  },
+  "secWire": {
+    "csp": {
+      "/dom/secure-transfer": {
+        "scriptSrc": 1,
+        "inlineStyle": true
+      },
+      "/dom/device-panel": {
+        "scriptSrc": 3,
+        "inlineStyle": true
+      },
+      "/visual/device-panel": {
+        "scriptSrc": 6,
+        "inlineStyle": false
+      },
+      "/dom/assistant": {
+        "scriptSrc": 3,
+        "inlineStyle": false
+      }
+    },
+    "tamperedModule": "refused",
+    "tamperedManifest": "refused"
+  }
+}

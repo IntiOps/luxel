@@ -1,0 +1,50 @@
+{
+  "name": "@luxel-framework/compiler",
+  "version": "0.1.0-beta.1",
+  "description": "Luxel compiler: TSX views written with @luxel-framework/ui → HTML templates, slot maps, VSA manifests and the server event contract, deterministic and content-hashed. Build time only. Part of Luxel, a framework for CWP (Compiled Web Projection).",
+  "keywords": [
+    "luxel",
+    "compiler",
+    "tsx",
+    "vsa"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/IntiOps/luxel/tree/main/packages/compiler#readme",
+  "bugs": {
+    "url": "https://github.com/IntiOps/luxel/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IntiOps/luxel.git",
+    "directory": "packages/compiler"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./config": {
+      "types": "./dist/src/config.d.ts",
+      "default": "./dist/src/config.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@luxel-framework/protocol": "file:../protocol",
+    "@luxel-framework/ui": "file:../ui",
+    "esbuild": "^0.28.2",
+    "@luxel-framework/check": "file:../check"
+  },
+  "files": [
+    "dist/src",
+    "DIAGNOSTICS.md",
+    "NOTICE",
+    "!**/*.map"
+  ]
+}

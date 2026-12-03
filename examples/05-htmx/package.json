@@ -1,0 +1,16 @@
+{
+  "name": "luxel-example-05-htmx",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Baseline 5: Scenario A and App D-mini server-rendered, with HTMX swapping the transfer card and out-of-band device-panel fragments. Same backend and rules as every example.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:css-control": "node build.mjs --css-control",
+    "serve": "node ../shared/server/server.mjs dist server/routes.mjs",
+    "serve:css-control": "node ../shared/server/server.mjs dist-css server/routes-css.mjs"
+  },
+  "dependencies": {
+    "htmx.org": "2.0.11"
+  }
+}

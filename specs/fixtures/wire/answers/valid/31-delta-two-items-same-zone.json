@@ -1,0 +1,23 @@
+{
+  "description": "0.4: several item ops on one collection, one per key",
+  "migratedFrom": "valid/31-delta-two-items-same-zone.json (0.5 Delta)",
+  "message": [
+    5,
+    [
+      [
+        5,
+        "d07",
+        {
+          "t": "✓ DEV-07"
+        }
+      ],
+      [
+        5,
+        "d01",
+        {
+          "t": "DEV-01"
+        }
+      ]
+    ]
+  ]
+}

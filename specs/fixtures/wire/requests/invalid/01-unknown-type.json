@@ -1,0 +1,9 @@
+{
+  "description": "A JSON object (the 0.5 and earlier EventRequest) is not a 0.6 request",
+  "migratedFrom": "invalid/01-unknown-type.json (0.5 EventRequest)",
+  "message": {
+    "vsa": "0.5.0",
+    "type": "EventRequestV2"
+  },
+  "expect": "object"
+}

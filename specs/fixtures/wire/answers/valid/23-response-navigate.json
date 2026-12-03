@@ -1,0 +1,18 @@
+{
+  "description": "An answer asking the page to load another view",
+  "migratedFrom": "valid/23-response-navigate.json (0.5 EventResponse)",
+  "message": [
+    1,
+    [
+      [
+        4,
+        {
+          "s": "i"
+        }
+      ]
+    ],
+    {
+      "n": "secure-transfer"
+    }
+  ]
+}

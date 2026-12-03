@@ -1,0 +1,15 @@
+{
+  "description": "0.4: an item op sets at least one property",
+  "migratedFrom": "invalid/84-item-op-empty-state.json (0.5 Delta)",
+  "message": [
+    5,
+    [
+      [
+        5,
+        "d07",
+        {}
+      ]
+    ]
+  ],
+  "expect": "empty"
+}

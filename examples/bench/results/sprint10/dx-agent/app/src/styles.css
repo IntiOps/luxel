@@ -1,0 +1,51 @@
+/* Your stylesheet. Aegis inlines what each page's first paint needs (with a hash in the CSP) and
+   links the rest. Hover, focus and layout belong here: there are no inline styles. */
+:root { color-scheme: light; --ink: #1d232b; --muted: #5d6875; --line: #dde2e8; --accent: #2457c5; --bg: #f5f7fa; --error: #b42318; --ok: #146c43; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+.page { max-width: 880px; margin: 0 auto; padding: 32px 20px; display: grid; gap: 20px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; }
+h1 { font-size: 1.6rem; margin: 0; }
+h2 { font-size: 1.1rem; margin: 0 0 12px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.card--narrow { max-width: 380px; margin: 10vh auto 0; width: 100%; }
+.form { display: grid; gap: 12px; }
+.form--inline { grid-template-columns: 1fr 1fr auto; align-items: end; }
+.form label { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+input { font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
+input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.button { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+.button:hover { filter: brightness(1.08); }
+.button[disabled], .button[aria-busy="true"] { opacity: .65; cursor: progress; }
+.button--ghost { background: #fff; color: var(--accent); }
+.notice { margin: 12px 0 0; padding: 9px 12px; border-radius: 8px; }
+.notice--error { background: #fdecea; color: var(--error); }
+.notice--success { background: #e8f5ee; color: var(--ok); }
+.hint, .summary { color: var(--muted); font-size: .9rem; margin: 12px 0 0; }
+.summary { margin: 0 0 12px; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+.table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.pager { display: flex; gap: 6px; margin-top: 12px; }
+.pager__page { font: inherit; min-width: 36px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+@media (max-width: 640px) { .form--inline { grid-template-columns: 1fr; } }
+.search { display: flex; gap: 12px; align-items: end; }
+.search label { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); flex: 1; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+.badge--on { background: #e8f5ee; color: var(--ok); }
+.badge--off { background: #eef0f3; color: var(--muted); }
+.row-actions { display: flex; gap: 6px; }
+.button--danger { background: #fff; color: var(--error); border-color: var(--error); }
+.table__amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pager__page[disabled] { opacity: .5; cursor: default; }
+/* One of the two state actions applies: the server's state class on the row's badge decides. */
+tr:has(.badge--on) .act-activate, tr:has(.badge--off) .act-deactivate { display: none; }
+.chart { display: block; width: 100%; height: 220px; }
+.chart__column { fill: var(--accent); }
+.chart__labels { display: grid; grid-template-columns: repeat(12, 1fr); text-align: center; font-size: .8rem; color: var(--muted); margin-top: 6px; }
+.values { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; font-variant-numeric: tabular-nums; }
+/* The compiled columns start at the top of the SVG (y = 0); flip it so they grow from the bottom. */
+.chart { transform: scaleY(-1); }
+.total__label { font-weight: 600; margin-right: 8px; }
+.total__value { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pager__page[disabled] { background: var(--accent); color: #fff; border-color: var(--accent); opacity: 1; }

@@ -1,0 +1,43 @@
+INFO: using inputs from: /work/luxel/tests/fuzz/corpus/projector
+Dictionary: 4 entries
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 20261206
+INFO: Loaded 27 modules   (4788 inline 8-bit counters): 512 [0x7f7a55efb010, 0x7f7a55efb210), 29 [0x39e94a10, 0x39e94a2d), 23 [0x39ee97f0, 0x39ee9807), 95 [0x39ee9950, 0x39ee99af), 31 [0x39ee9d00, 0x39ee9d1f), 94 [0x39ee9df0, 0x39ee9e4e), 418 [0x39ee9f00, 0x39eea0a2), 244 [0x39eea0b0, 0x39eea1a4), 41 [0x39e15fd0, 0x39e15ff9), 42 [0x39da4890, 0x39da48ba), 135 [0x39f09720, 0x39f097a7), 49 [0x39ddcbf0, 0x39ddcc21), 385 [0x39f098f0, 0x39f09a71), 96 [0x39f072f0, 0x39f07350), 40 [0x39f05230, 0x39f05258), 19 [0x39f05300, 0x39f05313), 53 [0x39f05390, 0x39f053c5), 45 [0x39f04d50, 0x39f04d7d), 33 [0x39f04ea0, 0x39f04ec1), 90 [0x39f04f40, 0x39f04f9a), 192 [0x39f05070, 0x39f05130), 305 [0x39f34610, 0x39f34741), 522 [0x39f347e0, 0x39f349ea), 191 [0x39f34ac0, 0x39f34b7f), 159 [0x39f35850, 0x39f358ef), 136 [0x39f03720, 0x39f037a8), 809 [0x39f040b0, 0x39f043d9), 
+INFO: Loaded 27 PC tables (4788 PCs): 512 [0x39dc0770,0x39dc2770), 29 [0x39cfd890,0x39cfda60), 23 [0x39ee9b60,0x39ee9cd0), 95 [0x39f05520,0x39f05b10), 31 [0x39e79ed0,0x39e7a0c0), 94 [0x39f09b40,0x39f0a120), 418 [0x39f07b30,0x39f09550), 244 [0x39f05b20,0x39f06a60), 41 [0x39db8fa0,0x39db9230), 42 [0x39dcb080,0x39dcb320), 135 [0x39f06a70,0x39f072e0), 49 [0x39db8c80,0x39db8f90), 385 [0x39f01500,0x39f02d10), 96 [0x39f07400,0x39f07a00), 40 [0x39d40e20,0x39d410a0), 19 [0x39e35af0,0x39e35c20), 53 [0x39d88ec0,0x39d89210), 45 [0x39d3d320,0x39d3d5f0), 33 [0x7f7a50039970,0x7f7a50039b80), 90 [0x39f35a10,0x39f35fb0), 192 [0x39f33a00,0x39f34600), 305 [0x39f35fc0,0x39f372d0), 522 [0x39f372e0,0x39f39380), 191 [0x39f34c30,0x39f35820), 159 [0x39f02d20,0x39f03710), 136 [0x39f03800,0x39f04080), 809 [0x39f39390,0x39f3c620), 
+INFO:       41 files found in /work/luxel/tests/fuzz/corpus/projector
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 41 min: 1b max: 68b total: 425b rss: 282Mb
+#42	INITED cov: 169 ft: 430 corp: 39/411b exec/s: 0 rss: 282Mb
+#284	REDUCE cov: 169 ft: 430 corp: 39/410b lim: 68 exec/s: 0 rss: 283Mb L: 2/68 MS: 2 EraseBytes-CrossOver-
+#2903	REDUCE cov: 169 ft: 430 corp: 39/409b lim: 92 exec/s: 2903 rss: 288Mb L: 1/68 MS: 5 ShuffleBytes-CMP-ChangeBinInt-EraseBytes-EraseBytes- DE: "\001\000"-
+#8192	pulse  cov: 169 ft: 430 corp: 39/409b lim: 142 exec/s: 4096 rss: 306Mb
+#16384	pulse  cov: 169 ft: 430 corp: 39/409b lim: 219 exec/s: 3276 rss: 309Mb
+#26001	REDUCE cov: 169 ft: 430 corp: 39/408b lim: 317 exec/s: 3250 rss: 309Mb L: 6/68 MS: 2 InsertByte-EraseBytes-
+#32768	pulse  cov: 169 ft: 430 corp: 39/408b lim: 381 exec/s: 3640 rss: 309Mb
+#65536	pulse  cov: 169 ft: 430 corp: 39/408b lim: 706 exec/s: 3640 rss: 309Mb
+#131072	pulse  cov: 169 ft: 430 corp: 39/408b lim: 1360 exec/s: 3640 rss: 311Mb
+#262144	pulse  cov: 169 ft: 430 corp: 39/408b lim: 2666 exec/s: 3404 rss: 311Mb
+#274251	REDUCE cov: 169 ft: 430 corp: 39/407b lim: 2787 exec/s: 3344 rss: 311Mb L: 11/68 MS: 2 EraseBytes-ChangeBinInt-
+#524288	pulse  cov: 169 ft: 430 corp: 39/407b lim: 4096 exec/s: 3139 rss: 311Mb
+#963281	REDUCE cov: 169 ft: 430 corp: 39/406b lim: 4096 exec/s: 3048 rss: 311Mb L: 67/67 MS: 2 EraseBytes-ChangeBit-
+#1048576	pulse  cov: 169 ft: 430 corp: 39/406b lim: 4096 exec/s: 3004 rss: 311Mb
+#1125205	REDUCE cov: 169 ft: 430 corp: 39/404b lim: 4096 exec/s: 3016 rss: 311Mb L: 65/65 MS: 2 ManualDict-EraseBytes- DE: "prototype"-
+#2097152	pulse  cov: 169 ft: 430 corp: 39/404b lim: 4096 exec/s: 2953 rss: 311Mb
+#4194304	pulse  cov: 169 ft: 430 corp: 39/404b lim: 4096 exec/s: 2904 rss: 311Mb
+#8388608	pulse  cov: 169 ft: 430 corp: 39/404b lim: 4096 exec/s: 2895 rss: 311Mb
+#9906674	REDUCE cov: 169 ft: 430 corp: 39/403b lim: 4096 exec/s: 2867 rss: 311Mb L: 64/64 MS: 5 InsertByte-CopyPart-ChangeBinInt-EraseBytes-PersAutoDict- DE: "\001\000"-
+#10296285	DONE   cov: 169 ft: 430 corp: 39/403b lim: 4096 exec/s: 2859 rss: 311Mb
+###### Recommended dictionary. ######
+"\001\000" # Uses: 498249
+###### End of recommended dictionary. ######
+Done 10296285 runs in 3601 second(s)
+stat::number_of_executed_units: 10296285
+stat::average_exec_per_sec:     2859
+stat::new_units_added:          7
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              311
+(node:289) Warning: Accessing non-existent property 'default' of module exports inside circular dependency
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:289) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+exit 0
+times 0m0.000s 0m0.000s

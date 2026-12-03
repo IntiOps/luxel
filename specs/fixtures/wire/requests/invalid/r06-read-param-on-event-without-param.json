@@ -1,0 +1,17 @@
+{
+  "description": "0.9: a read without a parameter must not carry one",
+  "message": [
+    "0.9.0",
+    "transfer",
+    3,
+    3,
+    [
+      "Ana",
+      "1.00"
+    ],
+    "d07"
+  ],
+  "viewToken": "v2.k1.tpa0dx.tpa12x.iuyy70P3ASdyCzEPKTjLYQ",
+  "expect": "$[5]",
+  "wire": "0.9 (Sprint 11, ADR-050): a read event (read: true in the manifest) carries no event id"
+}

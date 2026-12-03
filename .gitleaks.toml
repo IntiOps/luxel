@@ -1,0 +1,56 @@
+# gitleaks configuration (Sprint 12). The default ruleset applies; the allowlists below cover test
+# fixtures that look like secrets on purpose. Each is as narrow as the fixture allows (paths AND the
+# shape of the value), so a NEW finding, even in these files, still stands out.
+# Evidence and classification of every finding: docs/security/secret-scan.md (Sprint 11).
+
+title = "Luxel"
+
+[extend]
+useDefault = true
+
+# 1. VSA view-version tokens ("v<n>.<kid>.<...>.<signature>") in the protocol fixtures and tests.
+#    A view token is a view-version token, not an authentication credential (CLAUDE.md, decision 12);
+#    these are constants or placeholders, meaningful only against keys the tests generate at run time.
+[[allowlists]]
+description = "VSA view-token placeholders in spec fixtures and protocol/runtime/fuzz tests"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^[a-z]\d+\.[a-z0-9]+\.[A-Za-z0-9_.-]+$''']
+paths = [
+  '''(^|/)specs/fixtures/''',
+  '''(^|/)packages/protocol/test/protocol\.test\.ts$''',
+  '''(^|/)packages/runtime/test/runtime-units\.test\.ts$''',
+  '''(^|/)tests/fuzz/diff\.mjs$''',
+  '''(^|/)tests/fuzz/jazzer/projector\.fuzz\.mjs$''',
+  '''(^|/)tests/security/pilot-gaps\.test\.mjs$''',
+  '''(^|/)tests/security/pilot-gaps\.test\.mjs$''',
+  '''(^|/)tests/security/wire-fuzz\.test\.mjs$''',
+]
+
+# 2. SHA-256 digests of build files in the reproducible-build results. The files they hash are named
+#    `view-token.*`, so the generic rule reads a "token" key with a 64-hex value.
+[[allowlists]]
+description = "SHA-256 file digests in reproducible-build results"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^[0-9a-f]{64}$''']
+paths = ['''(^|/)examples/bench/results/.*reproducible-build[^/]*\.json$''']
+
+# 3. The H-EXPOSURE canaries: provider documentation examples and made-up values that
+#    tests/conformance/exposure.test.mjs plants on purpose to prove that `luxel check` reports them.
+[[allowlists]]
+description = "Deliberate leak canaries of the H-EXPOSURE test"
+targetRules = ["jwt", "stripe-access-token", "generic-api-key"]
+paths = ['''(^|/)tests/conformance/exposure\.test\.mjs$''']
+
+# 4. The fake JWT the v1 baseline kept in localStorage (the flaw v2 fixed); the bench injects it to
+#    measure v1. Its signature segment is a placeholder word.
+[[allowlists]]
+description = "Fake JWT of the v1 baseline in the bench"
+condition = "AND"
+targetRules = ["jwt", "generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$''']
+paths = ['''(^|/)examples/bench/bench\.mjs$''']

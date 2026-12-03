@@ -1,0 +1,69 @@
+[32m21:06:40 (3797813) INFO ProjectReader[39m Found 1 of 3568 file(s) to be mutated.
+[32m21:06:40 (3797813) INFO Instrumenter[39m Instrumented 1 source file(s) with 460 mutant(s)
+[32m21:06:40 (3797813) INFO ConcurrencyTokenProvider[39m Creating 20 test runner process(es).
+[32m21:06:40 (3797813) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: tests/mutation/.work/tmp-projector/backup-G0CTMP
+[32m21:06:40 (3797813) INFO DryRunExecutor[39m Starting initial test run (command test runner with "off" coverage analysis). This may take a while.
+[32m21:06:46 (3797813) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 6 seconds (net 6215 ms, overhead 1 ms).
+
+All tests
+  ✓ All tests (killed 451)
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:54:158
+-           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : [];
++           const statics = slot.kind === 'collection' ? slot.item.parts.filter((p) => typeof p === 'string') : slot.kind === 'numbers' ? slot.children.flat() : ["Stryker was here"];
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:70:13
+-           if (tagEnd < 0)
++           if (tagEnd <= 0)
+
+[Survived] EqualityOperator
+packages/gateway/dist/src/projector.js:80:13
+-           if (close < 0)
++           if (close <= 0)
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:99:9
+-       if (typeof value !== 'number' || !Number.isFinite(value))
++       if (false || !Number.isFinite(value))
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:174:111
+-               return (zone.status === 'error' || zone.status === 'success') && zone.text ? ['status', 'text'] : [];
++               return (zone.status === 'error' || zone.status === 'success') && zone.text ? ['status', 'text'] : ["Stryker was here"];
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:186:37
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => true && p.h === 'disabled'))
+
+[Survived] StringLiteral
+packages/gateway/dist/src/projector.js:186:50
+-       if (slot.item.parts.some((p) => typeof p !== 'string' && p.h === 'disabled'))
++       if (slot.item.parts.some((p) => typeof p !== "" && p.h === 'disabled'))
+
+[Survived] ArrayDeclaration
+packages/gateway/dist/src/projector.js:188:27
+-       return (zone.items ?? []).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
++       return (zone.items ?? ["Stryker was here"]).filter((i) => i.disabled !== undefined).map((i) => ({ key: i.key, disabled: i.disabled }));
+
+[Survived] ConditionalExpression
+packages/gateway/dist/src/projector.js:220:18
+-           else if (slot.kind === 'select')
++           else if (true)
+
+Ran 1.00 tests per mutant on average.
+--------------|------------------|----------|-----------|------------|----------|----------|
+              | % Mutation score |          |           |            |          |          |
+File          |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+--------------|--------|---------|----------|-----------|------------|----------|----------|
+All files     |  98.04 |   98.04 |      451 |         0 |          9 |        0 |        0 |
+ projector.js |  98.04 |   98.04 |      451 |         0 |          9 |        0 |        0 |
+--------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m21:23:15 (3797813) INFO JsonReporter[39m Your report can be found at: file:///work/mutation-final3-b/projector.json
+[32m21:23:15 (3797813) INFO MutationTestExecutor[39m Done in 16 minutes and 35 seconds.
+[32m21:23:15 (3797813) INFO Sandbox[39m Resetting your original files from tests/mutation/.work/tmp-projector/backup-G0CTMP.
+mutation projector: 451/460 killed (98.04 %), 9 survivors, 1007 s
+mutation: 451/460 killed (98.04 %)
+exit 0

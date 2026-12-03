@@ -1,0 +1,12 @@
+{
+  "width": 720,
+  "height": 784,
+  "slots": {
+    "title": {"box": {"x": 32, "y": 30, "w": 656, "h": 32}, "font": {"size": 20, "weight": 600}, "heading": 1},
+    "summary": {"box": {"x": 32, "y": 66, "w": 656, "h": 22}, "font": {"size": 14, "weight": 400}, "color": "muted"},
+    "devices": {"box": {"x": 32, "y": 108, "w": 656, "h": 472}, "font": {"size": 13, "weight": 500}, "align": "center", "color": "on-accent", "grid": {"columns": 3, "itemW": 208, "itemH": 40, "gapX": 16, "gapY": 8}},
+    "selected": {"box": {"x": 32, "y": 600, "w": 656, "h": 24}, "font": {"size": 15, "weight": 400}},
+    "restart": {"box": {"x": 32, "y": 636, "w": 240, "h": 46}, "font": {"size": 16, "weight": 600}, "align": "center", "color": "on-accent"},
+    "result": {"box": {"x": 32, "y": 696, "w": 656, "h": 56}}
+  }
+}

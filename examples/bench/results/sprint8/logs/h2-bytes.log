@@ -1,0 +1,12 @@
+(node:7682) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+(Use `node --trace-warnings ...` to show where the warning was created)
+01-react-spa h2 {"A: a valid transfer":427,"B: refresh without change":166,"B: refresh with change":718,"C: change page":1640,"C: search":1083,"C: sort":1133}
+01-react-spa h1 {"A: a valid transfer":1202,"B: refresh without change":889,"B: refresh with change":1487,"C: change page":2422,"C: search":1898,"C: sort":1947}
+02-react-astro-css h2 {"A: a valid transfer":501,"B: refresh without change":166,"B: refresh with change":717,"C: change page":1725,"C: search":1168,"C: sort":1218}
+02-react-astro-css h1 {"A: a valid transfer":1202,"B: refresh without change":889,"B: refresh with change":1486,"C: change page":2422,"C: search":1898,"C: sort":1947}
+04-vanilla-css h2 {"A: a valid transfer":428,"B: refresh without change":166,"B: refresh with change":719,"C: change page":1629,"C: search":1083,"C: sort":1133}
+04-vanilla-css h1 {"A: a valid transfer":1202,"B: refresh without change":889,"B: refresh with change":1487,"C: change page":2422,"C: search":1898,"C: sort":1947}
+05-htmx-css h2 {"A: a valid transfer":1162,"B: refresh without change":166,"B: refresh with change":1088,"C: change page":1846,"C: search":1394,"C: sort":1425}
+05-htmx-css h1 {"A: a valid transfer":1935,"B: refresh without change":998,"B: refresh with change":1946,"C: change page":2585,"C: search":2163,"C: sort":2193}
+03-aegis-dom h2 {"A: a valid transfer":483,"B: refresh without change":301,"B: refresh with change":571,"C: change page":1645,"C: search":1240,"C: sort":1320,"guide: add a line":460,"guide: recalculate a line":431,"agencies: paginate":738,"cobranza: update the chart":950}
+03-aegis-dom h1 {"A: a valid transfer":1188,"B: refresh without change":1077,"B: refresh with change":1311,"C: change page":2375,"C: search":1988,"C: sort":2067,"guide: add a line":1165,"guide: recalculate a line":1136,"agencies: paginate":1486,"cobranza: update the chart":1655}

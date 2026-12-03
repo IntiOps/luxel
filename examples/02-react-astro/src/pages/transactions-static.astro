@@ -1,0 +1,33 @@
+---
+// Same page as /transactions-v1, done the Astro way: the table is static HTML and
+// only the filter bar is an island, which filters and sorts the existing rows.
+import Page from '../layouts/Page.astro';
+import SessionBar from '../components/SessionBar.astro';
+import AppShell from '@luxel-examples/app-template/components/AppShell';
+import TransactionsDomFilters from '@luxel-examples/app-template/views/TransactionsDomFilters';
+import TransactionsTable from '@luxel-examples/app-template/views/TransactionsTable';
+import { getTransactions } from '../../../shared/server/data.mjs';
+
+const transactions = getTransactions();
+let totalIn = 0;
+let totalOut = 0;
+for (const tx of transactions) {
+  if (tx.amountCents >= 0) totalIn += tx.amountCents;
+  else totalOut -= tx.amountCents;
+}
+---
+
+<Page title="Movimientos">
+  <AppShell active="transactions">
+    <SessionBar slot="session" />
+    <section class="card panel" data-testid="transactions">
+      <TransactionsDomFilters
+        client:load
+        initialCount={transactions.length}
+        initialInCents={totalIn}
+        initialOutCents={totalOut}
+      />
+      <TransactionsTable rows={transactions} withRowFacts />
+    </section>
+  </AppShell>
+</Page>

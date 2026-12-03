@@ -1,0 +1,17 @@
+{
+  "description": "0.4: an item op key follows the key grammar",
+  "migratedFrom": "invalid/83-item-op-bad-key.json (0.5 Delta)",
+  "message": [
+    5,
+    [
+      [
+        5,
+        "D07!",
+        {
+          "t": "x"
+        }
+      ]
+    ]
+  ],
+  "expect": "item key"
+}

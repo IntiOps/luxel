@@ -1,0 +1,36 @@
+kind,target,screen_or_task,metric,n,p50,p75,p95,ci95_low,ci95_high
+load,03-luxel-dom,A,fcp,20,256,260,268,256,260
+load,03-luxel-dom,A,lcp,20,256,260,268,256,260
+load,03-luxel-dom,A,traceFcp,20,255.5,257.3,266.5,253.1,256.9
+load,03-luxel-dom,A,traceLcp,20,255.5,257.3,266.5,253.1,256.9
+load,03-luxel-dom,A,firstVisualChange,20,256.2,257.9,267.2,253.7,257.6
+load,03-luxel-dom,A,visuallyComplete,20,256.2,257.9,267.2,253.7,257.6
+load,03-luxel-dom,A,speedIndex,20,256.2,257.9,267.2,253.7,257.6
+load,03-luxel-dom,A,fvp,20,214.9,218.6,223,211.1,216.8
+load,03-luxel-dom,A,ttfb,20,151.2,151.3,151.5,151.1,151.3
+load,03-luxel-dom,A,bytes,20,13869,13871,13874,13869,13871
+load,03-luxel-dom,A,jsBytes,20,8992,8992,8992,8992,8992
+load,03-luxel-dom,B,fcp,20,276,284,292,276,284
+load,03-luxel-dom,B,lcp,20,276,284,292,276,284
+load,03-luxel-dom,B,traceFcp,20,274.4,282.5,290.5,272.8,280.4
+load,03-luxel-dom,B,traceLcp,20,274.4,282.5,290.5,272.8,280.4
+load,03-luxel-dom,B,firstVisualChange,20,275.1,283,290.9,273.5,281
+load,03-luxel-dom,B,visuallyComplete,20,275.1,283,290.9,273.5,281
+load,03-luxel-dom,B,speedIndex,20,275.1,283,290.9,273.5,281
+load,03-luxel-dom,B,fvp,20,214.5,219.7,222,210.7,219.3
+load,03-luxel-dom,B,ttfb,20,151.2,151.3,151.5,151.2,151.3
+load,03-luxel-dom,B,bytes,20,17619,17622,17624,17618,17621
+load,03-luxel-dom,B,jsBytes,20,11596,11596,11596,11596,11596
+load,03-luxel-dom,C,fcp,20,312,316,324,304,312
+load,03-luxel-dom,C,lcp,20,312,316,324,304,312
+load,03-luxel-dom,C,traceFcp,20,309.6,313.1,321.5,301.3,311.4
+load,03-luxel-dom,C,traceLcp,20,309.6,313.1,321.5,301.3,311.4
+load,03-luxel-dom,C,firstVisualChange,20,310.2,313.6,322.1,301.9,311.9
+load,03-luxel-dom,C,visuallyComplete,20,310.2,313.6,322.1,301.9,311.9
+load,03-luxel-dom,C,speedIndex,20,310.2,313.6,322.1,301.9,311.9
+load,03-luxel-dom,C,fvp,20,217.2,221.2,253.3,214.4,220.5
+load,03-luxel-dom,C,ttfb,20,151.2,151.3,151.5,151.2,151.3
+load,03-luxel-dom,C,bytes,20,18793,18794,18798,18792,18794
+load,03-luxel-dom,C,jsBytes,20,11612,11612,11612,11612,11612
+task,03-luxel-dom,transfer,,0,NOT MEASURED: the implementation has no such screen (or it was not selected),,,,
+task,03-luxel-dom,search,,0,NOT MEASURED: the implementation has no such screen (or it was not selected),,,,

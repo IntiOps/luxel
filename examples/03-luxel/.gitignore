@@ -1,0 +1,7 @@
+# luxel build outputs (generated from luxel.config.ts, src/ and server/)
+/luxel.config.json
+/luxel.config [0-9]*.json
+/manifests/
+/pages/
+/assets/
+/.luxel/

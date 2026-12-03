@@ -1,0 +1,63 @@
+{
+  "mode": "parallel",
+  "started": "2026-12-01T14:50:47+00:00",
+  "ended": "2026-12-01T15:50:51+00:00",
+  "processesPerTarget": 8,
+  "secondsEach": 3600,
+  "totalCpuHours": "NOT MEASURED",
+  "targets": {
+    "projector": {
+      "processes": 8,
+      "wallHours": 1,
+      "cpuHours": "NOT MEASURED",
+      "executions": 81893128,
+      "crashes": 0,
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tokens": {
+      "processes": 8,
+      "wallHours": 1,
+      "cpuHours": "NOT MEASURED",
+      "executions": 444373841,
+      "crashes": 0,
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "surface": {
+      "processes": 8,
+      "wallHours": 1,
+      "cpuHours": "NOT MEASURED",
+      "executions": 35109154,
+      "crashes": 0,
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "run": "A",
+  "note": "CPU time not recorded: times ran in a pipeline subshell (fixed for run B)"
+}

@@ -1,0 +1,11 @@
+---
+// Control build only (src/streaming/dashboard.astro): Scenario B's data read, awaited here instead
+// of in the page's frontmatter, so the head and the title have already been streamed.
+import { LedgerDashboardLive } from '@luxel-examples/app-template/views/LedgerDashboardView';
+import { getLedgerPool, ledgerOps } from '../../../shared/server/ledger.mjs';
+
+const pool = await getLedgerPool();
+const dashboard = pool ? await ledgerOps.dashboard(pool, Astro.locals.session.user!.id) : null;
+---
+
+{dashboard === null ? <p>Almacenamiento no configurado (DATABASE_URL).</p> : <LedgerDashboardLive client:load initial={dashboard} />}

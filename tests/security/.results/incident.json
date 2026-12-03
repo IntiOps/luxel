@@ -1,0 +1,24 @@
+{
+  "rotation": {
+    "during": 200,
+    "refused": {
+      "status": 403,
+      "code": "TOKEN_INVALID"
+    },
+    "reloaded": 200,
+    "kid": "k2",
+    "again": 200
+  },
+  "sessions": {
+    "revoked": 3,
+    "pageA": 302,
+    "location": "/dom/login",
+    "stateB": 401
+  },
+  "builds": {
+    "revokedDigest": "b276bc69960e",
+    "revokedRefused": true,
+    "droppedKeyRefused": true,
+    "resignedStarts": true
+  }
+}

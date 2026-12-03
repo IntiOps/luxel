@@ -1,0 +1,161 @@
+
+added 19 packages in 3s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm notice
+npm notice New major version of npm available! 11.20.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> @aegis/runtime@0.1.0 bundle
+> node build.mjs
+
+module core     aegis-core.553eb59b53b7.js  23.11 KiB raw, 7.95 KiB brotli, 8.77 KiB gzip
+module collection aegis-collection.81c520ecf300.js  1.58 KiB raw, 0.71 KiB brotli, 0.79 KiB gzip
+module forms    aegis-forms.f306284499fc.js  0.20 KiB raw, 0.12 KiB brotli, 0.17 KiB gzip
+module numeric  aegis-numeric.9bed1ab0bc61.js  0.28 KiB raw, 0.19 KiB brotli, 0.21 KiB gzip
+module canvas   aegis-canvas.7b07e9aa6321.js  18.71 KiB raw, 6.49 KiB brotli, 7.30 KiB gzip
+module bridge   aegis-bridge.58cb652b3dc2.js  2.97 KiB raw, 1.08 KiB brotli, 1.27 KiB gzip
+module dynamic  aegis-dynamic.02c802d9f290.js  1.75 KiB raw, 0.71 KiB brotli, 0.84 KiB gzip
+  core (context, runtime, boot)     10.49 KiB raw    3.72 KiB brotli
+  transport                          1.92 KiB raw    0.88 KiB brotli
+  renderer-dom (resume)              3.69 KiB raw    1.40 KiB brotli
+  protocol (what core uses)          0.31 KiB raw    0.14 KiB brotli
+  renderer-canvas                   14.61 KiB raw    4.92 KiB brotli
+  ext render.canvas@1 (grammar)      1.78 KiB raw    0.88 KiB brotli
+  semantic-bridge                    2.83 KiB raw    1.04 KiB brotli
+  dynamic projection                 1.75 KiB raw    0.71 KiB brotli
+  collection (DOM)                   1.58 KiB raw    0.71 KiB brotli
+  forms (DOM)                        0.20 KiB raw    0.12 KiB brotli
+  numeric (DOM)                      0.28 KiB raw    0.19 KiB brotli
+
+added 272 packages in 6s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> build
+> tsc -b && npm run bundle -w @aegis/runtime && npm run build:examples
+
+
+> @aegis/runtime@0.1.0 bundle
+> node build.mjs
+
+module core     aegis-core.553eb59b53b7.js  23.11 KiB raw, 7.95 KiB brotli, 8.77 KiB gzip
+module collection aegis-collection.81c520ecf300.js  1.58 KiB raw, 0.71 KiB brotli, 0.79 KiB gzip
+module forms    aegis-forms.f306284499fc.js  0.20 KiB raw, 0.12 KiB brotli, 0.17 KiB gzip
+module numeric  aegis-numeric.9bed1ab0bc61.js  0.28 KiB raw, 0.19 KiB brotli, 0.21 KiB gzip
+module canvas   aegis-canvas.7b07e9aa6321.js  18.71 KiB raw, 6.49 KiB brotli, 7.30 KiB gzip
+module bridge   aegis-bridge.58cb652b3dc2.js  2.97 KiB raw, 1.08 KiB brotli, 1.27 KiB gzip
+module dynamic  aegis-dynamic.02c802d9f290.js  1.75 KiB raw, 0.71 KiB brotli, 0.84 KiB gzip
+  core (context, runtime, boot)     10.49 KiB raw    3.72 KiB brotli
+  transport                          1.92 KiB raw    0.88 KiB brotli
+  renderer-dom (resume)              3.69 KiB raw    1.40 KiB brotli
+  protocol (what core uses)          0.31 KiB raw    0.14 KiB brotli
+  renderer-canvas                   14.61 KiB raw    4.92 KiB brotli
+  ext render.canvas@1 (grammar)      1.78 KiB raw    0.88 KiB brotli
+  semantic-bridge                    2.83 KiB raw    1.04 KiB brotli
+  dynamic projection                 1.75 KiB raw    0.71 KiB brotli
+  collection (DOM)                   1.58 KiB raw    0.71 KiB brotli
+  forms (DOM)                        0.20 KiB raw    0.12 KiB brotli
+  numeric (DOM)                      0.28 KiB raw    0.19 KiB brotli
+
+> build:examples
+> npm --prefix examples run build
+
+
+> build
+> npm run build --workspaces --if-present && npm run build:css-control --workspaces --if-present
+
+
+> aegis-example-01-react-spa@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 35 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.42 kB │ gzip:  0.29 kB
+dist/assets/index-pP1DpbCq.css    9.81 kB │ gzip:  2.91 kB
+dist/assets/index-CfZOztxC.js   245.04 kB │ gzip: 75.88 kB
+
+✓ built in 181ms
+
+> aegis-example-02-react-astro@1.0.0 build
+> tsc --noEmit && astro build
+
+▶ Astro collects anonymous usage data.
+  This information helps us improve Astro.
+  Run "astro telemetry disable" to opt-out.
+  https://astro.build/telemetry
+
+02:16:35 [WARN] [config] Shiki syntax highlighting uses inline styles that are not compatible with Content Security Policy (CSP). Consider using Prism syntax highlighting instead, or disable CSP if Shiki is required.
+02:16:35 [@astrojs/node] Enabling sessions with filesystem storage
+02:16:35 [types] Generated 342ms
+02:16:35 [build] output: "server"
+02:16:35 [build] mode: "server"
+02:16:35 [build] directory: /work/aegis/examples/02-react-astro/dist/
+02:16:35 [build] adapter: @astrojs/node
+02:16:35 [build] Collecting build info...
+02:16:35 [build] ✓ Completed in 372ms.
+02:16:35 [build] Building server entrypoints...
+02:16:36 [vite] ✓ built in 231ms
+02:16:36 [vite] ✓ built in 444ms
+02:16:36 [vite] ✓ built in 131ms
+02:16:36 [build] Rearranging server assets...
+02:16:36 [build] ✓ Completed in 877ms.
+02:16:36 [build] Server built in 1.25s
+02:16:36 [build] Complete!
+
+> aegis-example-03-aegis@1.0.0 build
+> aegis build && aegis-host aegis.config.json --check
+
+aegis build: 7 views, 50 files → /work/aegis/examples/03-aegis
+aegis-host: ok — 7 manifests, 28 assets, 3 variants, runtime modules core, collection, forms, numeric, canvas, bridge, dynamic
+
+> aegis-example-04-vanilla@1.0.0 build
+> node build.mjs
+
+04-vanilla: built dist/ (login, secure-transfer, static/)
+
+> aegis-example-05-htmx@1.0.0 build
+> node build.mjs
+
+05-htmx: built dist/static (styles.css, devices.css, htmx.min.js, network-errors.js)
+
+> aegis-example-02-react-astro@1.0.0 build:css-control
+> astro build --config astro.css-control.config.mjs
+
+02:16:38 [WARN] [config] Shiki syntax highlighting uses inline styles that are not compatible with Content Security Policy (CSP). Consider using Prism syntax highlighting instead, or disable CSP if Shiki is required.
+02:16:38 [@astrojs/node] Enabling sessions with filesystem storage
+02:16:38 [vite] Re-optimizing dependencies because vite config has changed
+02:16:38 [types] Generated 469ms
+02:16:38 [build] output: "server"
+02:16:38 [build] mode: "server"
+02:16:38 [build] directory: /work/aegis/examples/02-react-astro/dist-css/
+02:16:38 [build] adapter: @astrojs/node
+02:16:38 [build] Collecting build info...
+02:16:38 [build] ✓ Completed in 497ms.
+02:16:38 [build] Building server entrypoints...
+02:16:39 [vite] ✓ built in 228ms
+02:16:39 [vite] ✓ built in 522ms
+02:16:39 [vite] ✓ built in 137ms
+02:16:39 [build] Rearranging server assets...
+02:16:39 [build] ✓ Completed in 959ms.
+02:16:39 [build] Server built in 1.46s
+02:16:39 [build] Complete!
+
+> aegis-example-04-vanilla@1.0.0 build:css-control
+> node build.mjs --css-control
+
+04-vanilla-css: built dist-css/ (login 3552 B inline, secure-transfer 3153 B inline)
+
+> aegis-example-05-htmx@1.0.0 build:css-control
+> node build.mjs --css-control
+
+05-htmx-css: built dist-css/static (htmx.min.js, network-errors.js) and dist-css.json (login 3141 B inline, secure-transfer 3641 B inline, device-panel 3982 B inline)

@@ -1,0 +1,67 @@
+phase0 bench: series=local runs=5 chromium=159.0.8154.6 targets=13
+  run 1/5 01-react-spa: cold FVP 102 ms, 74230 B; warm 3655 B
+  run 1/5 02-react-astro: cold FVP 31 ms, 82509 B; warm 4727 B
+  run 1/5 04-vanilla: cold FVP 66 ms, 11816 B; warm 6369 B
+  run 1/5 05-htmx: cold FVP 11 ms, 24925 B; warm 6286 B
+  run 1/5 05-htmx device-panel: cold FVP 16 ms, 27043 B; warm 8000 B
+  run 1/5 03-aegis-dom: cold FVP 48 ms, 16017 B; warm 3878 B
+  run 1/5 03-aegis-dom device-panel: cold FVP 33 ms, 18243 B; warm 4234 B
+  run 1/5 03-aegis-visual: cold FVP 62 ms, 32563 B; warm 2892 B
+  run 1/5 03-aegis-visual device-panel: cold FVP 64 ms, 34883 B; warm 3321 B
+  run 1/5 03-aegis-visual-pure: cold FVP 86 ms, 29881 B; warm 2843 B
+  run 1/5 03-aegis-visual-pure device-panel: cold FVP 52 ms, 32206 B; warm 3270 B
+  run 1/5 03-aegis-dom [sprint5 model]: cold FVP 32 ms, 27139 B; warm 2539 B
+  run 1/5 03-aegis-dom device-panel [sprint5 model]: cold FVP 51 ms, 29164 B; warm 2721 B
+  run 2/5 01-react-spa: cold FVP 101 ms, 74230 B; warm 3655 B
+  run 2/5 02-react-astro: cold FVP 34 ms, 82509 B; warm 4727 B
+  run 2/5 04-vanilla: cold FVP 52 ms, 11816 B; warm 6369 B
+  run 2/5 05-htmx: cold FVP 16 ms, 24926 B; warm 6283 B
+  run 2/5 05-htmx device-panel: cold FVP 18 ms, 27035 B; warm 7990 B
+  run 2/5 03-aegis-dom: cold FVP 34 ms, 16010 B; warm 3872 B
+  run 2/5 03-aegis-dom device-panel: cold FVP 36 ms, 18235 B; warm 4226 B
+  run 2/5 03-aegis-visual: cold FVP 69 ms, 32563 B; warm 2892 B
+  run 2/5 03-aegis-visual device-panel: cold FVP 67 ms, 34876 B; warm 3314 B
+  run 2/5 03-aegis-visual-pure: cold FVP 68 ms, 29881 B; warm 2843 B
+  run 2/5 03-aegis-visual-pure device-panel: cold FVP 53 ms, 32203 B; warm 3269 B
+  run 2/5 03-aegis-dom [sprint5 model]: cold FVP 36 ms, 27138 B; warm 2538 B
+  run 2/5 03-aegis-dom device-panel [sprint5 model]: cold FVP 37 ms, 29150 B; warm 2708 B
+  run 3/5 01-react-spa: cold FVP 119 ms, 74230 B; warm 3655 B
+  run 3/5 02-react-astro: cold FVP 37 ms, 82514 B; warm 4732 B
+  run 3/5 04-vanilla: cold FVP 67 ms, 11816 B; warm 6369 B
+  run 3/5 05-htmx: cold FVP 28 ms, 24927 B; warm 6286 B
+  run 3/5 05-htmx device-panel: cold FVP 28 ms, 27034 B; warm 7989 B
+  run 3/5 03-aegis-dom: cold FVP 46 ms, 16015 B; warm 3877 B
+  run 3/5 03-aegis-dom device-panel: cold FVP 47 ms, 18234 B; warm 4224 B
+  run 3/5 03-aegis-visual: cold FVP 89 ms, 32564 B; warm 2893 B
+  run 3/5 03-aegis-visual device-panel: cold FVP 67 ms, 34870 B; warm 3308 B
+  run 3/5 03-aegis-visual-pure: cold FVP 72 ms, 29882 B; warm 2844 B
+  run 3/5 03-aegis-visual-pure device-panel: cold FVP 61 ms, 32196 B; warm 3260 B
+  run 3/5 03-aegis-dom [sprint5 model]: cold FVP 46 ms, 27123 B; warm 2525 B
+  run 3/5 03-aegis-dom device-panel [sprint5 model]: cold FVP 37 ms, 29146 B; warm 2704 B
+  run 4/5 01-react-spa: cold FVP 88 ms, 74230 B; warm 3655 B
+  run 4/5 02-react-astro: cold FVP 38 ms, 82507 B; warm 4725 B
+  run 4/5 04-vanilla: cold FVP 54 ms, 11816 B; warm 6369 B
+  run 4/5 05-htmx: cold FVP 21 ms, 24925 B; warm 6284 B
+  run 4/5 05-htmx device-panel: cold FVP 20 ms, 27020 B; warm 7976 B
+  run 4/5 03-aegis-dom: cold FVP 37 ms, 16019 B; warm 3881 B
+  run 4/5 03-aegis-dom device-panel: cold FVP 38 ms, 18231 B; warm 4222 B
+  run 4/5 03-aegis-visual: cold FVP 71 ms, 32564 B; warm 2893 B
+  run 4/5 03-aegis-visual device-panel: cold FVP 53 ms, 34857 B; warm 3295 B
+  run 4/5 03-aegis-visual-pure: cold FVP 68 ms, 29882 B; warm 2844 B
+  run 4/5 03-aegis-visual-pure device-panel: cold FVP 63 ms, 32184 B; warm 3248 B
+  run 4/5 03-aegis-dom [sprint5 model]: cold FVP 35 ms, 27138 B; warm 2541 B
+  run 4/5 03-aegis-dom device-panel [sprint5 model]: cold FVP 53 ms, 29142 B; warm 2699 B
+  run 5/5 01-react-spa: cold FVP 88 ms, 74230 B; warm 3655 B
+  run 5/5 02-react-astro: cold FVP 30 ms, 82512 B; warm 4730 B
+  run 5/5 04-vanilla: cold FVP 54 ms, 11816 B; warm 6369 B
+  run 5/5 05-htmx: cold FVP 21 ms, 24925 B; warm 6282 B
+  run 5/5 05-htmx device-panel: cold FVP 19 ms, 27022 B; warm 7977 B
+  run 5/5 03-aegis-dom: cold FVP 37 ms, 16021 B; warm 3883 B
+  run 5/5 03-aegis-dom device-panel: cold FVP 32 ms, 18231 B; warm 4222 B
+  run 5/5 03-aegis-visual: cold FVP 70 ms, 32564 B; warm 2893 B
+  run 5/5 03-aegis-visual device-panel: cold FVP 65 ms, 34860 B; warm 3298 B
+  run 5/5 03-aegis-visual-pure: cold FVP 85 ms, 29882 B; warm 2844 B
+  run 5/5 03-aegis-visual-pure device-panel: cold FVP 53 ms, 32186 B; warm 3250 B
+  run 5/5 03-aegis-dom [sprint5 model]: cold FVP 51 ms, 27140 B; warm 2539 B
+  run 5/5 03-aegis-dom device-panel [sprint5 model]: cold FVP 36 ms, 29152 B; warm 2709 B
+wrote examples/bench/results/sprint6/phase0-local.json and phase0-local.csv (16.5 min, commit b83792a760d905749e4a492dd1301f9c24c64331 + uncommitted changes)

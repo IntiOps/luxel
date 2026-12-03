@@ -1,0 +1,83 @@
+# Roadmap
+
+The first public release is a beta, `0.1.0-beta.1`, with the scope of [criteria note 2](docs/criteria-12.3-notes.md) (the authoring API of Phase 1, the deploy and doctor commands pulled forward from Phase 4, and the release preparation); the remaining v0.1 items below follow in later betas or in 0.2. In this file "v0.1" names the whole plan of the frozen criteria, not that release. Every item follows the model's rules. The browser computes and decides nothing, receives no app code (ASEF = 0), and requires no hydration. The server is the only authority. Each item gets frozen criteria and a measurement before Luxel makes a claim about it.
+
+## Before v0.1
+
+The [frozen v0.1 criteria](docs/criteria-12.3.md) define six phases. Each phase closes with measurements. Published claims affected by a change are measured again or withdrawn with a reason. A regression in a published figure stops work for the owner's review.
+
+| Phase | Planned work and close |
+|---|---|
+| **0 — Claims and baselines** | Close Sprint 12.1 by confirming first-paint CSS and `<Link>`. Fix documentation and claim inconsistencies, and record missing performance and authoring baselines. |
+| **1 — Authoring API** | Generate contracts and types from screen files. Add typed bindings, tests against compiled screens, better diagnostics, and file-backed development sessions. Add typed routes, bounded collection exemptions, and native-form logout. Migrate the demo and template. An outside developer writes, modifies, and tests a screen before the authoring API ADR is frozen. Fix or record the findings in the ADR. |
+| **2 — Compiled documents and platform components** | Add compiled metadata, checked external links, project media, Markdown prose, CSS token extraction, native UI primitives, and compile-time UI extensions. Fix chart column direction, support updatable row choices, and expose failures after streaming starts. Rebuild the website with Luxel alone and zero export patches. Check ASEF, accessibility, and markup. |
+| **3 — Performance and transport** | Add pre-mount submissions, Early Hints, compact POST reads and HTTP/2 request metadata, pending states, CSS View Transitions, opt-in anticipated answers, and push. Measure login, interactivity, cold paint, streaming, reloads, queued reads, and idle polling in an isolated window. Report every criterion and check published figures for regressions. |
+| **4 — Deployment and tooling** | On the frozen API, add deploy and doctor commands, a PostgreSQL starter, a CRUD screen generator, project guidance, a development MCP, and machine-readable checks. Improve rename previews, package documentation, security test reliability, and host safeguards. Verify deployment and tooling. |
+| **5 — Trust and release** | Run accessibility checks and a second internal red-team exercise. Keep Canvas experimental and outside the supported preview. Document design limits and safeguards, address the review gates, and verify that the starter works from the package registry. |
+
+| Item | Planned behavior | What it must not do |
+|---|---|---|
+| **Progressive enhancement (P2)** | Compiled fields and actions submit native same-origin forms before the runtime mounts. The server handles submissions, and pre-mount input is preserved. | Move application logic to the browser or weaken CSRF and Origin checks. |
+| **Early Hints (P2, P6)** | Announce public runtime modules early using `modulepreload` and HTTP 103 Early Hints. Hint the font for sign-in pages. | Hint private resources or change the final response's security headers. |
+| **View Transitions (P5, C10)** | Offer opt-in, CSS-only cross-document transitions. Actions also get compiled pending feedback in the input frame. | Compute per-app layout or animation values in the browser or ship app code. |
+| **Push (C1, ADR-060)** | An optional module reads Server-Sent Events over POST. Views declare change channels, and the server authorizes every stream and answer. Push carries the same versioned answers as polling, which remains the fallback. | Use GET or `EventSource`, grow the core, serve another user's or scope's stream, or keep a revoked session's stream open. |
+
+### Review and exit gates
+
+- The owner commissions an external security review of the framework and VSA 0.9. The review's status stays explicit while its report is pending, and findings take priority over new features. The internal red-team exercise closes with zero unresolved high or critical findings. [External review pack](docs/security/review-pack/)
+- In the exit study, at least one outside developer uses the documentation to create, modify, test, and deploy a screen without the owner's help. The target is three to five participants. [Outside-developer study protocol](docs/dx-external/)
+- Every inventory row is fixed, mitigated with a measured result, documented as a design limit with its reason, mitigation and diagnostic, or deferred by the owner. The README and claims report the new results, including where Luxel falls short. [Inventory](docs/sprints/12.3-falencias.md) · [README](README.md) · [Claims](docs/claims.md)
+
+## Deferred after v0.1
+
+The deferred items retain their frozen criteria. [Deferral table](docs/criteria-12.3.md)
+
+| Item | Scope |
+|---|---|
+| **Languages and RTL (C18, C19)** | Several languages per app, a language switch, right-to-left layouts, and localized pre-view errors. |
+| **Slot-fill performance (P9)** | Precompiled fill functions measured against Astro SSR. |
+| **Compact updates (P10)** | A one-slot response body of at most 50 bytes on the wire, tied to dictionary transport. It stays deferred with it. |
+| **Dictionary transport (the earlier P12 mechanism)** | Compression Dictionary Transport using public, hashed compiled templates. Replaced as P12's mechanism by navigation with a cached template and values (criteria note 4). |
+| **More charts (C12)** | Line, area, and sparkline charts. The server computes the points and scale, and values are available as text. |
+| **Coding-agent comparison (D12)** | Compare first-try coding-task success against Next.js and HTMX. Development tools are in the v0.1 plan. |
+| **Delegated sessions (O8)** | A verification kit for the five delegated session endpoints. |
+| **HTMX baseline (O9)** | Change the two-statement read to use one snapshot when the baseline is measured again. |
+
+The owner also queued end-to-end theming after v0.1, with a guide and example covering shared tokens, light and dark themes, and restyling through class props. A generated stylesheet will be tried and the result reported. The CSS extractor fix and theming guide are already in the v0.1 criteria under C9. The owner's theming and chart work gets separately frozen criteria before measurement. [Owner's additions](docs/sprints/sprint-13-14-progress.md)
+
+## v0.2 and v0.3
+
+Both releases have frozen criteria and are paused until v0.1. [Frozen v0.2 and v0.3 criteria](docs/criteria-phase3a.md)
+
+| Release | Planned work | What it must not do |
+|---|---|---|
+| **v0.2** | Agents operate the app through a generated MCP with the same authorization as the UI, idempotent calls, revocable agent tokens, and human confirmation where declared. Verifiable receipts bind what the server sent to the event. Audit output is checked against authorization and MCP exposure. | Apply unauthorized calls, accept tampered receipts, or bypass required confirmation. |
+| **v0.3** | Server-side OIDC sign-in with authorization code flow and PKCE, refresh rotation, and logout across nodes. Passkey registration and sign-in use server-side verification. | Expose OIDC tokens in the browser, browser storage, page output, or logs, or ship app code for passkeys. |
+
+Also written for these releases, not done (owner, 2026-12-03, criteria note 4, F):
+
+- A Redis adapter for sessions, limits, tokens and signals, on the store interface fixed by an ADR in v0.1 (O10).
+- Fill at the CDN edge: a worker joins the cached template with the values from the origin. The worker runs on the server side; the origin stays the authority; filled responses stay private (`no-store`, `Vary: Cookie`).
+
+The items of criteria note 4 (owner, 2026-12-03) are not in the beta `0.1.0-beta.1`. They are rows of the v0.1 criteria, open and moved by the owner after it:
+
+| Item | Planned behavior | What it must not do |
+|---|---|---|
+| **Navigation by cached template and values (P12, C17, part of P8; criteria note 4)** | From the second navigation on, an optional module reuses the public, hashed compiled template and the server sends only the values of its holes. The first load still arrives filled by the server and works without JavaScript. Rows in dynamic surfaces (C17) and the second-page paint target (P8) come with it. | Compute or decide anything in the browser, cache a response with user data, or skip the full load when the template's hash does not match. |
+| **Earlier intent for reads (P5; note 4)** | A read-only action is sent on press and its answer applied on release. | Send a write early, or apply an answer after a scroll or a cancelled press. |
+| **Push by signal (C1; note 4)** | The stream carries only "there is a new version of this scope"; the browser answers with its normal, authorized read. Only behind HTTP/2; polling pauses in a hidden tab and backs off otherwise. | Carry user data on the stream or deliver a signal for a scope the stream was not authorized for. |
+| **Framework database work and concurrent load (O10, P17; note 4)** | Inventory and reduce the framework's own queries per request; a load test with concurrent users, with polling and with push, published with its conditions. | Weaken the exact rate limit, instant revocation or the replay guard. |
+
+Order of work after the beta for these items (owner, 2026-12-03):
+
+1. Measure first: the load test with polling (P17) and the inventory of the framework's own queries per request type (O10), with their baselines. The results go to the owner and may reorder the rest. The load test measures the cost of PostgreSQL `NOTIFY` under write load before push is built on it.
+2. Navigation by cached template and values (P12, with C17 and the second-page part of P8).
+3. Push by signal, only behind HTTP/2 (C1), then the load test again with push.
+4. A read sent on press and applied on release (P5).
+5. The rest of the database work (O10) where the inventory shows it matters, then the remaining phases.
+
+## Not planned yet
+
+| Item | Direction | What it must not do |
+|---|---|---|
+| **Vue adapter** | Author views in Vue single-file-component syntax and compile to the same templates, slot maps, and manifests as TSX. This direction has no criteria. | Run Vue in the browser or hydrate. |

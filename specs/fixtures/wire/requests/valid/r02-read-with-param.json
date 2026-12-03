@@ -1,0 +1,13 @@
+{
+  "description": "0.9: a read of an item, with its parameter, without an event id",
+  "message": [
+    "0.9.0",
+    "transfer",
+    4,
+    3,
+    [],
+    "d07"
+  ],
+  "viewToken": "v2.k1.tpa0dx.tpa12x.iuyy70P3ASdyCzEPKTjLYQ",
+  "wire": "0.9 (Sprint 11, ADR-050): a read event (read: true in the manifest) carries no event id"
+}

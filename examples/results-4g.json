@@ -1,0 +1,8054 @@
+{
+  "meta": {
+    "date": "2026-11-29T09:45:50.566Z",
+    "runs": 5,
+    "throttle": "4g",
+    "pages": [
+      "/login",
+      "/",
+      "/transactions",
+      "/transactions-static",
+      "/transfer"
+    ],
+    "chrome": "Chrome/158.0.8127.37",
+    "node": "v26.13.1",
+    "machine": "darwin 27.3.0 arm64, Apple M5 Max ×18",
+    "targets": [
+      {
+        "name": "v1-spa",
+        "origin": "http://localhost:9101"
+      },
+      {
+        "name": "v1-astro",
+        "origin": "http://localhost:9102"
+      },
+      {
+        "name": "v2-spa",
+        "origin": "http://localhost:9201"
+      },
+      {
+        "name": "v2-astro",
+        "origin": "http://localhost:9202"
+      }
+    ],
+    "percentiles": "p50 and p95, nearest rank"
+  },
+  "results": [
+    {
+      "target": "v1-spa",
+      "url": "http://localhost:9101",
+      "path": "/login",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": null,
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.79999999701977,
+          "p95": 151.20000000298023
+        },
+        "fcp": {
+          "p50": 808,
+          "p95": 816
+        },
+        "lcp": {
+          "p50": 808,
+          "p95": 816
+        },
+        "tti": {
+          "p50": 799.1,
+          "p95": 800
+        },
+        "paintFromTtfb": {
+          "p50": 657.2999999970198,
+          "p95": 665.2000000029802
+        },
+        "ttiFromTtfb": {
+          "p50": 648.3000000029803,
+          "p95": 648.7999999970198
+        },
+        "requests": {
+          "p50": 3,
+          "p95": 3
+        },
+        "htmlTransferKb": {
+          "p50": 0.7041015625,
+          "p95": 0.7041015625
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 64.0283203125,
+          "p95": 64.0283203125
+        },
+        "jsDecodedKb": {
+          "p50": 238.09765625,
+          "p95": 238.09765625
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 151.20000000298023,
+          "fcp": 812,
+          "lcp": 812,
+          "tti": 800,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 796,
+          "lcp": 796,
+          "tti": 788.8,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 816,
+          "lcp": 816,
+          "tti": 793.7,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 808,
+          "lcp": 808,
+          "tti": 799.1,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 808,
+          "lcp": 808,
+          "tti": 799.5,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        }
+      ]
+    },
+    {
+      "target": "v1-spa",
+      "url": "http://localhost:9101",
+      "path": "/login",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": null,
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 151,
+          "p95": 151.1000000089407
+        },
+        "fcp": {
+          "p50": 200,
+          "p95": 216
+        },
+        "lcp": {
+          "p50": 200,
+          "p95": 216
+        },
+        "tti": {
+          "p50": 193.3,
+          "p95": 195.8
+        },
+        "paintFromTtfb": {
+          "p50": 49.400000005960464,
+          "p95": 65.20000000298023
+        },
+        "ttiFromTtfb": {
+          "p50": 42.500000002980244,
+          "p95": 45.200000005960476
+        },
+        "requests": {
+          "p50": 3,
+          "p95": 3
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 238.09765625,
+          "p95": 238.09765625
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 216,
+          "lcp": 216,
+          "tti": 193.3,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 192,
+          "lcp": 192,
+          "tti": 184.1,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 200,
+          "lcp": 200,
+          "tti": 195.8,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 151.1000000089407,
+          "fcp": 204,
+          "lcp": 204,
+          "tti": 195.1,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 196,
+          "lcp": 196,
+          "tti": 190.4,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        }
+      ]
+    },
+    {
+      "target": "v1-astro",
+      "url": "http://localhost:9102",
+      "path": "/login",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": null,
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.79999999701977,
+          "p95": 150.8999999910593
+        },
+        "fcp": {
+          "p50": 412,
+          "p95": 420
+        },
+        "lcp": {
+          "p50": 412,
+          "p95": 420
+        },
+        "tti": {
+          "p50": 885.3,
+          "p95": 889.2
+        },
+        "paintFromTtfb": {
+          "p50": 261.1000000089407,
+          "p95": 269.29999999701977
+        },
+        "ttiFromTtfb": {
+          "p50": 734.4000000089407,
+          "p95": 738.4999999970198
+        },
+        "requests": {
+          "p50": 8,
+          "p95": 8
+        },
+        "htmlTransferKb": {
+          "p50": 2.591796875,
+          "p95": 2.591796875
+        },
+        "htmlDecodedKb": {
+          "p50": 6.5029296875,
+          "p95": 6.5029296875
+        },
+        "jsTransferKb": {
+          "p50": 62.05078125,
+          "p95": 62.05078125
+        },
+        "jsDecodedKb": {
+          "p50": 219.900390625,
+          "p95": 219.900390625
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 420,
+          "lcp": 420,
+          "tti": 884.8,
+          "bytes": {
+            "html": {
+              "transfer": 2654,
+              "decoded": 6659
+            },
+            "js": {
+              "transfer": 63540,
+              "decoded": 225178
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 408,
+          "lcp": 408,
+          "tti": 878.7,
+          "bytes": {
+            "html": {
+              "transfer": 2654,
+              "decoded": 6659
+            },
+            "js": {
+              "transfer": 63540,
+              "decoded": 225178
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 420,
+          "lcp": 420,
+          "tti": 889.2,
+          "bytes": {
+            "html": {
+              "transfer": 2654,
+              "decoded": 6659
+            },
+            "js": {
+              "transfer": 63540,
+              "decoded": 225178
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 408,
+          "lcp": 408,
+          "tti": 886.3,
+          "bytes": {
+            "html": {
+              "transfer": 2654,
+              "decoded": 6659
+            },
+            "js": {
+              "transfer": 63540,
+              "decoded": 225178
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.8999999910593,
+          "fcp": 412,
+          "lcp": 412,
+          "tti": 885.3,
+          "bytes": {
+            "html": {
+              "transfer": 2654,
+              "decoded": 6659
+            },
+            "js": {
+              "transfer": 63540,
+              "decoded": 225178
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        }
+      ]
+    },
+    {
+      "target": "v1-astro",
+      "url": "http://localhost:9102",
+      "path": "/login",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": null,
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.6000000089407,
+          "p95": 150.69999998807907
+        },
+        "fcp": {
+          "p50": 196,
+          "p95": 200
+        },
+        "lcp": {
+          "p50": 196,
+          "p95": 200
+        },
+        "tti": {
+          "p50": 194.6,
+          "p95": 195.9
+        },
+        "paintFromTtfb": {
+          "p50": 45.400000005960464,
+          "p95": 49.3999999910593
+        },
+        "ttiFromTtfb": {
+          "p50": 44.00000000596046,
+          "p95": 45.30000000596047
+        },
+        "requests": {
+          "p50": 8,
+          "p95": 8
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 6.5029296875,
+          "p95": 6.5029296875
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 219.900390625,
+          "p95": 219.900390625
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 196,
+          "lcp": 196,
+          "tti": 195.9,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 6659
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 225178
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.6000000089407,
+          "fcp": 200,
+          "lcp": 200,
+          "tti": 194.9,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 6659
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 225178
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.69999998807907,
+          "fcp": 188,
+          "lcp": 188,
+          "tti": 189.7,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 6659
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 225178
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 196,
+          "lcp": 196,
+          "tti": 194.6,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 6659
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 225178
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.69999998807907,
+          "fcp": 196,
+          "lcp": 196,
+          "tti": 194.6,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 6659
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 225178
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        }
+      ]
+    },
+    {
+      "target": "v2-spa",
+      "url": "http://localhost:9201",
+      "path": "/login",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": null,
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.8999999910593,
+          "p95": 150.90000000596046
+        },
+        "fcp": {
+          "p50": 968,
+          "p95": 1000
+        },
+        "lcp": {
+          "p50": 968,
+          "p95": 1000
+        },
+        "tti": {
+          "p50": 919.9,
+          "p95": 981.2
+        },
+        "paintFromTtfb": {
+          "p50": 817.2999999970198,
+          "p95": 849.0999999940395
+        },
+        "ttiFromTtfb": {
+          "p50": 768.9999999940395,
+          "p95": 830.2999999940396
+        },
+        "requests": {
+          "p50": 4,
+          "p95": 4
+        },
+        "htmlTransferKb": {
+          "p50": 0.7041015625,
+          "p95": 0.7041015625
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 63.1396484375,
+          "p95": 63.1396484375
+        },
+        "jsDecodedKb": {
+          "p50": 236.76953125,
+          "p95": 236.76953125
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0.3837890625,
+          "p95": 0.3837890625
+        },
+        "apiDecodedKb": {
+          "p50": 0.0908203125,
+          "p95": 0.0908203125
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 960,
+          "lcp": 960,
+          "tti": 951.7,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 393,
+              "decoded": 93
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 992,
+          "lcp": 992,
+          "tti": 981.2,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 393,
+              "decoded": 93
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 1000,
+          "lcp": 1000,
+          "tti": 919.9,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 393,
+              "decoded": 93
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 968,
+          "lcp": 968,
+          "tti": 910.4,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 393,
+              "decoded": 93
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.8999999910593,
+          "fcp": 968,
+          "lcp": 968,
+          "tti": 912,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 393,
+              "decoded": 93
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        }
+      ]
+    },
+    {
+      "target": "v2-spa",
+      "url": "http://localhost:9201",
+      "path": "/login",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": null,
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 151.1000000089407
+        },
+        "fcp": {
+          "p50": 368,
+          "p95": 376
+        },
+        "lcp": {
+          "p50": 368,
+          "p95": 376
+        },
+        "tti": {
+          "p50": 356.2,
+          "p95": 366.5
+        },
+        "paintFromTtfb": {
+          "p50": 217.29999999701977,
+          "p95": 224.90000000596046
+        },
+        "ttiFromTtfb": {
+          "p50": 205.49999999701976,
+          "p95": 215.40000000596046
+        },
+        "requests": {
+          "p50": 4,
+          "p95": 4
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 236.76953125,
+          "p95": 236.76953125
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0.3837890625,
+          "p95": 0.3837890625
+        },
+        "apiDecodedKb": {
+          "p50": 0.0908203125,
+          "p95": 0.0908203125
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 368,
+          "lcp": 368,
+          "tti": 356.2,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 393,
+              "decoded": 93
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 372,
+          "lcp": 372,
+          "tti": 363.5,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 393,
+              "decoded": 93
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 151.1000000089407,
+          "fcp": 360,
+          "lcp": 360,
+          "tti": 350.8,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 393,
+              "decoded": 93
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 151.09999999403954,
+          "fcp": 376,
+          "lcp": 376,
+          "tti": 366.5,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 393,
+              "decoded": 93
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 360,
+          "lcp": 360,
+          "tti": 345.4,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 393,
+              "decoded": 93
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        }
+      ]
+    },
+    {
+      "target": "v2-astro",
+      "url": "http://localhost:9202",
+      "path": "/login",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": null,
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.79999999701977,
+          "p95": 151.20000000298023
+        },
+        "fcp": {
+          "p50": 404,
+          "p95": 412
+        },
+        "lcp": {
+          "p50": 404,
+          "p95": 412
+        },
+        "tti": {
+          "p50": 494.4,
+          "p95": 502.1
+        },
+        "paintFromTtfb": {
+          "p50": 253.29999999701977,
+          "p95": 261.29999999701977
+        },
+        "ttiFromTtfb": {
+          "p50": 343.6000000029802,
+          "p95": 351.3999999970198
+        },
+        "requests": {
+          "p50": 4,
+          "p95": 4
+        },
+        "htmlTransferKb": {
+          "p50": 1.1220703125,
+          "p95": 1.1240234375
+        },
+        "htmlDecodedKb": {
+          "p50": 1.7001953125,
+          "p95": 1.7001953125
+        },
+        "jsTransferKb": {
+          "p50": 1.359375,
+          "p95": 1.359375
+        },
+        "jsDecodedKb": {
+          "p50": 1.2138671875,
+          "p95": 1.2138671875
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 151.20000000298023,
+          "fcp": 392,
+          "lcp": 392,
+          "tti": 486.8,
+          "bytes": {
+            "html": {
+              "transfer": 1151,
+              "decoded": 1741
+            },
+            "js": {
+              "transfer": 1392,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 404,
+          "lcp": 404,
+          "tti": 502.1,
+          "bytes": {
+            "html": {
+              "transfer": 1150,
+              "decoded": 1741
+            },
+            "js": {
+              "transfer": 1392,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 412,
+          "lcp": 412,
+          "tti": 493.7,
+          "bytes": {
+            "html": {
+              "transfer": 1149,
+              "decoded": 1741
+            },
+            "js": {
+              "transfer": 1392,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 412,
+          "lcp": 412,
+          "tti": 501,
+          "bytes": {
+            "html": {
+              "transfer": 1149,
+              "decoded": 1741
+            },
+            "js": {
+              "transfer": 1392,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 404,
+          "lcp": 404,
+          "tti": 494.4,
+          "bytes": {
+            "html": {
+              "transfer": 1149,
+              "decoded": 1741
+            },
+            "js": {
+              "transfer": 1392,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        }
+      ]
+    },
+    {
+      "target": "v2-astro",
+      "url": "http://localhost:9202",
+      "path": "/login",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": null,
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.80000001192093,
+          "p95": 151
+        },
+        "fcp": {
+          "p50": 188,
+          "p95": 192
+        },
+        "lcp": {
+          "p50": 188,
+          "p95": 192
+        },
+        "tti": {
+          "p50": 176.9,
+          "p95": 180
+        },
+        "paintFromTtfb": {
+          "p50": 37.19999998807907,
+          "p95": 41.29999999701977
+        },
+        "ttiFromTtfb": {
+          "p50": 26.199999997019773,
+          "p95": 29.299999997019768
+        },
+        "requests": {
+          "p50": 4,
+          "p95": 4
+        },
+        "htmlTransferKb": {
+          "p50": 1.1220703125,
+          "p95": 1.1240234375
+        },
+        "htmlDecodedKb": {
+          "p50": 1.7001953125,
+          "p95": 1.7001953125
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 1.2138671875,
+          "p95": 1.2138671875
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 180,
+          "lcp": 180,
+          "tti": 177.6,
+          "bytes": {
+            "html": {
+              "transfer": 1151,
+              "decoded": 1741
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 188,
+          "lcp": 188,
+          "tti": 173.8,
+          "bytes": {
+            "html": {
+              "transfer": 1150,
+              "decoded": 1741
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 192,
+          "lcp": 192,
+          "tti": 180,
+          "bytes": {
+            "html": {
+              "transfer": 1149,
+              "decoded": 1741
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 184,
+          "lcp": 184,
+          "tti": 176.9,
+          "bytes": {
+            "html": {
+              "transfer": 1149,
+              "decoded": 1741
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/login",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 192,
+          "lcp": 192,
+          "tti": 175.4,
+          "bytes": {
+            "html": {
+              "transfer": 1149,
+              "decoded": 1741
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        }
+      ]
+    },
+    {
+      "target": "v1-spa",
+      "url": "http://localhost:9101",
+      "path": "/",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.80000001192093,
+          "p95": 151
+        },
+        "fcp": {
+          "p50": 868,
+          "p95": 872
+        },
+        "lcp": {
+          "p50": 868,
+          "p95": 872
+        },
+        "tti": {
+          "p50": 862,
+          "p95": 865.3
+        },
+        "paintFromTtfb": {
+          "p50": 717.1999999880791,
+          "p95": 721.2999999970198
+        },
+        "ttiFromTtfb": {
+          "p50": 711.1999999880791,
+          "p95": 714.5999999970197
+        },
+        "requests": {
+          "p50": 3,
+          "p95": 3
+        },
+        "htmlTransferKb": {
+          "p50": 0.7041015625,
+          "p95": 0.7041015625
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 64.0283203125,
+          "p95": 64.0283203125
+        },
+        "jsDecodedKb": {
+          "p50": 238.09765625,
+          "p95": 238.09765625
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.8999999910593,
+          "fcp": 848,
+          "lcp": 848,
+          "tti": 826,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 872,
+          "lcp": 872,
+          "tti": 863.3,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 868,
+          "lcp": 868,
+          "tti": 862,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 860,
+          "lcp": 860,
+          "tti": 852.4,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 872,
+          "lcp": 872,
+          "tti": 865.3,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        }
+      ]
+    },
+    {
+      "target": "v1-spa",
+      "url": "http://localhost:9101",
+      "path": "/",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 151,
+          "p95": 151.20000000298023
+        },
+        "fcp": {
+          "p50": 228,
+          "p95": 280
+        },
+        "lcp": {
+          "p50": 228,
+          "p95": 280
+        },
+        "tti": {
+          "p50": 224.1,
+          "p95": 268.9
+        },
+        "paintFromTtfb": {
+          "p50": 77.1000000089407,
+          "p95": 128.79999999701977
+        },
+        "ttiFromTtfb": {
+          "p50": 73.20000000894069,
+          "p95": 117.69999999701975
+        },
+        "requests": {
+          "p50": 3,
+          "p95": 3
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 238.09765625,
+          "p95": 238.09765625
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 228,
+          "lcp": 228,
+          "tti": 221.3,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 224,
+          "lcp": 224,
+          "tti": 222.6,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.8999999910593,
+          "fcp": 228,
+          "lcp": 228,
+          "tti": 224.1,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 244,
+          "lcp": 244,
+          "tti": 226.5,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 151.20000000298023,
+          "fcp": 280,
+          "lcp": 280,
+          "tti": 268.9,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        }
+      ]
+    },
+    {
+      "target": "v1-astro",
+      "url": "http://localhost:9102",
+      "path": "/",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.79999999701977,
+          "p95": 151.09999999403954
+        },
+        "fcp": {
+          "p50": 436,
+          "p95": 468
+        },
+        "lcp": {
+          "p50": 436,
+          "p95": 468
+        },
+        "tti": {
+          "p50": 884.6,
+          "p95": 910.3
+        },
+        "paintFromTtfb": {
+          "p50": 285.09999999403954,
+          "p95": 317.29999999701977
+        },
+        "ttiFromTtfb": {
+          "p50": 733.6999999940396,
+          "p95": 759.5999999970197
+        },
+        "requests": {
+          "p50": 8,
+          "p95": 8
+        },
+        "htmlTransferKb": {
+          "p50": 7.44140625,
+          "p95": 7.44140625
+        },
+        "htmlDecodedKb": {
+          "p50": 65.515625,
+          "p95": 65.515625
+        },
+        "jsTransferKb": {
+          "p50": 61.6376953125,
+          "p95": 61.6376953125
+        },
+        "jsDecodedKb": {
+          "p50": 218.599609375,
+          "p95": 218.599609375
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 151.09999999403954,
+          "fcp": 436,
+          "lcp": 436,
+          "tti": 892.7,
+          "bytes": {
+            "html": {
+              "transfer": 7620,
+              "decoded": 67088
+            },
+            "js": {
+              "transfer": 63117,
+              "decoded": 223846
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 436,
+          "lcp": 436,
+          "tti": 884.6,
+          "bytes": {
+            "html": {
+              "transfer": 7620,
+              "decoded": 67088
+            },
+            "js": {
+              "transfer": 63117,
+              "decoded": 223846
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 436,
+          "lcp": 436,
+          "tti": 883.5,
+          "bytes": {
+            "html": {
+              "transfer": 7620,
+              "decoded": 67088
+            },
+            "js": {
+              "transfer": 63117,
+              "decoded": 223846
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 420,
+          "lcp": 420,
+          "tti": 879.8,
+          "bytes": {
+            "html": {
+              "transfer": 7620,
+              "decoded": 67088
+            },
+            "js": {
+              "transfer": 63117,
+              "decoded": 223846
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 468,
+          "lcp": 468,
+          "tti": 910.3,
+          "bytes": {
+            "html": {
+              "transfer": 7620,
+              "decoded": 67088
+            },
+            "js": {
+              "transfer": 63117,
+              "decoded": 223846
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        }
+      ]
+    },
+    {
+      "target": "v1-astro",
+      "url": "http://localhost:9102",
+      "path": "/",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 151.19999998807907
+        },
+        "fcp": {
+          "p50": 204,
+          "p95": 208
+        },
+        "lcp": {
+          "p50": 204,
+          "p95": 208
+        },
+        "tti": {
+          "p50": 206.9,
+          "p95": 211.6
+        },
+        "paintFromTtfb": {
+          "p50": 53.3999999910593,
+          "p95": 57.19999998807907
+        },
+        "ttiFromTtfb": {
+          "p50": 56.19999999701977,
+          "p95": 60.40000001192092
+        },
+        "requests": {
+          "p50": 8,
+          "p95": 8
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 65.515625,
+          "p95": 65.515625
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 218.599609375,
+          "p95": 218.599609375
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.6000000089407,
+          "fcp": 196,
+          "lcp": 196,
+          "tti": 206.1,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 67088
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 223846
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 204,
+          "lcp": 204,
+          "tti": 206.9,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 67088
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 223846
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.6000000089407,
+          "fcp": 204,
+          "lcp": 204,
+          "tti": 206.6,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 67088
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 223846
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 208,
+          "lcp": 208,
+          "tti": 209.5,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 67088
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 223846
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 151.19999998807907,
+          "fcp": 208,
+          "lcp": 208,
+          "tti": 211.6,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 67088
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 223846
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 8
+        }
+      ]
+    },
+    {
+      "target": "v2-spa",
+      "url": "http://localhost:9201",
+      "path": "/",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.80000001192093,
+          "p95": 151.3999999910593
+        },
+        "fcp": {
+          "p50": 960,
+          "p95": 972
+        },
+        "lcp": {
+          "p50": 1148,
+          "p95": 1188
+        },
+        "tti": {
+          "p50": 1145.9,
+          "p95": 1182.3
+        },
+        "paintFromTtfb": {
+          "p50": 809.1999999880791,
+          "p95": 820.6000000089407
+        },
+        "ttiFromTtfb": {
+          "p50": 994.5000000089408,
+          "p95": 1031.5999999970197
+        },
+        "requests": {
+          "p50": 5,
+          "p95": 5
+        },
+        "htmlTransferKb": {
+          "p50": 0.7041015625,
+          "p95": 0.7041015625
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 63.1396484375,
+          "p95": 63.1396484375
+        },
+        "jsDecodedKb": {
+          "p50": 236.76953125,
+          "p95": 236.76953125
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 4.0888671875,
+          "p95": 4.0888671875
+        },
+        "apiDecodedKb": {
+          "p50": 18.4189453125,
+          "p95": 18.4189453125
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 960,
+          "lcp": 1188,
+          "tti": 1182.3,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 4187,
+              "decoded": 18861
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.6000000089407,
+          "fcp": 956,
+          "lcp": 1144,
+          "tti": 1139.7,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 4187,
+              "decoded": 18861
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 151.09999999403954,
+          "fcp": 944,
+          "lcp": 1124,
+          "tti": 1121.3,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 4187,
+              "decoded": 18861
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 960,
+          "lcp": 1184,
+          "tti": 1182,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 4187,
+              "decoded": 18861
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 151.3999999910593,
+          "fcp": 972,
+          "lcp": 1148,
+          "tti": 1145.9,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 4187,
+              "decoded": 18861
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        }
+      ]
+    },
+    {
+      "target": "v2-spa",
+      "url": "http://localhost:9201",
+      "path": "/",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 150.80000001192093
+        },
+        "fcp": {
+          "p50": 360,
+          "p95": 376
+        },
+        "lcp": {
+          "p50": 556,
+          "p95": 560
+        },
+        "tti": {
+          "p50": 540.3,
+          "p95": 553.4
+        },
+        "paintFromTtfb": {
+          "p50": 209.30000001192093,
+          "p95": 225.19999998807907
+        },
+        "ttiFromTtfb": {
+          "p50": 389.499999988079,
+          "p95": 402.7000000119209
+        },
+        "requests": {
+          "p50": 5,
+          "p95": 5
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 236.76953125,
+          "p95": 236.76953125
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 4.0888671875,
+          "p95": 4.0888671875
+        },
+        "apiDecodedKb": {
+          "p50": 18.4189453125,
+          "p95": 18.4189453125
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 364,
+          "lcp": 560,
+          "tti": 541.8,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 4187,
+              "decoded": 18861
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.69999998807907,
+          "fcp": 360,
+          "lcp": 556,
+          "tti": 553.4,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 4187,
+              "decoded": 18861
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 360,
+          "lcp": 548,
+          "tti": 529.3,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 4187,
+              "decoded": 18861
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 376,
+          "lcp": 556,
+          "tti": 540.3,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 4187,
+              "decoded": 18861
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 352,
+          "lcp": 552,
+          "tti": 534.5,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 4187,
+              "decoded": 18861
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        }
+      ]
+    },
+    {
+      "target": "v2-astro",
+      "url": "http://localhost:9202",
+      "path": "/",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 150.79999999701977
+        },
+        "fcp": {
+          "p50": 412,
+          "p95": 424
+        },
+        "lcp": {
+          "p50": 412,
+          "p95": 424
+        },
+        "tti": {
+          "p50": 564.4,
+          "p95": 572
+        },
+        "paintFromTtfb": {
+          "p50": 261.29999999701977,
+          "p95": 273.29999999701977
+        },
+        "ttiFromTtfb": {
+          "p50": 413.69999999701975,
+          "p95": 421.29999999701977
+        },
+        "requests": {
+          "p50": 4,
+          "p95": 4
+        },
+        "htmlTransferKb": {
+          "p50": 7.2265625,
+          "p95": 7.2275390625
+        },
+        "htmlDecodedKb": {
+          "p50": 60.15625,
+          "p95": 60.15625
+        },
+        "jsTransferKb": {
+          "p50": 1.359375,
+          "p95": 1.359375
+        },
+        "jsDecodedKb": {
+          "p50": 1.2138671875,
+          "p95": 1.2138671875
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 412,
+          "lcp": 412,
+          "tti": 564.4,
+          "bytes": {
+            "html": {
+              "transfer": 7398,
+              "decoded": 61600
+            },
+            "js": {
+              "transfer": 1392,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 424,
+          "lcp": 424,
+          "tti": 572,
+          "bytes": {
+            "html": {
+              "transfer": 7400,
+              "decoded": 61600
+            },
+            "js": {
+              "transfer": 1392,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 424,
+          "lcp": 424,
+          "tti": 570.8,
+          "bytes": {
+            "html": {
+              "transfer": 7400,
+              "decoded": 61600
+            },
+            "js": {
+              "transfer": 1392,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 412,
+          "lcp": 412,
+          "tti": 556.1,
+          "bytes": {
+            "html": {
+              "transfer": 7399,
+              "decoded": 61600
+            },
+            "js": {
+              "transfer": 1392,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 408,
+          "lcp": 408,
+          "tti": 562,
+          "bytes": {
+            "html": {
+              "transfer": 7401,
+              "decoded": 61600
+            },
+            "js": {
+              "transfer": 1392,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        }
+      ]
+    },
+    {
+      "target": "v2-astro",
+      "url": "http://localhost:9202",
+      "path": "/",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 150.79999999701977
+        },
+        "fcp": {
+          "p50": 188,
+          "p95": 192
+        },
+        "lcp": {
+          "p50": 188,
+          "p95": 192
+        },
+        "tti": {
+          "p50": 192.2,
+          "p95": 195.1
+        },
+        "paintFromTtfb": {
+          "p50": 37.29999999701977,
+          "p95": 41.400000005960464
+        },
+        "ttiFromTtfb": {
+          "p50": 41.499999997019756,
+          "p95": 44.39999999701976
+        },
+        "requests": {
+          "p50": 4,
+          "p95": 4
+        },
+        "htmlTransferKb": {
+          "p50": 7.2265625,
+          "p95": 7.2275390625
+        },
+        "htmlDecodedKb": {
+          "p50": 60.15625,
+          "p95": 60.15625
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 1.2138671875,
+          "p95": 1.2138671875
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 184,
+          "lcp": 184,
+          "tti": 194.7,
+          "bytes": {
+            "html": {
+              "transfer": 7398,
+              "decoded": 61600
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 192,
+          "lcp": 192,
+          "tti": 192.2,
+          "bytes": {
+            "html": {
+              "transfer": 7400,
+              "decoded": 61600
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 184,
+          "lcp": 184,
+          "tti": 189.1,
+          "bytes": {
+            "html": {
+              "transfer": 7400,
+              "decoded": 61600
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 192,
+          "lcp": 192,
+          "tti": 190.2,
+          "bytes": {
+            "html": {
+              "transfer": 7399,
+              "decoded": 61600
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        },
+        {
+          "status": 200,
+          "path": "/",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 188,
+          "lcp": 188,
+          "tti": 195.1,
+          "bytes": {
+            "html": {
+              "transfer": 7401,
+              "decoded": 61600
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 1243
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 4
+        }
+      ]
+    },
+    {
+      "target": "v1-spa",
+      "url": "http://localhost:9101",
+      "path": "/transactions",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 150.8999999910593
+        },
+        "fcp": {
+          "p50": 1244,
+          "p95": 1248
+        },
+        "lcp": {
+          "p50": 1244,
+          "p95": 1248
+        },
+        "tti": {
+          "p50": 1234.4,
+          "p95": 1238.1
+        },
+        "paintFromTtfb": {
+          "p50": 1093.2000000029802,
+          "p95": 1097.3999999910593
+        },
+        "ttiFromTtfb": {
+          "p50": 1083.5000000089408,
+          "p95": 1087.3999999970197
+        },
+        "requests": {
+          "p50": 3,
+          "p95": 3
+        },
+        "htmlTransferKb": {
+          "p50": 0.7041015625,
+          "p95": 0.7041015625
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 64.0283203125,
+          "p95": 64.0283203125
+        },
+        "jsDecodedKb": {
+          "p50": 238.09765625,
+          "p95": 238.09765625
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.8999999910593,
+          "fcp": 1244,
+          "lcp": 1244,
+          "tti": 1234.4,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 1248,
+          "lcp": 1248,
+          "tti": 1238.1,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.6000000089407,
+          "fcp": 1248,
+          "lcp": 1248,
+          "tti": 1236,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 1244,
+          "lcp": 1244,
+          "tti": 1232.9,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 1228,
+          "lcp": 1228,
+          "tti": 1216.9,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        }
+      ]
+    },
+    {
+      "target": "v1-spa",
+      "url": "http://localhost:9101",
+      "path": "/transactions",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.80000001192093,
+          "p95": 151.20000000298023
+        },
+        "fcp": {
+          "p50": 616,
+          "p95": 656
+        },
+        "lcp": {
+          "p50": 616,
+          "p95": 656
+        },
+        "tti": {
+          "p50": 612.1,
+          "p95": 652.9
+        },
+        "paintFromTtfb": {
+          "p50": 465.19999998807907,
+          "p95": 504.8999999910593
+        },
+        "ttiFromTtfb": {
+          "p50": 461.2999999880791,
+          "p95": 501.7999999910593
+        },
+        "requests": {
+          "p50": 3,
+          "p95": 3
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 238.09765625,
+          "p95": 238.09765625
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 616,
+          "lcp": 616,
+          "tti": 612.1,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 151.1000000089407,
+          "fcp": 656,
+          "lcp": 656,
+          "tti": 652.9,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 628,
+          "lcp": 628,
+          "tti": 624.7,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 151.20000000298023,
+          "fcp": 604,
+          "lcp": 604,
+          "tti": 601,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 592,
+          "lcp": 592,
+          "tti": 588.8,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        }
+      ]
+    },
+    {
+      "target": "v1-astro",
+      "url": "http://localhost:9102",
+      "path": "/transactions",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 150.90000000596046
+        },
+        "fcp": {
+          "p50": 444,
+          "p95": 572
+        },
+        "lcp": {
+          "p50": 444,
+          "p95": 572
+        },
+        "tti": {
+          "p50": 1173.5,
+          "p95": 1284.7
+        },
+        "paintFromTtfb": {
+          "p50": 293.5,
+          "p95": 421.29999999701977
+        },
+        "ttiFromTtfb": {
+          "p50": 1022.7999999970198,
+          "p95": 1134.2
+        },
+        "requests": {
+          "p50": 10,
+          "p95": 10
+        },
+        "htmlTransferKb": {
+          "p50": 19.26953125,
+          "p95": 19.26953125
+        },
+        "htmlDecodedKb": {
+          "p50": 568.876953125,
+          "p95": 568.876953125
+        },
+        "jsTransferKb": {
+          "p50": 64.720703125,
+          "p95": 64.720703125
+        },
+        "jsDecodedKb": {
+          "p50": 225.3134765625,
+          "p95": 225.3134765625
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.5,
+          "fcp": 444,
+          "lcp": 444,
+          "tti": 1284.7,
+          "bytes": {
+            "html": {
+              "transfer": 19732,
+              "decoded": 582530
+            },
+            "js": {
+              "transfer": 66274,
+              "decoded": 230721
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 572,
+          "lcp": 572,
+          "tti": 1162.2,
+          "bytes": {
+            "html": {
+              "transfer": 19732,
+              "decoded": 582530
+            },
+            "js": {
+              "transfer": 66274,
+              "decoded": 230721
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 404,
+          "lcp": 404,
+          "tti": 1160.6,
+          "bytes": {
+            "html": {
+              "transfer": 19732,
+              "decoded": 582530
+            },
+            "js": {
+              "transfer": 66274,
+              "decoded": 230721
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 444,
+          "lcp": 444,
+          "tti": 1184.5,
+          "bytes": {
+            "html": {
+              "transfer": 19732,
+              "decoded": 582530
+            },
+            "js": {
+              "transfer": 66274,
+              "decoded": 230721
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 460,
+          "lcp": 460,
+          "tti": 1173.5,
+          "bytes": {
+            "html": {
+              "transfer": 19732,
+              "decoded": 582530
+            },
+            "js": {
+              "transfer": 66274,
+              "decoded": 230721
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        }
+      ]
+    },
+    {
+      "target": "v1-astro",
+      "url": "http://localhost:9102",
+      "path": "/transactions",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.69999998807907,
+          "p95": 151
+        },
+        "fcp": {
+          "p50": 312,
+          "p95": 324
+        },
+        "lcp": {
+          "p50": 312,
+          "p95": 324
+        },
+        "tti": {
+          "p50": 804.7,
+          "p95": 847.9
+        },
+        "paintFromTtfb": {
+          "p50": 161.3999999910593,
+          "p95": 173.20000000298023
+        },
+        "ttiFromTtfb": {
+          "p50": 654.000000011921,
+          "p95": 697.1000000029802
+        },
+        "requests": {
+          "p50": 10,
+          "p95": 10
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 568.876953125,
+          "p95": 568.876953125
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 225.3134765625,
+          "p95": 225.3134765625
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.6000000089407,
+          "fcp": 312,
+          "lcp": 312,
+          "tti": 808.5,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 582530
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 230721
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 300,
+          "lcp": 300,
+          "tti": 730.7,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 582530
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 230721
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 324,
+          "lcp": 324,
+          "tti": 847.9,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 582530
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 230721
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 316,
+          "lcp": 316,
+          "tti": 731,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 582530
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 230721
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.69999998807907,
+          "fcp": 308,
+          "lcp": 308,
+          "tti": 804.7,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 582530
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 230721
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        }
+      ]
+    },
+    {
+      "target": "v2-spa",
+      "url": "http://localhost:9201",
+      "path": "/transactions",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 151
+        },
+        "fcp": {
+          "p50": 964,
+          "p95": 968
+        },
+        "lcp": {
+          "p50": 1704,
+          "p95": 1744
+        },
+        "tti": {
+          "p50": 1693.1,
+          "p95": 1732.4
+        },
+        "paintFromTtfb": {
+          "p50": 813.4000000059605,
+          "p95": 817.2999999970198
+        },
+        "ttiFromTtfb": {
+          "p50": 1542.3999999970197,
+          "p95": 1581.8000000059606
+        },
+        "requests": {
+          "p50": 5,
+          "p95": 5
+        },
+        "htmlTransferKb": {
+          "p50": 0.7041015625,
+          "p95": 0.7041015625
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 63.1396484375,
+          "p95": 63.1396484375
+        },
+        "jsDecodedKb": {
+          "p50": 236.76953125,
+          "p95": 236.76953125
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 32.81640625,
+          "p95": 32.81640625
+        },
+        "apiDecodedKb": {
+          "p50": 293.1904296875,
+          "p95": 293.1904296875
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 968,
+          "lcp": 1696,
+          "tti": 1682.3,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 33604,
+              "decoded": 300227
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 964,
+          "lcp": 1696,
+          "tti": 1683.9,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 33604,
+              "decoded": 300227
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 964,
+          "lcp": 1736,
+          "tti": 1721.8,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 33604,
+              "decoded": 300227
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 964,
+          "lcp": 1744,
+          "tti": 1732.4,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 33604,
+              "decoded": 300227
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 968,
+          "lcp": 1704,
+          "tti": 1693.1,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 33604,
+              "decoded": 300227
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        }
+      ]
+    },
+    {
+      "target": "v2-spa",
+      "url": "http://localhost:9201",
+      "path": "/transactions",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 151
+        },
+        "fcp": {
+          "p50": 392,
+          "p95": 412
+        },
+        "lcp": {
+          "p50": 1116,
+          "p95": 1140
+        },
+        "tti": {
+          "p50": 1110.9,
+          "p95": 1135.7
+        },
+        "paintFromTtfb": {
+          "p50": 241.30000001192093,
+          "p95": 261
+        },
+        "ttiFromTtfb": {
+          "p50": 960.1999999970199,
+          "p95": 985.000000011921
+        },
+        "requests": {
+          "p50": 5,
+          "p95": 5
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 236.76953125,
+          "p95": 236.76953125
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 32.81640625,
+          "p95": 32.81640625
+        },
+        "apiDecodedKb": {
+          "p50": 293.1904296875,
+          "p95": 293.1904296875
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.69999998807907,
+          "fcp": 392,
+          "lcp": 1140,
+          "tti": 1135.7,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 33604,
+              "decoded": 300227
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 412,
+          "lcp": 1112,
+          "tti": 1107.5,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 33604,
+              "decoded": 300227
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 388,
+          "lcp": 1116,
+          "tti": 1110.9,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 33604,
+              "decoded": 300227
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 380,
+          "lcp": 1076,
+          "tti": 1071.2,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 33604,
+              "decoded": 300227
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.69999998807907,
+          "fcp": 408,
+          "lcp": 1120,
+          "tti": 1116.6,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 33604,
+              "decoded": 300227
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        }
+      ]
+    },
+    {
+      "target": "v2-astro",
+      "url": "http://localhost:9202",
+      "path": "/transactions",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.79999999701977,
+          "p95": 150.80000001192093
+        },
+        "fcp": {
+          "p50": 416,
+          "p95": 432
+        },
+        "lcp": {
+          "p50": 500,
+          "p95": 576
+        },
+        "tti": {
+          "p50": 1390.6,
+          "p95": 1471.8
+        },
+        "paintFromTtfb": {
+          "p50": 265.29999999701977,
+          "p95": 281.20000000298023
+        },
+        "ttiFromTtfb": {
+          "p50": 1239.799999988079,
+          "p95": 1321.0000000029802
+        },
+        "requests": {
+          "p50": 11,
+          "p95": 11
+        },
+        "htmlTransferKb": {
+          "p50": 61.0537109375,
+          "p95": 61.0556640625
+        },
+        "htmlDecodedKb": {
+          "p50": 1158.5009765625,
+          "p95": 1158.5009765625
+        },
+        "jsTransferKb": {
+          "p50": 63.703125,
+          "p95": 63.703125
+        },
+        "jsDecodedKb": {
+          "p50": 221.8408203125,
+          "p95": 221.8408203125
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 412,
+          "lcp": 476,
+          "tti": 1390.6,
+          "bytes": {
+            "html": {
+              "transfer": 62518,
+              "decoded": 1186305
+            },
+            "js": {
+              "transfer": 65232,
+              "decoded": 227165
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 11
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 432,
+          "lcp": 576,
+          "tti": 1471.8,
+          "bytes": {
+            "html": {
+              "transfer": 62520,
+              "decoded": 1186305
+            },
+            "js": {
+              "transfer": 65232,
+              "decoded": 227165
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 11
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.6000000089407,
+          "fcp": 416,
+          "lcp": 500,
+          "tti": 1396,
+          "bytes": {
+            "html": {
+              "transfer": 62517,
+              "decoded": 1186305
+            },
+            "js": {
+              "transfer": 65232,
+              "decoded": 227165
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 11
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 412,
+          "lcp": 524,
+          "tti": 1302.9,
+          "bytes": {
+            "html": {
+              "transfer": 62519,
+              "decoded": 1186305
+            },
+            "js": {
+              "transfer": 65232,
+              "decoded": 227165
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 11
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 416,
+          "lcp": 476,
+          "tti": 1355.5,
+          "bytes": {
+            "html": {
+              "transfer": 62521,
+              "decoded": 1186305
+            },
+            "js": {
+              "transfer": 65232,
+              "decoded": 227165
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 11
+        }
+      ]
+    },
+    {
+      "target": "v2-astro",
+      "url": "http://localhost:9202",
+      "path": "/transactions",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.80000001192093,
+          "p95": 153.3999999910593
+        },
+        "fcp": {
+          "p50": 216,
+          "p95": 232
+        },
+        "lcp": {
+          "p50": 372,
+          "p95": 424
+        },
+        "tti": {
+          "p50": 864.8,
+          "p95": 886.5
+        },
+        "paintFromTtfb": {
+          "p50": 65.29999999701977,
+          "p95": 80.90000000596046
+        },
+        "ttiFromTtfb": {
+          "p50": 714.0000000029802,
+          "p95": 735.4000000059605
+        },
+        "requests": {
+          "p50": 11,
+          "p95": 11
+        },
+        "htmlTransferKb": {
+          "p50": 61.0537109375,
+          "p95": 61.0556640625
+        },
+        "htmlDecodedKb": {
+          "p50": 1158.5009765625,
+          "p95": 1158.5009765625
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 221.8408203125,
+          "p95": 221.8408203125
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 212,
+          "lcp": 424,
+          "tti": 877.7,
+          "bytes": {
+            "html": {
+              "transfer": 62518,
+              "decoded": 1186305
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 227165
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 11
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 151.09999999403954,
+          "fcp": 232,
+          "lcp": 372,
+          "tti": 886.5,
+          "bytes": {
+            "html": {
+              "transfer": 62520,
+              "decoded": 1186305
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 227165
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 11
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 153.3999999910593,
+          "fcp": 208,
+          "lcp": 396,
+          "tti": 854.8,
+          "bytes": {
+            "html": {
+              "transfer": 62517,
+              "decoded": 1186305
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 227165
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 11
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 228,
+          "lcp": 372,
+          "tti": 864.8,
+          "bytes": {
+            "html": {
+              "transfer": 62519,
+              "decoded": 1186305
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 227165
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 11
+        },
+        {
+          "status": 200,
+          "path": "/transactions",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 216,
+          "lcp": 368,
+          "tti": 835.2,
+          "bytes": {
+            "html": {
+              "transfer": 62521,
+              "decoded": 1186305
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 227165
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 11
+        }
+      ]
+    },
+    {
+      "target": "v1-spa",
+      "url": "http://localhost:9101",
+      "path": "/transactions-static",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "NOT MEASURED",
+      "reason": "page not served: / answered with another page"
+    },
+    {
+      "target": "v1-spa",
+      "url": "http://localhost:9101",
+      "path": "/transactions-static",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "NOT MEASURED",
+      "reason": "page not served: / answered with another page"
+    },
+    {
+      "target": "v1-astro",
+      "url": "http://localhost:9102",
+      "path": "/transactions-static",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "NOT MEASURED",
+      "reason": "page not served: /transactions-static answered with another page"
+    },
+    {
+      "target": "v1-astro",
+      "url": "http://localhost:9102",
+      "path": "/transactions-static",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "NOT MEASURED",
+      "reason": "page not served: /transactions-static answered with another page"
+    },
+    {
+      "target": "v2-spa",
+      "url": "http://localhost:9201",
+      "path": "/transactions-static",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "NOT MEASURED",
+      "reason": "page not served: / answered with another page"
+    },
+    {
+      "target": "v2-spa",
+      "url": "http://localhost:9201",
+      "path": "/transactions-static",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "NOT MEASURED",
+      "reason": "page not served: / answered with another page"
+    },
+    {
+      "target": "v2-astro",
+      "url": "http://localhost:9202",
+      "path": "/transactions-static",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.80000001192093,
+          "p95": 150.90000000596046
+        },
+        "fcp": {
+          "p50": 480,
+          "p95": 492
+        },
+        "lcp": {
+          "p50": 480,
+          "p95": 492
+        },
+        "tti": {
+          "p50": 1150,
+          "p95": 1192.4
+        },
+        "paintFromTtfb": {
+          "p50": 329.19999998807907,
+          "p95": 341.29999999701977
+        },
+        "ttiFromTtfb": {
+          "p50": 999.1999999880791,
+          "p95": 1041.6999999970199
+        },
+        "requests": {
+          "p50": 10,
+          "p95": 10
+        },
+        "htmlTransferKb": {
+          "p50": 62.275390625,
+          "p95": 62.2763671875
+        },
+        "htmlDecodedKb": {
+          "p50": 778.1337890625,
+          "p95": 778.1337890625
+        },
+        "jsTransferKb": {
+          "p50": 63.0400390625,
+          "p95": 63.0400390625
+        },
+        "jsDecodedKb": {
+          "p50": 220.630859375,
+          "p95": 220.630859375
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transactions-static",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 484,
+          "lcp": 484,
+          "tti": 1140.2,
+          "bytes": {
+            "html": {
+              "transfer": 63771,
+              "decoded": 796809
+            },
+            "js": {
+              "transfer": 64553,
+              "decoded": 225926
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions-static",
+          "found": true,
+          "ttfb": 150.80000001192093,
+          "fcp": 480,
+          "lcp": 480,
+          "tti": 1150,
+          "bytes": {
+            "html": {
+              "transfer": 63770,
+              "decoded": 796809
+            },
+            "js": {
+              "transfer": 64553,
+              "decoded": 225926
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions-static",
+          "found": true,
+          "ttfb": 150.6000000089407,
+          "fcp": 476,
+          "lcp": 476,
+          "tti": 1159.3,
+          "bytes": {
+            "html": {
+              "transfer": 63770,
+              "decoded": 796809
+            },
+            "js": {
+              "transfer": 64553,
+              "decoded": 225926
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions-static",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 476,
+          "lcp": 476,
+          "tti": 1112.1,
+          "bytes": {
+            "html": {
+              "transfer": 63769,
+              "decoded": 796809
+            },
+            "js": {
+              "transfer": 64553,
+              "decoded": 225926
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions-static",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 492,
+          "lcp": 492,
+          "tti": 1192.4,
+          "bytes": {
+            "html": {
+              "transfer": 63769,
+              "decoded": 796809
+            },
+            "js": {
+              "transfer": 64553,
+              "decoded": 225926
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        }
+      ]
+    },
+    {
+      "target": "v2-astro",
+      "url": "http://localhost:9202",
+      "path": "/transactions-static",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.69999998807907,
+          "p95": 151.09999999403954
+        },
+        "fcp": {
+          "p50": 252,
+          "p95": 260
+        },
+        "lcp": {
+          "p50": 252,
+          "p95": 260
+        },
+        "tti": {
+          "p50": 721.5,
+          "p95": 738.5
+        },
+        "paintFromTtfb": {
+          "p50": 101.30000001192093,
+          "p95": 109.3999999910593
+        },
+        "ttiFromTtfb": {
+          "p50": 570.8000000119209,
+          "p95": 587.4000000059605
+        },
+        "requests": {
+          "p50": 10,
+          "p95": 10
+        },
+        "htmlTransferKb": {
+          "p50": 62.275390625,
+          "p95": 62.2763671875
+        },
+        "htmlDecodedKb": {
+          "p50": 778.1337890625,
+          "p95": 778.1337890625
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 220.630859375,
+          "p95": 220.630859375
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transactions-static",
+          "found": true,
+          "ttfb": 150.6000000089407,
+          "fcp": 260,
+          "lcp": 260,
+          "tti": 734.1,
+          "bytes": {
+            "html": {
+              "transfer": 63771,
+              "decoded": 796809
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 225926
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions-static",
+          "found": true,
+          "ttfb": 151.09999999403954,
+          "fcp": 252,
+          "lcp": 252,
+          "tti": 665.9,
+          "bytes": {
+            "html": {
+              "transfer": 63770,
+              "decoded": 796809
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 225926
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions-static",
+          "found": true,
+          "ttfb": 151.09999999403954,
+          "fcp": 260,
+          "lcp": 260,
+          "tti": 738.5,
+          "bytes": {
+            "html": {
+              "transfer": 63770,
+              "decoded": 796809
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 225926
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions-static",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 244,
+          "lcp": 244,
+          "tti": 667.9,
+          "bytes": {
+            "html": {
+              "transfer": 63769,
+              "decoded": 796809
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 225926
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transactions-static",
+          "found": true,
+          "ttfb": 150.69999998807907,
+          "fcp": 252,
+          "lcp": 252,
+          "tti": 721.5,
+          "bytes": {
+            "html": {
+              "transfer": 63769,
+              "decoded": 796809
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 225926
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        }
+      ]
+    },
+    {
+      "target": "v1-spa",
+      "url": "http://localhost:9101",
+      "path": "/transfer",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.79999999701977,
+          "p95": 150.79999999701977
+        },
+        "fcp": {
+          "p50": 816,
+          "p95": 980
+        },
+        "lcp": {
+          "p50": 816,
+          "p95": 980
+        },
+        "tti": {
+          "p50": 798.8,
+          "p95": 970.7
+        },
+        "paintFromTtfb": {
+          "p50": 665.2000000029802,
+          "p95": 829.2000000029802
+        },
+        "ttiFromTtfb": {
+          "p50": 648.0999999970197,
+          "p95": 819.9000000029803
+        },
+        "requests": {
+          "p50": 3,
+          "p95": 3
+        },
+        "htmlTransferKb": {
+          "p50": 0.7041015625,
+          "p95": 0.7041015625
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 64.0283203125,
+          "p95": 64.0283203125
+        },
+        "jsDecodedKb": {
+          "p50": 238.09765625,
+          "p95": 238.09765625
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 980,
+          "lcp": 980,
+          "tti": 970.7,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 820,
+          "lcp": 820,
+          "tti": 798.8,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 800,
+          "lcp": 800,
+          "tti": 789.4,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 816,
+          "lcp": 816,
+          "tti": 807,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 812,
+          "lcp": 812,
+          "tti": 795.7,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 65565,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        }
+      ]
+    },
+    {
+      "target": "v1-spa",
+      "url": "http://localhost:9101",
+      "path": "/transfer",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.79999999701977,
+          "p95": 151.19999998807907
+        },
+        "fcp": {
+          "p50": 212,
+          "p95": 212
+        },
+        "lcp": {
+          "p50": 212,
+          "p95": 212
+        },
+        "tti": {
+          "p50": 191,
+          "p95": 195.6
+        },
+        "paintFromTtfb": {
+          "p50": 61.20000000298023,
+          "p95": 61.29999999701977
+        },
+        "ttiFromTtfb": {
+          "p50": 40.20000000298023,
+          "p95": 44.89999999701976
+        },
+        "requests": {
+          "p50": 3,
+          "p95": 3
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 238.09765625,
+          "p95": 238.09765625
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 212,
+          "lcp": 212,
+          "tti": 195.6,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 212,
+          "lcp": 212,
+          "tti": 186.1,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 212,
+          "lcp": 212,
+          "tti": 191,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 151.19999998807907,
+          "fcp": 208,
+          "lcp": 208,
+          "tti": 193,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.79999999701977,
+          "fcp": 208,
+          "lcp": 208,
+          "tti": 190.2,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 243812
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 3
+        }
+      ]
+    },
+    {
+      "target": "v1-astro",
+      "url": "http://localhost:9102",
+      "path": "/transfer",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.90000000596046,
+          "p95": 151.1000000089407
+        },
+        "fcp": {
+          "p50": 412,
+          "p95": 416
+        },
+        "lcp": {
+          "p50": 412,
+          "p95": 416
+        },
+        "tti": {
+          "p50": 919.1,
+          "p95": 921.6
+        },
+        "paintFromTtfb": {
+          "p50": 261.29999999701977,
+          "p95": 265
+        },
+        "ttiFromTtfb": {
+          "p50": 768.1999999940396,
+          "p95": 770.6
+        },
+        "requests": {
+          "p50": 10,
+          "p95": 10
+        },
+        "htmlTransferKb": {
+          "p50": 2.9482421875,
+          "p95": 2.9482421875
+        },
+        "htmlDecodedKb": {
+          "p50": 7.7734375,
+          "p95": 7.7734375
+        },
+        "jsTransferKb": {
+          "p50": 65.1494140625,
+          "p95": 65.1494140625
+        },
+        "jsDecodedKb": {
+          "p50": 225.8056640625,
+          "p95": 225.8056640625
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 412,
+          "lcp": 412,
+          "tti": 918.4,
+          "bytes": {
+            "html": {
+              "transfer": 3019,
+              "decoded": 7960
+            },
+            "js": {
+              "transfer": 66713,
+              "decoded": 231225
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 412,
+          "lcp": 412,
+          "tti": 913.3,
+          "bytes": {
+            "html": {
+              "transfer": 3019,
+              "decoded": 7960
+            },
+            "js": {
+              "transfer": 66713,
+              "decoded": 231225
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 408,
+          "lcp": 408,
+          "tti": 919.1,
+          "bytes": {
+            "html": {
+              "transfer": 3019,
+              "decoded": 7960
+            },
+            "js": {
+              "transfer": 66713,
+              "decoded": 231225
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 151.1000000089407,
+          "fcp": 416,
+          "lcp": 416,
+          "tti": 920.5,
+          "bytes": {
+            "html": {
+              "transfer": 3019,
+              "decoded": 7960
+            },
+            "js": {
+              "transfer": 66713,
+              "decoded": 231225
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 416,
+          "lcp": 416,
+          "tti": 921.6,
+          "bytes": {
+            "html": {
+              "transfer": 3019,
+              "decoded": 7960
+            },
+            "js": {
+              "transfer": 66713,
+              "decoded": 231225
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        }
+      ]
+    },
+    {
+      "target": "v1-astro",
+      "url": "http://localhost:9102",
+      "path": "/transfer",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "localStorage",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.69999998807907,
+          "p95": 151.1000000089407
+        },
+        "fcp": {
+          "p50": 192,
+          "p95": 200
+        },
+        "lcp": {
+          "p50": 192,
+          "p95": 200
+        },
+        "tti": {
+          "p50": 198.4,
+          "p95": 201.8
+        },
+        "paintFromTtfb": {
+          "p50": 41.30000001192093,
+          "p95": 49.099999994039536
+        },
+        "ttiFromTtfb": {
+          "p50": 47.80000000596047,
+          "p95": 51.200000005960476
+        },
+        "requests": {
+          "p50": 10,
+          "p95": 10
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 7.7734375,
+          "p95": 7.7734375
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 225.8056640625,
+          "p95": 225.8056640625
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 200,
+          "lcp": 200,
+          "tti": 200.2,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 7960
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 231225
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.69999998807907,
+          "fcp": 192,
+          "lcp": 192,
+          "tti": 197.6,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 7960
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 231225
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 196,
+          "lcp": 196,
+          "tti": 201.8,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 7960
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 231225
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 184,
+          "lcp": 184,
+          "tti": 198.4,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 7960
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 231225
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 151.1000000089407,
+          "fcp": 184,
+          "lcp": 184,
+          "tti": 195.1,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 7960
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 231225
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        }
+      ]
+    },
+    {
+      "target": "v2-spa",
+      "url": "http://localhost:9201",
+      "path": "/transfer",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.90000000596046,
+          "p95": 151.69999998807907
+        },
+        "fcp": {
+          "p50": 972,
+          "p95": 976
+        },
+        "lcp": {
+          "p50": 1100,
+          "p95": 1108
+        },
+        "tti": {
+          "p50": 1088.2,
+          "p95": 1101.5
+        },
+        "paintFromTtfb": {
+          "p50": 821.0999999940395,
+          "p95": 825.0999999940395
+        },
+        "ttiFromTtfb": {
+          "p50": 936.500000011921,
+          "p95": 950.5999999940395
+        },
+        "requests": {
+          "p50": 5,
+          "p95": 5
+        },
+        "htmlTransferKb": {
+          "p50": 0.7041015625,
+          "p95": 0.7041015625
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 63.1396484375,
+          "p95": 63.1396484375
+        },
+        "jsDecodedKb": {
+          "p50": 236.76953125,
+          "p95": 236.76953125
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 1.013671875,
+          "p95": 1.013671875
+        },
+        "apiDecodedKb": {
+          "p50": 0.427734375,
+          "p95": 0.427734375
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 976,
+          "lcp": 1108,
+          "tti": 1101.5,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 1038,
+              "decoded": 438
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 976,
+          "lcp": 1104,
+          "tti": 1097.3,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 1038,
+              "decoded": 438
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 972,
+          "lcp": 1100,
+          "tti": 1076.1,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 1038,
+              "decoded": 438
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 948,
+          "lcp": 1080,
+          "tti": 1076.9,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 1038,
+              "decoded": 438
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 151.69999998807907,
+          "fcp": 960,
+          "lcp": 1092,
+          "tti": 1088.2,
+          "bytes": {
+            "html": {
+              "transfer": 721,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 64655,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 1038,
+              "decoded": 438
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        }
+      ]
+    },
+    {
+      "target": "v2-spa",
+      "url": "http://localhost:9201",
+      "path": "/transfer",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 150.90000000596046
+        },
+        "fcp": {
+          "p50": 360,
+          "p95": 364
+        },
+        "lcp": {
+          "p50": 524,
+          "p95": 532
+        },
+        "tti": {
+          "p50": 512.9,
+          "p95": 524.4
+        },
+        "paintFromTtfb": {
+          "p50": 209.09999999403954,
+          "p95": 213.29999999701977
+        },
+        "ttiFromTtfb": {
+          "p50": 362.2000000119209,
+          "p95": 373.69999999701975
+        },
+        "requests": {
+          "p50": 5,
+          "p95": 5
+        },
+        "htmlTransferKb": {
+          "p50": 0.29296875,
+          "p95": 0.29296875
+        },
+        "htmlDecodedKb": {
+          "p50": 0.4111328125,
+          "p95": 0.4111328125
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 236.76953125,
+          "p95": 236.76953125
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 1.013671875,
+          "p95": 1.013671875
+        },
+        "apiDecodedKb": {
+          "p50": 0.427734375,
+          "p95": 0.427734375
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 364,
+          "lcp": 512,
+          "tti": 507.9,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 1038,
+              "decoded": 438
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 364,
+          "lcp": 532,
+          "tti": 524.4,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 1038,
+              "decoded": 438
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.69999998807907,
+          "fcp": 356,
+          "lcp": 524,
+          "tti": 512.9,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 1038,
+              "decoded": 438
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 356,
+          "lcp": 516,
+          "tti": 510,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 1038,
+              "decoded": 438
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.90000000596046,
+          "fcp": 360,
+          "lcp": 524,
+          "tti": 520.9,
+          "bytes": {
+            "html": {
+              "transfer": 300,
+              "decoded": 421
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 242452
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 1038,
+              "decoded": 438
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 5
+        }
+      ]
+    },
+    {
+      "target": "v2-astro",
+      "url": "http://localhost:9202",
+      "path": "/transfer",
+      "scenario": "cold",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 151
+        },
+        "fcp": {
+          "p50": 420,
+          "p95": 436
+        },
+        "lcp": {
+          "p50": 420,
+          "p95": 436
+        },
+        "tti": {
+          "p50": 932.5,
+          "p95": 937.3
+        },
+        "paintFromTtfb": {
+          "p50": 269.29999999701977,
+          "p95": 285
+        },
+        "ttiFromTtfb": {
+          "p50": 781.7999999970198,
+          "p95": 786.5999999970197
+        },
+        "requests": {
+          "p50": 10,
+          "p95": 10
+        },
+        "htmlTransferKb": {
+          "p50": 3.419921875,
+          "p95": 3.4228515625
+        },
+        "htmlDecodedKb": {
+          "p50": 7.5615234375,
+          "p95": 7.5625
+        },
+        "jsTransferKb": {
+          "p50": 63.287109375,
+          "p95": 63.287109375
+        },
+        "jsDecodedKb": {
+          "p50": 221.251953125,
+          "p95": 221.251953125
+        },
+        "cssTransferKb": {
+          "p50": 2.56640625,
+          "p95": 2.56640625
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 432,
+          "lcp": 432,
+          "tti": 930,
+          "bytes": {
+            "html": {
+              "transfer": 3499,
+              "decoded": 7742
+            },
+            "js": {
+              "transfer": 64806,
+              "decoded": 226562
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 420,
+          "lcp": 420,
+          "tti": 932.5,
+          "bytes": {
+            "html": {
+              "transfer": 3505,
+              "decoded": 7744
+            },
+            "js": {
+              "transfer": 64806,
+              "decoded": 226562
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 436,
+          "lcp": 436,
+          "tti": 936.1,
+          "bytes": {
+            "html": {
+              "transfer": 3505,
+              "decoded": 7742
+            },
+            "js": {
+              "transfer": 64806,
+              "decoded": 226562
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 408,
+          "lcp": 408,
+          "tti": 909.6,
+          "bytes": {
+            "html": {
+              "transfer": 3500,
+              "decoded": 7743
+            },
+            "js": {
+              "transfer": 64806,
+              "decoded": 226562
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 420,
+          "lcp": 420,
+          "tti": 937.3,
+          "bytes": {
+            "html": {
+              "transfer": 3502,
+              "decoded": 7743
+            },
+            "js": {
+              "transfer": 64806,
+              "decoded": 226562
+            },
+            "css": {
+              "transfer": 2628,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        }
+      ]
+    },
+    {
+      "target": "v2-astro",
+      "url": "http://localhost:9202",
+      "path": "/transfer",
+      "scenario": "warm",
+      "throttle": "4g",
+      "auth": "cookie",
+      "status": "measured",
+      "n": 5,
+      "metrics": {
+        "ttfb": {
+          "p50": 150.70000000298023,
+          "p95": 151
+        },
+        "fcp": {
+          "p50": 196,
+          "p95": 204
+        },
+        "lcp": {
+          "p50": 196,
+          "p95": 204
+        },
+        "tti": {
+          "p50": 188.6,
+          "p95": 194.5
+        },
+        "paintFromTtfb": {
+          "p50": 45.29999999701977,
+          "p95": 53
+        },
+        "ttiFromTtfb": {
+          "p50": 37.90000001192092,
+          "p95": 43.900000005960464
+        },
+        "requests": {
+          "p50": 10,
+          "p95": 10
+        },
+        "htmlTransferKb": {
+          "p50": 3.419921875,
+          "p95": 3.4228515625
+        },
+        "htmlDecodedKb": {
+          "p50": 7.5615234375,
+          "p95": 7.5625
+        },
+        "jsTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "jsDecodedKb": {
+          "p50": 221.251953125,
+          "p95": 221.251953125
+        },
+        "cssTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "cssDecodedKb": {
+          "p50": 8.7138671875,
+          "p95": 8.7138671875
+        },
+        "apiTransferKb": {
+          "p50": 0,
+          "p95": 0
+        },
+        "apiDecodedKb": {
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "samples": [
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 204,
+          "lcp": 204,
+          "tti": 184.7,
+          "bytes": {
+            "html": {
+              "transfer": 3499,
+              "decoded": 7742
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 226562
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.59999999403954,
+          "fcp": 200,
+          "lcp": 200,
+          "tti": 194.5,
+          "bytes": {
+            "html": {
+              "transfer": 3505,
+              "decoded": 7744
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 226562
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 151,
+          "fcp": 196,
+          "lcp": 196,
+          "tti": 187.9,
+          "bytes": {
+            "html": {
+              "transfer": 3505,
+              "decoded": 7742
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 226562
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.69999998807907,
+          "fcp": 188,
+          "lcp": 188,
+          "tti": 188.6,
+          "bytes": {
+            "html": {
+              "transfer": 3500,
+              "decoded": 7743
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 226562
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        },
+        {
+          "status": 200,
+          "path": "/transfer",
+          "found": true,
+          "ttfb": 150.70000000298023,
+          "fcp": 196,
+          "lcp": 196,
+          "tti": 189.9,
+          "bytes": {
+            "html": {
+              "transfer": 3502,
+              "decoded": 7743
+            },
+            "js": {
+              "transfer": 0,
+              "decoded": 226562
+            },
+            "css": {
+              "transfer": 0,
+              "decoded": 8923
+            },
+            "api": {
+              "transfer": 0,
+              "decoded": 0
+            },
+            "other": {
+              "transfer": 0,
+              "decoded": 0
+            }
+          },
+          "requests": 10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+== restore 2026-11-30T10:42:41-05:00
+pid=243058 restored nice=0 cpus=0-95
+pid=1181558 restored nice=19 cpus=48-95
+pid=1181687 restored nice=19 cpus=48-95
+pid=1566070 restored nice=0 cpus=0-95
+pid=1575851 restored nice=0 cpus=0-95
+pid=1575972 restored nice=0 cpus=0-95
+pid=1766784 restored nice=0 cpus=0-95
+pid=1766925 restored nice=0 cpus=0-95
+pid=2429933 restored nice=0 cpus=0-95
+pid=2653224 restored nice=0 cpus=0-95
+pid=2876352 restored nice=0 cpus=0-95
+pid=2894519 restored nice=0 cpus=0-95
+pid=3705872 gone (exited during the measurement)
+pid=3863864 restored nice=0 cpus=0-95

@@ -1,0 +1,59 @@
+
+Running 1 test using 1 worker
+
+luxel cluster: <ref *1> Error: spawnSync docker ENOENT
+    at Object.spawnSync (node:internal/child_process:1175:20)
+    at spawnSync (node:child_process:976:24)
+    at execFileSync (node:child_process:1019:15)
+    at startCaddy (file:///work/luxel/tests/cluster/infra.mjs:99:3)
+    at startCluster (file:///work/luxel/tests/cluster/infra.mjs:133:17)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'spawnSync docker',
+  path: 'docker',
+  spawnargs: [
+    'run',
+    '-d',
+    '--rm',
+    '--name',
+    'luxel-caddy-9992-473097',
+    '--add-host',
+    'host.docker.internal:host-gateway',
+    '-p',
+    '127.0.0.1:9992:9992',
+    '-v',
+    '/tmp/luxel-caddy-YVVedP/Caddyfile:/etc/caddy/Caddyfile:ro',
+    'caddy:2-alpine'
+  ],
+  error: [Circular *1],
+  status: null,
+  signal: null,
+  output: null,
+  pid: 0,
+  stdout: undefined,
+  stderr: undefined
+}
+  ✘  1 tests/e2e/sprint8.spec.mjs:165:1 › H-CSS-CRITICAL: the views whose CSS does not fit the inline budget (guide, transactions, under 4 096 raw bytes) paint with the inlined critical CSS exactly as with their whole CSS; nothing moves when the rest arrives (0ms)
+
+
+  1) tests/e2e/sprint8.spec.mjs:165:1 › H-CSS-CRITICAL: the views whose CSS does not fit the inline budget (guide, transactions, under 4 096 raw bytes) paint with the inlined critical CSS exactly as with their whole CSS; nothing moves when the rest arrives 
+
+    Error: main did not start
+
+      70 |     await new Promise((r) => setTimeout(r, 100));
+      71 |   }
+    > 72 |   throw new Error(`${name} did not start`);
+         |         ^
+      73 | }
+      74 |
+      75 | test.beforeAll(async () => {
+        at healthy (/work/luxel/tests/e2e/sprint8.spec.mjs:72:9)
+        at /work/luxel/tests/e2e/sprint8.spec.mjs:79:3
+
+    Error Context: test-results/sprint8-H-CSS-CRITICAL-the-046de-moves-when-the-rest-arrives/error-context.md
+
+    Error Context: test-results/sprint8-H-CSS-CRITICAL-the-046de-moves-when-the-rest-arrives/error-context.md
+
+  1 failed
+    tests/e2e/sprint8.spec.mjs:165:1 › H-CSS-CRITICAL: the views whose CSS does not fit the inline budget (guide, transactions, under 4 096 raw bytes) paint with the inlined critical CSS exactly as with their whole CSS; nothing moves when the rest arrives 

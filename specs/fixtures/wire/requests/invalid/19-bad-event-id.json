@@ -1,0 +1,18 @@
+{
+  "description": "eventId too short",
+  "migratedFrom": "invalid/19-bad-event-id.json (0.5 EventRequest)",
+  "message": [
+    "0.6.0",
+    "transfer",
+    0,
+    "short",
+    3,
+    [
+      "a",
+      "1"
+    ]
+  ],
+  "expect": "event id",
+  "viewToken": "v2.k1.tpa0dx.tpa12x.iuyy70P3ASdyCzEPKTjLYQ",
+  "wire": "0.8: the view token travels in the Avt header (0.8.1; X-Luxel-View in 0.8.0) (viewToken); the body has no token"
+}

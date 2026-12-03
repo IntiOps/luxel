@@ -1,0 +1,40 @@
+
+added 21 packages in 2s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> @luxel/runtime@0.1.0 bundle
+> node build.mjs
+
+module core     luxel-core.c20fb96ded81.js  22.81 KiB raw, 7.92 KiB brotli, 8.71 KiB gzip
+module collection luxel-collection.81c520ecf300.js  1.58 KiB raw, 0.71 KiB brotli, 0.79 KiB gzip
+module forms    luxel-forms.0ece47337212.js  0.20 KiB raw, 0.12 KiB brotli, 0.17 KiB gzip
+module numeric  luxel-numeric.ca87fc8cc0c8.js  0.28 KiB raw, 0.19 KiB brotli, 0.21 KiB gzip
+module canvas   luxel-canvas.910005172e6c.js  18.68 KiB raw, 6.49 KiB brotli, 7.29 KiB gzip
+module bridge   luxel-bridge.789bd912cd90.js  2.97 KiB raw, 1.07 KiB brotli, 1.27 KiB gzip
+module dynamic  luxel-dynamic.94ee9bdf7a46.js  1.75 KiB raw, 0.71 KiB brotli, 0.84 KiB gzip
+module poll     luxel-poll.377709c3d3f7.js  0.12 KiB raw, 0.11 KiB brotli, 0.13 KiB gzip
+module styles   luxel-styles.240ee530331c.js  0.08 KiB raw, 0.07 KiB brotli, 0.10 KiB gzip
+  core (context, runtime, boot)     10.40 KiB raw    3.72 KiB brotli
+  transport                          1.86 KiB raw    0.87 KiB brotli
+  renderer-dom (resume)              3.71 KiB raw    1.41 KiB brotli
+  protocol (what core uses)          0.31 KiB raw    0.14 KiB brotli
+  renderer-canvas                   14.58 KiB raw    4.92 KiB brotli
+  ext render.canvas@1 (grammar)      1.78 KiB raw    0.88 KiB brotli
+  semantic-bridge                    2.83 KiB raw    1.04 KiB brotli
+  dynamic projection                 1.75 KiB raw    0.71 KiB brotli
+  collection (DOM)                   1.58 KiB raw    0.71 KiB brotli
+  forms (DOM)                        0.20 KiB raw    0.12 KiB brotli
+  numeric (DOM)                      0.28 KiB raw    0.19 KiB brotli
+  poll (DOM)                         0.12 KiB raw    0.11 KiB brotli
+  styles (DOM)                       0.08 KiB raw    0.07 KiB brotli
+
+added 273 packages in 6s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+luxel build: 10 views, 68 files → /work/luxel-mut/examples/03-luxel
+PREPARED

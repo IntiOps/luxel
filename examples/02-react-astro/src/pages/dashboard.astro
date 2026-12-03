@@ -1,0 +1,32 @@
+---
+// Scenario B, the dashboard (examples/shared/ledger/SPEC.md): rendered on the server from one
+// ledger read (ledgerOps.dashboard, one statement); the part that changes is a React island that
+// polls GET /api/ledger/dashboard every 5 s (ETag / If-None-Match through the browser's HTTP cache)
+// and re-renders when the version changes.
+// The control build (02-react-astro-css) uses src/streaming/dashboard.astro instead (streaming).
+import '@luxel-examples/app-template/styles.css';
+import '../../../shared/ledger/ledger.css';
+import { LedgerDashboardLive } from '@luxel-examples/app-template/views/LedgerDashboardView';
+import HydrationReport from '../components/HydrationReport.astro';
+import { getLedgerPool, ledgerOps } from '../../../shared/server/ledger.mjs';
+
+const pool = await getLedgerPool();
+if (!pool) return new Response('Almacenamiento no configurado (DATABASE_URL).', { status: 503 });
+const dashboard = await ledgerOps.dashboard(pool, Astro.locals.session.user!.id);
+---
+
+<!doctype html>
+<html lang="es" data-variant="02-react-astro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel · Baseline 2 (React + Astro)</title>
+  </head>
+  <body>
+    <main class="ledger" data-testid="ledger-dashboard">
+      <h1>Panel</h1>
+      <LedgerDashboardLive client:load initial={dashboard} />
+    </main>
+    <HydrationReport />
+  </body>
+</html>

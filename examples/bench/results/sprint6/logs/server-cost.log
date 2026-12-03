@@ -1,0 +1,9 @@
+02-react-astro                       p50 3.385 ms  p95 4.395 ms  CPU 2.56 ms/view  2838 B encoded (6792 B decoded)
+03-aegis-dom [slots]                 p50 2.305 ms  p95 2.999 ms  CPU 1.13 ms/view  2212 B encoded (5469 B decoded)
+03-aegis-dom [sprint5 model]         p50 1.71 ms  p95 2.164 ms  CPU 0.83 ms/view  926 B encoded (2113 B decoded)
+03-aegis-dom device-panel [slots]    p50 2.946 ms  p95 3.463 ms  CPU 1.62 ms/view  2467 B encoded (8965 B decoded)
+02-react-astro                       breakdown p50: send 0.038, session 0.005, query 0.822, compress 0.631, remainder 1.076, total 2.566 ms
+03-aegis-dom [slots]                 breakdown p50: send 0.077, session 0.005, query 1.118, token 0.043, projection 0.06, compress 0.224, remainder 0.095, total 1.634 ms
+03-aegis-dom device-panel [slots]    breakdown p50: send 0.081, session 0.006, query 1.489, token 0.045, projection 0.088, compress 0.243, remainder 0.229, total 2.208 ms
+Aegis p50 / Astro p50 = 0.681 (informative in Sprint 6)
+wrote examples/bench/results/sprint6/server-cost.json

@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "date": "2026-12-02T00:50:59.459Z",
+    "node": "v26.13.1",
+    "npm": "11.20.0"
+  },
+  "steps": [
+    {
+      "name": "create-luxel",
+      "command": "npx --yes --package=<packs>/create-luxel-0.1.0.tgz create-luxel my-app --packages /work/luxel/.packs",
+      "exit": 0,
+      "seconds": 1.1
+    },
+    {
+      "name": "npm install",
+      "command": "npm install --no-audit --no-fund",
+      "exit": 0,
+      "seconds": 5.7
+    },
+    {
+      "name": "npm run build",
+      "command": "npm run build",
+      "exit": 0,
+      "seconds": 0.5
+    },
+    {
+      "name": "npx playwright install chromium",
+      "command": "npx playwright install chromium",
+      "exit": 0,
+      "seconds": 0.8
+    },
+    {
+      "name": "npm run test:e2e",
+      "command": "npm run test:e2e",
+      "exit": 0,
+      "seconds": 3.6
+    }
+  ],
+  "headers": {
+    "page": "/dom/contacts",
+    "status": 200,
+    "loginPage": {
+      "status": 200,
+      "setCookie": null,
+      "cacheControl": "public, no-cache"
+    },
+    "checks": {
+      "CSP": true,
+      "Trusted Types": true,
+      "COOP": true,
+      "CORP": true,
+      "nosniff": true,
+      "frame-ancestors": true,
+      "Referrer-Policy": true,
+      "cookie HttpOnly": true,
+      "cookie Secure": true,
+      "cookie SameSite": true
+    },
+    "count": 10
+  },
+  "asef": {
+    "policy": "asef",
+    "verifiability": "static",
+    "verdict": "pass",
+    "detail": "every served executable is a universal module (hash and content checked)"
+  },
+  "edits": {
+    "changedFiles": []
+  },
+  "check": [
+    "ok",
+    "0",
+    "0"
+  ],
+  "ok": true
+}

@@ -1,0 +1,210 @@
+[
+  {
+    "habit": "a counter in component state",
+    "code": "LUXEL-E003",
+    "at": "src/views/r01-use-state.view.tsx:4:30",
+    "rule": "no-hooks",
+    "message": "\"useState\" is a hook, and @luxel/ui has no hooks: a view has no client state or effects.",
+    "suggestion": "Bind server state with <Text bind=\"...\">, send changes with <Action event=\"...\"> (defineEvent on the server), and declare local transitions in onSuccess."
+  },
+  {
+    "habit": "useEffect to load data after mount",
+    "code": "LUXEL-E003",
+    "at": "src/views/r02-use-effect-fetch.view.tsx:4:27",
+    "rule": "no-hooks",
+    "message": "\"useEffect\" is a React hook. Luxel views run once, at build time, and nothing of them runs in the browser: there is no client state or effect to hook into.",
+    "suggestion": "Data is read on the server before the page leaves: defineLoad in server/events.ts, shown with bind=\"…\". Data that changes on the server later: <Action poll> (polling); after an action: the handler's answer."
+  },
+  {
+    "habit": "onClick that updates state",
+    "code": "LUXEL-E001",
+    "at": "src/views/r03-onclick-logic.view.tsx:8:7",
+    "rule": "no-function-handler",
+    "message": "\"onClick\" on <Action> is a function. Functions never run in the browser in Luxel: there are no event handlers.",
+    "suggestion": "Logic runs on the server: use <Action event=\"...\"> and handle the event with defineEvent. Local presentation changes go in onSuccess (clear, focus)."
+  },
+  {
+    "habit": "a controlled input with onChange",
+    "code": "LUXEL-E001",
+    "at": "src/views/r04-controlled-input.view.tsx:7:7",
+    "rule": "no-function-handler",
+    "message": "\"onChange\" on <Field> is a function. Functions never run in the browser in Luxel: there are no event handlers.",
+    "suggestion": "Logic runs on the server: use <Action event=\"...\"> and handle the event with defineEvent. Local presentation changes go in onSuccess (clear, focus)."
+  },
+  {
+    "habit": "a line total computed in JSX (qty × price)",
+    "code": "LUXEL-E016",
+    "at": "src/views/r05-math-on-item.view.tsx:6:5",
+    "rule": "item-field-misuse",
+    "message": "The item template computes with \"item.qty\" at build time. Items arrive later, in the server state: their fields are placeholders, so arithmetic, conditions, formatting and URLs built from them cannot work here.",
+    "suggestion": "Place the field as it is ({item.qty}). Compute on the server, in defineLoad/defineEvent: a derived value (a line total, a label) is another item field; filtering means the server sends only the items to show; money and dates are money()/date() fields formatted by the server; a link is <Action event=\"…\" param={item.id}> with ctx.navigate() in its handler; a style that depends on the item is state={item.qty} with stateClasses."
+  },
+  {
+    "habit": "fetch the data inside the component",
+    "code": "LUXEL-E052",
+    "at": "src/views/r06-fetch-in-view.view.tsx:6:8",
+    "rule": "data-fetching-in-view",
+    "message": "\"fetch\" in a view. A view runs once, at build time, in Node: there is no request, no user and no browser then, so data cannot be fetched there. Data is server state.",
+    "suggestion": "Declare the data in server/contract.ts, read it in defineLoad (server/events.ts) and show it with bind=\"…\". Anything that changes after the page loads is an <Action event> handled by defineEvent."
+  },
+  {
+    "habit": "map with logic (render only the active items)",
+    "code": "LUXEL-E016",
+    "at": "src/views/r07-conditional-on-item.view.tsx:6:5",
+    "rule": "item-field-misuse",
+    "message": "The item template computes with \"item.active\" at build time. Items arrive later, in the server state: their fields are placeholders, so arithmetic, conditions, formatting and URLs built from them cannot work here.",
+    "suggestion": "Place the field as it is ({item.active}). Compute on the server, in defineLoad/defineEvent: a derived value (a line total, a label) is another item field; filtering means the server sends only the items to show; money and dates are money()/date() fields formatted by the server; a link is <Action event=\"…\" param={item.id}> with ctx.navigate() in its handler; a style that depends on the item is state={item.active} with stateClasses."
+  },
+  {
+    "habit": "an inline style object",
+    "code": "LUXEL-E010",
+    "at": "src/views/r08-inline-style.view.tsx:6:5",
+    "rule": "unknown-prop",
+    "message": "<Text> has no prop \"style\": components take a closed set of props, because the compiled template and the manifest are a closed grammar (no HTML, no inline style, no handler).",
+    "suggestion": "Inline styles are not part of the manifest grammar: use className and your stylesheet."
+  },
+  {
+    "habit": "a link whose href is built from the item",
+    "code": "LUXEL-E016",
+    "at": "src/views/r09-dynamic-href.view.tsx:6:5",
+    "rule": "item-field-misuse",
+    "message": "The item template computes with \"item.id\" at build time. Items arrive later, in the server state: their fields are placeholders, so arithmetic, conditions, formatting and URLs built from them cannot work here.",
+    "suggestion": "Place the field as it is ({item.id}). Compute on the server, in defineLoad/defineEvent: a derived value (a line total, a label) is another item field; filtering means the server sends only the items to show; money and dates are money()/date() fields formatted by the server; a link is <Action event=\"…\" param={item.id}> with ctx.navigate() in its handler; a style that depends on the item is state={item.id} with stateClasses."
+  },
+  {
+    "habit": "a className chosen from the item's data",
+    "code": "LUXEL-E028",
+    "at": "src/views/r10-class-from-item.view.tsx:7:15",
+    "rule": "dynamic-attribute",
+    "message": "\"className\" on <Text> takes an item field: a dynamic attribute outside the closed list.",
+    "suggestion": "Only text ({item.field}), param={item.key} and, on <Text>, state={item.field} with stateClasses come from an item; the rest of an item template is static."
+  },
+  {
+    "habit": "import React",
+    "code": "LUXEL-E002",
+    "at": "src/views/r11-import-react.view.tsx:4:19",
+    "rule": "no-react-import",
+    "message": "Import of \"react\". React (and any client component library) does not exist in an Luxel page: the browser receives a compiled template and the universal runtime, never app code.",
+    "suggestion": "Import components from \"@luxel/ui\" (View, Stack, Row, Text, Field, Action, Collection, Status). Your own helper components and data files are fine."
+  },
+  {
+    "habit": "a plain <button> element",
+    "code": "LUXEL-E004",
+    "at": "src/views/r12-html-button.view.tsx:6:5",
+    "rule": "unknown-component",
+    "message": "<button> is not an Luxel component: there are no HTML elements in a view.",
+    "suggestion": "Use <Action event=\"...\"> for a button that sends a server event."
+  },
+  {
+    "habit": "key on the mapped child instead of itemKey",
+    "code": "LUXEL-E008",
+    "at": "src/views/r13-key-instead-of-itemkey.view.tsx:6:5",
+    "rule": "collection-without-key",
+    "message": "<Collection> has no key: each item needs a stable identity (like React's key).",
+    "suggestion": "Write itemKey=\"id\" (the key the server contract declares)."
+  },
+  {
+    "habit": "dangerouslySetInnerHTML for formatted text",
+    "code": "LUXEL-E010",
+    "at": "src/views/r14-dangerously-set-html.view.tsx:6:5",
+    "rule": "unknown-prop",
+    "message": "<Text> has no prop \"dangerouslySetInnerHTML\": components take a closed set of props, because the compiled template and the manifest are a closed grammar (no HTML, no inline style, no handler).",
+    "suggestion": "HTML never travels in VSA: everything is written as text. Use <Text>."
+  },
+  {
+    "habit": "read the session in the component (next-auth)",
+    "code": "LUXEL-E003",
+    "at": "src/views/r15-use-session.view.tsx:4:28",
+    "rule": "no-hooks",
+    "message": "\"useSession\" is a React hook. Luxel views run once, at build time, and nothing of them runs in the browser: there is no client state or effect to hook into.",
+    "suggestion": "Who may see and do what is declared as policies in server/contract.ts (allow([\"role\"]), publicEvent()) and checked by the gateway; the session is ctx.session in handlers, never in the view."
+  },
+  {
+    "habit": "navigate with useRouter (Next.js)",
+    "code": "LUXEL-E003",
+    "at": "src/views/r16-use-router.view.tsx:4:27",
+    "rule": "no-hooks",
+    "message": "\"useRouter\" is a React hook. Luxel views run once, at build time, and nothing of them runs in the browser: there is no client state or effect to hook into.",
+    "suggestion": "Navigation is the server's: return ctx.navigate(\"<view>\") from the handler of an <Action event=\"…\">; a record's id travels as param={item.id}."
+  },
+  {
+    "habit": "an async server component that awaits its data",
+    "code": "LUXEL-E025",
+    "at": "src/views/r17-async-server-component.view.tsx:5:1",
+    "rule": "async-component",
+    "message": "The view is async (its default export returned a Promise).",
+    "suggestion": "Views are synchronous: the server reads the data in defineLoad (server/events.ts), and the view shows it with bind=\"…\"."
+  },
+  {
+    "habit": "today's date computed in the component",
+    "code": "LUXEL-E026",
+    "at": "src/views/r18-today-in-view.view.tsx:6:23",
+    "rule": "non-deterministic-view",
+    "message": "\"new Date()\" in a view. A view is compiled once into a public template that must be the same bytes on every build; time and randomness make it differ.",
+    "suggestion": "Remove it from the view. A date or time the page shows is the server's: send it as a date() field from defineLoad. An id is the server's too."
+  },
+  {
+    "habit": "money formatted in JSX (cents / 100, toFixed)",
+    "code": "LUXEL-E016",
+    "at": "src/views/r19-format-money-in-view.view.tsx:6:5",
+    "rule": "item-field-misuse",
+    "message": "The item template computes with \"item.price\" at build time. Items arrive later, in the server state: their fields are placeholders, so arithmetic, conditions, formatting and URLs built from them cannot work here.",
+    "suggestion": "Place the field as it is ({item.price}). Compute on the server, in defineLoad/defineEvent: a derived value (a line total, a label) is another item field; filtering means the server sends only the items to show; money and dates are money()/date() fields formatted by the server; a link is <Action event=\"…\" param={item.id}> with ctx.navigate() in its handler; a style that depends on the item is state={item.price} with stateClasses."
+  },
+  {
+    "habit": "useMemo for a derived total",
+    "code": "LUXEL-E003",
+    "at": "src/views/r20-use-memo.view.tsx:4:25",
+    "rule": "no-hooks",
+    "message": "\"useMemo\" is a React hook. Luxel views run once, at build time, and nothing of them runs in the browser: there is no client state or effect to hook into.",
+    "suggestion": "Derived values (totals, filters, labels) are computed on the server, in defineLoad or defineEvent, and shown with bind=\"…\": the browser computes nothing."
+  },
+  {
+    "habit": "read a preference from localStorage",
+    "code": "LUXEL-E053",
+    "at": "src/views/r21-local-storage.view.tsx:6:24",
+    "rule": "browser-api-in-view",
+    "message": "\"localStorage\" in a view. The view runs once, at build time, in Node, and none of its code reaches the browser, so browser APIs do not exist for it.",
+    "suggestion": "What the page shows comes from the server (defineLoad); preferences and per-user data live on the server, never in browser storage; navigation is ctx.navigate() in a handler; presentation (hover, theme, layout) belongs in your stylesheet."
+  },
+  {
+    "habit": "onSubmit on the form",
+    "code": "LUXEL-E001",
+    "at": "src/views/r22-on-submit.view.tsx:6:5",
+    "rule": "no-function-handler",
+    "message": "\"onSubmit\" on <Stack> is a function. Functions never run in the browser in Luxel: there are no event handlers.",
+    "suggestion": "Logic runs on the server: use <Action event=\"...\"> and handle the event with defineEvent. Local presentation changes go in onSuccess (clear, focus)."
+  },
+  {
+    "habit": "an input's value set from a variable",
+    "code": "LUXEL-E010",
+    "at": "src/views/r23-value-prop.view.tsx:6:7",
+    "rule": "unknown-prop",
+    "message": "<Field> has no prop \"value\": components take a closed set of props, because the compiled template and the manifest are a closed grammar (no HTML, no inline style, no handler).",
+    "suggestion": "There are no controlled inputs. A field starts with the value the server sends for it in the view's state (defineLoad), and what the person types is sent with the <Action> of its form."
+  },
+  {
+    "habit": "a ref to focus an input",
+    "code": "LUXEL-E010",
+    "at": "src/views/r24-ref-focus.view.tsx:6:7",
+    "rule": "unknown-prop",
+    "message": "<Field> has no prop \"ref\": components take a closed set of props, because the compiled template and the manifest are a closed grammar (no HTML, no inline style, no handler).",
+    "suggestion": "There are no refs: nothing of the view runs in the browser. To move the focus after an action use onSuccess={{ focus: \"<zone id>\" }}; to empty inputs, onSuccess={{ clear: [\"<field>\"] }}."
+  },
+  {
+    "habit": "an environment variable read in the component",
+    "code": "LUXEL-E054",
+    "at": "src/views/r25-env-in-view.view.tsx:6:22",
+    "rule": "env-in-view",
+    "message": "\"process.env.API_URL\" in a view. Its value would be written into a PUBLIC compiled template at build time, for anyone to read.",
+    "suggestion": "Read configuration and secrets on the server, in handlers or bindings, from the environment; a view only shows server state (bind=\"…\")."
+  },
+  {
+    "habit": "read the URL from window.location",
+    "code": "LUXEL-E053",
+    "at": "src/views/r26-window-location.view.tsx:6:23",
+    "rule": "browser-api-in-view",
+    "message": "\"window\" in a view. The view runs once, at build time, in Node, and none of its code reaches the browser, so browser APIs do not exist for it.",
+    "suggestion": "What the page shows comes from the server (defineLoad); preferences and per-user data live on the server, never in browser storage; navigation is ctx.navigate() in a handler; presentation (hover, theme, layout) belongs in your stylesheet."
+  }
+]

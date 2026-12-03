@@ -1,0 +1,134 @@
+{
+  "cls": {
+    "slow secure-transfer": 0,
+    "slow guide": 0,
+    "slow agencies": 0,
+    "slow cobranza": 0,
+    "slow dashboard": 0,
+    "slow transactions": 0,
+    "slow device-panel": 0,
+    "slow multi": 0,
+    "slower secure-transfer": 0,
+    "slower guide": 0,
+    "slower agencies": 0,
+    "slower cobranza": 0,
+    "slower dashboard": 0,
+    "slower transactions": 0,
+    "slower device-panel": 0,
+    "slower multi": 0
+  },
+  "criticalCss": {
+    "guide light 1280": {
+      "firstPaintDifferingPx": 0,
+      "afterRestDifferingPx": 0,
+      "restApplied": [
+        "stylesheet"
+      ],
+      "cls": 0
+    },
+    "guide light 390": {
+      "firstPaintDifferingPx": 0,
+      "afterRestDifferingPx": 0,
+      "restApplied": [
+        "stylesheet"
+      ],
+      "cls": 0
+    },
+    "guide dark 1280": {
+      "firstPaintDifferingPx": 0,
+      "afterRestDifferingPx": 0,
+      "restApplied": [
+        "stylesheet"
+      ],
+      "cls": 0
+    },
+    "guide dark 390": {
+      "firstPaintDifferingPx": 0,
+      "afterRestDifferingPx": 0,
+      "restApplied": [
+        "stylesheet"
+      ],
+      "cls": 0
+    },
+    "transactions light 1280": {
+      "firstPaintDifferingPx": 0,
+      "afterRestDifferingPx": 0,
+      "restApplied": [
+        "stylesheet"
+      ],
+      "cls": 0
+    },
+    "transactions light 390": {
+      "firstPaintDifferingPx": 0,
+      "afterRestDifferingPx": 0,
+      "restApplied": [
+        "stylesheet"
+      ],
+      "cls": 0
+    },
+    "transactions dark 1280": {
+      "firstPaintDifferingPx": 0,
+      "afterRestDifferingPx": 0,
+      "restApplied": [
+        "stylesheet"
+      ],
+      "cls": 0
+    },
+    "transactions dark 390": {
+      "firstPaintDifferingPx": 0,
+      "afterRestDifferingPx": 0,
+      "restApplied": [
+        "stylesheet"
+      ],
+      "cls": 0
+    }
+  },
+  "dash": {
+    "quietAnswer": "[10064,[]]",
+    "quietBytes": 10,
+    "changedZones": [
+      "caption",
+      "income",
+      "net",
+      "recent"
+    ],
+    "changedBytes": 192
+  },
+  "moduleBrotli": {
+    "core": 8139,
+    "collection": 726,
+    "forms": 124,
+    "numeric": 190,
+    "canvas": 6647,
+    "bridge": 1101,
+    "dynamic": 729,
+    "poll": 106,
+    "styles": 75
+  },
+  "modulesPerPage": {
+    "/dom/secure-transfer": [
+      "core"
+    ],
+    "/dom/dashboard": [
+      "collection",
+      "core",
+      "poll"
+    ],
+    "/dom/transactions": [
+      "collection",
+      "core",
+      "forms",
+      "styles"
+    ],
+    "/dom/guide": [
+      "collection",
+      "core",
+      "forms",
+      "styles"
+    ],
+    "/dom/agencies": [
+      "collection",
+      "core"
+    ]
+  }
+}

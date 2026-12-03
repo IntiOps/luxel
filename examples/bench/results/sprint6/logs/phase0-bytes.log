@@ -1,0 +1,75 @@
+phase0 bench: series=local runs=5 chromium=159.0.8154.6 targets=13
+  bytes run 1/5 03-aegis-visual-pure
+  bytes run 1/5 05-htmx
+  bytes run 1/5 01-react-spa
+  bytes run 1/5 04-vanilla
+  bytes run 1/5 02-react-astro
+  bytes run 1/5 03-aegis-dom [sprint5 model]
+  bytes run 1/5 03-aegis-dom
+  bytes run 1/5 03-aegis-visual
+  bytes run 1/5 05-htmx device-panel
+  bytes run 1/5 03-aegis-visual device-panel
+  bytes run 1/5 03-aegis-dom device-panel [sprint5 model]
+  bytes run 1/5 03-aegis-dom device-panel
+  bytes run 1/5 03-aegis-visual-pure device-panel
+  bytes run 2/5 01-react-spa
+  bytes run 2/5 04-vanilla
+  bytes run 2/5 02-react-astro
+  bytes run 2/5 05-htmx
+  bytes run 2/5 03-aegis-visual
+  bytes run 2/5 03-aegis-dom [sprint5 model]
+  bytes run 2/5 03-aegis-visual-pure
+  bytes run 2/5 03-aegis-dom
+  bytes run 3/5 01-react-spa
+  bytes run 3/5 04-vanilla
+  bytes run 3/5 02-react-astro
+  bytes run 2/5 05-htmx device-panel
+  bytes run 2/5 03-aegis-visual device-panel
+  bytes run 2/5 03-aegis-dom device-panel
+  bytes run 2/5 03-aegis-dom device-panel [sprint5 model]
+  bytes run 2/5 03-aegis-visual-pure device-panel
+  bytes run 4/5 01-react-spa
+  bytes run 4/5 04-vanilla
+  bytes run 4/5 02-react-astro
+  bytes run 3/5 05-htmx
+  bytes run 3/5 03-aegis-visual
+  bytes run 3/5 03-aegis-dom
+  bytes run 3/5 03-aegis-dom [sprint5 model]
+  bytes run 3/5 03-aegis-visual-pure
+  bytes run 5/5 01-react-spa
+  bytes run 5/5 04-vanilla
+  bytes run 5/5 02-react-astro
+  bytes run 3/5 05-htmx device-panel
+  bytes run 3/5 03-aegis-visual device-panel
+  bytes run 3/5 03-aegis-dom device-panel [sprint5 model]
+  bytes run 3/5 03-aegis-dom device-panel
+  bytes run 3/5 03-aegis-visual-pure device-panel
+  bytes run 4/5 05-htmx
+  bytes run 4/5 03-aegis-visual
+  bytes run 4/5 03-aegis-dom [sprint5 model]
+  bytes run 4/5 03-aegis-dom
+  bytes run 4/5 03-aegis-visual-pure
+  bytes run 4/5 05-htmx device-panel
+  bytes run 4/5 03-aegis-visual device-panel
+  bytes run 4/5 03-aegis-dom device-panel
+  bytes run 4/5 03-aegis-dom device-panel [sprint5 model]
+  bytes run 4/5 03-aegis-visual-pure device-panel
+  bytes run 5/5 05-htmx
+  bytes run 5/5 03-aegis-visual
+  bytes run 5/5 03-aegis-dom [sprint5 model]
+  bytes run 5/5 03-aegis-dom
+  bytes run 5/5 03-aegis-visual-pure
+  bytes run 5/5 05-htmx device-panel
+  bytes run 5/5 03-aegis-visual device-panel
+  bytes run 5/5 03-aegis-dom device-panel [sprint5 model]
+  bytes run 5/5 03-aegis-dom device-panel
+  bytes run 5/5 03-aegis-visual-pure device-panel
+  delta 04-vanilla: response 363 B (identity 363 B)
+  delta 03-aegis-visual: response 365 B (identity 365 B)
+  delta 03-aegis-dom [sprint5 model]: response 751 B (identity 751 B)
+  delta 03-aegis-visual-pure: response 365 B (identity 365 B)
+  delta 03-aegis-dom: response 365 B (identity 365 B)
+  delta 05-htmx: response 960 B (identity 1695 B)
+  delta 02-react-astro: response 363 B (identity 363 B)
+  delta 01-react-spa: response 363 B (identity 363 B)
+wrote examples/bench/results/sprint6/phase0-bytes.json and phase0-bytes.csv (8.4 min, commit b83792a760d905749e4a492dd1301f9c24c64331 + uncommitted changes)

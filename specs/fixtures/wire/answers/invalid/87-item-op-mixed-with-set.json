@@ -1,0 +1,23 @@
+{
+  "description": "0.4: item ops cannot be mixed with a set of the same collection",
+  "migratedFrom": "invalid/87-item-op-mixed-with-set.json (0.5 Delta)",
+  "message": [
+    5,
+    [
+      [
+        5,
+        "d07",
+        {
+          "t": "a"
+        }
+      ],
+      [
+        5,
+        {
+          "l": []
+        }
+      ]
+    ]
+  ],
+  "expect": "item ops mixed"
+}

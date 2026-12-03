@@ -1,0 +1,1722 @@
+phase0 bench: series=4g runs=20 chromium=159.0.8154.6 targets=86
+  run 1/20 01-react-spa: cold FVP 1227 ms, 76156 B; warm 3655 B
+  run 1/20 02-react-astro: cold FVP 364 ms, 82577 B; warm 4782 B
+  run 1/20 04-vanilla: cold FVP 601 ms, 11807 B; warm 6369 B
+  run 1/20 05-htmx: cold FVP 364 ms, 24917 B; warm 6284 B
+  run 1/20 05-htmx device-panel: cold FVP 377 ms, 27035 B; warm 8001 B
+  run 1/20 02-react-astro-css: cold FVP 214 ms, 80745 B; warm 6307 B
+  run 1/20 04-vanilla-css: cold FVP 595 ms, 8609 B; warm 5155 B
+  run 1/20 05-htmx-css: cold FVP 197 ms, 22093 B; warm 6444 B
+  run 1/20 05-htmx-css device-panel: cold FVP 219 ms, 22476 B; warm 6823 B
+  run 1/20 03-luxel-dom: cold FVP 207 ms, 15787 B; warm 3701 B
+  run 1/20 03-luxel-dom device-panel: cold FVP 216 ms, 18372 B; warm 4079 B
+  run 1/20 03-luxel-visual: cold FVP 731 ms, 32578 B; warm 2935 B
+  run 1/20 03-luxel-visual device-panel: cold FVP 780 ms, 34883 B; warm 3353 B
+  run 1/20 03-luxel-visual-pure: cold FVP 717 ms, 29890 B; warm 2886 B
+  run 1/20 03-luxel-visual-pure device-panel: cold FVP 678 ms, 32194 B; warm 3306 B
+  run 1/20 03-luxel-dom guide: cold FVP 226 ms, 21111 B; warm 5086 B
+  run 1/20 03-luxel-dom agencies: cold FVP 208 ms, 19007 B; warm 4726 B
+  run 1/20 03-luxel-dom cobranza: cold FVP 216 ms, 20453 B; warm 4447 B
+  run 1/20 01-react-spa dashboard: cold FVP 1261 ms, 76453 B; warm 3349 B
+  run 1/20 01-react-spa transactions: cold FVP 1264 ms, 77346 B; warm 4851 B
+  run 1/20 02-react-astro dashboard: cold FVP 365 ms, 83055 B; warm 6526 B
+  run 1/20 02-react-astro transactions: cold FVP 384 ms, 84927 B; warm 8300 B
+  run 1/20 02-react-astro-css dashboard: cold FVP 224 ms, 80306 B; warm 7169 B
+  run 1/20 02-react-astro-css transactions: cold FVP 212 ms, 82303 B; warm 9101 B
+  run 1/20 04-vanilla dashboard: cold FVP 616 ms, 13564 B; warm 6409 B
+  run 1/20 04-vanilla transactions: cold FVP 622 ms, 14750 B; warm 7915 B
+  run 1/20 04-vanilla-css dashboard: cold FVP 575 ms, 8032 B; warm 3857 B
+  run 1/20 04-vanilla-css transactions: cold FVP 580 ms, 9344 B; warm 5359 B
+  run 1/20 05-htmx dashboard: cold FVP 387 ms, 27661 B; warm 8025 B
+  run 1/20 05-htmx transactions: cold FVP 381 ms, 28596 B; warm 8960 B
+  run 1/20 05-htmx-css dashboard: cold FVP 214 ms, 22343 B; warm 6689 B
+  run 1/20 05-htmx-css transactions: cold FVP 246 ms, 23432 B; warm 7778 B
+  run 1/20 03-luxel-dom dashboard: cold FVP 224 ms, 20708 B; warm 4899 B
+  run 1/20 03-luxel-dom transactions: cold FVP 227 ms, 21909 B; warm 6065 B
+  run 1/20 01-react-spa dashboard @30ms: cold FVP 1297 ms, 76450 B; warm 3354 B
+  run 1/20 01-react-spa transactions @30ms: cold FVP 1498 ms, 77346 B; warm 4845 B
+  run 1/20 01-react-spa @30ms: cold FVP 1289 ms, 76167 B; warm 3660 B
+  run 1/20 02-react-astro dashboard @30ms: cold FVP 476 ms, 83067 B; warm 6512 B
+  run 1/20 02-react-astro transactions @30ms: cold FVP 485 ms, 84955 B; warm 8302 B
+  run 1/20 02-react-astro @30ms: cold FVP 437 ms, 82610 B; warm 4786 B
+  run 1/20 02-react-astro-css dashboard @30ms: cold FVP 249 ms, 80325 B; warm 7164 B
+  run 1/20 02-react-astro-css transactions @30ms: cold FVP 253 ms, 82314 B; warm 9088 B
+  run 1/20 02-react-astro-css @30ms: cold FVP 225 ms, 80775 B; warm 6310 B
+  run 1/20 04-vanilla dashboard @30ms: cold FVP 656 ms, 13559 B; warm 6419 B
+  run 1/20 04-vanilla transactions @30ms: cold FVP 672 ms, 14751 B; warm 7916 B
+  run 1/20 04-vanilla @30ms: cold FVP 638 ms, 11817 B; warm 6379 B
+  run 1/20 04-vanilla-css dashboard @30ms: cold FVP 681 ms, 8023 B; warm 3863 B
+  run 1/20 04-vanilla-css transactions @30ms: cold FVP 670 ms, 9339 B; warm 5354 B
+  run 1/20 04-vanilla-css @30ms: cold FVP 637 ms, 8617 B; warm 5163 B
+  run 1/20 05-htmx dashboard @30ms: cold FVP 436 ms, 27683 B; warm 8047 B
+  run 1/20 05-htmx transactions @30ms: cold FVP 422 ms, 28597 B; warm 8961 B
+  run 1/20 05-htmx @30ms: cold FVP 400 ms, 24924 B; warm 6292 B
+  run 1/20 05-htmx-css dashboard @30ms: cold FVP 239 ms, 22337 B; warm 6683 B
+  run 1/20 05-htmx-css transactions @30ms: cold FVP 218 ms, 23429 B; warm 7775 B
+  run 1/20 05-htmx-css @30ms: cold FVP 231 ms, 22100 B; warm 6446 B
+  run 1/20 03-luxel-dom dashboard @30ms: cold FVP 299 ms, 20717 B; warm 4900 B
+  run 1/20 03-luxel-dom transactions @30ms: cold FVP 312 ms, 21900 B; warm 6045 B
+  run 1/20 03-luxel-dom @30ms: cold FVP 256 ms, 15791 B; warm 3703 B
+  run 1/20 03-luxel-dom guide @30ms: cold FVP 282 ms, 21117 B; warm 5084 B
+  run 1/20 03-luxel-dom agencies @30ms: cold FVP 303 ms, 19008 B; warm 4724 B
+  run 1/20 01-react-spa dashboard @100ms: cold FVP 1360 ms, 76450 B; warm 3354 B
+  run 1/20 01-react-spa transactions @100ms: cold FVP 1384 ms, 77346 B; warm 4845 B
+  run 1/20 01-react-spa @100ms: cold FVP 1327 ms, 76167 B; warm 3660 B
+  run 1/20 02-react-astro dashboard @100ms: cold FVP 544 ms, 83067 B; warm 6512 B
+  run 1/20 02-react-astro transactions @100ms: cold FVP 568 ms, 84955 B; warm 8302 B
+  run 1/20 02-react-astro @100ms: cold FVP 505 ms, 82606 B; warm 4782 B
+  run 1/20 02-react-astro-css dashboard @100ms: cold FVP 323 ms, 80292 B; warm 7164 B
+  run 1/20 02-react-astro-css transactions @100ms: cold FVP 340 ms, 82314 B; warm 9088 B
+  run 1/20 02-react-astro-css @100ms: cold FVP 302 ms, 80775 B; warm 6310 B
+  run 1/20 04-vanilla dashboard @100ms: cold FVP 745 ms, 13559 B; warm 6419 B
+  run 1/20 04-vanilla transactions @100ms: cold FVP 753 ms, 14751 B; warm 7916 B
+  run 1/20 04-vanilla @100ms: cold FVP 695 ms, 11817 B; warm 6379 B
+  run 1/20 04-vanilla-css dashboard @100ms: cold FVP 747 ms, 8023 B; warm 3863 B
+  run 1/20 04-vanilla-css transactions @100ms: cold FVP 735 ms, 9339 B; warm 5354 B
+  run 1/20 04-vanilla-css @100ms: cold FVP 713 ms, 8617 B; warm 5163 B
+  run 1/20 05-htmx dashboard @100ms: cold FVP 489 ms, 27683 B; warm 8047 B
+  run 1/20 05-htmx transactions @100ms: cold FVP 501 ms, 28597 B; warm 8961 B
+  run 1/20 05-htmx @100ms: cold FVP 479 ms, 24923 B; warm 6291 B
+  run 1/20 05-htmx-css dashboard @100ms: cold FVP 303 ms, 22337 B; warm 6683 B
+  run 1/20 05-htmx-css transactions @100ms: cold FVP 297 ms, 23429 B; warm 7775 B
+  run 1/20 05-htmx-css @100ms: cold FVP 279 ms, 22098 B; warm 6444 B
+  run 1/20 03-luxel-dom dashboard @100ms: cold FVP 362 ms, 20718 B; warm 4901 B
+  run 1/20 03-luxel-dom transactions @100ms: cold FVP 377 ms, 21906 B; warm 6043 B
+  run 1/20 03-luxel-dom @100ms: cold FVP 322 ms, 15791 B; warm 3700 B
+  run 1/20 03-luxel-dom guide @100ms: cold FVP 348 ms, 21115 B; warm 5086 B
+  run 1/20 03-luxel-dom agencies @100ms: cold FVP 362 ms, 19009 B; warm 4722 B
+  run 2/20 01-react-spa: cold FVP 1224 ms, 76156 B; warm 3655 B
+  run 2/20 02-react-astro: cold FVP 395 ms, 82579 B; warm 4784 B
+  run 2/20 04-vanilla: cold FVP 598 ms, 11807 B; warm 6369 B
+  run 2/20 05-htmx: cold FVP 366 ms, 24916 B; warm 6285 B
+  run 2/20 05-htmx device-panel: cold FVP 365 ms, 27026 B; warm 7990 B
+  run 2/20 02-react-astro-css: cold FVP 209 ms, 80743 B; warm 6305 B
+  run 2/20 04-vanilla-css: cold FVP 566 ms, 8609 B; warm 5155 B
+  run 2/20 05-htmx-css: cold FVP 214 ms, 22095 B; warm 6442 B
+  run 2/20 05-htmx-css device-panel: cold FVP 217 ms, 22463 B; warm 6809 B
+  run 2/20 03-luxel-dom: cold FVP 208 ms, 15786 B; warm 3701 B
+  run 2/20 03-luxel-dom device-panel: cold FVP 274 ms, 18366 B; warm 4080 B
+  run 2/20 03-luxel-visual: cold FVP 789 ms, 32578 B; warm 2935 B
+  run 2/20 03-luxel-visual device-panel: cold FVP 781 ms, 34884 B; warm 3354 B
+  run 2/20 03-luxel-visual-pure: cold FVP 902 ms, 29890 B; warm 2886 B
+  run 2/20 03-luxel-visual-pure device-panel: cold FVP 848 ms, 32195 B; warm 3305 B
+  run 2/20 03-luxel-dom guide: cold FVP 396 ms, 21105 B; warm 5085 B
+  run 2/20 03-luxel-dom agencies: cold FVP 272 ms, 19007 B; warm 4727 B
+  run 2/20 03-luxel-dom cobranza: cold FVP 293 ms, 20454 B; warm 4446 B
+  run 2/20 01-react-spa dashboard: cold FVP 1502 ms, 76439 B; warm 3349 B
+  run 2/20 01-react-spa transactions: cold FVP 1837 ms, 77340 B; warm 4845 B
+  run 2/20 02-react-astro dashboard: cold FVP 446 ms, 83024 B; warm 6495 B
+  run 2/20 02-react-astro transactions: cold FVP 440 ms, 84913 B; warm 8286 B
+  run 2/20 02-react-astro-css dashboard: cold FVP 451 ms, 80287 B; warm 7150 B
+  run 2/20 02-react-astro-css transactions: cold FVP 359 ms, 82283 B; warm 9051 B
+  run 2/20 04-vanilla dashboard: cold FVP 727 ms, 13548 B; warm 6409 B
+  run 2/20 04-vanilla transactions: cold FVP 734 ms, 14745 B; warm 7910 B
+  run 2/20 04-vanilla-css dashboard: cold FVP 884 ms, 8015 B; warm 3857 B
+  run 2/20 04-vanilla-css transactions: cold FVP 717 ms, 9338 B; warm 5353 B
+  run 2/20 05-htmx dashboard: cold FVP 412 ms, 27642 B; warm 8006 B
+  run 2/20 05-htmx transactions: cold FVP 425 ms, 28575 B; warm 8939 B
+  run 2/20 05-htmx-css dashboard: cold FVP 219 ms, 22311 B; warm 6657 B
+  run 2/20 05-htmx-css transactions: cold FVP 234 ms, 23405 B; warm 7751 B
+  run 2/20 03-luxel-dom dashboard: cold FVP 248 ms, 20681 B; warm 4871 B
+  run 2/20 03-luxel-dom transactions: cold FVP 243 ms, 21868 B; warm 6024 B
+  run 2/20 01-react-spa dashboard @30ms: cold FVP 1620 ms, 76450 B; warm 3354 B
+  run 2/20 01-react-spa transactions @30ms: cold FVP 1510 ms, 77346 B; warm 4845 B
+  run 2/20 01-react-spa @30ms: cold FVP 1496 ms, 76167 B; warm 3660 B
+  run 2/20 02-react-astro dashboard @30ms: cold FVP 556 ms, 83067 B; warm 6512 B
+  run 2/20 02-react-astro transactions @30ms: cold FVP 496 ms, 84955 B; warm 8302 B
+  run 2/20 02-react-astro @30ms: cold FVP 456 ms, 82605 B; warm 4781 B
+  run 2/20 02-react-astro-css dashboard @30ms: cold FVP 302 ms, 80325 B; warm 7164 B
+  run 2/20 02-react-astro-css transactions @30ms: cold FVP 298 ms, 82344 B; warm 9088 B
+  run 2/20 02-react-astro-css @30ms: cold FVP 327 ms, 80766 B; warm 6301 B
+  run 2/20 04-vanilla dashboard @30ms: cold FVP 662 ms, 13559 B; warm 6419 B
+  run 2/20 04-vanilla transactions @30ms: cold FVP 686 ms, 14751 B; warm 7916 B
+  run 2/20 04-vanilla @30ms: cold FVP 671 ms, 11817 B; warm 6379 B
+  run 2/20 04-vanilla-css dashboard @30ms: cold FVP 801 ms, 8023 B; warm 3863 B
+  run 2/20 04-vanilla-css transactions @30ms: cold FVP 705 ms, 9339 B; warm 5354 B
+  run 2/20 04-vanilla-css @30ms: cold FVP 710 ms, 8617 B; warm 5163 B
+  run 2/20 05-htmx dashboard @30ms: cold FVP 483 ms, 27683 B; warm 8047 B
+  run 2/20 05-htmx transactions @30ms: cold FVP 440 ms, 28597 B; warm 8961 B
+  run 2/20 05-htmx @30ms: cold FVP 419 ms, 24920 B; warm 6290 B
+  run 2/20 05-htmx-css dashboard @30ms: cold FVP 271 ms, 22337 B; warm 6683 B
+  run 2/20 05-htmx-css transactions @30ms: cold FVP 295 ms, 23429 B; warm 7775 B
+  run 2/20 05-htmx-css @30ms: cold FVP 224 ms, 22098 B; warm 6443 B
+  run 2/20 03-luxel-dom dashboard @30ms: cold FVP 327 ms, 20722 B; warm 4906 B
+  run 2/20 03-luxel-dom transactions @30ms: cold FVP 365 ms, 21904 B; warm 6052 B
+  run 2/20 03-luxel-dom @30ms: cold FVP 314 ms, 15793 B; warm 3705 B
+  run 2/20 03-luxel-dom guide @30ms: cold FVP 311 ms, 21123 B; warm 5090 B
+  run 2/20 03-luxel-dom agencies @30ms: cold FVP 307 ms, 19011 B; warm 4727 B
+  run 2/20 01-react-spa dashboard @100ms: cold FVP 1563 ms, 76450 B; warm 3354 B
+  run 2/20 01-react-spa transactions @100ms: cold FVP 1464 ms, 77346 B; warm 4845 B
+  run 2/20 01-react-spa @100ms: cold FVP 1455 ms, 76167 B; warm 3660 B
+  run 2/20 02-react-astro dashboard @100ms: cold FVP 648 ms, 83067 B; warm 6512 B
+  run 2/20 02-react-astro transactions @100ms: cold FVP 625 ms, 84955 B; warm 8302 B
+  run 2/20 02-react-astro @100ms: cold FVP 549 ms, 82609 B; warm 4785 B
+  run 2/20 02-react-astro-css dashboard @100ms: cold FVP 338 ms, 80325 B; warm 7164 B
+  run 2/20 02-react-astro-css transactions @100ms: cold FVP 358 ms, 82344 B; warm 9088 B
+  run 2/20 02-react-astro-css @100ms: cold FVP 323 ms, 80771 B; warm 6306 B
+  run 2/20 04-vanilla dashboard @100ms: cold FVP 827 ms, 13559 B; warm 6419 B
+  run 2/20 04-vanilla transactions @100ms: cold FVP 864 ms, 14751 B; warm 7916 B
+  run 2/20 04-vanilla @100ms: cold FVP 760 ms, 11817 B; warm 6379 B
+  run 2/20 04-vanilla-css dashboard @100ms: cold FVP 856 ms, 8023 B; warm 3863 B
+  run 2/20 04-vanilla-css transactions @100ms: cold FVP 801 ms, 9339 B; warm 5354 B
+  run 2/20 04-vanilla-css @100ms: cold FVP 797 ms, 8617 B; warm 5163 B
+  run 2/20 05-htmx dashboard @100ms: cold FVP 516 ms, 27683 B; warm 8047 B
+  run 2/20 05-htmx transactions @100ms: cold FVP 534 ms, 28597 B; warm 8961 B
+  run 2/20 05-htmx @100ms: cold FVP 489 ms, 24926 B; warm 6288 B
+  run 2/20 05-htmx-css dashboard @100ms: cold FVP 319 ms, 22337 B; warm 6683 B
+  run 2/20 05-htmx-css transactions @100ms: cold FVP 340 ms, 23429 B; warm 7775 B
+  run 2/20 05-htmx-css @100ms: cold FVP 281 ms, 22101 B; warm 6448 B
+  run 2/20 03-luxel-dom dashboard @100ms: cold FVP 390 ms, 20721 B; warm 4906 B
+  run 2/20 03-luxel-dom transactions @100ms: cold FVP 434 ms, 21904 B; warm 6050 B
+  run 2/20 03-luxel-dom @100ms: cold FVP 355 ms, 15792 B; warm 3703 B
+  run 2/20 03-luxel-dom guide @100ms: cold FVP 358 ms, 21121 B; warm 5090 B
+  run 2/20 03-luxel-dom agencies @100ms: cold FVP 364 ms, 19011 B; warm 4724 B
+  run 3/20 01-react-spa: cold FVP 1435 ms, 76156 B; warm 3655 B
+  run 3/20 02-react-astro: cold FVP 374 ms, 82576 B; warm 4781 B
+  run 3/20 04-vanilla: cold FVP 712 ms, 11807 B; warm 6369 B
+  run 3/20 05-htmx: cold FVP 371 ms, 24920 B; warm 6283 B
+  run 3/20 05-htmx device-panel: cold FVP 375 ms, 27019 B; warm 7985 B
+  run 3/20 02-react-astro-css: cold FVP 215 ms, 80743 B; warm 6305 B
+  run 3/20 04-vanilla-css: cold FVP 588 ms, 8609 B; warm 5155 B
+  run 3/20 05-htmx-css: cold FVP 216 ms, 22095 B; warm 6440 B
+  run 3/20 05-htmx-css device-panel: cold FVP 200 ms, 22454 B; warm 6805 B
+  run 3/20 03-luxel-dom: cold FVP 204 ms, 15790 B; warm 3704 B
+  run 3/20 03-luxel-dom device-panel: cold FVP 203 ms, 18365 B; warm 4075 B
+  run 3/20 03-luxel-visual: cold FVP 719 ms, 32579 B; warm 2936 B
+  run 3/20 03-luxel-visual device-panel: cold FVP 783 ms, 34877 B; warm 3347 B
+  run 3/20 03-luxel-visual-pure: cold FVP 660 ms, 29891 B; warm 2887 B
+  run 3/20 03-luxel-visual-pure device-panel: cold FVP 667 ms, 32188 B; warm 3297 B
+  run 3/20 03-luxel-dom guide: cold FVP 212 ms, 21105 B; warm 5084 B
+  run 3/20 03-luxel-dom agencies: cold FVP 207 ms, 19015 B; warm 4735 B
+  run 3/20 03-luxel-dom cobranza: cold FVP 201 ms, 20453 B; warm 4447 B
+  run 3/20 01-react-spa dashboard: cold FVP 1215 ms, 76432 B; warm 3349 B
+  run 3/20 01-react-spa transactions: cold FVP 1237 ms, 77332 B; warm 4837 B
+  run 3/20 02-react-astro dashboard: cold FVP 373 ms, 83004 B; warm 6475 B
+  run 3/20 02-react-astro transactions: cold FVP 376 ms, 84897 B; warm 8270 B
+  run 3/20 02-react-astro-css dashboard: cold FVP 219 ms, 80256 B; warm 7119 B
+  run 3/20 02-react-astro-css transactions: cold FVP 213 ms, 82272 B; warm 9070 B
+  run 3/20 04-vanilla dashboard: cold FVP 603 ms, 13541 B; warm 6409 B
+  run 3/20 04-vanilla transactions: cold FVP 624 ms, 14736 B; warm 7901 B
+  run 3/20 04-vanilla-css dashboard: cold FVP 603 ms, 8010 B; warm 3857 B
+  run 3/20 04-vanilla-css transactions: cold FVP 587 ms, 9330 B; warm 5345 B
+  run 3/20 05-htmx dashboard: cold FVP 387 ms, 27624 B; warm 7988 B
+  run 3/20 05-htmx transactions: cold FVP 372 ms, 28570 B; warm 8934 B
+  run 3/20 05-htmx-css dashboard: cold FVP 212 ms, 22295 B; warm 6641 B
+  run 3/20 05-htmx-css transactions: cold FVP 256 ms, 23406 B; warm 7752 B
+  run 3/20 03-luxel-dom dashboard: cold FVP 220 ms, 20672 B; warm 4863 B
+  run 3/20 03-luxel-dom transactions: cold FVP 223 ms, 21873 B; warm 6028 B
+  run 3/20 01-react-spa dashboard @30ms: cold FVP 1312 ms, 76450 B; warm 3354 B
+  run 3/20 01-react-spa transactions @30ms: cold FVP 1329 ms, 77346 B; warm 4845 B
+  run 3/20 01-react-spa @30ms: cold FVP 1286 ms, 76167 B; warm 3660 B
+  run 3/20 02-react-astro dashboard @30ms: cold FVP 481 ms, 83067 B; warm 6512 B
+  run 3/20 02-react-astro transactions @30ms: cold FVP 486 ms, 84955 B; warm 8302 B
+  run 3/20 02-react-astro @30ms: cold FVP 433 ms, 82608 B; warm 4784 B
+  run 3/20 02-react-astro-css dashboard @30ms: cold FVP 268 ms, 80325 B; warm 7164 B
+  run 3/20 02-react-astro-css transactions @30ms: cold FVP 270 ms, 82344 B; warm 9088 B
+  run 3/20 02-react-astro-css @30ms: cold FVP 235 ms, 80767 B; warm 6302 B
+  run 3/20 04-vanilla dashboard @30ms: cold FVP 673 ms, 13559 B; warm 6419 B
+  run 3/20 04-vanilla transactions @30ms: cold FVP 670 ms, 14751 B; warm 7916 B
+  run 3/20 04-vanilla @30ms: cold FVP 623 ms, 11817 B; warm 6379 B
+  run 3/20 04-vanilla-css dashboard @30ms: cold FVP 664 ms, 8023 B; warm 3863 B
+  run 3/20 04-vanilla-css transactions @30ms: cold FVP 661 ms, 9339 B; warm 5354 B
+  run 3/20 04-vanilla-css @30ms: cold FVP 651 ms, 8617 B; warm 5163 B
+  run 3/20 05-htmx dashboard @30ms: cold FVP 428 ms, 27683 B; warm 8047 B
+  run 3/20 05-htmx transactions @30ms: cold FVP 420 ms, 28597 B; warm 8961 B
+  run 3/20 05-htmx @30ms: cold FVP 398 ms, 24920 B; warm 6286 B
+  run 3/20 05-htmx-css dashboard @30ms: cold FVP 239 ms, 22337 B; warm 6683 B
+  run 3/20 05-htmx-css transactions @30ms: cold FVP 217 ms, 23429 B; warm 7775 B
+  run 3/20 05-htmx-css @30ms: cold FVP 232 ms, 22099 B; warm 6443 B
+  run 3/20 03-luxel-dom dashboard @30ms: cold FVP 297 ms, 20720 B; warm 4905 B
+  run 3/20 03-luxel-dom transactions @30ms: cold FVP 310 ms, 21900 B; warm 6049 B
+  run 3/20 03-luxel-dom @30ms: cold FVP 268 ms, 15790 B; warm 3700 B
+  run 3/20 03-luxel-dom guide @30ms: cold FVP 293 ms, 21116 B; warm 5089 B
+  run 3/20 03-luxel-dom agencies @30ms: cold FVP 276 ms, 19009 B; warm 4723 B
+  run 3/20 01-react-spa dashboard @100ms: cold FVP 1358 ms, 76450 B; warm 3354 B
+  run 3/20 01-react-spa transactions @100ms: cold FVP 1409 ms, 77346 B; warm 4845 B
+  run 3/20 01-react-spa @100ms: cold FVP 1339 ms, 76167 B; warm 3660 B
+  run 3/20 02-react-astro dashboard @100ms: cold FVP 553 ms, 83067 B; warm 6512 B
+  run 3/20 02-react-astro transactions @100ms: cold FVP 557 ms, 84955 B; warm 8302 B
+  run 3/20 02-react-astro @100ms: cold FVP 505 ms, 82607 B; warm 4783 B
+  run 3/20 02-react-astro-css dashboard @100ms: cold FVP 323 ms, 80292 B; warm 7164 B
+  run 3/20 02-react-astro-css transactions @100ms: cold FVP 326 ms, 82344 B; warm 9088 B
+  run 3/20 02-react-astro-css @100ms: cold FVP 299 ms, 80772 B; warm 6307 B
+  run 3/20 04-vanilla dashboard @100ms: cold FVP 740 ms, 13559 B; warm 6419 B
+  run 3/20 04-vanilla transactions @100ms: cold FVP 739 ms, 14751 B; warm 7916 B
+  run 3/20 04-vanilla @100ms: cold FVP 726 ms, 11817 B; warm 6379 B
+  run 3/20 04-vanilla-css dashboard @100ms: cold FVP 740 ms, 8023 B; warm 3863 B
+  run 3/20 04-vanilla-css transactions @100ms: cold FVP 749 ms, 9339 B; warm 5354 B
+  run 3/20 04-vanilla-css @100ms: cold FVP 723 ms, 8617 B; warm 5163 B
+  run 3/20 05-htmx dashboard @100ms: cold FVP 503 ms, 27683 B; warm 8047 B
+  run 3/20 05-htmx transactions @100ms: cold FVP 493 ms, 28597 B; warm 8961 B
+  run 3/20 05-htmx @100ms: cold FVP 473 ms, 24927 B; warm 6291 B
+  run 3/20 05-htmx-css dashboard @100ms: cold FVP 303 ms, 22337 B; warm 6683 B
+  run 3/20 05-htmx-css transactions @100ms: cold FVP 308 ms, 23429 B; warm 7775 B
+  run 3/20 05-htmx-css @100ms: cold FVP 279 ms, 22102 B; warm 6446 B
+  run 3/20 03-luxel-dom dashboard @100ms: cold FVP 399 ms, 20716 B; warm 4902 B
+  run 3/20 03-luxel-dom transactions @100ms: cold FVP 379 ms, 21899 B; warm 6045 B
+  run 3/20 03-luxel-dom @100ms: cold FVP 331 ms, 15792 B; warm 3704 B
+  run 3/20 03-luxel-dom guide @100ms: cold FVP 354 ms, 21115 B; warm 5083 B
+  run 3/20 03-luxel-dom agencies @100ms: cold FVP 366 ms, 19010 B; warm 4722 B
+  run 4/20 01-react-spa: cold FVP 1224 ms, 76156 B; warm 3655 B
+  run 4/20 02-react-astro: cold FVP 364 ms, 82579 B; warm 4784 B
+  run 4/20 04-vanilla: cold FVP 579 ms, 11807 B; warm 6369 B
+  run 4/20 05-htmx: cold FVP 364 ms, 24915 B; warm 6283 B
+  run 4/20 05-htmx device-panel: cold FVP 369 ms, 27009 B; warm 7972 B
+  run 4/20 02-react-astro-css: cold FVP 207 ms, 80740 B; warm 6302 B
+  run 4/20 04-vanilla-css: cold FVP 580 ms, 8609 B; warm 5155 B
+  run 4/20 05-htmx-css: cold FVP 200 ms, 22098 B; warm 6442 B
+  run 4/20 05-htmx-css device-panel: cold FVP 202 ms, 22453 B; warm 6798 B
+  run 4/20 03-luxel-dom: cold FVP 215 ms, 15796 B; warm 3710 B
+  run 4/20 03-luxel-dom device-panel: cold FVP 204 ms, 18348 B; warm 4058 B
+  run 4/20 03-luxel-visual: cold FVP 715 ms, 32579 B; warm 2936 B
+  run 4/20 03-luxel-visual device-panel: cold FVP 781 ms, 34867 B; warm 3337 B
+  run 4/20 03-luxel-visual-pure: cold FVP 660 ms, 29891 B; warm 2887 B
+  run 4/20 03-luxel-visual-pure device-panel: cold FVP 662 ms, 32176 B; warm 3289 B
+  run 4/20 03-luxel-dom guide: cold FVP 210 ms, 21111 B; warm 5089 B
+  run 4/20 03-luxel-dom agencies: cold FVP 210 ms, 19008 B; warm 4729 B
+  run 4/20 03-luxel-dom cobranza: cold FVP 202 ms, 20454 B; warm 4450 B
+  run 4/20 01-react-spa dashboard: cold FVP 1220 ms, 76399 B; warm 3349 B
+  run 4/20 01-react-spa transactions: cold FVP 1230 ms, 77310 B; warm 4815 B
+  run 4/20 02-react-astro dashboard: cold FVP 360 ms, 82942 B; warm 6413 B
+  run 4/20 02-react-astro transactions: cold FVP 361 ms, 84887 B; warm 8260 B
+  run 4/20 02-react-astro-css dashboard: cold FVP 207 ms, 80212 B; warm 7075 B
+  run 4/20 02-react-astro-css transactions: cold FVP 222 ms, 82274 B; warm 9042 B
+  run 4/20 04-vanilla dashboard: cold FVP 601 ms, 13509 B; warm 6409 B
+  run 4/20 04-vanilla transactions: cold FVP 623 ms, 14716 B; warm 7881 B
+  run 4/20 04-vanilla-css dashboard: cold FVP 572 ms, 7977 B; warm 3857 B
+  run 4/20 04-vanilla-css transactions: cold FVP 583 ms, 9308 B; warm 5323 B
+  run 4/20 05-htmx dashboard: cold FVP 374 ms, 27600 B; warm 7964 B
+  run 4/20 05-htmx transactions: cold FVP 376 ms, 28566 B; warm 8930 B
+  run 4/20 05-htmx-css dashboard: cold FVP 237 ms, 22274 B; warm 6620 B
+  run 4/20 05-htmx-css transactions: cold FVP 214 ms, 23384 B; warm 7730 B
+  run 4/20 03-luxel-dom dashboard: cold FVP 215 ms, 20644 B; warm 4835 B
+  run 4/20 03-luxel-dom transactions: cold FVP 255 ms, 21841 B; warm 5996 B
+  run 4/20 01-react-spa dashboard @30ms: cold FVP 1287 ms, 76450 B; warm 3354 B
+  run 4/20 01-react-spa transactions @30ms: cold FVP 1325 ms, 77346 B; warm 4845 B
+  run 4/20 01-react-spa @30ms: cold FVP 1298 ms, 76167 B; warm 3660 B
+  run 4/20 02-react-astro dashboard @30ms: cold FVP 475 ms, 83067 B; warm 6512 B
+  run 4/20 02-react-astro transactions @30ms: cold FVP 481 ms, 84955 B; warm 8302 B
+  run 4/20 02-react-astro @30ms: cold FVP 441 ms, 82605 B; warm 4781 B
+  run 4/20 02-react-astro-css dashboard @30ms: cold FVP 258 ms, 80292 B; warm 7164 B
+  run 4/20 02-react-astro-css transactions @30ms: cold FVP 266 ms, 82344 B; warm 9088 B
+  run 4/20 02-react-astro-css @30ms: cold FVP 224 ms, 80771 B; warm 6306 B
+  run 4/20 04-vanilla dashboard @30ms: cold FVP 659 ms, 13559 B; warm 6419 B
+  run 4/20 04-vanilla transactions @30ms: cold FVP 680 ms, 14751 B; warm 7916 B
+  run 4/20 04-vanilla @30ms: cold FVP 628 ms, 11817 B; warm 6379 B
+  run 4/20 04-vanilla-css dashboard @30ms: cold FVP 676 ms, 8023 B; warm 3863 B
+  run 4/20 04-vanilla-css transactions @30ms: cold FVP 662 ms, 9339 B; warm 5354 B
+  run 4/20 04-vanilla-css @30ms: cold FVP 643 ms, 8617 B; warm 5163 B
+  run 4/20 05-htmx dashboard @30ms: cold FVP 423 ms, 27683 B; warm 8047 B
+  run 4/20 05-htmx transactions @30ms: cold FVP 425 ms, 28597 B; warm 8961 B
+  run 4/20 05-htmx @30ms: cold FVP 409 ms, 24921 B; warm 6289 B
+  run 4/20 05-htmx-css dashboard @30ms: cold FVP 245 ms, 22337 B; warm 6683 B
+  run 4/20 05-htmx-css transactions @30ms: cold FVP 234 ms, 23429 B; warm 7775 B
+  run 4/20 05-htmx-css @30ms: cold FVP 226 ms, 22100 B; warm 6445 B
+  run 4/20 03-luxel-dom dashboard @30ms: cold FVP 298 ms, 20721 B; warm 4901 B
+  run 4/20 03-luxel-dom transactions @30ms: cold FVP 299 ms, 21904 B; warm 6050 B
+  run 4/20 03-luxel-dom @30ms: cold FVP 254 ms, 15792 B; warm 3704 B
+  run 4/20 03-luxel-dom guide @30ms: cold FVP 277 ms, 21117 B; warm 5087 B
+  run 4/20 03-luxel-dom agencies @30ms: cold FVP 272 ms, 19011 B; warm 4727 B
+  run 4/20 01-react-spa dashboard @100ms: cold FVP 1366 ms, 76450 B; warm 3354 B
+  run 4/20 01-react-spa transactions @100ms: cold FVP 1367 ms, 77346 B; warm 4845 B
+  run 4/20 01-react-spa @100ms: cold FVP 1338 ms, 76167 B; warm 3660 B
+  run 4/20 02-react-astro dashboard @100ms: cold FVP 547 ms, 83067 B; warm 6512 B
+  run 4/20 02-react-astro transactions @100ms: cold FVP 542 ms, 84955 B; warm 8302 B
+  run 4/20 02-react-astro @100ms: cold FVP 518 ms, 82607 B; warm 4783 B
+  run 4/20 02-react-astro-css dashboard @100ms: cold FVP 327 ms, 80325 B; warm 7164 B
+  run 4/20 02-react-astro-css transactions @100ms: cold FVP 324 ms, 82344 B; warm 9088 B
+  run 4/20 02-react-astro-css @100ms: cold FVP 281 ms, 80772 B; warm 6307 B
+  run 4/20 04-vanilla dashboard @100ms: cold FVP 738 ms, 13559 B; warm 6419 B
+  run 4/20 04-vanilla transactions @100ms: cold FVP 748 ms, 14751 B; warm 7916 B
+  run 4/20 04-vanilla @100ms: cold FVP 735 ms, 11817 B; warm 6379 B
+  run 4/20 04-vanilla-css dashboard @100ms: cold FVP 747 ms, 8023 B; warm 3863 B
+  run 4/20 04-vanilla-css transactions @100ms: cold FVP 751 ms, 9339 B; warm 5354 B
+  run 4/20 04-vanilla-css @100ms: cold FVP 713 ms, 8617 B; warm 5163 B
+  run 4/20 05-htmx dashboard @100ms: cold FVP 495 ms, 27683 B; warm 8047 B
+  run 4/20 05-htmx transactions @100ms: cold FVP 495 ms, 28597 B; warm 8961 B
+  run 4/20 05-htmx @100ms: cold FVP 475 ms, 24924 B; warm 6289 B
+  run 4/20 05-htmx-css dashboard @100ms: cold FVP 302 ms, 22337 B; warm 6683 B
+  run 4/20 05-htmx-css transactions @100ms: cold FVP 311 ms, 23429 B; warm 7775 B
+  run 4/20 05-htmx-css @100ms: cold FVP 278 ms, 22101 B; warm 6448 B
+  run 4/20 03-luxel-dom dashboard @100ms: cold FVP 369 ms, 20718 B; warm 4904 B
+  run 4/20 03-luxel-dom transactions @100ms: cold FVP 379 ms, 21903 B; warm 6051 B
+  run 4/20 03-luxel-dom @100ms: cold FVP 335 ms, 15792 B; warm 3703 B
+  run 4/20 03-luxel-dom guide @100ms: cold FVP 343 ms, 21117 B; warm 5088 B
+  run 4/20 03-luxel-dom agencies @100ms: cold FVP 334 ms, 19012 B; warm 4724 B
+  run 5/20 01-react-spa: cold FVP 1232 ms, 76156 B; warm 3655 B
+  run 5/20 02-react-astro: cold FVP 379 ms, 82580 B; warm 4785 B
+  run 5/20 04-vanilla: cold FVP 595 ms, 11807 B; warm 6369 B
+  run 5/20 05-htmx: cold FVP 364 ms, 24915 B; warm 6282 B
+  run 5/20 05-htmx device-panel: cold FVP 376 ms, 27008 B; warm 7975 B
+  run 5/20 02-react-astro-css: cold FVP 210 ms, 80749 B; warm 6311 B
+  run 5/20 04-vanilla-css: cold FVP 566 ms, 8609 B; warm 5155 B
+  run 5/20 05-htmx-css: cold FVP 201 ms, 22096 B; warm 6442 B
+  run 5/20 05-htmx-css device-panel: cold FVP 218 ms, 22454 B; warm 6801 B
+  run 5/20 03-luxel-dom: cold FVP 205 ms, 15797 B; warm 3712 B
+  run 5/20 03-luxel-dom device-panel: cold FVP 214 ms, 18354 B; warm 4065 B
+  run 5/20 03-luxel-visual: cold FVP 716 ms, 32579 B; warm 2936 B
+  run 5/20 03-luxel-visual device-panel: cold FVP 784 ms, 34867 B; warm 3336 B
+  run 5/20 03-luxel-visual-pure: cold FVP 658 ms, 29891 B; warm 2887 B
+  run 5/20 03-luxel-visual-pure device-panel: cold FVP 665 ms, 32175 B; warm 3289 B
+  run 5/20 03-luxel-dom guide: cold FVP 214 ms, 21109 B; warm 5086 B
+  run 5/20 03-luxel-dom agencies: cold FVP 239 ms, 19012 B; warm 4730 B
+  run 5/20 03-luxel-dom cobranza: cold FVP 226 ms, 20451 B; warm 4444 B
+  run 5/20 01-react-spa dashboard: cold FVP 1237 ms, 76382 B; warm 3349 B
+  run 5/20 01-react-spa transactions: cold FVP 1245 ms, 77315 B; warm 4820 B
+  run 5/20 02-react-astro dashboard: cold FVP 372 ms, 82913 B; warm 6384 B
+  run 5/20 02-react-astro transactions: cold FVP 378 ms, 84887 B; warm 8260 B
+  run 5/20 02-react-astro-css dashboard: cold FVP 207 ms, 80174 B; warm 7037 B
+  run 5/20 02-react-astro-css transactions: cold FVP 217 ms, 82225 B; warm 9023 B
+  run 5/20 04-vanilla dashboard: cold FVP 595 ms, 13490 B; warm 6409 B
+  run 5/20 04-vanilla transactions: cold FVP 627 ms, 14722 B; warm 7887 B
+  run 5/20 04-vanilla-css dashboard: cold FVP 587 ms, 7958 B; warm 3857 B
+  run 5/20 04-vanilla-css transactions: cold FVP 583 ms, 9314 B; warm 5329 B
+  run 5/20 05-htmx dashboard: cold FVP 371 ms, 27584 B; warm 7948 B
+  run 5/20 05-htmx transactions: cold FVP 380 ms, 28546 B; warm 8910 B
+  run 5/20 05-htmx-css dashboard: cold FVP 197 ms, 22252 B; warm 6598 B
+  run 5/20 05-htmx-css transactions: cold FVP 220 ms, 23384 B; warm 7730 B
+  run 5/20 03-luxel-dom dashboard: cold FVP 216 ms, 20621 B; warm 4814 B
+  run 5/20 03-luxel-dom transactions: cold FVP 210 ms, 21841 B; warm 5997 B
+  run 5/20 01-react-spa dashboard @30ms: cold FVP 1298 ms, 76450 B; warm 3354 B
+  run 5/20 01-react-spa transactions @30ms: cold FVP 1306 ms, 77346 B; warm 4845 B
+  run 5/20 01-react-spa @30ms: cold FVP 1245 ms, 76167 B; warm 3660 B
+  run 5/20 02-react-astro dashboard @30ms: cold FVP 473 ms, 83067 B; warm 6512 B
+  run 5/20 02-react-astro transactions @30ms: cold FVP 480 ms, 84955 B; warm 8302 B
+  run 5/20 02-react-astro @30ms: cold FVP 428 ms, 82606 B; warm 4782 B
+  run 5/20 02-react-astro-css dashboard @30ms: cold FVP 246 ms, 80325 B; warm 7164 B
+  run 5/20 02-react-astro-css transactions @30ms: cold FVP 258 ms, 82344 B; warm 9088 B
+  run 5/20 02-react-astro-css @30ms: cold FVP 228 ms, 80773 B; warm 6308 B
+  run 5/20 04-vanilla dashboard @30ms: cold FVP 662 ms, 13559 B; warm 6419 B
+  run 5/20 04-vanilla transactions @30ms: cold FVP 670 ms, 14751 B; warm 7916 B
+  run 5/20 04-vanilla @30ms: cold FVP 634 ms, 11817 B; warm 6379 B
+  run 5/20 04-vanilla-css dashboard @30ms: cold FVP 663 ms, 8023 B; warm 3863 B
+  run 5/20 04-vanilla-css transactions @30ms: cold FVP 664 ms, 9339 B; warm 5354 B
+  run 5/20 04-vanilla-css @30ms: cold FVP 635 ms, 8617 B; warm 5163 B
+  run 5/20 05-htmx dashboard @30ms: cold FVP 425 ms, 27683 B; warm 8047 B
+  run 5/20 05-htmx transactions @30ms: cold FVP 431 ms, 28597 B; warm 8961 B
+  run 5/20 05-htmx @30ms: cold FVP 406 ms, 24924 B; warm 6290 B
+  run 5/20 05-htmx-css dashboard @30ms: cold FVP 230 ms, 22337 B; warm 6683 B
+  run 5/20 05-htmx-css transactions @30ms: cold FVP 211 ms, 23429 B; warm 7775 B
+  run 5/20 05-htmx-css @30ms: cold FVP 231 ms, 22097 B; warm 6442 B
+  run 5/20 03-luxel-dom dashboard @30ms: cold FVP 310 ms, 20720 B; warm 4902 B
+  run 5/20 03-luxel-dom transactions @30ms: cold FVP 296 ms, 21896 B; warm 6043 B
+  run 5/20 03-luxel-dom @30ms: cold FVP 268 ms, 15794 B; warm 3704 B
+  run 5/20 03-luxel-dom guide @30ms: cold FVP 324 ms, 21118 B; warm 5090 B
+  run 5/20 03-luxel-dom agencies @30ms: cold FVP 277 ms, 19011 B; warm 4723 B
+  run 5/20 01-react-spa dashboard @100ms: cold FVP 1355 ms, 76450 B; warm 3354 B
+  run 5/20 01-react-spa transactions @100ms: cold FVP 1379 ms, 77346 B; warm 4845 B
+  run 5/20 01-react-spa @100ms: cold FVP 1341 ms, 76167 B; warm 3660 B
+  run 5/20 02-react-astro dashboard @100ms: cold FVP 543 ms, 83067 B; warm 6512 B
+  run 5/20 02-react-astro transactions @100ms: cold FVP 556 ms, 84955 B; warm 8302 B
+  run 5/20 02-react-astro @100ms: cold FVP 509 ms, 82604 B; warm 4780 B
+  run 5/20 02-react-astro-css dashboard @100ms: cold FVP 330 ms, 80325 B; warm 7164 B
+  run 5/20 02-react-astro-css transactions @100ms: cold FVP 335 ms, 82344 B; warm 9088 B
+  run 5/20 02-react-astro-css @100ms: cold FVP 303 ms, 80772 B; warm 6307 B
+  run 5/20 04-vanilla dashboard @100ms: cold FVP 728 ms, 13559 B; warm 6419 B
+  run 5/20 04-vanilla transactions @100ms: cold FVP 737 ms, 14751 B; warm 7916 B
+  run 5/20 04-vanilla @100ms: cold FVP 699 ms, 11817 B; warm 6379 B
+  run 5/20 04-vanilla-css dashboard @100ms: cold FVP 730 ms, 8023 B; warm 3863 B
+  run 5/20 04-vanilla-css transactions @100ms: cold FVP 730 ms, 9339 B; warm 5354 B
+  run 5/20 04-vanilla-css @100ms: cold FVP 701 ms, 8617 B; warm 5163 B
+  run 5/20 05-htmx dashboard @100ms: cold FVP 500 ms, 27683 B; warm 8047 B
+  run 5/20 05-htmx transactions @100ms: cold FVP 494 ms, 28597 B; warm 8961 B
+  run 5/20 05-htmx @100ms: cold FVP 477 ms, 24924 B; warm 6291 B
+  run 5/20 05-htmx-css dashboard @100ms: cold FVP 306 ms, 22337 B; warm 6683 B
+  run 5/20 05-htmx-css transactions @100ms: cold FVP 293 ms, 23429 B; warm 7775 B
+  run 5/20 05-htmx-css @100ms: cold FVP 267 ms, 22100 B; warm 6448 B
+  run 5/20 03-luxel-dom dashboard @100ms: cold FVP 374 ms, 20720 B; warm 4903 B
+  run 5/20 03-luxel-dom transactions @100ms: cold FVP 381 ms, 21899 B; warm 6046 B
+  run 5/20 03-luxel-dom @100ms: cold FVP 326 ms, 15789 B; warm 3703 B
+  run 5/20 03-luxel-dom guide @100ms: cold FVP 386 ms, 21122 B; warm 5087 B
+  run 5/20 03-luxel-dom agencies @100ms: cold FVP 338 ms, 19008 B; warm 4722 B
+  run 6/20 01-react-spa: cold FVP 1216 ms, 76156 B; warm 3655 B
+  run 6/20 02-react-astro: cold FVP 367 ms, 82573 B; warm 4778 B
+  run 6/20 04-vanilla: cold FVP 600 ms, 11807 B; warm 6369 B
+  run 6/20 05-htmx: cold FVP 366 ms, 24915 B; warm 6283 B
+  run 6/20 05-htmx device-panel: cold FVP 367 ms, 27018 B; warm 7985 B
+  run 6/20 02-react-astro-css: cold FVP 213 ms, 80746 B; warm 6308 B
+  run 6/20 04-vanilla-css: cold FVP 580 ms, 8609 B; warm 5155 B
+  run 6/20 05-htmx-css: cold FVP 216 ms, 22095 B; warm 6440 B
+  run 6/20 05-htmx-css device-panel: cold FVP 215 ms, 22464 B; warm 6810 B
+  run 6/20 03-luxel-dom: cold FVP 212 ms, 15797 B; warm 3711 B
+  run 6/20 03-luxel-dom device-panel: cold FVP 214 ms, 18353 B; warm 4062 B
+  run 6/20 03-luxel-visual: cold FVP 712 ms, 32579 B; warm 2936 B
+  run 6/20 03-luxel-visual device-panel: cold FVP 797 ms, 34872 B; warm 3342 B
+  run 6/20 03-luxel-visual-pure: cold FVP 705 ms, 29891 B; warm 2887 B
+  run 6/20 03-luxel-visual-pure device-panel: cold FVP 715 ms, 32180 B; warm 3290 B
+  run 6/20 03-luxel-dom guide: cold FVP 213 ms, 21112 B; warm 5086 B
+  run 6/20 03-luxel-dom agencies: cold FVP 218 ms, 19004 B; warm 4724 B
+  run 6/20 03-luxel-dom cobranza: cold FVP 214 ms, 20452 B; warm 4445 B
+  run 6/20 01-react-spa dashboard: cold FVP 1236 ms, 76379 B; warm 3349 B
+  run 6/20 01-react-spa transactions: cold FVP 1250 ms, 77319 B; warm 4824 B
+  run 6/20 02-react-astro dashboard: cold FVP 370 ms, 82920 B; warm 6391 B
+  run 6/20 02-react-astro transactions: cold FVP 385 ms, 84891 B; warm 8264 B
+  run 6/20 02-react-astro-css dashboard: cold FVP 203 ms, 80158 B; warm 7021 B
+  run 6/20 02-react-astro-css transactions: cold FVP 214 ms, 82229 B; warm 9027 B
+  run 6/20 04-vanilla dashboard: cold FVP 607 ms, 13489 B; warm 6409 B
+  run 6/20 04-vanilla transactions: cold FVP 627 ms, 14725 B; warm 7890 B
+  run 6/20 04-vanilla-css dashboard: cold FVP 590 ms, 7958 B; warm 3857 B
+  run 6/20 04-vanilla-css transactions: cold FVP 599 ms, 9319 B; warm 5334 B
+  run 6/20 05-htmx dashboard: cold FVP 386 ms, 27586 B; warm 7950 B
+  run 6/20 05-htmx transactions: cold FVP 386 ms, 28541 B; warm 8905 B
+  run 6/20 05-htmx-css dashboard: cold FVP 204 ms, 22250 B; warm 6596 B
+  run 6/20 05-htmx-css transactions: cold FVP 222 ms, 23374 B; warm 7720 B
+  run 6/20 03-luxel-dom dashboard: cold FVP 214 ms, 20622 B; warm 4811 B
+  run 6/20 03-luxel-dom transactions: cold FVP 246 ms, 21827 B; warm 5983 B
+  run 6/20 01-react-spa dashboard @30ms: cold FVP 1286 ms, 76450 B; warm 3354 B
+  run 6/20 01-react-spa transactions @30ms: cold FVP 1302 ms, 77346 B; warm 4845 B
+  run 6/20 01-react-spa @30ms: cold FVP 1250 ms, 76167 B; warm 3660 B
+  run 6/20 02-react-astro dashboard @30ms: cold FVP 469 ms, 83067 B; warm 6512 B
+  run 6/20 02-react-astro transactions @30ms: cold FVP 494 ms, 84955 B; warm 8302 B
+  run 6/20 02-react-astro @30ms: cold FVP 424 ms, 82607 B; warm 4783 B
+  run 6/20 02-react-astro-css dashboard @30ms: cold FVP 245 ms, 80325 B; warm 7164 B
+  run 6/20 02-react-astro-css transactions @30ms: cold FVP 260 ms, 82344 B; warm 9088 B
+  run 6/20 02-react-astro-css @30ms: cold FVP 228 ms, 80771 B; warm 6306 B
+  run 6/20 04-vanilla dashboard @30ms: cold FVP 645 ms, 13559 B; warm 6419 B
+  run 6/20 04-vanilla transactions @30ms: cold FVP 650 ms, 14751 B; warm 7916 B
+  run 6/20 04-vanilla @30ms: cold FVP 637 ms, 11817 B; warm 6379 B
+  run 6/20 04-vanilla-css dashboard @30ms: cold FVP 669 ms, 8023 B; warm 3863 B
+  run 6/20 04-vanilla-css transactions @30ms: cold FVP 661 ms, 9339 B; warm 5354 B
+  run 6/20 04-vanilla-css @30ms: cold FVP 631 ms, 8617 B; warm 5163 B
+  run 6/20 05-htmx dashboard @30ms: cold FVP 423 ms, 27683 B; warm 8047 B
+  run 6/20 05-htmx transactions @30ms: cold FVP 428 ms, 28597 B; warm 8961 B
+  run 6/20 05-htmx @30ms: cold FVP 402 ms, 24924 B; warm 6289 B
+  run 6/20 05-htmx-css dashboard @30ms: cold FVP 229 ms, 22337 B; warm 6683 B
+  run 6/20 05-htmx-css transactions @30ms: cold FVP 221 ms, 23429 B; warm 7775 B
+  run 6/20 05-htmx-css @30ms: cold FVP 229 ms, 22102 B; warm 6448 B
+  run 6/20 03-luxel-dom dashboard @30ms: cold FVP 299 ms, 20725 B; warm 4905 B
+  run 6/20 03-luxel-dom transactions @30ms: cold FVP 293 ms, 21907 B; warm 6053 B
+  run 6/20 03-luxel-dom @30ms: cold FVP 251 ms, 15793 B; warm 3703 B
+  run 6/20 03-luxel-dom guide @30ms: cold FVP 274 ms, 21123 B; warm 5093 B
+  run 6/20 03-luxel-dom agencies @30ms: cold FVP 259 ms, 19009 B; warm 4722 B
+  run 6/20 01-react-spa dashboard @100ms: cold FVP 1361 ms, 76450 B; warm 3354 B
+  run 6/20 01-react-spa transactions @100ms: cold FVP 1383 ms, 77346 B; warm 4845 B
+  run 6/20 01-react-spa @100ms: cold FVP 1346 ms, 76167 B; warm 3660 B
+  run 6/20 02-react-astro dashboard @100ms: cold FVP 535 ms, 83067 B; warm 6512 B
+  run 6/20 02-react-astro transactions @100ms: cold FVP 560 ms, 84955 B; warm 8302 B
+  run 6/20 02-react-astro @100ms: cold FVP 507 ms, 82606 B; warm 4782 B
+  run 6/20 02-react-astro-css dashboard @100ms: cold FVP 318 ms, 80325 B; warm 7164 B
+  run 6/20 02-react-astro-css transactions @100ms: cold FVP 331 ms, 82314 B; warm 9088 B
+  run 6/20 02-react-astro-css @100ms: cold FVP 298 ms, 80769 B; warm 6304 B
+  run 6/20 04-vanilla dashboard @100ms: cold FVP 730 ms, 13559 B; warm 6419 B
+  run 6/20 04-vanilla transactions @100ms: cold FVP 730 ms, 14751 B; warm 7916 B
+  run 6/20 04-vanilla @100ms: cold FVP 706 ms, 11817 B; warm 6379 B
+  run 6/20 04-vanilla-css dashboard @100ms: cold FVP 735 ms, 8023 B; warm 3863 B
+  run 6/20 04-vanilla-css transactions @100ms: cold FVP 734 ms, 9339 B; warm 5354 B
+  run 6/20 04-vanilla-css @100ms: cold FVP 703 ms, 8617 B; warm 5163 B
+  run 6/20 05-htmx dashboard @100ms: cold FVP 502 ms, 27683 B; warm 8047 B
+  run 6/20 05-htmx transactions @100ms: cold FVP 483 ms, 28597 B; warm 8961 B
+  run 6/20 05-htmx @100ms: cold FVP 466 ms, 24923 B; warm 6289 B
+  run 6/20 05-htmx-css dashboard @100ms: cold FVP 293 ms, 22337 B; warm 6683 B
+  run 6/20 05-htmx-css transactions @100ms: cold FVP 301 ms, 23429 B; warm 7775 B
+  run 6/20 05-htmx-css @100ms: cold FVP 267 ms, 22099 B; warm 6444 B
+  run 6/20 03-luxel-dom dashboard @100ms: cold FVP 374 ms, 20720 B; warm 4904 B
+  run 6/20 03-luxel-dom transactions @100ms: cold FVP 363 ms, 21907 B; warm 6047 B
+  run 6/20 03-luxel-dom @100ms: cold FVP 332 ms, 15798 B; warm 3709 B
+  run 6/20 03-luxel-dom guide @100ms: cold FVP 354 ms, 21119 B; warm 5088 B
+  run 6/20 03-luxel-dom agencies @100ms: cold FVP 349 ms, 19007 B; warm 4721 B
+  run 7/20 01-react-spa: cold FVP 1204 ms, 76156 B; warm 3655 B
+  run 7/20 02-react-astro: cold FVP 365 ms, 82578 B; warm 4783 B
+  run 7/20 04-vanilla: cold FVP 597 ms, 11807 B; warm 6369 B
+  run 7/20 05-htmx: cold FVP 369 ms, 24916 B; warm 6282 B
+  run 7/20 05-htmx device-panel: cold FVP 367 ms, 27014 B; warm 7981 B
+  run 7/20 02-react-astro-css: cold FVP 201 ms, 80745 B; warm 6307 B
+  run 7/20 04-vanilla-css: cold FVP 582 ms, 8609 B; warm 5155 B
+  run 7/20 05-htmx-css: cold FVP 221 ms, 22091 B; warm 6441 B
+  run 7/20 05-htmx-css device-panel: cold FVP 219 ms, 22453 B; warm 6799 B
+  run 7/20 03-luxel-dom: cold FVP 213 ms, 15796 B; warm 3711 B
+  run 7/20 03-luxel-dom device-panel: cold FVP 203 ms, 18353 B; warm 4064 B
+  run 7/20 03-luxel-visual: cold FVP 713 ms, 32579 B; warm 2936 B
+  run 7/20 03-luxel-visual device-panel: cold FVP 784 ms, 34861 B; warm 3340 B
+  run 7/20 03-luxel-visual-pure: cold FVP 642 ms, 29891 B; warm 2887 B
+  run 7/20 03-luxel-visual-pure device-panel: cold FVP 664 ms, 32180 B; warm 3288 B
+  run 7/20 03-luxel-dom guide: cold FVP 211 ms, 21105 B; warm 5082 B
+  run 7/20 03-luxel-dom agencies: cold FVP 216 ms, 19009 B; warm 4729 B
+  run 7/20 03-luxel-dom cobranza: cold FVP 218 ms, 20458 B; warm 4448 B
+  run 7/20 01-react-spa dashboard: cold FVP 1223 ms, 76378 B; warm 3349 B
+  run 7/20 01-react-spa transactions: cold FVP 1274 ms, 77287 B; warm 4792 B
+  run 7/20 02-react-astro dashboard: cold FVP 374 ms, 82906 B; warm 6377 B
+  run 7/20 02-react-astro transactions: cold FVP 375 ms, 84827 B; warm 8200 B
+  run 7/20 02-react-astro-css dashboard: cold FVP 206 ms, 80162 B; warm 7025 B
+  run 7/20 02-react-astro-css transactions: cold FVP 207 ms, 82155 B; warm 8953 B
+  run 7/20 04-vanilla dashboard: cold FVP 605 ms, 13487 B; warm 6409 B
+  run 7/20 04-vanilla transactions: cold FVP 627 ms, 14691 B; warm 7856 B
+  run 7/20 04-vanilla-css dashboard: cold FVP 585 ms, 7956 B; warm 3857 B
+  run 7/20 04-vanilla-css transactions: cold FVP 588 ms, 9286 B; warm 5301 B
+  run 7/20 05-htmx dashboard: cold FVP 375 ms, 27586 B; warm 7950 B
+  run 7/20 05-htmx transactions: cold FVP 374 ms, 28511 B; warm 8875 B
+  run 7/20 05-htmx-css dashboard: cold FVP 211 ms, 22248 B; warm 6594 B
+  run 7/20 05-htmx-css transactions: cold FVP 223 ms, 23349 B; warm 7695 B
+  run 7/20 03-luxel-dom dashboard: cold FVP 214 ms, 20627 B; warm 4812 B
+  run 7/20 03-luxel-dom transactions: cold FVP 222 ms, 21822 B; warm 5979 B
+  run 7/20 01-react-spa dashboard @30ms: cold FVP 1298 ms, 76450 B; warm 3354 B
+  run 7/20 01-react-spa transactions @30ms: cold FVP 1319 ms, 77346 B; warm 4845 B
+  run 7/20 01-react-spa @30ms: cold FVP 1268 ms, 76167 B; warm 3660 B
+  run 7/20 02-react-astro dashboard @30ms: cold FVP 474 ms, 83067 B; warm 6512 B
+  run 7/20 02-react-astro transactions @30ms: cold FVP 482 ms, 84955 B; warm 8302 B
+  run 7/20 02-react-astro @30ms: cold FVP 429 ms, 82612 B; warm 4788 B
+  run 7/20 02-react-astro-css dashboard @30ms: cold FVP 256 ms, 80292 B; warm 7164 B
+  run 7/20 02-react-astro-css transactions @30ms: cold FVP 258 ms, 82344 B; warm 9088 B
+  run 7/20 02-react-astro-css @30ms: cold FVP 241 ms, 80772 B; warm 6307 B
+  run 7/20 04-vanilla dashboard @30ms: cold FVP 670 ms, 13559 B; warm 6419 B
+  run 7/20 04-vanilla transactions @30ms: cold FVP 647 ms, 14751 B; warm 7916 B
+  run 7/20 04-vanilla @30ms: cold FVP 636 ms, 11817 B; warm 6379 B
+  run 7/20 04-vanilla-css dashboard @30ms: cold FVP 680 ms, 8023 B; warm 3863 B
+  run 7/20 04-vanilla-css transactions @30ms: cold FVP 671 ms, 9339 B; warm 5354 B
+  run 7/20 04-vanilla-css @30ms: cold FVP 639 ms, 8617 B; warm 5163 B
+  run 7/20 05-htmx dashboard @30ms: cold FVP 422 ms, 27683 B; warm 8047 B
+  run 7/20 05-htmx transactions @30ms: cold FVP 429 ms, 28597 B; warm 8961 B
+  run 7/20 05-htmx @30ms: cold FVP 405 ms, 24922 B; warm 6289 B
+  run 7/20 05-htmx-css dashboard @30ms: cold FVP 237 ms, 22337 B; warm 6683 B
+  run 7/20 05-htmx-css transactions @30ms: cold FVP 211 ms, 23429 B; warm 7775 B
+  run 7/20 05-htmx-css @30ms: cold FVP 226 ms, 22103 B; warm 6446 B
+  run 7/20 03-luxel-dom dashboard @30ms: cold FVP 302 ms, 20718 B; warm 4900 B
+  run 7/20 03-luxel-dom transactions @30ms: cold FVP 300 ms, 21896 B; warm 6045 B
+  run 7/20 03-luxel-dom @30ms: cold FVP 265 ms, 15791 B; warm 3700 B
+  run 7/20 03-luxel-dom guide @30ms: cold FVP 285 ms, 21111 B; warm 5083 B
+  run 7/20 03-luxel-dom agencies @30ms: cold FVP 259 ms, 19011 B; warm 4726 B
+  run 7/20 01-react-spa dashboard @100ms: cold FVP 1363 ms, 76450 B; warm 3354 B
+  run 7/20 01-react-spa transactions @100ms: cold FVP 1375 ms, 77346 B; warm 4845 B
+  run 7/20 01-react-spa @100ms: cold FVP 1347 ms, 76167 B; warm 3660 B
+  run 7/20 02-react-astro dashboard @100ms: cold FVP 533 ms, 83067 B; warm 6512 B
+  run 7/20 02-react-astro transactions @100ms: cold FVP 558 ms, 84955 B; warm 8302 B
+  run 7/20 02-react-astro @100ms: cold FVP 501 ms, 82606 B; warm 4782 B
+  run 7/20 02-react-astro-css dashboard @100ms: cold FVP 322 ms, 80292 B; warm 7164 B
+  run 7/20 02-react-astro-css transactions @100ms: cold FVP 330 ms, 82344 B; warm 9088 B
+  run 7/20 02-react-astro-css @100ms: cold FVP 290 ms, 80770 B; warm 6305 B
+  run 7/20 04-vanilla dashboard @100ms: cold FVP 728 ms, 13559 B; warm 6419 B
+  run 7/20 04-vanilla transactions @100ms: cold FVP 735 ms, 14751 B; warm 7916 B
+  run 7/20 04-vanilla @100ms: cold FVP 719 ms, 11817 B; warm 6379 B
+  run 7/20 04-vanilla-css dashboard @100ms: cold FVP 738 ms, 8023 B; warm 3863 B
+  run 7/20 04-vanilla-css transactions @100ms: cold FVP 730 ms, 9339 B; warm 5354 B
+  run 7/20 04-vanilla-css @100ms: cold FVP 713 ms, 8617 B; warm 5163 B
+  run 7/20 05-htmx dashboard @100ms: cold FVP 493 ms, 27683 B; warm 8047 B
+  run 7/20 05-htmx transactions @100ms: cold FVP 486 ms, 28597 B; warm 8961 B
+  run 7/20 05-htmx @100ms: cold FVP 464 ms, 24924 B; warm 6291 B
+  run 7/20 05-htmx-css dashboard @100ms: cold FVP 290 ms, 22337 B; warm 6683 B
+  run 7/20 05-htmx-css transactions @100ms: cold FVP 300 ms, 23429 B; warm 7775 B
+  run 7/20 05-htmx-css @100ms: cold FVP 276 ms, 22098 B; warm 6444 B
+  run 7/20 03-luxel-dom dashboard @100ms: cold FVP 366 ms, 20721 B; warm 4904 B
+  run 7/20 03-luxel-dom transactions @100ms: cold FVP 374 ms, 21900 B; warm 6048 B
+  run 7/20 03-luxel-dom @100ms: cold FVP 332 ms, 15790 B; warm 3703 B
+  run 7/20 03-luxel-dom guide @100ms: cold FVP 350 ms, 21118 B; warm 5088 B
+  run 7/20 03-luxel-dom agencies @100ms: cold FVP 338 ms, 19011 B; warm 4725 B
+  run 8/20 01-react-spa: cold FVP 1204 ms, 76156 B; warm 3655 B
+  run 8/20 02-react-astro: cold FVP 368 ms, 82576 B; warm 4781 B
+  run 8/20 04-vanilla: cold FVP 596 ms, 11807 B; warm 6369 B
+  run 8/20 05-htmx: cold FVP 369 ms, 24918 B; warm 6284 B
+  run 8/20 05-htmx device-panel: cold FVP 368 ms, 27018 B; warm 7984 B
+  run 8/20 02-react-astro-css: cold FVP 210 ms, 80744 B; warm 6306 B
+  run 8/20 04-vanilla-css: cold FVP 568 ms, 8609 B; warm 5155 B
+  run 8/20 05-htmx-css: cold FVP 202 ms, 22094 B; warm 6437 B
+  run 8/20 05-htmx-css device-panel: cold FVP 221 ms, 22460 B; warm 6806 B
+  run 8/20 03-luxel-dom: cold FVP 210 ms, 15791 B; warm 3696 B
+  run 8/20 03-luxel-dom device-panel: cold FVP 218 ms, 18360 B; warm 4069 B
+  run 8/20 03-luxel-visual: cold FVP 718 ms, 32579 B; warm 2936 B
+  run 8/20 03-luxel-visual device-panel: cold FVP 782 ms, 34865 B; warm 3337 B
+  run 8/20 03-luxel-visual-pure: cold FVP 656 ms, 29891 B; warm 2887 B
+  run 8/20 03-luxel-visual-pure device-panel: cold FVP 715 ms, 32177 B; warm 3290 B
+  run 8/20 03-luxel-dom guide: cold FVP 215 ms, 21112 B; warm 5091 B
+  run 8/20 03-luxel-dom agencies: cold FVP 211 ms, 19000 B; warm 4720 B
+  run 8/20 03-luxel-dom cobranza: cold FVP 202 ms, 20456 B; warm 4446 B
+  run 8/20 01-react-spa dashboard: cold FVP 1221 ms, 76378 B; warm 3349 B
+  run 8/20 01-react-spa transactions: cold FVP 1244 ms, 77286 B; warm 4791 B
+  run 8/20 02-react-astro dashboard: cold FVP 370 ms, 82910 B; warm 6381 B
+  run 8/20 02-react-astro transactions: cold FVP 380 ms, 84836 B; warm 8209 B
+  run 8/20 02-react-astro-css dashboard: cold FVP 206 ms, 80167 B; warm 7030 B
+  run 8/20 02-react-astro-css transactions: cold FVP 204 ms, 82199 B; warm 8997 B
+  run 8/20 04-vanilla dashboard: cold FVP 600 ms, 13488 B; warm 6409 B
+  run 8/20 04-vanilla transactions: cold FVP 621 ms, 14690 B; warm 7855 B
+  run 8/20 04-vanilla-css dashboard: cold FVP 588 ms, 7956 B; warm 3857 B
+  run 8/20 04-vanilla-css transactions: cold FVP 580 ms, 9284 B; warm 5299 B
+  run 8/20 05-htmx dashboard: cold FVP 388 ms, 27582 B; warm 7946 B
+  run 8/20 05-htmx transactions: cold FVP 381 ms, 28511 B; warm 8875 B
+  run 8/20 05-htmx-css dashboard: cold FVP 217 ms, 22254 B; warm 6600 B
+  run 8/20 05-htmx-css transactions: cold FVP 218 ms, 23341 B; warm 7687 B
+  run 8/20 03-luxel-dom dashboard: cold FVP 213 ms, 20620 B; warm 4812 B
+  run 8/20 03-luxel-dom transactions: cold FVP 219 ms, 21795 B; warm 5952 B
+  run 8/20 01-react-spa dashboard @30ms: cold FVP 1302 ms, 76450 B; warm 3354 B
+  run 8/20 01-react-spa transactions @30ms: cold FVP 1296 ms, 77346 B; warm 4845 B
+  run 8/20 01-react-spa @30ms: cold FVP 1283 ms, 76167 B; warm 3660 B
+  run 8/20 02-react-astro dashboard @30ms: cold FVP 471 ms, 83067 B; warm 6512 B
+  run 8/20 02-react-astro transactions @30ms: cold FVP 488 ms, 84955 B; warm 8302 B
+  run 8/20 02-react-astro @30ms: cold FVP 431 ms, 82611 B; warm 4787 B
+  run 8/20 02-react-astro-css dashboard @30ms: cold FVP 249 ms, 80325 B; warm 7164 B
+  run 8/20 02-react-astro-css transactions @30ms: cold FVP 257 ms, 82344 B; warm 9088 B
+  run 8/20 02-react-astro-css @30ms: cold FVP 228 ms, 80767 B; warm 6302 B
+  run 8/20 04-vanilla dashboard @30ms: cold FVP 662 ms, 13559 B; warm 6419 B
+  run 8/20 04-vanilla transactions @30ms: cold FVP 679 ms, 14751 B; warm 7916 B
+  run 8/20 04-vanilla @30ms: cold FVP 645 ms, 11817 B; warm 6379 B
+  run 8/20 04-vanilla-css dashboard @30ms: cold FVP 669 ms, 8023 B; warm 3863 B
+  run 8/20 04-vanilla-css transactions @30ms: cold FVP 678 ms, 9339 B; warm 5354 B
+  run 8/20 04-vanilla-css @30ms: cold FVP 643 ms, 8617 B; warm 5163 B
+  run 8/20 05-htmx dashboard @30ms: cold FVP 429 ms, 27683 B; warm 8047 B
+  run 8/20 05-htmx transactions @30ms: cold FVP 421 ms, 28597 B; warm 8961 B
+  run 8/20 05-htmx @30ms: cold FVP 398 ms, 24918 B; warm 6285 B
+  run 8/20 05-htmx-css dashboard @30ms: cold FVP 246 ms, 22337 B; warm 6683 B
+  run 8/20 05-htmx-css transactions @30ms: cold FVP 221 ms, 23429 B; warm 7775 B
+  run 8/20 05-htmx-css @30ms: cold FVP 218 ms, 22102 B; warm 6444 B
+  run 8/20 03-luxel-dom dashboard @30ms: cold FVP 299 ms, 20718 B; warm 4903 B
+  run 8/20 03-luxel-dom transactions @30ms: cold FVP 299 ms, 21899 B; warm 6048 B
+  run 8/20 03-luxel-dom @30ms: cold FVP 261 ms, 15792 B; warm 3702 B
+  run 8/20 03-luxel-dom guide @30ms: cold FVP 276 ms, 21115 B; warm 5085 B
+  run 8/20 03-luxel-dom agencies @30ms: cold FVP 282 ms, 19007 B; warm 4722 B
+  run 8/20 01-react-spa dashboard @100ms: cold FVP 1366 ms, 76450 B; warm 3354 B
+  run 8/20 01-react-spa transactions @100ms: cold FVP 1367 ms, 77346 B; warm 4845 B
+  run 8/20 01-react-spa @100ms: cold FVP 1338 ms, 76167 B; warm 3660 B
+  run 8/20 02-react-astro dashboard @100ms: cold FVP 542 ms, 83067 B; warm 6512 B
+  run 8/20 02-react-astro transactions @100ms: cold FVP 561 ms, 84955 B; warm 8302 B
+  run 8/20 02-react-astro @100ms: cold FVP 512 ms, 82607 B; warm 4783 B
+  run 8/20 02-react-astro-css dashboard @100ms: cold FVP 331 ms, 80292 B; warm 7164 B
+  run 8/20 02-react-astro-css transactions @100ms: cold FVP 331 ms, 82344 B; warm 9088 B
+  run 8/20 02-react-astro-css @100ms: cold FVP 291 ms, 80771 B; warm 6306 B
+  run 8/20 04-vanilla dashboard @100ms: cold FVP 729 ms, 13559 B; warm 6419 B
+  run 8/20 04-vanilla transactions @100ms: cold FVP 737 ms, 14751 B; warm 7916 B
+  run 8/20 04-vanilla @100ms: cold FVP 722 ms, 11817 B; warm 6379 B
+  run 8/20 04-vanilla-css dashboard @100ms: cold FVP 739 ms, 8023 B; warm 3863 B
+  run 8/20 04-vanilla-css transactions @100ms: cold FVP 735 ms, 9339 B; warm 5354 B
+  run 8/20 04-vanilla-css @100ms: cold FVP 716 ms, 8617 B; warm 5163 B
+  run 8/20 05-htmx dashboard @100ms: cold FVP 501 ms, 27683 B; warm 8047 B
+  run 8/20 05-htmx transactions @100ms: cold FVP 488 ms, 28597 B; warm 8961 B
+  run 8/20 05-htmx @100ms: cold FVP 467 ms, 24923 B; warm 6292 B
+  run 8/20 05-htmx-css dashboard @100ms: cold FVP 292 ms, 22337 B; warm 6683 B
+  run 8/20 05-htmx-css transactions @100ms: cold FVP 311 ms, 23429 B; warm 7775 B
+  run 8/20 05-htmx-css @100ms: cold FVP 278 ms, 22101 B; warm 6450 B
+  run 8/20 03-luxel-dom dashboard @100ms: cold FVP 365 ms, 20718 B; warm 4901 B
+  run 8/20 03-luxel-dom transactions @100ms: cold FVP 378 ms, 21900 B; warm 6050 B
+  run 8/20 03-luxel-dom @100ms: cold FVP 335 ms, 15794 B; warm 3703 B
+  run 8/20 03-luxel-dom guide @100ms: cold FVP 354 ms, 21115 B; warm 5086 B
+  run 8/20 03-luxel-dom agencies @100ms: cold FVP 346 ms, 19010 B; warm 4725 B
+  run 9/20 01-react-spa: cold FVP 1244 ms, 76156 B; warm 3655 B
+  run 9/20 02-react-astro: cold FVP 366 ms, 82577 B; warm 4782 B
+  run 9/20 04-vanilla: cold FVP 566 ms, 11807 B; warm 6369 B
+  run 9/20 05-htmx: cold FVP 366 ms, 24913 B; warm 6281 B
+  run 9/20 05-htmx device-panel: cold FVP 369 ms, 27013 B; warm 7978 B
+  run 9/20 02-react-astro-css: cold FVP 203 ms, 80744 B; warm 6306 B
+  run 9/20 04-vanilla-css: cold FVP 566 ms, 8609 B; warm 5155 B
+  run 9/20 05-htmx-css: cold FVP 221 ms, 22095 B; warm 6438 B
+  run 9/20 05-htmx-css device-panel: cold FVP 230 ms, 22452 B; warm 6799 B
+  run 9/20 03-luxel-dom: cold FVP 211 ms, 15796 B; warm 3711 B
+  run 9/20 03-luxel-dom device-panel: cold FVP 236 ms, 18348 B; warm 4057 B
+  run 9/20 03-luxel-visual: cold FVP 704 ms, 32579 B; warm 2936 B
+  run 9/20 03-luxel-visual device-panel: cold FVP 798 ms, 34870 B; warm 3340 B
+  run 9/20 03-luxel-visual-pure: cold FVP 660 ms, 29891 B; warm 2887 B
+  run 9/20 03-luxel-visual-pure device-panel: cold FVP 667 ms, 32182 B; warm 3292 B
+  run 9/20 03-luxel-dom guide: cold FVP 211 ms, 21107 B; warm 5085 B
+  run 9/20 03-luxel-dom agencies: cold FVP 223 ms, 19011 B; warm 4732 B
+  run 9/20 03-luxel-dom cobranza: cold FVP 212 ms, 20451 B; warm 4446 B
+  run 9/20 01-react-spa dashboard: cold FVP 1207 ms, 76378 B; warm 3349 B
+  run 9/20 01-react-spa transactions: cold FVP 1236 ms, 77288 B; warm 4793 B
+  run 9/20 02-react-astro dashboard: cold FVP 366 ms, 82918 B; warm 6389 B
+  run 9/20 02-react-astro transactions: cold FVP 374 ms, 84792 B; warm 8165 B
+  run 9/20 02-react-astro-css dashboard: cold FVP 210 ms, 80161 B; warm 7024 B
+  run 9/20 02-react-astro-css transactions: cold FVP 207 ms, 82167 B; warm 8965 B
+  run 9/20 04-vanilla dashboard: cold FVP 604 ms, 13487 B; warm 6409 B
+  run 9/20 04-vanilla transactions: cold FVP 626 ms, 14692 B; warm 7857 B
+  run 9/20 04-vanilla-css dashboard: cold FVP 576 ms, 7956 B; warm 3857 B
+  run 9/20 04-vanilla-css transactions: cold FVP 592 ms, 9286 B; warm 5301 B
+  run 9/20 05-htmx dashboard: cold FVP 385 ms, 27584 B; warm 7948 B
+  run 9/20 05-htmx transactions: cold FVP 373 ms, 28510 B; warm 8874 B
+  run 9/20 05-htmx-css dashboard: cold FVP 213 ms, 22249 B; warm 6595 B
+  run 9/20 05-htmx-css transactions: cold FVP 214 ms, 23331 B; warm 7677 B
+  run 9/20 03-luxel-dom dashboard: cold FVP 218 ms, 20618 B; warm 4813 B
+  run 9/20 03-luxel-dom transactions: cold FVP 210 ms, 21797 B; warm 5956 B
+  run 9/20 01-react-spa dashboard @30ms: cold FVP 1285 ms, 76450 B; warm 3354 B
+  run 9/20 01-react-spa transactions @30ms: cold FVP 1311 ms, 77346 B; warm 4845 B
+  run 9/20 01-react-spa @30ms: cold FVP 1250 ms, 76167 B; warm 3660 B
+  run 9/20 02-react-astro dashboard @30ms: cold FVP 467 ms, 83067 B; warm 6512 B
+  run 9/20 02-react-astro transactions @30ms: cold FVP 478 ms, 84955 B; warm 8302 B
+  run 9/20 02-react-astro @30ms: cold FVP 443 ms, 82602 B; warm 4778 B
+  run 9/20 02-react-astro-css dashboard @30ms: cold FVP 251 ms, 80325 B; warm 7164 B
+  run 9/20 02-react-astro-css transactions @30ms: cold FVP 263 ms, 82344 B; warm 9088 B
+  run 9/20 02-react-astro-css @30ms: cold FVP 233 ms, 80771 B; warm 6306 B
+  run 9/20 04-vanilla dashboard @30ms: cold FVP 667 ms, 13559 B; warm 6419 B
+  run 9/20 04-vanilla transactions @30ms: cold FVP 639 ms, 14751 B; warm 7916 B
+  run 9/20 04-vanilla @30ms: cold FVP 646 ms, 11817 B; warm 6379 B
+  run 9/20 04-vanilla-css dashboard @30ms: cold FVP 665 ms, 8023 B; warm 3863 B
+  run 9/20 04-vanilla-css transactions @30ms: cold FVP 664 ms, 9339 B; warm 5354 B
+  run 9/20 04-vanilla-css @30ms: cold FVP 630 ms, 8617 B; warm 5163 B
+  run 9/20 05-htmx dashboard @30ms: cold FVP 422 ms, 27683 B; warm 8047 B
+  run 9/20 05-htmx transactions @30ms: cold FVP 436 ms, 28597 B; warm 8961 B
+  run 9/20 05-htmx @30ms: cold FVP 409 ms, 24919 B; warm 6289 B
+  run 9/20 05-htmx-css dashboard @30ms: cold FVP 228 ms, 22337 B; warm 6683 B
+  run 9/20 05-htmx-css transactions @30ms: cold FVP 241 ms, 23429 B; warm 7775 B
+  run 9/20 05-htmx-css @30ms: cold FVP 219 ms, 22100 B; warm 6443 B
+  run 9/20 03-luxel-dom dashboard @30ms: cold FVP 294 ms, 20717 B; warm 4902 B
+  run 9/20 03-luxel-dom transactions @30ms: cold FVP 340 ms, 21898 B; warm 6045 B
+  run 9/20 03-luxel-dom @30ms: cold FVP 262 ms, 15791 B; warm 3702 B
+  run 9/20 03-luxel-dom guide @30ms: cold FVP 317 ms, 21117 B; warm 5087 B
+  run 9/20 03-luxel-dom agencies @30ms: cold FVP 267 ms, 19011 B; warm 4725 B
+  run 9/20 01-react-spa dashboard @100ms: cold FVP 1362 ms, 76450 B; warm 3354 B
+  run 9/20 01-react-spa transactions @100ms: cold FVP 1381 ms, 77346 B; warm 4845 B
+  run 9/20 01-react-spa @100ms: cold FVP 1364 ms, 76167 B; warm 3660 B
+  run 9/20 02-react-astro dashboard @100ms: cold FVP 550 ms, 83067 B; warm 6512 B
+  run 9/20 02-react-astro transactions @100ms: cold FVP 542 ms, 84955 B; warm 8302 B
+  run 9/20 02-react-astro @100ms: cold FVP 508 ms, 82607 B; warm 4783 B
+  run 9/20 02-react-astro-css dashboard @100ms: cold FVP 311 ms, 80325 B; warm 7164 B
+  run 9/20 02-react-astro-css transactions @100ms: cold FVP 331 ms, 82344 B; warm 9088 B
+  run 9/20 02-react-astro-css @100ms: cold FVP 294 ms, 80772 B; warm 6307 B
+  run 9/20 04-vanilla dashboard @100ms: cold FVP 740 ms, 13559 B; warm 6419 B
+  run 9/20 04-vanilla transactions @100ms: cold FVP 753 ms, 14751 B; warm 7916 B
+  run 9/20 04-vanilla @100ms: cold FVP 711 ms, 11817 B; warm 6379 B
+  run 9/20 04-vanilla-css dashboard @100ms: cold FVP 742 ms, 8023 B; warm 3863 B
+  run 9/20 04-vanilla-css transactions @100ms: cold FVP 745 ms, 9339 B; warm 5354 B
+  run 9/20 04-vanilla-css @100ms: cold FVP 712 ms, 8617 B; warm 5163 B
+  run 9/20 05-htmx dashboard @100ms: cold FVP 504 ms, 27683 B; warm 8047 B
+  run 9/20 05-htmx transactions @100ms: cold FVP 490 ms, 28597 B; warm 8961 B
+  run 9/20 05-htmx @100ms: cold FVP 473 ms, 24932 B; warm 6299 B
+  run 9/20 05-htmx-css dashboard @100ms: cold FVP 306 ms, 22337 B; warm 6683 B
+  run 9/20 05-htmx-css transactions @100ms: cold FVP 304 ms, 23429 B; warm 7775 B
+  run 9/20 05-htmx-css @100ms: cold FVP 269 ms, 22099 B; warm 6446 B
+  run 9/20 03-luxel-dom dashboard @100ms: cold FVP 377 ms, 20719 B; warm 4902 B
+  run 9/20 03-luxel-dom transactions @100ms: cold FVP 373 ms, 21902 B; warm 6047 B
+  run 9/20 03-luxel-dom @100ms: cold FVP 338 ms, 15792 B; warm 3703 B
+  run 9/20 03-luxel-dom guide @100ms: cold FVP 362 ms, 21119 B; warm 5089 B
+  run 9/20 03-luxel-dom agencies @100ms: cold FVP 332 ms, 19012 B; warm 4727 B
+  run 10/20 01-react-spa: cold FVP 1215 ms, 76156 B; warm 3655 B
+  run 10/20 02-react-astro: cold FVP 366 ms, 82576 B; warm 4781 B
+  run 10/20 04-vanilla: cold FVP 576 ms, 11807 B; warm 6369 B
+  run 10/20 05-htmx: cold FVP 367 ms, 24917 B; warm 6289 B
+  run 10/20 05-htmx device-panel: cold FVP 365 ms, 27001 B; warm 7967 B
+  run 10/20 02-react-astro-css: cold FVP 211 ms, 80748 B; warm 6310 B
+  run 10/20 04-vanilla-css: cold FVP 568 ms, 8609 B; warm 5155 B
+  run 10/20 05-htmx-css: cold FVP 201 ms, 22091 B; warm 6437 B
+  run 10/20 05-htmx-css device-panel: cold FVP 202 ms, 22444 B; warm 6788 B
+  run 10/20 03-luxel-dom: cold FVP 213 ms, 15786 B; warm 3703 B
+  run 10/20 03-luxel-dom device-panel: cold FVP 232 ms, 18336 B; warm 4044 B
+  run 10/20 03-luxel-visual: cold FVP 717 ms, 32579 B; warm 2936 B
+  run 10/20 03-luxel-visual device-panel: cold FVP 796 ms, 34855 B; warm 3328 B
+  run 10/20 03-luxel-visual-pure: cold FVP 657 ms, 29891 B; warm 2887 B
+  run 10/20 03-luxel-visual-pure device-panel: cold FVP 700 ms, 32165 B; warm 3278 B
+  run 10/20 03-luxel-dom guide: cold FVP 216 ms, 21106 B; warm 5085 B
+  run 10/20 03-luxel-dom agencies: cold FVP 205 ms, 19003 B; warm 4723 B
+  run 10/20 03-luxel-dom cobranza: cold FVP 223 ms, 20453 B; warm 4448 B
+  run 10/20 01-react-spa dashboard: cold FVP 1230 ms, 76379 B; warm 3349 B
+  run 10/20 01-react-spa transactions: cold FVP 1232 ms, 77285 B; warm 4790 B
+  run 10/20 02-react-astro dashboard: cold FVP 368 ms, 82910 B; warm 6381 B
+  run 10/20 02-react-astro transactions: cold FVP 373 ms, 84786 B; warm 8159 B
+  run 10/20 02-react-astro-css dashboard: cold FVP 203 ms, 80154 B; warm 7017 B
+  run 10/20 02-react-astro-css transactions: cold FVP 212 ms, 82139 B; warm 8937 B
+  run 10/20 04-vanilla dashboard: cold FVP 603 ms, 13486 B; warm 6409 B
+  run 10/20 04-vanilla transactions: cold FVP 627 ms, 14693 B; warm 7858 B
+  run 10/20 04-vanilla-css dashboard: cold FVP 576 ms, 7954 B; warm 3857 B
+  run 10/20 04-vanilla-css transactions: cold FVP 585 ms, 9286 B; warm 5301 B
+  run 10/20 05-htmx dashboard: cold FVP 372 ms, 27587 B; warm 7951 B
+  run 10/20 05-htmx transactions: cold FVP 373 ms, 28496 B; warm 8860 B
+  run 10/20 05-htmx-css dashboard: cold FVP 214 ms, 22253 B; warm 6599 B
+  run 10/20 05-htmx-css transactions: cold FVP 248 ms, 23330 B; warm 7676 B
+  run 10/20 03-luxel-dom dashboard: cold FVP 218 ms, 20623 B; warm 4811 B
+  run 10/20 03-luxel-dom transactions: cold FVP 218 ms, 21781 B; warm 5937 B
+  run 10/20 01-react-spa dashboard @30ms: cold FVP 1301 ms, 76450 B; warm 3354 B
+  run 10/20 01-react-spa transactions @30ms: cold FVP 1313 ms, 77346 B; warm 4845 B
+  run 10/20 01-react-spa @30ms: cold FVP 1264 ms, 76167 B; warm 3660 B
+  run 10/20 02-react-astro dashboard @30ms: cold FVP 468 ms, 83067 B; warm 6512 B
+  run 10/20 02-react-astro transactions @30ms: cold FVP 486 ms, 84955 B; warm 8302 B
+  run 10/20 02-react-astro @30ms: cold FVP 439 ms, 82605 B; warm 4781 B
+  run 10/20 02-react-astro-css dashboard @30ms: cold FVP 259 ms, 80325 B; warm 7164 B
+  run 10/20 02-react-astro-css transactions @30ms: cold FVP 275 ms, 82314 B; warm 9088 B
+  run 10/20 02-react-astro-css @30ms: cold FVP 230 ms, 80771 B; warm 6306 B
+  run 10/20 04-vanilla dashboard @30ms: cold FVP 643 ms, 13559 B; warm 6419 B
+  run 10/20 04-vanilla transactions @30ms: cold FVP 663 ms, 14751 B; warm 7916 B
+  run 10/20 04-vanilla @30ms: cold FVP 630 ms, 11817 B; warm 6379 B
+  run 10/20 04-vanilla-css dashboard @30ms: cold FVP 667 ms, 8023 B; warm 3863 B
+  run 10/20 04-vanilla-css transactions @30ms: cold FVP 658 ms, 9339 B; warm 5354 B
+  run 10/20 04-vanilla-css @30ms: cold FVP 638 ms, 8617 B; warm 5163 B
+  run 10/20 05-htmx dashboard @30ms: cold FVP 429 ms, 27683 B; warm 8047 B
+  run 10/20 05-htmx transactions @30ms: cold FVP 426 ms, 28597 B; warm 8961 B
+  run 10/20 05-htmx @30ms: cold FVP 410 ms, 24921 B; warm 6290 B
+  run 10/20 05-htmx-css dashboard @30ms: cold FVP 231 ms, 22337 B; warm 6683 B
+  run 10/20 05-htmx-css transactions @30ms: cold FVP 240 ms, 23429 B; warm 7775 B
+  run 10/20 05-htmx-css @30ms: cold FVP 226 ms, 22095 B; warm 6444 B
+  run 10/20 03-luxel-dom dashboard @30ms: cold FVP 295 ms, 20719 B; warm 4902 B
+  run 10/20 03-luxel-dom transactions @30ms: cold FVP 303 ms, 21896 B; warm 6045 B
+  run 10/20 03-luxel-dom @30ms: cold FVP 258 ms, 15792 B; warm 3702 B
+  run 10/20 03-luxel-dom guide @30ms: cold FVP 278 ms, 21119 B; warm 5089 B
+  run 10/20 03-luxel-dom agencies @30ms: cold FVP 262 ms, 19011 B; warm 4723 B
+  run 10/20 01-react-spa dashboard @100ms: cold FVP 1354 ms, 76450 B; warm 3354 B
+  run 10/20 01-react-spa transactions @100ms: cold FVP 1373 ms, 77346 B; warm 4845 B
+  run 10/20 01-react-spa @100ms: cold FVP 1323 ms, 76167 B; warm 3660 B
+  run 10/20 02-react-astro dashboard @100ms: cold FVP 548 ms, 83067 B; warm 6512 B
+  run 10/20 02-react-astro transactions @100ms: cold FVP 546 ms, 84955 B; warm 8302 B
+  run 10/20 02-react-astro @100ms: cold FVP 507 ms, 82606 B; warm 4782 B
+  run 10/20 02-react-astro-css dashboard @100ms: cold FVP 331 ms, 80325 B; warm 7164 B
+  run 10/20 02-react-astro-css transactions @100ms: cold FVP 332 ms, 82344 B; warm 9088 B
+  run 10/20 02-react-astro-css @100ms: cold FVP 291 ms, 80772 B; warm 6307 B
+  run 10/20 04-vanilla dashboard @100ms: cold FVP 724 ms, 13559 B; warm 6419 B
+  run 10/20 04-vanilla transactions @100ms: cold FVP 732 ms, 14751 B; warm 7916 B
+  run 10/20 04-vanilla @100ms: cold FVP 713 ms, 11817 B; warm 6379 B
+  run 10/20 04-vanilla-css dashboard @100ms: cold FVP 737 ms, 8023 B; warm 3863 B
+  run 10/20 04-vanilla-css transactions @100ms: cold FVP 726 ms, 9339 B; warm 5354 B
+  run 10/20 04-vanilla-css @100ms: cold FVP 715 ms, 8617 B; warm 5163 B
+  run 10/20 05-htmx dashboard @100ms: cold FVP 498 ms, 27683 B; warm 8047 B
+  run 10/20 05-htmx transactions @100ms: cold FVP 485 ms, 28597 B; warm 8961 B
+  run 10/20 05-htmx @100ms: cold FVP 478 ms, 24922 B; warm 6291 B
+  run 10/20 05-htmx-css dashboard @100ms: cold FVP 293 ms, 22337 B; warm 6683 B
+  run 10/20 05-htmx-css transactions @100ms: cold FVP 310 ms, 23429 B; warm 7775 B
+  run 10/20 05-htmx-css @100ms: cold FVP 283 ms, 22099 B; warm 6446 B
+  run 10/20 03-luxel-dom dashboard @100ms: cold FVP 375 ms, 20721 B; warm 4904 B
+  run 10/20 03-luxel-dom transactions @100ms: cold FVP 370 ms, 21899 B; warm 6048 B
+  run 10/20 03-luxel-dom @100ms: cold FVP 335 ms, 15796 B; warm 3703 B
+  run 10/20 03-luxel-dom guide @100ms: cold FVP 348 ms, 21120 B; warm 5089 B
+  run 10/20 03-luxel-dom agencies @100ms: cold FVP 342 ms, 19010 B; warm 4727 B
+  run 11/20 01-react-spa: cold FVP 1207 ms, 76156 B; warm 3655 B
+  run 11/20 02-react-astro: cold FVP 366 ms, 82576 B; warm 4781 B
+  run 11/20 04-vanilla: cold FVP 587 ms, 11807 B; warm 6369 B
+  run 11/20 05-htmx: cold FVP 367 ms, 24916 B; warm 6282 B
+  run 11/20 05-htmx device-panel: cold FVP 369 ms, 27034 B; warm 8001 B
+  run 11/20 02-react-astro-css: cold FVP 208 ms, 80744 B; warm 6306 B
+  run 11/20 04-vanilla-css: cold FVP 577 ms, 8609 B; warm 5155 B
+  run 11/20 05-htmx-css: cold FVP 216 ms, 22096 B; warm 6439 B
+  run 11/20 05-htmx-css device-panel: cold FVP 213 ms, 22476 B; warm 6823 B
+  run 11/20 03-luxel-dom: cold FVP 220 ms, 15798 B; warm 3711 B
+  run 11/20 03-luxel-dom device-panel: cold FVP 217 ms, 18370 B; warm 4081 B
+  run 11/20 03-luxel-visual: cold FVP 732 ms, 32579 B; warm 2936 B
+  run 11/20 03-luxel-visual device-panel: cold FVP 797 ms, 34891 B; warm 3361 B
+  run 11/20 03-luxel-visual-pure: cold FVP 656 ms, 29891 B; warm 2887 B
+  run 11/20 03-luxel-visual-pure device-panel: cold FVP 661 ms, 32203 B; warm 3314 B
+  run 11/20 03-luxel-dom guide: cold FVP 211 ms, 21109 B; warm 5088 B
+  run 11/20 03-luxel-dom agencies: cold FVP 224 ms, 19012 B; warm 4731 B
+  run 11/20 03-luxel-dom cobranza: cold FVP 213 ms, 20451 B; warm 4444 B
+  run 11/20 01-react-spa dashboard: cold FVP 1228 ms, 76380 B; warm 3349 B
+  run 11/20 01-react-spa transactions: cold FVP 1232 ms, 77247 B; warm 4752 B
+  run 11/20 02-react-astro dashboard: cold FVP 368 ms, 82912 B; warm 6383 B
+  run 11/20 02-react-astro transactions: cold FVP 374 ms, 84760 B; warm 8133 B
+  run 11/20 02-react-astro-css dashboard: cold FVP 204 ms, 80162 B; warm 7025 B
+  run 11/20 02-react-astro-css transactions: cold FVP 220 ms, 82133 B; warm 8931 B
+  run 11/20 04-vanilla dashboard: cold FVP 604 ms, 13488 B; warm 6409 B
+  run 11/20 04-vanilla transactions: cold FVP 627 ms, 14652 B; warm 7817 B
+  run 11/20 04-vanilla-css dashboard: cold FVP 576 ms, 7957 B; warm 3857 B
+  run 11/20 04-vanilla-css transactions: cold FVP 584 ms, 9246 B; warm 5261 B
+  run 11/20 05-htmx dashboard: cold FVP 377 ms, 27587 B; warm 7951 B
+  run 11/20 05-htmx transactions: cold FVP 379 ms, 28484 B; warm 8848 B
+  run 11/20 05-htmx-css dashboard: cold FVP 200 ms, 22258 B; warm 6604 B
+  run 11/20 05-htmx-css transactions: cold FVP 208 ms, 23320 B; warm 7666 B
+  run 11/20 03-luxel-dom dashboard: cold FVP 215 ms, 20625 B; warm 4816 B
+  run 11/20 03-luxel-dom transactions: cold FVP 212 ms, 21789 B; warm 5943 B
+  run 11/20 01-react-spa dashboard @30ms: cold FVP 1296 ms, 76450 B; warm 3354 B
+  run 11/20 01-react-spa transactions @30ms: cold FVP 1309 ms, 77346 B; warm 4845 B
+  run 11/20 01-react-spa @30ms: cold FVP 1269 ms, 76167 B; warm 3660 B
+  run 11/20 02-react-astro dashboard @30ms: cold FVP 473 ms, 83067 B; warm 6512 B
+  run 11/20 02-react-astro transactions @30ms: cold FVP 479 ms, 84955 B; warm 8302 B
+  run 11/20 02-react-astro @30ms: cold FVP 438 ms, 82608 B; warm 4784 B
+  run 11/20 02-react-astro-css dashboard @30ms: cold FVP 259 ms, 80325 B; warm 7164 B
+  run 11/20 02-react-astro-css transactions @30ms: cold FVP 257 ms, 82344 B; warm 9088 B
+  run 11/20 02-react-astro-css @30ms: cold FVP 225 ms, 80769 B; warm 6304 B
+  run 11/20 04-vanilla dashboard @30ms: cold FVP 659 ms, 13559 B; warm 6419 B
+  run 11/20 04-vanilla transactions @30ms: cold FVP 666 ms, 14751 B; warm 7916 B
+  run 11/20 04-vanilla @30ms: cold FVP 629 ms, 11817 B; warm 6379 B
+  run 11/20 04-vanilla-css dashboard @30ms: cold FVP 660 ms, 8023 B; warm 3863 B
+  run 11/20 04-vanilla-css transactions @30ms: cold FVP 663 ms, 9339 B; warm 5354 B
+  run 11/20 04-vanilla-css @30ms: cold FVP 629 ms, 8617 B; warm 5163 B
+  run 11/20 05-htmx dashboard @30ms: cold FVP 424 ms, 27683 B; warm 8047 B
+  run 11/20 05-htmx transactions @30ms: cold FVP 416 ms, 28597 B; warm 8961 B
+  run 11/20 05-htmx @30ms: cold FVP 401 ms, 24924 B; warm 6289 B
+  run 11/20 05-htmx-css dashboard @30ms: cold FVP 221 ms, 22337 B; warm 6683 B
+  run 11/20 05-htmx-css transactions @30ms: cold FVP 216 ms, 23429 B; warm 7775 B
+  run 11/20 05-htmx-css @30ms: cold FVP 232 ms, 22100 B; warm 6446 B
+  run 11/20 03-luxel-dom dashboard @30ms: cold FVP 295 ms, 20717 B; warm 4900 B
+  run 11/20 03-luxel-dom transactions @30ms: cold FVP 307 ms, 21903 B; warm 6052 B
+  run 11/20 03-luxel-dom @30ms: cold FVP 262 ms, 15791 B; warm 3700 B
+  run 11/20 03-luxel-dom guide @30ms: cold FVP 317 ms, 21117 B; warm 5088 B
+  run 11/20 03-luxel-dom agencies @30ms: cold FVP 264 ms, 19008 B; warm 4722 B
+  run 11/20 01-react-spa dashboard @100ms: cold FVP 1352 ms, 76450 B; warm 3354 B
+  run 11/20 01-react-spa transactions @100ms: cold FVP 1369 ms, 77346 B; warm 4845 B
+  run 11/20 01-react-spa @100ms: cold FVP 1329 ms, 76167 B; warm 3660 B
+  run 11/20 02-react-astro dashboard @100ms: cold FVP 535 ms, 83067 B; warm 6512 B
+  run 11/20 02-react-astro transactions @100ms: cold FVP 557 ms, 84955 B; warm 8302 B
+  run 11/20 02-react-astro @100ms: cold FVP 502 ms, 82608 B; warm 4784 B
+  run 11/20 02-react-astro-css dashboard @100ms: cold FVP 315 ms, 80325 B; warm 7164 B
+  run 11/20 02-react-astro-css transactions @100ms: cold FVP 338 ms, 82344 B; warm 9088 B
+  run 11/20 02-react-astro-css @100ms: cold FVP 294 ms, 80774 B; warm 6309 B
+  run 11/20 04-vanilla dashboard @100ms: cold FVP 740 ms, 13559 B; warm 6419 B
+  run 11/20 04-vanilla transactions @100ms: cold FVP 741 ms, 14751 B; warm 7916 B
+  run 11/20 04-vanilla @100ms: cold FVP 715 ms, 11817 B; warm 6379 B
+  run 11/20 04-vanilla-css dashboard @100ms: cold FVP 733 ms, 8023 B; warm 3863 B
+  run 11/20 04-vanilla-css transactions @100ms: cold FVP 736 ms, 9339 B; warm 5354 B
+  run 11/20 04-vanilla-css @100ms: cold FVP 709 ms, 8617 B; warm 5163 B
+  run 11/20 05-htmx dashboard @100ms: cold FVP 488 ms, 27683 B; warm 8047 B
+  run 11/20 05-htmx transactions @100ms: cold FVP 492 ms, 28597 B; warm 8961 B
+  run 11/20 05-htmx @100ms: cold FVP 479 ms, 24926 B; warm 6292 B
+  run 11/20 05-htmx-css dashboard @100ms: cold FVP 296 ms, 22337 B; warm 6683 B
+  run 11/20 05-htmx-css transactions @100ms: cold FVP 303 ms, 23429 B; warm 7775 B
+  run 11/20 05-htmx-css @100ms: cold FVP 280 ms, 22102 B; warm 6446 B
+  run 11/20 03-luxel-dom dashboard @100ms: cold FVP 397 ms, 20724 B; warm 4908 B
+  run 11/20 03-luxel-dom transactions @100ms: cold FVP 366 ms, 21906 B; warm 6053 B
+  run 11/20 03-luxel-dom @100ms: cold FVP 334 ms, 15792 B; warm 3703 B
+  run 11/20 03-luxel-dom guide @100ms: cold FVP 350 ms, 21119 B; warm 5087 B
+  run 11/20 03-luxel-dom agencies @100ms: cold FVP 334 ms, 19010 B; warm 4724 B
+  run 12/20 01-react-spa: cold FVP 1219 ms, 76156 B; warm 3655 B
+  run 12/20 02-react-astro: cold FVP 367 ms, 82578 B; warm 4783 B
+  run 12/20 04-vanilla: cold FVP 597 ms, 11807 B; warm 6369 B
+  run 12/20 05-htmx: cold FVP 366 ms, 24919 B; warm 6286 B
+  run 12/20 05-htmx device-panel: cold FVP 368 ms, 27025 B; warm 7984 B
+  run 12/20 02-react-astro-css: cold FVP 208 ms, 80743 B; warm 6305 B
+  run 12/20 04-vanilla-css: cold FVP 565 ms, 8609 B; warm 5155 B
+  run 12/20 05-htmx-css: cold FVP 199 ms, 22096 B; warm 6443 B
+  run 12/20 05-htmx-css device-panel: cold FVP 215 ms, 22463 B; warm 6812 B
+  run 12/20 03-luxel-dom: cold FVP 210 ms, 15789 B; warm 3703 B
+  run 12/20 03-luxel-dom device-panel: cold FVP 202 ms, 18371 B; warm 4082 B
+  run 12/20 03-luxel-visual: cold FVP 718 ms, 32579 B; warm 2936 B
+  run 12/20 03-luxel-visual device-panel: cold FVP 799 ms, 34878 B; warm 3350 B
+  run 12/20 03-luxel-visual-pure: cold FVP 660 ms, 29891 B; warm 2887 B
+  run 12/20 03-luxel-visual-pure device-panel: cold FVP 666 ms, 32195 B; warm 3308 B
+  run 12/20 03-luxel-dom guide: cold FVP 211 ms, 21113 B; warm 5091 B
+  run 12/20 03-luxel-dom agencies: cold FVP 212 ms, 19005 B; warm 4728 B
+  run 12/20 03-luxel-dom cobranza: cold FVP 210 ms, 20452 B; warm 4443 B
+  run 12/20 01-react-spa dashboard: cold FVP 1226 ms, 76379 B; warm 3349 B
+  run 12/20 01-react-spa transactions: cold FVP 1259 ms, 77251 B; warm 4756 B
+  run 12/20 02-react-astro dashboard: cold FVP 370 ms, 82912 B; warm 6383 B
+  run 12/20 02-react-astro transactions: cold FVP 393 ms, 84736 B; warm 8109 B
+  run 12/20 02-react-astro-css dashboard: cold FVP 218 ms, 80172 B; warm 7035 B
+  run 12/20 02-react-astro-css transactions: cold FVP 214 ms, 82091 B; warm 8889 B
+  run 12/20 04-vanilla dashboard: cold FVP 605 ms, 13491 B; warm 6409 B
+  run 12/20 04-vanilla transactions: cold FVP 622 ms, 14655 B; warm 7820 B
+  run 12/20 04-vanilla-css dashboard: cold FVP 589 ms, 7960 B; warm 3857 B
+  run 12/20 04-vanilla-css transactions: cold FVP 591 ms, 9255 B; warm 5270 B
+  run 12/20 05-htmx dashboard: cold FVP 386 ms, 27585 B; warm 7949 B
+  run 12/20 05-htmx transactions: cold FVP 382 ms, 28469 B; warm 8833 B
+  run 12/20 05-htmx-css dashboard: cold FVP 209 ms, 22254 B; warm 6600 B
+  run 12/20 05-htmx-css transactions: cold FVP 209 ms, 23303 B; warm 7649 B
+  run 12/20 03-luxel-dom dashboard: cold FVP 214 ms, 20621 B; warm 4813 B
+  run 12/20 03-luxel-dom transactions: cold FVP 214 ms, 21758 B; warm 5914 B
+  run 12/20 01-react-spa dashboard @30ms: cold FVP 1295 ms, 76450 B; warm 3354 B
+  run 12/20 01-react-spa transactions @30ms: cold FVP 1315 ms, 77346 B; warm 4845 B
+  run 12/20 01-react-spa @30ms: cold FVP 1273 ms, 76167 B; warm 3660 B
+  run 12/20 02-react-astro dashboard @30ms: cold FVP 469 ms, 83067 B; warm 6512 B
+  run 12/20 02-react-astro transactions @30ms: cold FVP 483 ms, 84955 B; warm 8302 B
+  run 12/20 02-react-astro @30ms: cold FVP 438 ms, 82606 B; warm 4782 B
+  run 12/20 02-react-astro-css dashboard @30ms: cold FVP 247 ms, 80325 B; warm 7164 B
+  run 12/20 02-react-astro-css transactions @30ms: cold FVP 272 ms, 82344 B; warm 9088 B
+  run 12/20 02-react-astro-css @30ms: cold FVP 231 ms, 80770 B; warm 6305 B
+  run 12/20 04-vanilla dashboard @30ms: cold FVP 661 ms, 13559 B; warm 6419 B
+  run 12/20 04-vanilla transactions @30ms: cold FVP 675 ms, 14751 B; warm 7916 B
+  run 12/20 04-vanilla @30ms: cold FVP 651 ms, 11817 B; warm 6379 B
+  run 12/20 04-vanilla-css dashboard @30ms: cold FVP 677 ms, 8023 B; warm 3863 B
+  run 12/20 04-vanilla-css transactions @30ms: cold FVP 667 ms, 9339 B; warm 5354 B
+  run 12/20 04-vanilla-css @30ms: cold FVP 642 ms, 8617 B; warm 5163 B
+  run 12/20 05-htmx dashboard @30ms: cold FVP 438 ms, 27683 B; warm 8047 B
+  run 12/20 05-htmx transactions @30ms: cold FVP 416 ms, 28597 B; warm 8961 B
+  run 12/20 05-htmx @30ms: cold FVP 398 ms, 24921 B; warm 6289 B
+  run 12/20 05-htmx-css dashboard @30ms: cold FVP 234 ms, 22337 B; warm 6683 B
+  run 12/20 05-htmx-css transactions @30ms: cold FVP 213 ms, 23429 B; warm 7775 B
+  run 12/20 05-htmx-css @30ms: cold FVP 228 ms, 22104 B; warm 6445 B
+  run 12/20 03-luxel-dom dashboard @30ms: cold FVP 308 ms, 20716 B; warm 4899 B
+  run 12/20 03-luxel-dom transactions @30ms: cold FVP 315 ms, 21894 B; warm 6042 B
+  run 12/20 03-luxel-dom @30ms: cold FVP 267 ms, 15795 B; warm 3704 B
+  run 12/20 03-luxel-dom guide @30ms: cold FVP 289 ms, 21118 B; warm 5088 B
+  run 12/20 03-luxel-dom agencies @30ms: cold FVP 263 ms, 19010 B; warm 4724 B
+  run 12/20 01-react-spa dashboard @100ms: cold FVP 1358 ms, 76450 B; warm 3354 B
+  run 12/20 01-react-spa transactions @100ms: cold FVP 1393 ms, 77346 B; warm 4845 B
+  run 12/20 01-react-spa @100ms: cold FVP 1343 ms, 76167 B; warm 3660 B
+  run 12/20 02-react-astro dashboard @100ms: cold FVP 529 ms, 83067 B; warm 6512 B
+  run 12/20 02-react-astro transactions @100ms: cold FVP 568 ms, 84955 B; warm 8302 B
+  run 12/20 02-react-astro @100ms: cold FVP 502 ms, 82605 B; warm 4781 B
+  run 12/20 02-react-astro-css dashboard @100ms: cold FVP 334 ms, 80325 B; warm 7164 B
+  run 12/20 02-react-astro-css transactions @100ms: cold FVP 334 ms, 82344 B; warm 9088 B
+  run 12/20 02-react-astro-css @100ms: cold FVP 298 ms, 80770 B; warm 6305 B
+  run 12/20 04-vanilla dashboard @100ms: cold FVP 740 ms, 13559 B; warm 6419 B
+  run 12/20 04-vanilla transactions @100ms: cold FVP 710 ms, 14751 B; warm 7916 B
+  run 12/20 04-vanilla @100ms: cold FVP 702 ms, 11817 B; warm 6379 B
+  run 12/20 04-vanilla-css dashboard @100ms: cold FVP 742 ms, 8023 B; warm 3863 B
+  run 12/20 04-vanilla-css transactions @100ms: cold FVP 735 ms, 9339 B; warm 5354 B
+  run 12/20 04-vanilla-css @100ms: cold FVP 708 ms, 8617 B; warm 5163 B
+  run 12/20 05-htmx dashboard @100ms: cold FVP 505 ms, 27683 B; warm 8047 B
+  run 12/20 05-htmx transactions @100ms: cold FVP 482 ms, 28597 B; warm 8961 B
+  run 12/20 05-htmx @100ms: cold FVP 472 ms, 24919 B; warm 6288 B
+  run 12/20 05-htmx-css dashboard @100ms: cold FVP 305 ms, 22337 B; warm 6683 B
+  run 12/20 05-htmx-css transactions @100ms: cold FVP 293 ms, 23429 B; warm 7775 B
+  run 12/20 05-htmx-css @100ms: cold FVP 280 ms, 22099 B; warm 6445 B
+  run 12/20 03-luxel-dom dashboard @100ms: cold FVP 364 ms, 20716 B; warm 4900 B
+  run 12/20 03-luxel-dom transactions @100ms: cold FVP 369 ms, 21898 B; warm 6047 B
+  run 12/20 03-luxel-dom @100ms: cold FVP 350 ms, 15790 B; warm 3704 B
+  run 12/20 03-luxel-dom guide @100ms: cold FVP 385 ms, 21114 B; warm 5088 B
+  run 12/20 03-luxel-dom agencies @100ms: cold FVP 344 ms, 19011 B; warm 4725 B
+  run 13/20 01-react-spa: cold FVP 1223 ms, 76156 B; warm 3655 B
+  run 13/20 02-react-astro: cold FVP 350 ms, 82578 B; warm 4783 B
+  run 13/20 04-vanilla: cold FVP 577 ms, 11807 B; warm 6369 B
+  run 13/20 05-htmx: cold FVP 364 ms, 24917 B; warm 6286 B
+  run 13/20 05-htmx device-panel: cold FVP 380 ms, 27022 B; warm 7986 B
+  run 13/20 02-react-astro-css: cold FVP 213 ms, 80745 B; warm 6307 B
+  run 13/20 04-vanilla-css: cold FVP 568 ms, 8609 B; warm 5155 B
+  run 13/20 05-htmx-css: cold FVP 203 ms, 22095 B; warm 6442 B
+  run 13/20 05-htmx-css device-panel: cold FVP 213 ms, 22461 B; warm 6807 B
+  run 13/20 03-luxel-dom: cold FVP 215 ms, 15799 B; warm 3710 B
+  run 13/20 03-luxel-dom device-panel: cold FVP 201 ms, 18360 B; warm 4071 B
+  run 13/20 03-luxel-visual: cold FVP 717 ms, 32579 B; warm 2936 B
+  run 13/20 03-luxel-visual device-panel: cold FVP 781 ms, 34876 B; warm 3346 B
+  run 13/20 03-luxel-visual-pure: cold FVP 655 ms, 29891 B; warm 2887 B
+  run 13/20 03-luxel-visual-pure device-panel: cold FVP 667 ms, 32190 B; warm 3301 B
+  run 13/20 03-luxel-dom guide: cold FVP 247 ms, 21110 B; warm 5088 B
+  run 13/20 03-luxel-dom agencies: cold FVP 217 ms, 19012 B; warm 4731 B
+  run 13/20 03-luxel-dom cobranza: cold FVP 208 ms, 20450 B; warm 4446 B
+  run 13/20 01-react-spa dashboard: cold FVP 1241 ms, 76379 B; warm 3349 B
+  run 13/20 01-react-spa transactions: cold FVP 1238 ms, 77230 B; warm 4735 B
+  run 13/20 02-react-astro dashboard: cold FVP 372 ms, 82916 B; warm 6387 B
+  run 13/20 02-react-astro transactions: cold FVP 373 ms, 84702 B; warm 8075 B
+  run 13/20 02-react-astro-css dashboard: cold FVP 220 ms, 80170 B; warm 7033 B
+  run 13/20 02-react-astro-css transactions: cold FVP 209 ms, 82060 B; warm 8858 B
+  run 13/20 04-vanilla dashboard: cold FVP 610 ms, 13489 B; warm 6409 B
+  run 13/20 04-vanilla transactions: cold FVP 617 ms, 14637 B; warm 7802 B
+  run 13/20 04-vanilla-css dashboard: cold FVP 572 ms, 7959 B; warm 3857 B
+  run 13/20 04-vanilla-css transactions: cold FVP 590 ms, 9232 B; warm 5247 B
+  run 13/20 05-htmx dashboard: cold FVP 374 ms, 27582 B; warm 7946 B
+  run 13/20 05-htmx transactions: cold FVP 376 ms, 28452 B; warm 8816 B
+  run 13/20 05-htmx-css dashboard: cold FVP 212 ms, 22254 B; warm 6600 B
+  run 13/20 05-htmx-css transactions: cold FVP 215 ms, 23283 B; warm 7629 B
+  run 13/20 03-luxel-dom dashboard: cold FVP 209 ms, 20621 B; warm 4812 B
+  run 13/20 03-luxel-dom transactions: cold FVP 224 ms, 21755 B; warm 5913 B
+  run 13/20 01-react-spa dashboard @30ms: cold FVP 1312 ms, 76450 B; warm 3354 B
+  run 13/20 01-react-spa transactions @30ms: cold FVP 1326 ms, 77346 B; warm 4845 B
+  run 13/20 01-react-spa @30ms: cold FVP 1286 ms, 76167 B; warm 3660 B
+  run 13/20 02-react-astro dashboard @30ms: cold FVP 480 ms, 83067 B; warm 6512 B
+  run 13/20 02-react-astro transactions @30ms: cold FVP 488 ms, 84955 B; warm 8302 B
+  run 13/20 02-react-astro @30ms: cold FVP 431 ms, 82608 B; warm 4784 B
+  run 13/20 02-react-astro-css dashboard @30ms: cold FVP 249 ms, 80325 B; warm 7164 B
+  run 13/20 02-react-astro-css transactions @30ms: cold FVP 261 ms, 82344 B; warm 9088 B
+  run 13/20 02-react-astro-css @30ms: cold FVP 226 ms, 80773 B; warm 6308 B
+  run 13/20 04-vanilla dashboard @30ms: cold FVP 660 ms, 13559 B; warm 6419 B
+  run 13/20 04-vanilla transactions @30ms: cold FVP 668 ms, 14751 B; warm 7916 B
+  run 13/20 04-vanilla @30ms: cold FVP 641 ms, 11817 B; warm 6379 B
+  run 13/20 04-vanilla-css dashboard @30ms: cold FVP 676 ms, 8023 B; warm 3863 B
+  run 13/20 04-vanilla-css transactions @30ms: cold FVP 679 ms, 9339 B; warm 5354 B
+  run 13/20 04-vanilla-css @30ms: cold FVP 642 ms, 8617 B; warm 5163 B
+  run 13/20 05-htmx dashboard @30ms: cold FVP 423 ms, 27683 B; warm 8047 B
+  run 13/20 05-htmx transactions @30ms: cold FVP 424 ms, 28597 B; warm 8961 B
+  run 13/20 05-htmx @30ms: cold FVP 406 ms, 24923 B; warm 6289 B
+  run 13/20 05-htmx-css dashboard @30ms: cold FVP 241 ms, 22337 B; warm 6683 B
+  run 13/20 05-htmx-css transactions @30ms: cold FVP 222 ms, 23429 B; warm 7775 B
+  run 13/20 05-htmx-css @30ms: cold FVP 227 ms, 22101 B; warm 6447 B
+  run 13/20 03-luxel-dom dashboard @30ms: cold FVP 299 ms, 20722 B; warm 4904 B
+  run 13/20 03-luxel-dom transactions @30ms: cold FVP 306 ms, 21905 B; warm 6053 B
+  run 13/20 03-luxel-dom @30ms: cold FVP 267 ms, 15792 B; warm 3705 B
+  run 13/20 03-luxel-dom guide @30ms: cold FVP 346 ms, 21118 B; warm 5090 B
+  run 13/20 03-luxel-dom agencies @30ms: cold FVP 266 ms, 19012 B; warm 4726 B
+  run 13/20 01-react-spa dashboard @100ms: cold FVP 1384 ms, 76450 B; warm 3354 B
+  run 13/20 01-react-spa transactions @100ms: cold FVP 1388 ms, 77346 B; warm 4845 B
+  run 13/20 01-react-spa @100ms: cold FVP 1361 ms, 76167 B; warm 3660 B
+  run 13/20 02-react-astro dashboard @100ms: cold FVP 542 ms, 83067 B; warm 6512 B
+  run 13/20 02-react-astro transactions @100ms: cold FVP 559 ms, 84955 B; warm 8302 B
+  run 13/20 02-react-astro @100ms: cold FVP 520 ms, 82606 B; warm 4782 B
+  run 13/20 02-react-astro-css dashboard @100ms: cold FVP 334 ms, 80325 B; warm 7164 B
+  run 13/20 02-react-astro-css transactions @100ms: cold FVP 322 ms, 82344 B; warm 9088 B
+  run 13/20 02-react-astro-css @100ms: cold FVP 308 ms, 80770 B; warm 6305 B
+  run 13/20 04-vanilla dashboard @100ms: cold FVP 729 ms, 13559 B; warm 6419 B
+  run 13/20 04-vanilla transactions @100ms: cold FVP 742 ms, 14751 B; warm 7916 B
+  run 13/20 04-vanilla @100ms: cold FVP 714 ms, 11817 B; warm 6379 B
+  run 13/20 04-vanilla-css dashboard @100ms: cold FVP 750 ms, 8023 B; warm 3863 B
+  run 13/20 04-vanilla-css transactions @100ms: cold FVP 739 ms, 9339 B; warm 5354 B
+  run 13/20 04-vanilla-css @100ms: cold FVP 713 ms, 8617 B; warm 5163 B
+  run 13/20 05-htmx dashboard @100ms: cold FVP 500 ms, 27683 B; warm 8047 B
+  run 13/20 05-htmx transactions @100ms: cold FVP 500 ms, 28597 B; warm 8961 B
+  run 13/20 05-htmx @100ms: cold FVP 474 ms, 24924 B; warm 6287 B
+  run 13/20 05-htmx-css dashboard @100ms: cold FVP 298 ms, 22337 B; warm 6683 B
+  run 13/20 05-htmx-css transactions @100ms: cold FVP 308 ms, 23429 B; warm 7775 B
+  run 13/20 05-htmx-css @100ms: cold FVP 271 ms, 22103 B; warm 6450 B
+  run 13/20 03-luxel-dom dashboard @100ms: cold FVP 370 ms, 20724 B; warm 4906 B
+  run 13/20 03-luxel-dom transactions @100ms: cold FVP 368 ms, 21902 B; warm 6049 B
+  run 13/20 03-luxel-dom @100ms: cold FVP 336 ms, 15795 B; warm 3701 B
+  run 13/20 03-luxel-dom guide @100ms: cold FVP 345 ms, 21118 B; warm 5087 B
+  run 13/20 03-luxel-dom agencies @100ms: cold FVP 347 ms, 19009 B; warm 4723 B
+  run 14/20 01-react-spa: cold FVP 1224 ms, 76156 B; warm 3655 B
+  run 14/20 02-react-astro: cold FVP 367 ms, 82577 B; warm 4782 B
+  run 14/20 04-vanilla: cold FVP 584 ms, 11807 B; warm 6369 B
+  run 14/20 05-htmx: cold FVP 363 ms, 24919 B; warm 6285 B
+  run 14/20 05-htmx device-panel: cold FVP 368 ms, 27011 B; warm 7975 B
+  run 14/20 02-react-astro-css: cold FVP 224 ms, 80742 B; warm 6304 B
+  run 14/20 04-vanilla-css: cold FVP 568 ms, 8609 B; warm 5155 B
+  run 14/20 05-htmx-css: cold FVP 213 ms, 22096 B; warm 6443 B
+  run 14/20 05-htmx-css device-panel: cold FVP 237 ms, 22451 B; warm 6795 B
+  run 14/20 03-luxel-dom: cold FVP 203 ms, 15796 B; warm 3709 B
+  run 14/20 03-luxel-dom device-panel: cold FVP 201 ms, 18351 B; warm 4062 B
+  run 14/20 03-luxel-visual: cold FVP 705 ms, 32579 B; warm 2936 B
+  run 14/20 03-luxel-visual device-panel: cold FVP 783 ms, 34865 B; warm 3336 B
+  run 14/20 03-luxel-visual-pure: cold FVP 703 ms, 29891 B; warm 2887 B
+  run 14/20 03-luxel-visual-pure device-panel: cold FVP 667 ms, 32178 B; warm 3285 B
+  run 14/20 03-luxel-dom guide: cold FVP 212 ms, 21109 B; warm 5085 B
+  run 14/20 03-luxel-dom agencies: cold FVP 214 ms, 19006 B; warm 4725 B
+  run 14/20 03-luxel-dom cobranza: cold FVP 209 ms, 20449 B; warm 4444 B
+  run 14/20 01-react-spa dashboard: cold FVP 1222 ms, 76381 B; warm 3349 B
+  run 14/20 01-react-spa transactions: cold FVP 1248 ms, 77233 B; warm 4738 B
+  run 14/20 02-react-astro dashboard: cold FVP 376 ms, 82902 B; warm 6373 B
+  run 14/20 02-react-astro transactions: cold FVP 373 ms, 84686 B; warm 8059 B
+  run 14/20 02-react-astro-css dashboard: cold FVP 207 ms, 80159 B; warm 7022 B
+  run 14/20 02-react-astro-css transactions: cold FVP 202 ms, 82048 B; warm 8846 B
+  run 14/20 04-vanilla dashboard: cold FVP 606 ms, 13489 B; warm 6409 B
+  run 14/20 04-vanilla transactions: cold FVP 627 ms, 14639 B; warm 7804 B
+  run 14/20 04-vanilla-css dashboard: cold FVP 570 ms, 7956 B; warm 3857 B
+  run 14/20 04-vanilla-css transactions: cold FVP 580 ms, 9234 B; warm 5249 B
+  run 14/20 05-htmx dashboard: cold FVP 373 ms, 27582 B; warm 7946 B
+  run 14/20 05-htmx transactions: cold FVP 373 ms, 28439 B; warm 8803 B
+  run 14/20 05-htmx-css dashboard: cold FVP 201 ms, 22249 B; warm 6595 B
+  run 14/20 05-htmx-css transactions: cold FVP 211 ms, 23281 B; warm 7627 B
+  run 14/20 03-luxel-dom dashboard: cold FVP 220 ms, 20618 B; warm 4809 B
+  run 14/20 03-luxel-dom transactions: cold FVP 211 ms, 21737 B; warm 5893 B
+  run 14/20 01-react-spa dashboard @30ms: cold FVP 1287 ms, 76450 B; warm 3354 B
+  run 14/20 01-react-spa transactions @30ms: cold FVP 1288 ms, 77346 B; warm 4845 B
+  run 14/20 01-react-spa @30ms: cold FVP 1245 ms, 76167 B; warm 3660 B
+  run 14/20 02-react-astro dashboard @30ms: cold FVP 463 ms, 83067 B; warm 6512 B
+  run 14/20 02-react-astro transactions @30ms: cold FVP 495 ms, 84955 B; warm 8302 B
+  run 14/20 02-react-astro @30ms: cold FVP 435 ms, 82608 B; warm 4784 B
+  run 14/20 02-react-astro-css dashboard @30ms: cold FVP 249 ms, 80325 B; warm 7164 B
+  run 14/20 02-react-astro-css transactions @30ms: cold FVP 262 ms, 82344 B; warm 9088 B
+  run 14/20 02-react-astro-css @30ms: cold FVP 234 ms, 80771 B; warm 6306 B
+  run 14/20 04-vanilla dashboard @30ms: cold FVP 656 ms, 13559 B; warm 6419 B
+  run 14/20 04-vanilla transactions @30ms: cold FVP 670 ms, 14751 B; warm 7916 B
+  run 14/20 04-vanilla @30ms: cold FVP 648 ms, 11817 B; warm 6379 B
+  run 14/20 04-vanilla-css dashboard @30ms: cold FVP 667 ms, 8023 B; warm 3863 B
+  run 14/20 04-vanilla-css transactions @30ms: cold FVP 661 ms, 9339 B; warm 5354 B
+  run 14/20 04-vanilla-css @30ms: cold FVP 642 ms, 8617 B; warm 5163 B
+  run 14/20 05-htmx dashboard @30ms: cold FVP 433 ms, 27683 B; warm 8047 B
+  run 14/20 05-htmx transactions @30ms: cold FVP 428 ms, 28597 B; warm 8961 B
+  run 14/20 05-htmx @30ms: cold FVP 395 ms, 24922 B; warm 6291 B
+  run 14/20 05-htmx-css dashboard @30ms: cold FVP 235 ms, 22337 B; warm 6683 B
+  run 14/20 05-htmx-css transactions @30ms: cold FVP 222 ms, 23429 B; warm 7775 B
+  run 14/20 05-htmx-css @30ms: cold FVP 223 ms, 22101 B; warm 6445 B
+  run 14/20 03-luxel-dom dashboard @30ms: cold FVP 311 ms, 20721 B; warm 4905 B
+  run 14/20 03-luxel-dom transactions @30ms: cold FVP 304 ms, 21899 B; warm 6044 B
+  run 14/20 03-luxel-dom @30ms: cold FVP 257 ms, 15792 B; warm 3705 B
+  run 14/20 03-luxel-dom guide @30ms: cold FVP 282 ms, 21116 B; warm 5085 B
+  run 14/20 03-luxel-dom agencies @30ms: cold FVP 279 ms, 19010 B; warm 4723 B
+  run 14/20 01-react-spa dashboard @100ms: cold FVP 1356 ms, 76450 B; warm 3354 B
+  run 14/20 01-react-spa transactions @100ms: cold FVP 1391 ms, 77346 B; warm 4845 B
+  run 14/20 01-react-spa @100ms: cold FVP 1340 ms, 76167 B; warm 3660 B
+  run 14/20 02-react-astro dashboard @100ms: cold FVP 542 ms, 83067 B; warm 6512 B
+  run 14/20 02-react-astro transactions @100ms: cold FVP 564 ms, 84955 B; warm 8302 B
+  run 14/20 02-react-astro @100ms: cold FVP 505 ms, 82608 B; warm 4784 B
+  run 14/20 02-react-astro-css dashboard @100ms: cold FVP 328 ms, 80292 B; warm 7164 B
+  run 14/20 02-react-astro-css transactions @100ms: cold FVP 331 ms, 82344 B; warm 9088 B
+  run 14/20 02-react-astro-css @100ms: cold FVP 304 ms, 80771 B; warm 6306 B
+  run 14/20 04-vanilla dashboard @100ms: cold FVP 720 ms, 13559 B; warm 6419 B
+  run 14/20 04-vanilla transactions @100ms: cold FVP 741 ms, 14751 B; warm 7916 B
+  run 14/20 04-vanilla @100ms: cold FVP 704 ms, 11817 B; warm 6379 B
+  run 14/20 04-vanilla-css dashboard @100ms: cold FVP 731 ms, 8023 B; warm 3863 B
+  run 14/20 04-vanilla-css transactions @100ms: cold FVP 743 ms, 9339 B; warm 5354 B
+  run 14/20 04-vanilla-css @100ms: cold FVP 703 ms, 8617 B; warm 5163 B
+  run 14/20 05-htmx dashboard @100ms: cold FVP 498 ms, 27683 B; warm 8047 B
+  run 14/20 05-htmx transactions @100ms: cold FVP 485 ms, 28597 B; warm 8961 B
+  run 14/20 05-htmx @100ms: cold FVP 475 ms, 24922 B; warm 6291 B
+  run 14/20 05-htmx-css dashboard @100ms: cold FVP 304 ms, 22337 B; warm 6683 B
+  run 14/20 05-htmx-css transactions @100ms: cold FVP 293 ms, 23429 B; warm 7775 B
+  run 14/20 05-htmx-css @100ms: cold FVP 281 ms, 22099 B; warm 6443 B
+  run 14/20 03-luxel-dom dashboard @100ms: cold FVP 367 ms, 20721 B; warm 4904 B
+  run 14/20 03-luxel-dom transactions @100ms: cold FVP 371 ms, 21907 B; warm 6048 B
+  run 14/20 03-luxel-dom @100ms: cold FVP 337 ms, 15796 B; warm 3705 B
+  run 14/20 03-luxel-dom guide @100ms: cold FVP 368 ms, 21117 B; warm 5082 B
+  run 14/20 03-luxel-dom agencies @100ms: cold FVP 340 ms, 19009 B; warm 4722 B
+  run 15/20 01-react-spa: cold FVP 1219 ms, 76156 B; warm 3655 B
+  run 15/20 02-react-astro: cold FVP 364 ms, 82578 B; warm 4783 B
+  run 15/20 04-vanilla: cold FVP 598 ms, 11807 B; warm 6369 B
+  run 15/20 05-htmx: cold FVP 364 ms, 24916 B; warm 6284 B
+  run 15/20 05-htmx device-panel: cold FVP 379 ms, 27009 B; warm 7976 B
+  run 15/20 02-react-astro-css: cold FVP 201 ms, 80745 B; warm 6307 B
+  run 15/20 04-vanilla-css: cold FVP 582 ms, 8609 B; warm 5155 B
+  run 15/20 05-htmx-css: cold FVP 215 ms, 22094 B; warm 6440 B
+  run 15/20 05-htmx-css device-panel: cold FVP 218 ms, 22457 B; warm 6800 B
+  run 15/20 03-luxel-dom: cold FVP 208 ms, 15794 B; warm 3708 B
+  run 15/20 03-luxel-dom device-panel: cold FVP 232 ms, 18355 B; warm 4065 B
+  run 15/20 03-luxel-visual: cold FVP 732 ms, 32579 B; warm 2936 B
+  run 15/20 03-luxel-visual device-panel: cold FVP 799 ms, 34865 B; warm 3335 B
+  run 15/20 03-luxel-visual-pure: cold FVP 656 ms, 29891 B; warm 2887 B
+  run 15/20 03-luxel-visual-pure device-panel: cold FVP 716 ms, 32177 B; warm 3287 B
+  run 15/20 03-luxel-dom guide: cold FVP 213 ms, 21107 B; warm 5085 B
+  run 15/20 03-luxel-dom agencies: cold FVP 229 ms, 19008 B; warm 4728 B
+  run 15/20 03-luxel-dom cobranza: cold FVP 220 ms, 20455 B; warm 4448 B
+  run 15/20 01-react-spa dashboard: cold FVP 1213 ms, 76381 B; warm 3349 B
+  run 15/20 01-react-spa transactions: cold FVP 1261 ms, 77190 B; warm 4695 B
+  run 15/20 02-react-astro dashboard: cold FVP 370 ms, 82908 B; warm 6379 B
+  run 15/20 02-react-astro transactions: cold FVP 381 ms, 84659 B; warm 8032 B
+  run 15/20 02-react-astro-css dashboard: cold FVP 210 ms, 80157 B; warm 7020 B
+  run 15/20 02-react-astro-css transactions: cold FVP 213 ms, 82015 B; warm 8813 B
+  run 15/20 04-vanilla dashboard: cold FVP 606 ms, 13492 B; warm 6409 B
+  run 15/20 04-vanilla transactions: cold FVP 627 ms, 14594 B; warm 7759 B
+  run 15/20 04-vanilla-css dashboard: cold FVP 575 ms, 7958 B; warm 3857 B
+  run 15/20 04-vanilla-css transactions: cold FVP 572 ms, 9192 B; warm 5207 B
+  run 15/20 05-htmx dashboard: cold FVP 373 ms, 27583 B; warm 7947 B
+  run 15/20 05-htmx transactions: cold FVP 385 ms, 28421 B; warm 8785 B
+  run 15/20 05-htmx-css dashboard: cold FVP 213 ms, 22251 B; warm 6597 B
+  run 15/20 05-htmx-css transactions: cold FVP 214 ms, 23263 B; warm 7609 B
+  run 15/20 03-luxel-dom dashboard: cold FVP 216 ms, 20620 B; warm 4815 B
+  run 15/20 03-luxel-dom transactions: cold FVP 222 ms, 21728 B; warm 5884 B
+  run 15/20 01-react-spa dashboard @30ms: cold FVP 1285 ms, 76450 B; warm 3354 B
+  run 15/20 01-react-spa transactions @30ms: cold FVP 1296 ms, 77346 B; warm 4845 B
+  run 15/20 01-react-spa @30ms: cold FVP 1253 ms, 76167 B; warm 3660 B
+  run 15/20 02-react-astro dashboard @30ms: cold FVP 467 ms, 83067 B; warm 6512 B
+  run 15/20 02-react-astro transactions @30ms: cold FVP 477 ms, 84955 B; warm 8302 B
+  run 15/20 02-react-astro @30ms: cold FVP 433 ms, 82607 B; warm 4783 B
+  run 15/20 02-react-astro-css dashboard @30ms: cold FVP 248 ms, 80325 B; warm 7164 B
+  run 15/20 02-react-astro-css transactions @30ms: cold FVP 262 ms, 82344 B; warm 9088 B
+  run 15/20 02-react-astro-css @30ms: cold FVP 234 ms, 80772 B; warm 6307 B
+  run 15/20 04-vanilla dashboard @30ms: cold FVP 652 ms, 13559 B; warm 6419 B
+  run 15/20 04-vanilla transactions @30ms: cold FVP 672 ms, 14751 B; warm 7916 B
+  run 15/20 04-vanilla @30ms: cold FVP 626 ms, 11817 B; warm 6379 B
+  run 15/20 04-vanilla-css dashboard @30ms: cold FVP 675 ms, 8023 B; warm 3863 B
+  run 15/20 04-vanilla-css transactions @30ms: cold FVP 663 ms, 9339 B; warm 5354 B
+  run 15/20 04-vanilla-css @30ms: cold FVP 637 ms, 8617 B; warm 5163 B
+  run 15/20 05-htmx dashboard @30ms: cold FVP 430 ms, 27683 B; warm 8047 B
+  run 15/20 05-htmx transactions @30ms: cold FVP 423 ms, 28597 B; warm 8961 B
+  run 15/20 05-htmx @30ms: cold FVP 400 ms, 24924 B; warm 6292 B
+  run 15/20 05-htmx-css dashboard @30ms: cold FVP 231 ms, 22337 B; warm 6683 B
+  run 15/20 05-htmx-css transactions @30ms: cold FVP 226 ms, 23429 B; warm 7775 B
+  run 15/20 05-htmx-css @30ms: cold FVP 224 ms, 22101 B; warm 6445 B
+  run 15/20 03-luxel-dom dashboard @30ms: cold FVP 299 ms, 20724 B; warm 4905 B
+  run 15/20 03-luxel-dom transactions @30ms: cold FVP 299 ms, 21903 B; warm 6053 B
+  run 15/20 03-luxel-dom @30ms: cold FVP 268 ms, 15792 B; warm 3700 B
+  run 15/20 03-luxel-dom guide @30ms: cold FVP 286 ms, 21120 B; warm 5090 B
+  run 15/20 03-luxel-dom agencies @30ms: cold FVP 267 ms, 19008 B; warm 4724 B
+  run 15/20 01-react-spa dashboard @100ms: cold FVP 1369 ms, 76450 B; warm 3354 B
+  run 15/20 01-react-spa transactions @100ms: cold FVP 1382 ms, 77346 B; warm 4845 B
+  run 15/20 01-react-spa @100ms: cold FVP 1321 ms, 76167 B; warm 3660 B
+  run 15/20 02-react-astro dashboard @100ms: cold FVP 538 ms, 83067 B; warm 6512 B
+  run 15/20 02-react-astro transactions @100ms: cold FVP 552 ms, 84955 B; warm 8302 B
+  run 15/20 02-react-astro @100ms: cold FVP 513 ms, 82607 B; warm 4783 B
+  run 15/20 02-react-astro-css dashboard @100ms: cold FVP 319 ms, 80325 B; warm 7164 B
+  run 15/20 02-react-astro-css transactions @100ms: cold FVP 329 ms, 82344 B; warm 9088 B
+  run 15/20 02-react-astro-css @100ms: cold FVP 298 ms, 80770 B; warm 6305 B
+  run 15/20 04-vanilla dashboard @100ms: cold FVP 727 ms, 13559 B; warm 6419 B
+  run 15/20 04-vanilla transactions @100ms: cold FVP 735 ms, 14751 B; warm 7916 B
+  run 15/20 04-vanilla @100ms: cold FVP 717 ms, 11817 B; warm 6379 B
+  run 15/20 04-vanilla-css dashboard @100ms: cold FVP 740 ms, 8023 B; warm 3863 B
+  run 15/20 04-vanilla-css transactions @100ms: cold FVP 728 ms, 9339 B; warm 5354 B
+  run 15/20 04-vanilla-css @100ms: cold FVP 712 ms, 8617 B; warm 5163 B
+  run 15/20 05-htmx dashboard @100ms: cold FVP 487 ms, 27683 B; warm 8047 B
+  run 15/20 05-htmx transactions @100ms: cold FVP 491 ms, 28597 B; warm 8961 B
+  run 15/20 05-htmx @100ms: cold FVP 476 ms, 24923 B; warm 6289 B
+  run 15/20 05-htmx-css dashboard @100ms: cold FVP 307 ms, 22337 B; warm 6683 B
+  run 15/20 05-htmx-css transactions @100ms: cold FVP 313 ms, 23429 B; warm 7775 B
+  run 15/20 05-htmx-css @100ms: cold FVP 267 ms, 22100 B; warm 6443 B
+  run 15/20 03-luxel-dom dashboard @100ms: cold FVP 376 ms, 20719 B; warm 4901 B
+  run 15/20 03-luxel-dom transactions @100ms: cold FVP 366 ms, 21903 B; warm 6051 B
+  run 15/20 03-luxel-dom @100ms: cold FVP 325 ms, 15787 B; warm 3701 B
+  run 15/20 03-luxel-dom guide @100ms: cold FVP 347 ms, 21122 B; warm 5088 B
+  run 15/20 03-luxel-dom agencies @100ms: cold FVP 343 ms, 19010 B; warm 4723 B
+  run 16/20 01-react-spa: cold FVP 1200 ms, 76156 B; warm 3655 B
+  run 16/20 02-react-astro: cold FVP 361 ms, 82576 B; warm 4781 B
+  run 16/20 04-vanilla: cold FVP 598 ms, 11807 B; warm 6369 B
+  run 16/20 05-htmx: cold FVP 368 ms, 24916 B; warm 6282 B
+  run 16/20 05-htmx device-panel: cold FVP 367 ms, 27019 B; warm 7985 B
+  run 16/20 02-react-astro-css: cold FVP 203 ms, 80745 B; warm 6307 B
+  run 16/20 04-vanilla-css: cold FVP 580 ms, 8609 B; warm 5155 B
+  run 16/20 05-htmx-css: cold FVP 214 ms, 22096 B; warm 6441 B
+  run 16/20 05-htmx-css device-panel: cold FVP 200 ms, 22462 B; warm 6807 B
+  run 16/20 03-luxel-dom: cold FVP 212 ms, 15797 B; warm 3710 B
+  run 16/20 03-luxel-dom device-panel: cold FVP 216 ms, 18356 B; warm 4064 B
+  run 16/20 03-luxel-visual: cold FVP 719 ms, 32579 B; warm 2936 B
+  run 16/20 03-luxel-visual device-panel: cold FVP 781 ms, 34859 B; warm 3342 B
+  run 16/20 03-luxel-visual-pure: cold FVP 673 ms, 29891 B; warm 2887 B
+  run 16/20 03-luxel-visual-pure device-panel: cold FVP 678 ms, 32180 B; warm 3291 B
+  run 16/20 03-luxel-dom guide: cold FVP 211 ms, 21104 B; warm 5081 B
+  run 16/20 03-luxel-dom agencies: cold FVP 222 ms, 19009 B; warm 4729 B
+  run 16/20 03-luxel-dom cobranza: cold FVP 209 ms, 20452 B; warm 4447 B
+  run 16/20 01-react-spa dashboard: cold FVP 1221 ms, 76379 B; warm 3349 B
+  run 16/20 01-react-spa transactions: cold FVP 1268 ms, 77205 B; warm 4710 B
+  run 16/20 02-react-astro dashboard: cold FVP 367 ms, 82918 B; warm 6389 B
+  run 16/20 02-react-astro transactions: cold FVP 371 ms, 84647 B; warm 8020 B
+  run 16/20 02-react-astro-css dashboard: cold FVP 216 ms, 80163 B; warm 7026 B
+  run 16/20 02-react-astro-css transactions: cold FVP 220 ms, 81985 B; warm 8783 B
+  run 16/20 04-vanilla dashboard: cold FVP 613 ms, 13491 B; warm 6409 B
+  run 16/20 04-vanilla transactions: cold FVP 631 ms, 14612 B; warm 7777 B
+  run 16/20 04-vanilla-css dashboard: cold FVP 577 ms, 7958 B; warm 3857 B
+  run 16/20 04-vanilla-css transactions: cold FVP 584 ms, 9209 B; warm 5224 B
+  run 16/20 05-htmx dashboard: cold FVP 379 ms, 27584 B; warm 7948 B
+  run 16/20 05-htmx transactions: cold FVP 375 ms, 28427 B; warm 8791 B
+  run 16/20 05-htmx-css dashboard: cold FVP 215 ms, 22253 B; warm 6599 B
+  run 16/20 05-htmx-css transactions: cold FVP 212 ms, 23254 B; warm 7600 B
+  run 16/20 03-luxel-dom dashboard: cold FVP 205 ms, 20621 B; warm 4815 B
+  run 16/20 03-luxel-dom transactions: cold FVP 231 ms, 21708 B; warm 5865 B
+  run 16/20 01-react-spa dashboard @30ms: cold FVP 1287 ms, 76450 B; warm 3354 B
+  run 16/20 01-react-spa transactions @30ms: cold FVP 1290 ms, 77346 B; warm 4845 B
+  run 16/20 01-react-spa @30ms: cold FVP 1267 ms, 76167 B; warm 3660 B
+  run 16/20 02-react-astro dashboard @30ms: cold FVP 474 ms, 83067 B; warm 6512 B
+  run 16/20 02-react-astro transactions @30ms: cold FVP 481 ms, 84955 B; warm 8302 B
+  run 16/20 02-react-astro @30ms: cold FVP 436 ms, 82606 B; warm 4782 B
+  run 16/20 02-react-astro-css dashboard @30ms: cold FVP 259 ms, 80325 B; warm 7164 B
+  run 16/20 02-react-astro-css transactions @30ms: cold FVP 272 ms, 82344 B; warm 9088 B
+  run 16/20 02-react-astro-css @30ms: cold FVP 237 ms, 80769 B; warm 6304 B
+  run 16/20 04-vanilla dashboard @30ms: cold FVP 646 ms, 13559 B; warm 6419 B
+  run 16/20 04-vanilla transactions @30ms: cold FVP 670 ms, 14751 B; warm 7916 B
+  run 16/20 04-vanilla @30ms: cold FVP 622 ms, 11817 B; warm 6379 B
+  run 16/20 04-vanilla-css dashboard @30ms: cold FVP 660 ms, 8023 B; warm 3863 B
+  run 16/20 04-vanilla-css transactions @30ms: cold FVP 675 ms, 9339 B; warm 5354 B
+  run 16/20 04-vanilla-css @30ms: cold FVP 639 ms, 8617 B; warm 5163 B
+  run 16/20 05-htmx dashboard @30ms: cold FVP 417 ms, 27683 B; warm 8047 B
+  run 16/20 05-htmx transactions @30ms: cold FVP 421 ms, 28597 B; warm 8961 B
+  run 16/20 05-htmx @30ms: cold FVP 397 ms, 24922 B; warm 6293 B
+  run 16/20 05-htmx-css dashboard @30ms: cold FVP 242 ms, 22337 B; warm 6683 B
+  run 16/20 05-htmx-css transactions @30ms: cold FVP 231 ms, 23429 B; warm 7775 B
+  run 16/20 05-htmx-css @30ms: cold FVP 231 ms, 22099 B; warm 6444 B
+  run 16/20 03-luxel-dom dashboard @30ms: cold FVP 296 ms, 20721 B; warm 4901 B
+  run 16/20 03-luxel-dom transactions @30ms: cold FVP 298 ms, 21899 B; warm 6047 B
+  run 16/20 03-luxel-dom @30ms: cold FVP 261 ms, 15791 B; warm 3701 B
+  run 16/20 03-luxel-dom guide @30ms: cold FVP 273 ms, 21114 B; warm 5084 B
+  run 16/20 03-luxel-dom agencies @30ms: cold FVP 261 ms, 19010 B; warm 4723 B
+  run 16/20 01-react-spa dashboard @100ms: cold FVP 1360 ms, 76450 B; warm 3354 B
+  run 16/20 01-react-spa transactions @100ms: cold FVP 1371 ms, 77346 B; warm 4845 B
+  run 16/20 01-react-spa @100ms: cold FVP 1333 ms, 76167 B; warm 3660 B
+  run 16/20 02-react-astro dashboard @100ms: cold FVP 545 ms, 83067 B; warm 6512 B
+  run 16/20 02-react-astro transactions @100ms: cold FVP 553 ms, 84955 B; warm 8302 B
+  run 16/20 02-react-astro @100ms: cold FVP 505 ms, 82603 B; warm 4779 B
+  run 16/20 02-react-astro-css dashboard @100ms: cold FVP 329 ms, 80325 B; warm 7164 B
+  run 16/20 02-react-astro-css transactions @100ms: cold FVP 344 ms, 82344 B; warm 9088 B
+  run 16/20 02-react-astro-css @100ms: cold FVP 296 ms, 80770 B; warm 6305 B
+  run 16/20 04-vanilla dashboard @100ms: cold FVP 722 ms, 13559 B; warm 6419 B
+  run 16/20 04-vanilla transactions @100ms: cold FVP 745 ms, 14751 B; warm 7916 B
+  run 16/20 04-vanilla @100ms: cold FVP 714 ms, 11817 B; warm 6379 B
+  run 16/20 04-vanilla-css dashboard @100ms: cold FVP 734 ms, 8023 B; warm 3863 B
+  run 16/20 04-vanilla-css transactions @100ms: cold FVP 730 ms, 9339 B; warm 5354 B
+  run 16/20 04-vanilla-css @100ms: cold FVP 706 ms, 8617 B; warm 5163 B
+  run 16/20 05-htmx dashboard @100ms: cold FVP 490 ms, 27683 B; warm 8047 B
+  run 16/20 05-htmx transactions @100ms: cold FVP 489 ms, 28597 B; warm 8961 B
+  run 16/20 05-htmx @100ms: cold FVP 472 ms, 24924 B; warm 6291 B
+  run 16/20 05-htmx-css dashboard @100ms: cold FVP 293 ms, 22337 B; warm 6683 B
+  run 16/20 05-htmx-css transactions @100ms: cold FVP 299 ms, 23429 B; warm 7775 B
+  run 16/20 05-htmx-css @100ms: cold FVP 275 ms, 22102 B; warm 6448 B
+  run 16/20 03-luxel-dom dashboard @100ms: cold FVP 372 ms, 20718 B; warm 4903 B
+  run 16/20 03-luxel-dom transactions @100ms: cold FVP 374 ms, 21899 B; warm 6046 B
+  run 16/20 03-luxel-dom @100ms: cold FVP 328 ms, 15793 B; warm 3702 B
+  run 16/20 03-luxel-dom guide @100ms: cold FVP 347 ms, 21113 B; warm 5085 B
+  run 16/20 03-luxel-dom agencies @100ms: cold FVP 337 ms, 19009 B; warm 4722 B
+  run 17/20 01-react-spa: cold FVP 1220 ms, 76156 B; warm 3655 B
+  run 17/20 02-react-astro: cold FVP 365 ms, 82578 B; warm 4783 B
+  run 17/20 04-vanilla: cold FVP 584 ms, 11807 B; warm 6369 B
+  run 17/20 05-htmx: cold FVP 368 ms, 24919 B; warm 6285 B
+  run 17/20 05-htmx device-panel: cold FVP 365 ms, 27014 B; warm 7979 B
+  run 17/20 02-react-astro-css: cold FVP 217 ms, 80745 B; warm 6307 B
+  run 17/20 04-vanilla-css: cold FVP 566 ms, 8609 B; warm 5155 B
+  run 17/20 05-htmx-css: cold FVP 214 ms, 22094 B; warm 6443 B
+  run 17/20 05-htmx-css device-panel: cold FVP 205 ms, 22456 B; warm 6805 B
+  run 17/20 03-luxel-dom: cold FVP 224 ms, 15788 B; warm 3703 B
+  run 17/20 03-luxel-dom device-panel: cold FVP 214 ms, 18351 B; warm 4063 B
+  run 17/20 03-luxel-visual: cold FVP 718 ms, 32579 B; warm 2936 B
+  run 17/20 03-luxel-visual device-panel: cold FVP 779 ms, 34864 B; warm 3336 B
+  run 17/20 03-luxel-visual-pure: cold FVP 694 ms, 29891 B; warm 2887 B
+  run 17/20 03-luxel-visual-pure device-panel: cold FVP 665 ms, 32177 B; warm 3287 B
+  run 17/20 03-luxel-dom guide: cold FVP 215 ms, 21109 B; warm 5083 B
+  run 17/20 03-luxel-dom agencies: cold FVP 214 ms, 19008 B; warm 4725 B
+  run 17/20 03-luxel-dom cobranza: cold FVP 214 ms, 20453 B; warm 4445 B
+  run 17/20 01-react-spa dashboard: cold FVP 1225 ms, 76376 B; warm 3349 B
+  run 17/20 01-react-spa transactions: cold FVP 1227 ms, 77189 B; warm 4694 B
+  run 17/20 02-react-astro dashboard: cold FVP 368 ms, 82909 B; warm 6380 B
+  run 17/20 02-react-astro transactions: cold FVP 381 ms, 84627 B; warm 8000 B
+  run 17/20 02-react-astro-css dashboard: cold FVP 201 ms, 80158 B; warm 7021 B
+  run 17/20 02-react-astro-css transactions: cold FVP 223 ms, 82026 B; warm 8794 B
+  run 17/20 04-vanilla dashboard: cold FVP 617 ms, 13487 B; warm 6409 B
+  run 17/20 04-vanilla transactions: cold FVP 622 ms, 14593 B; warm 7758 B
+  run 17/20 04-vanilla-css dashboard: cold FVP 586 ms, 7956 B; warm 3857 B
+  run 17/20 04-vanilla-css transactions: cold FVP 593 ms, 9192 B; warm 5207 B
+  run 17/20 05-htmx dashboard: cold FVP 373 ms, 27585 B; warm 7949 B
+  run 17/20 05-htmx transactions: cold FVP 375 ms, 28420 B; warm 8784 B
+  run 17/20 05-htmx-css dashboard: cold FVP 211 ms, 22254 B; warm 6600 B
+  run 17/20 05-htmx-css transactions: cold FVP 212 ms, 23246 B; warm 7592 B
+  run 17/20 03-luxel-dom dashboard: cold FVP 230 ms, 20626 B; warm 4817 B
+  run 17/20 03-luxel-dom transactions: cold FVP 215 ms, 21714 B; warm 5871 B
+  run 17/20 01-react-spa dashboard @30ms: cold FVP 1318 ms, 76450 B; warm 3354 B
+  run 17/20 01-react-spa transactions @30ms: cold FVP 1318 ms, 77346 B; warm 4845 B
+  run 17/20 01-react-spa @30ms: cold FVP 1273 ms, 76167 B; warm 3660 B
+  run 17/20 02-react-astro dashboard @30ms: cold FVP 474 ms, 83067 B; warm 6512 B
+  run 17/20 02-react-astro transactions @30ms: cold FVP 491 ms, 84955 B; warm 8302 B
+  run 17/20 02-react-astro @30ms: cold FVP 433 ms, 82606 B; warm 4782 B
+  run 17/20 02-react-astro-css dashboard @30ms: cold FVP 255 ms, 80292 B; warm 7164 B
+  run 17/20 02-react-astro-css transactions @30ms: cold FVP 243 ms, 82344 B; warm 9088 B
+  run 17/20 02-react-astro-css @30ms: cold FVP 225 ms, 80770 B; warm 6305 B
+  run 17/20 04-vanilla dashboard @30ms: cold FVP 683 ms, 13559 B; warm 6419 B
+  run 17/20 04-vanilla transactions @30ms: cold FVP 673 ms, 14751 B; warm 7916 B
+  run 17/20 04-vanilla @30ms: cold FVP 656 ms, 11817 B; warm 6379 B
+  run 17/20 04-vanilla-css dashboard @30ms: cold FVP 674 ms, 8023 B; warm 3863 B
+  run 17/20 04-vanilla-css transactions @30ms: cold FVP 689 ms, 9339 B; warm 5354 B
+  run 17/20 04-vanilla-css @30ms: cold FVP 646 ms, 8617 B; warm 5163 B
+  run 17/20 05-htmx dashboard @30ms: cold FVP 433 ms, 27683 B; warm 8047 B
+  run 17/20 05-htmx transactions @30ms: cold FVP 426 ms, 28597 B; warm 8961 B
+  run 17/20 05-htmx @30ms: cold FVP 407 ms, 24921 B; warm 6289 B
+  run 17/20 05-htmx-css dashboard @30ms: cold FVP 241 ms, 22337 B; warm 6683 B
+  run 17/20 05-htmx-css transactions @30ms: cold FVP 216 ms, 23429 B; warm 7775 B
+  run 17/20 05-htmx-css @30ms: cold FVP 228 ms, 22100 B; warm 6446 B
+  run 17/20 03-luxel-dom dashboard @30ms: cold FVP 294 ms, 20717 B; warm 4900 B
+  run 17/20 03-luxel-dom transactions @30ms: cold FVP 331 ms, 21904 B; warm 6047 B
+  run 17/20 03-luxel-dom @30ms: cold FVP 269 ms, 15793 B; warm 3704 B
+  run 17/20 03-luxel-dom guide @30ms: cold FVP 282 ms, 21117 B; warm 5088 B
+  run 17/20 03-luxel-dom agencies @30ms: cold FVP 271 ms, 19007 B; warm 4721 B
+  run 17/20 01-react-spa dashboard @100ms: cold FVP 1390 ms, 76450 B; warm 3354 B
+  run 17/20 01-react-spa transactions @100ms: cold FVP 1399 ms, 77346 B; warm 4845 B
+  run 17/20 01-react-spa @100ms: cold FVP 1341 ms, 76167 B; warm 3660 B
+  run 17/20 02-react-astro dashboard @100ms: cold FVP 536 ms, 83067 B; warm 6512 B
+  run 17/20 02-react-astro transactions @100ms: cold FVP 554 ms, 84955 B; warm 8302 B
+  run 17/20 02-react-astro @100ms: cold FVP 510 ms, 82609 B; warm 4785 B
+  run 17/20 02-react-astro-css dashboard @100ms: cold FVP 317 ms, 80325 B; warm 7164 B
+  run 17/20 02-react-astro-css transactions @100ms: cold FVP 325 ms, 82344 B; warm 9088 B
+  run 17/20 02-react-astro-css @100ms: cold FVP 299 ms, 80770 B; warm 6305 B
+  run 17/20 04-vanilla dashboard @100ms: cold FVP 729 ms, 13559 B; warm 6419 B
+  run 17/20 04-vanilla transactions @100ms: cold FVP 739 ms, 14751 B; warm 7916 B
+  run 17/20 04-vanilla @100ms: cold FVP 687 ms, 11817 B; warm 6379 B
+  run 17/20 04-vanilla-css dashboard @100ms: cold FVP 738 ms, 8023 B; warm 3863 B
+  run 17/20 04-vanilla-css transactions @100ms: cold FVP 742 ms, 9339 B; warm 5354 B
+  run 17/20 04-vanilla-css @100ms: cold FVP 712 ms, 8617 B; warm 5163 B
+  run 17/20 05-htmx dashboard @100ms: cold FVP 496 ms, 27683 B; warm 8047 B
+  run 17/20 05-htmx transactions @100ms: cold FVP 489 ms, 28597 B; warm 8961 B
+  run 17/20 05-htmx @100ms: cold FVP 479 ms, 24923 B; warm 6288 B
+  run 17/20 05-htmx-css dashboard @100ms: cold FVP 299 ms, 22337 B; warm 6683 B
+  run 17/20 05-htmx-css transactions @100ms: cold FVP 280 ms, 23429 B; warm 7775 B
+  run 17/20 05-htmx-css @100ms: cold FVP 267 ms, 22097 B; warm 6441 B
+  run 17/20 03-luxel-dom dashboard @100ms: cold FVP 369 ms, 20717 B; warm 4898 B
+  run 17/20 03-luxel-dom transactions @100ms: cold FVP 363 ms, 21896 B; warm 6047 B
+  run 17/20 03-luxel-dom @100ms: cold FVP 348 ms, 15792 B; warm 3701 B
+  run 17/20 03-luxel-dom guide @100ms: cold FVP 351 ms, 21114 B; warm 5083 B
+  run 17/20 03-luxel-dom agencies @100ms: cold FVP 359 ms, 19009 B; warm 4724 B
+  run 18/20 01-react-spa: cold FVP 1217 ms, 76156 B; warm 3655 B
+  run 18/20 02-react-astro: cold FVP 367 ms, 82577 B; warm 4782 B
+  run 18/20 04-vanilla: cold FVP 583 ms, 11807 B; warm 6369 B
+  run 18/20 05-htmx: cold FVP 366 ms, 24917 B; warm 6284 B
+  run 18/20 05-htmx device-panel: cold FVP 367 ms, 27018 B; warm 7983 B
+  run 18/20 02-react-astro-css: cold FVP 208 ms, 80747 B; warm 6309 B
+  run 18/20 04-vanilla-css: cold FVP 581 ms, 8609 B; warm 5155 B
+  run 18/20 05-htmx-css: cold FVP 201 ms, 22093 B; warm 6440 B
+  run 18/20 05-htmx-css device-panel: cold FVP 210 ms, 22461 B; warm 6803 B
+  run 18/20 03-luxel-dom: cold FVP 207 ms, 15796 B; warm 3710 B
+  run 18/20 03-luxel-dom device-panel: cold FVP 215 ms, 18360 B; warm 4071 B
+  run 18/20 03-luxel-visual: cold FVP 713 ms, 32579 B; warm 2936 B
+  run 18/20 03-luxel-visual device-panel: cold FVP 778 ms, 34867 B; warm 3340 B
+  run 18/20 03-luxel-visual-pure: cold FVP 658 ms, 29891 B; warm 2887 B
+  run 18/20 03-luxel-visual-pure device-panel: cold FVP 665 ms, 32177 B; warm 3289 B
+  run 18/20 03-luxel-dom guide: cold FVP 217 ms, 21106 B; warm 5087 B
+  run 18/20 03-luxel-dom agencies: cold FVP 215 ms, 19010 B; warm 4726 B
+  run 18/20 03-luxel-dom cobranza: cold FVP 207 ms, 20449 B; warm 4445 B
+  run 18/20 01-react-spa dashboard: cold FVP 1203 ms, 76379 B; warm 3349 B
+  run 18/20 01-react-spa transactions: cold FVP 1254 ms, 77190 B; warm 4695 B
+  run 18/20 02-react-astro dashboard: cold FVP 374 ms, 82911 B; warm 6382 B
+  run 18/20 02-react-astro transactions: cold FVP 375 ms, 84579 B; warm 7952 B
+  run 18/20 02-react-astro-css dashboard: cold FVP 207 ms, 80169 B; warm 7032 B
+  run 18/20 02-react-astro-css transactions: cold FVP 213 ms, 81952 B; warm 8750 B
+  run 18/20 04-vanilla dashboard: cold FVP 601 ms, 13488 B; warm 6409 B
+  run 18/20 04-vanilla transactions: cold FVP 630 ms, 14598 B; warm 7763 B
+  run 18/20 04-vanilla-css dashboard: cold FVP 571 ms, 7958 B; warm 3857 B
+  run 18/20 04-vanilla-css transactions: cold FVP 593 ms, 9190 B; warm 5205 B
+  run 18/20 05-htmx dashboard: cold FVP 375 ms, 27583 B; warm 7947 B
+  run 18/20 05-htmx transactions: cold FVP 372 ms, 28392 B; warm 8756 B
+  run 18/20 05-htmx-css dashboard: cold FVP 215 ms, 22255 B; warm 6601 B
+  run 18/20 05-htmx-css transactions: cold FVP 216 ms, 23228 B; warm 7574 B
+  run 18/20 03-luxel-dom dashboard: cold FVP 210 ms, 20622 B; warm 4814 B
+  run 18/20 03-luxel-dom transactions: cold FVP 219 ms, 21673 B; warm 5829 B
+  run 18/20 01-react-spa dashboard @30ms: cold FVP 1300 ms, 76450 B; warm 3354 B
+  run 18/20 01-react-spa transactions @30ms: cold FVP 1320 ms, 77346 B; warm 4845 B
+  run 18/20 01-react-spa @30ms: cold FVP 1291 ms, 76167 B; warm 3660 B
+  run 18/20 02-react-astro dashboard @30ms: cold FVP 472 ms, 83067 B; warm 6512 B
+  run 18/20 02-react-astro transactions @30ms: cold FVP 480 ms, 84955 B; warm 8302 B
+  run 18/20 02-react-astro @30ms: cold FVP 436 ms, 82607 B; warm 4783 B
+  run 18/20 02-react-astro-css dashboard @30ms: cold FVP 248 ms, 80325 B; warm 7164 B
+  run 18/20 02-react-astro-css transactions @30ms: cold FVP 263 ms, 82344 B; warm 9088 B
+  run 18/20 02-react-astro-css @30ms: cold FVP 221 ms, 80768 B; warm 6303 B
+  run 18/20 04-vanilla dashboard @30ms: cold FVP 667 ms, 13559 B; warm 6419 B
+  run 18/20 04-vanilla transactions @30ms: cold FVP 664 ms, 14751 B; warm 7916 B
+  run 18/20 04-vanilla @30ms: cold FVP 642 ms, 11817 B; warm 6379 B
+  run 18/20 04-vanilla-css dashboard @30ms: cold FVP 678 ms, 8023 B; warm 3863 B
+  run 18/20 04-vanilla-css transactions @30ms: cold FVP 672 ms, 9339 B; warm 5354 B
+  run 18/20 04-vanilla-css @30ms: cold FVP 648 ms, 8617 B; warm 5163 B
+  run 18/20 05-htmx dashboard @30ms: cold FVP 433 ms, 27683 B; warm 8047 B
+  run 18/20 05-htmx transactions @30ms: cold FVP 427 ms, 28597 B; warm 8961 B
+  run 18/20 05-htmx @30ms: cold FVP 409 ms, 24924 B; warm 6290 B
+  run 18/20 05-htmx-css dashboard @30ms: cold FVP 236 ms, 22337 B; warm 6683 B
+  run 18/20 05-htmx-css transactions @30ms: cold FVP 215 ms, 23429 B; warm 7775 B
+  run 18/20 05-htmx-css @30ms: cold FVP 223 ms, 22100 B; warm 6445 B
+  run 18/20 03-luxel-dom dashboard @30ms: cold FVP 327 ms, 20715 B; warm 4898 B
+  run 18/20 03-luxel-dom transactions @30ms: cold FVP 299 ms, 21895 B; warm 6043 B
+  run 18/20 03-luxel-dom @30ms: cold FVP 258 ms, 15794 B; warm 3704 B
+  run 18/20 03-luxel-dom guide @30ms: cold FVP 284 ms, 21117 B; warm 5089 B
+  run 18/20 03-luxel-dom agencies @30ms: cold FVP 267 ms, 19012 B; warm 4723 B
+  run 18/20 01-react-spa dashboard @100ms: cold FVP 1391 ms, 76450 B; warm 3354 B
+  run 18/20 01-react-spa transactions @100ms: cold FVP 1403 ms, 77346 B; warm 4845 B
+  run 18/20 01-react-spa @100ms: cold FVP 1351 ms, 76167 B; warm 3660 B
+  run 18/20 02-react-astro dashboard @100ms: cold FVP 535 ms, 83067 B; warm 6512 B
+  run 18/20 02-react-astro transactions @100ms: cold FVP 555 ms, 84955 B; warm 8302 B
+  run 18/20 02-react-astro @100ms: cold FVP 516 ms, 82608 B; warm 4784 B
+  run 18/20 02-react-astro-css dashboard @100ms: cold FVP 332 ms, 80325 B; warm 7164 B
+  run 18/20 02-react-astro-css transactions @100ms: cold FVP 322 ms, 82344 B; warm 9088 B
+  run 18/20 02-react-astro-css @100ms: cold FVP 294 ms, 80768 B; warm 6303 B
+  run 18/20 04-vanilla dashboard @100ms: cold FVP 723 ms, 13559 B; warm 6419 B
+  run 18/20 04-vanilla transactions @100ms: cold FVP 745 ms, 14751 B; warm 7916 B
+  run 18/20 04-vanilla @100ms: cold FVP 717 ms, 11817 B; warm 6379 B
+  run 18/20 04-vanilla-css dashboard @100ms: cold FVP 743 ms, 8023 B; warm 3863 B
+  run 18/20 04-vanilla-css transactions @100ms: cold FVP 738 ms, 9339 B; warm 5354 B
+  run 18/20 04-vanilla-css @100ms: cold FVP 709 ms, 8617 B; warm 5163 B
+  run 18/20 05-htmx dashboard @100ms: cold FVP 499 ms, 27683 B; warm 8047 B
+  run 18/20 05-htmx transactions @100ms: cold FVP 493 ms, 28597 B; warm 8961 B
+  run 18/20 05-htmx @100ms: cold FVP 473 ms, 24920 B; warm 6288 B
+  run 18/20 05-htmx-css dashboard @100ms: cold FVP 294 ms, 22337 B; warm 6683 B
+  run 18/20 05-htmx-css transactions @100ms: cold FVP 296 ms, 23429 B; warm 7775 B
+  run 18/20 05-htmx-css @100ms: cold FVP 270 ms, 22101 B; warm 6444 B
+  run 18/20 03-luxel-dom dashboard @100ms: cold FVP 372 ms, 20717 B; warm 4902 B
+  run 18/20 03-luxel-dom transactions @100ms: cold FVP 367 ms, 21896 B; warm 6048 B
+  run 18/20 03-luxel-dom @100ms: cold FVP 353 ms, 15793 B; warm 3703 B
+  run 18/20 03-luxel-dom guide @100ms: cold FVP 348 ms, 21117 B; warm 5089 B
+  run 18/20 03-luxel-dom agencies @100ms: cold FVP 364 ms, 19010 B; warm 4722 B
+  run 19/20 01-react-spa: cold FVP 1227 ms, 76156 B; warm 3655 B
+  run 19/20 02-react-astro: cold FVP 365 ms, 82577 B; warm 4782 B
+  run 19/20 04-vanilla: cold FVP 583 ms, 11807 B; warm 6369 B
+  run 19/20 05-htmx: cold FVP 367 ms, 24913 B; warm 6280 B
+  run 19/20 05-htmx device-panel: cold FVP 364 ms, 27013 B; warm 7977 B
+  run 19/20 02-react-astro-css: cold FVP 206 ms, 80749 B; warm 6311 B
+  run 19/20 04-vanilla-css: cold FVP 575 ms, 8609 B; warm 5155 B
+  run 19/20 05-htmx-css: cold FVP 198 ms, 22094 B; warm 6440 B
+  run 19/20 05-htmx-css device-panel: cold FVP 199 ms, 22452 B; warm 6794 B
+  run 19/20 03-luxel-dom: cold FVP 204 ms, 15791 B; warm 3703 B
+  run 19/20 03-luxel-dom device-panel: cold FVP 221 ms, 18349 B; warm 4062 B
+  run 19/20 03-luxel-visual: cold FVP 722 ms, 32579 B; warm 2936 B
+  run 19/20 03-luxel-visual device-panel: cold FVP 781 ms, 34871 B; warm 3339 B
+  run 19/20 03-luxel-visual-pure: cold FVP 660 ms, 29891 B; warm 2887 B
+  run 19/20 03-luxel-visual-pure device-panel: cold FVP 668 ms, 32180 B; warm 3294 B
+  run 19/20 03-luxel-dom guide: cold FVP 215 ms, 21109 B; warm 5087 B
+  run 19/20 03-luxel-dom agencies: cold FVP 211 ms, 19008 B; warm 4727 B
+  run 19/20 03-luxel-dom cobranza: cold FVP 214 ms, 20458 B; warm 4449 B
+  run 19/20 01-react-spa dashboard: cold FVP 1221 ms, 76378 B; warm 3349 B
+  run 19/20 01-react-spa transactions: cold FVP 1268 ms, 77153 B; warm 4658 B
+  run 19/20 02-react-astro dashboard: cold FVP 360 ms, 82918 B; warm 6389 B
+  run 19/20 02-react-astro transactions: cold FVP 380 ms, 84557 B; warm 7930 B
+  run 19/20 02-react-astro-css dashboard: cold FVP 207 ms, 80165 B; warm 7028 B
+  run 19/20 02-react-astro-css transactions: cold FVP 208 ms, 81909 B; warm 8707 B
+  run 19/20 04-vanilla dashboard: cold FVP 611 ms, 13486 B; warm 6409 B
+  run 19/20 04-vanilla transactions: cold FVP 634 ms, 14555 B; warm 7720 B
+  run 19/20 04-vanilla-css dashboard: cold FVP 578 ms, 7956 B; warm 3857 B
+  run 19/20 04-vanilla-css transactions: cold FVP 581 ms, 9149 B; warm 5164 B
+  run 19/20 05-htmx dashboard: cold FVP 374 ms, 27588 B; warm 7952 B
+  run 19/20 05-htmx transactions: cold FVP 381 ms, 28377 B; warm 8741 B
+  run 19/20 05-htmx-css dashboard: cold FVP 215 ms, 22256 B; warm 6602 B
+  run 19/20 05-htmx-css transactions: cold FVP 221 ms, 23218 B; warm 7564 B
+  run 19/20 03-luxel-dom dashboard: cold FVP 214 ms, 20624 B; warm 4815 B
+  run 19/20 03-luxel-dom transactions: cold FVP 249 ms, 21666 B; warm 5824 B
+  run 19/20 01-react-spa dashboard @30ms: cold FVP 1284 ms, 76450 B; warm 3354 B
+  run 19/20 01-react-spa transactions @30ms: cold FVP 1286 ms, 77346 B; warm 4845 B
+  run 19/20 01-react-spa @30ms: cold FVP 1272 ms, 76167 B; warm 3660 B
+  run 19/20 02-react-astro dashboard @30ms: cold FVP 474 ms, 83067 B; warm 6512 B
+  run 19/20 02-react-astro transactions @30ms: cold FVP 474 ms, 84955 B; warm 8302 B
+  run 19/20 02-react-astro @30ms: cold FVP 435 ms, 82606 B; warm 4782 B
+  run 19/20 02-react-astro-css dashboard @30ms: cold FVP 247 ms, 80325 B; warm 7164 B
+  run 19/20 02-react-astro-css transactions @30ms: cold FVP 262 ms, 82344 B; warm 9088 B
+  run 19/20 02-react-astro-css @30ms: cold FVP 225 ms, 80772 B; warm 6307 B
+  run 19/20 04-vanilla dashboard @30ms: cold FVP 653 ms, 13559 B; warm 6419 B
+  run 19/20 04-vanilla transactions @30ms: cold FVP 655 ms, 14751 B; warm 7916 B
+  run 19/20 04-vanilla @30ms: cold FVP 636 ms, 11817 B; warm 6379 B
+  run 19/20 04-vanilla-css dashboard @30ms: cold FVP 676 ms, 8023 B; warm 3863 B
+  run 19/20 04-vanilla-css transactions @30ms: cold FVP 669 ms, 9339 B; warm 5354 B
+  run 19/20 04-vanilla-css @30ms: cold FVP 641 ms, 8617 B; warm 5163 B
+  run 19/20 05-htmx dashboard @30ms: cold FVP 416 ms, 27683 B; warm 8047 B
+  run 19/20 05-htmx transactions @30ms: cold FVP 425 ms, 28597 B; warm 8961 B
+  run 19/20 05-htmx @30ms: cold FVP 396 ms, 24922 B; warm 6285 B
+  run 19/20 05-htmx-css dashboard @30ms: cold FVP 232 ms, 22337 B; warm 6683 B
+  run 19/20 05-htmx-css transactions @30ms: cold FVP 231 ms, 23429 B; warm 7775 B
+  run 19/20 05-htmx-css @30ms: cold FVP 218 ms, 22101 B; warm 6447 B
+  run 19/20 03-luxel-dom dashboard @30ms: cold FVP 327 ms, 20717 B; warm 4902 B
+  run 19/20 03-luxel-dom transactions @30ms: cold FVP 301 ms, 21898 B; warm 6046 B
+  run 19/20 03-luxel-dom @30ms: cold FVP 258 ms, 15791 B; warm 3701 B
+  run 19/20 03-luxel-dom guide @30ms: cold FVP 287 ms, 21113 B; warm 5083 B
+  run 19/20 03-luxel-dom agencies @30ms: cold FVP 264 ms, 19012 B; warm 4725 B
+  run 19/20 01-react-spa dashboard @100ms: cold FVP 1359 ms, 76450 B; warm 3354 B
+  run 19/20 01-react-spa transactions @100ms: cold FVP 1374 ms, 77346 B; warm 4845 B
+  run 19/20 01-react-spa @100ms: cold FVP 1340 ms, 76167 B; warm 3660 B
+  run 19/20 02-react-astro dashboard @100ms: cold FVP 541 ms, 83067 B; warm 6512 B
+  run 19/20 02-react-astro transactions @100ms: cold FVP 550 ms, 84955 B; warm 8302 B
+  run 19/20 02-react-astro @100ms: cold FVP 499 ms, 82607 B; warm 4783 B
+  run 19/20 02-react-astro-css dashboard @100ms: cold FVP 317 ms, 80325 B; warm 7164 B
+  run 19/20 02-react-astro-css transactions @100ms: cold FVP 326 ms, 82344 B; warm 9088 B
+  run 19/20 02-react-astro-css @100ms: cold FVP 290 ms, 80773 B; warm 6308 B
+  run 19/20 04-vanilla dashboard @100ms: cold FVP 717 ms, 13559 B; warm 6419 B
+  run 19/20 04-vanilla transactions @100ms: cold FVP 711 ms, 14751 B; warm 7916 B
+  run 19/20 04-vanilla @100ms: cold FVP 708 ms, 11817 B; warm 6379 B
+  run 19/20 04-vanilla-css dashboard @100ms: cold FVP 730 ms, 8023 B; warm 3863 B
+  run 19/20 04-vanilla-css transactions @100ms: cold FVP 742 ms, 9339 B; warm 5354 B
+  run 19/20 04-vanilla-css @100ms: cold FVP 712 ms, 8617 B; warm 5163 B
+  run 19/20 05-htmx dashboard @100ms: cold FVP 503 ms, 27683 B; warm 8047 B
+  run 19/20 05-htmx transactions @100ms: cold FVP 482 ms, 28597 B; warm 8961 B
+  run 19/20 05-htmx @100ms: cold FVP 481 ms, 24922 B; warm 6289 B
+  run 19/20 05-htmx-css dashboard @100ms: cold FVP 294 ms, 22337 B; warm 6683 B
+  run 19/20 05-htmx-css transactions @100ms: cold FVP 307 ms, 23429 B; warm 7775 B
+  run 19/20 05-htmx-css @100ms: cold FVP 280 ms, 22100 B; warm 6446 B
+  run 19/20 03-luxel-dom dashboard @100ms: cold FVP 365 ms, 20717 B; warm 4900 B
+  run 19/20 03-luxel-dom transactions @100ms: cold FVP 371 ms, 21902 B; warm 6048 B
+  run 19/20 03-luxel-dom @100ms: cold FVP 332 ms, 15794 B; warm 3701 B
+  run 19/20 03-luxel-dom guide @100ms: cold FVP 349 ms, 21118 B; warm 5089 B
+  run 19/20 03-luxel-dom agencies @100ms: cold FVP 332 ms, 19009 B; warm 4725 B
+  run 20/20 01-react-spa: cold FVP 1215 ms, 76156 B; warm 3655 B
+  run 20/20 02-react-astro: cold FVP 366 ms, 82575 B; warm 4780 B
+  run 20/20 04-vanilla: cold FVP 580 ms, 11807 B; warm 6369 B
+  run 20/20 05-htmx: cold FVP 357 ms, 24922 B; warm 6287 B
+  run 20/20 05-htmx device-panel: cold FVP 369 ms, 27001 B; warm 7967 B
+  run 20/20 02-react-astro-css: cold FVP 212 ms, 80742 B; warm 6304 B
+  run 20/20 04-vanilla-css: cold FVP 577 ms, 8609 B; warm 5155 B
+  run 20/20 05-htmx-css: cold FVP 202 ms, 22098 B; warm 6440 B
+  run 20/20 05-htmx-css device-panel: cold FVP 199 ms, 22444 B; warm 6789 B
+  run 20/20 03-luxel-dom: cold FVP 210 ms, 15799 B; warm 3712 B
+  run 20/20 03-luxel-dom device-panel: cold FVP 215 ms, 18338 B; warm 4049 B
+  run 20/20 03-luxel-visual: cold FVP 733 ms, 32579 B; warm 2936 B
+  run 20/20 03-luxel-visual device-panel: cold FVP 796 ms, 34853 B; warm 3323 B
+  run 20/20 03-luxel-visual-pure: cold FVP 656 ms, 29891 B; warm 2887 B
+  run 20/20 03-luxel-visual-pure device-panel: cold FVP 660 ms, 32163 B; warm 3274 B
+  run 20/20 03-luxel-dom guide: cold FVP 212 ms, 21102 B; warm 5081 B
+  run 20/20 03-luxel-dom agencies: cold FVP 210 ms, 19004 B; warm 4725 B
+  run 20/20 03-luxel-dom cobranza: cold FVP 217 ms, 20451 B; warm 4443 B
+  run 20/20 01-react-spa dashboard: cold FVP 1206 ms, 76375 B; warm 3349 B
+  run 20/20 01-react-spa transactions: cold FVP 1223 ms, 77151 B; warm 4656 B
+  run 20/20 02-react-astro dashboard: cold FVP 376 ms, 82916 B; warm 6387 B
+  run 20/20 02-react-astro transactions: cold FVP 383 ms, 84538 B; warm 7911 B
+  run 20/20 02-react-astro-css dashboard: cold FVP 207 ms, 80155 B; warm 7018 B
+  run 20/20 02-react-astro-css transactions: cold FVP 204 ms, 81884 B; warm 8682 B
+  run 20/20 04-vanilla dashboard: cold FVP 600 ms, 13485 B; warm 6409 B
+  run 20/20 04-vanilla transactions: cold FVP 625 ms, 14556 B; warm 7721 B
+  run 20/20 04-vanilla-css dashboard: cold FVP 570 ms, 7955 B; warm 3857 B
+  run 20/20 04-vanilla-css transactions: cold FVP 589 ms, 9148 B; warm 5163 B
+  run 20/20 05-htmx dashboard: cold FVP 379 ms, 27584 B; warm 7948 B
+  run 20/20 05-htmx transactions: cold FVP 375 ms, 28372 B; warm 8736 B
+  run 20/20 05-htmx-css dashboard: cold FVP 204 ms, 22253 B; warm 6599 B
+  run 20/20 05-htmx-css transactions: cold FVP 215 ms, 23206 B; warm 7552 B
+  run 20/20 03-luxel-dom dashboard: cold FVP 214 ms, 20626 B; warm 4817 B
+  run 20/20 03-luxel-dom transactions: cold FVP 224 ms, 21653 B; warm 5808 B
+  run 20/20 01-react-spa dashboard @30ms: cold FVP 1285 ms, 76450 B; warm 3354 B
+  run 20/20 01-react-spa transactions @30ms: cold FVP 1311 ms, 77346 B; warm 4845 B
+  run 20/20 01-react-spa @30ms: cold FVP 1268 ms, 76167 B; warm 3660 B
+  run 20/20 02-react-astro dashboard @30ms: cold FVP 464 ms, 83067 B; warm 6512 B
+  run 20/20 02-react-astro transactions @30ms: cold FVP 479 ms, 84955 B; warm 8302 B
+  run 20/20 02-react-astro @30ms: cold FVP 427 ms, 82608 B; warm 4784 B
+  run 20/20 02-react-astro-css dashboard @30ms: cold FVP 255 ms, 80325 B; warm 7164 B
+  run 20/20 02-react-astro-css transactions @30ms: cold FVP 253 ms, 82344 B; warm 9088 B
+  run 20/20 02-react-astro-css @30ms: cold FVP 223 ms, 80773 B; warm 6308 B
+  run 20/20 04-vanilla dashboard @30ms: cold FVP 665 ms, 13559 B; warm 6419 B
+  run 20/20 04-vanilla transactions @30ms: cold FVP 678 ms, 14751 B; warm 7916 B
+  run 20/20 04-vanilla @30ms: cold FVP 639 ms, 11817 B; warm 6379 B
+  run 20/20 04-vanilla-css dashboard @30ms: cold FVP 662 ms, 8023 B; warm 3863 B
+  run 20/20 04-vanilla-css transactions @30ms: cold FVP 666 ms, 9339 B; warm 5354 B
+  run 20/20 04-vanilla-css @30ms: cold FVP 646 ms, 8617 B; warm 5163 B
+  run 20/20 05-htmx dashboard @30ms: cold FVP 418 ms, 27683 B; warm 8047 B
+  run 20/20 05-htmx transactions @30ms: cold FVP 423 ms, 28597 B; warm 8961 B
+  run 20/20 05-htmx @30ms: cold FVP 398 ms, 24923 B; warm 6292 B
+  run 20/20 05-htmx-css dashboard @30ms: cold FVP 234 ms, 22337 B; warm 6683 B
+  run 20/20 05-htmx-css transactions @30ms: cold FVP 224 ms, 23429 B; warm 7775 B
+  run 20/20 05-htmx-css @30ms: cold FVP 216 ms, 22098 B; warm 6444 B
+  run 20/20 03-luxel-dom dashboard @30ms: cold FVP 286 ms, 20720 B; warm 4905 B
+  run 20/20 03-luxel-dom transactions @30ms: cold FVP 302 ms, 21900 B; warm 6049 B
+  run 20/20 03-luxel-dom @30ms: cold FVP 257 ms, 15792 B; warm 3702 B
+  run 20/20 03-luxel-dom guide @30ms: cold FVP 280 ms, 21120 B; warm 5087 B
+  run 20/20 03-luxel-dom agencies @30ms: cold FVP 269 ms, 19009 B; warm 4724 B
+  run 20/20 01-react-spa dashboard @100ms: cold FVP 1364 ms, 76450 B; warm 3354 B
+  run 20/20 01-react-spa transactions @100ms: cold FVP 1379 ms, 77346 B; warm 4845 B
+  run 20/20 01-react-spa @100ms: cold FVP 1342 ms, 76167 B; warm 3660 B
+  run 20/20 02-react-astro dashboard @100ms: cold FVP 537 ms, 83067 B; warm 6512 B
+  run 20/20 02-react-astro transactions @100ms: cold FVP 549 ms, 84955 B; warm 8302 B
+  run 20/20 02-react-astro @100ms: cold FVP 494 ms, 82602 B; warm 4778 B
+  run 20/20 02-react-astro-css dashboard @100ms: cold FVP 319 ms, 80292 B; warm 7164 B
+  run 20/20 02-react-astro-css transactions @100ms: cold FVP 332 ms, 82314 B; warm 9088 B
+  run 20/20 02-react-astro-css @100ms: cold FVP 295 ms, 80772 B; warm 6307 B
+  run 20/20 04-vanilla dashboard @100ms: cold FVP 721 ms, 13559 B; warm 6419 B
+  run 20/20 04-vanilla transactions @100ms: cold FVP 732 ms, 14751 B; warm 7916 B
+  run 20/20 04-vanilla @100ms: cold FVP 709 ms, 11817 B; warm 6379 B
+  run 20/20 04-vanilla-css dashboard @100ms: cold FVP 738 ms, 8023 B; warm 3863 B
+  run 20/20 04-vanilla-css transactions @100ms: cold FVP 741 ms, 9339 B; warm 5354 B
+  run 20/20 04-vanilla-css @100ms: cold FVP 715 ms, 8617 B; warm 5163 B
+  run 20/20 05-htmx dashboard @100ms: cold FVP 501 ms, 27683 B; warm 8047 B
+  run 20/20 05-htmx transactions @100ms: cold FVP 502 ms, 28597 B; warm 8961 B
+  run 20/20 05-htmx @100ms: cold FVP 478 ms, 24927 B; warm 6293 B
+  run 20/20 05-htmx-css dashboard @100ms: cold FVP 306 ms, 22337 B; warm 6683 B
+  run 20/20 05-htmx-css transactions @100ms: cold FVP 302 ms, 23429 B; warm 7775 B
+  run 20/20 05-htmx-css @100ms: cold FVP 268 ms, 22099 B; warm 6445 B
+  run 20/20 03-luxel-dom dashboard @100ms: cold FVP 366 ms, 20722 B; warm 4906 B
+  run 20/20 03-luxel-dom transactions @100ms: cold FVP 373 ms, 21903 B; warm 6054 B
+  run 20/20 03-luxel-dom @100ms: cold FVP 323 ms, 15792 B; warm 3703 B
+  run 20/20 03-luxel-dom guide @100ms: cold FVP 347 ms, 21118 B; warm 5085 B
+  run 20/20 03-luxel-dom agencies @100ms: cold FVP 343 ms, 19010 B; warm 4724 B
+wrote examples/bench/results/sprint12.1/regression/phase0-4g.json and phase0-4g.csv (252.5 min, commit b68538a6e5c782d1281d73e70b8db38b1d4cf395 + uncommitted changes)

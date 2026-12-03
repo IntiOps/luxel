@@ -1,0 +1,36 @@
+INFO: using inputs from: /work/luxel/tests/fuzz/corpus/projector
+Dictionary: 4 entries
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 20261205
+INFO: Loaded 27 modules   (4788 inline 8-bit counters): 512 [0x7f9ee04b7010, 0x7f9ee04b7210), 29 [0x189e0d50, 0x189e0d6d), 23 [0x18ae1cf0, 0x18ae1d07), 95 [0x18ae18a0, 0x18ae18ff), 31 [0x18ae33c0, 0x18ae33df), 94 [0x18ae8400, 0x18ae845e), 418 [0x18af3320, 0x18af34c2), 244 [0x18af34f0, 0x18af35e4), 41 [0x18ae8b90, 0x18ae8bb9), 42 [0x18969c60, 0x18969c8a), 135 [0x18af3830, 0x18af38b7), 49 [0x189c45b0, 0x189c45e1), 385 [0x18af2cf0, 0x18af2e71), 96 [0x18af2f40, 0x18af2fa0), 40 [0x18af2b70, 0x18af2b98), 19 [0x18af2c80, 0x18af2c93), 53 [0x18af30f0, 0x18af3125), 45 [0x18af31f0, 0x18af321d), 33 [0x18aee740, 0x18aee761), 90 [0x18aee7e0, 0x18aee83a), 192 [0x18aeeec0, 0x18aeef80), 305 [0x18af7570, 0x18af76a1), 522 [0x18aec5c0, 0x18aec7ca), 191 [0x18aec880, 0x18aec93f), 159 [0x18aed5f0, 0x18aed68f), 136 [0x18aee140, 0x18aee1c8), 809 [0x18aee270, 0x18aee599), 
+INFO: Loaded 27 PC tables (4788 PCs): 512 [0x1896f130,0x18971130), 29 [0x1894e0c0,0x1894e290), 23 [0x18ae7bf0,0x18ae7d60), 95 [0x18ae7d90,0x18ae8380), 31 [0x18946500,0x189466f0), 94 [0x18ae8510,0x18ae8af0), 418 [0x18af3b30,0x18af5550), 244 [0x18aefd60,0x18af0ca0), 41 [0x18952e60,0x189530f0), 42 [0x188efe20,0x188f00c0), 135 [0x18aebd40,0x18aec5b0), 49 [0x18952b40,0x18952e50), 385 [0x18af0cb0,0x18af24c0), 96 [0x18af24d0,0x18af2ad0), 40 [0x189bbaf0,0x189bbd70), 19 [0x18962d40,0x18962e70), 53 [0x18936f30,0x18937280), 45 [0x1889dcd0,0x1889dfa0), 33 [0x18a023d0,0x18a025e0), 90 [0x18aee8f0,0x18aeee90), 192 [0x18aef030,0x18aefc30), 305 [0x18af7750,0x18af8a60), 522 [0x18af8a70,0x18afab10), 191 [0x18aec9f0,0x18aed5e0), 159 [0x18aed740,0x18aee130), 136 [0x18afab20,0x18afb3a0), 809 [0x18afb3b0,0x18afe640), 
+INFO:       67 files found in /work/luxel/tests/fuzz/corpus/projector
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 67 min: 1b max: 68b total: 1126b rss: 285Mb
+#68	INITED cov: 169 ft: 430 corp: 43/415b exec/s: 0 rss: 288Mb
+#4096	pulse  cov: 169 ft: 430 corp: 43/415b lim: 90 exec/s: 2048 rss: 308Mb
+#8192	pulse  cov: 169 ft: 430 corp: 43/415b lim: 132 exec/s: 2730 rss: 308Mb
+#9059	REDUCE cov: 169 ft: 430 corp: 43/414b lim: 139 exec/s: 3019 rss: 308Mb L: 11/51 MS: 1 EraseBytes-
+#16384	pulse  cov: 169 ft: 430 corp: 43/414b lim: 209 exec/s: 2730 rss: 308Mb
+#32768	pulse  cov: 169 ft: 430 corp: 43/414b lim: 370 exec/s: 2520 rss: 308Mb
+#65536	pulse  cov: 169 ft: 430 corp: 43/414b lim: 694 exec/s: 2427 rss: 308Mb
+#131072	pulse  cov: 169 ft: 430 corp: 43/414b lim: 1347 exec/s: 2383 rss: 308Mb
+#262144	pulse  cov: 169 ft: 430 corp: 43/414b lim: 2651 exec/s: 2449 rss: 308Mb
+#524288	pulse  cov: 169 ft: 430 corp: 43/414b lim: 4096 exec/s: 2508 rss: 308Mb
+#1048576	pulse  cov: 169 ft: 430 corp: 43/414b lim: 4096 exec/s: 2589 rss: 308Mb
+#2097152	pulse  cov: 169 ft: 430 corp: 43/414b lim: 4096 exec/s: 2601 rss: 308Mb
+#4194304	pulse  cov: 169 ft: 430 corp: 43/414b lim: 4096 exec/s: 2603 rss: 308Mb
+#4758598	REDUCE cov: 169 ft: 430 corp: 43/406b lim: 4096 exec/s: 2608 rss: 308Mb L: 43/43 MS: 4 ChangeBit-ShuffleBytes-ShuffleBytes-EraseBytes-
+#8388608	pulse  cov: 169 ft: 430 corp: 43/406b lim: 4096 exec/s: 2617 rss: 308Mb
+#9502191	DONE   cov: 169 ft: 430 corp: 43/406b lim: 4096 exec/s: 2638 rss: 308Mb
+Done 9502191 runs in 3601 second(s)
+stat::number_of_executed_units: 9502191
+stat::average_exec_per_sec:     2638
+stat::new_units_added:          2
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              308
+(node:1120) Warning: Accessing non-existent property 'default' of module exports inside circular dependency
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1120) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+exit 0
+times 59m56.593s 0m7.400s

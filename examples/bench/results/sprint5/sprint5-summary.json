@@ -1,0 +1,118 @@
+{
+  "criteria": {
+    "H-BOOT v2": {
+      "aegisDom": 395.8,
+      "astro": 363.1,
+      "ratio": 1.09,
+      "verdict": "PARTIALLY VERIFIED",
+      "samples": {
+        "aegis": [
+          396.1,
+          392.2,
+          399.9,
+          395.8,
+          394.1
+        ],
+        "astro": [
+          375.1,
+          362.566,
+          362.4,
+          375.7,
+          363.1
+        ]
+      }
+    },
+    "H-INTERACTIVE": {
+      "aegisDom": 356.5,
+      "astro": 870,
+      "verdict": "VERIFIED"
+    },
+    "sprint4ModelInSameRun": {
+      "coldFvp": 512.7,
+      "coldInteractiveFromTtfb": 371.39999985694885
+    },
+    "H-SLOT-COST": {
+      "ratio": 0.507,
+      "verdict": "REFUTED",
+      "results": [
+        {
+          "name": "02-react-astro",
+          "informative": false,
+          "paths": [
+            "/secure-transfer"
+          ],
+          "requests": 1000,
+          "warmup": 100,
+          "ms": {
+            "p50": 3.313,
+            "p95": 4.351,
+            "mean": 3.455,
+            "min": 2.737,
+            "max": 8.267
+          },
+          "cpuMsPerView": 2.46,
+          "wallSeconds": 3.457,
+          "encodedBytesPerView": 6792
+        },
+        {
+          "name": "03-aegis-dom [slots]",
+          "informative": false,
+          "paths": [
+            "/dom/secure-transfer"
+          ],
+          "requests": 1000,
+          "warmup": 100,
+          "ms": {
+            "p50": 1.679,
+            "p95": 2.252,
+            "mean": 1.775,
+            "min": 1.34,
+            "max": 9.305
+          },
+          "cpuMsPerView": 0.8,
+          "wallSeconds": 1.776,
+          "encodedBytesPerView": 2113
+        },
+        {
+          "name": "03-aegis [sprint4 model]",
+          "informative": true,
+          "paths": [
+            "/visual/secure-transfer",
+            "/_aegis/view/secure-transfer"
+          ],
+          "requests": 1000,
+          "warmup": 100,
+          "ms": {
+            "p50": 4.297,
+            "p95": 5.073,
+            "mean": 4.41,
+            "min": 3.909,
+            "max": 12.269
+          },
+          "cpuMsPerView": 3.05,
+          "wallSeconds": 4.411,
+          "encodedBytesPerView": 1310
+        },
+        {
+          "name": "03-aegis-dom device-panel [slots]",
+          "informative": true,
+          "paths": [
+            "/dom/device-panel"
+          ],
+          "requests": 1000,
+          "warmup": 100,
+          "ms": {
+            "p50": 2.651,
+            "p95": 3.335,
+            "mean": 2.736,
+            "min": 2.17,
+            "max": 10.252
+          },
+          "cpuMsPerView": 1.29,
+          "wallSeconds": 2.737,
+          "encodedBytesPerView": 5266
+        }
+      ]
+    }
+  }
+}

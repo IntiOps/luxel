@@ -1,0 +1,15 @@
+{
+  "description": "Closed grammar: unknown key in a state",
+  "message": [
+    4,
+    [
+      [
+        4,
+        {
+          "x": 1
+        }
+      ]
+    ]
+  ],
+  "expect": "unknown field"
+}

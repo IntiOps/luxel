@@ -1,0 +1,16 @@
+{
+  "accepted": {
+    "examples/03-luxel": 10,
+    "create-luxel": 2,
+    "compiler/test/project": 1
+  },
+  "refused": {
+    "vectors": 155,
+    "positions": 653
+  },
+  "neutralized": {
+    "values": 166,
+    "views": 10,
+    "fills": 1660
+  }
+}

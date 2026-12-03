@@ -1,0 +1,442 @@
+{
+  "criteria": {
+    "H-READ-H2": {
+      "search": {
+        "luxel": 1440,
+        "best": "01-react-spa",
+        "bestBytes": 1546,
+        "ratio": 0.931,
+        "all": {
+          "01-react-spa": 1546,
+          "02-react-astro-css": 1569,
+          "04-vanilla-css": 1546,
+          "05-htmx-css": 1646,
+          "03-luxel-dom": 1440
+        }
+      },
+      "sort": {
+        "luxel": 1294,
+        "best": "01-react-spa",
+        "bestBytes": 1256,
+        "ratio": 1.03,
+        "all": {
+          "01-react-spa": 1256,
+          "02-react-astro-css": 1279,
+          "04-vanilla-css": 1256,
+          "05-htmx-css": 1418,
+          "03-luxel-dom": 1294
+        }
+      },
+      "page": {
+        "luxel": 1452,
+        "best": "01-react-spa",
+        "bestBytes": 1549,
+        "ratio": 0.937,
+        "all": {
+          "01-react-spa": 1549,
+          "02-react-astro-css": 1570,
+          "04-vanilla-css": 1558,
+          "05-htmx-css": 1652,
+          "03-luxel-dom": 1452
+        }
+      },
+      "eventId": {
+        "requestBodyBytes": 59,
+        "eventIdBytes": 0
+      },
+      "table": {
+        "C2: change page h2": {
+          "luxel": 1452,
+          "best": "01-react-spa",
+          "bestBytes": 1549,
+          "ratio": 0.937,
+          "all": {
+            "01-react-spa": 1549,
+            "02-react-astro-css": 1570,
+            "04-vanilla-css": 1558,
+            "05-htmx-css": 1652,
+            "03-luxel-dom": 1452
+          }
+        },
+        "C2: change page h1": {
+          "luxel": 2321,
+          "best": "01-react-spa",
+          "bestBytes": 2384,
+          "ratio": 0.974,
+          "all": {
+            "01-react-spa": 2384,
+            "02-react-astro-css": 2384,
+            "04-vanilla-css": 2384,
+            "05-htmx-css": 2535,
+            "03-luxel-dom": 2321
+          }
+        },
+        "C2: search h2": {
+          "luxel": 1440,
+          "best": "01-react-spa",
+          "bestBytes": 1546,
+          "ratio": 0.931,
+          "all": {
+            "01-react-spa": 1546,
+            "02-react-astro-css": 1569,
+            "04-vanilla-css": 1546,
+            "05-htmx-css": 1646,
+            "03-luxel-dom": 1440
+          }
+        },
+        "C2: search h1": {
+          "luxel": 2300,
+          "best": "01-react-spa",
+          "bestBytes": 2384,
+          "ratio": 0.965,
+          "all": {
+            "01-react-spa": 2384,
+            "02-react-astro-css": 2384,
+            "04-vanilla-css": 2384,
+            "05-htmx-css": 2560,
+            "03-luxel-dom": 2300
+          }
+        },
+        "C2: sort h2": {
+          "luxel": 1294,
+          "best": "01-react-spa",
+          "bestBytes": 1256,
+          "ratio": 1.03,
+          "all": {
+            "01-react-spa": 1256,
+            "02-react-astro-css": 1279,
+            "04-vanilla-css": 1256,
+            "05-htmx-css": 1418,
+            "03-luxel-dom": 1294
+          }
+        },
+        "C2: sort h1": {
+          "luxel": 2155,
+          "best": "01-react-spa",
+          "bestBytes": 2093,
+          "ratio": 1.03,
+          "all": {
+            "01-react-spa": 2093,
+            "02-react-astro-css": 2093,
+            "04-vanilla-css": 2093,
+            "05-htmx-css": 2331,
+            "03-luxel-dom": 2155
+          }
+        },
+        "C: change page h2": {
+          "luxel": 1614,
+          "best": "01-react-spa",
+          "bestBytes": 1668,
+          "ratio": 0.968,
+          "all": {
+            "01-react-spa": 1668,
+            "02-react-astro-css": 1753,
+            "04-vanilla-css": 1668,
+            "05-htmx-css": 1846,
+            "03-luxel-dom": 1614
+          }
+        },
+        "C: change page h1": {
+          "luxel": 2353,
+          "best": "01-react-spa",
+          "bestBytes": 2442,
+          "ratio": 0.964,
+          "all": {
+            "01-react-spa": 2442,
+            "02-react-astro-css": 2443,
+            "04-vanilla-css": 2443,
+            "05-htmx-css": 2585,
+            "03-luxel-dom": 2353
+          }
+        },
+        "C: search h2": {
+          "luxel": 1187,
+          "best": "01-react-spa",
+          "bestBytes": 1112,
+          "ratio": 1.067,
+          "all": {
+            "01-react-spa": 1112,
+            "02-react-astro-css": 1197,
+            "04-vanilla-css": 1112,
+            "05-htmx-css": 1394,
+            "03-luxel-dom": 1187
+          }
+        },
+        "C: search h1": {
+          "luxel": 1966,
+          "best": "01-react-spa",
+          "bestBytes": 1927,
+          "ratio": 1.02,
+          "all": {
+            "01-react-spa": 1927,
+            "02-react-astro-css": 1927,
+            "04-vanilla-css": 1927,
+            "05-htmx-css": 2163,
+            "03-luxel-dom": 1966
+          }
+        },
+        "C: sort h2": {
+          "luxel": 1288,
+          "best": "01-react-spa",
+          "bestBytes": 1143,
+          "ratio": 1.127,
+          "all": {
+            "01-react-spa": 1143,
+            "02-react-astro-css": 1228,
+            "04-vanilla-css": 1143,
+            "05-htmx-css": 1425,
+            "03-luxel-dom": 1288
+          }
+        },
+        "C: sort h1": {
+          "luxel": 2045,
+          "best": "01-react-spa",
+          "bestBytes": 1957,
+          "ratio": 1.045,
+          "all": {
+            "01-react-spa": 1957,
+            "02-react-astro-css": 1957,
+            "04-vanilla-css": 1957,
+            "05-htmx-css": 2193,
+            "03-luxel-dom": 2045
+          }
+        }
+      }
+    },
+    "H-DEFAULTS": {
+      "luxel": {
+        "fvp": 211.8,
+        "interactive": 269.7000000476837,
+        "interactiveFromNav": 420.80000019073486,
+        "coldKiB": 15.4
+      },
+      "originals": {
+        "01-react-spa": {
+          "fvp": 1219.526,
+          "interactive": 1092.0999999523162,
+          "interactiveFromNav": 1243.3,
+          "coldKiB": 74.4,
+          "luxelFvpRatio": 0.174,
+          "luxelInteractiveRatio": 0.247
+        },
+        "02-react-astro": {
+          "fvp": 364.8,
+          "interactive": 864.5000000953675,
+          "interactiveFromNav": 1015.6,
+          "coldKiB": 80.6,
+          "luxelFvpRatio": 0.581,
+          "luxelInteractiveRatio": 0.312
+        },
+        "04-vanilla": {
+          "fvp": 583.7,
+          "interactive": 272.30000019073486,
+          "interactiveFromNav": 423.40000009536743,
+          "coldKiB": 11.5,
+          "luxelFvpRatio": 0.363,
+          "luxelInteractiveRatio": 0.99
+        },
+        "05-htmx": {
+          "fvp": 366.9,
+          "interactive": 301.7000000476837,
+          "interactiveFromNav": 452.89999985694885,
+          "coldKiB": 24.3,
+          "luxelFvpRatio": 0.577,
+          "luxelInteractiveRatio": 0.894
+        }
+      },
+      "headers": {
+        "01-react-spa": {
+          "CSP": true,
+          "Trusted Types": true,
+          "COOP": false,
+          "CORP": false,
+          "nosniff": true,
+          "frame-ancestors": true,
+          "Referrer-Policy": true,
+          "cookie HttpOnly": true,
+          "cookie Secure": true,
+          "cookie SameSite": true
+        },
+        "02-react-astro": {
+          "CSP": true,
+          "Trusted Types": true,
+          "COOP": false,
+          "CORP": false,
+          "nosniff": true,
+          "frame-ancestors": false,
+          "Referrer-Policy": true,
+          "cookie HttpOnly": true,
+          "cookie Secure": true,
+          "cookie SameSite": true
+        },
+        "04-vanilla": {
+          "CSP": true,
+          "Trusted Types": true,
+          "COOP": false,
+          "CORP": false,
+          "nosniff": true,
+          "frame-ancestors": true,
+          "Referrer-Policy": true,
+          "cookie HttpOnly": true,
+          "cookie Secure": true,
+          "cookie SameSite": true
+        },
+        "05-htmx": {
+          "CSP": true,
+          "Trusted Types": false,
+          "COOP": false,
+          "CORP": false,
+          "nosniff": true,
+          "frame-ancestors": true,
+          "Referrer-Policy": true,
+          "cookie HttpOnly": true,
+          "cookie Secure": true,
+          "cookie SameSite": true
+        },
+        "03-luxel-dom": {
+          "CSP": true,
+          "Trusted Types": true,
+          "COOP": true,
+          "CORP": true,
+          "nosniff": true,
+          "frame-ancestors": true,
+          "Referrer-Policy": true,
+          "cookie HttpOnly": true,
+          "cookie Secure": true,
+          "cookie SameSite": true
+        }
+      },
+      "headersBaselinesHaveLuxelLacks": {
+        "01-react-spa": [],
+        "02-react-astro": [],
+        "04-vanilla": [],
+        "05-htmx": []
+      },
+      "configChanges": {
+        "02-react-astro": {
+          "filesAdded": 4,
+          "linesAdded": 321,
+          "files": [
+            {
+              "file": "02-react-astro/astro.css-control.config.mjs",
+              "lines": 25
+            },
+            {
+              "file": "02-react-astro/css-control.mjs",
+              "lines": 161
+            },
+            {
+              "file": "shared/css-control/prune.mjs",
+              "lines": 104
+            },
+            {
+              "file": "shared/css-control/csp.mjs",
+              "lines": 31
+            }
+          ],
+          "buildScriptsChanged": [],
+          "packageScripts": [
+            "build:css-control",
+            "serve:css-control"
+          ],
+          "toolsImported": [
+            "astro/config",
+            "esbuild",
+            "purgecss"
+          ],
+          "measures": [
+            "inline pruned CSS with its hash (ADR-023)",
+            "the same COOP header as Luxel (ADR-030)",
+            "early flush or streaming of the head (ADR-031, ADR-038)",
+            "CSP with hashes and Trusted Types like Luxel (ADR-023)"
+          ]
+        },
+        "04-vanilla": {
+          "filesAdded": 3,
+          "linesAdded": 153,
+          "files": [
+            {
+              "file": "04-vanilla/routes-css.mjs",
+              "lines": 18
+            },
+            {
+              "file": "shared/css-control/prune.mjs",
+              "lines": 104
+            },
+            {
+              "file": "shared/css-control/csp.mjs",
+              "lines": 31
+            }
+          ],
+          "buildScriptsChanged": [
+            {
+              "file": "04-vanilla/build.mjs",
+              "linesWithTheFlag": 4
+            }
+          ],
+          "packageScripts": [
+            "build:css-control",
+            "serve:css-control"
+          ],
+          "toolsImported": [
+            "esbuild",
+            "purgecss"
+          ],
+          "measures": [
+            "inline pruned CSS with its hash (ADR-023)",
+            "the same COOP header as Luxel (ADR-030)",
+            "early flush or streaming of the head (ADR-031, ADR-038)",
+            "CSP with hashes and Trusted Types like Luxel (ADR-023)"
+          ]
+        },
+        "05-htmx": {
+          "filesAdded": 3,
+          "linesAdded": 190,
+          "files": [
+            {
+              "file": "05-htmx/server/routes-css.mjs",
+              "lines": 55
+            },
+            {
+              "file": "shared/css-control/prune.mjs",
+              "lines": 104
+            },
+            {
+              "file": "shared/css-control/csp.mjs",
+              "lines": 31
+            }
+          ],
+          "buildScriptsChanged": [
+            {
+              "file": "05-htmx/build.mjs",
+              "linesWithTheFlag": 4
+            }
+          ],
+          "packageScripts": [
+            "build:css-control",
+            "serve:css-control"
+          ],
+          "toolsImported": [
+            "esbuild",
+            "purgecss"
+          ],
+          "measures": [
+            "inline pruned CSS with its hash (ADR-023)",
+            "the same COOP header as Luxel (ADR-030)",
+            "early flush or streaming of the head (ADR-031, ADR-038)",
+            "CSP with hashes and Trusted Types like Luxel (ADR-023)"
+          ]
+        },
+        "01-react-spa": {
+          "filesAdded": 0,
+          "note": "no control variant: a client-rendered SPA cannot inline the per-page CSS of a page it renders in the browser (ADR-023)"
+        },
+        "03-luxel": {
+          "filesAdded": 0,
+          "linesAdded": 0,
+          "note": "measured with its default configuration in every sprint (critical CSS, CSP with hashes, Trusted Types, COOP are the host's defaults)"
+        }
+      }
+    }
+  }
+}

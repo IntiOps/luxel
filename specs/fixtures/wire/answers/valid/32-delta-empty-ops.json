@@ -1,0 +1,8 @@
+{
+  "description": "0.7.1 (Sprint 8): an answer that changes nothing (a poll when nothing is newer than the page) is valid; until 0.7.0 an answer needed at least one op",
+  "migratedFrom": "invalid/34-delta-empty-ops.json (0.5 Delta; invalid until 0.7.0)",
+  "message": [
+    4,
+    []
+  ]
+}

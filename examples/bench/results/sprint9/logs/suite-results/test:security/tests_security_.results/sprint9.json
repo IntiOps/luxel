@@ -1,0 +1,117 @@
+{
+  "attacks": {
+    "header absent": {
+      "status": 400,
+      "code": "VALIDATION",
+      "effect": 0
+    },
+    "header empty": {
+      "status": 400,
+      "code": "VALIDATION",
+      "effect": 0
+    },
+    "header from another page (the session's device-panel token)": {
+      "status": 403,
+      "code": "TOKEN_INVALID",
+      "effect": 0
+    },
+    "header from another session's page": {
+      "status": 403,
+      "code": "TOKEN_INVALID",
+      "effect": 0
+    },
+    "header duplicated (two values)": {
+      "status": 400,
+      "code": "VALIDATION",
+      "effect": 0
+    },
+    "token in the URL, no header": {
+      "status": 400,
+      "code": "VALIDATION",
+      "effect": 0
+    },
+    "token in the URL and a valid header": {
+      "status": 400,
+      "code": "VALIDATION",
+      "effect": 0
+    },
+    "token in the body (0.7 position), no header": {
+      "status": 400,
+      "code": "VALIDATION",
+      "effect": 0
+    },
+    "a 0.7 request (token in the body)": {
+      "status": 400,
+      "code": "INCOMPATIBLE",
+      "effect": 0
+    },
+    "a valid header without the CSRF header": {
+      "status": 403,
+      "code": "FORBIDDEN",
+      "effect": 0
+    },
+    "a valid header from another origin": {
+      "status": 403,
+      "code": "FORBIDDEN",
+      "effect": 0
+    },
+    "a valid header, cross-site fetch metadata": {
+      "status": 403,
+      "code": "FORBIDDEN",
+      "effect": 0
+    },
+    "logout without CSRF": {
+      "status": 403,
+      "code": "FORBIDDEN",
+      "effect": 0
+    },
+    "logout from another origin": {
+      "status": 403,
+      "code": "FORBIDDEN",
+      "effect": 0
+    },
+    "logout cross-site": {
+      "status": 403,
+      "code": "FORBIDDEN",
+      "effect": 0
+    },
+    "logout with GET": {
+      "status": 405,
+      "code": "VALIDATION",
+      "effect": 0
+    }
+  },
+  "reflection": {
+    "answers": [
+      200,
+      403,
+      400
+    ],
+    "preflight": 405
+  },
+  "logout": {
+    "refusedAttempts": 4,
+    "afterLogout": {
+      "page": 302,
+      "state": 401,
+      "event": 401
+    }
+  },
+  "tombstoneScope": {
+    "voidOther": 400,
+    "correctOther": 400,
+    "unknown": 400,
+    "ownerControl": 200
+  },
+  "earlySend": {
+    "default": {
+      "healthy": "whole page",
+      "failure": 500
+    },
+    "perView": {
+      "healthy": "streamed",
+      "otherView": "whole page",
+      "failure": 200
+    }
+  }
+}

@@ -1,0 +1,807 @@
+{
+  "budgets": [
+    "raw-4096",
+    "brotli-4096",
+    "brotli-8192",
+    "brotli-12288",
+    "brotli-14336"
+  ],
+  "candidates": {
+    "brotli-8192": {
+      "vs4k": {
+        "verdict": "VERIFIED (tie, ±3 %)",
+        "rows": [
+          {
+            "where": "pilot",
+            "screen": "login",
+            "candidate": 292,
+            "reference": 292,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "home",
+            "candidate": 316,
+            "reference": 316,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "agencies",
+            "candidate": 336,
+            "reference": 332,
+            "ratio": 1.012,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "collections",
+            "candidate": 336,
+            "reference": 332,
+            "ratio": 1.012,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "products",
+            "candidate": 300,
+            "reference": 304,
+            "ratio": 0.9868,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "guides",
+            "candidate": 328,
+            "reference": 324,
+            "ratio": 1.0123,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "guide-form",
+            "candidate": 328,
+            "reference": 344,
+            "ratio": 0.9535,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "liquidations",
+            "candidate": 324,
+            "reference": 324,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "inventory",
+            "candidate": 300,
+            "reference": 300,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "users",
+            "candidate": 292,
+            "reference": 292,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "agency-detail",
+            "candidate": 292,
+            "reference": 292,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "lab",
+            "screen": "A",
+            "candidate": 256,
+            "reference": 260,
+            "ratio": 0.9846,
+            "outcome": "tie"
+          }
+        ]
+      },
+      "vsSprint12": {
+        "verdict": "VERIFIED (tie, ±3 %)",
+        "rows": [
+          {
+            "where": "pilot",
+            "screen": "login",
+            "candidate": 292,
+            "reference": 292,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "home",
+            "candidate": 316,
+            "reference": 476,
+            "ratio": 0.6639,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "agencies",
+            "candidate": 336,
+            "reference": 508,
+            "ratio": 0.6614,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "collections",
+            "candidate": 336,
+            "reference": 504,
+            "ratio": 0.6667,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "products",
+            "candidate": 300,
+            "reference": 476,
+            "ratio": 0.6303,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "guides",
+            "candidate": 328,
+            "reference": 504,
+            "ratio": 0.6508,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "guide-form",
+            "candidate": 328,
+            "reference": 504,
+            "ratio": 0.6508,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "liquidations",
+            "candidate": 324,
+            "reference": 496,
+            "ratio": 0.6532,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "inventory",
+            "candidate": 300,
+            "reference": 468,
+            "ratio": 0.641,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "users",
+            "candidate": 292,
+            "reference": 460,
+            "ratio": 0.6348,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "agency-detail",
+            "candidate": 292,
+            "reference": 428,
+            "ratio": 0.6822,
+            "outcome": "better"
+          },
+          {
+            "where": "lab",
+            "screen": "A",
+            "candidate": 256,
+            "reference": 264,
+            "ratio": 0.9697,
+            "outcome": "better"
+          }
+        ]
+      },
+      "rsc": {
+        "verdict": "VERIFIED (tie, ±3 %)",
+        "rows": [
+          {
+            "screen": "agencies",
+            "luxel": 336,
+            "rsc": 340,
+            "ratio": 0.9882,
+            "outcome": "tie"
+          },
+          {
+            "screen": "agency-detail",
+            "luxel": 292,
+            "rsc": 300,
+            "ratio": 0.9733,
+            "outcome": "tie"
+          }
+        ]
+      }
+    },
+    "brotli-12288": {
+      "vs4k": {
+        "verdict": "VERIFIED (tie, ±3 %)",
+        "rows": [
+          {
+            "where": "pilot",
+            "screen": "login",
+            "candidate": 288,
+            "reference": 292,
+            "ratio": 0.9863,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "home",
+            "candidate": 312,
+            "reference": 316,
+            "ratio": 0.9873,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "agencies",
+            "candidate": 336,
+            "reference": 332,
+            "ratio": 1.012,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "collections",
+            "candidate": 332,
+            "reference": 332,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "products",
+            "candidate": 308,
+            "reference": 304,
+            "ratio": 1.0132,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "guides",
+            "candidate": 328,
+            "reference": 324,
+            "ratio": 1.0123,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "guide-form",
+            "candidate": 332,
+            "reference": 344,
+            "ratio": 0.9651,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "liquidations",
+            "candidate": 324,
+            "reference": 324,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "inventory",
+            "candidate": 304,
+            "reference": 300,
+            "ratio": 1.0133,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "users",
+            "candidate": 292,
+            "reference": 292,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "agency-detail",
+            "candidate": 292,
+            "reference": 292,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "lab",
+            "screen": "A",
+            "candidate": 256,
+            "reference": 260,
+            "ratio": 0.9846,
+            "outcome": "tie"
+          }
+        ]
+      },
+      "vsSprint12": {
+        "verdict": "VERIFIED (tie, ±3 %)",
+        "rows": [
+          {
+            "where": "pilot",
+            "screen": "login",
+            "candidate": 288,
+            "reference": 292,
+            "ratio": 0.9863,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "home",
+            "candidate": 312,
+            "reference": 476,
+            "ratio": 0.6555,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "agencies",
+            "candidate": 336,
+            "reference": 508,
+            "ratio": 0.6614,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "collections",
+            "candidate": 332,
+            "reference": 504,
+            "ratio": 0.6587,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "products",
+            "candidate": 308,
+            "reference": 476,
+            "ratio": 0.6471,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "guides",
+            "candidate": 328,
+            "reference": 504,
+            "ratio": 0.6508,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "guide-form",
+            "candidate": 332,
+            "reference": 504,
+            "ratio": 0.6587,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "liquidations",
+            "candidate": 324,
+            "reference": 496,
+            "ratio": 0.6532,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "inventory",
+            "candidate": 304,
+            "reference": 468,
+            "ratio": 0.6496,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "users",
+            "candidate": 292,
+            "reference": 460,
+            "ratio": 0.6348,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "agency-detail",
+            "candidate": 292,
+            "reference": 428,
+            "ratio": 0.6822,
+            "outcome": "better"
+          },
+          {
+            "where": "lab",
+            "screen": "A",
+            "candidate": 256,
+            "reference": 264,
+            "ratio": 0.9697,
+            "outcome": "better"
+          }
+        ]
+      },
+      "rsc": {
+        "verdict": "VERIFIED (tie, ±3 %)",
+        "rows": [
+          {
+            "screen": "agencies",
+            "luxel": 336,
+            "rsc": 340,
+            "ratio": 0.9882,
+            "outcome": "tie"
+          },
+          {
+            "screen": "agency-detail",
+            "luxel": 292,
+            "rsc": 300,
+            "ratio": 0.9733,
+            "outcome": "tie"
+          }
+        ]
+      }
+    },
+    "brotli-14336": {
+      "vs4k": {
+        "verdict": "VERIFIED (tie, ±3 %)",
+        "rows": [
+          {
+            "where": "pilot",
+            "screen": "login",
+            "candidate": 284,
+            "reference": 292,
+            "ratio": 0.9726,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "home",
+            "candidate": 312,
+            "reference": 316,
+            "ratio": 0.9873,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "agencies",
+            "candidate": 332,
+            "reference": 332,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "collections",
+            "candidate": 332,
+            "reference": 332,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "products",
+            "candidate": 300,
+            "reference": 304,
+            "ratio": 0.9868,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "guides",
+            "candidate": 324,
+            "reference": 324,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "guide-form",
+            "candidate": 340,
+            "reference": 344,
+            "ratio": 0.9884,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "liquidations",
+            "candidate": 324,
+            "reference": 324,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "inventory",
+            "candidate": 304,
+            "reference": 300,
+            "ratio": 1.0133,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "users",
+            "candidate": 292,
+            "reference": 292,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "agency-detail",
+            "candidate": 292,
+            "reference": 292,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "lab",
+            "screen": "A",
+            "candidate": 256,
+            "reference": 260,
+            "ratio": 0.9846,
+            "outcome": "tie"
+          }
+        ]
+      },
+      "vsSprint12": {
+        "verdict": "VERIFIED (tie, ±3 %)",
+        "rows": [
+          {
+            "where": "pilot",
+            "screen": "login",
+            "candidate": 284,
+            "reference": 292,
+            "ratio": 0.9726,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "home",
+            "candidate": 312,
+            "reference": 476,
+            "ratio": 0.6555,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "agencies",
+            "candidate": 332,
+            "reference": 508,
+            "ratio": 0.6535,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "collections",
+            "candidate": 332,
+            "reference": 504,
+            "ratio": 0.6587,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "products",
+            "candidate": 300,
+            "reference": 476,
+            "ratio": 0.6303,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "guides",
+            "candidate": 324,
+            "reference": 504,
+            "ratio": 0.6429,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "guide-form",
+            "candidate": 340,
+            "reference": 504,
+            "ratio": 0.6746,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "liquidations",
+            "candidate": 324,
+            "reference": 496,
+            "ratio": 0.6532,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "inventory",
+            "candidate": 304,
+            "reference": 468,
+            "ratio": 0.6496,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "users",
+            "candidate": 292,
+            "reference": 460,
+            "ratio": 0.6348,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "agency-detail",
+            "candidate": 292,
+            "reference": 428,
+            "ratio": 0.6822,
+            "outcome": "better"
+          },
+          {
+            "where": "lab",
+            "screen": "A",
+            "candidate": 256,
+            "reference": 264,
+            "ratio": 0.9697,
+            "outcome": "better"
+          }
+        ]
+      },
+      "rsc": {
+        "verdict": "VERIFIED (tie, ±3 %)",
+        "rows": [
+          {
+            "screen": "agencies",
+            "luxel": 332,
+            "rsc": 340,
+            "ratio": 0.9765,
+            "outcome": "tie"
+          },
+          {
+            "screen": "agency-detail",
+            "luxel": 292,
+            "rsc": 300,
+            "ratio": 0.9733,
+            "outcome": "tie"
+          }
+        ]
+      }
+    },
+    "brotli-4096": {
+      "vs4k": {
+        "verdict": "— (the reference)",
+        "rows": []
+      },
+      "vsSprint12": {
+        "verdict": "VERIFIED (tie, ±3 %)",
+        "rows": [
+          {
+            "where": "pilot",
+            "screen": "login",
+            "candidate": 292,
+            "reference": 292,
+            "ratio": 1,
+            "outcome": "tie"
+          },
+          {
+            "where": "pilot",
+            "screen": "home",
+            "candidate": 316,
+            "reference": 476,
+            "ratio": 0.6639,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "agencies",
+            "candidate": 332,
+            "reference": 508,
+            "ratio": 0.6535,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "collections",
+            "candidate": 332,
+            "reference": 504,
+            "ratio": 0.6587,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "products",
+            "candidate": 304,
+            "reference": 476,
+            "ratio": 0.6387,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "guides",
+            "candidate": 324,
+            "reference": 504,
+            "ratio": 0.6429,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "guide-form",
+            "candidate": 344,
+            "reference": 504,
+            "ratio": 0.6825,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "liquidations",
+            "candidate": 324,
+            "reference": 496,
+            "ratio": 0.6532,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "inventory",
+            "candidate": 300,
+            "reference": 468,
+            "ratio": 0.641,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "users",
+            "candidate": 292,
+            "reference": 460,
+            "ratio": 0.6348,
+            "outcome": "better"
+          },
+          {
+            "where": "pilot",
+            "screen": "agency-detail",
+            "candidate": 292,
+            "reference": 428,
+            "ratio": 0.6822,
+            "outcome": "better"
+          },
+          {
+            "where": "lab",
+            "screen": "A",
+            "candidate": 260,
+            "reference": 264,
+            "ratio": 0.9848,
+            "outcome": "tie"
+          }
+        ]
+      },
+      "rsc": {
+        "verdict": "VERIFIED (tie, ±3 %)",
+        "rows": [
+          {
+            "screen": "agencies",
+            "luxel": 332,
+            "rsc": 340,
+            "ratio": 0.9765,
+            "outcome": "tie"
+          },
+          {
+            "screen": "agency-detail",
+            "luxel": 292,
+            "rsc": 300,
+            "ratio": 0.9733,
+            "outcome": "tie"
+          }
+        ]
+      }
+    }
+  },
+  "verdicts": {}
+}
