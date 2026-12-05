@@ -166,6 +166,23 @@ test('a list is a plain Array: an object of a class that extends Array is refuse
   }
 });
 
+test('a list holds its items and nothing else: one with a field of its own (a toJSON, a named property, a symbol) is refused by name (ADR-065 §24, class C)', async () => {
+  // The copy keeps the items only, so the field would be dropped without a word: an `audience` whose own toJSON
+  // answers something else was accepted as the list it shows.
+  const withToJson = "export default { identity: { audience: Object.assign(['account'], { toJSON() { return ['kept-out-of-the-message']; } }) } };\n";
+  const refused = message(await load({ 'luxel.config.ts': withToJson }, 'luxel.config.ts', DATA));
+  assert.match(refused, /^LUXEL-E024 "identity\.audience" in luxel\.config\.ts is a list with a field of its own\./);
+  assert.ok(!refused.includes('kept-out-of-the-message'), 'the message names the field, never what it would answer');
+  const named = "export default { views: { about: { variants: Object.assign(['dom'], { note: 'x' }) } } };\n";
+  assert.match(message(await load({ 'luxel.config.ts': named }, 'luxel.config.ts', DATA)), /^LUXEL-E024 "views\.about\.variants" in luxel\.config\.ts is a list with a field of its own\./);
+  const symbol = "const list = ['dom'];\nlist[Symbol.for('extra')] = 'x';\nexport default { views: { about: { variants: list } } };\n";
+  assert.match(message(await load({ 'luxel.config.ts': symbol }, 'luxel.config.ts', DATA)), /^LUXEL-E024 "views\.about\.variants" .* a list with a field of its own\./);
+  // Control: a plain list (also one inside a list) is copied as before.
+  const loaded = await load({ 'luxel.config.ts': "export default { a: ['dom', 'visual'], b: [['x'], []] };\n" }, 'luxel.config.ts', DATA);
+  assert.equal(loaded.ok, true);
+  if (loaded.ok) assert.deepEqual(loaded.module['default'], { a: ['dom', 'visual'], b: [['x'], []] });
+});
+
 test('a function is refused wherever it is: nothing of the configuration is called later', async () => {
   const later = `export default { views: { about: { path: () => '/' + process.env.${VARIABLE} } } };\n`;
   assert.match(message(await load({ 'luxel.config.ts': later }, 'luxel.config.ts', DATA)), /^LUXEL-E024 "views\.about\.path" in luxel\.config\.ts is a function\./);

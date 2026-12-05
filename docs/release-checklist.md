@@ -239,6 +239,57 @@ Then publish the draft GitHub release, marked as a pre-release, and update luxel
   that one finding. To be fixed in `0.1.0-beta.3`: nothing that would be published is uploaded before approval;
   the publish job packs after approval and checks the hashes against the scanned list (its own blind review).
 
+## From 0.2.0-beta.1 on: the approval gate in `release.yml` (Sprint 13.5, A3)
+
+This replaces the known limit above for every release after `0.1.0-beta.2`; the steps of this checklist are
+rewritten for `0.2.0-beta.1` when it is prepared. What changes:
+
+- **The scanned list is part of the tree.** After step 2 (the export packed and its ten tarballs scanned), the
+  orchestrator writes their SHA-256 to `release/scanned-packs.sha256` (`sha256sum` format, one line per tarball,
+  exactly the ten names of the version), commits it on the private `main`, exports again, and checks that the new
+  export's tarballs hash the same. `release/` is in no package, so the file does not change what is packed. The
+  pull request, and so the tagged commit, carries the list.
+- **Four jobs:**
+  - `build`: tests only. It uploads nothing and targets no environment.
+  - `pack`: needs the `npm` environment (**approval 1**). No OIDC permission. It installs, builds and packs. Then
+    it runs **the canonical check**:
+    - the folder holds exactly the version's ten tarballs, as regular files, and nothing else;
+    - the list in the tagged commit is exactly their `sha256sum` records, line for line.
+
+    It builds and signs the template app, runs the check again, and checks that the artifact holds only the ten
+    tarballs and the template manifest. Only then does it upload the run's `release` artifact. A difference stops
+    the job: nothing is uploaded and nothing is published.
+  - `publish`: needs the `npm` environment again (**approval 2**) and holds `id-token: write`. It runs no
+    install, build or other third-party code. It downloads `pack`'s own upload by its artifact id, runs the
+    canonical check, and publishes with OIDC only (`npm publish --ignore-scripts`).
+  - `sign`: downloads the same upload by id and runs the canonical check before it attaches the tarballs to the
+    draft release.
+- **Why two approvals:** the code that installs and builds (third-party packages) never runs in the job that can
+  obtain a publish credential. Approve the first when the run asks. Approve the second once `pack` is green: its
+  log shows the hash check. The manual comparison of step 5 still works on the artifact and is optional.
+- **No npm token of any kind.** The bootstrap path (`NPM_TOKEN`, "no bootstrap token: …") is gone. The workflow
+  reads no repository secret; `tests/conformance/release-gate.test.mjs` fails if one comes back. As before, the
+  `sign` job uses the token GitHub issues to every run (`github.token`) to create the draft release.
+- **A new package** (one not yet on the registry) is not published by `release.yml`. Its first version is a
+  separate, manual procedure by the owner, decided case by case. Check on npmjs.com how a trusted publisher is set
+  up for a package that does not exist yet: this was not verified.
+- **Verified so far:**
+  - the static test on `release.yml` (`tests/conformance/release-gate.test.mjs`). It fails on beta.2's workflow
+    and on each broken variant tried: an inline `id-token`, a commented-out check, a `secrets[...]` reference, an
+    upload in `build`, an install in `publish`, a download by name, a weaker check, a publish without
+    `--ignore-scripts`.
+  - the dry runs under `act` (H-RELEASE-GATE), positive and negative, in scratch clones of this branch, never
+    pushed. Each clone carries:
+    - a list made from the clone's own packs;
+    - a publish registry pointed at a closed local port;
+    - artifact actions v4, because `act`'s server does not handle v7;
+    - the pinned hash of that copy.
+
+    Results, the workflow version they ran on, and the limits are in the Sprint 13.5 report. The real list comes
+    from the scanned export, as described above.
+
+  How GitHub asks for the two approvals was not checked against its current screens.
+
 ## If something goes wrong
 
 - A bad package version: `npm deprecate @luxel-framework/<pkg>@0.1.0-beta.2 "<reason>"` and release

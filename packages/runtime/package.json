@@ -1,6 +1,6 @@
 {
   "name": "@luxel-framework/runtime",
-  "version": "0.1.0-beta.2",
+  "version": "0.2.0-alpha.1",
   "description": "Luxel universal runtime: VSA contexts, HTTP transport, DOM renderer and Canvas renderer (Luxel Visual). No third-party run-time dependency; built into universal, content-hashed modules (the same files for every app). Part of Luxel, a framework for CWP (Compiled Web Projection).",
   "keywords": [
     "luxel",

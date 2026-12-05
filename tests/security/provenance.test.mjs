@@ -230,7 +230,7 @@ test('H-PROVENANCE: a revoked build stops accepting its view and form tokens on 
     assert.equal(cli(other.dir, ['build']).status, 0);
     assert.equal(cli(other.dir, ['sign'], { LUXEL_SIGNING_KEY: pair.signing, DATABASE_URL }).status, 0);
     const ports = await freePorts(4);
-    const env = { ...process.env, DATABASE_URL, LUXEL_ENV: 'production', LUXEL_HOSTS: 'localhost,127.0.0.1', LUXEL_NODES: '3', LUXEL_VIEW_KEYS: VIEW_KEYS, LUXEL_PROVENANCE_KEYS: pair.provenance, LUXEL_GATEWAY_LOG: '0', LUXEL_REVOCATION_POLL_MS: '200', LUXEL_TRUST_PROXY: '1' };
+    const env = { ...process.env, DATABASE_URL, LUXEL_ENV: 'production', LUXEL_HOSTS: 'localhost,127.0.0.1', LUXEL_NODES: '3', LUXEL_VIEW_KEYS: VIEW_KEYS, LUXEL_PROVENANCE_KEYS: pair.provenance, LUXEL_GATEWAY_LOG: '0', LUXEL_REVOCATION_POLL_MS: '200', LUXEL_TRUST_PROXY: '127.0.0.1,::1' };
     const start = (dir, port) => {
       const child = spawn(process.execPath, [hostCli(dir), 'luxel.config.json'], { cwd: dir, env: { ...env, PORT: String(port) }, stdio: ['ignore', 'ignore', 'pipe'] });
       let err = '';

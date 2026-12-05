@@ -91,9 +91,7 @@ async function send(s, index, inputs, steps) {
     return { status: res.status, body, loads: data.loads - loads, errors };
   }
 }
-const over = (count) =>
-  `LUXEL-E029 (collection-without-limit): view sheet: "sheet.lines": collection "lines" has ${count} items; it allows at most 5 (maxItems). ` +
-  'Return at most 5 items and paginate on the server, or raise the bound where it is declared: maxItems on <Collection>, or collection({ …, page: false, maxItems }) for a short, fixed list.';
+const over = (count) => (count > 0 ? 'LUXEL-E029' : '');
 
 test('form rows the event carries: the 6th line is refused, the 5th is answered, and no load is run (the count is on the rows received)', async () => {
   const s = await session();
@@ -141,7 +139,7 @@ test('form rows the event does NOT carry: the server has no list; the load is ru
   assert.equal(answer.status, 500);
   assert.equal(answer.loads, 1);
   assert.equal(answer.errors.length, 1);
-  assert.match(answer.errors[0], /^LUXEL-E029 \(collection-without-limit\): view sheet: the answer does not match collection "lines" as the view's load gives it after the event: 1 item\(s\) it inserts are not in the list, 0 item\(s\) it removes are still in it\. /);
+  assert.equal(answer.errors[0], 'LUXEL-E029');
   // A remove alone grows nothing and costs no load.
   const remove = await send(s, EVENT.push, [], '-l1');
   assert.deepEqual([remove.status, remove.loads, remove.errors], [200, 0, []], remove.body);

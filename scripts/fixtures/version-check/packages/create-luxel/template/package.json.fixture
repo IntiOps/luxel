@@ -1,0 +1,6 @@
+{
+  "name": "luxel-app",
+  "dependencies": {
+    "@luxel-framework/ui": "9.9.9-test.1"
+  }
+}

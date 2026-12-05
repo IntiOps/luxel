@@ -29,6 +29,8 @@
     "test:cluster": "node --test --test-force-exit --test-concurrency=1 \"tests/cluster/**/*.test.mjs\"",
     "test:e2e:cluster": "LUXEL_E2E_CLUSTER=1 npm run test:e2e",
     "test:sessions": "node --test --test-force-exit --test-concurrency=1 \"tests/sessions/**/*.test.mjs\"",
+    "test:identity:keycloak": "node --test --test-force-exit --test-concurrency=1 \"tests/identity/**/*.test.mjs\"",
+    "test:identity:envoy": "node --test --test-force-exit --test-concurrency=1 tests/identity/envoy.test.mjs",
     "pack:local": "node scripts/pack-local.mjs",
     "test:browsers": "playwright test -c tests/browsers/playwright.config.mjs",
     "site:build": "node site/scripts/generate.mjs && node packages/cli/dist/src/cli.js build --root site && node packages/cli/dist/src/cli.js check --root site",

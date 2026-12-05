@@ -202,14 +202,17 @@ export default function Reference2() {
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-104" as="td">{"ItemFieldState"}</Text>
-              <Text id="t-105" as="td">{"type"}</Text>
-              <Text id="t-106" as="td">{"A field of a collection item. */"}</Text>
+              <Text id="t-104" as="td">{"GatewayJwtIdentityConfig"}</Text>
+              <Text id="t-105" as="td">{"interface"}</Text>
+              <Stack as="td">
+                <Text id="t-106" as="span">{"Sprint 13.5: identity in luxel.config. The same shape as GatewayJwtIdentityConfig of @luxel-framework/gateway (identity.ts), which validates it when luxel-host starts; repeated here because this module has no dependencies (it runs at build "}</Text>
+                <Text id="t-107" as="span">{"time). /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-107" as="td">{"LoadPolicy"}</Text>
-              <Text id="t-108" as="td">{"interface"}</Text>
-              <Text id="t-109" as="td">{"Sprint 12 (SEC-S12): who may load a view (run its defineLoad), like an event's policy: the session's roles (allow([...])) or anyone (publicLoad(), only for a view whose route is public). No default. /"}</Text>
+              <Text id="t-108" as="td">{"ItemFieldState"}</Text>
+              <Text id="t-109" as="td">{"type"}</Text>
+              <Text id="t-110" as="td">{"A field of a collection item. */"}</Text>
             </Stack>
           </Stack>
         </Stack>

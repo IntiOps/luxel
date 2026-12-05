@@ -54,13 +54,19 @@ on every node.
 | `LUXEL_PROVENANCE_KEYS` | `kid:<base64url public key>[,…]` (from `luxel keygen`). Required in production: the build must be signed by one of them |
 | `LUXEL_REVOCATION_POLL_MS` | How often a node reads the revocation list (default 5000) |
 | `LUXEL_REVOKED_BUILDS` | One node without a shared list: build digests that must not start |
+| `LUXEL_OPEN_DELIVERY_MS` | Under `identity.mode: "gateway-jwt"`: how long a session opened for a request lives without the confirmation that its cookie was delivered (default 30000; 100 to 300000). See [Behind a gateway](behind-a-gateway.md) |
+| `LUXEL_OPEN_CLOCK_MARGIN_MS` | How far the clocks of the hosts and of a delegated session backend may differ (default 5000; 0 to 60000). Under `identity.mode: "gateway-jwt"` it bounds the deadlines of a session open; in every mode it is what the start-up clock check compares against ([Clock margin](#clock-margin)) |
+| `LUXEL_OPEN_CONFIRM_MS` | Under `identity.mode: "gateway-jwt"`: how long the response that delivers a new session waits for the store's confirmation of that session; after it the request is refused (503, no cookie) and the session is closed (default 5000; 50 to 60000) |
 | `PORT` | Listening port (default 8080) |
 | `LUXEL_NODES` | How many nodes run. Above 1, production requires shared stores ([Sessions](sessions.md#several-nodes)) |
-| `LUXEL_TRUST_PROXY` | `1`: take the client address from the last `X-Forwarded-For` entry. Only behind one proxy that is the only way in |
+| `LUXEL_TRUST_PROXY` | The proxies in front of the host, as addresses or CIDRs separated by commas (`10.0.4.17`, `10.0.4.0/24,2001:db8::/48`). For a request from a listed peer the client address is the first `X-Forwarded-For` entry, from the right, that is not listed; any other peer is its socket address. Unset or `0`: nothing is trusted. There is no trust-all value: `1`, a CIDR wider than /8 (IPv4) or /16 (IPv6), entries that together cover more than a /6 (IPv4) or /14 (IPv6), an IPv4-mapped IPv6 entry or a malformed list refuses to start. See [Behind a gateway](behind-a-gateway.md#the-client-address) |
 | `LUXEL_VIEW_TOKEN_TTL_MS` | View token lifetime (default 15 minutes) |
-| `LUXEL_SHUTDOWN_DELAY_MS` | On SIGTERM, how long `/healthz` answers 503 before the listener closes; longer than your balancer needs to see the node as down |
+| `LUXEL_SHUTDOWN_DELAY_MS` | On SIGTERM, how long `/healthz` answers 503 before the listener closes (default: no delay; a positive whole number of milliseconds when set); longer than your balancer needs to see the node as down |
 | `LUXEL_SHUTDOWN_GRACE_MS` | How long requests in flight may finish (default 10 s) |
 | `LUXEL_GATEWAY_LOG` | `0` silences the per-request log lines |
+| `LUXEL_ACCESS_LOG` | `1` prints one line per request (which node served what); `0` or unset: none. Meant for cluster tests |
+| `LUXEL_CSS` | `inline`, `link` or `auto`: overrides `css.mode` of luxel.config, the mode of the per-view CSS of filled pages (measurements; see [Views](views.md)). |
+| `LUXEL_BOOT_PRELOAD` | `0` or `1`: overrides `preload` of luxel.config, for pages the runtime renders (filled pages never preload at high priority). |
 | `DATABASE_URL` | Not read by luxel-host itself; your bindings read it (for example for `@luxel-framework/postgres`) |
 
 Do not set `LUXEL_STREAM` in production: it is a measurement override, and the host refuses to start
@@ -82,6 +88,10 @@ contains a value) when:
 - the configuration is invalid (unknown field, bad JSON, a bad value of an `LUXEL_*` setting);
 - `LUXEL_STREAM` or `LUXEL_SERVER_TIMING` is set (both are measurement switches).
 
+In every environment, with `identity.mode: "gateway-jwt"`, it also refuses the combinations stage S1-A does not
+support, each with a stable code: streamed pages (`LUXEL-M001`, stage S1-B) and a delegated or third-party
+session store (`LUXEL-M002`, stage S1-C). See the [support matrix](support-matrix.md).
+
 ## When something is compromised
 
 Rotate view keys, end sessions, revoke a build (`npx luxel revoke <digest>`: every node of that
@@ -89,10 +99,41 @@ build stops serving within seconds) or rotate the signing key: `docs/security/in
 
 ## Health and shutdown
 
-- `GET /healthz` answers a word and a status, no data; 503 while draining.
+- `GET /healthz` answers a word and a status, no data; 503 while draining (`draining`), and, with a session store
+  that offers a reference clock, 503 until the clock check proved the skew within the clock margin (`clock-skew`
+  beyond it, `clock-unmeasured` not yet decided; below).
 - On SIGTERM or SIGINT the node turns `/healthz` to 503 and answers with `Connection: close` for
   `LUXEL_SHUTDOWN_DELAY_MS`, then stops accepting connections and lets requests in flight finish.
 - Restart one node at a time.
+
+## Clock margin
+
+The hosts of a deployment and, with a delegated session store, its backend must keep their clocks within the clock
+margin (`LUXEL_OPEN_CLOCK_MARGIN_MS`, 5 s by default): under `identity.mode: "gateway-jwt"` the deadline of a session
+open is chosen by the host that opens it and judged by whoever reads it (the PostgreSQL store with the reading host's
+clock, a delegated backend with its own). Run NTP (or your platform's time sync) on every host and on the backend.
+
+At start, when the session store offers a reference clock (`SessionStore.now()`: the PostgreSQL store reads the
+database's clock; a delegated store, its backend's when the delegate has `now`), the host compares its own clock with
+it. The reference was read at some moment of the call, so each call places the skew (the reference minus the host) in
+an interval as wide as its round trip, measured on the monotonic clock; if the host's wall clock steps during a call,
+the interval widens to cover both readings. Nothing is rounded before it is compared. Up to three calls are made in a
+round, each judged on its own (never combined: the host's clock may step between two calls). The start waits up to 3 s for the first round; the host then serves either way.
+
+| Result | Log line | `/healthz` |
+|---|---|---|
+| The whole interval is within the margin | none (`luxel.clock.measured`, info, after an unmeasured round) | 200 `ok`; the check is done |
+| The whole interval is beyond the margin | `luxel.clock.skew` (warn), code `LUXEL-C001`, with `skewMs` (the middle of the interval), `skewLowMs`, `skewHighMs`, `marginMs`, `roundTripMs` | 503 `clock-skew` for as long as the host runs, so a balancer keeps it out. Synchronize the clocks and restart it |
+| Not decided: the reference clock fails, does not answer within 3 s, answers no time, or the interval straddles the margin (a round trip too long for it, a clock step) | `luxel.clock.unmeasured` (warn), code `LUXEL-C002`, with `attempt` and `retryMs` | 503 `clock-unmeasured`: an unmeasured skew is not taken for one within the margin. Retried after 1, 2, 5, 10 and then every 30 s until it decides; a call that answers after its 3 s is still judged, and no new call is made while it hangs |
+
+The memory store has no reference clock (it is the host's own) and is not checked. Once decided, the check is not
+repeated: a clock that drifts later is not seen. The round trip to the reference must be well under the margin for the
+check to decide; with `LUXEL_OPEN_CLOCK_MARGIN_MS=0` it can decide only a skew of exactly zero. With PostgreSQL, the database's clock is a common reference, not the
+clock that judges: two hosts each within the margin of it may differ from each other by up to twice the margin. The
+PostgreSQL store's sweep of sessions never read after their confirmation (`purgeExpired`, `unusedMs`) allows for that:
+a session opened under gateway-jwt keeps its unused mark twice the opening host's margin longer, so a host up to twice
+the margin ahead never sweeps a session another host is still delivering. Give every host the same margin, and run the
+scheduled `purgeExpired()` on a host whose clock is within it.
 
 ## Before more than one node
 

@@ -22,6 +22,7 @@
 import { randomBytes } from 'node:crypto';
 import { chmodSync, closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, type Stats, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { jsonLogger } from './log.js';
 import type { SessionPrincipal } from './session-store.js';
 
 export interface KeptSession {
@@ -149,7 +150,10 @@ export interface DevSessions {
   remove(hash: string): void;
 }
 
-export function openDevSessions(dir: string, warn: (line: string) => void = console.warn): DevSessions {
+/** A defective session file is reported by its code alone (its name is the session's store key). */
+const ignoredFile = (): void => jsonLogger('warn', 'luxel.dev.session-file', { code: 'LUXEL-L001' });
+
+export function openDevSessions(dir: string, warn: () => void = ignoredFile): DevSessions {
   const fileOf = (hash: string) => join(dir, `${hash}.json`);
   const warned = new Set<string>();
   /** Per session, the file this process last read or wrote (a file is written once: anything else is not Luxel's). */
@@ -206,7 +210,7 @@ export function openDevSessions(dir: string, warn: (line: string) => void = cons
           moved = true;
         } else if (read.ignored && !warned.has(hash)) {
           warned.add(hash);
-          warn(`luxel dev: the session file ${fileOf(hash)} ${read.ignored}; it is ignored`);
+          warn();
         }
       }
       for (const hash of known.keys()) if (!present.has(hash)) known.delete(hash);

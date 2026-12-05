@@ -19,6 +19,9 @@ interface Timing {
 }
 
 const KEY = Symbol.for('luxel.server-timing');
+/** Allowlist logging (ADR-065): span names are a closed list; any other is "custom". */
+const SPANS = ['session', 'query', 'token', 'projection', 'render', 'compress', 'send', 'custom'] as const;
+const spanName = (name: unknown): string => ((SPANS as readonly unknown[]).includes(name) ? (name as string) : 'custom');
 
 function create(): Timing {
   const enabled = process.env['LUXEL_SERVER_TIMING'] === '1';
@@ -50,8 +53,9 @@ function create(): Timing {
       const store = enabled ? als.getStore() : undefined;
       if (!store) return fn();
       const t0 = performance.now();
+      const key = spanName(name);
       const add = () => {
-        store.spans[name] = (store.spans[name] ?? 0) + (performance.now() - t0);
+        store.spans[key] = (store.spans[key] ?? 0) + (performance.now() - t0);
       };
       let result: ReturnType<typeof fn>;
       try {
@@ -84,6 +88,15 @@ export function timing(): Timing {
 export function handleTimingRequest(req: IncomingMessage, res: ServerResponse): boolean {
   const t = timing();
   if (!t.enabled || (req.url ?? '').split('?')[0] !== '/__luxel_timing') return false;
-  res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(t.dump()));
+  res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(safeDump(t.dump())));
   return true;
+}
+
+/** Numbers and closed span names only, whichever collector holds the symbol (the lab's keeps any name). */
+function safeDump(dump: unknown): unknown {
+  const d = (dump ?? {}) as { count?: unknown; total?: unknown; spans?: unknown; remainder?: unknown };
+  const num = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+  const pair = (value: unknown) => ({ p50: num((value as { p50?: unknown } | null)?.p50), mean: num((value as { mean?: unknown } | null)?.mean) });
+  const spans = d.spans !== null && typeof d.spans === 'object' ? (d.spans as Record<string, unknown>) : {};
+  return { count: num(d.count), total: pair(d.total), spans: Object.fromEntries(SPANS.filter((name) => Object.hasOwn(spans, name)).map((name) => [name, pair(spans[name])])), remainder: pair(d.remainder) };
 }

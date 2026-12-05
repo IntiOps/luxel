@@ -54,3 +54,14 @@ targetRules = ["jwt", "generic-api-key"]
 regexTarget = "secret"
 regexes = ['''^eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$''']
 paths = ['''(^|/)examples/bench/bench\.mjs$''']
+
+# 5. Made-up gateway JWTs and a made-up HMAC secret of the gateway identity tests (Sprint 13.5, S1): the
+#    signature segments are base64 of placeholder phrases ("signature-of-the-gateway-token", "sample-signature-
+#    for-docs", ...), never a real signature, and the secret is literally "test-secret-0123456789abcdef-...".
+[[allowlists]]
+description = "Fake gateway JWTs and the test HMAC secret of the gateway identity tests"
+condition = "AND"
+targetRules = ["jwt", "generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$''', '''^test-secret-0123456789abcdef-0123456789abcdef$''']
+paths = ['''(^|/)packages/gateway/test/session-open\.test\.ts$''', '''(^|/)packages/server/test/server\.test\.ts$''', '''(^|/)tests/security/s13-5-gateway-s1[nr]\.test\.mjs$''']

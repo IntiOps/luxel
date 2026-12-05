@@ -6,11 +6,11 @@
 //
 // The generated server entry (.luxel/events.mjs) calls screenDefinitions({ <id>: <screen>, … }) and
 // exports the result; luxel-host picks the definitions up like any others.
-import { type Changes, defineEvent, defineLoad, type Definition, type EventOptions, eventRef, type Rejection, type Snapshot, type ViewSpec, viewRef } from './index.js';
+import { type Changes, defineEvent, defineLoad, type Definition, type EventOptions, eventRef, type Rejection, type RequestIdentity, type Snapshot, type ViewSpec, viewRef, withRequestIdentity } from './index.js';
 import { BIND, isScreen, type Message, type MessagesDecl, SCREEN, type ScreenDeclaration, type StateLeaf, type StateTree } from './screen.js';
 
 type AnyContext = {
-  session: { id: string; userId: string | null; roles?: readonly string[]; displayName?: string };
+  session: { id: string; userId: string | null; roles?: readonly string[]; displayName?: string; identity?: RequestIdentity };
   tx: unknown;
   lang: string;
   message: (key: string, ...args: string[]) => unknown;
@@ -171,7 +171,7 @@ function definitionsOf(id: string, screen: ScreenDeclaration): Definition[] {
         passThrough(context, ctx, ['tx', 'lang']);
         // A static load's context throws when its session is read: read through, so it still does.
         if (screen.load.static) passThrough(context, ctx, ['session']);
-        else Object.defineProperty(context, 'session', { enumerable: true, get: () => ({ id: ctx.session.id, userId: ctx.session.userId, roles: ctx.session.roles ?? [], ...(ctx.session.displayName ? { displayName: ctx.session.displayName } : {}) }) });
+        else Object.defineProperty(context, 'session', { enumerable: true, get: () => withRequestIdentity({ id: ctx.session.id, userId: ctx.session.userId, roles: ctx.session.roles ?? [], ...(ctx.session.displayName ? { displayName: ctx.session.displayName } : {}) }, ctx.session.identity) });
         return unwrap(await load(context), 'load', `The load of screen "${id}"`) as Snapshot<ViewSpec>;
       }),
     );
@@ -194,7 +194,7 @@ function definitionsOf(id: string, screen: ScreenDeclaration): Definition[] {
           // `eventId` included: a read's context throws when it is read (ADR-050).
           passThrough(context, ctx, ['tx', 'lang', 'seen', 'throttled', 'eventId', ...(decl.param ? ['param'] : [])]);
           // The session a screen handler sees always has its roles (none: an empty list).
-          Object.defineProperty(context, 'session', { enumerable: true, get: () => ({ id: ctx.session.id, userId: ctx.session.userId, roles: ctx.session.roles ?? [], ...(ctx.session.displayName ? { displayName: ctx.session.displayName } : {}) }) });
+          Object.defineProperty(context, 'session', { enumerable: true, get: () => withRequestIdentity({ id: ctx.session.id, userId: ctx.session.userId, roles: ctx.session.roles ?? [], ...(ctx.session.displayName ? { displayName: ctx.session.displayName } : {}) }, ctx.session.identity) });
           return unwrap(await handler(input, context), 'event', `Event "${name}" of screen "${id}"`) as AnyChanges | Rejection;
         },
         (decl.options ?? {}) as EventOptions<unknown>,

@@ -71,10 +71,22 @@ export const sessionStore = createDelegatedSessionStore(
 ```
 
 The backend implements five operations, each keyed by the hash luxel-host sends (it never sees the
-session id or the cookie): `open`, `validate`, `revoke`, `revoke-user`, `purge`.
+session id or the cookie): `open`, `validate`, `revoke`, `revoke-user`, `purge`. Behind a gateway
+(`identity.mode: "gateway-jwt"`) it also implements `revocation-epoch`, `abandon` and `confirm`, and `open`
+becomes conditional: an `open` carrying `revocationEpoch` that no longer matches the user's counter, or whose key
+was abandoned (a tombstone kept until the `until` it was given), is refused with 409 and stores nothing. An `open`
+there also carries `pendingUntil`: the session ends by itself at that time unless `confirm` removed it first (see
+behind-a-gateway.md for the full contract).
 `httpSessionDelegate` calls them as `POST <url>/<op>` with a JSON body and `Authorization: Bearer
 <secret>`, server to server. The backend decides whether a session is still valid; luxel-host checks the
-expiry too. You can also pass your own `SessionDelegate` object instead of the HTTP one.
+expiry too. You can also pass your own `SessionDelegate` object instead of the HTTP one; one with a `now()` (the
+backend's clock, epoch ms) gives luxel-host a reference clock to check its own against at start
+([clock margin](production.md#clock-margin)). `httpSessionDelegate` has none.
+
+When a gateway in front of the app signs people in (Envoy Gateway with Keycloak, oauth2-proxy,
+Cloudflare Access), luxel-host opens sessions from the JWT the gateway forwards: see
+[Luxel behind a gateway](behind-a-gateway.md). In stage S1-A that mode runs on the memory and PostgreSQL
+stores only: a delegated store is refused at startup there (`LUXEL-M002`, [support matrix](support-matrix.md)).
 
 ### Which one
 
@@ -164,7 +176,11 @@ export const logout = defineEvent(events.sessionLogout, async (_input, ctx) => c
 
 An administrator can end every session of a user with `sessionStore.revokeUser(userId)`. Expired
 sessions are deleted by `sessionStore.purgeExpired()`; run it on a schedule with a shared store (the
-memory store sweeps itself).
+memory store sweeps itself). Under `identity.mode: "gateway-jwt"` the same sweep also deletes a session
+opened for a request and never read after its confirmation, 30 minutes after its delivery deadline (the store
+option `unusedMs` of the memory and PostgreSQL stores, default `DEFAULT_UNUSED_SESSION_MS`): the confirmed orphan of
+[Behind a gateway](behind-a-gateway.md), whose id was sent to nobody. A delivered session is always read after its
+confirmation before its cookie is sent, so this sweep never ends one.
 
 ## Routing by session
 
@@ -279,7 +295,7 @@ export const login = defineEvent(events.sessionLogin, async ({ username, passwor
 
 | Binding | What it limits | Default |
 |---|---|---|
-| `rateLimiter` | Every event and logout, by session or client address | Memory: a burst of 30, refilling 10 per second |
+| `rateLimiter` | Every event and logout, by session or client address; and, by client address, every request without a session on the routes listed below (`a:<address>`, one budget per address), plus route redirects in a bucket of their own (`r:<address>`); an address that is no route is not limited (Sprint 13.5, A8) | Memory: a burst of 30, refilling 10 per second |
 | `publicRateLimiter` | Sign-in through public views, per address and per account | Memory: 10 attempts, then one every 6 s |
 | `anonymousRateLimiter` | Events from anonymous sessions on public views, per address (IPv6 per /64) | Memory: a burst of 30, then one per second (RT-1) |
 | `sessionStartLimiter` | Anonymous sessions started, per address (IPv6 per /64) | Memory: a burst of 600, then 10 per second (RT-2) |
@@ -298,10 +314,35 @@ export const rateLimiter = createPgRateLimiter({ pool, capacity: 30, refillPerSe
 export const publicRateLimiter = createPgRateLimiter({ pool, capacity: 10, refillPerSecond: 1 / 6, table: 'luxel_login_bucket' });
 ```
 
+A request without a session (none, expired or invalid) spends one token of its client address's
+`rateLimiter` bucket, `a:<address>`, before it gets any answer on these routes: the state load
+(`/_luxel/view/…`), the event and sign-out routes, any other `/_luxel/` address, pages (the redirect to
+the sign-in page included), a page address with another method (`405`), and a dynamic surface's page and
+both manifest routes (in memory and from the shared store). These share that one budget, so a burst from
+one address gets `429` with `Retry-After` whatever it asks for (Sprint 13.5, A8).
+
+- A route redirect (an id address's `302`, a trailing slash's `308`) spends from a bucket of its own per
+  address, `r:<address>` (the same size), not from `a:<address>`.
+- An address that is no route (`404`) is not limited.
+- A request that carries no `Cookie` header takes its address token before the session lookup, so once the
+  budget is spent it causes no lookup at all. A request with a cookie is looked up first (its bucket is its
+  session's); when no session matches, it then spends the address token: a cookie that matches no session
+  still costs one lookup per request.
+- A malformed event (another method, a query string) or a sign-out with another method is refused without a lookup.
+- A limiter or session resolver that fails (it throws or rejects) gets `500`.
+
+Not limited: public files (hashed, immutable), `/healthz`, `/favicon.ico`, an address that is no route
+(`404`), and the `421` / `503` a host answers for a name it does not serve or a revoked build. The default memory limiters keep at most `DEFAULT_LIMITER_KEYS` (100 000) buckets each (the least
+recently used goes first); the PostgreSQL limiter removes idle rows but has no such bound.
+
 **Behind a proxy**, every request comes from the proxy's address, so every client shares one address
-bucket. Set `LUXEL_TRUST_PROXY=1` to take the client address from the last entry of
-`X-Forwarded-For` (the one your proxy appended). Only do this when the host is reachable through that
-one proxy alone: if clients can reach the host directly, they can choose their own address.
+bucket: every client without a session then shares one budget (30, then 10 a second by default), and a
+burst from one of them gets `429` for all of them. Set `LUXEL_TRUST_PROXY` to your proxy's address or
+CIDR (several, separated by commas, behind several proxies). For a request from a listed peer the host
+reads `X-Forwarded-For` from the right, skips the listed proxies and takes the first address that is not
+one. A request from any other peer keeps its socket address: a client that reaches the host directly
+cannot choose its address with a forged header. There is no trust-all value: `1`, a CIDR wider than /8 (IPv4) or /16 (IPv6)
+or entries that together cover more than a /6 (IPv4) or /14 (IPv6) refuses to start.
 
 ## Replay guard
 

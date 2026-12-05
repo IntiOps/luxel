@@ -78,6 +78,7 @@ luxel.config.ts and server/contract.ts.
 | `defineConfig` | function | — |
 | `defineContract` | function | — |
 | `EventPolicy` | interface | The authorization policy of one event (Sprint 7, mandatory: an event without one does not compile, and the gateway denies it). Deny by default: roles the session must hold one of them (a public event takes `public: true` instead); effect "write" (default: idempotent, one transaction, version check) or "read" (a query: a search, a page, a recalculation; nothing is stored); refs object authorization: for each id the event carries (its param, a select input, a column of a rows input), the kind of resource it names. The app's scope function for that kind re-checks every id against the session before the handler runs. `local` marks an id that names no resource (e.g. a row key of a form being filled). / |
+| `GatewayJwtIdentityConfig` | interface | Sprint 13.5: `identity` in luxel.config. The same shape as `GatewayJwtIdentityConfig` of @luxel-framework/gateway (identity.ts), which validates it when luxel-host starts; repeated here because this module has no dependencies (it runs at build time). / |
 | `ItemFieldState` | type | A field of a collection item. */ |
 | `LoadPolicy` | interface | Sprint 12 (SEC-S12): who may load a view (run its defineLoad), like an event's policy: the session's roles (`allow([...])`) or anyone (`publicLoad()`, only for a view whose route is public). No default. / |
 | `LOCAL` | const | The `refs` kind of an id that names no resource (e.g. the key of a row of a form). */ |
@@ -163,6 +164,7 @@ defineLoad, defineEvent and the handler context.
 | `ReadContext` | type | Sprint 11 (ADR-050): the context of a READ (`effect: 'read'`: a search, a page, a recalculation). No event id: a read has no effect to deduplicate. `tx` is the store's read-only connection (an EventStore that can, runs it in a READ ONLY transaction: a write fails and changes nothing). It can change what the page shows (`set`, `insert`…), never stored data. `luxel build` refuses a read handler that writes (LUXEL-E055). / |
 | `RejectCode` | type | Business refusals a handler may return; the protocol's other codes are the framework's. */ |
 | `Rejection` | interface | — |
+| `RequestIdentity` | interface | Sprint 13.5 (ADR-065): the verified token of the request (structural copy of @luxel-framework/gateway's type). */ |
 | `rowsHeld` | function | The rows an event carried, per collection zone: a `rows` input is named after its collection (the compiler's rule), so the compiled manifest alone says which collection an event holds whole. / |
 | `Scope` | interface | — |
 | `ScopeFn` | type | Object authorization (Sprint 7): for each resource kind the contract's `refs` name, the ids the session may use. Called with every id an event carries, inside its transaction (or connection, for a read); any id not returned refuses the event (VALIDATION with the generic message: the same answer for an id that does not exist and one of another scope). / |
@@ -187,6 +189,7 @@ defineLoad, defineEvent and the handler context.
 | `ViewRef` | interface | A view, as the generated `views` object exposes it. */ |
 | `ViewSpec` | interface | — |
 | `withoutEventId` | function | Sprint 12 (LUXEL-E055 at run time, ADR-050): a read has no event id. The build refuses a read handler whose own text reads it; code it calls (a helper, hand-written bindings) is caught here instead: reading `eventId` throws a clear error, while `'eventId' in x` stays false and spreads never see it. / |
+| `withRequestIdentity` | function | Sprint 13.5 (ADR-065): a session copy for a handler, with the request's identity when it has one (not enumerable). */ |
 | `WriteOutcome` | type | — |
 
 ## `@luxel-framework/gateway`
@@ -196,6 +199,8 @@ luxel-host, sessions, rate limits (what bindings use).
 | Export | Kind | Description |
 |---|---|---|
 | `ACCOUNT_DELAY_MAX_MS` | const | Sprint 11 (ADR-049): the longest an attempt waits for its account's next slot (accountLimit "delay"). */ |
+| `addLogIdentity` | function | ADR-065 §24 (class L): adds values that identify the current request's user or session (see `logIdentity`). Strings only, of 3 to 2048 characters; at most 256 a request. Outside a request's context it does nothing. / |
+| `addLogSecret` | function | S1o (ADR-065 §20): adds a credential to the current request's secrets, from the moment it is known to be one: luxel-host starts each request with none and the identity gate adds the token it VERIFIED for the request (and its segments of 16 characters or more). A value a client merely sent (an Authorization header that verified as nothing) is never a secret: otherwise a client could name any text of a response (a CSP directive) and have it treated as its credential. Outside a request's context it does nothing. / |
 | `addressGroup` | function | Sprint 11 (red team RT-5): the key of an address for rate limits. An IPv6 client usually holds a whole /64, so its buckets are per /64; an IPv4-mapped IPv6 address is its IPv4 address. / |
 | `API_HEADERS` | const | API response header policy (ADR-006): the same minimal set as the lab's baselines (examples/shared/server/api-headers.mjs). Documents keep securityHeaders(); JSON answers are never rendered, so they carry only nosniff, no-store and same-origin CORP (they hold user data). / |
 | `Bindings` | interface | — |
@@ -210,19 +215,27 @@ luxel-host, sessions, rate limits (what bindings use).
 | `checkProvenance` | function | Both steps (luxel verify). */ |
 | `checkServed` | function | Step 2, once the host has computed what it will serve: every URL and its bytes, exactly. */ |
 | `clearedSessionCookie` | const | — |
-| `clientAddress` | function | The address a rate limit keys on. Behind a proxy every request comes from the proxy, so with `LUXEL_TRUST_PROXY=1` the host takes the LAST address of X-Forwarded-For (the one the proxy in front appended). Only for a host that is reachable through that proxy alone. / |
+| `clientAddress` | function | The address a rate limit keys on. Behind a proxy every request comes from the proxy, so for a peer that `LUXEL_TRUST_PROXY` lists (Sprint 12.6, E1) the host reads X-Forwarded-For from the right: entries that are listed hops too are skipped, and the first one that is not is the client. A malformed entry stops the walk at the last listed hop reached. Any other peer is its socket address, whatever its X-Forwarded-For says. / |
 | `CompiledProjection` | interface | — |
 | `compileProjection` | function | Splits a template at its slots. Throws on anything a compiled template never contains. `options.routes` (Sprint 12.3, C5): the route table's paths a link of the template may name. / |
 | `COMPRESS_MIN_BYTES` | const | Dynamic JSON is compressed with the SAME rule as the lab's shared server (examples/shared/server/server.mjs, compressDynamic): only 200 responses of at least 1 KiB, Brotli quality 4 if accepted, else gzip level 6. Benchmark fairness. / |
 | `createDelegatedSessionStore` | function | — |
 | `createGateway` | function | — |
+| `createGatewayIdentity` | function | — |
+| `createJwksCache` | function | The provider's key set, fetched from one URL and kept for `maxAgeMs`. Keys rotate by `kid`: a token naming a `kid` the set does not hold refreshes it (at most once per `minRefreshMs`, so tokens with made-up `kid`s cannot make the host hammer the provider). Fail closed (the owner's rule, S1 review round 1): from the moment a fetch fails, every lookup answers `unavailable`, whatever set is held, until a fetch works again (retried at most once per `minRefreshMs`); the same with no set, or one older than `maxAgeMs`. / |
+| `createJwtVerifier` | function | — |
 | `createMemoryReplayGuard` | function | One process: a map of spent keys, swept as they expire, bounded (oldest out). */ |
 | `createMemoryRevocationList` | function | One process. `initial`: digests revoked before start-up (e.g. from LUXEL_REVOKED_BUILDS). */ |
 | `createMemorySessionStore` | function | One process. A restart ends every session; several nodes need a shared store (H-PROD-CONFIG). Development only (Sprint 12.3, D13): under `luxel dev` (LUXEL_DEV_SESSION_FILE with LUXEL_ENV=development; see dev-session-file.ts) a store created without `map` also keeps each session in a file: written when the session is opened, removed when it is signed out, revoked or expires, and looked at before every operation. So a session survives the new host process a server edit starts, and a sign-out in one process holds in the other. Outside development the variable makes the store refuse to be created. / |
 | `createRateLimiter` | function | In-memory token buckets, one per key (session or client address). One process. */ |
+| `CredentialAnswer` | type | M-CRED's three answers. */ |
 | `csrfFor` | const | The session's CSRF token: derived, so no store keeps it; changes with the id. */ |
 | `csrfMatches` | function | — |
+| `DEFAULT_JWT_ALGORITHMS` | const | — |
 | `DEFAULT_LIFETIMES` | const | — |
+| `DEFAULT_LIMITER_KEYS` | const | Sprint 13.5 (A8, review): the most buckets each of the gateway's default (memory) limiters keeps. A request without a session has a bucket per address group: past this, the least recently used goes. / |
+| `DEFAULT_MAX_EVENT_BYTES` | const | The largest event body read when `maxEventBytes` is not given (luxel-host gives none). / |
+| `defineIdentityPrincipal` | const | For a bindings module written in TypeScript: `export const identityPrincipal = defineIdentityPrincipal((claims) => …)`. */ |
 | `DelegatedSessionStoreOptions` | interface | — |
 | `dependencyHashes` | function | The closure of the production `dependencies` (and installed `optionalDependencies`) of the package.json nearest the build, resolved as Node resolves them (links followed), each package's files hashed. Keys do not depend on where node_modules is, so a build signed on one machine verifies on the one that runs it after `npm ci`. A required package that cannot be found is recorded as missing. / |
 | `escapeText` | const | — |
@@ -233,9 +246,13 @@ luxel-host, sessions, rate limits (what bindings use).
 | `fillStaticPages` | function | Sprint 10 (ADR-046): static views, filled once per slots variant with a state read without a session, a placeholder view token no gateway accepts and no CSRF token (the runtime then asks for a form token before each send). Sprint 11: exported, so `luxel sign` hashes the very pages the host will serve (ADR-048); a load that returns something else at start-up stops the host. / |
 | `FormTokenClaims` | interface | — |
 | `FormVerifyResult` | type | — |
+| `GatewayIdentity` | interface | — |
+| `GatewayIdentityOptions` | interface | — |
+| `GatewayJwtIdentityConfig` | interface | `identity` in luxel.config (written by `luxel build` into luxel.config.json as it is). */ |
 | `GatewayOptions` | interface | — |
 | `GatewaySession` | interface | — |
 | `hashSessionId` | const | What a store keeps instead of the id (and the key of everything about it). */ |
+| `holdsRequestSecret` | function | S1l (ADR-065 §17): whether a response body holds one of the current request's credential values (the token, its Bearer form or a JWT segment). Every dynamic body luxel-host writes is checked before it is compressed or sent: a hit refuses the response (nothing of it is sent). A handler may put `session.identity.token` in its output; the token never reaches a page. / |
 | `HostConfig` | interface | — |
 | `HostModule` | interface | A universal runtime module as the host serves it. */ |
 | `hostName` | function | The Host header's name without its port, lower-cased; '' when there is none or it is malformed. */ |
@@ -245,25 +262,50 @@ luxel-host, sessions, rate limits (what bindings use).
 | `HostView` | interface | — |
 | `httpSessionDelegate` | function | A SessionDelegate over HTTP: POST <url>/<op> with a JSON body and `Authorization: Bearer <secret>`. The backend answers JSON (`validate`: the session or null; `revokeUser`, `purge`: { count }). Server to server only; nothing here reaches a browser. / |
 | `HttpSessionDelegateOptions` | interface | — |
+| `IDENTITY_TOKEN_HEADERS` | const | — |
+| `IdentityClaims` | type | The claims of the verified token, as the app's mapping receives them. */ |
+| `IdentityConfig` | type | — |
+| `identityKey` | const | What a session is bound to: the token's issuer and subject, hashed (kept in the principal). */ |
+| `IdentityOutcome` | type | — |
+| `IdentityPrincipalFn` | type | Exported by the app's bindings module as `identityPrincipal` (see `Bindings`): turns the verified claims into the session's principal (user id, roles, display name), or null to refuse this identity (the request answers 403 and no session is opened). Called once per new session, never per request. The function never reads a request header: it receives only what was verified. / |
+| `IdentityTokenHeader` | type | The request header the gateway forwards the token in. */ |
+| `isJwtAlgorithm` | const | — |
 | `isSameOrigin` | function | Origin must name this host: https always, http only on loopback (local runs). Sprint 11 (red team RT-11): it must be exactly a serialized origin (no path, no trailing slash) and its scheme must be the request's: https on a TLS connection; else the scheme the proxy forwards (the last `X-Forwarded-Proto` entry); else http on a loopback name (a direct local run) and https elsewhere (TLS terminated in front, as production requires). / |
 | `isSessionId` | const | — |
 | `jsonLogger` | const | One JSON line per entry on stdout/stderr. */ |
+| `JwksCache` | interface | — |
+| `JwksCacheOptions` | interface | — |
+| `JWT_ALGORITHMS` | const | Every algorithm this module can verify. Asymmetric only: no `none`, no HS*. */ |
+| `JwtAlgorithm` | type | — |
+| `JwtClaims` | interface | The claims of a verified token. Only `iss`, `sub` and `exp` are certain to be there. */ |
+| `JwtRefusal` | type | — |
+| `JwtVerifier` | interface | — |
+| `JwtVerifierOptions` | interface | — |
+| `JwtVerifyResult` | type | On success, also the key that verified the signature (S1 review round 5: a later check asks that it still holds). */ |
+| `KeyLookup` | type | — |
+| `KeySource` | interface | Where a verifier gets its keys. The JWKS cache below is one; a test may give another. */ |
 | `loadViews` | function | The views a host serves: the bindings' hand-written adapters plus, for handlers written with defineEvent/defineLoad (ADR-018), the adapters @luxel-framework/server builds with the framework's idempotency, transaction, version control and authorization. Shared with the security tests. / |
 | `LogFields` | type | — |
+| `loggedPath` | function | Sprint 13.5 (S1 review round 3): a request path as it may be logged. The path is whatever a client sent, and a bearer token (a JWT is at least ~100 characters with its signature) could be put in it: every segment longer than 48 characters is replaced by its length, and the whole is capped. No query is ever logged (callers pass the path without it). / |
 | `Logger` | type | — |
 | `logoutFormAllowed` | function | Sprint 12.3 (C15): the proof of origin of a sign-out form (`<Logout>`), which carries no token: the browser's own account of the request, every part required. - `Sec-Fetch-Site: same-origin`, present: the form is in a page of this origin. A page of another site, of a sibling subdomain (`same-site`), a sandboxed frame or a `data:` document cannot make a browser send it, and a script cannot set it. A browser that sends no Fetch Metadata cannot use the form (as with a static view's form, ADR-049); nothing falls back to a weaker check. - `Sec-Fetch-Mode: navigate` and `Sec-Fetch-Dest: document`: a form's top-level navigation. - `Origin`, present: this origin, or `null`. A browser writes `null` in a navigation that leaves a page with `Referrer-Policy: no-referrer`, which every page of luxel-host has; any other origin is refused, whatever the rest says. The body is never read (the form has no field). The session cookie is `SameSite=Strict` besides: a cross-site navigation does not carry it. / |
 | `logoutRedirectTarget` | function | Sprint 12.3 (C15): the grammar of the sign-out redirect, "/<variant>/<view>": an absolute path of this origin with exactly two segments of lowercase names. No scheme, no host ("//", "/\\"), no query, no fragment, no dots, no encoding. The one definition: `createGateway` refuses any other `logoutRedirect`, and luxel-host reads its config's `logout` with it. / |
 | `MAC_BYTES` | const | 128 bits: the floor ADR-007 sets for a truncated HMAC-SHA256. */ |
+| `MAX_TOKEN_LENGTH` | const | The longest token read (a Keycloak access token with many roles is a few KiB). */ |
 | `MemoryRateLimiter` | interface | — |
 | `MemorySessionStoreOptions` | interface | — |
 | `mintFormToken` | function | — |
 | `mintViewToken` | function | — |
 | `newSessionId` | const | — |
 | `normalizeText` | function | — |
+| `OpenOptions` | interface | Sprint 13.5 (S1 review S1k, ADR-065 §16): `id`, the id the new session must have, chosen by the caller before the call, so that an open whose answer is lost (the store recorded it, then the call failed) can still be closed. A store must use it as given (a valid session id) or refuse. / |
 | `ownedFiles` | function | Every file in the outputs the compiler owns, as outDir-relative POSIX paths. */ |
 | `pageShape` | function | — |
 | `PageShape` | interface | Sprint 8 (early send, ADR-033): what of a filled page does not depend on the data, computed once per view and variant. `early` is the page up to its content (head, critical CSS, the empty context element); `pieces` are the page's static parts around each view's fill; `sent` is how much of the first view's fill already left with `early`; `errorTail` closes what is open at the cut and writes the view's compiled, generic error state (its "unexpected" message, in the view's error class) instead of the rest: no detail, no resume block, no runtime. / |
 | `parseAllowedHosts` | function | — |
+| `ParsedJwt` | interface | — |
+| `parseIdentityConfig` | function | Reads `identity` from the host config. Throws an Error that names the field and the rule, never a value (so a start-up refusal prints nothing of the configuration). S1t (ADR-065 §24, class C): the rules are `checkIdentityConfig` of @luxel-framework/check, the very ones `luxel build` runs on the copy it writes into luxel.config.json: what this refuses at start, the build refused before anything was written. / |
+| `parseJwt` | function | The token's parts, or null when it is not a well-formed JWS compact serialization. */ |
 | `parseProvenanceKeys` | function | LUXEL_PROVENANCE_KEYS: "kid:<base64url public key>[,…]" (32-byte ed25519 public keys). */ |
 | `parseSigningKey` | function | LUXEL_SIGNING_KEY: "kid:<base64url 32-byte ed25519 seed>" (kept out of the repository). */ |
 | `parseViewKeys` | function | Parses LUXEL_VIEW_KEYS: "kid:base64secret[,kid:base64secret...]"; the first one signs. */ |
@@ -276,32 +318,41 @@ luxel-host, sessions, rate limits (what bindings use).
 | `RateLimitResult` | type | — |
 | `readBody` | function | Reads at most `limit` bytes; never buffers more than that. */ |
 | `readHostConfig` | function | Throws on anything unexpected: a host that cannot validate its app must not start. */ |
+| `readIdentityToken` | function | The token in the configured header: absent (no header), or present. A present header that does not hold one well-formed token (another scheme, two values joined, empty, the field sent twice) gives `token: null`, which is refused like an invalid token: a gateway that sends the header always sends one token in it. Node keeps only the first of two Authorization fields, so the raw fields are counted. / |
 | `readSessionCookie` | function | The session id the Cookie header names, or null (only a well-formed id is returned). */ |
-| `redact` | function | Never log a full token: keep a prefix and the length, enough to correlate. */ |
+| `redact` | function | — |
 | `renderBootPage` | function | Fills a page shell's placeholders: {{luxel:styles}} (head), {{luxel:context}} (content), {{luxel:runtime}} (end of body). `filled` (slot projection): each mounted view's filled template and resume block, written inside its context element; then the page carries what the first paint needs (content, per-view CSS) before anything else. / |
 | `RenderedPage` | interface | — |
 | `renderSurfacePage` | function | The page of a dynamic surface: one context, a page the server did not fill (the dynamic module projects it from the manifest), the app's global stylesheets. / |
 | `ReplayGuard` | interface | Spends a single-use value once. The static views' form tokens are stored nowhere when they are issued; when one is USED its nonce is claimed here until the token would expire, so the same token is refused a second time. `shared` is true when every node claims in the same place (several nodes need it; @luxel-framework/postgres has one). Keys are hashes, never the token. / |
+| `RequestIdentity` | interface | Sprint 13.5 (ADR-065): what a handler reads about the gateway's identity for the request it serves: the token's subject, its `email` claim when it is a string, the raw token as the gateway forwarded it (so the app can call its own backends with it) and every verified claim (`locale`, `groups`… are given, never enforced by Luxel). It comes from the token of each request, so it is always the token the gateway forwards now (a renewed one included), and it is never stored. The app must never put the token in a zone, a page, a URL or a log. / |
+| `ResolvedIdentityConfig` | interface | The configuration with its defaults applied and every list normalized. */ |
+| `ResolveOptions` | interface | How a session is read (`SessionStore.resolve`). */ |
+| `responseHoldsRequestSecret` | function | S1r (ADR-065 §23): the scan `sendDynamic` makes, on its own: whether a response's body or an app-supplied header holds the request's credential. Callers that admit a held open run it FIRST (scan, then the credential check, then the admission and its cookie, then the write): a response refused by the scan never admits. / |
 | `ResumeBlock` | interface | — |
 | `RevocationList` | interface | Sprint 11 (H-PROVENANCE, ADR-048): builds an operator has revoked, by build digest (sha256 of the signed provenance, hex). A host whose own build is listed stops serving (503 on every request, /healthz included) within one poll; `shared` is true when every node reads the same list (several nodes need it in production; @luxel-framework/postgres has one). / |
 | `RunningHost` | interface | — |
 | `SbomComponent` | interface | — |
 | `sbomFromLock` | function | The app's dependencies from its package-lock.json (name, version, integrity), sorted. */ |
 | `scriptJson` | function | JSON for a `<script type="application/json">` data block: nothing in it can close the element. */ |
+| `scrubFields` | function | The fields of a log entry, scrubbed: the same keys in the same order (an undefined value kept as it is); only string values change, and only when they hold a secret. A logger receives the shape it would have received. / |
+| `scrubForLog` | function | A text as it may be logged: the current request's secrets and anything JWT-shaped replaced. */ |
 | `securityHeaders` | function | Full set, for documents (pages) and static files. CLAUDE.md decision 13, as amended by decision 15: script-src lists only the hashes of the runtime modules (and the import map) the page may run; style-src adds the hash of the page's inline per-view CSS when there is one. Trusted Types are required and no policy may be created. Everything else is closed. / |
 | `sendDynamic` | function | Any per-request body (JSON, filled pages): no-store by default, compressed with the rule above. */ |
 | `sendJson` | function | — |
 | `servedHashes` | function | Sprint 11 (ADR-048): the sha256 of every byte the host serves as a public file: runtime modules, assets (templates, slot maps, stylesheets), manifests as served, and the static pages (`static:<variant>/<view>`). Filled private pages are not artifacts (their template is). / |
+| `SESSION_CLOSE_ATTEMPTS` | const | How often the store is asked to close an existing session before the request fails closed (ADR-065 §13). */ |
 | `SESSION_COOKIE` | const | `__Host-`: Secure, Path=/, no Domain — the browser enforces all three. */ |
 | `sessionBinding` | function | Binds a token to a session without putting the session id in it. */ |
-| `SessionDelegate` | interface | What the app's backend implements. Every call names the session by `hashSessionId(id)`: the backend never sees the id (nor the cookie), and luxel-host keeps nothing. The backend decides whether a session is valid (its own expiry, revocation, the user still active…) and may keep its own credentials for it (the pilot application: the JWT FastAPI issued, which never leaves the server). / |
+| `SessionDelegate` | interface | What the app's backend implements. Every call names the session by `hashSessionId(id)`: the backend never sees the id (nor the cookie), and luxel-host keeps nothing. The backend decides whether a session is valid (its own expiry, revocation, the user still active…) and may keep its own credentials for it (the pilot application: the JWT FastAPI issued, which never leaves the server). `validate` returns the principal as `open` received it, every field included (Sprint 13.5: under `identity.mode: "gateway-jwt"` the principal carries `identityKey`, which binds the session). / |
 | `SessionLifetimes` | interface | — |
 | `SessionPrincipal` | interface | — |
 | `sessionRecord` | function | The record a store returns for an id and what it keeps about it. */ |
 | `SessionRecord` | interface | — |
-| `SessionResolver` | type | Resolves the Cookie header to a live session (anonymous or authenticated), or null. Sprint 8: it may answer with a promise (sessions in PostgreSQL, for several nodes; ADR-035). / |
+| `SessionResolver` | type | Resolves the Cookie header to a live session (anonymous or authenticated), or null. Sprint 8: it may answer with a promise (sessions in PostgreSQL, for several nodes; ADR-035). Sprint 13.5: the request is passed too (luxel-host under `identity.mode: "gateway-jwt"` answers the session its identity gate resolved for that request; ADR-065). A resolver that needs only the cookie ignores it. / |
+| `SessionRevokedError` | class | S1l (ADR-065 §17): the user was revoked between the read of the revocation counter and the open: nothing opened. */ |
 | `sessionSetCookie` | function | — |
-| `SessionStarter` | type | Starts an anonymous session for a public view; returns it with its Set-Cookie value (or a promise of it). */ |
+| `SessionStarter` | type | `options.id` (S1k, ADR-065 §16): the id the new session must have (luxel-host's starter honours it). `options.pendingUntil` (ADR-065 §24, M-OPEN): the session is opened provisional, ending by itself at that time. / |
 | `SessionStore` | interface | — |
 | `sha256` | const | — |
 | `SIGNATURE_FILE` | const | — |
@@ -311,8 +362,11 @@ luxel-host, sessions, rate limits (what bindings use).
 | `StoredSurface` | interface | A dynamic surface as one node projected it (luxel check passed there), for the other nodes. */ |
 | `storeSessions` | function | resolveSession / startSession / login / logout over a SessionStore, with the `__Host-` cookie. */ |
 | `StoreSessions` | interface | — |
+| `stringLeaves` | function | Every string a value holds (itself, the items of a list, the values of an object), a few levels deep. */ |
 | `SurfaceStore` | interface | — |
 | `TextNormalization` | type | Sprint 12 (red team RT-13): text normalization of an input. Zero-width characters (U+200B–U+200D, U+2060, U+FEFF) and control characters other than tab and line breaks are removed, then the text is put in Unicode normal form NFC or NFKC (NFKC also folds look-alike compatibility forms such as full-width letters). Applied by the gateway before the sign-in limits and before any adapter. / |
+| `tokenHash` | const | The key of a token in the verification cache (the token itself is never kept). */ |
+| `untrustedIdentityHeaders` | function | The families of untrusted identity headers in the request (the other token headers included). */ |
 | `verifyFormToken` | function | — |
 | `VerifyResult` | type | — |
 | `verifySignature` | function | — |
@@ -323,6 +377,7 @@ luxel-host, sessions, rate limits (what bindings use).
 | `ViewKey` | interface | — |
 | `ViewTokenClaims` | interface | — |
 | `wireView` | const | What the decoder needs from a manifest. */ |
+| `withLogSecrets` | function | Runs `fn` with these values (tokens) never written to a log line; nested calls add to the outer values. */ |
 
 ## `@luxel-framework/postgres`
 
@@ -340,4 +395,87 @@ Shared stores for several nodes.
 | `PgReplayGuardOptions` | interface | — |
 | `PgRevocationListOptions` | interface | — |
 | `PgSessionStoreOptions` | interface | — |
+
+## Example: Envoy Gateway (OIDC) with Keycloak, `identity.mode: "gateway-jwt"`
+
+The token's `iss` is Keycloak's public address; luxel-host, inside the cluster, fetches the key set from
+Keycloak's service address over http. Keycloak access tokens carry `aud: "account"`, so only `azp` (the client)
+is checked. Envoy Gateway forwards the access token as `Authorization: Bearer …` (`forwardAccessToken`). The
+guide [Luxel behind a gateway](../behind-a-gateway.md) explains each field.
+
+The host names, the realm (`development`), the client (`app-frontend-dev`) and the service (`keycloak.oauth`) are
+placeholders: write your own issuer, realm, client and service in their place. What matters is the shape:
+`authorizedParty` and no `audience`; the issuer (a public https address) and the key set (an http address on a
+cluster service name, with `jwksHttpInCluster: true`) on different hosts; the token in `Authorization`. `luxel
+build` applies to these values the rules luxel-host applies at start, so a value the host would refuse is never
+written to `luxel.config.json`. This shape runs through a real Envoy (OAuth2 filter) and a real Keycloak in
+`tests/identity/envoy.test.mjs`, with the service name resolved by a test stub: not in a cluster.
+
+`luxel.config.ts`:
+
+```ts
+import { defineConfig } from '@luxel-framework/compiler/config';
+
+export default defineConfig({
+  // … server, variants, views, home …
+  identity: {
+    mode: 'gateway-jwt',
+    issuer: 'https://idp.example.net/realms/development',
+    authorizedParty: 'app-frontend-dev',
+    jwksUrl: 'http://keycloak.oauth.svc.cluster.local:8080/realms/development/protocol/openid-connect/certs',
+    jwksHttpInCluster: true, // an http jwksUrl in production: only a cluster service name
+    tokenHeader: 'authorization', // the default; Envoy's forwardAccessToken
+    signOutPath: '/oauth2/logout', // <Logout> ends the Luxel session, then goes to Envoy's logoutPath
+  },
+});
+```
+
+Envoy Gateway:
+
+```yaml
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: app-oidc
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: app
+  oidc:
+    provider:
+      issuer: https://idp.example.net/realms/development
+    clientID: app-frontend-dev
+    clientSecret:
+      name: app-oidc-client-secret
+    redirectURL: https://app.example.net/oauth2/callback
+    logoutPath: /oauth2/logout
+    forwardAccessToken: true
+    refreshToken: true
+```
+
+`refreshToken: true`: Envoy renews an expired access token itself (Envoy Gateway's default is false). The
+callback (`redirectURL`'s path) and `logoutPath` must be matched by an HTTPRoute this policy covers (here `app`,
+with a `/` prefix match).
+
+`server/bindings.mjs` (the session store and the mapping of the verified claims):
+
+```js
+import { createDelegatedSessionStore, defineIdentityPrincipal, httpSessionDelegate } from '@luxel-framework/gateway';
+
+export const sessionStore = createDelegatedSessionStore(
+  httpSessionDelegate({ url: process.env.SESSION_BACKEND_URL, secret: process.env.SESSION_BACKEND_SECRET }),
+);
+export const identityPrincipal = defineIdentityPrincipal((claims) => ({ userId: String(claims.sub), roles: ['user'], displayName: String(claims.email ?? '') }));
+```
+
+In a handler, the request's verified token (`Session.identity`; never put the token in state, a page, a URL or a log):
+
+```ts
+export const home = defineLoad(views.home, async (ctx) => {
+  const { subject, email, token, claims } = ctx.session.identity ?? {};
+  // call your own backend with an Authorization: Bearer header holding `token`; claims.locale, claims.groups are given, not enforced
+  …
+});
+```
 

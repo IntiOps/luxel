@@ -3,11 +3,11 @@
 // scripts/scope-history.txt.)
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { test } from 'node:test';
-import { compareVersions, kindOf, leftoverLines, lockProblems, NEW_VERSION, renameManifest, renameText, SCOPED, satisfies, scan, versionProblems } from './rename-scope.mjs';
+import { compareVersions, historyOf, kindOf, leftoverLines, lockProblems, NEW_VERSION, renameManifest, renameText, SCOPED, satisfies, scan, versionProblems } from './rename-scope.mjs';
 
 const HERE = resolve(import.meta.dirname);
 const rename = (text, path = 'docs/x.md') => renameText(path, text).text;
@@ -426,4 +426,259 @@ test('a lockfile or a manifest that is a symbolic link is a finding: its target 
   const refused = run('--check');
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /scope-history\.txt is not a regular file of this repository/);
+});
+
+// The suffix keeps these manifests out of the host repository's version check.
+function releaseTree(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'release-version-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  cpSync(join(HERE, 'fixtures/version-check'), dir, { recursive: true });
+  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.fixture')) continue;
+    renameSync(join(entry.parentPath, entry.name), join(entry.parentPath, entry.name.slice(0, -'.fixture'.length)));
+  }
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  mkdirSync(join(dir, 'scripts'));
+  writeFileSync(join(dir, 'scripts/scope-history.txt'), '# history\n');
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  return dir;
+}
+
+test('the version check accepts a release from the manifests and both lockfiles', (t) => {
+  assert.deepEqual(versionProblems(releaseTree(t)), []);
+});
+
+test('the version check rejects a package that disagrees with the release', (t) => {
+  const dir = releaseTree(t);
+  writeFileSync(join(dir, 'packages/ui/package.json'), JSON.stringify({ name: '@luxel-framework/ui', version: NEW_VERSION }));
+  assert.ok(versionProblems(dir).includes(`packages/ui/package.json: the version is ${NEW_VERSION}, not 9.9.9-test.1`));
+});
+
+test('the version check rejects a resolved lockfile entry from another release', (t) => {
+  const dir = releaseTree(t);
+  const path = join(dir, 'examples/package-lock.json');
+  const lock = JSON.parse(readFileSync(path, 'utf8'));
+  lock.packages['node_modules/@luxel-framework/ui'].version = NEW_VERSION;
+  writeFileSync(path, JSON.stringify(lock));
+  assert.deepEqual(versionProblems(dir), [
+    `examples/package-lock.json: "node_modules/@luxel-framework/ui" (@luxel-framework/ui) is at ${NEW_VERSION}, not 9.9.9-test.1`,
+  ]);
+});
+
+test('the version check rejects a dependency pinned to another release', (t) => {
+  const dir = releaseTree(t);
+  const path = 'packages/create-luxel/template/package.json';
+  const manifest = JSON.parse(readFileSync(join(dir, path), 'utf8'));
+  manifest.dependencies['@luxel-framework/ui'] = NEW_VERSION;
+  writeFileSync(join(dir, path), JSON.stringify(manifest));
+  assert.deepEqual(versionProblems(dir), [
+    `${path}: dependencies["@luxel-framework/ui"] = "${NEW_VERSION}" must be exactly 9.9.9-test.1`,
+  ]);
+});
+
+test('the version check rejects a release whose reference manifest is missing or unreadable (review A2)', (t) => {
+  const missing = releaseTree(t);
+  execFileSync('git', ['rm', '-q', '-f', 'packages/runtime/package.json'], { cwd: missing });
+  const found = versionProblems(missing);
+  assert.equal(found.length, 1, found.join('\n'));
+  assert.match(found[0], /^packages\/runtime\/package\.json /);
+  const malformed = releaseTree(t);
+  writeFileSync(join(malformed, 'packages/runtime/package.json'), '{ "name": "@luxel-framework/runtime", ');
+  const bad = versionProblems(malformed);
+  assert.equal(bad.length, 1, bad.join('\n'));
+  assert.match(bad[0], /^packages\/runtime\/package\.json /);
+  const invalid = releaseTree(t);
+  writeFileSync(join(invalid, 'packages/runtime/package.json'), JSON.stringify({ name: '@luxel-framework/runtime', version: 'latest' }));
+  assert.deepEqual(versionProblems(invalid), ['packages/runtime/package.json: the release version "latest" is invalid']);
+  // Leading zeroes and forms the release workflow does not accept are refused too, even when the whole tree agrees (review A2c).
+  for (const bad of ['09.9.9-test.1', '9.09.9', '9.9.09', '9.9.9-test.01', '9.9.9-rc', '9.9.9+build.1', '9.9']) {
+    const tree = releaseTree(t);
+    writeFileSync(join(tree, 'packages/runtime/package.json'), JSON.stringify({ name: '@luxel-framework/runtime', version: bad }));
+    assert.deepEqual(versionProblems(tree), [`packages/runtime/package.json: the release version ${JSON.stringify(bad)} is invalid`], bad);
+  }
+});
+
+test('the version check rejects a release whose lockfile is missing (review A2)', (t) => {
+  for (const lock of ['package-lock.json', 'examples/package-lock.json']) {
+    const dir = releaseTree(t);
+    execFileSync('git', ['rm', '-q', '-f', lock], { cwd: dir });
+    assert.deepEqual(versionProblems(dir).filter((f) => f.startsWith(`${lock}:`)), [
+      `${lock}: missing (both workspaces' lockfiles are required)`,
+    ]);
+  }
+  // A workspace removed whole (its manifest and its lockfile) does not drop out of the check (review A2b).
+  const whole = releaseTree(t);
+  execFileSync('git', ['rm', '-q', '-f', 'examples/package.json', 'examples/package-lock.json'], { cwd: whole });
+  assert.ok(versionProblems(whole).includes(`examples/package-lock.json: missing (both workspaces' lockfiles are required)`));
+  // The control: with both lockfiles, the same tree has no problem.
+  assert.deepEqual(versionProblems(releaseTree(t)), []);
+});
+
+test('a migration of the repository leaves the version check fixture as it is (review A2d)', () => {
+  const ROOT_DIR = join(HERE, '..');
+  const history = historyOf(ROOT_DIR);
+  for (const entry of readdirSync(join(HERE, 'fixtures/version-check'), { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const path = relative(ROOT_DIR, join(entry.parentPath, entry.name)).split(sep).join('/');
+    assert.ok(history.isWhole(path), `${path} is rewritten by the migration`);
+  }
+});
+
+test('the version check rejects a lockfile link of one of the ten that leads to another package (review A2e)', (t) => {
+  const dir = releaseTree(t);
+  const path = join(dir, 'examples/package-lock.json');
+  const lock = JSON.parse(readFileSync(path, 'utf8'));
+  lock.packages['node_modules/@luxel-framework/ui'] = { link: true, resolved: '' };
+  writeFileSync(path, JSON.stringify(lock));
+  assert.ok(
+    versionProblems(dir).some((f) => f.startsWith('examples/package-lock.json: "node_modules/@luxel-framework/ui" (@luxel-framework/ui) is a link to ""')),
+    versionProblems(dir).join('\n'),
+  );
+});
+
+test('the version check rejects two lockfile links of the ten swapped through their recorded names (review A2f)', (t) => {
+  const dir = releaseTree(t);
+  const path = join(dir, 'package-lock.json');
+  const lock = JSON.parse(readFileSync(path, 'utf8'));
+  lock.packages['node_modules/@luxel-framework/ui'] = { name: '@luxel-framework/runtime', link: true, resolved: 'packages/runtime' };
+  lock.packages['node_modules/@luxel-framework/runtime'] = { name: '@luxel-framework/ui', link: true, resolved: 'packages/ui' };
+  writeFileSync(path, JSON.stringify(lock));
+  const found = versionProblems(dir);
+  assert.ok(found.includes('package-lock.json: "node_modules/@luxel-framework/ui" is installed as @luxel-framework/ui and records the name @luxel-framework/runtime'), found.join('\n'));
+  assert.ok(found.includes('package-lock.json: "node_modules/@luxel-framework/runtime" is installed as @luxel-framework/runtime and records the name @luxel-framework/ui'), found.join('\n'));
+});
+
+test('the version check rejects a direct dependency on one of the ten recorded only below another package (review A2g)', (t) => {
+  const dir = releaseTree(t);
+  const path = join(dir, 'examples/package-lock.json');
+  const lock = JSON.parse(readFileSync(path, 'utf8'));
+  lock.packages['node_modules/unrelated/node_modules/@luxel-framework/ui'] = lock.packages['node_modules/@luxel-framework/ui'];
+  delete lock.packages['node_modules/@luxel-framework/ui'];
+  writeFileSync(path, JSON.stringify(lock));
+  assert.ok(
+    versionProblems(dir).includes('examples/package-lock.json: @luxel-framework/ui is a dependency in this tree and the lockfile has no node_modules record for it'),
+    versionProblems(dir).join('\n'),
+  );
+});
+
+test('a lockfile key that is an inherited property name is not a record (review A2h)', (t) => {
+  const dir = releaseTree(t);
+  mkdirSync(join(dir, 'examples/constructor'));
+  writeFileSync(join(dir, 'examples/constructor/package.json'), JSON.stringify({ name: '@luxel-framework/ui', version: '1.0.0' }));
+  execFileSync('git', ['add', 'examples/constructor/package.json'], { cwd: dir });
+  const path = join(dir, 'examples/package-lock.json');
+  const lock = JSON.parse(readFileSync(path, 'utf8'));
+  lock.packages['node_modules/@luxel-framework/ui'] = { link: true, resolved: 'constructor' };
+  writeFileSync(path, JSON.stringify(lock));
+  assert.ok(
+    versionProblems(dir).includes('examples/package-lock.json: "node_modules/@luxel-framework/ui" (@luxel-framework/ui) is a link to "constructor", which the lockfile does not record'),
+    versionProblems(dir).join('\n'),
+  );
+});
+
+test('a lockfile link of one of the ten to a same-name package at another version is a finding (review A2i)', (t) => {
+  const dir = releaseTree(t);
+  mkdirSync(join(dir, 'examples/local-ui'));
+  writeFileSync(join(dir, 'examples/local-ui/package.json'), JSON.stringify({ name: '@luxel-framework/ui', version: '1.0.0' }));
+  execFileSync('git', ['add', 'examples/local-ui/package.json'], { cwd: dir });
+  const path = join(dir, 'examples/package-lock.json');
+  const lock = JSON.parse(readFileSync(path, 'utf8'));
+  lock.packages['local-ui'] = { name: '@luxel-framework/ui', version: '9.9.9-test.1' };
+  lock.packages['node_modules/@luxel-framework/ui'] = { link: true, resolved: 'local-ui' };
+  writeFileSync(path, JSON.stringify(lock));
+  const found = versionProblems(dir);
+  assert.ok(found.includes('examples/package-lock.json: "local-ui" has version 9.9.9-test.1, its manifest 1.0.0'), found.join('\n'));
+  // The record agreeing with the manifest at 1.0.0 is caught as one of the ten at another version.
+  lock.packages['local-ui'].version = '1.0.0';
+  writeFileSync(path, JSON.stringify(lock));
+  assert.ok(versionProblems(dir).includes('examples/package-lock.json: "local-ui" (@luxel-framework/ui) is at 1.0.0, not 9.9.9-test.1'), versionProblems(dir).join('\n'));
+});
+
+test('a lockfile copy of one of the ten resolved from a tarball of another release is a finding (review A2j)', (t) => {
+  const dir = releaseTree(t);
+  const path = join(dir, 'examples/package-lock.json');
+  const lock = JSON.parse(readFileSync(path, 'utf8'));
+  const key = Object.keys(lock.packages).find((k) => k.endsWith('node_modules/@luxel-framework/cli'));
+  // The controls: resolved from the release's own tarball (packed, or the registry's), no finding.
+  for (const resolved of ['file:../packs/luxel-framework-cli-9.9.9-test.1.tgz', 'file:luxel-framework-cli-9.9.9-test.1.tgz', 'https://registry.npmjs.org/@luxel-framework/cli/-/cli-9.9.9-test.1.tgz']) {
+    lock.packages[key].resolved = resolved;
+    writeFileSync(path, JSON.stringify(lock));
+    assert.deepEqual(versionProblems(dir), [], resolved);
+  }
+  for (const resolved of ['file:../packs/luxel-framework-cli-1.0.0.tgz', 'https://registry.example/luxel-framework-cli-1.0.0.tgz?download=1', 'https://registry.example/luxel-framework-cli-1.0.0.tgz#9.9.9-test.1.tgz?', 'git+https://example/cli.git', 'file:../packages/cli', 'https://x/luxel-framework-cli-1.0.0.tgz#-9.9.9-test.1.tgz', 'file:../packs/luxel-framework-ui-9.9.9-test.1.tgz', 'https://registry.example/@luxel-framework/cli/-/old-cli-9.9.9-test.1.tgz', 'https://registry.example/@luxel-framework/cli/-/cli-1.0.0:cli-9.9.9-test.1.tgz', 'file:old:luxel-framework-cli-9.9.9-test.1.tgz']) {
+    lock.packages[key].resolved = resolved;
+    writeFileSync(path, JSON.stringify(lock));
+    assert.deepEqual(versionProblems(dir), [
+      `examples/package-lock.json: "${key}" (@luxel-framework/cli) is resolved from ${JSON.stringify(resolved)}, not a tarball of 9.9.9-test.1`,
+    ], resolved);
+  }
+});
+
+test('a local tarball dependency on one of the ten must name that package\'s own tarball at the release (review A2m)', (t) => {
+  const dir = releaseTree(t);
+  const path = 'packages/create-luxel/template/package.json';
+  const manifest = JSON.parse(readFileSync(join(dir, path), 'utf8'));
+  // The control: the package's own tarball at the release.
+  manifest.dependencies['@luxel-framework/ui'] = 'file:./luxel-framework-ui-9.9.9-test.1.tgz';
+  writeFileSync(join(dir, path), JSON.stringify(manifest));
+  assert.deepEqual(versionProblems(dir), []);
+  for (const spec of ['file:./ui-1.0.0:luxel-framework-ui-9.9.9-test.1.tgz', 'file:./luxel-framework-cli-9.9.9-test.1.tgz', 'file:./luxel-framework-ui-1.0.0.tgz', 'file:./luxel-framework-ui-1.0.0.TGZ', 'file:./luxel-framework-ui-1.0.0.tar.gz', 'file:./luxel-framework-ui-1.0.0.tar', 'file:./luxel-framework-ui-9.9.9-test.1.TGZ']) {
+    manifest.dependencies['@luxel-framework/ui'] = spec;
+    writeFileSync(join(dir, path), JSON.stringify(manifest));
+    const found = versionProblems(dir);
+    assert.ok(found.includes(`${path}: dependencies["@luxel-framework/ui"] = ${JSON.stringify(spec)} names a tarball that is not of 9.9.9-test.1 under @luxel-framework`), `${spec}\n${found.join('\n')}`);
+  }
+});
+
+test('a local directory dependency on one of the ten must be that package\'s own directory (review A2o)', (t) => {
+  const dir = releaseTree(t);
+  const path = 'packages/create-luxel/template/package.json';
+  mkdirSync(join(dir, 'packages/create-luxel/template/old-ui'));
+  writeFileSync(join(dir, 'packages/create-luxel/template/old-ui/package.json'), JSON.stringify({ name: '@luxel-framework/ui', version: '1.0.0' }));
+  execFileSync('git', ['add', 'packages/create-luxel/template/old-ui/package.json'], { cwd: dir });
+  const manifest = JSON.parse(readFileSync(join(dir, path), 'utf8'));
+  // The control: the package's own directory, written relative to the manifest.
+  manifest.dependencies['@luxel-framework/ui'] = 'file:../../ui';
+  writeFileSync(join(dir, path), JSON.stringify(manifest));
+  assert.deepEqual(versionProblems(dir), []);
+  for (const spec of ['file:./old-ui', 'link:./old-ui', 'file:../../runtime', 'file:/packages/ui', 'file://packages/ui', 'file:~/packages/ui', 'file:C:/packages/ui', 'file:..\\..\\ui', 'file:']) {
+    manifest.dependencies['@luxel-framework/ui'] = spec;
+    writeFileSync(join(dir, path), JSON.stringify(manifest));
+    assert.ok(versionProblems(dir).includes(`${path}: dependencies["@luxel-framework/ui"] = ${JSON.stringify(spec)} is a local directory that is not packages/ui`), `${spec}\n${versionProblems(dir).join('\n')}`);
+  }
+});
+
+test('a lockfile record key or link target outside the repository is a finding (review A2q)', (t) => {
+  for (const target of ['/packages/ui', '../../elsewhere/ui', '~/ui', 'C:/ui', 'packages\\ui']) {
+    const dir = releaseTree(t);
+    const path = join(dir, 'package-lock.json');
+    const lock = JSON.parse(readFileSync(path, 'utf8'));
+    lock.packages[target] = { ...lock.packages['packages/ui'] };
+    lock.packages['node_modules/@luxel-framework/ui'] = { link: true, resolved: target };
+    writeFileSync(path, JSON.stringify(lock));
+    const found = versionProblems(dir);
+    assert.ok(found.includes(`package-lock.json: "${target}" is not a path inside the repository`), `${target}\n${found.join('\n')}`);
+    assert.ok(found.includes(`package-lock.json: "node_modules/@luxel-framework/ui" (@luxel-framework/ui) is a link to ${JSON.stringify(target)}, which is not a path inside the repository`), `${target}\n${found.join('\n')}`);
+  }
+});
+
+test('an npm alias of one of the ten in a manifest is held to the release version (review A2q)', (t) => {
+  const dir = releaseTree(t);
+  const path = 'packages/create-luxel/template/package.json';
+  const manifest = JSON.parse(readFileSync(join(dir, path), 'utf8'));
+  // The control: an alias at exactly the release.
+  manifest.dependencies['ui-compat'] = 'npm:@luxel-framework/ui@9.9.9-test.1';
+  writeFileSync(join(dir, path), JSON.stringify(manifest));
+  assert.deepEqual(versionProblems(dir), []);
+  for (const [spec, reason] of [
+    ['npm:@luxel-framework/ui@1.0.0', 'must be exactly 9.9.9-test.1'],
+    ['npm:@luxel-framework/ui', 'names no version'],
+    ['npm:create-luxel@^1.0.0', 'must be exactly 9.9.9-test.1'],
+  ]) {
+    manifest.dependencies['ui-compat'] = spec;
+    writeFileSync(join(dir, path), JSON.stringify(manifest));
+    const name = spec.slice(4).replace(/@[^@]*$/, '').replace(/^npm:/, '') || spec;
+    const found = versionProblems(dir);
+    assert.ok(found.some((f) => f.startsWith(`${path}: dependencies["ui-compat"] = ${JSON.stringify(spec)} (an alias of `) && f.endsWith(reason)), `${spec} ${name}\n${found.join('\n')}`);
+  }
 });

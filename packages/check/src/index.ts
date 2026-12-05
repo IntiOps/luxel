@@ -22,7 +22,9 @@ export {
   SVG_ELEMENTS,
 } from './markup.js';
 export { checkProject, type ProjectReport } from './project.js';
+export { type CheckedIdentityConfig, checkIdentityConfig, DEFAULT_IDENTITY_JWT_ALGORITHMS, IDENTITY_CONFIG_FIELDS, IDENTITY_JWT_ALGORITHMS, IDENTITY_TOKEN_HEADER_NAMES, type IdentityJwtAlgorithm, type IdentityTokenHeaderName, isGatewaySignOutPath, isIdentityJwtAlgorithm } from './identity-config.js';
 export { DEFAULT_INLINE_BUDGET, fitsInline, type InlineBudget, type InlineMeasure, inlineBudget, inlineSize } from './css-budget.js';
 export { checkHandlerText, checkReadHandlers, checkSignInLimits, checkStaticLoads, checkStaticLoadText, eventRefs, viewRefs } from './read-check.js';
 export { checkSurface, projectSurface, type Surface, type SurfaceCheck, type SurfaceComponent, type SurfaceContext, type SurfaceContractView, type SurfaceStyle, surfaceViewId } from './surface.js';
 export { linkHref, linkProblems, MAX_ROUTE_PATH, ROUTE_PATH, type ResolvedRoute, type RouteConfig, type RouteDecl, type RouteEntry, type RouteProblem, type RouteTable, readRoutes, resolveRoute, routePathProblem, routeTable } from './routes.js';
+export { BUNDLED_SESSION_STORE_KINDS, identitySessionStoreRefusal, identityStreamRefusal, SUPPORT_MATRIX_CODES, type StreamSettings, type SupportMatrixCode, type SupportMatrixRefusal } from './support-matrix.js';

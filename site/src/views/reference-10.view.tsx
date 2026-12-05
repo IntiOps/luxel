@@ -29,157 +29,204 @@ export default function Reference10() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"StoreSessions"}</Text>
-              <Text id="t-6" as="td">{"interface"}</Text>
+              <Text id="t-5" as="td">{"PROVENANCE_FILE"}</Text>
+              <Text id="t-6" as="td">{"const"}</Text>
               <Text id="t-7" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-8" as="td">{"SurfaceStore"}</Text>
+              <Text id="t-8" as="td">{"ProvenanceKey"}</Text>
               <Text id="t-9" as="td">{"interface"}</Text>
               <Text id="t-10" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-11" as="td">{"TextNormalization"}</Text>
-              <Text id="t-12" as="td">{"type"}</Text>
+              <Text id="t-11" as="td">{"RateLimiter"}</Text>
+              <Text id="t-12" as="td">{"interface"}</Text>
               <Stack as="td">
-                <Text id="t-13" as="span">{"Sprint 12 (red team RT-13): text normalization of an input. Zero-width characters (U+200B–U+200D, U+2060, U+FEFF) and control characters other than tab and line breaks are removed, then the text is put in Unicode normal form NFC or NFKC "}</Text>
-                <Text id="t-14" as="span">{"(NFKC also folds look-alike compatibility forms such as full-width letters). Applied by the gateway before the sign-in limits and before any adapter. /"}</Text>
+                <Text id="t-13" as="span">{"Sprint 9 (ADR-040): the rate-limit contract. shared is true when every node takes from the same buckets (the limit is global, not per node); @luxel-framework/postgres has one. Keys never carry a secret (the gateway passes a hash of the "}</Text>
+                <Text id="t-14" as="span">{"session). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-15" as="td">{"verifyFormToken"}</Text>
-              <Text id="t-16" as="td">{"function"}</Text>
+              <Text id="t-15" as="td">{"RateLimitOptions"}</Text>
+              <Text id="t-16" as="td">{"interface"}</Text>
               <Text id="t-17" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-18" as="td">{"VerifyResult"}</Text>
+              <Text id="t-18" as="td">{"RateLimitResult"}</Text>
               <Text id="t-19" as="td">{"type"}</Text>
               <Text id="t-20" as="td">{"—"}</Text>
             </Stack>
-          </Stack>
-        </Stack>
-        <Stack as="table" className="table">
-          <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-21" as="th">{"Export"}</Text>
-              <Text id="t-22" as="th">{"Kind"}</Text>
-              <Text id="t-23" as="th">{"Description"}</Text>
+              <Text id="t-21" as="td">{"readBody"}</Text>
+              <Text id="t-22" as="td">{"function"}</Text>
+              <Text id="t-23" as="td">{"Reads at most limit bytes; never buffers more than that. */"}</Text>
             </Stack>
-          </Stack>
-          <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-24" as="td">{"verifySignature"}</Text>
+              <Text id="t-24" as="td">{"readHostConfig"}</Text>
               <Text id="t-25" as="td">{"function"}</Text>
-              <Text id="t-26" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-27" as="td">{"verifyViewToken"}</Text>
-              <Text id="t-28" as="td">{"function"}</Text>
-              <Text id="t-29" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-30" as="td">{"ViewAdapter"}</Text>
-              <Text id="t-31" as="td">{"interface"}</Text>
-              <Text id="t-32" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-33" as="td">{"ViewEvent"}</Text>
-              <Text id="t-34" as="td">{"interface"}</Text>
-              <Text id="t-35" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-36" as="td">{"ViewEventResult"}</Text>
-              <Text id="t-37" as="td">{"type"}</Text>
-              <Text id="t-38" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-39" as="td">{"ViewKey"}</Text>
-              <Text id="t-40" as="td">{"interface"}</Text>
-              <Text id="t-41" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-42" as="td">{"ViewTokenClaims"}</Text>
-              <Text id="t-43" as="td">{"interface"}</Text>
-              <Text id="t-44" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-45" as="td">{"wireView"}</Text>
-              <Text id="t-46" as="td">{"const"}</Text>
-              <Text id="t-47" as="td">{"What the decoder needs from a manifest. */"}</Text>
+              <Text id="t-26" as="td">{"Throws on anything unexpected: a host that cannot validate its app must not start. */"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-48" as="h2" className="h2">{"@luxel-framework/postgres"}</Text>
-        <Text id="t-49" as="p">{"Shared stores for several nodes."}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-50" as="th">{"Export"}</Text>
-              <Text id="t-51" as="th">{"Kind"}</Text>
-              <Text id="t-52" as="th">{"Description"}</Text>
+              <Text id="t-27" as="th">{"Export"}</Text>
+              <Text id="t-28" as="th">{"Kind"}</Text>
+              <Text id="t-29" as="th">{"Description"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-53" as="td">{"createPgRateLimiter"}</Text>
-              <Text id="t-54" as="td">{"function"}</Text>
+              <Text id="t-30" as="td">{"readIdentityToken"}</Text>
+              <Text id="t-31" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-55" as="span">{"Token buckets shared by every node. One statement per take: the bucket is refilled for the time elapsed, capped at the capacity, and a token is taken only if one is there; the row lock of the upsert serialises concurrent takes of one key "}</Text>
-                <Text id="t-56" as="span">{"across nodes. /"}</Text>
+                <Text id="t-32" as="span">{"The token in the configured header: absent (no header), or present. A present header that does not hold one well-formed token (another scheme, two values joined, empty, the field sent twice) gives token: null, which is refused like an "}</Text>
+                <Text id="t-33" as="span">{"invalid token: a gateway that sends the header always sends one token in it. Node keeps only the first of two Authorization fields, so the raw fields are counted. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-57" as="td">{"createPgReplayGuard"}</Text>
-              <Text id="t-58" as="td">{"function"}</Text>
+              <Text id="t-34" as="td">{"readSessionCookie"}</Text>
+              <Text id="t-35" as="td">{"function"}</Text>
+              <Text id="t-36" as="td">{"The session id the Cookie header names, or null (only a well-formed id is returned). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-37" as="td">{"redact"}</Text>
+              <Text id="t-38" as="td">{"function"}</Text>
+              <Text id="t-39" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-40" as="td">{"renderBootPage"}</Text>
+              <Text id="t-41" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-59" as="span">{"Sprint 10 (ADR-046): spends a key once across every node. One statement per claim: the insert wins, or the existing row is replaced only when it has expired. Expired rows are swept now and then. The key is a hash of the token's nonce, never "}</Text>
-                <Text id="t-60" as="span">{"the token. /"}</Text>
+                <Text id="t-42" as="span">{"Fills a page shell's placeholders: {{luxel:styles}} (head), {{luxel:context}} (content), {{luxel:runtime}} (end of body). filled (slot projection): each mounted view's filled template and resume block, written inside its context element; "}</Text>
+                <Text id="t-43" as="span">{"then the page carries what the first paint needs (content, per-view CSS) before anything else. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-61" as="td">{"createPgRevocationList"}</Text>
-              <Text id="t-62" as="td">{"function"}</Text>
-              <Text id="t-63" as="td">{"Sprint 11 (H-PROVENANCE, ADR-048): revoked builds, shared by every node. A row per digest; rows are never removed by the framework (a revoked build stays revoked). /"}</Text>
+              <Text id="t-44" as="td">{"RenderedPage"}</Text>
+              <Text id="t-45" as="td">{"interface"}</Text>
+              <Text id="t-46" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-64" as="td">{"createPgSessionStore"}</Text>
-              <Text id="t-65" as="td">{"function"}</Text>
-              <Text id="t-66" as="td">{"—"}</Text>
+              <Text id="t-47" as="td">{"renderSurfacePage"}</Text>
+              <Text id="t-48" as="td">{"function"}</Text>
+              <Text id="t-49" as="td">{"The page of a dynamic surface: one context, a page the server did not fill (the dynamic module projects it from the manifest), the app's global stylesheets. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-67" as="td">{"PgPoolLike"}</Text>
-              <Text id="t-68" as="td">{"interface"}</Text>
-              <Text id="t-69" as="td">{"—"}</Text>
+              <Text id="t-50" as="td">{"ReplayGuard"}</Text>
+              <Text id="t-51" as="td">{"interface"}</Text>
+              <Stack as="td">
+                <Text id="t-52" as="span">{"Spends a single-use value once. The static views' form tokens are stored nowhere when they are issued; when one is USED its nonce is claimed here until the token would expire, so the same token is refused a second time. shared is true when "}</Text>
+                <Text id="t-53" as="span">{"every node claims in the same place (several nodes need it; @luxel-framework/postgres has one). Keys are hashes, never the token. /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-70" as="td">{"PgQueryable"}</Text>
-              <Text id="t-71" as="td">{"interface"}</Text>
-              <Text id="t-72" as="td">{"—"}</Text>
+              <Text id="t-54" as="td">{"RequestIdentity"}</Text>
+              <Text id="t-55" as="td">{"interface"}</Text>
+              <Stack as="td">
+                <Text id="t-56" as="span">{"Sprint 13.5 (ADR-065): what a handler reads about the gateway's identity for the request it serves: the token's subject, its email claim when it is a string, the raw token as the gateway forwarded it (so the app can call its own backends "}</Text>
+                <Text id="t-57" as="span">{"with it) and every verified claim (locale, groups… are given, never enforced by Luxel). It comes from the token of each request, so it is always the token the gateway forwards now (a renewed one included), and it is never stored. The app "}</Text>
+                <Text id="t-58" as="span">{"must never put the token in a zone, a page, a URL or a log. /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-73" as="td">{"PgRateLimiterOptions"}</Text>
-              <Text id="t-74" as="td">{"interface"}</Text>
-              <Text id="t-75" as="td">{"—"}</Text>
+              <Text id="t-59" as="td">{"ResolvedIdentityConfig"}</Text>
+              <Text id="t-60" as="td">{"interface"}</Text>
+              <Text id="t-61" as="td">{"The configuration with its defaults applied and every list normalized. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-76" as="td">{"PgReplayGuardOptions"}</Text>
+              <Text id="t-62" as="td">{"ResolveOptions"}</Text>
+              <Text id="t-63" as="td">{"interface"}</Text>
+              <Text id="t-64" as="td">{"How a session is read (SessionStore.resolve). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-65" as="td">{"responseHoldsRequestSecret"}</Text>
+              <Text id="t-66" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-67" as="span">{"S1r (ADR-065 §23): the scan sendDynamic makes, on its own: whether a response's body or an app-supplied header holds the request's credential. Callers that admit a held open run it FIRST (scan, then the credential check, then the admission "}</Text>
+                <Text id="t-68" as="span">{"and its cookie, then the write): a response refused by the scan never admits. /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-69" as="td">{"ResumeBlock"}</Text>
+              <Text id="t-70" as="td">{"interface"}</Text>
+              <Text id="t-71" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-72" as="td">{"RevocationList"}</Text>
+              <Text id="t-73" as="td">{"interface"}</Text>
+              <Stack as="td">
+                <Text id="t-74" as="span">{"Sprint 11 (H-PROVENANCE, ADR-048): builds an operator has revoked, by build digest (sha256 of the signed provenance, hex). A host whose own build is listed stops serving (503 on every request, /healthz included) within one poll; shared is "}</Text>
+                <Text id="t-75" as="span">{"true when every node reads the same list (several nodes need it in production; @luxel-framework/postgres has one). /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-76" as="td">{"RunningHost"}</Text>
               <Text id="t-77" as="td">{"interface"}</Text>
               <Text id="t-78" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-79" as="td">{"PgRevocationListOptions"}</Text>
+              <Text id="t-79" as="td">{"SbomComponent"}</Text>
               <Text id="t-80" as="td">{"interface"}</Text>
               <Text id="t-81" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-82" as="td">{"PgSessionStoreOptions"}</Text>
-              <Text id="t-83" as="td">{"interface"}</Text>
-              <Text id="t-84" as="td">{"—"}</Text>
+              <Text id="t-82" as="td">{"sbomFromLock"}</Text>
+              <Text id="t-83" as="td">{"function"}</Text>
+              <Text id="t-84" as="td">{"The app's dependencies from its package-lock.json (name, version, integrity), sorted. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-85" as="td">{"scriptJson"}</Text>
+              <Text id="t-86" as="td">{"function"}</Text>
+              <Text id="t-87" as="td">{"JSON for a ‹script type=\"application/json\"> data block: nothing in it can close the element. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-88" as="td">{"scrubFields"}</Text>
+              <Text id="t-89" as="td">{"function"}</Text>
+              <Text id="t-90" as="td">{"The fields of a log entry, scrubbed: the same keys in the same order (an undefined value kept as it is); only string values change, and only when they hold a secret. A logger receives the shape it would have received. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-91" as="td">{"scrubForLog"}</Text>
+              <Text id="t-92" as="td">{"function"}</Text>
+              <Text id="t-93" as="td">{"A text as it may be logged: the current request's secrets and anything JWT-shaped replaced. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-94" as="td">{"securityHeaders"}</Text>
+              <Text id="t-95" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-96" as="span">{"Full set, for documents (pages) and static files. CLAUDE.md decision 13, as amended by decision 15: script-src lists only the hashes of the runtime modules (and the import map) the page may run; style-src adds the hash of the page's inline "}</Text>
+                <Text id="t-97" as="span">{"per-view CSS when there is one. Trusted Types are required and no policy may be created. Everything else is closed. /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-98" as="td">{"sendDynamic"}</Text>
+              <Text id="t-99" as="td">{"function"}</Text>
+              <Text id="t-100" as="td">{"Any per-request body (JSON, filled pages): no-store by default, compressed with the rule above. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-101" as="td">{"sendJson"}</Text>
+              <Text id="t-102" as="td">{"function"}</Text>
+              <Text id="t-103" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-104" as="td">{"servedHashes"}</Text>
+              <Text id="t-105" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-106" as="span">{"Sprint 11 (ADR-048): the sha256 of every byte the host serves as a public file: runtime modules, assets (templates, slot maps, stylesheets), manifests as served, and the static pages (static:‹variant>/‹view>). Filled private pages are not "}</Text>
+                <Text id="t-107" as="span">{"artifacts (their template is). /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-108" as="td">{"SESSION_CLOSE_ATTEMPTS"}</Text>
+              <Text id="t-109" as="td">{"const"}</Text>
+              <Text id="t-110" as="td">{"How often the store is asked to close an existing session before the request fails closed (ADR-065 §13). */"}</Text>
             </Stack>
           </Stack>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="reference-9" className="nav-link">{"Previous: API reference (part 9)"}</Link>
+          <Link id="part-next" to="reference-11" className="nav-link">{"Next: API reference (part 11)"}</Link>
         </Stack>
       </Stack>
       <Stack as="footer" className="site-footer">

@@ -123,7 +123,7 @@ export async function startCluster({ listen, env, nodes = 3, tls = false, nodePo
   const launch = (i, extra = {}) => {
     const node = list[i] ?? { port: nodePortBase + i * 1000, requests: 0 };
     node.child = startNode({ port: node.port, config, env: { ...clusterEnv, ...extra }, cpus: cpuSets[i % cpuSets.length], onLine: (line) => {
-        if (line.startsWith('{"access"')) node.requests += 1;
+        if (line.includes('"msg":"luxel.access"')) node.requests += 1;
       },
     });
     list[i] = node;

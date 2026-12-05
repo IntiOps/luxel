@@ -288,6 +288,50 @@ export interface Session {
   readonly roles?: readonly string[];
   /** Sprint 12.3 (D7): the name the sign-in gave (`ctx.signIn({ displayName })`), if any. Text to show, not an identity. */
   readonly displayName?: string;
+  /**
+   * Sprint 13.5 (ADR-065, luxel-host under `identity.mode: "gateway-jwt"`): the verified gateway token of the request
+   * being served: `subject`, `email` (when the token has one), the raw `token` (to call the app's own backends with
+   * it) and every verified claim. Absent without a valid token. Never put the token in a state value, a page, a URL
+   * or a log.
+   */
+  readonly identity?: RequestIdentity;
+}
+
+/** Sprint 13.5 (ADR-065): the verified token of the request (structural copy of @luxel-framework/gateway's type). */
+export interface RequestIdentity {
+  readonly subject: string;
+  readonly email?: string;
+  readonly token: string;
+  readonly claims: Readonly<Record<string, unknown>>;
+}
+
+/** S1m (ADR-065 §18): anything shaped like a JWT (a base64url JSON header, two dots). */
+const JWT_SHAPE = /eyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]*/;
+
+/**
+ * S1m (ADR-065 §18): whether a text holds a credential: the request's gateway token (whole, or any of its segments of
+ * 16 characters or more) or anything JWT-shaped. An event's result is checked before the event store keeps it (a
+ * stored answer is given back on replay, possibly to a request with a renewed token), and a replayed one again.
+ */
+function holdsCredential(text: string, token?: string): boolean {
+  if (JWT_SHAPE.test(text)) return true;
+  if (!token) return false;
+  if (token.length >= 16 && text.includes(token)) return true;
+  return token.split('.').some((part) => part.length >= 16 && text.includes(part));
+}
+
+/** The result of an event held a credential: it is neither stored nor sent (the transaction rolls back). */
+class CredentialInResult extends Error {
+  constructor(where: 'result' | 'replay') {
+    super(where === 'result' ? 'the event result held a credential: it was not stored (the transaction rolled back) and is not sent' : 'a stored event result held a credential: it is not given back');
+    this.name = 'CredentialInResult';
+  }
+}
+
+/** Sprint 13.5 (ADR-065): a session copy for a handler, with the request's identity when it has one (not enumerable). */
+export function withRequestIdentity<S extends object>(copy: S, identity: RequestIdentity | undefined): S {
+  if (identity !== undefined) Object.defineProperty(copy, 'identity', { value: identity, enumerable: false });
+  return copy;
 }
 
 interface ContextBase<V extends ViewSpec, Tx> {
@@ -645,7 +689,22 @@ export interface EventStore<Tx = unknown> {
    * attempted through `tx` fails and changes nothing.
    */
   read<T>(scope: Scope, work: (tx: Tx) => Promise<T>, options?: { snapshot?: boolean; readOnly?: boolean }): Promise<T>;
-  write(scope: Scope & { eventId: string; requestHash: string }, work: (tx: Tx) => Promise<StoredResult>): Promise<WriteOutcome>;
+  /**
+   * S1q (ADR-067): `options.beforeCommit`, when given, is called by a store that declares `callsBeforeCommit` with the
+   * write's own transaction, immediately before COMMIT and after every write of its own (the stored result included),
+   * with nothing awaited between it and the COMMIT. If it throws, the store rolls back and the error goes on. A
+   * store that does not declare it may ignore it (behaviour unchanged).
+   */
+  write(scope: Scope & { eventId: string; requestHash: string }, work: (tx: Tx) => Promise<StoredResult>, options?: { beforeCommit?: (tx: Tx) => Promise<void> }): Promise<WriteOutcome>;
+  /** S1q (ADR-067): the store calls `write`'s `options.beforeCommit` as its last statement before COMMIT. */
+  readonly callsBeforeCommit?: boolean;
+}
+
+/** Sprint 13.5 (S1 review round 2): thrown inside an event's transaction when its session closed (rolls it back). */
+class SessionClosed extends Error {
+  constructor() {
+    super('the session closed before the handler ran');
+  }
 }
 
 /** An in-memory EventStore with the same contract, for unit tests only (decision 12). */
@@ -662,13 +721,16 @@ export function createMemoryEventStore(): EventStore<null> & { claims: Map<strin
   };
   return {
     claims,
+    callsBeforeCommit: true,
     read: (_scope, work) => serial(() => work(null)),
-    write: (scope, work) =>
+    write: (scope, work, options) =>
       serial(async () => {
         const id = `${scope.viewId}|${scope.userId}|${scope.eventId}`;
         const known = claims.get(id);
         if (known) return known.hash === scope.requestHash ? { kind: 'done' as const, result: known.result, replayed: true } : { kind: 'mismatch' as const };
         const result = await work(null);
+        // S1q (ADR-067): the last statement before the "commit" (the claim being kept).
+        if (options?.beforeCommit) await options.beforeCommit(null);
         claims.set(id, { hash: scope.requestHash, result });
         return { kind: 'done' as const, result, replayed: false };
       }),
@@ -762,7 +824,7 @@ export interface ServerViewContract {
   load?: PolicyContract | null;
 }
 
-type AdapterSession = { id: string; userId: string | null; csrfToken: string; roles?: readonly string[]; displayName?: string };
+type AdapterSession = { id: string; userId: string | null; csrfToken: string; roles?: readonly string[]; displayName?: string; identity?: RequestIdentity };
 
 /** The gateway's ViewAdapter shape (kept structural: @luxel-framework/server does not depend on the gateway). */
 export interface ServerViewAdapter {
@@ -773,7 +835,7 @@ export interface ServerViewAdapter {
   mayLoad?(session: AdapterSession): boolean;
   handleEvent(
     session: AdapterSession,
-    event: { event: string; eventId?: string; stateVersion: number; payload: Record<string, string | number | boolean | string[][]>; param?: string; throttled?: true },
+    event: { event: string; eventId?: string; stateVersion: number; payload: Record<string, string | number | boolean | string[][]>; param?: string; throttled?: true; sessionLive?: (tx?: unknown, options?: { readOnly?: boolean }) => Promise<boolean>; noSignIn?: true },
   ): Promise<
     | { ok: true; stateVersion: number; ops: SourceOp[]; replayed: boolean; navigate?: string; signIn?: SignInPrincipal; endSession?: true }
     | { ok: false; code: ErrorCode; message: TextValue; recovery: 'none' | 'refresh'; stateVersion?: number }
@@ -1136,7 +1198,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
       const variant = `${key}.${plurals.select(count)}`;
       return { message: contract.messages && Object.hasOwn(contract.messages, variant) ? variant : `${key}.other`, args };
     };
-    const contextBase = (session: AdapterSession, tx: unknown) => ({ session: { id: session.id, userId: session.userId, ...(session.roles ? { roles: session.roles } : {}), ...(session.displayName ? { displayName: session.displayName } : {}) }, tx, lang, message: messageFn, plural: pluralFn });
+    const contextBase = (session: AdapterSession, tx: unknown) => ({ session: withRequestIdentity({ id: session.id, userId: session.userId, ...(session.roles ? { roles: session.roles } : {}), ...(session.displayName ? { displayName: session.displayName } : {}) }, session.identity), tx, lang, message: messageFn, plural: pluralFn });
     const allowedBy = (policy: PolicyContract | null | undefined, session: AdapterSession): boolean => {
       // Deny by default (Sprint 7): no policy, no roles, or none of the session's.
       if (!policy) return false;
@@ -1262,7 +1324,35 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
         // An id outside the session's scope is answered exactly like an id that does not exist: a
         // generic VALIDATION, which says nothing of other scopes (a missing role is FORBIDDEN).
         const outOfScope: StoredResult = { ok: false, code: 'VALIDATION', message: framework('invalid') };
+        // S1 review round 7: with gateway identity the session is asked as the transaction's last step for EVERY
+        // outcome (a refusal such as STATE_CONFLICT is stored under the event id too), besides right before the
+        // handler. Closed: rolled back, nothing stored, UNAUTHENTICATED.
+        // S1q (ADR-067): a write to a store that calls `beforeCommit` has its last session check there, after the
+        // store's own writes and immediately before COMMIT; a read (nothing commits) and any other store keep it as
+        // the last step of the work. S1q (finding 5): a read's handle may be READ ONLY, so its check takes no lock.
+        const sessionLive = event.sessionLive;
+        // S1r (ADR-065 §23, ADR-067): with gateway identity (an event that carries a session check) the store must call
+        // the last check before COMMIT; one that does not declare it is refused before anything runs.
+        if (sessionLive && spec.policy?.effect !== 'read' && options.store.callsBeforeCommit !== true) {
+          throw new Error('event store: gateway identity needs an event store that declares callsBeforeCommit (ADR-067)');
+        }
+        let commitChecked = false;
+        const commitCheck =
+          sessionLive && options.store.callsBeforeCommit
+            ? async (tx: unknown) => {
+                if (!(await sessionLive(tx))) throw new SessionClosed();
+                commitChecked = true;
+              }
+            : undefined;
+        const liveIn = (tx: unknown, write: boolean) => (sessionLive ? sessionLive(tx, write ? {} : { readOnly: true }) : Promise.resolve(true));
         const run = async (tx: unknown, write: boolean): Promise<StoredResult> => {
+          const outcome = await runIn(tx, write);
+          // S1p (ADR-065 §21): the event's transaction is given, so a session store on the same database checks the
+          // session inside it with the row locked (no close or revocation can commit before this transaction ends).
+          if (!(write && commitCheck) && !(await liveIn(tx, write))) throw new SessionClosed();
+          return outcome;
+        };
+        const runIn = async (tx: unknown, write: boolean): Promise<StoredResult> => {
           if (!(await scoped(tx))) return outOfScope;
           const lockCtx = { session: { id: session.id, userId: session.userId }, tx, param: event.param, input, seen: event.stateVersion };
           if (write && definition.lock) {
@@ -1284,10 +1374,17 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           };
           // Sprint 12 (LUXEL-E055 at run time): reading a read's event id fails loudly instead of giving undefined.
           const handlerCtx = write ? ctx : withoutEventId(ctx, `${viewId}/${event.event}`);
+          // Sprint 13.5 (S1 review round 2): with gateway identity, the session is asked last, here, inside
+          // the transaction and right before the handler. Closed: the transaction rolls back (nothing is
+          // stored under the event id) and the event is UNAUTHENTICATED.
+          if (!(await liveIn(tx, write))) throw new SessionClosed();
           const returned = await definition.handler(input, handlerCtx as unknown as EventContext<ViewSpec, string, unknown>);
           if (REJECTION in returned) return { ok: false, ...returned[REJECTION] };
           if (!(CHANGES in returned)) throw new Error(`defineEvent ${viewId}/${event.event}: the handler must return ctx changes or ctx.reject()`);
           const list = returned[CHANGES];
+          // S1 review round 4: a sign-in the host does not give (gateway identity) fails here, inside the
+          // transaction, so nothing the handler wrote is committed (the event answers 500, as before).
+          if (event.noSignIn && list.some((c) => c.kind === 'signIn')) throw new Error(`defineEvent ${viewId}/${event.event}: ctx.signIn is not available with identity.mode "gateway-jwt" (the gateway's verified token is the identity)`);
           // Sprint 12.3 (C14): the bound on what the answer leaves. A list the answer gives whole, or
           // that this event carried as its rows input (form rows the browser holds), is counted exactly
           // from the request and the answer. For an insert into any other list, the server does not hold
@@ -1305,19 +1402,42 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           return { ok: true, changes: list, version };
         };
         const scope = { viewId: scopeView, userId: session.userId ?? anonymousScope(session.id) };
+        // S1m (ADR-065 §18): the result is checked for a credential inside the transaction, before the store keeps it.
+        // S1n (ADR-065 §19): only for a session carrying a gateway identity (gateway-jwt on); without it the event is
+        // unchanged (an app may show a sample JWT).
+        const requestToken = (session as { identity?: RequestIdentity }).identity?.token;
+        const checked = async (tx: Parameters<typeof run>[0], write: boolean) => {
+          const value = await run(tx, write);
+          if (requestToken !== undefined && holdsCredential(JSON.stringify(value), requestToken)) throw new CredentialInResult('result');
+          return value;
+        };
         let result: StoredResult;
         let replayed = false;
-        if (spec.policy?.effect === 'read') {
-          result = await options.store.read(scope, (tx) => run(tx, false), { readOnly: true });
-        } else if (!event.eventId) {
-          // The decoder never lets a write through without an id; a hand-built call could.
-          return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
-        } else {
-          const requestHash = createHash('sha256').update(JSON.stringify([event.event, names.map((n) => event.payload[n]), event.param ?? null, event.stateVersion])).digest('base64url');
-          const outcome = await options.store.write({ ...scope, eventId: event.eventId, requestHash }, (tx) => run(tx, true));
-          if (outcome.kind === 'mismatch') return { ok: false, code: 'IDEMPOTENCY_MISMATCH', message: framework('mismatch'), recovery: 'none' };
-          result = outcome.result;
-          replayed = outcome.replayed;
+        try {
+          if (spec.policy?.effect === 'read') {
+            result = await options.store.read(scope, (tx) => checked(tx, false), { readOnly: true });
+          } else if (!event.eventId) {
+            // The decoder never lets a write through without an id; a hand-built call could.
+            return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
+          } else {
+            const requestHash = createHash('sha256').update(JSON.stringify([event.event, names.map((n) => event.payload[n]), event.param ?? null, event.stateVersion])).digest('base64url');
+            const outcome = await options.store.write({ ...scope, eventId: event.eventId, requestHash }, (tx) => checked(tx, true), commitCheck ? { beforeCommit: commitCheck } : undefined);
+            // S1q (ADR-067): a store that declares the hook and committed without calling it broke its contract; nothing
+            // of this answer leaves (500). It cannot undo that commit.
+            if (commitCheck && outcome.kind === 'done' && !outcome.replayed && !commitChecked) throw new Error('event store: declares callsBeforeCommit but committed without calling beforeCommit');
+            if (outcome.kind === 'mismatch') return { ok: false, code: 'IDEMPOTENCY_MISMATCH', message: framework('mismatch'), recovery: 'none' };
+            result = outcome.result;
+            replayed = outcome.replayed;
+            // S1 review round 8: a replay runs nothing in the transaction, so the session is asked here, before the
+            // stored answer is given back.
+            if (replayed && event.sessionLive && !(await event.sessionLive())) throw new SessionClosed();
+            // S1m: a stored result holding anything JWT-shaped (kept before this guard existed, or by another writer)
+            // is not given back, whatever the current request's token is.
+            if (replayed && requestToken !== undefined && holdsCredential(JSON.stringify(result))) throw new CredentialInResult('replay');
+          }
+        } catch (error) {
+          if (error instanceof SessionClosed) return { ok: false, code: 'UNAUTHENTICATED', message: framework('forbidden'), recovery: 'none' };
+          throw error;
         }
         if (!result.ok) {
           if (result.code === 'STATE_CONFLICT') return { ok: false, code: 'STATE_CONFLICT', message: framework('conflict'), recovery: 'refresh', stateVersion: result.version };

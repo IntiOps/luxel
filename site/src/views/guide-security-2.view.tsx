@@ -32,9 +32,15 @@ export default function GuideSecurity2() {
           <Text id="t-7" as="li">{"It does not push. Data that changes on the server is polled."}</Text>
           <Text id="t-8" as="li">{"It does not keep user data in browser storage, so the browser cache cannot revalidate user data the way an ETag-based client can."}</Text>
           <Text id="t-9" as="li">{"It does not hydrate, and does not run components per request."}</Text>
-          <Text id="t-10" as="li">{"It is not certified or conformant with WCAG or OWASP, and it is not \"production ready\" by claim: nothing in the project proves it. Treat the deploy checklist as a checklist, not a guarantee."}</Text>
+          <Stack as="li">
+            <Text id="t-10" as="span">{"It does not log detail (0.2.0-alpha.1, ADR-065): framework lines carry fixed events and allowlisted fields only (route template, method, status, durations, codes); keep your own logger for more. Text your handlers put in a refusal reaches "}</Text>
+            <Text id="t-11" as="span">{"the client as written, unless it quotes the request's session id, its store key or token, or holds a run of 43+ base64url characters (the grammar of a bundled store's session id and store key, whatever its letters) or of 32+ with 2 digits "}</Text>
+            <Text id="t-12" as="span">{"or 4 capitals: that refusal becomes the generic 500; its code, recovery and numbers must be the protocol's (else the same 500). A short custom session id of another request is not detected (known gap). Start failures print "}</Text>
+            <Text id="t-13" as="span">{"startFailure(error): a HostStartError's text, else a code and a reference."}</Text>
+          </Stack>
+          <Text id="t-14" as="li">{"It is not certified or conformant with WCAG or OWASP, and it is not \"production ready\" by claim: nothing in the project proves it. Treat the deploy checklist as a checklist, not a guarantee."}</Text>
         </Stack>
-        <Text id="t-11" as="p">{"The full list of claims, each with its evidence and conditions, is in docs/claims.md."}</Text>
+        <Text id="t-15" as="p">{"The full list of claims, each with its evidence and conditions, is in docs/claims.md."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-security" className="nav-link">{"Previous: Security"}</Link>
         </Stack>

@@ -122,62 +122,62 @@ export default function Reference5() {
               <Text id="t-59" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-60" as="td">{"rowsHeld"}</Text>
-              <Text id="t-61" as="td">{"function"}</Text>
-              <Text id="t-62" as="td">{"The rows an event carried, per collection zone: a rows input is named after its collection (the compiler's rule), so the compiled manifest alone says which collection an event holds whole. /"}</Text>
+              <Text id="t-60" as="td">{"RequestIdentity"}</Text>
+              <Text id="t-61" as="td">{"interface"}</Text>
+              <Text id="t-62" as="td">{"Sprint 13.5 (ADR-065): the verified token of the request (structural copy of @luxel-framework/gateway's type). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-63" as="td">{"Scope"}</Text>
-              <Text id="t-64" as="td">{"interface"}</Text>
-              <Text id="t-65" as="td">{"—"}</Text>
+              <Text id="t-63" as="td">{"rowsHeld"}</Text>
+              <Text id="t-64" as="td">{"function"}</Text>
+              <Text id="t-65" as="td">{"The rows an event carried, per collection zone: a rows input is named after its collection (the compiler's rule), so the compiled manifest alone says which collection an event holds whole. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-66" as="td">{"ScopeFn"}</Text>
-              <Text id="t-67" as="td">{"type"}</Text>
+              <Text id="t-66" as="td">{"Scope"}</Text>
+              <Text id="t-67" as="td">{"interface"}</Text>
+              <Text id="t-68" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-69" as="td">{"ScopeFn"}</Text>
+              <Text id="t-70" as="td">{"type"}</Text>
               <Stack as="td">
-                <Text id="t-68" as="span">{"Object authorization (Sprint 7): for each resource kind the contract's refs name, the ids the session may use. Called with every id an event carries, inside its transaction (or connection, for a read); any id not returned refuses the event "}</Text>
-                <Text id="t-69" as="span">{"(VALIDATION with the generic message: the same answer for an id that does not exist and one of another scope). /"}</Text>
+                <Text id="t-71" as="span">{"Object authorization (Sprint 7): for each resource kind the contract's refs name, the ids the session may use. Called with every id an event carries, inside its transaction (or connection, for a read); any id not returned refuses the event "}</Text>
+                <Text id="t-72" as="span">{"(VALIDATION with the generic message: the same answer for an id that does not exist and one of another scope). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-70" as="td">{"screenDefinitions"}</Text>
-              <Text id="t-71" as="td">{"function"}</Text>
-              <Text id="t-72" as="td">{"Every definition of the app's screens: { ‹view id>: ‹the screen file's default export> }. */"}</Text>
+              <Text id="t-73" as="td">{"screenDefinitions"}</Text>
+              <Text id="t-74" as="td">{"function"}</Text>
+              <Text id="t-75" as="td">{"Every definition of the app's screens: { ‹view id>: ‹the screen file's default export> }. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-73" as="td">{"ServerColumnContract"}</Text>
-              <Text id="t-74" as="td">{"interface"}</Text>
-              <Text id="t-75" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-76" as="td">{"ServerFieldContract"}</Text>
+              <Text id="t-76" as="td">{"ServerColumnContract"}</Text>
               <Text id="t-77" as="td">{"interface"}</Text>
               <Text id="t-78" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-79" as="td">{"ServerRowContract"}</Text>
+              <Text id="t-79" as="td">{"ServerFieldContract"}</Text>
               <Text id="t-80" as="td">{"interface"}</Text>
               <Text id="t-81" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-82" as="td">{"ServerViewAdapter"}</Text>
+              <Text id="t-82" as="td">{"ServerRowContract"}</Text>
               <Text id="t-83" as="td">{"interface"}</Text>
-              <Text id="t-84" as="td">{"The gateway's ViewAdapter shape (kept structural: @luxel-framework/server does not depend on the gateway). */"}</Text>
+              <Text id="t-84" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-85" as="td">{"ServerViewContract"}</Text>
+              <Text id="t-85" as="td">{"ServerViewAdapter"}</Text>
               <Text id="t-86" as="td">{"interface"}</Text>
-              <Text id="t-87" as="td">{"The server-only contract the compiler writes (.luxel/events.json), per view. */"}</Text>
+              <Text id="t-87" as="td">{"The gateway's ViewAdapter shape (kept structural: @luxel-framework/server does not depend on the gateway). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-88" as="td">{"Session"}</Text>
+              <Text id="t-88" as="td">{"ServerViewContract"}</Text>
               <Text id="t-89" as="td">{"interface"}</Text>
-              <Text id="t-90" as="td">{"—"}</Text>
+              <Text id="t-90" as="td">{"The server-only contract the compiler writes (.luxel/events.json), per view. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-91" as="td">{"SignInPrincipal"}</Text>
+              <Text id="t-91" as="td">{"Session"}</Text>
               <Text id="t-92" as="td">{"interface"}</Text>
-              <Text id="t-93" as="td">{"Sprint 10: who signs in (the session store keeps it; the page never sees it). */"}</Text>
+              <Text id="t-93" as="td">{"—"}</Text>
             </Stack>
           </Stack>
         </Stack>
@@ -191,24 +191,21 @@ export default function Reference5() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-97" as="td">{"Snapshot"}</Text>
+              <Text id="t-97" as="td">{"SignInPrincipal"}</Text>
               <Text id="t-98" as="td">{"interface"}</Text>
-              <Text id="t-99" as="td">{"A load's answer (Sprint 7): the state and the version it was read with, from one statement. */"}</Text>
+              <Text id="t-99" as="td">{"Sprint 10: who signs in (the session store keeps it; the page never sees it). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-100" as="td">{"stateWithinBounds"}</Text>
-              <Text id="t-101" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-102" as="span">{"THE rule (one place, every adapter): a state never leaves the server with a collection over its declared bound. The gateway calls it on every state it is about to send or fill a page with, whoever wrote the adapter (defineLoad, a screen, or "}</Text>
-                <Text id="t-103" as="span">{"a hand-written one in bindings.views). /"}</Text>
-              </Stack>
+              <Text id="t-100" as="td">{"Snapshot"}</Text>
+              <Text id="t-101" as="td">{"interface"}</Text>
+              <Text id="t-102" as="td">{"A load's answer (Sprint 7): the state and the version it was read with, from one statement. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-104" as="td">{"StaticLoadContext"}</Text>
-              <Text id="t-105" as="td">{"type"}</Text>
+              <Text id="t-103" as="td">{"stateWithinBounds"}</Text>
+              <Text id="t-104" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-106" as="span">{"Sprint 11 (SEC-STATIC-REVIEW, ADR-049): the context of a STATIC view's load. It runs once, at start-up, and what it returns is shown to everyone: there is no session (no user, roles or scopes). Reading ctx.session throws; luxel build "}</Text>
-                <Text id="t-107" as="span">{"refuses a static load that reads it (LUXEL-E056). /"}</Text>
+                <Text id="t-105" as="span">{"THE rule (one place, every adapter): a state never leaves the server with a collection over its declared bound. The gateway calls it on every state it is about to send or fill a page with, whoever wrote the adapter (defineLoad, a screen, or "}</Text>
+                <Text id="t-106" as="span">{"a hand-written one in bindings.views). /"}</Text>
               </Stack>
             </Stack>
           </Stack>

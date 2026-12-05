@@ -1,6 +1,6 @@
 // Sprint 11 (H-MUTATION): the gateway's shared checks, exactly: security headers and CSP, Origin,
 // the body limit, the rate limiter's arithmetic, the replay guard, the client address behind a proxy,
-// token redaction, private answers, the revocation list.
+// private answers, the revocation list.
 import assert from 'node:assert/strict';
 import { createServer, request } from 'node:http';
 import { test } from 'node:test';
@@ -16,7 +16,6 @@ import {
   createRateLimiter,
   isSameOrigin,
   readBody,
-  redact,
   securityHeaders,
   sendDynamic,
 } from '../../../packages/gateway/dist/src/support.js';
@@ -149,29 +148,24 @@ test('replay guard: once per key until expiry; fails closed when full', () => {
   assert.equal(big.claim('over', 10, 1), false, 'the default bound is 100 000');
 });
 
-test('client address: the socket, or the last X-Forwarded-For entry only behind a trusted proxy', () => {
+test('client address: the socket, or the last X-Forwarded-For entry only behind a listed proxy', () => {
   assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4' }), false), '10.0.0.1');
-  assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4, 5.6.7.8' }), true), '5.6.7.8');
-  assert.equal(clientAddress(req({ 'x-forwarded-for': ['1.1.1.1', '2.2.2.2'] }), true), '2.2.2.2');
-  assert.equal(clientAddress(req({ 'x-forwarded-for': ' 2001:db8::1 ' }), true), '2001:db8::1');
-  assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4, evil<script>' }), true), '10.0.0.1');
-  assert.equal(clientAddress(req({ 'x-forwarded-for': '1' }), true), '10.0.0.1');
-  assert.equal(clientAddress(req({}), true), '10.0.0.1');
+  assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4, 5.6.7.8' }), '10.0.0.1'), '5.6.7.8');
+  assert.equal(clientAddress(req({ 'x-forwarded-for': ['1.1.1.1', '2.2.2.2'] }), '10.0.0.1'), '2.2.2.2');
+  assert.equal(clientAddress(req({ 'x-forwarded-for': ' 2001:db8::1 ' }), '10.0.0.1'), '2001:db8::1');
+  assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4, evil<script>' }), '10.0.0.1'), '10.0.0.1');
+  assert.equal(clientAddress(req({ 'x-forwarded-for': '1' }), '10.0.0.1'), '10.0.0.1');
+  assert.equal(clientAddress(req({}), '10.0.0.1'), '10.0.0.1');
   assert.equal(clientAddress({ headers: {}, socket: {} }, false), 'unknown');
   const before = process.env.LUXEL_TRUST_PROXY;
-  process.env.LUXEL_TRUST_PROXY = '1';
+  process.env.LUXEL_TRUST_PROXY = '10.0.0.1';
   assert.equal(clientAddress(req({ 'x-forwarded-for': '9.9.9.9' })), '9.9.9.9');
+  process.env.LUXEL_TRUST_PROXY = '1';
+  assert.equal(clientAddress(req({ 'x-forwarded-for': '9.9.9.9' })), '10.0.0.1', 'no trust-all value');
   process.env.LUXEL_TRUST_PROXY = '0';
   assert.equal(clientAddress(req({ 'x-forwarded-for': '9.9.9.9' })), '10.0.0.1');
   if (before === undefined) delete process.env.LUXEL_TRUST_PROXY;
   else process.env.LUXEL_TRUST_PROXY = before;
-});
-
-test('redact keeps a prefix and the length, never the token', () => {
-  assert.equal(redact('abcdefghij'), 'abcdef…(10)');
-  assert.equal(redact(''), undefined);
-  assert.equal(redact(null), undefined);
-  assert.equal(redact(undefined), undefined);
 });
 
 test('private answers: no-store by default, compressed from 1 KiB on 200 only, Vary merged', async () => {
@@ -248,8 +242,8 @@ test('the gaps the first mutation run showed: anchors, boundaries, early refusal
   assert.equal(g.claim('a', 100, 0), true);
   assert.equal(g.claim('b', 200, 100), true, 'at its expiry, the full guard makes room');
   // Client address anchors: a value with anything before or after an address is ignored.
-  assert.equal(clientAddress(req({ 'x-forwarded-for': 'x1.2.3.4' }), true), '10.0.0.1');
-  assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4!' }), true), '10.0.0.1');
+  assert.equal(clientAddress(req({ 'x-forwarded-for': 'x1.2.3.4' }), '10.0.0.1'), '10.0.0.1');
+  assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4!' }), '10.0.0.1'), '10.0.0.1');
   // Build digest anchors.
   assert.equal(BUILD_DIGEST.test(`x${'a'.repeat(64)}`), false);
   assert.equal(BUILD_DIGEST.test(`${'a'.repeat(64)}x`), false);
@@ -293,8 +287,8 @@ test('the gaps the first mutation run showed: anchors, boundaries, early refusal
   process.stdout.write = (l) => out.push(l) > 0;
   process.stderr.write = (l) => err.push(l) > 0;
   try {
-    jsonLogger('info', 'luxel.x', { a: 1 });
-    jsonLogger('warn', 'luxel.y', { b: 'two' });
+    jsonLogger('info', 'luxel.request', { status: 200 });
+    jsonLogger('warn', 'luxel.failure', { b: 'two', count: 2 });
     jsonLogger('error', 'luxel.z', {});
   } finally {
     process.stdout.write = o;
@@ -303,10 +297,11 @@ test('the gaps the first mutation run showed: anchors, boundaries, early refusal
   assert.equal(out.length, 1);
   assert.equal(err.length, 2);
   const first = JSON.parse(out[0]);
-  assert.deepEqual({ ...first, ts: 'T' }, { ts: 'T', level: 'info', msg: 'luxel.x', a: 1 });
+  assert.deepEqual({ ...first, ts: 'T' }, { ts: 'T', level: 'info', msg: 'luxel.request', status: 200 });
   assert.match(first.ts, /^\d{4}-\d\d-\d\dT/);
   assert.ok(out[0].endsWith('\n'));
-  assert.deepEqual({ ...JSON.parse(err[0]), ts: 'T' }, { ts: 'T', level: 'warn', msg: 'luxel.y', b: 'two' });
+  assert.deepEqual({ ...JSON.parse(err[0]), ts: 'T' }, { ts: 'T', level: 'warn', msg: 'luxel.failure', count: 2, dropped: 1 });
+  assert.equal(JSON.parse(err[1]).msg, 'luxel.log.invalid', 'an event outside the closed set');
 });
 
 test('Sprint 11 (RT-5): rate-limit address groups — IPv4 as is, IPv4-mapped as IPv4, IPv6 by /64', () => {

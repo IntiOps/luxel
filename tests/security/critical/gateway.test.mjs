@@ -332,7 +332,7 @@ async function staticLogin({ username = 'demo', password = 'pw', headers = {}, t
 }
 
 test('static form: Fetch Metadata and Origin both required, versions, the legacy header, the grammar', async () => {
-  process.env.LUXEL_TRUST_PROXY = '1';
+  process.env.LUXEL_TRUST_PROXY = '127.0.0.1,::1';
   const cases = [
     ['no Fetch Metadata', { headers: { 'Sec-Fetch-Site': null, 'Sec-Fetch-Mode': null, 'Sec-Fetch-Dest': null } }, 403, /navegador actual \(Fetch Metadata\)/],
     ['same-site', { headers: { 'Sec-Fetch-Site': 'same-site' } }, 403, /Origen no permitido/],

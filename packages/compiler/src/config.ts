@@ -161,6 +161,14 @@ export interface LuxelConfig {
    */
   locale?: { lang: string; currency: string };
   /**
+   * Sprint 13.5 (ADR-065): identity from a trusted gateway (Envoy Gateway with OIDC, oauth2-proxy,
+   * Cloudflare Access). luxel-host verifies the JWT the gateway forwards on every request that uses a
+   * session and binds the session to the token's subject; the bindings export `identityPrincipal`
+   * (claims → principal) and a `sessionStore`. Written into luxel.config.json as it is; luxel-host
+   * checks it field by field and refuses to start on an invalid one (docs/guide/behind-a-gateway.md).
+   */
+  identity?: GatewayJwtIdentityConfig;
+  /**
    * Sprint 7: the bases of several languages. The fixed texts of the views (titles, labels, static
    * text, placeholders, the contract's message templates) are extracted to
    * `<catalogs>/<source>.json`; each view in `views` is also built in each listed language from
@@ -177,6 +185,47 @@ export interface LuxelConfig {
     /** View → the languages it is also built in. */
     views: Record<string, string[]>;
   };
+}
+
+/**
+ * Sprint 13.5: `identity` in luxel.config. The same shape as `GatewayJwtIdentityConfig` of
+ * @luxel-framework/gateway (identity.ts), which validates it when luxel-host starts; repeated here
+ * because this module has no dependencies (it runs at build time).
+ */
+export interface GatewayJwtIdentityConfig {
+  mode: 'gateway-jwt';
+  /** The token's `iss`, exactly. */
+  issuer: string;
+  /** The token's `aud` must hold one of these (Keycloak access tokens often say "account"). */
+  audience?: string | string[];
+  /** The token's `azp`, the client id it was issued to, must be one of these. At least one of the two is required. */
+  authorizedParty?: string | string[];
+  /** The provider's key set (https; http only outside production). */
+  jwksUrl: string;
+  /** Default ["RS256", "ES256"]; never "none", never HS*. */
+  algorithms?: ('RS256' | 'RS384' | 'RS512' | 'PS256' | 'PS384' | 'PS512' | 'ES256' | 'ES384' | 'ES512')[];
+  /** Tolerance on exp, nbf and iat, in seconds (0–300). Default 30. */
+  clockSkewSeconds?: number;
+  /** Claims every token must carry. */
+  requiredClaims?: string[];
+  /** "authorization" (Bearer; default, Envoy), "x-forwarded-access-token" (oauth2-proxy), "cf-access-jwt-assertion" (Cloudflare Access). */
+  tokenHeader?: 'authorization' | 'x-forwarded-access-token' | 'cf-access-jwt-assertion';
+  /** How long a fetched key set is used, in seconds (60–86 400). Default 600. */
+  jwksCacheSeconds?: number;
+  /** The least time between two key-set fetches for an unknown `kid`, in seconds (1–3 600). Default 30. */
+  jwksMinRefreshSeconds?: number;
+  /**
+   * `jwksUrl` is a Kubernetes service address fetched over plain http inside the cluster, while `issuer` is the
+   * provider's public https address. Required for an http `jwksUrl` in production; only for a host ending in ".svc"
+   * or ".svc.cluster.local". Whoever can alter that traffic can sign in as anyone.
+   */
+  jwksHttpInCluster?: boolean;
+  /**
+   * Sprint 12.6 E5: the gateway's own sign-out path on this origin (Envoy Gateway's `logoutPath`, oauth2-proxy's
+   * "/oauth2/sign_out", Cloudflare Access's "/cdn-cgi/access/logout"). A `<Logout>` ends the Luxel session, then
+   * redirects there instead of to its public view. One plain absolute path: no scheme, host, query or fragment.
+   */
+  signOutPath?: string;
 }
 
 export function defineConfig(config: LuxelConfig): LuxelConfig {

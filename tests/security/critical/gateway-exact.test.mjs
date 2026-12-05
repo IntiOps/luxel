@@ -9,15 +9,18 @@ import { createHash } from 'node:crypto';
 import { createServer, request } from 'node:http';
 import { after, test } from 'node:test';
 import { ACCOUNT_DELAY_MAX_MS, createGateway, STATIC_SESSION } from '../../../packages/gateway/dist/src/gateway.js';
-import { createMemoryReplayGuard, redact } from '../../../packages/gateway/dist/src/support.js';
+import { createMemoryReplayGuard } from '../../../packages/gateway/dist/src/support.js';
 import { mintViewToken, parseViewKeys, sessionBinding, verifyViewToken } from '../../../packages/gateway/dist/src/view-token.js';
 import { PROTOCOL_VERSION } from '../../../packages/protocol/dist/src/index.js';
 
-process.env.LUXEL_TRUST_PROXY = '1';
+process.env.LUXEL_TRUST_PROXY = '127.0.0.1,::1';
 const keys = parseViewKeys(`g1:${Buffer.alloc(32, 7).toString('base64')}`);
 const EID = 'UYxlmyqh64e3Hycwz5NSjA';
 const JSON_TYPE = 'application/json; charset=utf-8';
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const UUID = /^r-[0-9a-f]{24}$/;
+const redact = () => 'never logged';
+const routeOf = (path) => (/^\/_luxel\/view\/[a-z][a-z0-9-]{0,62}$/.test(path) ? '/_luxel/view/:viewId' : path === '/_luxel/event' || path === '/_luxel/logout' ? path : 'unmatched');
+const line = ({ path, session, eventId, code, ...rest }) => ({ ...rest, route: routeOf(path), ...(code === undefined ? {} : { code }) });
 const hash = (label, value) => createHash('sha256').update(`${label}:${value}`).digest('base64url').slice(0, 22);
 
 const baseZones = [
@@ -192,7 +195,7 @@ async function staticSend(o, { body, from = `198.51.100.${(nextAddress++ % 250) 
   });
 }
 const lastLog = () => logs.at(-1);
-const failures = () => logs.filter(([, msg]) => msg === 'luxel.failure').map(([level, , f]) => ({ level, error: f.error, uuid: UUID.test(f.reqId), path: f.path }));
+const failures = () => logs.filter(([, msg]) => msg === 'luxel.failure').map(([level, , f]) => ({ level, error: f.error, uuid: UUID.test(f.reqId), route: f.route }));
 const INTERNAL = { e: 'INTERNAL', m: 'Error interno.', r: 'retry', w: 1000 };
 
 test('every refusal: whole body, JSON content type, headers, and a warn log line with its fields', async () => {
@@ -252,7 +255,7 @@ test('every refusal: whole body, JSON content type, headers, and a warn log line
     const [level, msg, f] = lastLog();
     assert.deepEqual([level, msg], ['warn', 'luxel.request'], name);
     assert.match(f.reqId, UUID, name);
-    assert.deepEqual({ ...f, reqId: 'x' }, { reqId: 'x', path, status, ms: 0, session: undefined, eventId: undefined, ...fields }, name);
+    assert.deepEqual({ ...f, reqId: 'x' }, line({ reqId: 'x', path, status, ms: 0, ...fields }), name);
   }
 });
 
@@ -278,31 +281,31 @@ test('answers and their log lines: info for a 200, warn for the legacy 400, ms f
   const s = await state(o, 'acct', { who: 'alice' });
   assert.equal(s.headers.get('content-type'), JSON_TYPE);
   let [level, msg, f] = lastLog();
-  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['info', 'luxel.request', { reqId: true, path: '/_luxel/view/acct', status: 200, ms: 0, session: ali, eventId: undefined, code: undefined }]);
+  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['info', 'luxel.request', line({ reqId: true, path: '/_luxel/view/acct', status: 200, ms: 0, session: ali, eventId: undefined, code: undefined })]);
   logs = [];
   const legacy = await event(o, JSON.stringify({ vsa: '0.5.0', type: 'EventRequest' }));
   assert.equal(legacy.status, 400);
   [level, msg, f] = lastLog();
-  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['warn', 'luxel.request', { reqId: true, path: '/_luxel/event', status: 400, ms: 0, session: ali, eventId: undefined, code: 'INCOMPATIBLE' }]);
+  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['warn', 'luxel.request', line({ reqId: true, path: '/_luxel/event', status: 400, ms: 0, session: ali, eventId: undefined, code: 'INCOMPATIBLE' })]);
   logs = [];
   const w = await event(o, pay());
   assert.equal(w.status, 200);
   assert.equal(w.headers.get('content-type'), JSON_TYPE);
   [level, msg, f] = lastLog();
-  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['info', 'luxel.request', { reqId: true, path: '/_luxel/event', status: 200, ms: 0, session: ali, eventId: EID }]);
+  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['info', 'luxel.request', line({ reqId: true, path: '/_luxel/event', status: 200, ms: 0, session: ali, eventId: EID })]);
   logs = [];
   answers.push({ ok: true, stateVersion: 0, ops: [], replayed: false });
   const st = await staticSend(o, { body: [PROTOCOL_VERSION, 'login', 1, EID, 0, ['note', 'pw']] });
   assert.equal(st.status, 200, st.text);
   assert.equal(st.headers.get('content-type'), JSON_TYPE);
   [level, msg, f] = lastLog();
-  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['info', 'luxel.request', { reqId: true, path: '/_luxel/event', status: 200, ms: 0, eventId: EID }]);
+  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['info', 'luxel.request', line({ reqId: true, path: '/_luxel/event', status: 200, ms: 0, eventId: EID })]);
   // The logout line, too.
   logs = [];
   const out = await call(o, '/_luxel/logout', { method: 'POST', headers: { ...meta, Origin: o, Cookie: 'sid=alice', 'X-CSRF-Token': SESSIONS.alice.csrfToken } });
   assert.equal(out.status, 204);
   [level, msg, f] = lastLog();
-  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['info', 'luxel.logout', { reqId: true, path: '/_luxel/logout', status: 204, ms: 0, session: ali }]);
+  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['info', 'luxel.logout', line({ reqId: true, path: '/_luxel/logout', status: 204, ms: 0, session: ali })]);
 });
 
 test('an event with a charset in its content type is accepted', async () => {
@@ -500,7 +503,7 @@ test('what an adapter or a configuration gets wrong is a 500, logged as a failur
     assert.ok(f, `${name}: logged`);
     assert.equal(f.level, 'error', name);
     assert.ok(f.uuid, name);
-    assert.match(f.error, message, name);
+    assert.equal(f.error, 'uncoded', `${name}: decision (1), its code, never its message (${message})`);
   }
   // With the stores, the static view still refuses to end a session; sign-in and sign-out cookies go out.
   const full = await serve(gw());
@@ -532,7 +535,7 @@ test('a failure after the answer went out ends the response once and is logged',
   assert.deepEqual(r.json, [4, [[2, { t: 'done' }]]]);
   await new Promise((d) => setImmediate(d));
   const failure = lines.find(([, msg]) => msg === 'luxel.failure');
-  assert.equal(failure?.[2].error, 'log sink down');
+  assert.equal(failure?.[2].error, 'uncoded', 'decision (1): the code, never the message');
 });
 
 test('token re-issue: not at exactly a third of its lifetime left, only under it', async () => {
@@ -644,7 +647,7 @@ test('an adapter version: 0 is valid, a negative one is refused by the gateway i
   answers.push({ ok: true, stateVersion: -1, ops: [], replayed: false });
   const r = await event(o, pay());
   assert.equal(r.status, 500);
-  assert.deepEqual(failures().map((f) => f.error), ['adapter acct: a state version is a non-negative safe integer']);
+  assert.deepEqual(failures().map((f) => f.error), ['uncoded'], 'decision (1): the code, never the message');
 });
 
 test('a refused logout logs who asked (the session, redacted) and the request id', async () => {
@@ -653,7 +656,7 @@ test('a refused logout logs who asked (the session, redacted) and the request id
   const r = await call(o, '/_luxel/logout', { method: 'POST', headers: { ...meta, Origin: o, Cookie: 'sid=alice', 'X-CSRF-Token': 'wrong' } });
   assert.equal(r.status, 403);
   const [level, msg, f] = lastLog();
-  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['warn', 'luxel.request', { reqId: true, path: '/_luxel/logout', status: 403, ms: 0, session: redact(sessionBinding(SESSIONS.alice.id)), eventId: undefined, code: 'FORBIDDEN' }]);
+  assert.deepEqual([level, msg, { ...f, reqId: UUID.test(f.reqId) }], ['warn', 'luxel.request', line({ reqId: true, path: '/_luxel/logout', status: 403, ms: 0, session: redact(sessionBinding(SESSIONS.alice.id)), eventId: undefined, code: 'FORBIDDEN' })]);
 });
 
 test('a view whose manifest has no address table: its answer is checked against its zones', async () => {

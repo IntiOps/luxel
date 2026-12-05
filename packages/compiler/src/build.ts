@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, posix, relative, resolve } from 'node:path';
-import { checkHandlerText, checkReadHandlers, checkSignInLimits, checkStaticLoads, checkStaticLoadText, eventRefs, fitsInline, type InlineBudget, inlineBudget, inlineSize, linkHref, opensWithoutSession, type RouteConfig, type RouteDecl, routePathProblem, routeTable, viewRefs } from '@luxel-framework/check';
+import { checkHandlerText, checkIdentityConfig, checkReadHandlers, checkSignInLimits, checkStaticLoads, checkStaticLoadText, eventRefs, fitsInline, identityStreamRefusal, type InlineBudget, inlineBudget, inlineSize, linkHref, opensWithoutSession, type RouteConfig, type RouteDecl, routePathProblem, routeTable, viewRefs } from '@luxel-framework/check';
 import { checkProjectionTemplate } from '@luxel-framework/check/markup';
 import { PROTOCOL_VERSION, type StaticManifest, validateExtensions, validateStaticManifest } from '@luxel-framework/protocol';
 import { KNOWN_EXTENSIONS, validateSlotMap } from '@luxel-framework/protocol/ext';
@@ -93,7 +93,7 @@ function vocabularyOf(parts: ViewParts, into: ViewVocabulary = emptyVocabulary()
   return into;
 }
 
-export const COMPILER_VERSION = '0.1.0-beta.2';
+export const COMPILER_VERSION = '0.2.0-alpha.1';
 
 export interface BuildOptions {
   /** Project directory (where luxel.config.ts is). */
@@ -190,6 +190,57 @@ function pageShell(lang: string, title: string): string {
 `;
 }
 
+/** Sprint 13.5 (S1 review round 2): the fields of `identity` and the kind of value each takes. */
+const isText = (v: unknown) => typeof v === 'string' && v.length > 0 && v.length <= 2048;
+/**
+ * A plain list (ADR-065 §24, class C): an array that has nothing of its own but its items (no hole, no extra field)
+ * and no `toJSON`, own or inherited: what would be written is exactly what was checked.
+ */
+const isPlainList = (v: unknown): v is unknown[] => Array.isArray(v) && Reflect.ownKeys(v).length === v.length + 1 && (v as { toJSON?: unknown }).toJSON === undefined;
+const isList = (v: unknown, max: number) => isPlainList(v) && v.length <= max && Array.from({ length: v.length }, (_, i) => v[i]).every(isText);
+const isTexts = (v: unknown) => isText(v) || (isList(v, 64) && (v as unknown[]).length > 0);
+const isWhole = (v: unknown) => typeof v === 'number' && Number.isInteger(v);
+const IDENTITY_FIELDS: Record<string, (v: unknown) => boolean> = {
+  mode: isText,
+  issuer: isText,
+  audience: isTexts,
+  authorizedParty: isTexts,
+  jwksUrl: isText,
+  algorithms: (v) => isList(v, 16),
+  clockSkewSeconds: isWhole,
+  requiredClaims: (v) => isList(v, 64),
+  tokenHeader: isText,
+  jwksCacheSeconds: isWhole,
+  jwksMinRefreshSeconds: isWhole,
+  jwksHttpInCluster: (v) => typeof v === 'boolean',
+  // Sprint 12.6 E5 (item 19): its grammar is checkIdentityConfig's (isGatewaySignOutPath), run below on the copy.
+  signOutPath: isText,
+};
+/**
+ * Only the known fields go into luxel.config.json (checkConfig has refused any other), each written as a
+ * fresh copy of plain values (S1 review round 3): a list with its own `toJSON`, a getter that answers
+ * differently the second time, or any other object the config handed in is never serialized itself. Each
+ * value is checked again here, on the copy that is written.
+ */
+function identityForHost(identity: unknown): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(identity as Record<string, unknown>)) {
+    const kind = Object.hasOwn(IDENTITY_FIELDS, key) ? IDENTITY_FIELDS[key] : undefined;
+    if (!kind) continue;
+    const copy = Array.isArray(value) ? Array.from({ length: value.length }, (_, i) => value[i] as unknown) : value;
+    if (!kind(copy) || (Array.isArray(copy) && !copy.every((v) => typeof v === 'string'))) throw new Error(`config.identity.${key} changed while it was read`);
+    out[key] = copy;
+  }
+  // S1t (ADR-065 §24, class C): what is written passes the very rules luxel-host applies at start (checkConfig has
+  // reported a value that does not). A value outside a field's allowed values is never written, whatever it is.
+  try {
+    checkIdentityConfig(out, { production: false });
+  } catch {
+    throw new Error('config.identity changed while it was read');
+  }
+  return out;
+}
+
 function checkConfig(config: unknown, diagnostics: Diagnostic[]): config is LuxelConfig {
   const report = (message: string, suggestion: string) => diagnostics.push(diagnostic('LUXEL-E024', CONFIG_AT, message, suggestion));
   if (typeof config !== 'object' || config === null) {
@@ -201,6 +252,67 @@ function checkConfig(config: unknown, diagnostics: Diagnostic[]): config is Luxe
   if (!c.variants || typeof c.variants !== 'object' || Object.keys(c.variants).length === 0) report('config.variants is required.', 'Declare at least one variant, e.g. variants: { dom: { renderer: "dom", projection: "slots" } }.');
   // Sprint 12.3 (C5): optional when a view declares the path "/"; the route table reports an app with no home.
   if (c.home !== undefined && typeof c.home !== 'string') report('config.home must be a string.', 'Write home: "/dom/login", or give a view the path "/".');
+  // Sprint 13.5 (S1 review round 1, ADR-065): `identity` is copied into luxel.config.json (a build
+  // artifact), so its key set URL is checked here, before anything is written: no credentials, query
+  // or fragment, which would put a secret in the build. luxel-host checks every field again at start.
+  // The message never repeats the value.
+  if (c.identity !== undefined) {
+    // S1 review round 2: only the known fields, of the known kinds (strings, lists of strings, integers), are
+    // accepted and written: an unknown field (a client secret, say) or a nested object is refused here, before
+    // anything is written. The message names the field, never its value.
+    const identity = c.identity as unknown;
+    const identityProblemsBefore = diagnostics.length;
+    if (identity === null || typeof identity !== 'object' || Array.isArray(identity)) report('config.identity must be an object.', 'Write identity: { mode: "gateway-jwt", issuer, audience or authorizedParty, jwksUrl }.');
+    else {
+      for (const [key, value] of Object.entries(identity)) {
+        const kind = IDENTITY_FIELDS[key];
+        if (kind === undefined) report(`config.identity has an unknown field "${key.slice(0, 64)}".`, `Known fields: ${Object.keys(IDENTITY_FIELDS).join(', ')}. A secret never goes in luxel.config: the key set is public.`);
+        else if (!kind(value)) report(`config.identity.${key} has the wrong kind of value.`, 'Strings, lists of strings, integers or (jwksHttpInCluster) a boolean, as the guide "Luxel behind a gateway" shows.');
+      }
+    }
+    // S1 review round 7: no credentials in any URL-shaped identity value (the issuer, an audience, an authorized
+    // party), and no query or fragment in the issuer (an OIDC issuer has none). The message never repeats a value.
+    const ident = (c.identity ?? {}) as unknown as Record<string, unknown>;
+    const texts = (v: unknown): string[] => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+    for (const field of ['issuer', 'audience', 'authorizedParty']) {
+      for (const value of texts(ident[field])) {
+        let url: URL | null = null;
+        try {
+          url = new URL(value);
+        } catch {
+          url = null;
+        }
+        // S1 review round 9: a query or a fragment is refused in every URL-shaped value, not only the issuer.
+        if (url && (url.username || url.password || url.search || url.hash)) {
+          report(`config.identity.${field} must not carry credentials, a query or a fragment (they would be written into the build).`, 'Write the bare value the provider issues; no credential belongs in luxel.config.');
+          break;
+        }
+      }
+    }
+    const jwksUrl = (c.identity as { jwksUrl?: unknown } | null)?.jwksUrl;
+    let url: URL | null = null;
+    try {
+      url = typeof jwksUrl === 'string' ? new URL(jwksUrl) : null;
+    } catch {
+      url = null;
+    }
+    if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:')) report('config.identity.jwksUrl must be an http(s) URL.', 'Write the provider\'s key set address, e.g. jwksUrl: "https://sso.example.com/realms/acme/protocol/openid-connect/certs".');
+    else if (url.username || url.password || url.search || url.hash) report('config.identity.jwksUrl must not carry credentials, a query or a fragment (they would be written into the build).', 'Use the bare key set address; the key set is public and needs no credential.');
+    // S1t (ADR-065 §24, class C): every rule luxel-host applies at start (`checkIdentityConfig`, the one function
+    // both use), here, before anything is written. A value that is not one of a field's allowed values (an
+    // algorithm, a token header, a mode) can be anything, a secret included: the build would keep it in
+    // luxel.config.json, and the host would refuse it only afterwards. (A read of process.env here is refused on
+    // its own, LUXEL-E054; a value can reach the config other ways.) The message is the rule's: it names the
+    // field, never a value. `production: false`: where the build will run is not known here; the host asks again
+    // with its own environment.
+    if (diagnostics.length === identityProblemsBefore && identity !== null && typeof identity === 'object' && !Array.isArray(identity)) {
+      try {
+        checkIdentityConfig(identity, { production: false });
+      } catch (error) {
+        report(`config.${error instanceof Error ? error.message : 'identity is not valid'}.`, 'Write the values the guide "Luxel behind a gateway" lists for the field. No value of luxel.config.identity is a secret, and none is written unless it is one the host accepts.');
+      }
+    }
+  }
   return diagnostics.length === 0;
 }
 
@@ -374,6 +486,14 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
     }
     contract = merged;
     config.views = routes;
+  }
+  // Ninth owner set (stage S1-A, docs/guide/support-matrix.md): gateway-jwt with streamed pages (a view's, a screen's
+  // route or a composite page's `stream: true`) is refused with its code, so the build never writes what luxel-host
+  // refuses at start, nor drops a composite page's `stream` (luxel.config.json carries none) to serve it buffered.
+  const streamed = identityStreamRefusal(config.identity, { views: config.views, pages: config.pages });
+  if (streamed) {
+    diagnostics.push(diagnostic('LUXEL-E024', CONFIG_AT, `config: ${streamed.message}.`, 'Leave "stream" out of every view, screen route and composite page of an app with identity.mode "gateway-jwt" until stage S1-B.'));
+    return fail(outDir);
   }
   // Sprint 7 (Step 5): every event has an authorization policy; deny by default.
   const contractAt = { file: toPosix(contractPath), line: 1, column: 1 };
@@ -946,6 +1066,8 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
     ...(config.policies !== undefined ? { policies: config.policies } : {}),
     ...(Object.keys(hostSurfaces).length ? { surfaces: hostSurfaces } : {}),
     ...(config.locale ? { locale: config.locale } : {}),
+    // Sprint 13.5 (ADR-065): identity from a trusted gateway, as written; luxel-host validates it at start.
+    ...(config.identity !== undefined ? { identity: identityForHost(config.identity) } : {}),
   };
   // Server side (ADR-018): the handlers' types, and the handlers bundled for the host.
   const statics = new Set(Object.entries(config.views ?? {}).flatMap(([id, v]) => (v?.static === true ? [id] : [])));

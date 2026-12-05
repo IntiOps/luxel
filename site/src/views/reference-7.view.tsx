@@ -29,182 +29,180 @@ export default function Reference7() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"createGateway"}</Text>
-              <Text id="t-6" as="td">{"function"}</Text>
+              <Text id="t-5" as="td">{"CompiledProjection"}</Text>
+              <Text id="t-6" as="td">{"interface"}</Text>
               <Text id="t-7" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-8" as="td">{"createMemoryReplayGuard"}</Text>
+              <Text id="t-8" as="td">{"compileProjection"}</Text>
               <Text id="t-9" as="td">{"function"}</Text>
-              <Text id="t-10" as="td">{"One process: a map of spent keys, swept as they expire, bounded (oldest out). */"}</Text>
+              <Text id="t-10" as="td">{"Splits a template at its slots. Throws on anything a compiled template never contains. options.routes (Sprint 12.3, C5): the route table's paths a link of the template may name. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-11" as="td">{"createMemoryRevocationList"}</Text>
-              <Text id="t-12" as="td">{"function"}</Text>
-              <Text id="t-13" as="td">{"One process. initial: digests revoked before start-up (e.g. from LUXEL_REVOKED_BUILDS). */"}</Text>
+              <Text id="t-11" as="td">{"COMPRESS_MIN_BYTES"}</Text>
+              <Text id="t-12" as="td">{"const"}</Text>
+              <Text id="t-13" as="td">{"Dynamic JSON is compressed with the SAME rule as the lab's shared server (examples/shared/server/server.mjs, compressDynamic): only 200 responses of at least 1 KiB, Brotli quality 4 if accepted, else gzip level 6. Benchmark fairness. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-14" as="td">{"createMemorySessionStore"}</Text>
+              <Text id="t-14" as="td">{"createDelegatedSessionStore"}</Text>
               <Text id="t-15" as="td">{"function"}</Text>
+              <Text id="t-16" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-17" as="td">{"createGateway"}</Text>
+              <Text id="t-18" as="td">{"function"}</Text>
+              <Text id="t-19" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-20" as="td">{"createGatewayIdentity"}</Text>
+              <Text id="t-21" as="td">{"function"}</Text>
+              <Text id="t-22" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-23" as="td">{"createJwksCache"}</Text>
+              <Text id="t-24" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-16" as="span">{"One process. A restart ends every session; several nodes need a shared store (H-PROD-CONFIG). Development only (Sprint 12.3, D13): under luxel dev (LUXEL_DEV_SESSION_FILE with LUXEL_ENV=development; see dev-session-file.ts) a store created "}</Text>
-                <Text id="t-17" as="span">{"without map also keeps each session in a file: written when the session is opened, removed when it is signed out, revoked or expires, and looked at before every operation. So a session survives the new host process a server edit starts, and "}</Text>
-                <Text id="t-18" as="span">{"a sign-out in one process holds in the other. Outside development the variable makes the store refuse to be created. /"}</Text>
+                <Text id="t-25" as="span">{"The provider's key set, fetched from one URL and kept for maxAgeMs. Keys rotate by kid: a token naming a kid the set does not hold refreshes it (at most once per minRefreshMs, so tokens with made-up kids cannot make the host hammer the "}</Text>
+                <Text id="t-26" as="span">{"provider). Fail closed (the owner's rule, S1 review round 1): from the moment a fetch fails, every lookup answers unavailable, whatever set is held, until a fetch works again (retried at most once per minRefreshMs); the same with no set, or "}</Text>
+                <Text id="t-27" as="span">{"one older than maxAgeMs. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-19" as="td">{"createRateLimiter"}</Text>
-              <Text id="t-20" as="td">{"function"}</Text>
-              <Text id="t-21" as="td">{"In-memory token buckets, one per key (session or client address). One process. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-22" as="td">{"csrfFor"}</Text>
-              <Text id="t-23" as="td">{"const"}</Text>
-              <Text id="t-24" as="td">{"The session's CSRF token: derived, so no store keeps it; changes with the id. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-25" as="td">{"csrfMatches"}</Text>
-              <Text id="t-26" as="td">{"function"}</Text>
-              <Text id="t-27" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-28" as="td">{"DEFAULT_LIFETIMES"}</Text>
-              <Text id="t-29" as="td">{"const"}</Text>
+              <Text id="t-28" as="td">{"createJwtVerifier"}</Text>
+              <Text id="t-29" as="td">{"function"}</Text>
               <Text id="t-30" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-31" as="td">{"DelegatedSessionStoreOptions"}</Text>
-              <Text id="t-32" as="td">{"interface"}</Text>
-              <Text id="t-33" as="td">{"—"}</Text>
+              <Text id="t-31" as="td">{"createMemoryReplayGuard"}</Text>
+              <Text id="t-32" as="td">{"function"}</Text>
+              <Text id="t-33" as="td">{"One process: a map of spent keys, swept as they expire, bounded (oldest out). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-34" as="td">{"dependencyHashes"}</Text>
+              <Text id="t-34" as="td">{"createMemoryRevocationList"}</Text>
               <Text id="t-35" as="td">{"function"}</Text>
+              <Text id="t-36" as="td">{"One process. initial: digests revoked before start-up (e.g. from LUXEL_REVOKED_BUILDS). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-37" as="td">{"createMemorySessionStore"}</Text>
+              <Text id="t-38" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-36" as="span">{"The closure of the production dependencies (and installed optionalDependencies) of the package.json nearest the build, resolved as Node resolves them (links followed), each package's files hashed. Keys do not depend on where node_modules "}</Text>
-                <Text id="t-37" as="span">{"is, so a build signed on one machine verifies on the one that runs it after npm ci. A required package that cannot be found is recorded as missing. /"}</Text>
+                <Text id="t-39" as="span">{"One process. A restart ends every session; several nodes need a shared store (H-PROD-CONFIG). Development only (Sprint 12.3, D13): under luxel dev (LUXEL_DEV_SESSION_FILE with LUXEL_ENV=development; see dev-session-file.ts) a store created "}</Text>
+                <Text id="t-40" as="span">{"without map also keeps each session in a file: written when the session is opened, removed when it is signed out, revoked or expires, and looked at before every operation. So a session survives the new host process a server edit starts, and "}</Text>
+                <Text id="t-41" as="span">{"a sign-out in one process holds in the other. Outside development the variable makes the store refuse to be created. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-38" as="td">{"escapeText"}</Text>
-              <Text id="t-39" as="td">{"const"}</Text>
-              <Text id="t-40" as="td">{"—"}</Text>
+              <Text id="t-42" as="td">{"createRateLimiter"}</Text>
+              <Text id="t-43" as="td">{"function"}</Text>
+              <Text id="t-44" as="td">{"In-memory token buckets, one per key (session or client address). One process. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-41" as="td">{"fetchMetadataAllows"}</Text>
-              <Text id="t-42" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-43" as="span">{"Fetch Metadata (Sprint 7, SEC-S7), in addition to Origin and CSRF. When a browser sends these headers, an event must come from a same-origin script (Sec-Fetch-Site: same-origin, mode cors or same-origin, destination empty), and so must a "}</Text>
-                <Text id="t-44" as="span">{"state read. A request without them (a non-browser client, an old browser) is left to the Origin and CSRF checks. /"}</Text>
-              </Stack>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-45" as="td">{"Fill"}</Text>
+              <Text id="t-45" as="td">{"CredentialAnswer"}</Text>
               <Text id="t-46" as="td">{"type"}</Text>
-              <Text id="t-47" as="td">{"What only the filled page shows (Sprint 7): the options every row select of a collection lists. */"}</Text>
+              <Text id="t-47" as="td">{"M-CRED's three answers. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-48" as="td">{"FillData"}</Text>
-              <Text id="t-49" as="td">{"type"}</Text>
-              <Text id="t-50" as="td">{"Sprint 7: what only the filled page shows (e.g. the options every row select lists). */"}</Text>
+              <Text id="t-48" as="td">{"csrfFor"}</Text>
+              <Text id="t-49" as="td">{"const"}</Text>
+              <Text id="t-50" as="td">{"The session's CSRF token: derived, so no store keeps it; changes with the id. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-51" as="td">{"fillProjection"}</Text>
+              <Text id="t-51" as="td">{"csrfMatches"}</Text>
               <Text id="t-52" as="td">{"function"}</Text>
-              <Text id="t-53" as="td">{"Fills one view. Returns the view's HTML followed by its resume block. */"}</Text>
+              <Text id="t-53" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-54" as="td">{"fillStaticPages"}</Text>
-              <Text id="t-55" as="td">{"function"}</Text>
+              <Text id="t-54" as="td">{"DEFAULT_JWT_ALGORITHMS"}</Text>
+              <Text id="t-55" as="td">{"const"}</Text>
+              <Text id="t-56" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-57" as="td">{"DEFAULT_LIFETIMES"}</Text>
+              <Text id="t-58" as="td">{"const"}</Text>
+              <Text id="t-59" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-60" as="td">{"DEFAULT_LIMITER_KEYS"}</Text>
+              <Text id="t-61" as="td">{"const"}</Text>
+              <Text id="t-62" as="td">{"Sprint 13.5 (A8, review): the most buckets each of the gateway's default (memory) limiters keeps. A request without a session has a bucket per address group: past this, the least recently used goes. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-63" as="td">{"DEFAULT_MAX_EVENT_BYTES"}</Text>
+              <Text id="t-64" as="td">{"const"}</Text>
+              <Text id="t-65" as="td">{"The largest event body read when maxEventBytes is not given (luxel-host gives none). /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-66" as="td">{"defineIdentityPrincipal"}</Text>
+              <Text id="t-67" as="td">{"const"}</Text>
+              <Text id="t-68" as="td">{"For a bindings module written in TypeScript: export const identityPrincipal = defineIdentityPrincipal((claims) => …). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-69" as="td">{"DelegatedSessionStoreOptions"}</Text>
+              <Text id="t-70" as="td">{"interface"}</Text>
+              <Text id="t-71" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-72" as="td">{"dependencyHashes"}</Text>
+              <Text id="t-73" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-56" as="span">{"Sprint 10 (ADR-046): static views, filled once per slots variant with a state read without a session, a placeholder view token no gateway accepts and no CSRF token (the runtime then asks for a form token before each send). Sprint 11: "}</Text>
-                <Text id="t-57" as="span">{"exported, so luxel sign hashes the very pages the host will serve (ADR-048); a load that returns something else at start-up stops the host. /"}</Text>
+                <Text id="t-74" as="span">{"The closure of the production dependencies (and installed optionalDependencies) of the package.json nearest the build, resolved as Node resolves them (links followed), each package's files hashed. Keys do not depend on where node_modules "}</Text>
+                <Text id="t-75" as="span">{"is, so a build signed on one machine verifies on the one that runs it after npm ci. A required package that cannot be found is recorded as missing. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-58" as="td">{"FormTokenClaims"}</Text>
-              <Text id="t-59" as="td">{"interface"}</Text>
-              <Text id="t-60" as="td">{"—"}</Text>
+              <Text id="t-76" as="td">{"escapeText"}</Text>
+              <Text id="t-77" as="td">{"const"}</Text>
+              <Text id="t-78" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-61" as="td">{"FormVerifyResult"}</Text>
-              <Text id="t-62" as="td">{"type"}</Text>
-              <Text id="t-63" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-64" as="td">{"GatewayOptions"}</Text>
-              <Text id="t-65" as="td">{"interface"}</Text>
-              <Text id="t-66" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-67" as="td">{"GatewaySession"}</Text>
-              <Text id="t-68" as="td">{"interface"}</Text>
-              <Text id="t-69" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-70" as="td">{"hashSessionId"}</Text>
-              <Text id="t-71" as="td">{"const"}</Text>
-              <Text id="t-72" as="td">{"What a store keeps instead of the id (and the key of everything about it). */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-73" as="td">{"HostConfig"}</Text>
-              <Text id="t-74" as="td">{"interface"}</Text>
-              <Text id="t-75" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-76" as="td">{"HostModule"}</Text>
-              <Text id="t-77" as="td">{"interface"}</Text>
-              <Text id="t-78" as="td">{"A universal runtime module as the host serves it. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-79" as="td">{"hostName"}</Text>
+              <Text id="t-79" as="td">{"fetchMetadataAllows"}</Text>
               <Text id="t-80" as="td">{"function"}</Text>
-              <Text id="t-81" as="td">{"The Host header's name without its port, lower-cased; '' when there is none or it is malformed. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-82" as="td">{"HostStartError"}</Text>
-              <Text id="t-83" as="td">{"class"}</Text>
-              <Text id="t-84" as="td">{"Sprint 9 (H-PROD-CONFIG, ADR-040): a host that cannot run safely refuses to start. The message names what is wrong and never a value (no secret, no URL, no key). /"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-85" as="td">{"HostSurface"}</Text>
-              <Text id="t-86" as="td">{"interface"}</Text>
-              <Text id="t-87" as="td">{"A dynamic surface (ADR-017): the bindings produce it per request; luxel check gates it. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-88" as="td">{"HostVariant"}</Text>
-              <Text id="t-89" as="td">{"interface"}</Text>
-              <Text id="t-90" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-91" as="td">{"HostView"}</Text>
-              <Text id="t-92" as="td">{"interface"}</Text>
-              <Text id="t-93" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-94" as="td">{"httpSessionDelegate"}</Text>
-              <Text id="t-95" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-96" as="span">{"A SessionDelegate over HTTP: POST ‹url>/‹op> with a JSON body and Authorization: Bearer ‹secret>. The backend answers JSON (validate: the session or null; revokeUser, purge: { count }). Server to server only; nothing here reaches a browser. "}</Text>
-                <Text id="t-97" as="span">{"/"}</Text>
+                <Text id="t-81" as="span">{"Fetch Metadata (Sprint 7, SEC-S7), in addition to Origin and CSRF. When a browser sends these headers, an event must come from a same-origin script (Sec-Fetch-Site: same-origin, mode cors or same-origin, destination empty), and so must a "}</Text>
+                <Text id="t-82" as="span">{"state read. A request without them (a non-browser client, an old browser) is left to the Origin and CSRF checks. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-98" as="td">{"HttpSessionDelegateOptions"}</Text>
-              <Text id="t-99" as="td">{"interface"}</Text>
-              <Text id="t-100" as="td">{"—"}</Text>
+              <Text id="t-83" as="td">{"Fill"}</Text>
+              <Text id="t-84" as="td">{"type"}</Text>
+              <Text id="t-85" as="td">{"What only the filled page shows (Sprint 7): the options every row select of a collection lists. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-101" as="td">{"isSameOrigin"}</Text>
-              <Text id="t-102" as="td">{"function"}</Text>
+              <Text id="t-86" as="td">{"FillData"}</Text>
+              <Text id="t-87" as="td">{"type"}</Text>
+              <Text id="t-88" as="td">{"Sprint 7: what only the filled page shows (e.g. the options every row select lists). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-89" as="td">{"fillProjection"}</Text>
+              <Text id="t-90" as="td">{"function"}</Text>
+              <Text id="t-91" as="td">{"Fills one view. Returns the view's HTML followed by its resume block. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-92" as="td">{"fillStaticPages"}</Text>
+              <Text id="t-93" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-103" as="span">{"Origin must name this host: https always, http only on loopback (local runs). Sprint 11 (red team RT-11): it must be exactly a serialized origin (no path, no trailing slash) and its scheme must be the request's: https on a TLS connection; "}</Text>
-                <Text id="t-104" as="span">{"else the scheme the proxy forwards (the last X-Forwarded-Proto entry); else http on a loopback name (a direct local run) and https elsewhere (TLS terminated in front, as production requires). /"}</Text>
+                <Text id="t-94" as="span">{"Sprint 10 (ADR-046): static views, filled once per slots variant with a state read without a session, a placeholder view token no gateway accepts and no CSRF token (the runtime then asks for a form token before each send). Sprint 11: "}</Text>
+                <Text id="t-95" as="span">{"exported, so luxel sign hashes the very pages the host will serve (ADR-048); a load that returns something else at start-up stops the host. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-105" as="td">{"isSessionId"}</Text>
-              <Text id="t-106" as="td">{"const"}</Text>
+              <Text id="t-96" as="td">{"FormTokenClaims"}</Text>
+              <Text id="t-97" as="td">{"interface"}</Text>
+              <Text id="t-98" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-99" as="td">{"FormVerifyResult"}</Text>
+              <Text id="t-100" as="td">{"type"}</Text>
+              <Text id="t-101" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-102" as="td">{"GatewayIdentity"}</Text>
+              <Text id="t-103" as="td">{"interface"}</Text>
+              <Text id="t-104" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-105" as="td">{"GatewayIdentityOptions"}</Text>
+              <Text id="t-106" as="td">{"interface"}</Text>
               <Text id="t-107" as="td">{"—"}</Text>
             </Stack>
           </Stack>

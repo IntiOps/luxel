@@ -1,6 +1,6 @@
 {
   "name": "@luxel-framework/compiler",
-  "version": "0.1.0-beta.2",
+  "version": "0.2.0-alpha.1",
   "description": "Luxel compiler: TSX views written with @luxel-framework/ui → HTML templates, slot maps, VSA manifests and the server event contract, deterministic and content-hashed. Build time only. Part of Luxel, a framework for CWP (Compiled Web Projection).",
   "keywords": [
     "luxel",
