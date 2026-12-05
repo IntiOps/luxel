@@ -296,6 +296,8 @@ export interface ScreenSession<P> {
   readonly roles: readonly string[];
   /** The name the sign-in gave (`ctx.signIn({ displayName })`), if any. Text to show, not an identity. */
   readonly displayName?: string;
+  /** Sprint 13.5 (ADR-065): the request's verified gateway token (see `Session.identity` of @luxel-framework/server). */
+  readonly identity?: { readonly subject: string; readonly email?: string; readonly token: string; readonly claims: Readonly<Record<string, unknown>> };
 }
 
 export type RejectCode = 'VALIDATION' | 'INSUFFICIENT_FUNDS' | 'FORBIDDEN' | 'NOT_FOUND';

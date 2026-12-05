@@ -29,189 +29,196 @@ export default function Reference6() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"stepsOfOps"}</Text>
-              <Text id="t-6" as="td">{"function"}</Text>
-              <Text id="t-7" as="td">{"The steps of an answer's ops (what the gateway is about to encode), for stepsWithinBounds. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-8" as="td">{"stepsWithinBounds"}</Text>
-              <Text id="t-9" as="td">{"function"}</Text>
+              <Text id="t-5" as="td">{"StaticLoadContext"}</Text>
+              <Text id="t-6" as="td">{"type"}</Text>
               <Stack as="td">
-                <Text id="t-10" as="span">{"The same rule for an event's answer, step by step. Per collection, the keys the list holds as far as the server knows: all of them when the list is KNOWN, and then every insert and remove applies to that known list and the count is exact. A "}</Text>
-                <Text id="t-11" as="span">{"list is known when the answer gives it whole (set, sync), or when the event carried it (held: the rows of a row collection with inputs, sent by the browser as the event's rows input and already limited to maxItems by the decoder). For a "}</Text>
-                <Text id="t-12" as="span">{"list that is not known, only the inserted keys are counted (the least the page's list holds), and the function returns what the answer inserts into and removes from it: the caller settles those against the view's state after the event "}</Text>
-                <Text id="t-13" as="span">{"(answerMatchesState). /"}</Text>
+                <Text id="t-7" as="span">{"Sprint 11 (SEC-STATIC-REVIEW, ADR-049): the context of a STATIC view's load. It runs once, at start-up, and what it returns is shown to everyone: there is no session (no user, roles or scopes). Reading ctx.session throws; luxel build "}</Text>
+                <Text id="t-8" as="span">{"refuses a static load that reads it (LUXEL-E056). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-14" as="td">{"StoredResult"}</Text>
-              <Text id="t-15" as="td">{"type"}</Text>
-              <Text id="t-16" as="td">{"What is stored for a replay (JSON): the changes and the version, a refusal, or a conflict. */"}</Text>
+              <Text id="t-9" as="td">{"stepsOfOps"}</Text>
+              <Text id="t-10" as="td">{"function"}</Text>
+              <Text id="t-11" as="td">{"The steps of an answer's ops (what the gateway is about to encode), for stepsWithinBounds. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-17" as="td">{"TextLeaf"}</Text>
-              <Text id="t-18" as="td">{"interface"}</Text>
-              <Text id="t-19" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-20" as="td">{"ValueOf"}</Text>
-              <Text id="t-21" as="td">{"type"}</Text>
-              <Text id="t-22" as="td">{"What a path takes. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-23" as="td">{"VersionedItem"}</Text>
-              <Text id="t-24" as="td">{"interface"}</Text>
-              <Text id="t-25" as="td">{"An item of a versioned collection: its key, the version of the row behind it, its fields. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-26" as="td">{"viewRef"}</Text>
-              <Text id="t-27" as="td">{"const"}</Text>
-              <Text id="t-28" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-29" as="td">{"ViewRef"}</Text>
-              <Text id="t-30" as="td">{"interface"}</Text>
-              <Text id="t-31" as="td">{"A view, as the generated views object exposes it. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-32" as="td">{"ViewSpec"}</Text>
-              <Text id="t-33" as="td">{"interface"}</Text>
-              <Text id="t-34" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-35" as="td">{"withoutEventId"}</Text>
-              <Text id="t-36" as="td">{"function"}</Text>
+              <Text id="t-12" as="td">{"stepsWithinBounds"}</Text>
+              <Text id="t-13" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-37" as="span">{"Sprint 12 (LUXEL-E055 at run time, ADR-050): a read has no event id. The build refuses a read handler whose own text reads it; code it calls (a helper, hand-written bindings) is caught here instead: reading eventId throws a clear error, "}</Text>
-                <Text id="t-38" as="span">{"while 'eventId' in x stays false and spreads never see it. /"}</Text>
+                <Text id="t-14" as="span">{"The same rule for an event's answer, step by step. Per collection, the keys the list holds as far as the server knows: all of them when the list is KNOWN, and then every insert and remove applies to that known list and the count is exact. A "}</Text>
+                <Text id="t-15" as="span">{"list is known when the answer gives it whole (set, sync), or when the event carried it (held: the rows of a row collection with inputs, sent by the browser as the event's rows input and already limited to maxItems by the decoder). For a "}</Text>
+                <Text id="t-16" as="span">{"list that is not known, only the inserted keys are counted (the least the page's list holds), and the function returns what the answer inserts into and removes from it: the caller settles those against the view's state after the event "}</Text>
+                <Text id="t-17" as="span">{"(answerMatchesState). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-39" as="td">{"WriteOutcome"}</Text>
-              <Text id="t-40" as="td">{"type"}</Text>
-              <Text id="t-41" as="td">{"—"}</Text>
+              <Text id="t-18" as="td">{"StoredResult"}</Text>
+              <Text id="t-19" as="td">{"type"}</Text>
+              <Text id="t-20" as="td">{"What is stored for a replay (JSON): the changes and the version, a refusal, or a conflict. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-21" as="td">{"TextLeaf"}</Text>
+              <Text id="t-22" as="td">{"interface"}</Text>
+              <Text id="t-23" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-24" as="td">{"ValueOf"}</Text>
+              <Text id="t-25" as="td">{"type"}</Text>
+              <Text id="t-26" as="td">{"What a path takes. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-27" as="td">{"VersionedItem"}</Text>
+              <Text id="t-28" as="td">{"interface"}</Text>
+              <Text id="t-29" as="td">{"An item of a versioned collection: its key, the version of the row behind it, its fields. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-30" as="td">{"viewRef"}</Text>
+              <Text id="t-31" as="td">{"const"}</Text>
+              <Text id="t-32" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-33" as="td">{"ViewRef"}</Text>
+              <Text id="t-34" as="td">{"interface"}</Text>
+              <Text id="t-35" as="td">{"A view, as the generated views object exposes it. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-36" as="td">{"ViewSpec"}</Text>
+              <Text id="t-37" as="td">{"interface"}</Text>
+              <Text id="t-38" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-39" as="td">{"withoutEventId"}</Text>
+              <Text id="t-40" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-41" as="span">{"Sprint 12 (LUXEL-E055 at run time, ADR-050): a read has no event id. The build refuses a read handler whose own text reads it; code it calls (a helper, hand-written bindings) is caught here instead: reading eventId throws a clear error, "}</Text>
+                <Text id="t-42" as="span">{"while 'eventId' in x stays false and spreads never see it. /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-43" as="td">{"withRequestIdentity"}</Text>
+              <Text id="t-44" as="td">{"function"}</Text>
+              <Text id="t-45" as="td">{"Sprint 13.5 (ADR-065): a session copy for a handler, with the request's identity when it has one (not enumerable). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-46" as="td">{"WriteOutcome"}</Text>
+              <Text id="t-47" as="td">{"type"}</Text>
+              <Text id="t-48" as="td">{"—"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-42" as="h2" className="h2">{"@luxel-framework/gateway"}</Text>
-        <Text id="t-43" as="p">{"luxel-host, sessions, rate limits (what bindings use)."}</Text>
+        <Text id="t-49" as="h2" className="h2">{"@luxel-framework/gateway"}</Text>
+        <Text id="t-50" as="p">{"luxel-host, sessions, rate limits (what bindings use)."}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-44" as="th">{"Export"}</Text>
-              <Text id="t-45" as="th">{"Kind"}</Text>
-              <Text id="t-46" as="th">{"Description"}</Text>
+              <Text id="t-51" as="th">{"Export"}</Text>
+              <Text id="t-52" as="th">{"Kind"}</Text>
+              <Text id="t-53" as="th">{"Description"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-47" as="td">{"ACCOUNT_DELAY_MAX_MS"}</Text>
-              <Text id="t-48" as="td">{"const"}</Text>
-              <Text id="t-49" as="td">{"Sprint 11 (ADR-049): the longest an attempt waits for its account's next slot (accountLimit \"delay\"). */"}</Text>
+              <Text id="t-54" as="td">{"ACCOUNT_DELAY_MAX_MS"}</Text>
+              <Text id="t-55" as="td">{"const"}</Text>
+              <Text id="t-56" as="td">{"Sprint 11 (ADR-049): the longest an attempt waits for its account's next slot (accountLimit \"delay\"). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-50" as="td">{"addressGroup"}</Text>
-              <Text id="t-51" as="td">{"function"}</Text>
-              <Text id="t-52" as="td">{"Sprint 11 (red team RT-5): the key of an address for rate limits. An IPv6 client usually holds a whole /64, so its buckets are per /64; an IPv4-mapped IPv6 address is its IPv4 address. /"}</Text>
+              <Text id="t-57" as="td">{"addLogIdentity"}</Text>
+              <Text id="t-58" as="td">{"function"}</Text>
+              <Text id="t-59" as="td">{"ADR-065 §24 (class L): adds values that identify the current request's user or session (see logIdentity). Strings only, of 3 to 2048 characters; at most 256 a request. Outside a request's context it does nothing. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-53" as="td">{"API_HEADERS"}</Text>
-              <Text id="t-54" as="td">{"const"}</Text>
+              <Text id="t-60" as="td">{"addLogSecret"}</Text>
+              <Text id="t-61" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-55" as="span">{"API response header policy (ADR-006): the same minimal set as the lab's baselines (examples/shared/server/api-headers.mjs). Documents keep securityHeaders(); JSON answers are never rendered, so they carry only nosniff, no-store and "}</Text>
-                <Text id="t-56" as="span">{"same-origin CORP (they hold user data). /"}</Text>
+                <Text id="t-62" as="span">{"S1o (ADR-065 §20): adds a credential to the current request's secrets, from the moment it is known to be one: luxel-host starts each request with none and the identity gate adds the token it VERIFIED for the request (and its segments of 16 "}</Text>
+                <Text id="t-63" as="span">{"characters or more). A value a client merely sent (an Authorization header that verified as nothing) is never a secret: otherwise a client could name any text of a response (a CSP directive) and have it treated as its credential. Outside a "}</Text>
+                <Text id="t-64" as="span">{"request's context it does nothing. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-57" as="td">{"Bindings"}</Text>
-              <Text id="t-58" as="td">{"interface"}</Text>
-              <Text id="t-59" as="td">{"—"}</Text>
+              <Text id="t-65" as="td">{"addressGroup"}</Text>
+              <Text id="t-66" as="td">{"function"}</Text>
+              <Text id="t-67" as="td">{"Sprint 11 (red team RT-5): the key of an address for rate limits. An IPv6 client usually holds a whole /64, so its buckets are per /64; an IPv4-mapped IPv6 address is its IPv4 address. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-60" as="td">{"BodyResult"}</Text>
-              <Text id="t-61" as="td">{"type"}</Text>
-              <Text id="t-62" as="td">{"—"}</Text>
+              <Text id="t-68" as="td">{"API_HEADERS"}</Text>
+              <Text id="t-69" as="td">{"const"}</Text>
+              <Stack as="td">
+                <Text id="t-70" as="span">{"API response header policy (ADR-006): the same minimal set as the lab's baselines (examples/shared/server/api-headers.mjs). Documents keep securityHeaders(); JSON answers are never rendered, so they carry only nosniff, no-store and "}</Text>
+                <Text id="t-71" as="span">{"same-origin CORP (they hold user data). /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-63" as="td">{"BUILD_DIGEST"}</Text>
-              <Text id="t-64" as="td">{"const"}</Text>
-              <Text id="t-65" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-66" as="td">{"buildApp"}</Text>
-              <Text id="t-67" as="td">{"function"}</Text>
-              <Text id="t-68" as="td">{"Everything public, hashed and validated. Pure: reads files, starts nothing. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-69" as="td">{"buildDigest"}</Text>
-              <Text id="t-70" as="td">{"function"}</Text>
-              <Text id="t-71" as="td">{"The build digest: sha256 of provenance.json (or of build.json for an unsigned build), hex. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-72" as="td">{"BuiltApp"}</Text>
+              <Text id="t-72" as="td">{"Bindings"}</Text>
               <Text id="t-73" as="td">{"interface"}</Text>
               <Text id="t-74" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-75" as="td">{"canonicalJson"}</Text>
-              <Text id="t-76" as="td">{"function"}</Text>
-              <Text id="t-77" as="td">{"JSON with sorted keys and no spaces: the bytes that are hashed and signed. */"}</Text>
+              <Text id="t-75" as="td">{"BodyResult"}</Text>
+              <Text id="t-76" as="td">{"type"}</Text>
+              <Text id="t-77" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-78" as="td">{"checkBuildFiles"}</Text>
-              <Text id="t-79" as="td">{"function"}</Text>
+              <Text id="t-78" as="td">{"BUILD_DIGEST"}</Text>
+              <Text id="t-79" as="td">{"const"}</Text>
+              <Text id="t-80" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-81" as="td">{"buildApp"}</Text>
+              <Text id="t-82" as="td">{"function"}</Text>
+              <Text id="t-83" as="td">{"Everything public, hashed and validated. Pure: reads files, starts nothing. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-84" as="td">{"buildDigest"}</Text>
+              <Text id="t-85" as="td">{"function"}</Text>
+              <Text id="t-86" as="td">{"The build digest: sha256 of provenance.json (or of build.json for an unsigned build), hex. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-87" as="td">{"BuiltApp"}</Text>
+              <Text id="t-88" as="td">{"interface"}</Text>
+              <Text id="t-89" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-90" as="td">{"canonicalJson"}</Text>
+              <Text id="t-91" as="td">{"function"}</Text>
+              <Text id="t-92" as="td">{"JSON with sorted keys and no spaces: the bytes that are hashed and signed. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-93" as="td">{"checkBuildFiles"}</Text>
+              <Text id="t-94" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-80" as="span">{"Step 1, before anything of the build is loaded or run: the signature, then every build file (changed, missing or added). Returns the problems and, when the signature verifies, the provenance and the build digest. Never names a key or a "}</Text>
-                <Text id="t-81" as="span">{"file's content. /"}</Text>
+                <Text id="t-95" as="span">{"Step 1, before anything of the build is loaded or run: the signature, then every build file (changed, missing or added). Returns the problems and, when the signature verifies, the provenance and the build digest. Never names a key or a "}</Text>
+                <Text id="t-96" as="span">{"file's content. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-82" as="td">{"checkDependencies"}</Text>
-              <Text id="t-83" as="td">{"function"}</Text>
-              <Text id="t-84" as="td">{"The installed dependencies against the signed provenance: missing, changed or added files. */"}</Text>
+              <Text id="t-97" as="td">{"checkDependencies"}</Text>
+              <Text id="t-98" as="td">{"function"}</Text>
+              <Text id="t-99" as="td">{"The installed dependencies against the signed provenance: missing, changed or added files. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-85" as="td">{"checkProvenance"}</Text>
-              <Text id="t-86" as="td">{"function"}</Text>
-              <Text id="t-87" as="td">{"Both steps (luxel verify). */"}</Text>
+              <Text id="t-100" as="td">{"checkProvenance"}</Text>
+              <Text id="t-101" as="td">{"function"}</Text>
+              <Text id="t-102" as="td">{"Both steps (luxel verify). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-88" as="td">{"checkServed"}</Text>
-              <Text id="t-89" as="td">{"function"}</Text>
-              <Text id="t-90" as="td">{"Step 2, once the host has computed what it will serve: every URL and its bytes, exactly. */"}</Text>
+              <Text id="t-103" as="td">{"checkServed"}</Text>
+              <Text id="t-104" as="td">{"function"}</Text>
+              <Text id="t-105" as="td">{"Step 2, once the host has computed what it will serve: every URL and its bytes, exactly. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-91" as="td">{"clearedSessionCookie"}</Text>
-              <Text id="t-92" as="td">{"const"}</Text>
-              <Text id="t-93" as="td">{"—"}</Text>
+              <Text id="t-106" as="td">{"clearedSessionCookie"}</Text>
+              <Text id="t-107" as="td">{"const"}</Text>
+              <Text id="t-108" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-94" as="td">{"clientAddress"}</Text>
-              <Text id="t-95" as="td">{"function"}</Text>
+              <Text id="t-109" as="td">{"clientAddress"}</Text>
+              <Text id="t-110" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-96" as="span">{"The address a rate limit keys on. Behind a proxy every request comes from the proxy, so with LUXEL_TRUST_PROXY=1 the host takes the LAST address of X-Forwarded-For (the one the proxy in front appended). Only for a host that is reachable "}</Text>
-                <Text id="t-97" as="span">{"through that proxy alone. /"}</Text>
+                <Text id="t-111" as="span">{"The address a rate limit keys on. Behind a proxy every request comes from the proxy, so for a peer that LUXEL_TRUST_PROXY lists (Sprint 12.6, E1) the host reads X-Forwarded-For from the right: entries that are listed hops too are skipped, "}</Text>
+                <Text id="t-112" as="span">{"and the first one that is not is the client. A malformed entry stops the walk at the last listed hop reached. Any other peer is its socket address, whatever its X-Forwarded-For says. /"}</Text>
               </Stack>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-98" as="td">{"CompiledProjection"}</Text>
-              <Text id="t-99" as="td">{"interface"}</Text>
-              <Text id="t-100" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-101" as="td">{"compileProjection"}</Text>
-              <Text id="t-102" as="td">{"function"}</Text>
-              <Text id="t-103" as="td">{"Splits a template at its slots. Throws on anything a compiled template never contains. options.routes (Sprint 12.3, C5): the route table's paths a link of the template may name. /"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-104" as="td">{"COMPRESS_MIN_BYTES"}</Text>
-              <Text id="t-105" as="td">{"const"}</Text>
-              <Text id="t-106" as="td">{"Dynamic JSON is compressed with the SAME rule as the lab's shared server (examples/shared/server/server.mjs, compressDynamic): only 200 responses of at least 1 KiB, Brotli quality 4 if accepted, else gzip level 6. Benchmark fairness. /"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-107" as="td">{"createDelegatedSessionStore"}</Text>
-              <Text id="t-108" as="td">{"function"}</Text>
-              <Text id="t-109" as="td">{"—"}</Text>
             </Stack>
           </Stack>
         </Stack>

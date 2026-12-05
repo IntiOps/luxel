@@ -3,7 +3,8 @@
 //
 //   createPgSessionStore  the SessionStore contract in one table; the id is never stored (its hash
 //                         is the key); logout, revocation and expiry are rows deleted or filtered,
-//                         so every node refuses a session on its next request.
+//                         so every node refuses a session on its next request. Sprint 13.5: the
+//                         principal's identityKey (gateway identity) in its own column.
 //   createPgRateLimiter   token buckets in one table, taken with one atomic statement: the limit is
 //                         global (3 nodes do not let through 3× the burst).
 //   createPgReplayGuard   Sprint 10 (ADR-046): the spent form tokens of static views, one row per
@@ -13,9 +14,11 @@
 // an advisory lock (several nodes may start at once; Sprint 8, S8-2).
 import {
   DEFAULT_LIFETIMES,
+  DEFAULT_UNUSED_SESSION_MS,
   hashSessionId,
   isSessionId,
   newSessionId,
+  type OpenOptions,
   type RateLimiter,
   type RateLimitResult,
   type ReplayGuard,
@@ -23,6 +26,7 @@ import {
   type SessionLifetimes,
   type SessionPrincipal,
   type SessionStore,
+  SessionRevokedError,
   sessionRecord,
 } from '@luxel-framework/gateway';
 
@@ -52,13 +56,42 @@ export interface PgSessionStoreOptions {
   table?: string;
   lifetimes?: Partial<SessionLifetimes>;
   now?: () => number;
+  /**
+   * Sprint 12.6, E6: how long after its delivery deadline (gateway-jwt) purgeExpired deletes a session never read since
+   * its confirmation (default DEFAULT_UNUSED_SESSION_MS, 30 minutes).
+   */
+  unusedMs?: number;
+}
+
+/**
+ * Ninth owner set (stage S1-A, LUXEL-M002): the stores createPgSessionStore made, each with its own properties as
+ * made. luxel-host admits this package's store under gateway-jwt by asking isPgSessionStore, never by the `kind` a
+ * store declares (docs/guide/support-matrix.md).
+ */
+const pgSessionStores = new WeakMap<object, readonly (readonly [string | symbol, unknown])[]>();
+/**
+ * True when `store` is one createPgSessionStore made, unchanged: not a copy, a proxy or a relabelled object of one,
+ * nor one whose properties were replaced, added or removed since (its prototype included).
+ */
+export function isPgSessionStore(store: unknown): boolean {
+  const made = typeof store === 'object' && store !== null ? pgSessionStores.get(store) : undefined;
+  if (!made || Object.getPrototypeOf(store) !== Object.prototype) return false;
+  const now = Reflect.ownKeys(store as object);
+  return now.length === made.length && made.every(([key, value]) => {
+    const property = Object.getOwnPropertyDescriptor(store, key);
+    return property !== undefined && 'value' in property && Object.is(property.value, value);
+  });
 }
 
 export function createPgSessionStore(options: PgSessionStoreOptions): SessionStore {
   const table = options.table ?? 'luxel_session';
   if (!TABLE.test(table)) throw new Error('session store: invalid table name');
+  // S1k: `<table>_revocation` must fit PostgreSQL's 63-byte identifiers (no silent truncation).
+  if (table.length > 52) throw new Error('session store: the table name is at most 52 characters');
   const life = { ...DEFAULT_LIFETIMES, ...options.lifetimes };
   const now = options.now ?? Date.now;
+  const unusedMs = options.unusedMs ?? DEFAULT_UNUSED_SESSION_MS;
+  if (!Number.isSafeInteger(unusedMs) || unusedMs <= 0) throw new Error('session store: unusedMs must be a positive integer of milliseconds');
   const { pool } = options;
   let ready: Promise<void> | null = null;
   const db = () => {
@@ -77,8 +110,27 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
          created_at   bigint NOT NULL,
          expires_at   bigint NOT NULL
        );
+       -- Sprint 13.5 (ADR-065): the binding of a session to a gateway token's subject (a hash), for
+       -- identity.mode "gateway-jwt". Added in place to a table created before it (no row is changed).
+       ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS identity_key text;
        CREATE INDEX IF NOT EXISTS ${table}_expiry ON ${table} (expires_at);
-       CREATE INDEX IF NOT EXISTS ${table}_user ON ${table} (user_id);`,
+       CREATE INDEX IF NOT EXISTS ${table}_user ON ${table} (user_id);
+       -- Sprint 13.5 (S1k, ADR-065 §16): each user's revocation counter, raised before and after revokeUser.
+       CREATE TABLE IF NOT EXISTS ${table}_revocation (user_id text PRIMARY KEY, epoch bigint NOT NULL);
+       -- S1m (ADR-065 §18): counter values from one sequence (never given twice, so a row may be removed and come back
+       -- without an open in flight seeing its old value again); when a row was last read or raised (retention); and
+       -- tombstones of abandoned ids, kept as rows of the session table so the primary key serializes them with opens.
+       CREATE SEQUENCE IF NOT EXISTS ${table}_rseq;
+       ALTER TABLE ${table}_revocation ADD COLUMN IF NOT EXISTS touched_at bigint NOT NULL DEFAULT 0;
+       ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS abandoned boolean NOT NULL DEFAULT false;
+       -- ADR-065 §24 (M-OPEN): a provisional session (opened for a request, its cookie not delivered yet) has its
+       -- deadline here and ends by itself at it; NULL once confirmed (and for every row written before the column
+       -- existed).
+       ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS pending_until bigint;
+       -- Sprint 12.6, E6: for a session opened with a delivery deadline, when purgeExpired deletes it if it was not read
+       -- since its confirmation by then (the deadline plus unusedMs); NULL from that read on, for a tombstone, and for
+       -- every other row (also those written before the column existed: they end at their ordinary expiry).
+       ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS unused_until bigint;`,
     ).catch((error) => {
       ready = null;
       throw error;
@@ -91,45 +143,179 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
           userId: row['user_id'] as string,
           ...(Array.isArray(row['roles']) ? { roles: row['roles'] as string[] } : {}),
           ...(typeof row['display_name'] === 'string' ? { displayName: row['display_name'] } : {}),
+          ...(typeof row['identity_key'] === 'string' ? { identityKey: row['identity_key'] } : {}),
         };
 
-  const open = async (principal: SessionPrincipal | null, replaced?: string) => {
-    const id = newSessionId();
+  const open = async (principal: SessionPrincipal | null, replaced?: string, chosen?: OpenOptions) => {
+    if (chosen?.id !== undefined && !isSessionId(chosen.id)) throw new Error('session store: an open was given an invalid session id');
+    const id = chosen?.id ?? newSessionId();
     const createdAt = now();
     const kept = { principal, createdAt, expiresAt: createdAt + (principal ? life.authenticatedMs : life.anonymousMs) };
+    // ADR-065 §24 (M-OPEN): the deadline the host chose for a provisional open (epoch ms), kept with the row.
+    if (chosen?.pendingUntil !== undefined && !Number.isSafeInteger(chosen.pendingUntil)) throw new Error('session store: an open was given an invalid deadline');
+    const pendingUntil = chosen?.pendingUntil ?? null;
+    if (chosen?.clockMarginMs !== undefined && (!Number.isSafeInteger(chosen.clockMarginMs) || chosen.clockMarginMs < 0)) throw new Error('session store: an open was given an invalid clock margin');
+    // E6: an open for a request is swept if it was not read since its confirmation by its deadline plus unusedMs.
+    // E4 x E6 (Codex r1, finding 2): the deadline is the opening host's clock and the sweep runs with whichever host's
+    // clock calls purgeExpired; each is proven within the margin of the database's, so two hosts may differ by twice
+    // it. The mark is kept that much longer, so a host up to twice the margin ahead never sweeps a session the opening
+    // host has confirmed and is still reading (its check after confirm): the opener keeps unusedMs by its own clock.
+    // E4 x E6 (r2 review, major 1): `pendingUntil` is the one delivery cutoff of both sides: luxel-host's response gate
+    // delivers the session only if the confirmation's answer and its final read are both back before it (its own
+    // clock), and no host within the margin sweeps the row before that host's clock has passed it.
+    const unusedUntil = pendingUntil === null ? null : pendingUntil + 2 * (chosen?.clockMarginMs ?? 0) + unusedMs;
     const p = await db();
     // One statement: the previous session is gone in the same instant the new one exists.
-    await p.query(
+    // S1l (ADR-065 §17): with `revocationEpoch`, the insert happens only if the user's counter row still holds that
+    // value. FOR SHARE waits for a revocation in progress (its transaction holds the row) and then re-reads the row:
+    // an open and a revocation are serialized, and a refused open inserts nothing.
+    const condition = chosen?.revocationEpoch;
+    // S1m (ADR-065 §18): an id abandoned before this open landed is a tombstone row: the primary key refuses the insert
+    // (and an abandon that comes after turns this row into a tombstone), so the two are serialized.
+    const result = await p
+      .query(
       `WITH gone AS (DELETE FROM ${table} WHERE id_hash = $7)
-       INSERT INTO ${table} (id_hash, user_id, roles, display_name, created_at, expires_at) VALUES ($1, $2, $3, $4, $5, $6)`,
-      [hashSessionId(id), principal?.userId ?? null, principal?.roles ? [...principal.roles] : null, principal?.displayName ?? null, createdAt, kept.expiresAt, replaced ?? ''],
-    );
+       INSERT INTO ${table} (id_hash, user_id, roles, display_name, created_at, expires_at, identity_key, pending_until, unused_until)
+       SELECT $1, $2, $3, $4, $5, $6, $8, $10::bigint, $11::bigint
+       WHERE $9::bigint IS NULL OR EXISTS (SELECT 1 FROM ${table}_revocation WHERE user_id = $2 AND epoch = $9::bigint FOR SHARE)`,
+      [hashSessionId(id), principal?.userId ?? null, principal?.roles ? [...principal.roles] : null, principal?.displayName ?? null, createdAt, kept.expiresAt, replaced ?? '', principal?.identityKey ?? null, condition ?? null, pendingUntil, unusedUntil],
+      )
+      .catch((error: unknown) => {
+        if ((error as { code?: unknown } | null)?.code === '23505') throw new Error('session store: that session id is already open or was abandoned');
+        throw error;
+      });
+    if (condition !== undefined && result.rowCount === 0) throw new SessionRevokedError();
     return sessionRecord(id, kept);
   };
 
-  return {
+  /**
+   * ADR-065 §24 (M-OPEN): what "live" means, in one place ($2 is this host's clock): not expired, not a tombstone,
+   * and, for a provisional session, before its deadline.
+   */
+  const LIVE = 'expires_at > $2 AND NOT abandoned AND (pending_until IS NULL OR pending_until > $2)';
+  /**
+   * S1u (ADR-065 §24): what every reader but the request that opened the session sees: live AND confirmed. A
+   * provisional row (its deadline still set) is not a session for them.
+   */
+  const CONFIRMED = 'expires_at > $2 AND NOT abandoned AND pending_until IS NULL';
+
+  const store: SessionStore = {
     kind: 'postgres',
     shared: true,
-    async resolve(id) {
+    async resolve(id, options) {
       if (!isSessionId(id)) return null;
-      const { rows } = await (await db()).query(`SELECT * FROM ${table} WHERE id_hash = $1 AND expires_at > $2`, [hashSessionId(id), now()]);
+      // S1u: `provisional` (the request that opened the session): also a provisional row before its deadline.
+      const p = await db();
+      const condition = options?.provisional === true ? LIVE : CONFIRMED;
+      const values = [hashSessionId(id), now()];
+      let row = (await p.query(`SELECT * FROM ${table} WHERE id_hash = $1 AND ${condition}`, values)).rows[0];
+      // E6: the first read after its confirmation (luxel-host's check before the head of the response that delivers it,
+      // or a later request) clears the mark, and the row it returns is the one that UPDATE kept: the clear and the
+      // sweep's DELETE are serialized by the row lock, so a row the sweep took is never returned (it is read again:
+      // gone, or cleared by another reader). Only a row still marked is updated (and locked): once cleared, a read takes
+      // no row lock, so it never waits for an event transaction that holds the row (resolveLocked, FOR SHARE).
+      if (row && row['pending_until'] === null && row['unused_until'] !== null && row['unused_until'] !== undefined) {
+        const cleared = await p.query(`UPDATE ${table} SET unused_until = NULL WHERE id_hash = $1 AND unused_until IS NOT NULL AND ${CONFIRMED} RETURNING *`, values);
+        row = cleared.rows[0] ?? (await p.query(`SELECT * FROM ${table} WHERE id_hash = $1 AND ${condition}`, values)).rows[0];
+      }
+      return row ? sessionRecord(id, { principal: principalOf(row), createdAt: Number(row['created_at']), expiresAt: Number(row['expires_at']) }) : null;
+    },
+    async confirm(id) {
+      if (!isSessionId(id)) return false;
+      // ADR-065 §24 (M-OPEN): one statement, serialized with abandon (UPDATE) and revokeUser/logout (DELETE) by the
+      // row lock. True when the session is live after it (a session confirmed before stays confirmed).
+      const result = await (await db()).query(`UPDATE ${table} SET pending_until = NULL WHERE id_hash = $1 AND ${LIVE}`, [hashSessionId(id), now()]);
+      return (result.rowCount ?? 0) > 0;
+    },
+    async resolveLocked(tx, id, options) {
+      if (!isSessionId(id)) return null;
+      // S1p (ADR-065 §21): the event's own transaction (a pg client of the same database): the row is locked until it
+      // ends, so a DELETE (logout, revokeUser) or the abandon's UPDATE waits for the event's commit, and a lock taken
+      // after one of them committed sees the row gone. A transaction object that cannot query fails closed.
+      const client = tx as { query?: (text: string, values: unknown[]) => Promise<{ rows: Record<string, unknown>[] }> } | null;
+      if (!client || typeof client.query !== 'function') throw new Error('session store: resolveLocked needs the event transaction of a pg client on the same database');
+      // S1q (finding 5): `lock: false` for a read event's READ ONLY handle (PostgreSQL refuses FOR SHARE there; nothing
+      // commits, so nothing needs the lock).
+      const lock = options?.lock === false ? '' : ' FOR SHARE';
+      // S1u: never a provisional row (no event acts with a session before it is confirmed).
+      const { rows } = await client.query(`SELECT * FROM ${table} WHERE id_hash = $1 AND ${CONFIRMED}${lock}`, [hashSessionId(id), now()]);
       const row = rows[0];
       return row ? sessionRecord(id, { principal: principalOf(row), createdAt: Number(row['created_at']), expiresAt: Number(row['expires_at']) }) : null;
     },
-    createAnonymous: () => open(null),
-    rotate: (previousId, principal) => open(principal, previousId && isSessionId(previousId) ? hashSessionId(previousId) : undefined),
+    createAnonymous: (options) => open(null, undefined, options),
+    rotate: (previousId, principal, options) => open(principal, previousId && isSessionId(previousId) ? hashSessionId(previousId) : undefined, options),
     async logout(id) {
       if (isSessionId(id)) await (await db()).query(`DELETE FROM ${table} WHERE id_hash = $1`, [hashSessionId(id)]);
     },
+    async revocationEpoch(userId) {
+      const p = await db();
+      // S1l/S1m: the row exists before any conditional open reads it (a revocation always has a row to lock); a new row
+      // takes a fresh value of the sequence. Neither statement locks the row, but the INSERT … ON CONFLICT DO NOTHING
+      // WAITS for a revocation in progress (its transaction holds the row; the conflict check waits for it to end), and
+      // the SELECT then reads the raised value: the read, and the open that follows, come after that revocation. A
+      // revocation that begins after the INSERT is not waited for: the plain SELECT reads the committed value, and the
+      // open that follows waits for the revocation (FOR SHARE) and is refused by the condition.
+      await p.query(`INSERT INTO ${table}_revocation (user_id, epoch, touched_at) VALUES ($1, nextval('${table}_rseq'), $2) ON CONFLICT (user_id) DO NOTHING`, [userId, now()]);
+      const { rows } = await p.query(`SELECT epoch FROM ${table}_revocation WHERE user_id = $1`, [userId]);
+      // A row removed between the two statements (retention): no value an open could match; it is refused.
+      return rows[0] ? Number(rows[0]['epoch']) : -1;
+    },
+    async abandon(id) {
+      if (!isSessionId(id)) return;
+      const at = now();
+      // S1m (ADR-065 §18): one statement: the session (if its open landed) becomes a tombstone; otherwise a tombstone
+      // row is inserted, and the open that lands later conflicts with it. Kept until the longest lifetime has passed:
+      // an open landing after that would already be expired (its expiry was set when it was sent).
+      await (await db()).query(
+        `INSERT INTO ${table} (id_hash, user_id, roles, display_name, created_at, expires_at, identity_key, abandoned) VALUES ($1, NULL, NULL, NULL, $2, $3, NULL, true)
+         ON CONFLICT (id_hash) DO UPDATE SET user_id = NULL, roles = NULL, display_name = NULL, identity_key = NULL, expires_at = EXCLUDED.expires_at, unused_until = NULL, abandoned = true, pending_until = NULL`,
+        // S1n (ADR-065 §19): the longest lifetime this store gives any session, not only a signed-in one.
+        [hashSessionId(id), at, at + Math.max(life.anonymousMs, life.authenticatedMs)],
+      );
+    },
     async revokeUser(userId) {
-      const result = await (await db()).query(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
-      return result.rowCount ?? 0;
+      await db();
+      // S1l (ADR-065 §17): one transaction. The raise locks the user's counter row until COMMIT; the DELETE (a later
+      // statement, so it sees every insert committed before it) ends the user's sessions. A conditional open either
+      // committed before the lock (deleted here) or waits for COMMIT and then finds the counter changed (refused).
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query(
+          `INSERT INTO ${table}_revocation (user_id, epoch, touched_at) VALUES ($1, nextval('${table}_rseq'), $2)
+           ON CONFLICT (user_id) DO UPDATE SET epoch = nextval('${table}_rseq'), touched_at = EXCLUDED.touched_at`,
+          [userId, now()],
+        );
+        const result = await client.query(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
+        await client.query('COMMIT');
+        return result.rowCount ?? 0;
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw error;
+      } finally {
+        client.release();
+      }
+    },
+    async now() {
+      // Sprint 12.6 (E4): the database's clock, the reference luxel-host compares its own with at start (no table needed).
+      const { rows } = await pool.query('SELECT (extract(epoch from clock_timestamp()) * 1000)::float8 AS now');
+      return Number(rows[0]?.['now']);
     },
     async purgeExpired(at) {
-      const result = await (await db()).query(`DELETE FROM ${table} WHERE expires_at <= $1`, [at ?? now()]);
+      const p = await db();
+      const cutoff = at ?? now();
+      // ADR-065 §24: and the provisional sessions whose confirmation never came (a tombstone has no deadline). E6: and
+      // the sessions opened for a request and never read since their confirmation, past their bound (the confirmed
+      // orphan).
+      const result = await p.query(`DELETE FROM ${table} WHERE expires_at <= $1 OR pending_until <= $1 OR unused_until <= $1`, [cutoff]);
+      // S1m (ADR-065 §18): counters of users with no session left, untouched for 10 minutes. Safe for the race guarantee:
+      // a removed row's value never comes back (the sequence), so an open that read it is refused, never admitted.
+      await p.query(`DELETE FROM ${table}_revocation r WHERE r.touched_at <= $1 AND NOT EXISTS (SELECT 1 FROM ${table} s WHERE s.user_id = r.user_id)`, [cutoff - 600_000]);
       return result.rowCount ?? 0;
     },
   };
+  pgSessionStores.set(store, Reflect.ownKeys(store).map((key) => [key, Object.getOwnPropertyDescriptor(store, key)?.value] as const));
+  return store;
 }
 
 export interface PgRateLimiterOptions {

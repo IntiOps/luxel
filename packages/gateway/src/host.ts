@@ -33,17 +33,20 @@ import { createRequire } from 'node:module';
 import { dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { brotliCompressSync, createBrotliCompress, createGzip, constants as zlib } from 'node:zlib';
-import { type Capability, negotiate, PROTOCOL_VERSION, readExtension, type StaticManifest, validateDynamicState, validateExtensions, validateStaticManifest } from '@luxel-framework/protocol';
-import { KNOWN_EXTENSIONS, projectionSlots, validateSlotMap } from '@luxel-framework/protocol/ext';
+import { checkSurface, fitsInline, identitySessionStoreRefusal, identityStreamRefusal, inlineBudget, linkProblems, modulesFor, opensWithoutSession, type Policies, projectSurface, type RouteDecl, type RouteTable, type RuntimeLayout, readRoutes, resolveRoute, routeTable, type SupportMatrixRefusal, type Surface, type SurfaceContractView, type SurfaceStyle } from '@luxel-framework/check';
 import { hasLogoutForm, linkTargets } from '@luxel-framework/check/markup';
-import { fitsInline, inlineBudget, opensWithoutSession } from '@luxel-framework/check';
-import { checkSurface, linkProblems, modulesFor, projectSurface, readRoutes, resolveRoute, type RouteDecl, type RouteTable, routeTable, type RuntimeLayout, type Surface, type SurfaceContractView, type SurfaceStyle, type Policies } from '@luxel-framework/check';
-import { createAdapterFactory, stateWithinBounds, type Definition, type EventStore, intlFormatters, type ScopeFn, type ServerViewAdapter, type ServerViewContract } from '@luxel-framework/server';
-import { createGateway, type GatewaySession, logoutRedirectTarget, STATIC_SESSION, type SessionResolver, type SessionStarter, type ViewAdapter } from './gateway.js';
+import { type Capability, encodeErrorResponse, negotiate, PROTOCOL_VERSION, readExtension, type StaticManifest, validateDynamicState, validateExtensions, validateStaticManifest } from '@luxel-framework/protocol';
+import { KNOWN_EXTENSIONS, projectionSlots, validateSlotMap } from '@luxel-framework/protocol/ext';
+import { createAdapterFactory, type Definition, type EventStore, intlFormatters, type ScopeFn, type ServerViewAdapter, type ServerViewContract, stateWithinBounds } from '@luxel-framework/server';
+import { boundedWait, createGateway, DEFAULT_MAX_EVENT_BYTES, fetchMetadataAllows, type GatewaySession, logoutFormAllowed, logoutRedirectTarget, type SessionResolver, type SessionStarter, STATIC_SESSION, type ViewAdapter } from './gateway.js';
+import { createGatewayIdentity, type GatewayIdentity, type IdentityConfig, type IdentityPrincipalFn, parseIdentityConfig, readIdentityToken, type ResolvedIdentityConfig } from './identity.js';
 import { type CompiledProjection, compileProjection, fillProjection } from './projector.js';
-import { hashSessionId, type SessionPrincipal, type SessionStore, storeSessions } from './session-store.js';
 import { buildDigest, checkBuildFiles, checkDependencies, checkServed, type Provenance, parseProvenanceKeys, sha256 } from './provenance.js';
-import { BUILD_DIGEST, clientAddress, createMemoryRevocationList, hostName, jsonLogger, parseAllowedHosts, type RateLimiter, type ReplayGuard, type RevocationList, securityHeaders, sendDynamic } from './support.js';
+import { type ClockCheck, startClockCheck } from './clock-check.js';
+import { DEFAULT_CLOCK_MARGIN_MS } from './session-open.js';
+import { hashSessionId, isMemorySessionStore, newSessionId, type SessionPrincipal, type SessionStore, storeSessions, watchedSessionStore } from './session-store.js';
+import { failureFields, jsonLogger, kindOf, methodOf, registerRoutes } from './log.js';
+import { API_HEADERS, addressGroup, BUILD_DIGEST, clientAddress, createMemoryRevocationList, createRateLimiter, hostName, holdsRequestSecret, isSameOrigin, markRoute, parseAllowedHosts, parseTrustedProxies, protectSession, type RateLimiter, type ReplayGuard, type RevocationList, requestScope, securityHeaders, sendDynamic, withRequest } from './support.js';
 import { handleTimingRequest, timing } from './timing.js';
 import { parseViewKeys } from './view-token.js';
 
@@ -110,6 +113,12 @@ export interface HostConfig {
    * LUXEL_STREAM=0|1 overrides every view (measurements).
    */
   stream?: boolean;
+  /**
+   * Sprint 13.5 (ADR-065): identity from a trusted gateway. `{ mode: "gateway-jwt", … }`: the host
+   * verifies the JWT the gateway forwards on every request that uses a session, and binds the session
+   * to the token's subject (identity.ts). Needs `sessionStore` and `identityPrincipal` in the bindings.
+   */
+  identity?: IdentityConfig;
 }
 
 export interface HostVariant {
@@ -170,6 +179,12 @@ export interface Bindings {
    * backend). Gives the host logout (`endSession`) and the production checks.
    */
   sessionStore?: SessionStore;
+  /**
+   * Sprint 13.5 (ADR-065): with `identity.mode: "gateway-jwt"`, maps the verified token's claims to the
+   * session's principal (or null to refuse that identity). Called when a session is opened for a
+   * subject, never per request; it receives only verified claims and never reads a request header.
+   */
+  identityPrincipal?: IdentityPrincipalFn;
   /** Sprint 9 (ADR-040): the gateway's rate limiter; a shared one makes the limit global. */
   rateLimiter?: RateLimiter;
   /** Sprint 12 (RT-6): the limiter for page and state loads; default: `rateLimiter` (shared when it is). */
@@ -186,6 +201,11 @@ export interface Bindings {
   /** Sprint 11 (red team RT-2): anonymous sessions started per address. Default: 600, then 10 per second. */
   sessionStartLimiter?: RateLimiter;
   views?: ViewAdapter[];
+  /**
+   * S1p (ADR-065 §21): the session store and the event store use the SAME PostgreSQL database: the framework adapters
+   * check the session inside the event's transaction with its row locked (the session store's resolveLocked).
+   */
+  sessionsInEventTransaction?: boolean;
   /** Dynamic surfaces (ADR-017): per request, untrusted JSON (e.g. from an agent). */
   surfaces?: Record<string, (session: { id: string; userId: string | null }, request: { params: URLSearchParams }) => Promise<unknown>>;
   /** For defineEvent handlers: the app's EventStore and money formatter (@luxel-framework/server). */
@@ -266,13 +286,19 @@ function served(body: Buffer, type: string): Served {
 /** Throws on anything unexpected: a host that cannot validate its app must not start. */
 export function readHostConfig(path: string): { config: HostConfig; dir: string } {
   const config = JSON.parse(readFileSync(path, 'utf8')) as HostConfig;
-  const allowed = new Set(['bindings', 'events', 'runtime', 'assets', 'views', 'variants', 'home', 'routes', 'logout', 'styles', 'transportTimeoutMs', 'preload', 'css', 'policies', 'surfaces', 'locale', 'stream']);
+  const allowed = new Set(['bindings', 'events', 'runtime', 'assets', 'views', 'variants', 'home', 'routes', 'logout', 'styles', 'transportTimeoutMs', 'preload', 'css', 'policies', 'surfaces', 'locale', 'stream', 'identity']);
   const viewFields = new Set(['manifest', 'contexts', 'page', 'public', 'whenAuthenticated', 'loginView', 'styles', 'css', 'criticalCss', 'lang', 'contract', 'variants', 'stream', 'static', 'identity', 'accountLimit', 'normalize']);
   for (const key of Object.keys(config)) if (!allowed.has(key)) throw new Error(`config: unknown field "${key}"`);
   for (const key of ['bindings', 'runtime', 'assets', 'views', 'variants', 'home'] as const) {
     if (config[key] === undefined) throw new Error(`config: "${key}" is required`);
   }
   if (config.stream !== undefined && typeof config.stream !== 'boolean') throw new Error('config: "stream" must be true or false');
+  // Sprint 13.5 (ADR-065): checked field by field; the message names a field and a rule, never a value.
+  if (config.identity !== undefined) parseIdentityConfig(config.identity, { production: process.env['LUXEL_ENV'] === 'production' });
+  // Ninth owner set (stage S1-A, docs/guide/support-matrix.md): gateway-jwt with streamed pages is refused here, with
+  // its code, before anything of the build is loaded (luxel-host --check included).
+  const streamed = identityStreamRefusal(config.identity, { stream: config.stream, views: config.views }, { LUXEL_STREAM: process.env['LUXEL_STREAM'] });
+  if (streamed) throw new SupportMatrixError(streamed);
   for (const [id, view] of Object.entries(config.views)) {
     for (const key of Object.keys(view)) if (!viewFields.has(key)) throw new Error(`config: view "${id}" has an unknown field "${key}"`);
     if (view.stream !== undefined && typeof view.stream !== 'boolean') throw new Error(`config: view "${id}": "stream" must be true or false`);
@@ -729,7 +755,68 @@ export async function loadViews(
  * Sprint 9 (H-PROD-CONFIG, ADR-040): a host that cannot run safely refuses to start. The message
  * names what is wrong and never a value (no secret, no URL, no key).
  */
-export class HostStartError extends Error {}
+export class HostStartError extends Error {
+  /** Ninth owner set: the stable code of a refusal that has one (the support matrix: LUXEL-M001, LUXEL-M002). */
+  readonly code: string | undefined;
+  constructor(message: string, code?: string) {
+    super(message);
+    this.code = code;
+  }
+}
+/** What luxel-host and `luxel dev` print of a failed start: a HostStartError's own text, else a code and a reference. */
+export const startFailure = (error: unknown): string => {
+  if (error instanceof HostStartError) return error.message;
+  const { error: code, ref } = failureFields(error);
+  const stage = { 'LUXEL-M001': 'streamed pages under gateway-jwt come with stage S1-B', 'LUXEL-M002': 'a session store no bundled factory made comes with stage S1-C' }[code];
+  return `the configuration, bindings or handlers failed (${code}, ${ref})${stage ? `: ${stage} (docs/guide/support-matrix.md)` : ''}`;
+};
+/** Ninth owner set (docs/guide/support-matrix.md): a combination stage S1-A does not support. */
+class SupportMatrixError extends Error {
+  readonly code: string;
+  constructor(refusal: SupportMatrixRefusal) {
+    super(refusal.message);
+    this.code = refusal.code;
+  }
+}
+
+/** LUXEL-M001 for the early production check: the config's `identity`, read as data, with LUXEL_STREAM=1. */
+function earlyStreamRefusal(configPath: string): SupportMatrixRefusal | null {
+  let identity: unknown;
+  try {
+    identity = (JSON.parse(readFileSync(configPath, 'utf8')) as { identity?: unknown } | null)?.identity;
+  } catch {
+    return null;
+  }
+  return identityStreamRefusal(identity, {}, { LUXEL_STREAM: process.env['LUXEL_STREAM'] });
+}
+
+/**
+ * Ninth owner set (stage S1-A, LUXEL-M002): the bundled factory that made `store` ("memory", "postgres"), or null.
+ * Established from the object itself, never from its `kind`: every watchSessionStore layer must call the store
+ * beneath it as that store is now (watchedSessionStore), and the store at the bottom must be one the factory made,
+ * unchanged: createMemorySessionStore's own record (this package), or createPgSessionStore's, asked of the
+ * @luxel-framework/postgres the bindings resolve (the copy they import; nothing when it is not installed).
+ * An admitted store is FROZEN in the turn it was judged in (the layers are frozen when made), so the methods that
+ * were judged are the ones luxel-host calls for as long as it runs: none can be replaced afterwards.
+ */
+async function bundledStoreMaker(store: SessionStore, bindingsFile: string): Promise<'memory' | 'postgres' | null> {
+  const judge = (isPg?: unknown): 'memory' | 'postgres' | null => {
+    const base = watchedSessionStore(store);
+    const maker = base === null ? null : isMemorySessionStore(base) ? 'memory' : typeof isPg === 'function' && isPg(base) === true ? 'postgres' : null;
+    if (maker) Object.freeze(base);
+    return maker;
+  };
+  const memory = judge();
+  if (memory) return memory;
+  let postgres: { isPgSessionStore?: unknown };
+  try {
+    postgres = (await import(pathToFileURL(createRequire(bindingsFile).resolve('@luxel-framework/postgres')).href)) as { isPgSessionStore?: unknown };
+  } catch {
+    return null;
+  }
+  // Judged again whole after the wait, and frozen in that turn.
+  return judge(postgres.isPgSessionStore);
+}
 
 /**
  * Sprint 10 (ADR-046): static views, filled once per slots variant with a state read without a
@@ -781,7 +868,6 @@ const ENV_CHOICES: Record<string, readonly string[]> = {
   LUXEL_BOOT_PRELOAD: ['0', '1'],
   LUXEL_GATEWAY_LOG: ['0', '1'],
   LUXEL_ACCESS_LOG: ['0', '1'],
-  LUXEL_TRUST_PROXY: ['0', '1'],
 };
 const ENV_INTEGERS = ['LUXEL_VIEW_TOKEN_TTL_MS', 'LUXEL_NODES', 'LUXEL_SHUTDOWN_GRACE_MS', 'LUXEL_SHUTDOWN_DELAY_MS', 'LUXEL_REVOCATION_POLL_MS'];
 
@@ -804,6 +890,12 @@ export function productionProblems(env: NodeJS.ProcessEnv, stores: { sessions?: 
     } catch (error) {
       problems.push(error instanceof Error ? error.message : 'LUXEL_PROVENANCE_KEYS is invalid');
     }
+  }
+  // Sprint 12.6 (E1): the trusted hops, addresses or CIDRs; no trust-all value.
+  try {
+    parseTrustedProxies(env['LUXEL_TRUST_PROXY']);
+  } catch (error) {
+    problems.push(error instanceof Error ? error.message : 'LUXEL_TRUST_PROXY is invalid');
   }
   if (env['LUXEL_HOSTS'] !== undefined) {
     try {
@@ -837,6 +929,29 @@ export function productionProblems(env: NodeJS.ProcessEnv, stores: { sessions?: 
   return problems;
 }
 
+/** A whole number of milliseconds from `least` to `most` in the environment variable `name`, or undefined when unset. */
+function readEnvMs(name: string, least: number, most: number): number | undefined {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return undefined;
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || value < least || value > most) throw new HostStartError(`${name} must be a whole number of milliseconds from ${least} to ${most}`);
+  return value;
+}
+
+/**
+ * Sprint 12.6 (E4, the clock margin; docs/guide/production.md): the deadlines of a session open are chosen by one clock
+ * and judged by another (the hosts of a deployment and, for a delegated store, its backend), which are assumed to agree
+ * within the clock margin. Where the session store offers a reference clock (`SessionStore.now`), this host's clock is
+ * compared with it at start (clock-check.ts): readiness holds only once the skew is proven within the margin; beyond it
+ * (LUXEL-C001) or not yet measured (LUXEL-C002, retried) /healthz answers 503. No store, or one without a reference
+ * clock: nothing is checked.
+ */
+function storeClockCheck(store: SessionStore | undefined, marginMs: number): ClockCheck | undefined {
+  const read = store?.now;
+  if (store === undefined || typeof read !== 'function') return undefined;
+  return startClockCheck({ read: () => Reflect.apply(read, store, []), marginMs, store: store.kind, log: (level, msg, fields) => jsonLogger(level, msg, fields) });
+}
+
 export interface RunningHost {
   port: number;
   /** Stops at once (tests). */
@@ -855,7 +970,13 @@ export interface RunningHost {
 export async function startHost(configPath: string, port: number, listenHost?: string): Promise<RunningHost> {
   // Production checks that need no file come first: nothing is loaded or connected before them.
   const early = productionProblems(process.env, {}).filter((p) => !p.startsWith('LUXEL_NODES='));
-  if (early.length) throw new HostStartError(early.join('; '));
+  if (early.length) {
+    // Ninth owner set (LUXEL-M001): under gateway identity a production LUXEL_STREAM=1 is the S1-B refusal, with its
+    // code and explanation, the other early problems after it (the config is only parsed; nothing of the build).
+    const streamed = process.env['LUXEL_STREAM'] === '1' ? earlyStreamRefusal(configPath) : null;
+    if (streamed) throw new HostStartError([streamed.message, ...early.filter((p) => !p.startsWith('LUXEL_STREAM is '))].join('; '), streamed.code);
+    throw new HostStartError(early.join('; '));
+  }
   let viewKeys: ReturnType<typeof parseViewKeys>;
   try {
     viewKeys = parseViewKeys(process.env['LUXEL_VIEW_KEYS']);
@@ -866,7 +987,7 @@ export async function startHost(configPath: string, port: number, listenHost?: s
   let config: HostConfig;
   let dir: string;
   let app: BuiltApp;
-  const invalid = (error: unknown) => new HostStartError(`invalid configuration: ${error instanceof SyntaxError ? 'the config is not valid JSON' : error instanceof Error ? error.message : String(error)}`);
+  const invalid = (error: unknown) => new HostStartError(`invalid configuration: ${error instanceof SyntaxError ? 'the config is not valid JSON' : error instanceof Error ? error.message : String(error)}`, error instanceof SupportMatrixError ? error.code : undefined);
   try {
     // Data only: the config is parsed and checked field by field; nothing of the build runs.
     ({ config, dir } = readHostConfig(configPath));
@@ -890,7 +1011,32 @@ export async function startHost(configPath: string, port: number, listenHost?: s
   } catch (error) {
     throw invalid(error);
   }
-  const { bindings, views: allViews, contract, surface: surfaceAdapter } = await loadViews(config, dir, app);
+  const { bindings: exported, views: allViews, contract, surface: surfaceAdapter } = await loadViews(config, dir, app);
+  // Read ONCE: a module's exports are live (`export let sessionStore`, assigned again later). What is judged below
+  // (the session store, LUXEL-M002) is what every later use takes, not what the module exports by then.
+  const bindings: Bindings = Object.freeze({ ...exported });
+  // Ninth owner set (stage S1-A, LUXEL-M001): the bindings ran, and may have set LUXEL_STREAM (an env loader): the
+  // effective configuration is checked again here and once more just before listening; never served buffered.
+  const refuseStreaming = () => {
+    const streamed = identityStreamRefusal(config.identity, { stream: config.stream, views: config.views }, { LUXEL_STREAM: process.env['LUXEL_STREAM'] });
+    if (streamed) throw new HostStartError(streamed.message, streamed.code);
+  };
+  refuseStreaming();
+  /**
+   * LUXEL_STREAM is read where it is used, so it can change while the host runs and while a request is being served
+   * (the bindings' own code: a mapping, a load, a configuration refresh). True while it asks for streamed pages
+   * under gateway identity (logged once each time it starts to). Asked when a request arrives (`handle`), in every
+   * check of the response gate up to the one in the turn that writes the response (`frozen`, below: the refusal of an
+   * outage, which closes a session opened for the request first), and in the turn that commits any response's head
+   * (`sealResponse`).
+   */
+  let streamRefusalLogged = false;
+  const streamAsked = (): boolean => {
+    const asked = config.identity !== undefined && process.env['LUXEL_STREAM'] === '1';
+    if (asked && !streamRefusalLogged) jsonLogger('error', 'luxel.matrix.refused', { code: 'LUXEL-M001', reason: 'stream-after-start' });
+    streamRefusalLogged = asked;
+    return asked;
+  };
   const hasStatic = Object.values(config.views).some((v) => v.static === true);
   const late = productionProblems(process.env, {
     ...(bindings.sessionStore ? { sessions: bindings.sessionStore } : {}),
@@ -904,7 +1050,83 @@ export async function startHost(configPath: string, port: number, listenHost?: s
   if (late.length) throw new HostStartError(late.join('; '));
   const revocations = bindings.revocations ?? createMemoryRevocationList((process.env['LUXEL_REVOKED_BUILDS'] ?? '').split(',').map((d) => d.trim()));
   const sessions = bindings.sessionStore ? storeSessions(bindings.sessionStore) : undefined;
-  const resolver: SessionResolver | undefined = bindings.resolveSession ?? sessions?.resolveSession;
+  // Sprint 13.5 (ADR-065): under `identity.mode: "gateway-jwt"` the host alone resolves sessions: each
+  // request passes the identity gate first, and the session is the one the gate resolved for it.
+  let identity: GatewayIdentity | undefined;
+  /**
+   * ADR-065 §24 (M-OPEN): how long a session opened for a request lives without its confirmation
+   * (LUXEL_OPEN_DELIVERY_MS, default 30 s), how far the clocks that judge that deadline may differ
+   * (LUXEL_OPEN_CLOCK_MARGIN_MS, default 5 s) and (S1u) how long the held response waits for that confirmation to
+   * settle before the request is refused and the session ended (LUXEL_OPEN_CONFIRM_MS, default 5 s). The same
+   * values for the gate's open and a visitor's.
+   */
+  let openDelivery: { identity: { deliveryLifetimeMs?: number; clockMarginMs?: number; confirmWaitMs?: number }; gateway: { lifetimeMs?: number; marginMs?: number; confirmWaitMs?: number } } = { identity: {}, gateway: {} };
+  const readOpenDelivery = (): typeof openDelivery => {
+    const lifetimeMs = readEnvMs('LUXEL_OPEN_DELIVERY_MS', 100, 300_000);
+    const marginMs = readEnvMs('LUXEL_OPEN_CLOCK_MARGIN_MS', 0, 60_000);
+    const confirmWaitMs = readEnvMs('LUXEL_OPEN_CONFIRM_MS', 50, 60_000);
+    return {
+      identity: { ...(lifetimeMs === undefined ? {} : { deliveryLifetimeMs: lifetimeMs }), ...(marginMs === undefined ? {} : { clockMarginMs: marginMs }), ...(confirmWaitMs === undefined ? {} : { confirmWaitMs }) },
+      gateway: { ...(lifetimeMs === undefined ? {} : { lifetimeMs }), ...(marginMs === undefined ? {} : { marginMs }), ...(confirmWaitMs === undefined ? {} : { confirmWaitMs }) },
+    };
+  };
+  /** The session the identity gate resolved for each request in flight (null: none). */
+  const gated = new WeakMap<IncomingMessage, GatewaySession | null>();
+  /** S1r (ADR-065 §23): the header the gateway puts its token in (under gateway-jwt). */
+  let identityTokenHeader: ResolvedIdentityConfig['tokenHeader'] | undefined;
+  /** Sprint 12.6 E5 (item 19): the gateway's own sign-out path (`identity.signOutPath`), where a <Logout> form ends up. */
+  let identitySignOut: string | undefined;
+  if (config.identity !== undefined) {
+    const identityConfig = parseIdentityConfig(config.identity, { production: process.env['LUXEL_ENV'] === 'production' });
+    identityTokenHeader = identityConfig.tokenHeader;
+    identitySignOut = identityConfig.signOutPath;
+    // S1r (ADR-065 §23, ADR-067): an event's last session check must be the event store's last statement before COMMIT.
+    // An event store that does not declare it calls `beforeCommit` is refused (the memory store and the lab's
+    // PostgreSQL store declare it).
+    if (bindings.eventStore && (bindings.eventStore as { callsBeforeCommit?: unknown }).callsBeforeCommit !== true) {
+      throw new HostStartError('identity.mode "gateway-jwt": bindings.eventStore must declare callsBeforeCommit: true and call write\'s options.beforeCommit(tx) as its last statement before COMMIT (ADR-067)');
+    }
+    if (!bindings.sessionStore) throw new HostStartError('identity.mode "gateway-jwt" needs bindings.sessionStore (memory, or postgres for several nodes)');
+    // Ninth owner set (stage S1-A, docs/guide/support-matrix.md): only the bundled session stores; a delegated or
+    // third-party backend is refused with its code before anything is served.
+    // The store is judged by the factory that made it (under any watchSessionStore layer), never by its `kind`.
+    const unsupported = identitySessionStoreRefusal(bindings.sessionStore.kind, await bundledStoreMaker(bindings.sessionStore, resolve(dir, config.bindings)));
+    if (unsupported) throw new HostStartError(unsupported.message, unsupported.code);
+    openDelivery = readOpenDelivery();
+    if (typeof bindings.identityPrincipal !== 'function') throw new HostStartError('identity.mode "gateway-jwt" needs bindings.identityPrincipal (the function that maps the verified claims to a principal)');
+    if (bindings.resolveSession || bindings.startSession) throw new HostStartError('identity.mode "gateway-jwt": the bindings must not export resolveSession or startSession (the host resolves every session from the verified token)');
+    // S1o (ADR-065 §20): an event committed after another request closed the session must be impossible: a
+    // hand-written adapter must check the session inside its transaction (the framework's adapters always do).
+    const unchecked = (bindings.views ?? []).filter((view) => view.checksSessionInTransaction !== true).map((view) => view.viewId);
+    if (unchecked.length) throw new HostStartError(`identity.mode "gateway-jwt": the hand-written view adapter(s) ${unchecked.map((id) => `"${id}"`).join(', ')} must declare checksSessionInTransaction: true and ask event.sessionLive() inside the transaction that commits the event, refusing when it answers false`);
+    // S1p (ADR-065 §21): with the session store and the event store on the same database (declared by the bindings),
+    // the framework adapters check the session inside the event's transaction with its row locked.
+    const store = bindings.sessionStore;
+    if (bindings.sessionsInEventTransaction === true && typeof store.resolveLocked !== 'function') throw new HostStartError(`bindings.sessionsInEventTransaction: the "${kindOf(store.kind)}" session store cannot read a session inside the event's transaction (resolveLocked)`);
+    const resolveLocked = bindings.sessionsInEventTransaction === true ? (tx: unknown, id: string, lock?: { lock?: boolean }) => (store.resolveLocked as NonNullable<SessionStore['resolveLocked']>)(tx, id, lock) : undefined;
+    try {
+      identity = createGatewayIdentity({ config: identityConfig, store, principal: bindings.identityPrincipal, logger: process.env['LUXEL_GATEWAY_LOG'] === '0' ? () => {} : jsonLogger, ...(resolveLocked ? { resolveLocked } : {}), ...openDelivery.identity });
+    } catch (failure) {
+      // A session store that cannot serve this mode (no revocation counter, abandon or confirm): the host does not start.
+      throw new HostStartError(failure instanceof Error ? failure.message : 'identity.mode "gateway-jwt": the session store cannot serve this mode');
+    }
+    // Ninth owner set (LUXEL-M001), review round 2: a configuration that asks for streamed pages NOW is refused like
+    // an outage by every check of the response gate, the synchronous one in the turn that writes the response
+    // included: the generic 503, after a session opened for the request was closed again (no cookie, no data).
+    const outage = identity.frozen;
+    identity = { ...identity, frozen: () => streamAsked() || outage() };
+  }
+  /**
+   * Sprint 13.5 (S1 review round 1): the address bucket every request takes before its token is
+   * verified (the bindings' limiter, shared when it is; a bucket of its own, `id:a:<address>`).
+   * Behind a gateway the address is the gateway's unless LUXEL_TRUST_PROXY lists it (X-Forwarded-For).
+   */
+  /** S1 + A8 (ADR-065 §15): requests whose address token the identity gate took before opening their session. */
+  const prepaid = new WeakSet<IncomingMessage>();
+  /** S1k (ADR-065 §16): requests with identity headers and no verified token: no session of any kind is opened. */
+  const noVisitor = new WeakSet<IncomingMessage>();
+  const identityAddressLimiter: RateLimiter = bindings.rateLimiter ?? createRateLimiter({ capacity: 30, refillPerSecond: 10, maxKeys: 100_000 });
+  const resolver: SessionResolver | undefined = identity ? (_cookie, req) => (req !== undefined && gated.has(req) ? (gated.get(req) ?? null) : null) : (bindings.resolveSession ?? sessions?.resolveSession);
   if (!resolver) throw new HostStartError('the bindings export neither resolveSession nor sessionStore');
   const resolveSession: SessionResolver = resolver;
   const startSession: SessionStarter | undefined = bindings.startSession ?? sessions?.startSession;
@@ -933,6 +1155,7 @@ export async function startHost(configPath: string, port: number, listenHost?: s
   const headers = securityHeaders({ scripts: [] });
   const pageHeaders = (page: RenderedPage) => securityHeaders({ scripts: page.scripts, styles: page.styles });
   const staticPages = await fillStaticPages(config, app, allViews);
+  registerRoutes(app.routes.entries.keys());
 
   // Sprint 11 (H-PROVENANCE, ADR-048): in production, every byte the host is about to serve (and
   // every build file) must match the signed provenance; otherwise it does not start. The build
@@ -965,11 +1188,33 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     ...(startSession ? { startSession } : {}),
     ...(bindings.rateLimiter ? { rateLimiter: bindings.rateLimiter } : {}),
     ...((bindings.loadRateLimiter ?? bindings.rateLimiter) ? { loadRateLimiter: (bindings.loadRateLimiter ?? bindings.rateLimiter) as RateLimiter } : {}),
-    ...(sessions ? { endSession: (session: GatewaySession) => sessions.logout(session.id) } : {}),
+    // S1-A (set 7, item 5): under gateway-jwt a request's own end of its session (a sign-out) takes the identity gate's
+    // bounded close (retries, abandon, deadline), and a refusal clears the cookie when that close was not acknowledged.
+    ...(sessions ? { endSession: (session: GatewaySession, req?: IncomingMessage) => (identity && req ? identity.end(req, session) : sessions.logout(session.id)) } : {}),
+    ...(identity ? { clearingCookie: identity.clearing } : {}),
+    // Sprint 13.5 (S1 review round 1): under gateway-jwt an event's session is checked again after its
+    // body was read, right before its handler runs.
+    ...(identity ? { recheckSession: (identity as GatewayIdentity).recheck, sessionLive: (identity as GatewayIdentity).live, credentialCarried: (req: IncomingMessage) => identityTokenHeader !== undefined && readIdentityToken(req, identityTokenHeader).present, noSignIn: true, sessionsFrozen: (identity as GatewayIdentity).frozen, credentialNow: (identity as GatewayIdentity).credential, ...(bindings.sessionStore?.revocationEpoch ? { revocationMark: async (session: GatewaySession) => (session.userId ? (bindings.sessionStore as Required<Pick<SessionStore, 'revocationEpoch'>>).revocationEpoch(session.userId) : null) } : {}), addressPrepaid: (req: IncomingMessage) => prepaid.has(req), unverifiedIdentity: (req: IncomingMessage) => noVisitor.has(req), ...(bindings.sessionStore?.abandon ? { abandonSession: (session: GatewaySession) => (bindings.sessionStore as Required<Pick<SessionStore, 'abandon'>>).abandon(session.id) } : {}), ...(bindings.sessionStore?.confirm ? { confirmSession: (session: GatewaySession) => (bindings.sessionStore as Required<Pick<SessionStore, 'confirm'>>).confirm(session.id) } : {}), openDelivery: openDelivery.gateway, identityGated: (req: IncomingMessage) => gated.has(req) } : {}),
     // Sprint 12.3 (C15): the fixed redirect of the sign-out form's answer.
     ...(sessions && config.logout !== undefined ? { logoutRedirect: config.logout } : {}),
+    // Sprint 12.6 E5 (item 19): under gateway-jwt, the gateway's own sign-out path after the Luxel session ended.
+    ...(identity && sessions && config.logout !== undefined && identitySignOut !== undefined ? { gatewaySignOut: identitySignOut } : {}),
     // Sprint 10: a handler signs a principal in; the framework rotates the session (no fixation).
-    ...(sessions ? { signIn: async (previous: GatewaySession | null, principal: SessionPrincipal) => (await sessions.login(previous?.id || null, principal)).setCookie } : {}),
+    // Sprint 13.5 (ADR-065): not under gateway-jwt, where the verified token is the only identity.
+    ...(sessions
+      ? {
+          signIn: identity
+            ? async () => {
+                throw new Error('signIn is not available with identity.mode "gateway-jwt": the gateway\'s verified token is the identity');
+              }
+            : async (previous: GatewaySession | null, principal: SessionPrincipal) => {
+                // Decision (a): the new id is protected before the store rotates to it.
+                const id = newSessionId();
+                protectSession(id);
+                return (await sessions.login(previous?.id || null, principal, { id })).setCookie;
+              },
+        }
+      : {}),
     // Sprint 11 (RT-1): a public, non-static view that names its identity gets the sign-in limits too.
     signInViews: (viewId: string) => (config.views[viewId]?.public === true && config.views[viewId]?.static !== true && config.views[viewId]?.identity ? { identity: config.views[viewId]?.identity as string, ...(config.views[viewId]?.accountLimit ? { accountLimit: config.views[viewId]?.accountLimit as 'refuse' | 'delay' | 'handler' } : {}) } : undefined),
     staticViews: (viewId: string) => (config.views[viewId]?.static === true ? { ...(config.views[viewId]?.identity ? { identity: config.views[viewId]?.identity as string } : {}), ...(config.views[viewId]?.accountLimit ? { accountLimit: config.views[viewId]?.accountLimit as 'refuse' | 'delay' | 'handler' } : {}) } : undefined),
@@ -1022,16 +1267,62 @@ export async function startHost(configPath: string, port: number, listenHost?: s
    */
   const addressOf = (viewId: string, variant: string) => app.routes.address(viewId, variant) ?? `/${variant}/${viewId}`;
 
+  // Sprint 12.6 (E4): this host's clock against the session store's reference clock, after the store was judged (a
+  // store refused above is never called). Until the skew is proven within the clock margin readiness fails; the host
+  // still serves. The start waits a bounded time for the first measurement.
+  const clockCheck = storeClockCheck(bindings.sessionStore, readEnvMs('LUXEL_OPEN_CLOCK_MARGIN_MS', 0, 60_000) ?? DEFAULT_CLOCK_MARGIN_MS);
+  await clockCheck?.started;
   // Sprint 8 (cluster tests): LUXEL_ACCESS_LOG=1 prints one line per request (which node served what).
   const accessLog = process.env['LUXEL_ACCESS_LOG'] === '1';
   let draining = false;
   const server = createServer((req, res) => {
     // Sprint 9: while draining, answer what arrived and close the connection after it.
+    if (identity) sealResponse(res);
     if (draining) res.setHeader('Connection', 'close');
-    if (accessLog) res.on('finish', () => process.stdout.write(`${JSON.stringify({ access: `${req.method} ${(req.url ?? '/').split('?')[0]}`, status: res.statusCode })}\n`));
-    timing().request(res, () => handle(req, res));
+    // S1q (ADR-065 §21, finding 6): the response is watched from the start, before any store call can open a session
+    // for it: a client that leaves while an open is pending gets that open undone, and nothing is admitted.
+    gateway.watchResponse(req, res);
+    // Decision (a): each request has its own scope, with its cookie and bearer values protected before routing.
+    withRequest(
+      () => {
+        const scope = requestScope();
+        if (accessLog && scope) res.on('finish', () => jsonLogger('info', 'luxel.access', { method: methodOf(req.method), route: scope.route, status: res.statusCode, ms: performance.now() - scope.started, reqId: scope.id }));
+        timing().request(res, () => handle(req, res));
+      },
+      { req },
+    );
   });
   const allowedHosts = parseAllowedHosts(process.env['LUXEL_HOSTS']);
+  const STREAM_REFUSED = 'unsupported configuration (LUXEL-M001)';
+  /**
+   * Ninth owner set (LUXEL-M001), review round 2: the last check, for every response of a gateway-jwt host and
+   * whatever path wrote it. The first call that commits the response's head (writeHead, or a write, an end or a
+   * flush without one) asks `streamAsked` in its own turn: a success (below 400: a page, a state, an answer, a
+   * redirect) is not sent then; the coded 503 is, with none of its headers (no cookie) and none of its body. A
+   * refusal passes as it is (the response gate's 503 for this very reason among them, with its clearing cookie).
+   */
+  const sealResponse = (res: ServerResponse) => {
+    type Call = (...args: unknown[]) => unknown;
+    const names = ['writeHead', 'write', 'end', 'flushHeaders'] as const;
+    const target = res as unknown as Record<(typeof names)[number], Call>;
+    const original = Object.fromEntries(names.map((name) => [name, target[name]])) as Record<(typeof names)[number], Call>;
+    let state: 'held' | 'passed' | 'refused' = 'held';
+    for (const name of names) {
+      target[name] = (...args: unknown[]) => {
+        if (state === 'held') {
+          state = (name === 'writeHead' ? Number(args[0]) : res.statusCode) < 400 && streamAsked() ? 'refused' : 'passed';
+          if (state === 'passed') Object.assign(target, original);
+          else {
+            for (const header of res.getHeaderNames()) if (header !== 'connection') res.removeHeader(header);
+            original.writeHead.call(res, 503, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
+            original.end.call(res, STREAM_REFUSED);
+          }
+        }
+        // A response that was replaced takes nothing more.
+        return state === 'passed' ? original[name].apply(res, args) : name === 'write' ? true : res;
+      };
+    }
+  };
   const handle = (req: IncomingMessage, res: ServerResponse) => {
     // Sprint 12 (SEC-S12): only the configured names (a balancer's probe of /healthz by IP still works).
     if (allowedHosts && !allowedHosts.has(hostName(req.headers.host)) && (req.url ?? '/').split('?')[0] !== '/healthz') {
@@ -1044,29 +1335,203 @@ export async function startHost(configPath: string, port: number, listenHost?: s
       res.writeHead(503, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('revoked');
       return;
     }
-    if (handleTimingRequest(req, res)) return;
+    // Ninth owner set (stage S1-A, LUXEL-M001): LUXEL_STREAM=1 set after the start asks for streamed pages under
+    // gateway identity: every request is refused before any work (no token, no session, no store call), /healthz
+    // included so a balancer takes the node out; nothing is served buffered in its place.
+    if (streamAsked()) {
+      res.writeHead(503, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end(STREAM_REFUSED);
+      return;
+    }
+    if (handleTimingRequest(req, res)) return markRoute('/__luxel_timing');
     const path = (req.url ?? '/').split('?')[0] ?? '/';
     // Public files first: the gateway owns the rest of /_luxel/ (view state and events).
     const isRead = req.method === 'GET' || req.method === 'HEAD';
     const publicFile = isRead ? (app.moduleFiles.get(path) ?? app.assets.get(path)) : undefined;
-    if (publicFile) return sendServed(req, res, publicFile, IMMUTABLE);
+    if (publicFile) {
+      markRoute('/:asset');
+      return sendServed(req, res, publicFile, IMMUTABLE);
+    }
+    // Sprint 13.5 (ADR-065): under gateway-jwt, the identity gate runs before anything reads a session.
+    // S1 review round 1: after the cheap admission checks (a route that uses a session, Origin and the
+    // CSRF header for events) and the address bucket, so no token is verified and no session opened for
+    // a request the host would refuse anyway. A request that does not pass them is served with no session.
+    const plan = identity && !identityExempt(path, isRead) ? identityPlan(req, path, isRead) : 'none';
+    if (identity && plan !== 'none') {
+      const gate = identity;
+      // ADR-065 §24 (M-GATE): from here every response of this request passes the response gate. Its identity
+      // refusal is this host's, in the form of the path (a page's plain text, an API error).
+      gateway.guard(req, res, (status, cookies) => {
+        // The owner's boundary (set 7, item 5): a refusal of a request whose session could not be closed (the store
+        // did not acknowledge it after the retries) clears the cookie.
+        const clearing = cookies?.length ? undefined : gate.clearing(req);
+        refuseIdentity(res, path, { status }, clearing ? [clearing] : cookies);
+      });
+      /** The gate's own refusal: written past the response gate's check (it is the refusal). */
+      const refuseGate = (outcome: { status: 401 | 403 | 429 | 503; retryAfterMs?: number }) => {
+        gateway.refusing(req);
+        refuseIdentity(res, path, outcome);
+      };
+      void (async () => {
+        const taken = await identityAddressLimiter.take(`id:a:${addressGroup(clientAddress(req))}`);
+        if (!taken.ok) return refuseGate({ status: 429, retryAfterMs: taken.retryAfterMs });
+        // S1 review round 3: an event (static or not) is refused during a key set outage even without a token.
+        // S1 + A8 (ADR-065 §15): a request with no session takes its address's token (A8's bucket: `a:` for a view's
+        // state, the load bucket for a page) after its token verified and before the gate opens a session (store work).
+        const beforeOpen = async () => {
+          const taken = path.startsWith('/_luxel/') ? await gateway.takeAddress(req) : await gateway.takeLoad(req, null);
+          if (taken.ok) prepaid.add(req);
+          return taken;
+        };
+        const outcome = await gate.gate(req, { establish: plan === 'establish', failClosed: path === '/_luxel/event', beforeOpen });
+        // ADR-065 §24 (M-OPEN): a session the gate opened goes on the request's ledger: the response gate confirms it
+        // and then writes the response with its cookie (S1u: nothing leaves before, for GET and HEAD alike), or closes
+        // it. Any other cookie (clearing a closed session) goes on the answer now.
+        if (outcome.ok && outcome.open && outcome.session && outcome.setCookie) {
+          // S1q (finding 6): the client left while the gate was opening: the close is awaited and nothing is served.
+          const gone = gateway.holdOpen(req, res, { session: outcome.session, setCookie: outcome.setCookie, open: outcome.open });
+          if (gone) {
+            await gone;
+            return;
+          }
+        } else if (outcome.setCookie) res.setHeader('Set-Cookie', outcome.setCookie);
+        if (!outcome.ok) return refuseGate(outcome);
+        if (outcome.noSession) noVisitor.add(req);
+        gated.set(req, outcome.session);
+        gateway.carry(req, outcome.session);
+        serve(req, res, path, isRead);
+      })().catch((failure: unknown) => {
+          jsonLogger('error', 'luxel.identity.failure', { reason: 'gate-failed', reqId: requestScope()?.id, ...failureFields(failure) });
+          // The gate's own failure (a store call of its own failed: an end, an open) is this host's refusal: a fixed
+          // text with no data, written past the response gate's check (which would answer for the credential
+          // instead: a 401 for an end that did not happen), after any open of the request was closed.
+          gateway.refusing(req);
+          if (!res.headersSent) res.writeHead(500, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('Internal Server Error');
+          else res.end();
+        });
+      return;
+    }
+    serve(req, res, path, isRead);
+  };
+
+  /**
+   * Sprint 13.5 (S1 review round 1): whether a request goes through the identity gate, and whether the
+   * gate may open a session for it. 'establish': a page of the route table, or the state of a compiled
+   * view (what a person opens). 'resolve': a session is resolved but never opened: an event (its CSRF
+   * token could never match a session opened now), the sign-out route, a run-time surface's state or
+   * manifest. 'none': no session is read and the token is not verified; the request is answered as it
+   * would be without a session (404, 405, a redirect, or the gateway's own refusal).
+   */
+  const identityPlan = (req: IncomingMessage, path: string, isRead: boolean): 'establish' | 'resolve' | 'none' => {
+    const csrfHeader = typeof req.headers['x-csrf-token'] === 'string';
+    // S1 review round 2: every refusal the gateway makes from an event's headers alone comes first (the
+    // method, a query, Fetch Metadata, Origin, the content type, a declared size over the limit, the CSRF
+    // header, the view token header, the obsolete X-Luxel-View header).
+    if (path === '/_luxel/event') {
+      const headersOnly =
+        req.method === 'POST' &&
+        !(req.url ?? '').includes('?') &&
+        fetchMetadataAllows(req, true) &&
+        isSameOrigin(req) &&
+        (req.headers['content-type'] ?? '').startsWith('application/json') &&
+        Number(req.headers['content-length'] ?? 0) <= DEFAULT_MAX_EVENT_BYTES &&
+        typeof req.headers['avt'] === 'string' &&
+        req.headers['x-luxel-view'] === undefined;
+      // S1 review round 3: an event without the CSRF header may be a static form's (it carries a form token
+      // instead): it goes through the gate too, which never opens a session for it and refuses an invalid
+      // token or a key set outage, so no public write runs on a request the gate would refuse.
+      return headersOnly ? 'resolve' : 'none';
+    }
+    if (path === '/_luxel/logout') {
+      if (req.method !== 'POST') return 'none';
+      if (req.headers['sec-fetch-mode'] === 'navigate') return logoutFormAllowed(req) ? 'resolve' : 'none';
+      return fetchMetadataAllows(req, true) && isSameOrigin(req) && csrfHeader ? 'resolve' : 'none';
+    }
+    if (!isRead) return 'none';
+    const state = /^\/_luxel\/view\/([a-z][a-z0-9-]{0,62})$/.exec(path)?.[1];
+    if (state !== undefined) return req.method !== 'GET' || !fetchMetadataAllows(req, false) ? 'none' : Object.hasOwn(config.views, state) ? 'establish' : 'resolve';
+    // A run-time surface's manifest, in the one shape such an address has (S1 review round 2).
+    if (/^\/_luxel\/m\/[a-z][a-z0-9-]{0,62}\.[0-9a-f]{12}\.json$/.test(path)) return 'resolve';
+    if (path.startsWith('/_luxel/')) return 'none';
+    const found = resolveRoute(app.routes, path);
+    // S1 review round 3: only a compiled page opens a session; a run-time surface's page resolves one.
+    if (!found || 'redirect' in found) return 'none';
+    // The owner's boundary (decision set 7 of 2026-12-04, item 4): a HEAD request never opens a session: it is
+    // served with the session it carries, or as a request without one.
+    return found.entry.kind === 'page' && req.method !== 'HEAD' ? 'establish' : 'resolve';
+  };
+
+  /**
+   * Sprint 13.5 (ADR-065): what needs no identity, so the token is not read: /healthz, the favicon,
+   * and a static public view's page and state (the same bytes for everyone; no session is read or
+   * opened for them, and no cookie may be set on a page any cache may keep). Public files are
+   * answered before the gate.
+   */
+  const identityExempt = (path: string, isRead: boolean): boolean => {
+    if (path === '/healthz' || path === '/favicon.ico') return true;
+    if (!isRead) return false;
+    const state = /^\/_luxel\/view\/([a-z][a-z0-9-]{0,62})$/.exec(path)?.[1];
+    const found = state === undefined ? resolveRoute(app.routes, path) : undefined;
+    const viewId = state ?? (found && !('redirect' in found) && found.entry.kind === 'page' ? found.entry.view : undefined);
+    return viewId !== undefined && Object.hasOwn(config.views, viewId) && config.views[viewId]?.static === true;
+  };
+
+  /** Sprint 13.5 (ADR-065): a request the identity gate refused. Generic: no reason, no token, no claim. */
+  const refuseIdentity = (res: ServerResponse, path: string, outcome: { status: 401 | 403 | 429 | 503; retryAfterMs?: number }, cookies?: readonly string[]) => {
+    // Cover fix NB1: a custom limiter's wait is sent only as a bounded integer (boundedWait); anything else is the default.
+    const retryAfterMs = outcome.status === 429 ? (boundedWait(outcome.retryAfterMs) ? outcome.retryAfterMs : 1000) : 5000;
+    const retry = { ...(outcome.status === 429 || outcome.status === 503 ? { 'Retry-After': String(Math.ceil(retryAfterMs / 1000)) } : {}), ...(cookies?.length ? { 'Set-Cookie': [...cookies] } : {}) };
+    if (path.startsWith('/_luxel/')) {
+      const body =
+        outcome.status === 401
+          ? ({ code: 'UNAUTHENTICATED', message: 'Sign-in required.', recovery: 'none' } as const)
+          : outcome.status === 403
+            ? ({ code: 'FORBIDDEN', message: 'Not allowed.', recovery: 'none' } as const)
+            : outcome.status === 429
+              ? ({ code: 'RATE_LIMITED', message: 'Too many requests.', recovery: 'retry', retryAfterMs } as const)
+              : ({ code: 'INTERNAL', message: 'Service unavailable.', recovery: 'retry', retryAfterMs } as const);
+      sendDynamic(res, outcome.status, Buffer.from(encodeErrorResponse(body)), 'application/json; charset=utf-8', { ...API_HEADERS, ...retry });
+      return;
+    }
+    const text = { 401: 'Unauthorized', 403: 'Forbidden', 429: 'Too Many Requests', 503: 'Service Unavailable' }[outcome.status];
+    res.writeHead(outcome.status, { ...headers, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', ...retry }).end(text);
+  };
+
+  /** Everything after the public files (and, under gateway-jwt, after the identity gate). */
+  const serve = (req: IncomingMessage, res: ServerResponse, path: string, isRead: boolean) => {
     // A surface's manifest: private (it was generated for this session), never cached.
     const surfaceManifest = isRead ? [...surfaces.values()].find((s) => s.url === path) : undefined;
     if (surfaceManifest) {
-      void Promise.resolve(resolveSession(req.headers.cookie)).then((session) => {
-        if (!session || !surfaceManifest.owners.has(hashSessionId(session.id))) {
-          res.writeHead(404, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('Not Found');
-          return;
-        }
-        sendDynamic(res, 200, surfaceManifest.body, TYPES['.json'] as string, { ...headers, 'Cache-Control': 'no-store', Vary: 'Cookie' });
-      });
+      markRoute('/_luxel/m/:manifest');
+      // Review A8b: inside the chain, so a resolver or limiter that throws synchronously is answered too.
+      void Promise.resolve()
+        .then(() => sessionWithin(req, res))
+        .then((within) => {
+          // Sprint 13.5 (A8): a dynamic answer: the load bucket of the session, or of the address, first.
+          if (!within) return;
+          const { session } = within;
+          if (!session || !surfaceManifest.owners.has(hashSessionId(session.id))) {
+            res.writeHead(404, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('Not Found');
+            return;
+          }
+          // A manifest generated for this session (under gateway identity the response gate checks it, M-GATE).
+          sendDynamic(res, 200, surfaceManifest.body, TYPES['.json'] as string, { ...headers, 'Cache-Control': 'no-store', Vary: 'Cookie' });
+        })
+        // Review A8: a failing session lookup or limiter (a store that is down) is answered, as on the stored path.
+        .catch((failure: unknown) => {
+          jsonLogger('error', 'luxel.surface.manifest', { reqId: requestScope()?.id, ...failureFields(failure) });
+          if (!res.headersSent) res.writeHead(500, { ...headers, 'Cache-Control': 'no-store' }).end();
+        });
       return;
     }
     // Sprint 8: a surface produced on another node, from the shared store (owner checked there).
     const storedManifest = isRead && bindings.surfaceStore ? /^\/_luxel\/m\/([a-z][a-z0-9-]{0,62})\.[0-9a-f]{12}\.json$/.exec(path) : null;
     if (storedManifest && !app.manifests.has(storedManifest[1] as string)) {
+      markRoute('/_luxel/m/:manifest');
       void (async () => {
-        const session = await resolveSession(req.headers.cookie);
+        // Sprint 13.5 (A8): the load bucket of the session, or of the address, before any answer.
+        const within = await sessionWithin(req, res);
+        if (!within) return;
+        const { session } = within;
         const entry = session ? await loadStoredSurface(storedManifest[1] as string, session.id) : null;
         if (!entry || entry.url !== path) {
           res.writeHead(404, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('Not Found');
@@ -1080,26 +1545,33 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     }
     if (gateway.handle(req, res)) return;
     if (path === '/favicon.ico') {
+      markRoute('/favicon.ico');
       // No icon: answer "nothing" instead of a 404 that lands in the console as an error.
       res.writeHead(204, { ...headers, 'Cache-Control': 'public, max-age=86400' }).end();
       return;
     }
     if (path === '/healthz') {
-      // No data: a word and a status. 503 while draining, so a balancer stops sending here.
-      res.writeHead(draining ? 503 : 200, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end(draining ? 'draining' : 'ok');
+      markRoute('/healthz');
+      // No data: a word and a status. 503 while draining, so a balancer stops sending here; and (E4) until this host's
+      // clock is proven within the clock margin of the session store's (`clock-skew` beyond it, `clock-unmeasured` not
+      // yet decided), so a balancer does not send here.
+      const clock = clockCheck?.state ?? 'ok';
+      const state = draining ? 'draining' : clock === 'ok' ? 'ok' : clock === 'skew' ? 'clock-skew' : 'clock-unmeasured';
+      res.writeHead(state === 'ok' ? 200 : 503, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end(state);
       return;
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.writeHead(405, { ...headers, Allow: 'GET, HEAD', 'Content-Type': 'text/plain' }).end('Method Not Allowed');
-      return;
+      // Sprint 13.5 (A8, review): a page's own answers that read no session spend the address's token.
+      return byAddress(req, res, () => res.writeHead(405, { ...headers, Allow: 'GET, HEAD', 'Content-Type': 'text/plain' }).end('Method Not Allowed'));
     }
     // Sprint 12.3 (C5): pages are answered from the route table and from nothing else. The path is
     // compared as received (no decoding, no case folding, no collapsing): what is not a key of the
     // table is a 404. A redirect's Location is a key of the table, never a part of the request.
     const found = resolveRoute(app.routes, path);
+    // The key the request matched (a redirect's own, never its destination).
+    if (found) markRoute('redirect' in found && found.status === 308 ? found.redirect : path);
     if (found && 'redirect' in found) {
-      res.writeHead(found.status, { ...headers, Location: found.redirect, 'Cache-Control': 'no-store', 'Content-Length': '0' }).end();
-      return;
+      return byAddress(req, res, () => res.writeHead(found.status, { ...headers, Location: found.redirect, 'Cache-Control': 'no-store', 'Content-Length': '0' }).end(), 'r');
     }
     const variant = found?.entry.variant;
     const viewId = found?.entry.kind === 'page' ? found.entry.view : found?.entry.kind === 'surface' ? found.entry.surface : undefined;
@@ -1107,22 +1579,59 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     const surface = found?.entry.kind === 'surface' ? config.surfaces?.[found.entry.surface] : undefined;
     if (variant && viewId && surface && config.variants[variant]) {
       void surfacePage(req, res, viewId, variant, surface).catch((failure: unknown) => {
-        jsonLogger('error', 'luxel.surface', { path, error: failure instanceof Error ? failure.message : String(failure) });
+        jsonLogger('error', 'luxel.surface', { reqId: requestScope()?.id, route: requestScope()?.route, ...failureFields(failure) });
         if (!res.headersSent) res.writeHead(500, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('Internal Server Error');
         else res.end();
       });
       return;
     }
     if (!variant || !viewId || !view || !config.variants[variant] || (view.variants && !view.variants.includes(variant))) {
+      // An address that is no route: the same bytes for everyone, no session read, not limited (ADR-066).
       res.writeHead(404, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('Not Found');
       return;
     }
     void route(req, res, path, viewId, variant, view).catch((failure: unknown) => {
-      jsonLogger('error', 'luxel.page', { path, error: failure instanceof Error ? failure.message : String(failure) });
+      jsonLogger('error', 'luxel.page', { reqId: requestScope()?.id, route: requestScope()?.route, ...failureFields(failure) });
       if (!res.headersSent) res.writeHead(500, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('Internal Server Error');
       else res.end();
     });
   };
+
+  /**
+   * Sprint 13.5 (A8, review): an answer luxel-host gives without reading a session (a page's 405, a
+   * route redirect, a 404) spends a token of the address's bucket first; 429 when it is spent, 500 when
+   * the limiter fails.
+   */
+  function byAddress(req: IncomingMessage, res: ServerResponse, answer: () => void, bucket: 'a' | 'r' = 'a'): void {
+    // Review A8b: called inside the chain, so a limiter that throws synchronously is answered too.
+    Promise.resolve()
+      .then(() => gateway.takeAddress(req, bucket))
+      .then(
+      (taken) => {
+        if (taken.ok) return answer();
+        res.writeHead(429, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store', 'Retry-After': String(Math.ceil(taken.retryAfterMs / 1000)) }).end('Too Many Requests');
+      },
+      (failure: unknown) => {
+        jsonLogger('error', 'luxel.limit', { reqId: requestScope()?.id, ...failureFields(failure) });
+        if (!res.headersSent) res.writeHead(500, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('Internal Server Error');
+      },
+    );
+  }
+
+  /**
+   * Review A8b: the session of a page, surface page or manifest request, and its load token; undefined
+   * after a 429. A request without a Cookie header carries no session cookie: the address's tokens are
+   * taken before the lookup, so an address over its budget causes no session-store work.
+   */
+  async function sessionWithin(req: IncomingMessage, res: ServerResponse): Promise<{ session: GatewaySession | null } | undefined> {
+    const cookieless = !req.headers.cookie;
+    // S1 + A8 (ADR-065 §15): under gateway-jwt the gate may have taken the address's load token already, before the
+    // session it opened (prepaid): it is not taken twice. The resolver answers the gate's session for this request.
+    if (cookieless && !prepaid.has(req) && !(await loadAllowed(req, res, null))) return undefined;
+    const session = await resolveSession(req.headers.cookie, req);
+    if (cookieless && !session) return { session };
+    return (await loadAllowed(req, res, session)) ? { session } : undefined;
+  }
 
   /** Sprint 12 (red team RT-6): the load bucket of this session or address; false after a 429. */
   async function loadAllowed(req: IncomingMessage, res: ServerResponse, session: GatewaySession | null): Promise<boolean> {
@@ -1142,8 +1651,11 @@ export async function startHost(configPath: string, port: number, listenHost?: s
       if (!(await loadAllowed(req, res, null))) return;
       return sendServed(req, res, fixed.file, STATIC_CACHE, pageHeaders(fixed.page));
     }
-    const session = await resolveSession(req.headers.cookie);
-    if (!(await loadAllowed(req, res, session))) return;
+    const within = await sessionWithin(req, res);
+    if (!within) return;
+    // S1o (ADR-065 §20): the session opened for this request (if any) holds after the load limiter.
+    if (!(await pageHeld(req, res))) return;
+    const { session } = within;
     const signedIn = Boolean(session?.userId);
     if (!opensWithoutSession(view) && !signedIn) return redirect(res, addressOf(view.loginView ?? 'login', variant));
     if (view.public && signedIn && view.whenAuthenticated) return redirect(res, addressOf(view.whenAuthenticated, variant));
@@ -1153,6 +1665,17 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     const page = renderBootPage(app, config, viewId, variant);
     // The page is the same for everyone (no user data): revalidate, but do not vary by user.
     sendServed(req, res, served(Buffer.from(page.html), TYPES['.html'] as string), 'no-cache', pageHeaders(page));
+  }
+
+  /** S1o (ADR-065 §20): after an awaited call, the session opened for this request still holds; else the refusal. */
+  async function pageHeld(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
+    const answer = await gateway.stillHeld(req);
+    if (answer.ok) return true;
+    // The identity refusal, past the response gate's check (which closes the open before it leaves).
+    gateway.refusing(req);
+    if (answer.status === 503) res.writeHead(503, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store', 'Retry-After': '5' }).end('Service Unavailable');
+    else res.writeHead(401, { ...headers, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end('Unauthorized');
+    return false;
   }
 
   /**
@@ -1198,7 +1721,10 @@ export async function startHost(configPath: string, port: number, listenHost?: s
   }
 
   async function surfacePage(req: IncomingMessage, res: ServerResponse, surfaceId: string, variant: string, surface: HostSurface): Promise<void> {
-    const session = await resolveSession(req.headers.cookie);
+    // Sprint 13.5 (A8): a surface page takes a load token like any other page (before its redirect).
+    const within = await sessionWithin(req, res);
+    if (!within) return;
+    const { session } = within;
     const contractPublic = config.views[surface.contract]?.public === true;
     if (!session || (!session.userId && !contractPublic)) return redirect(res, addressOf(surface.loginView ?? 'login', variant));
     const produce = bindings.surfaces?.[surfaceId] as NonNullable<Bindings['surfaces']>[string];
@@ -1211,7 +1737,7 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     const checked = checkSurface(proposed, ctx);
     if (!checked.ok || !checked.surface) {
       // Refused before projection: nothing is registered, nothing of the surface is sent.
-      jsonLogger('warn', 'luxel.surface.refused', { surface: surfaceId, codes: [...new Set(checked.diagnostics.map((d) => d.code))].join(',') });
+      jsonLogger('warn', 'luxel.surface.refused', { reason: 'policy', count: checked.diagnostics.length, reqId: requestScope()?.id });
       res.writeHead(422, { ...headers, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end('Surface refused by policy.');
       return;
     }
@@ -1229,11 +1755,43 @@ export async function startHost(configPath: string, port: number, listenHost?: s
   async function fillPage(req: IncomingMessage, res: ServerResponse, viewId: string, variant: string, view: HostView, session: GatewaySession | null): Promise<void> {
     const mounted = view.contexts ?? [viewId];
     // Authentication, the view's authorization and redirects: all decided before the first byte.
-    const access = await gateway.pageSession(req.headers.cookie, mounted, session, clientAddress(req));
+    const access = await gateway.pageSession(req.headers.cookie, mounted, session, clientAddress(req), req);
+    // ADR-065 §24 (M-OPEN): a visitor session opened for this page goes on the request's ledger, like the gate's.
+    if (access && 'session' in access && access.open && access.setCookie) {
+      // S1q (finding 6): the client left while the visitor session was being opened: closed (awaited), nothing served.
+      const gone = gateway.holdOpen(req, res, { session: access.session, setCookie: access.setCookie, open: access.open });
+      if (gone) {
+        await gone;
+        return;
+      }
+    }
+    // The session this page is filled for is the one its response is checked for (M-GATE).
+    if (access && 'session' in access) gateway.carry(req, access.session);
     if (!access) return redirect(res, addressOf(view.loginView ?? 'login', variant));
     // Sprint 12 (SEC-S12): signed in, but a mounted view's load policy does not allow this session.
     if ('forbidden' in access) {
       res.writeHead(403, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('Forbidden');
+      return;
+    }
+    // The owner's boundary (set 7, item 4): a HEAD request never opens a session. One that carries none, for a page
+    // a visitor may see, gets the page's head as it is for everyone: its fixed headers (they depend on nothing a
+    // session brings), no cookie, and nothing loaded.
+    if ('headOnly' in access) {
+      const page = renderBootPage(app, config, viewId, variant, new Map(mounted.map((id) => [id, ''])));
+      res.writeHead(200, { ...pageHeaders(page), 'Content-Type': TYPES['.html'] as string, 'Cache-Control': 'no-store', Vary: 'Cookie' }).end();
+      return;
+    }
+    // S1 review round 8: a key set outage under gateway identity (no session is opened).
+    if ('unavailable' in access) {
+      gateway.refusing(req);
+      res.writeHead(503, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store', 'Retry-After': '5' }).end('Service Unavailable');
+      return;
+    }
+    // S1 (the owner's boundary, ADR-065 §13): the request's identity stopped holding while its visitor session was
+    // opened; that session was closed again and no cookie is set.
+    if ('unauthenticated' in access) {
+      gateway.refusing(req);
+      res.writeHead(401, { ...headers, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end('Unauthorized');
       return;
     }
     // Sprint 11 (red team RT-2): too many anonymous sessions started from this address.
@@ -1241,11 +1799,18 @@ export async function startHost(configPath: string, port: number, listenHost?: s
       res.writeHead(429, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store', 'Retry-After': String(Math.ceil(access.limited / 1000)) }).end('Too Many Requests');
       return;
     }
-    if (streaming(view) && req.method !== 'HEAD') return streamPage(req, res, viewId, variant, mounted, access);
+    if (!(await pageHeld(req, res))) return;
+    const own = access.open ? {} : access.setCookie ? { setCookie: access.setCookie } : {};
+    // Ninth owner set (stage S1-A): under gateway-jwt no page is streamed. A host that asks for it does not start
+    // (LUXEL-M001: readHostConfig, after the bindings, before listening) and LUXEL_STREAM=1 set after the start refuses
+    // every request (handle); `identity === undefined` is a second guard: streamPage's data chunk follows a session
+    // read after the head (the seventh set, item 1, forbids it).
+    if (identity === undefined && streaming(view) && req.method !== 'HEAD' && !gateway.isHeld(req)) return streamPage(req, res, viewId, variant, mounted, { session: access.session, ...own });
     const filled = new Map<string, string>();
     for (const [index, id] of mounted.entries()) {
       const { projection } = app.projections.get(id) as { projection: CompiledProjection };
       const { fill, ...state } = await gateway.viewState(access.session, id);
+      if (!(await pageHeld(req, res))) return;
       filled.set(id, timing().span('projection', () => fillProjection(projection, state, access.session.csrfToken, index === 0 ? 'luxel-resume' : `luxel-resume-${index}`, fill)));
     }
     const page = timing().span('projection', () => renderBootPage(app, config, viewId, variant, filled));
@@ -1253,7 +1818,7 @@ export async function startHost(configPath: string, port: number, listenHost?: s
       ...pageHeaders(page),
       'Cache-Control': 'no-store',
       Vary: 'Cookie',
-      ...(access.setCookie ? { 'Set-Cookie': access.setCookie } : {}),
+      ...(own.setCookie ? { 'Set-Cookie': own.setCookie } : {}),
     });
   }
 
@@ -1294,6 +1859,9 @@ export async function startHost(configPath: string, port: number, listenHost?: s
       ...(encoding ? { 'Content-Encoding': encoding } : {}),
       ...(access.setCookie ? { 'Set-Cookie': access.setCookie } : {}),
     });
+    // ADR-065 §24 (M-GATE): the response gate decides at this head. Nothing is loaded or written until it passed; a
+    // refused request got the identity refusal instead (and nothing more is written here).
+    if (!(await gateway.headPassed(req))) return;
     // The lab's rule for dynamic bodies (Brotli 4 or gzip 6), as a stream flushed after the early part.
     const out = encoding === 'br' ? createBrotliCompress({ params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? createGzip({ level: 6 }) : null;
     if (out) {
@@ -1316,33 +1884,60 @@ export async function startHost(configPath: string, port: number, listenHost?: s
       }
       late = shape.pieces.map((piece, i) => (i === 0 ? '' : `${fills[i - 1]}${piece}`)).join('');
     } catch (failure) {
-      jsonLogger('error', 'luxel.page.stream', { path: req.url?.split('?')[0], error: failure instanceof Error ? failure.message : String(failure) });
+      jsonLogger('error', 'luxel.page.stream', { reqId: requestScope()?.id, route: requestScope()?.route, ...failureFields(failure) });
+      late = shape.errorTail;
+    }
+    // S1p (ADR-065 §21): the chunk with the views' data is written only after the check (no await after it); after the
+    // first byte a failure cannot be a 401: the document ends with the view's generic error state, without data.
+    // Ninth owner set: never under gateway-jwt (stage S1-A refuses streamed pages, LUXEL-M001), where this read after
+    // the head would break the seventh set, item 1. Streaming under gateway identity is stage S1-B.
+    if (late !== shape.errorTail) {
+      const answer = await gateway.checkBeforeWrite(req, access.session).catch(() => ({ ok: false as const, status: 503 as const }));
+      if (!answer.ok) {
+        jsonLogger('warn', 'luxel.page.stream', { reqId: requestScope()?.id, route: requestScope()?.route, reason: 'check-failed' });
+        late = shape.errorTail;
+      }
+    }
+    // S1l (ADR-065 §17): the data part must not hold the request's credential: if it does, it is not written and the
+    // document ends with the view's generic error state (the early part, already sent, is public).
+    if (holdsRequestSecret(late)) {
+      jsonLogger('error', 'luxel.response.refused', { reason: 'credential-in-body', where: 'stream', reqId: requestScope()?.id });
       late = shape.errorTail;
     }
     write(late);
     end();
   }
 
+  // Sprint 13.5: the key set is fetched once before serving (a failure denies tokens until a fetch works).
+  if (identity) await identity.warm();
+  refuseStreaming();
   await new Promise<void>((done) => (listenHost ? server.listen(port, listenHost, done) : server.listen(port, done)));
   const address = server.address();
+  const env = process.env['LUXEL_ENV'] ?? 'development';
   jsonLogger('info', 'luxel.start', {
     port: typeof address === 'object' && address ? address.port : port,
-    env: process.env['LUXEL_ENV'] ?? 'development',
-    sessions: bindings.sessionStore?.kind ?? 'bindings',
-    rateLimiter: bindings.rateLimiter?.kind ?? 'memory',
+    env: ['production', 'development', 'test'].includes(env) ? env : 'other',
+    sessions: bindings.sessionStore ? kindOf(bindings.sessionStore.kind) : 'bindings',
+    rateLimiter: kindOf(bindings.rateLimiter?.kind ?? 'memory'),
     nodes: Number(process.env['LUXEL_NODES'] ?? 1),
     viewKeys: viewKeys.map((k) => k.kid).join(','),
     build: digest.slice(0, 12),
-    revocations: revocations.kind,
+    revocations: kindOf(revocations.kind),
+    ...(identity ? { identity: 'gateway-jwt' } : {}),
   });
   /** Stops accepting, lets requests in flight finish (up to graceMs), then closes the rest. */
   const stop = (graceMs: number) =>
     new Promise<void>((done) => {
       const force = setTimeout(() => server.closeAllConnections(), graceMs);
       force.unref();
+      clockCheck?.stop();
       server.close(() => {
         clearTimeout(force);
-        void Promise.resolve(bindings.sessionStore?.close?.()).finally(() => done());
+        // A store whose close fails is logged by code and reference, never by its message.
+        void Promise.resolve()
+          .then(() => bindings.sessionStore?.close?.())
+          .catch((failure: unknown) => jsonLogger('error', 'luxel.session.store', { reason: 'close-failed', ...failureFields(failure) }))
+          .finally(() => done());
       });
       // Keep-alive connections with no request in flight are closed now; busy ones after their answer.
       server.closeIdleConnections();
@@ -1351,6 +1946,7 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     close: () =>
       new Promise((done) => {
         clearInterval(revocationTimer);
+        clockCheck?.stop();
         server.closeAllConnections();
         server.close(() => done());
       }),

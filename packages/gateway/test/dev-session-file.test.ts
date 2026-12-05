@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { devSessionFile, readDevSession } from '../src/dev-session-file.js';
-import { createMemorySessionStore, csrfFor, hashSessionId, type MemorySessionStoreOptions, type SessionStore } from '../src/session-store.js';
+import { createMemorySessionStore, csrfFor, hashSessionId, newSessionId, type MemorySessionStoreOptions, type SessionStore } from '../src/session-store.js';
 
 let tmp = '';
 /** The directory `luxel dev` names. */
@@ -131,7 +131,13 @@ test('D13: a file that does not parse or has the wrong shape is not trusted (tha
   // The user id's first character replaced by a byte no UTF-8 text holds.
   const notUtf8 = Buffer.from(JSON.stringify(good));
   notUtf8[notUtf8.indexOf('u1')] = 0xff;
-  const warn = console.warn;
+  const stderr = process.stderr.write;
+  const capture = (into: string[]) => {
+    process.stderr.write = ((chunk: string | Uint8Array) => {
+      into.push(String(chunk));
+      return true;
+    }) as typeof process.stderr.write;
+  };
   const cases: [string, string | Buffer][] = [
     ['not JSON', '{'],
     ['another format', JSON.stringify({ ...good, format: 'x' })],
@@ -147,18 +153,18 @@ test('D13: a file that does not parse or has the wrong shape is not trusted (tha
   try {
     for (const [name, text] of cases) {
       const warnings: string[] = [];
-      console.warn = (line: string) => void warnings.push(line);
+      capture(warnings);
       writeFileSync(fileOf(session.id), text);
       const next = appStore();
       assert.equal(await next.resolve(session.id), null, `${name}: the file is not trusted`);
       assert.equal(await next.resolve(session.id), null);
       assert.ok(await next.resolve(other.id), `${name}: the other session is not affected`);
       assert.equal(warnings.length, 1, `${name}: one warning`);
-      assert.match(warnings[0] as string, /is ignored/);
+      assert.match(warnings[0] as string, /^\{"ts":"[^"]+","level":"warn","msg":"luxel.dev.session-file","code":"LUXEL-L001"\}\n$/, `${name}: a code, never the file name`);
       await next.close?.();
     }
     // The same in a host that is running and holds the session in memory: the file is what counts.
-    console.warn = () => {};
+    capture([]);
     writeFileSync(fileOf(session.id), JSON.stringify(good));
     const live = appStore();
     assert.ok(await live.resolve(session.id), 'valid again: trusted again');
@@ -201,7 +207,7 @@ test('D13: a file that does not parse or has the wrong shape is not trusted (tha
     }
     // A file whose name is not a session hash is not read at all.
     const warnings: string[] = [];
-    console.warn = (line: string) => void warnings.push(line);
+    capture(warnings);
     writeFileSync(join(dir, 'named-app', 'admin.json'), JSON.stringify(good));
     writeFileSync(join(dir, 'named-app', `${'A'.repeat(43)}.json.bak`), JSON.stringify(good));
     const next = appStore();
@@ -209,7 +215,7 @@ test('D13: a file that does not parse or has the wrong shape is not trusted (tha
     assert.equal(warnings.length, 0, 'files that are not session files are not read, so nothing is reported');
     await next.close?.();
   } finally {
-    console.warn = warn;
+    process.stderr.write = stderr;
   }
 });
 
@@ -515,4 +521,27 @@ test('D13: an expired file that cannot be removed does not stop the store', asyn
   } finally {
     chmodSync(join(dir, 'named-app'), 0o700);
   }
+});
+
+// Found in the r3 fix round (E6 under `luxel dev`): a provisional session (opened for a request under gateway identity,
+// ADR-065 §24) has no file until it is confirmed. The look at the files that starts every operation took "no file" for
+// "another process removed it" and dropped the row, so under `luxel dev` no provisional session could ever be confirmed.
+test('D13 x M-OPEN: a provisional session is not dropped by the look at the files; it gets its file when confirmed, and one that is not confirmed ends at its deadline', async () => {
+  development();
+  let clock = 1_000_000;
+  const store = appStore({ now: () => clock });
+  const confirm = store.confirm as (id: string) => Promise<boolean>;
+  const opened = await store.rotate(null, user, { id: newSessionId(), pendingUntil: clock + 30_000 });
+  assert.deepEqual(files(), [], 'no file before the confirmation');
+  assert.ok(await store.resolve(opened.id, { provisional: true }), 'its own request resolves it after another operation looked at the files');
+  assert.equal(await store.resolve(opened.id), null, 'nobody else does before it is confirmed');
+  assert.equal(await confirm(opened.id), true, 'confirmed');
+  assert.deepEqual(files(), [`${hashSessionId(opened.id)}.json`], 'its file, written at the confirmation');
+  assert.equal((await store.resolve(opened.id))?.principal?.userId, user.userId);
+  // Control: a provisional session never confirmed still ends at its deadline, and has no file.
+  const late = await store.rotate(null, user, { id: newSessionId(), pendingUntil: clock + 30_000 });
+  clock += 30_000;
+  assert.equal(await confirm(late.id), false, 'past its deadline: not confirmed');
+  assert.equal(await store.resolve(late.id, { provisional: true }), null);
+  assert.deepEqual(files(), [`${hashSessionId(opened.id)}.json`]);
 });

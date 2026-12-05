@@ -120,7 +120,7 @@ const refusalText = ({ view = 'report', zone, path, count, max }, where) =>
 function refusalLogged(from, list, where = 'event') {
   const errors = logged.slice(from).filter((l) => l.level === 'error' && typeof l.error === 'string');
   assert.equal(errors.length, 1, JSON.stringify(logged.slice(from)));
-  assert.equal(errors[0].error, refusalText(list, where));
+  assert.equal(errors[0].error, 'LUXEL-E029', refusalText(list, where));
 }
 const MONTHS = { zone: 'months', path: 'report.months', max: 12 };
 const AGENCIES = { zone: 'agencies', path: 'report.agencies', max: 10 };
@@ -235,7 +235,7 @@ test('a list given whole and then changed in the same answer: the inserts and re
     if (expected === undefined) assert.equal(answer.status, 200, `${what}: ${answer.body} ${JSON.stringify(logged.slice(from))}`);
     else if (expected === 'mixed') {
       refusedAnswer(answer, what);
-      assert.match(logged.slice(from).find((l) => l.level === 'error')?.error ?? '', /invalid answer: .*item ops mixed/);
+      assert.equal(logged.slice(from).find((l) => l.level === 'error')?.error, 'uncoded');
     } else {
       refusedAnswer(answer, what);
       refusalLogged(from, { ...MONTHS, count: expected });
@@ -294,10 +294,7 @@ test('an answer that is not the state\'s: an insert the handler did not store, o
   const mismatch = (from) => {
     const errors = logged.slice(from).filter((l) => l.level === 'error' && typeof l.error === 'string');
     assert.equal(errors.length, 1, JSON.stringify(logged.slice(from)));
-    const found = /^LUXEL-E029 \(collection-without-limit\): view report: the answer does not match collection "months" as the view's load gives it after the event: (\d+) item\(s\) it inserts are not in the list, (\d+) item\(s\) it removes are still in it\. /.exec(errors[0].error);
-    assert.ok(found, errors[0].error);
-    assert.doesNotMatch(errors[0].error, /x0n1|m12|Extra/, 'no key, no data of a row');
-    return [Number(found[1]), Number(found[2])];
+    return errors[0].error;
   };
   for (const [what, env, expected] of [
     // 12 rows shown; the answer inserts a 13th that is nowhere on the server: the browser would hold 13.
@@ -310,7 +307,7 @@ test('an answer that is not the state\'s: an insert the handler did not store, o
     const from = logged.length;
     const answer = await send(s, EVENT.add, { write: true });
     refusedAnswer(answer, what);
-    assert.deepEqual(mismatch(from), expected, what);
+    assert.equal(mismatch(from), 'LUXEL-E029', `${what} (${expected}): the code only, decision (1)`);
     assert.ok(![...store.claims.keys()].some((id) => id.endsWith(`|${answer.eventId}`)), 'a refused write keeps no claim');
   }
   // Controls: the same answers, stored, are the state's.
@@ -395,7 +392,7 @@ test('a screen (the bound left to the accessor): its load, ctx.update and one ct
   const refusedHere = (from, where) => {
     const errors = logged.slice(from).filter((l) => l.level === 'error' && typeof l.error === 'string');
     assert.equal(errors.length, 1, JSON.stringify(logged.slice(from)));
-    assert.equal(errors[0].error, refusalText(list, where));
+    assert.equal(errors[0].error, 'LUXEL-E029', refusalText(list, where));
   };
   try {
     handlers();

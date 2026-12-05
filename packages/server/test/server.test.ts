@@ -315,3 +315,347 @@ test("D7: a handler's session carries the display name the sign-in gave, and non
     { id: 's2', userId: 'u2', roles: ['user'] },
   ]);
 });
+
+test('S1 review round 2: an event whose sessionLive answers false is UNAUTHENTICATED, its handler never runs and nothing is stored under its id', async () => {
+  const { adapter, runs, balance, store } = setup();
+  let asked = 0;
+  const closed = { ...pay('event-0000000000000031', 7, '2'), sessionLive: async () => {
+      asked += 1;
+      return false;
+    },
+  };
+  const refused = await adapter.handleEvent(SESSION, closed);
+  assert.equal(asked, 1, 'asked once, inside the transaction');
+  assert.ok(!refused.ok && refused.code === 'UNAUTHENTICATED');
+  assert.equal(runs(), 0, 'the handler did not run');
+  assert.equal(balance(), 10_000);
+  assert.equal([...store.claims.keys()].some((k) => k.includes('event-0000000000000031')), false, 'no stored answer under the id');
+  // Control: the same id with a live session runs once (nothing was stored by the refusal).
+  const live = await adapter.handleEvent(SESSION, { ...pay('event-0000000000000031', 7, '2'), sessionLive: async () => true });
+  assert.ok(live.ok && !live.replayed);
+  assert.equal(runs(), 1);
+});
+
+test('S1 review round 4: with noSignIn (gateway identity), a handler that writes and signs in fails inside its transaction: nothing is stored', async () => {
+  // A store that says whether a transaction committed or rolled back (a database rolls back a write when the
+  // work throws: the business write below is made through the transaction it gives).
+  const inner = createMemoryEventStore();
+  const outcomes: string[] = [];
+  const written: string[] = [];
+  const store = {
+    ...inner,
+    read: inner.read.bind(inner),
+    async write(scope: Parameters<typeof inner.write>[0], work: Parameters<typeof inner.write>[1]) {
+      const pending: string[] = [];
+      try {
+        const outcome = await inner.write(scope, (tx) => work(Object.assign(Object.create(null), { tx, pending }) as unknown as null));
+        written.push(...pending);
+        outcomes.push('commit');
+        return outcome;
+      } catch (error) {
+        outcomes.push('rollback');
+        throw error;
+      }
+    },
+  };
+  let balance = 10_000;
+  const factory = createAdapterFactory({
+    contract,
+    definitions: [
+      defineLoad(views.wallet, async (ctx) => ctx.snapshot(7, { 'account.balance': balance, 'panel.items': [], 'cart.lines': [] }, { 'cart.products': [] })),
+      defineEvent(
+        events.pay,
+        async (_input, ctx) => {
+          (ctx.tx as unknown as { pending: string[] }).pending.push('debit 100'); // a business write in the transaction
+          return ctx.set('account.balance', balance).signIn({ userId: 'u-signed' });
+        },
+        { lock: async () => 7 },
+      ),
+      defineEvent(events.pick, async (_input, ctx) => ctx.item('panel.items', ctx.param, { label: ctx.message('done') })),
+      defineEvent(events.change, async (_input, ctx) => ctx.item('cart.lines', ctx.param, { product: '', qty: '', amount: 0, state: 'ok' })),
+    ],
+    store,
+    manifest: () => manifest,
+    formatMoney: String,
+    scopes: { item: async (_tx, _s, ids) => ids, product: async (_tx, _s, ids) => ids },
+    defaultLang: 'es-PE',
+  });
+  const adapter = factory.adapters[0] as (typeof factory.adapters)[number];
+  await assert.rejects(adapter.handleEvent(SESSION, { ...pay('event-0000000000000041', 7, '1'), noSignIn: true }), /ctx\.signIn is not available/);
+  assert.equal([...inner.claims.keys()].some((k) => k.includes('event-0000000000000041')), false, 'nothing stored under the id');
+  assert.deepEqual(outcomes, ['rollback'], 'the transaction rolled back');
+  assert.deepEqual(written, [], 'the business write was not committed');
+  // Control: without noSignIn the same handler signs in.
+  const signed = await adapter.handleEvent(SESSION, pay('event-0000000000000042', 7, '1'));
+  assert.ok(signed.ok && signed.signIn?.userId === 'u-signed');
+  assert.deepEqual(outcomes, ['rollback', 'commit']);
+  assert.deepEqual(written, ['debit 100'], 'control: committed without noSignIn');
+});
+
+test('S1 review round 7: a refusal reached before the handler (a version conflict) is not stored when sessionLive answers false at the end of the transaction', async () => {
+  const { adapter, store } = setup();
+  const refused = await adapter.handleEvent(SESSION, { ...pay('event-0000000000000051', 3, '1'), sessionLive: async () => false });
+  assert.ok(!refused.ok && refused.code === 'UNAUTHENTICATED', JSON.stringify(refused));
+  assert.equal([...store.claims.keys()].some((k) => k.includes('event-0000000000000051')), false, 'nothing stored under the id');
+  // Control: a live session gets the conflict (and it is stored, as any answer).
+  const conflict = await adapter.handleEvent(SESSION, { ...pay('event-0000000000000052', 3, '1'), sessionLive: async () => true });
+  assert.ok(!conflict.ok && conflict.code === 'STATE_CONFLICT');
+});
+
+test('S1 review round 8: a replayed event is not answered from the store when sessionLive answers false', async () => {
+  const { adapter } = setup();
+  const first = await adapter.handleEvent(SESSION, { ...pay('event-0000000000000061', 7, '1'), sessionLive: async () => true });
+  assert.ok(first.ok && !first.replayed);
+  const replay = await adapter.handleEvent(SESSION, { ...pay('event-0000000000000061', 7, '1'), sessionLive: async () => false });
+  assert.ok(!replay.ok && replay.code === 'UNAUTHENTICATED', JSON.stringify(replay));
+  const control = await adapter.handleEvent(SESSION, { ...pay('event-0000000000000061', 7, '1'), sessionLive: async () => true });
+  assert.ok(control.ok && control.replayed, 'control: replayed for a live session');
+});
+
+test("Sprint 13.5 (ADR-065, the pilot's needs): a handler's session carries the request's verified identity (subject, email, raw token, claims), not enumerable; none without it", async () => {
+  const seen: { identity?: unknown; json: string }[] = [];
+  const factory = createAdapterFactory({
+    contract,
+    definitions: [
+      defineLoad(views.wallet, async (ctx) => {
+        seen.push({ identity: ctx.session.identity, json: JSON.stringify(ctx.session) });
+        return ctx.snapshot(1, { 'account.balance': 0, 'panel.items': [], 'cart.lines': [] }, { 'cart.products': [] });
+      }),
+    ],
+    store: createMemoryEventStore(),
+    manifest: () => manifest,
+    formatMoney: (c) => String(c),
+    scopes: { item: async () => [], product: async () => [] },
+    isPublic: () => true,
+    defaultLang: 'es-PE',
+  });
+  const adapter = factory.adapters[0] as (typeof factory.adapters)[number];
+  const identity = Object.freeze({ subject: 'kc-sub-1', email: 'ada@example.test', token: 'header.payload.signature', claims: Object.freeze({ sub: 'kc-sub-1', locale: 'es', groups: ['ops'] }) });
+  const withIdentity = { id: 's1', userId: 'u1', csrfToken: 'c'.repeat(43), roles: ['user'] };
+  Object.defineProperty(withIdentity, 'identity', { value: identity, enumerable: false });
+  await adapter.load(withIdentity);
+  await adapter.load({ id: 's2', userId: 'u2', csrfToken: 'c'.repeat(43), roles: ['user'] });
+  assert.equal(seen[0]?.identity, identity, 'the same identity the gateway gave');
+  assert.ok(!(seen[0]?.json ?? '').includes('header.payload.signature'), 'a serialized session never carries the token');
+  assert.equal(seen[1]?.identity, undefined, 'no identity without a token');
+});
+
+test('S1m (ADR-065 §18): an event result holding the request token is not stored (the transaction rolls back) and fails; control: a result without it is stored and replayed', async () => {
+  const token = 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJrYy1hZGEiLCJleHAiOjQwMDAwMDAwMDB9.c2lnbmF0dXJlLW9mLXRoZS1nYXRld2F5LXRva2Vu';
+  const inner = createMemoryEventStore();
+  const outcomes: string[] = [];
+  const store = {
+    ...inner,
+    read: inner.read.bind(inner),
+    async write(scope: Parameters<typeof inner.write>[0], work: Parameters<typeof inner.write>[1]) {
+      try {
+        const outcome = await inner.write(scope, work);
+        outcomes.push('commit');
+        return outcome;
+      } catch (error) {
+        outcomes.push('rollback');
+        throw error;
+      }
+    },
+  };
+  let leak = true;
+  const factory = createAdapterFactory({
+    contract,
+    definitions: [
+      defineLoad(views.wallet, async (ctx) => ctx.snapshot(7, { 'account.balance': 0, 'panel.items': [], 'cart.lines': [] }, { 'cart.products': [] })),
+      // A handler that rejects with a message quoting the session's token (the S1l echo case).
+      defineEvent(events.pay, async (_input, ctx) => ctx.reject('VALIDATION', leak ? `your token is ${ctx.session.identity?.token}` : 'plain refusal'), { lock: async () => 7 }),
+      defineEvent(events.pick, async (_input, ctx) => ctx.item('panel.items', ctx.param, { label: ctx.message('done') })),
+      defineEvent(events.change, async (_input, ctx) => ctx.item('cart.lines', ctx.param, { product: '', qty: '', amount: 0, state: 'ok' })),
+    ],
+    store,
+    manifest: () => manifest,
+    formatMoney: String,
+    scopes: { item: async (_tx, _s, ids) => ids, product: async (_tx, _s, ids) => ids },
+    defaultLang: 'es-PE',
+  });
+  const adapter = factory.adapters[0] as (typeof factory.adapters)[number];
+  const session = { ...SESSION };
+  Object.defineProperty(session, 'identity', { value: Object.freeze({ subject: 'kc-ada', token, claims: Object.freeze({}) }), enumerable: false });
+  await assert.rejects(adapter.handleEvent(session, pay('event-0000000000000071', 7, '1')), /held a credential/);
+  assert.deepEqual(outcomes, ['rollback'], 'rolled back: nothing kept');
+  assert.equal([...inner.claims.keys()].some((k) => k.includes('event-0000000000000071')), false, 'nothing stored under the id');
+  leak = false;
+  const plain = await adapter.handleEvent(session, pay('event-0000000000000072', 7, '1'));
+  assert.ok(!plain.ok && plain.message === 'plain refusal', 'control: answered');
+  const again = await adapter.handleEvent(session, pay('event-0000000000000072', 7, '1'));
+  assert.ok(!again.ok && again.message === 'plain refusal', 'control: replayed');
+});
+
+test('S1m (ADR-065 §18): a stored result holding anything JWT-shaped is not given back on replay (a renewed token shares nothing with it); control: a clean stored result is', async () => {
+  const stored = { ok: false as const, code: 'VALIDATION', message: 'kept: eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJvbGQifQ.b2xkLXNpZ25hdHVyZQ' };
+  let answer: typeof stored | { ok: false; code: string; message: string } = stored;
+  const inner = createMemoryEventStore();
+  const store = { ...inner, read: inner.read.bind(inner), write: async () => ({ kind: 'done', result: answer, replayed: true }) as unknown as Awaited<ReturnType<typeof inner.write>> };
+  const factory = createAdapterFactory({
+    contract,
+    definitions: [
+      defineLoad(views.wallet, async (ctx) => ctx.snapshot(7, { 'account.balance': 0, 'panel.items': [], 'cart.lines': [] }, { 'cart.products': [] })),
+      defineEvent(events.pay, async (_input, ctx) => ctx.reject('VALIDATION', 'never runs'), { lock: async () => 7 }),
+      defineEvent(events.pick, async (_input, ctx) => ctx.item('panel.items', ctx.param, { label: ctx.message('done') })),
+      defineEvent(events.change, async (_input, ctx) => ctx.item('cart.lines', ctx.param, { product: '', qty: '', amount: 0, state: 'ok' })),
+    ],
+    store,
+    manifest: () => manifest,
+    formatMoney: String,
+    scopes: { item: async (_tx, _s, ids) => ids, product: async (_tx, _s, ids) => ids },
+    defaultLang: 'es-PE',
+  });
+  const adapter = factory.adapters[0] as (typeof factory.adapters)[number];
+  const renewed = { ...SESSION };
+  Object.defineProperty(renewed, 'identity', { value: Object.freeze({ subject: 'kc-ada', token: 'eyJraWQiOiJyc2EtMiJ9.eyJzdWIiOiJuZXcifQ.bmV3LXNpZ25hdHVyZS0wMTIzNDU2Nzg5', claims: Object.freeze({}) }), enumerable: false });
+  await assert.rejects(adapter.handleEvent(renewed, pay('event-0000000000000081', 7, '1')), /stored event result held a credential/);
+  answer = { ok: false, code: 'VALIDATION', message: 'kept, clean' };
+  const clean = await adapter.handleEvent(renewed, pay('event-0000000000000081', 7, '1'));
+  assert.ok(!clean.ok && clean.message === 'kept, clean', 'control');
+});
+
+test('S1n (ADR-065 §19): without gateway identity an event showing a sample JWT is unchanged: answered, stored and replayed; a stored JWT-shaped result is given back; control: with identity it is refused', async () => {
+  const sample = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzYW1wbGUifQ.c2FtcGxlLXNpZ25hdHVyZS1mb3ItZG9jcw';
+  const build = (store: Parameters<typeof createAdapterFactory>[0]['store']) =>
+    createAdapterFactory({
+      contract,
+      definitions: [
+        defineLoad(views.wallet, async (ctx) => ctx.snapshot(7, { 'account.balance': 0, 'panel.items': [], 'cart.lines': [] }, { 'cart.products': [] })),
+        // An ordinary app (a JWT tutorial, a debugger) that shows a sample token in its message.
+        defineEvent(events.pay, async (_input, ctx) => ctx.reject('VALIDATION', `example: ${sample}`), { lock: async () => 7 }),
+        defineEvent(events.pick, async (_input, ctx) => ctx.item('panel.items', ctx.param, { label: ctx.message('done') })),
+        defineEvent(events.change, async (_input, ctx) => ctx.item('cart.lines', ctx.param, { product: '', qty: '', amount: 0, state: 'ok' })),
+      ],
+      store,
+      manifest: () => manifest,
+      formatMoney: String,
+      scopes: { item: async (_tx, _s, ids) => ids, product: async (_tx, _s, ids) => ids },
+      defaultLang: 'es-PE',
+    }).adapters[0] as ReturnType<typeof createAdapterFactory>['adapters'][number];
+  const adapter = build(createMemoryEventStore());
+  const plain = { ...SESSION };
+  const first = await adapter.handleEvent(plain, pay('event-0000000000000091', 7, '1'));
+  assert.ok(!first.ok && first.message === `example: ${sample}`, 'answered unchanged');
+  const again = await adapter.handleEvent(plain, pay('event-0000000000000091', 7, '1'));
+  assert.ok(!again.ok && again.message === `example: ${sample}`, 'replayed unchanged');
+  // A stored result holding a JWT-shaped text, replayed without gateway identity: given back.
+  const inner = createMemoryEventStore();
+  const storedResult = { ok: false as const, code: 'VALIDATION', message: `example: ${sample}` };
+  const replaying = build({ ...inner, read: inner.read.bind(inner), write: async () => ({ kind: 'done', result: storedResult, replayed: true }) as unknown as Awaited<ReturnType<typeof inner.write>> });
+  const back = await replaying.handleEvent(plain, pay('event-0000000000000092', 7, '1'));
+  assert.ok(!back.ok && back.message === `example: ${sample}`, 'the stored result is given back');
+  // Control: the same app with gateway identity refuses it (S1m).
+  const withIdentity = { ...SESSION };
+  Object.defineProperty(withIdentity, 'identity', { value: Object.freeze({ subject: 'kc-ada', token: 'eyJraWQiOiJyc2EtMyJ9.eyJzdWIiOiJhZGEifQ.YWRhLXNpZ25hdHVyZS0wMTIzNDU2Nzg5YWI', claims: Object.freeze({}) }), enumerable: false });
+  await assert.rejects(build(createMemoryEventStore()).handleEvent(withIdentity, pay('event-0000000000000093', 7, '1')), /held a credential/);
+});
+
+// Sprint 13.5, S1 blind review S1q (ADR-067): a store that declares `callsBeforeCommit` gets the last session check as
+// `options.beforeCommit`, which it calls after its own writes (the stored result) and immediately before COMMIT; a
+// store that does not declare it keeps the check as the work's last step. A read event's check is told `readOnly`.
+function steppedStore(mode: 'calls' | 'declares-only' | 'plain') {
+  const steps: string[] = [];
+  const claims = new Map<string, unknown>();
+  const store = {
+    ...(mode === 'plain' ? {} : { callsBeforeCommit: true }),
+    read: async <T>(_scope: unknown, work: (tx: null) => Promise<T>) => work(null),
+    async write(scope: { eventId: string }, work: (tx: null) => Promise<unknown>, options?: { beforeCommit?: (tx: null) => Promise<void> }) {
+      steps.push('begin');
+      try {
+        const result = await work(null);
+        steps.push('stored');
+        if (mode === 'calls' && options?.beforeCommit) await options.beforeCommit(null);
+        steps.push('commit');
+        claims.set(scope.eventId, result);
+        return { kind: 'done' as const, result, replayed: false };
+      } catch (error) {
+        steps.push('rollback');
+        throw error;
+      }
+    },
+  };
+  return { steps, claims, store };
+}
+function steppedAdapter(store: unknown) {
+  const factory = createAdapterFactory({
+    contract,
+    definitions: [
+      defineLoad(views.wallet, async (ctx) => ctx.snapshot(7, { 'account.balance': 100, 'panel.items': [], 'cart.lines': [{ id: 'l1', product: 'p1', qty: '2', amount: 500, state: 'ok' }] }, { 'cart.products': [] })),
+      defineEvent(events.pay, async (_input, ctx) => ctx.set('account.balance', 90), { lock: async () => 7 }),
+      defineEvent(events.pick, async (_input, ctx) => ctx.item('panel.items', ctx.param, { label: ctx.message('done') })),
+      defineEvent(events.change, async (_input, ctx) => ctx.item('cart.lines', ctx.param, { product: 'p1', qty: '3', amount: 750, state: 'ok' })),
+    ],
+    store: store as Parameters<typeof createAdapterFactory>[0]['store'],
+    manifest: () => manifest,
+    formatMoney: String,
+    scopes: { item: async (_tx, _s, ids) => ids, product: async (_tx, _s, ids) => ids },
+    defaultLang: 'es-PE',
+  });
+  return factory.adapters[0] as (typeof factory.adapters)[number];
+}
+
+test('S1q (ADR-067): with a store that calls beforeCommit, the last session check runs after the stored result and right before COMMIT; revoked there: rolled back, nothing stored, UNAUTHENTICATED; control: committed', async () => {
+  const { steps, claims, store } = steppedStore('calls');
+  const adapter = steppedAdapter(store);
+  let answer = true;
+  const sessionLive = async () => {
+    steps.push('check');
+    return answer;
+  };
+  const ok = await adapter.handleEvent(SESSION, { ...pay('event-0000000000000091', 7, '1'), sessionLive });
+  assert.ok(ok.ok, JSON.stringify(ok));
+  assert.deepEqual(steps, ['begin', 'check', 'stored', 'check', 'commit'], 'the last check is between the stored result and COMMIT');
+  steps.length = 0;
+  let calls = 0;
+  const revokedAtCommit = async () => {
+    calls += 1;
+    steps.push('check');
+    return calls === 1; // live before the handler, revoked by the commit
+  };
+  const refused = await adapter.handleEvent(SESSION, { ...pay('event-0000000000000092', 7, '1'), sessionLive: revokedAtCommit });
+  assert.ok(!refused.ok && refused.code === 'UNAUTHENTICATED', JSON.stringify(refused));
+  assert.deepEqual(steps, ['begin', 'check', 'stored', 'check', 'rollback']);
+  assert.equal(claims.has('event-0000000000000092'), false, 'nothing committed');
+  answer = true;
+});
+
+test('S1q (ADR-067): a store that declares callsBeforeCommit but commits without calling it fails the event (500); a store that does not declare it keeps the old order without a session check (S1r: refused with one)', async () => {
+  const declared = steppedStore('declares-only');
+  await assert.rejects(steppedAdapter(declared.store).handleEvent(SESSION, { ...pay('event-0000000000000093', 7, '1'), sessionLive: async () => true }), /declares callsBeforeCommit but committed without calling beforeCommit/);
+  const plain = steppedStore('plain');
+  const ok = await steppedAdapter(plain.store).handleEvent(SESSION, pay('event-0000000000000094', 7, '1'));
+  assert.ok(ok.ok);
+  assert.deepEqual(plain.steps, ['begin', 'stored', 'commit'], 'control: unchanged for a store without the hook (no gateway identity)');
+});
+
+test('S1q (finding 5): a read event\'s session checks are told readOnly (no locking read on a READ ONLY handle); a write event\'s are not', async () => {
+  const { store } = steppedStore('calls');
+  const adapter = steppedAdapter(store);
+  const seen: boolean[] = [];
+  const sessionLive = async (_tx?: unknown, options?: { readOnly?: boolean }) => {
+    seen.push(options?.readOnly === true);
+    return true;
+  };
+  const read = await adapter.handleEvent(SESSION, { event: 'cart.change', eventId: 'event-0000000000000095', stateVersion: 7, payload: { lines: [['l1', 'p1', '3']] }, param: 'l1', sessionLive });
+  assert.ok(read.ok, JSON.stringify(read));
+  assert.ok(seen.length >= 1 && seen.every((x) => x === true), `read: ${JSON.stringify(seen)}`);
+  seen.length = 0;
+  const write = await adapter.handleEvent(SESSION, { ...pay('event-0000000000000096', 7, '1'), sessionLive });
+  assert.ok(write.ok);
+  assert.ok(seen.length >= 1 && seen.every((x) => !x), `write: ${JSON.stringify(seen)}`);
+});
+
+// Sprint 13.5, S1 blind review S1r (ADR-065 §23, ADR-067): with gateway identity (an event carrying a session check)
+// a write needs an event store that declares callsBeforeCommit; without that check (no gateway identity) or for a read
+// event, any store is used as before.
+test('S1r (ADR-067): a write event with a session check on a store that does not declare callsBeforeCommit is refused before anything runs; controls: no session check, and a read event', async () => {
+  const plain = steppedStore('plain');
+  const adapter = steppedAdapter(plain.store);
+  await assert.rejects(adapter.handleEvent(SESSION, { ...pay('event-0000000000000097', 7, '1'), sessionLive: async () => true }), /declares callsBeforeCommit/);
+  assert.deepEqual(plain.steps, [], 'nothing ran');
+  const ungated = await adapter.handleEvent(SESSION, pay('event-0000000000000098', 7, '1'));
+  assert.ok(ungated.ok, 'control: no gateway identity, any store');
+  const read = await adapter.handleEvent(SESSION, { event: 'cart.change', eventId: 'event-0000000000000099', stateVersion: 7, payload: { lines: [['l1', 'p1', '3']] }, param: 'l1', sessionLive: async () => true });
+  assert.ok(read.ok, `control: a read commits nothing (${JSON.stringify(read)})`);
+});

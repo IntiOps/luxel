@@ -42,6 +42,13 @@ This guide is for React and Next.js developers who have never seen Luxel.
   not frozen).
 - [Testing screens](testing-screens.md): `luxel test`, screen tests without a browser, on the built app
   and the real host (Sprint 12.3; not frozen).
+- [Luxel behind a gateway](behind-a-gateway.md): identity from a trusted gateway (Envoy Gateway with
+  Keycloak, oauth2-proxy, Cloudflare Access): the forwarded JWT verified on every request, the session
+  bound to its subject (Sprint 13.5).
+- [Support matrix](support-matrix.md): what gateway identity supports in stage S1-A, and what luxel-host
+  refuses at startup (`LUXEL-M001`, `LUXEL-M002`).
+- [Upgrading to 0.2.0-alpha.1](upgrading-0.2.0-alpha.1.md): what changes from 0.1.0-beta.2 (gateway
+  identity, the support matrix, allowlist logging) and the known gaps of the alpha.
 
 ## Reference
 

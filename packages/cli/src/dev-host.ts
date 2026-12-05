@@ -5,7 +5,7 @@
 //             with the same bindings (their in-memory sessions survive a view or CSS change).
 // A change to a server module (bindings, handlers, the contract) ends this process instead: Node
 // caches ES modules by URL, so only a new process loads the new code.
-import { startHost } from '@luxel-framework/gateway';
+import { startFailure, startHost } from '@luxel-framework/gateway';
 
 // `--spare`: forked ahead of time with its modules loaded but no app; it starts when `luxel dev`
 // hands it a build ({ type: "start", config }), which saves the start-up of a new process.
@@ -22,7 +22,8 @@ async function start(): Promise<void> {
     host = await startHost(configPath, 0, '127.0.0.1');
     send({ type: 'ready', port: host.port });
   } catch (error) {
-    send({ type: 'error', message: error instanceof Error ? error.message : String(error) });
+    // Allowlist logging: never an exception's message (the terminal and the error page show this text).
+    send({ type: 'error', message: startFailure(error) });
   }
 }
 

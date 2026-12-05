@@ -221,3 +221,36 @@ Phase 0 inventory says exactly which, and anything not done is explained there.
   only: the ones in code that exists on `main` stay **open in `0.1.0-beta.2`**, as in beta.1.
 - **In `0.1.0-beta.2`:** K7 (the rate-limit E2E test made independent of timing) and K8 (the lab's device-panel
   card anchored to the top, ADR-062), both test or lab changes; no framework row changes state.
+
+## Note 7 — 2026-12-03 — `0.2.0-beta.1` ships without D5 + D6
+
+- **Decision.** Applied under the owner's standing instruction of 2026-12-03, second set
+  (`docs/sprints/13.5-owner-decisions-2026-12-03b.md`, table row "A1 still blocks after its two review rounds"):
+  defer it to `0.2.0-beta.2` with a criteria note, and keep the branch. Same rule as notes 2, 5 and 6: no row is
+  lowered, and a moved row is reported as "open, moved under the owner's standing instruction on 2026-12-03",
+  never as done or as not applicable.
+- **D5 and D6** (`claude/d5-d6-diagnostics`, kept at `7cad6f0`): Sprint 13.5 item A1, two review rounds (17 and
+  18; eighteen in all), both blocked.
+  - Review 18 blocked on the exposure scan: CSS escape decoding applied HTML's windows-1252 remapping, which can
+    let a policy-matched value through. Two majors: limit diagnostics that can point at an unrelated property,
+    and a throwing non-enumerable getter losing its location. The tests part has two majors.
+  - Moved to `0.2.0-beta.2`.
+  - The faults of notes 5 and 6 and those found in 13.5 (S13.5-D5-1 to D5-3) are fixed on the branch only. The
+    ones in code that exists on `main` stay **open in `0.2.0-beta.1`**, as in the earlier betas.
+
+## Note 8 — 2026-12-03 — `0.2.0-beta.1` would ship without D8
+
+- **Decision.** Applied under the owner's standing instruction of 2026-12-03, second set
+  (`docs/sprints/13.5-owner-decisions-2026-12-03b.md`, table row "A7 (D8) does not fit or does not clear review
+  in two rounds"): defer it with a criteria note. Same rule as notes 2, 5, 6 and 7: no row is lowered, and a moved
+  row is reported as "open, moved under the owner's standing instruction on 2026-12-03", never as done or as not
+  applicable.
+- **D8** (Sprint 13.5 item A7): the plan starts A7 once A1–A6, S1 and A8 are merged. In Sprint 13.5:
+  - S1 could not be finished;
+  - A4 and A8 met conflicts with protected tests that are open for the owner;
+  - A5 did not clear review;
+  - A1 was deferred (note 7).
+
+  A7 did not fit and was not started. The branches `claude/d8-init-doctor` and `claude/d8-deploy-doctor` are
+  kept unchanged. Moved to `0.2.0-beta.2`. Deployment stays by hand with `docs/guide/production.md`, and both
+  halves of the row are open.

@@ -20,6 +20,7 @@ export default function Guide() {
         <Text id="t-1" as="h1">{"Guide"}</Text>
         <Text id="t-2" as="p">{"The guide, one topic per page."}</Text>
         <Stack as="div" className="part-links">
+          <Link id="topic-behind-a-gateway" to="guide-behind-a-gateway" className="topic">{"Luxel behind a gateway"}</Link>
           <Link id="topic-charts" to="guide-charts" className="topic">{"Charts"}</Link>
           <Link id="topic-collections" to="guide-collections" className="topic">{"Collections"}</Link>
           <Link id="topic-concepts" to="guide-concepts" className="topic">{"Concepts"}</Link>
@@ -33,8 +34,10 @@ export default function Guide() {
           <Link id="topic-security" to="guide-security" className="topic">{"Security"}</Link>
           <Link id="topic-server" to="guide-server" className="topic">{"Server"}</Link>
           <Link id="topic-sessions" to="guide-sessions" className="topic">{"Sessions"}</Link>
+          <Link id="topic-support-matrix" to="guide-support-matrix" className="topic">{"Support matrix: gateway identity (stage S1-A)"}</Link>
           <Link id="topic-testing-screens" to="guide-testing-screens" className="topic">{"Testing screens (preview)"}</Link>
           <Link id="topic-tooling" to="guide-tooling" className="topic">{"Tooling"}</Link>
+          <Link id="topic-upgrading-0.2.0-alpha.1" to="guide-upgrading-0.2.0-alpha.1" className="topic">{"Upgrading from 0.1.0-beta.2 to 0.2.0-alpha.1"}</Link>
           <Link id="topic-views" to="guide-views" className="topic">{"Views"}</Link>
         </Stack>
       </Stack>

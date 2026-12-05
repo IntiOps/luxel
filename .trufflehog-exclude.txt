@@ -1,1 +1,7 @@
 ^tests/conformance/exposure\.test\.mjs$
+^packages/check/test/support-matrix\.test\.ts$
+^packages/gateway/test/log-allowlist\.test\.ts$
+^packages/server/test/server\.test\.ts$
+^tests/security/s13-5-gateway-matrix\.test\.mjs$
+^tests/security/s13-5-gateway-s1n\.test\.mjs$
+^tests/security/s13-5-gateway-s1r\.test\.mjs$

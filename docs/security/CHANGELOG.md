@@ -2,6 +2,24 @@
 
 Every defect found, its root cause and the test that keeps it from coming back. Newest first.
 
+## Sprint 12.6 (2026-12-05)
+
+### Found and fixed in this sprint
+
+| Id | What | Root cause | Fix | Test |
+|---|---|---|---|---|
+| S12.6-E1 | `LUXEL_TRUST_PROXY=1` trusted every peer: a client that reached the host without passing the proxy chose the address the rate limits (A8) key on with a forged `X-Forwarded-For`, a fresh budget per request; behind several proxies the last entry was a proxy's, so every client shared one bucket | One switch for "the peer is a proxy", with no list of which peers are | `LUXEL_TRUST_PROXY` lists the trusted hops (addresses or CIDRs; default none, no trust-all: `1`, a CIDR wider than /8 (IPv4) or /16 (IPv6), entries that together cover more than a /6 (IPv4) or /14 (IPv6) and malformed lists refuse to start). Only a listed peer's `X-Forwarded-For` is read, from the right, past the listed hops; a malformed entry stops at the last listed hop | `tests/security/s12-6-trust-proxy.test.mjs` |
+
+## Sprint 13.5 (2026-12-03)
+
+### Found and fixed in this sprint
+
+| Id | What | Root cause | Fix | Test |
+|---|---|---|---|---|
+| S13.5-A8 | Reported by a black-box audit of an app in production (owner decisions 2026-12-03a): 150 state loads without a session in 1.2 s, all `401`, none `429`. Reproduced on `main` (ADR-066): 50 such loads from one address, `401` × 50; the address budget not shared between state loads, events and pages; and every refusal answered before the session lookup (another method, a cross-site read, an unknown `/_luxel/` path, a query string on the event route) or an anonymous session on a view that is not public answered a burst with no bucket at all. Present in 0.1.0-beta.1 and 0.1.0-beta.2 | The state load answered `401` before any limiter (its load bucket is per session); the event path took the address bucket only after its method and URL checks; pages took their own address bucket (`l:a:`) | Every request without a session spends a token of its address's bucket (the event limiter, key `a:<address>`, no session id) before any answer, on the state load, the event and sign-out routes, an unknown `/_luxel/` path and pages (which keep their `l:a:` token too); an anonymous session takes its load bucket before its `401`; surface pages and surface manifests take a load token. The guide says what one shared bucket behind a proxy means | `tests/security/s13-5-anon-limit.test.mjs` |
+| S13.5-A8r | Blind review of A8 (Codex): luxel-host's page answers that read no session (another method `405`, route redirects `302`/`308`) spent no token; a failing limiter on an in-memory surface manifest left the request unanswered (unhandled rejection); malformed event and sign-out requests did a session lookup before their refusal, also after the budget was spent; the memory limiters had no bound on buckets | The A8 fix covered the gateway's routes and the host's page loads, not the host's own early answers; the in-memory manifest chain had no rejection handler; the bucket was moved before the method checks, after the lookup | The host's 405 takes the address's token, route redirects a token of their own bucket per address (`takeAddress`; the shared bucket conflicts with a protected assertion, ADR-066); the manifest chain answers 500 on failure; malformed requests take the address's token and are refused without a lookup; default memory limiters keep at most 100 000 buckets (`maxKeys`) | `tests/security/s13-5-anon-limit.test.mjs` (5–10) |
+| S13.5-A8b | Second blind review of A8 (Codex): a limiter or session resolver that threw synchronously on a page's `405`, a route redirect or an in-memory surface manifest escaped the host (an uncaught exception, no answer); a well-formed request without a session over the address budget still caused one session lookup each | The call was evaluated before the promise chain caught anything; the lookup came before the address token | Those calls are made inside the chain (`500`); a request without a `Cookie` header takes its address token before the lookup (a cookie that matches no session still costs one lookup: GAPS) | `tests/security/s13-5-anon-limit.test.mjs` (tests 10–14) |
+
 ## Sprint 12.3 (2026-12-03)
 
 ### Open in `0.1.0-beta.1` and `0.1.0-beta.2`: found, fixed on a branch, not in these releases

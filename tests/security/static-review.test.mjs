@@ -96,7 +96,7 @@ async function hostWith(accountLimit, handlerChange) {
   assert.equal(built.status, 0, built.stderr);
   process.env.LUXEL_VIEW_KEYS = `sr:${randomBytes(32).toString('base64')}`;
   process.env.LUXEL_GATEWAY_LOG = '0';
-  process.env.LUXEL_TRUST_PROXY = '1';
+  process.env.LUXEL_TRUST_PROXY = '127.0.0.1,::1';
   const host = await startHost(join(app.dir, 'luxel.config.json'), 0);
   const origin = `http://127.0.0.1:${host.port}`;
   let address = 0;

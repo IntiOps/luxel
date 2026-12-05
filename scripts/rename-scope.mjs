@@ -189,7 +189,6 @@ export function satisfies(version, range) {
 }
 
 const isLocalSpec = (spec) => /^(?:file|workspace|link):/.test(spec);
-const TARGET_TARBALL = new RegExp(`(?:^|[/\\\\:])(?:luxel-framework-(?:${NAMES})|create-luxel)-${escapeRegExp(NEW_VERSION)}\\.tgz$`);
 
 /** A dependency spec on one of the ten packages, as it must be after the rename. */
 function nextSpec(path, spec, exact) {
@@ -201,13 +200,40 @@ function nextSpec(path, spec, exact) {
 }
 
 /** Why a dependency spec on one of the ten packages is not acceptable, or null. */
-function specProblem(spec, exact) {
+/**
+ * Whether `where` (a lockfile's `resolved`, or a local dependency spec) names the release's own tarball
+ * of the package `name`: no query or fragment, and its last "/" (or "\\") segment, after a leading
+ * `file:`, is exactly npm pack's name (luxel-framework-<name>-<release>.tgz, create-luxel-<release>.tgz)
+ * or the registry's (<name>-<release>.tgz). A ":" is part of a name (reviews A2j to A2m).
+ */
+function isOwnTarball(where, name, version) {
+  if (typeof where !== 'string' || /[?#]/.test(where)) return false;
+  const path = where.replace(/^file:/, '');
+  const file = path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
+  const base = name.replace(/^@luxel-framework\//, '');
+  return [`${base}-${version}.tgz`, ...(base === name ? [] : [`luxel-framework-${base}-${version}.tgz`])].includes(file);
+}
+
+function specProblem(spec, exact, version, name, from) {
   if (typeof spec !== 'string') return 'is not a string';
-  if (isLocalSpec(spec)) return spec.endsWith('.tgz') && !TARGET_TARBALL.test(spec) ? `names a tarball that is not of ${NEW_VERSION} under ${NEW_SCOPE}` : null;
-  if (exact) return spec === NEW_VERSION ? null : `must be exactly ${NEW_VERSION}`;
-  const ok = satisfies(NEW_VERSION, spec);
+  // A local directory (file: or link:) of one of the ten is that package's own directory in this
+  // repository, whose manifest the release check reads (review A2o).
+  if (/^(?:file|link):/.test(spec) && !/\.(?:tgz|tar\.gz|tar)$/i.test(spec)) {
+    const own = `packages/${name.replace(/^@luxel-framework\//, '')}`;
+    const rel = spec.replace(/^(?:file|link):/, '');
+    // Only a relative path with "/" separators: an absolute path, a home path, a drive or a "\\" leaves
+    // the repository or is read differently by npm (review A2p).
+    if (rel === '' || /^[/~]|\\|^[A-Za-z]:/.test(rel)) return `is a local directory that is not ${own}`;
+    const target = posix.normalize(posix.join(posix.dirname(from), spec.replace(/^(?:file|link):/, '')));
+    return target.replace(/\/+$/, '') === own ? null : `is a local directory that is not ${own}`;
+  }
+  // npm takes a local spec as an archive when it ends in .tgz, .tar.gz or .tar, in any case (npm-package-arg);
+  // every such spec must be the package's own tarball at the release (review A2n).
+  if (isLocalSpec(spec)) return /\.(?:tgz|tar\.gz|tar)$/i.test(spec) && !isOwnTarball(spec, name, version) ? `names a tarball that is not of ${version} under ${NEW_SCOPE}` : null;
+  if (exact) return spec === version ? null : `must be exactly ${version}`;
+  const ok = satisfies(version, spec);
   if (ok === null) return 'is a form of range this script does not know (known: an exact version, ^, ~, >=, =, file:, workspace:, link:)';
-  return ok ? null : `is not satisfied by ${NEW_VERSION}`;
+  return ok ? null : `is not satisfied by ${version}`;
 }
 
 /** `name` or `name@range` (a key of npm's `overrides`) → [name, range or null]. */
@@ -416,7 +442,7 @@ function workspaceDirs(dir, manifest, tracked) {
  *   - every one of the ten that the root or one of its workspace packages depends on directly is
  *     installed (a node_modules record for it exists).
  */
-export function lockProblems(root, dir, tracked = trackedFiles(root)) {
+export function lockProblems(root, dir, tracked = trackedFiles(root), version = NEW_VERSION) {
   const where = lockName(dir);
   const kind = kindOf(root, where);
   if (kind !== 'file') return [`${where} is ${kind === 'symlink' ? 'a symbolic link' : kind === 'outside' ? 'reached through a link' : 'missing'}: it is not read`];
@@ -427,22 +453,51 @@ export function lockProblems(root, dir, tracked = trackedFiles(root)) {
     return [`${where} is not valid JSON`];
   }
   const packages = lock?.packages;
-  if (packages === null || typeof packages !== 'object' || Array.isArray(packages) || Object.keys(packages).length === 0 || packages[''] === undefined) return [`${where} has no package records (\`packages\` is missing, empty or without the root entry)`];
+  if (packages === null || typeof packages !== 'object' || Array.isArray(packages) || Object.keys(packages).length === 0 || !Object.hasOwn(packages, '')) return [`${where} has no package records (\`packages\` is missing, empty or without the root entry)`];
   const found = [];
   const needed = new Set();
   const local = (key) => posix.normalize(`${dir}/${key}/package.json`);
+  // A record key or a link target is a path relative to the lockfile's folder, with "/" separators, that stays
+  // inside the repository: npm resolves an absolute one outside it, while joining it here would read a manifest
+  // inside it (review A2q).
+  const inside = (path) => typeof path === 'string' && !/^[/~]|\\|^[A-Za-z]:/.test(path) && !/^\.\.(\/|$)/.test(posix.normalize(`${dir}/${path}`));
   for (const [key, info] of Object.entries(packages)) {
     const at = `${where}: "${key}"`;
     if (info === null || typeof info !== 'object') {
       found.push(`${at} is not a record`);
       continue;
     }
+    if (key !== '' && !inside(key)) {
+      found.push(`${at} is not a path inside the repository`);
+      continue;
+    }
     if (/(^|\/)node_modules\//.test(key)) {
-      const name = info.name ?? key.slice(key.lastIndexOf('node_modules/') + 'node_modules/'.length);
+      // The path below node_modules is the name `import` resolves. A record installed under the name of one
+      // of the ten that records another name is a finding, never trusted (review A2f); an alias (another
+      // path that records the name of one of the ten) is checked as that package, as before.
+      const installedAs = key.slice(key.lastIndexOf('node_modules/') + 'node_modules/'.length);
+      if (TEN.has(installedAs) && info.name !== undefined && info.name !== installedAs) {
+        found.push(`${at} is installed as ${installedAs} and records the name ${info.name}`);
+        continue;
+      }
+      const name = info.name ?? installedAs;
       if (!TEN.has(name)) continue;
       if (info.link) {
-        if (typeof info.resolved !== 'string' || packages[info.resolved] === undefined) found.push(`${at} (${name}) is a link to ${JSON.stringify(info.resolved)}, which the lockfile does not record`);
-      } else if (info.version !== NEW_VERSION) found.push(`${at} (${name}) is at ${info.version}, not ${NEW_VERSION}`);
+        if (typeof info.resolved !== 'string' || !Object.hasOwn(packages, info.resolved)) found.push(`${at} (${name}) is a link to ${JSON.stringify(info.resolved)}, which the lockfile does not record`);
+        else if (!inside(info.resolved)) found.push(`${at} (${name}) is a link to ${JSON.stringify(info.resolved)}, which is not a path inside the repository`);
+        else if (/(^|\/)node_modules\//.test(info.resolved)) found.push(`${at} (${name}) is a link to ${JSON.stringify(info.resolved)}, which is not a package of the repository`);
+        else {
+          // The link must lead to that package: the record outside node_modules is checked against its
+          // manifest, and a record of one of the ten against the release version (review A2e).
+          const target = readManifest(root, local(info.resolved), tracked).manifest;
+          if (target?.name !== name) found.push(`${at} (${name}) is a link to ${JSON.stringify(info.resolved)}, which is ${target ? `the package ${target.name}` : 'not a readable package'}`);
+        }
+      } else if (info.version !== version) found.push(`${at} (${name}) is at ${info.version}, not ${version}`);
+      else if (info.resolved !== undefined) {
+        // A copy of one of the ten is installed from the release's own tarball: whatever it is resolved from
+        // (a path or a URL) must end in `-<release>.tgz`, with nothing after it (reviews A2j, A2k).
+        if (!isOwnTarball(info.resolved, name, version)) found.push(`${at} (${name}) is resolved from ${JSON.stringify(info.resolved)}, not a tarball of ${version}`);
+      }
       continue;
     }
     const read = readManifest(root, local(key), tracked);
@@ -457,24 +512,34 @@ export function lockProblems(root, dir, tracked = trackedFiles(root)) {
       const specs = (deps) => JSON.stringify(Object.entries(deps ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
       if (specs(info[field]) !== specs(manifest[field])) found.push(`${at} records other ${field} than its manifest`);
     }
-    if (TEN.has(manifest.name) && info.version !== NEW_VERSION) found.push(`${at} (${manifest.name}) is at ${info.version}, not ${NEW_VERSION}`);
+    if (TEN.has(manifest.name) && info.version !== version) found.push(`${at} (${manifest.name}) is at ${info.version}, not ${version}`);
   }
   // The root and its workspace packages, as the manifests declare them (not as the lockfile lists
   // them). What they depend on directly must be installed; a package linked from outside the
   // workspace (`file:../packages/x`) resolves its own dependencies where it lives, so npm records
   // none for it here.
+  // Each need lists the records it resolves from: the tree's own node_modules, or the workspace package's
+  // own node_modules, never a record nested below another package (review A2g).
+  const need = (name, from) => {
+    const keys = [`node_modules/${name}`, ...(from ? [`${from}/node_modules/${name}`] : [])];
+    needed.add(JSON.stringify([name, keys]));
+  };
   const rootManifest = readManifest(root, local('.'), tracked).manifest;
-  for (const field of DEP_FIELDS) for (const name of Object.keys(rootManifest?.[field] ?? {})) if (TEN.has(name)) needed.add(name);
+  for (const field of DEP_FIELDS) for (const name of Object.keys(rootManifest?.[field] ?? {})) if (TEN.has(name)) need(name);
   for (const path of rootManifest ? workspaceDirs(dir, rootManifest, tracked) : []) {
     const key = posix.relative(dir, path);
-    if (packages[key] === undefined) found.push(`${where}: the workspace package ${path} has no record`);
+    if (!Object.hasOwn(packages, key)) found.push(`${where}: the workspace package ${path} has no record`);
     const member = readManifest(root, `${path}/package.json`, tracked).manifest;
     if (!member) continue;
-    if (TEN.has(member.name)) needed.add(member.name);
-    for (const field of DEP_FIELDS) for (const name of Object.keys(member[field] ?? {})) if (TEN.has(name)) needed.add(name);
+    if (TEN.has(member.name)) need(member.name);
+    for (const field of DEP_FIELDS) for (const name of Object.keys(member[field] ?? {})) if (TEN.has(name)) need(name, key);
   }
-  const installed = new Set(Object.entries(packages).filter(([key]) => /(^|\/)node_modules\//.test(key)).map(([key, info]) => info?.name ?? key.slice(key.lastIndexOf('node_modules/') + 'node_modules/'.length)));
-  for (const name of [...needed].sort()) if (!installed.has(name)) found.push(`${where}: ${name} is a dependency in this tree and the lockfile has no node_modules record for it`);
+  const missing = new Set();
+  for (const item of needed) {
+    const [name, keys] = JSON.parse(item);
+    if (!keys.some((k) => Object.hasOwn(packages, k))) missing.add(name);
+  }
+  for (const name of [...missing].sort()) found.push(`${where}: ${name} is a dependency in this tree and the lockfile has no node_modules record for it`);
   return found;
 }
 
@@ -484,8 +549,25 @@ export function lockProblems(root, dir, tracked = trackedFiles(root)) {
  * historical files, and (unless `locks` is false) both lockfiles.
  */
 export function versionProblems(root, { locks = true } = {}) {
+  return checkVersions(root, { locks }).problems;
+}
+
+// The versions a release can have: what .github/workflows/release.yml accepts as a tag (vX.Y.Z or
+// vX.Y.Z-<letters>.<number>), with SemVer's rule of no leading zero in a number (review A2c).
+const RELEASE_VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[a-z]+\.(0|[1-9]\d*))?$/;
+
+function checkVersions(root, { locks, version } = {}) {
   const history = historyOf(root);
   const tracked = trackedFiles(root);
+  if (version === undefined) {
+    const path = 'packages/runtime/package.json';
+    const { manifest, problem } = readManifest(root, path, tracked);
+    if (problem) return { problems: [`${path} ${problem}`] };
+    version = manifest.version;
+    if (typeof version !== 'string' || !RELEASE_VERSION.test(version)) {
+      return { problems: [`${path}: the release version ${JSON.stringify(version)} is invalid`] };
+    }
+  }
   const found = [];
   for (const dir of [...SCOPED, 'create-luxel']) {
     const path = `packages/${dir}/package.json`;
@@ -496,7 +578,7 @@ export function versionProblems(root, { locks = true } = {}) {
     }
     const name = dir === 'create-luxel' ? dir : `${NEW_SCOPE}/${dir}`;
     if (manifest.name !== name) found.push(`${path}: the name is ${manifest.name}, not ${name}`);
-    if (manifest.version !== NEW_VERSION) found.push(`${path}: the version is ${manifest.version}, not ${NEW_VERSION}`);
+    if (manifest.version !== version) found.push(`${path}: the version is ${manifest.version}, not ${version}`);
   }
   for (const path of tracked) {
     if (!MANIFEST.test(path) || history.isWhole(path)) continue;
@@ -507,18 +589,39 @@ export function versionProblems(root, { locks = true } = {}) {
       continue;
     }
     const keys = [];
-    for (const { where, spec } of entriesOnTheTen(manifest, keys)) {
-      const reason = specProblem(spec, TEMPLATE_MANIFEST.test(path));
+    // An npm alias (`"x": "npm:@luxel-framework/ui@<range>"`) installs one of the ten under another name: its
+    // version is held to the same rule as a direct dependency (review A2q).
+    for (const field of DEP_FIELDS) {
+      const deps = manifest[field];
+      if (deps === null || typeof deps !== 'object' || Array.isArray(deps)) continue;
+      for (const [key, spec] of Object.entries(deps)) {
+        const alias = typeof spec === 'string' ? /^npm:((?:@[^/@]+\/)?[^/@]+)(?:@(.*))?$/.exec(spec) : null;
+        if (!alias || !(TEN.has(alias[1]) || alias[1] === 'create-luxel')) continue;
+        const range = alias[2];
+        const reason = range === undefined || range === '' ? 'names no version' : specProblem(range, TEMPLATE_MANIFEST.test(path), version, alias[1], path);
+        if (reason) found.push(`${path}: ${field}["${key}"] = ${JSON.stringify(spec)} (an alias of ${alias[1]}) ${reason}`);
+      }
+    }
+    for (const { where, name, spec } of entriesOnTheTen(manifest, keys)) {
+      const reason = specProblem(spec, TEMPLATE_MANIFEST.test(path), version, name, path);
       if (reason) found.push(`${path}: ${where} = ${JSON.stringify(spec)} ${reason}`);
     }
     // An override keyed `name@range` applies to the versions of that range: it must include the target.
     for (const { where, range } of keys) {
-      const ok = satisfies(NEW_VERSION, range);
-      if (ok !== true) found.push(`${path}: the key ${where} ${ok === null ? 'has a form of range this script does not know' : `selects versions that ${NEW_VERSION} is not one of`}`);
+      const ok = satisfies(version, range);
+      if (ok !== true) found.push(`${path}: the key ${where} ${ok === null ? 'has a form of range this script does not know' : `selects versions that ${version} is not one of`}`);
     }
   }
-  if (locks) for (const dir of ['.', 'examples']) if (tracked.includes(lockName(dir))) found.push(...lockProblems(root, dir, tracked));
-  return found;
+  if (locks) {
+    for (const dir of ['.', 'examples']) {
+      // Both workspaces (the repository and the lab) are part of every release, so both lockfiles are required:
+      // a missing or staged-deleted lockfile, with or without its manifest, would otherwise drop out of the
+      // check and let it pass (reviews A2, A2b).
+      if (tracked.includes(lockName(dir))) found.push(...lockProblems(root, dir, tracked, version));
+      else found.push(`${lockName(dir)}: missing (both workspaces' lockfiles are required)`);
+    }
+  }
+  return { version, problems: found };
 }
 
 function main() {
@@ -625,12 +728,12 @@ function main() {
     console.error(`rename-scope: the old scope ${OLD_SCOPE} is left in ${left.length} place(s) outside ${HISTORY_LIST}:`);
     for (const where of left) console.error(`  ${where}`);
   } else console.log(`rename-scope: the old scope ${OLD_SCOPE} appears only in the historical files of ${HISTORY_LIST}`);
-  const versions = versionProblems(root, { locks: !noLock });
+  const { version, problems: versions } = checkVersions(root, { locks: !noLock, version: check ? undefined : NEW_VERSION });
   if (versions.length > 0) {
     failed = true;
-    console.error(`rename-scope: ${versions.length} place(s) are not at ${NEW_VERSION}:`);
+    console.error(`rename-scope: ${versions.length} place(s) ${version === undefined ? 'prevent checking the release version' : `are not at ${version}`}:`);
     for (const where of versions) console.error(`  ${where}`);
-  } else console.log(`rename-scope: the ten packages and every dependency on them are at ${NEW_VERSION}${noLock ? ' (lockfiles not checked: --no-lock)' : ', in the manifests and in both lockfiles'}`);
+  } else console.log(`rename-scope: the ten packages and every dependency on them are at ${version}${noLock ? ' (lockfiles not checked: --no-lock)' : ', in the manifests and in both lockfiles'}`);
   if (failed) process.exit(1);
 }
 

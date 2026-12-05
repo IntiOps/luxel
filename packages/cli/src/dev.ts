@@ -11,8 +11,9 @@
 //   - a view or CSS change reloads the host in place (same bindings: in-memory sessions survive);
 //     a server change (bindings, handlers, contract, config) starts a new host process, the only
 //     way Node loads the new code;
-//   - a failed build is shown ON THE PAGE (every diagnostic, HTML-escaped, under its own CSP) until
-//     the next good build, and printed in the terminal;
+//   - a failed build is shown ON THE PAGE (under its own CSP) until the next good build, and printed in
+//     the terminal; cover fix NB3 (allowlist logging): both show diagnostic codes, severities and counts
+//     only, never a message, path, source line or exception text (`luxel build` prints the diagnostics);
 //   - `luxel dev` refuses to start when LUXEL_ENV=production (it generates a key, injects a script
 //     and shows source code: none of that belongs in production).
 import { type ChildProcess, fork } from 'node:child_process';
@@ -21,7 +22,7 @@ import { existsSync, type FSWatcher, readFileSync, watch } from 'node:fs';
 import { createServer, type IncomingMessage, request, type ServerResponse } from 'node:http';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildProject, createBuildCache, type Diagnostic, formatText, writeBuild } from '@luxel-framework/compiler';
+import { buildProject, createBuildCache, type Diagnostic, writeBuild } from '@luxel-framework/compiler';
 
 export const DEV_SCRIPT = `(()=>{const s=new EventSource('/_luxel/dev/events');s.onmessage=e=>{if(e.data==='reload')location.reload()}})();\n`;
 const DEV_HASH = `sha256-${createHash('sha256').update(DEV_SCRIPT).digest('base64')}`;
@@ -52,11 +53,33 @@ const ERROR_CSP = [
   "trusted-types 'none'",
 ].join('; ');
 
-/** The page shown while the build is broken: every diagnostic as escaped text, nothing else runs. */
+/**
+ * Cover fix NB3 (allowlist logging): what `luxel dev` says of a build's diagnostics, in its terminal and on its error
+ * page: each code (a framework code LUXEL-E000, LUXEL-W000 or LUXEL-M000, anything else "uncoded"), its severity and
+ * how many times, and the totals. Never a message, a suggestion, a path, a source line or an exception's text: those
+ * may quote anything a source file or a failing module holds. `luxel build` prints each diagnostic in full.
+ */
+export function diagnosticSummary(diagnostics: readonly Diagnostic[]): string {
+  const counts = new Map<string, number>();
+  let errors = 0;
+  for (const d of diagnostics) {
+    const severity = d.severity === 'warning' ? 'warning' : 'error';
+    if (severity === 'error') errors += 1;
+    const code = typeof d.code === 'string' && /^LUXEL-[EWM]\d{3}$/.test(d.code) ? d.code : 'uncoded';
+    const key = `${code} ${severity}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const list = [...counts].map(([key, n]) => `${key} x${n}`).join(', ');
+  return `${errors} error(s), ${diagnostics.length - errors} warning(s)${list ? `: ${list}` : ''}. Run \`luxel build\` to see each diagnostic's message and location.`;
+}
+
+/** The page shown while the build is broken: the summary as escaped text, nothing else runs. */
 export function errorPage(diagnostics: readonly Diagnostic[], text: string): string {
   const count = diagnostics.filter((d) => d.severity === 'error').length;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Build failed · luxel dev</title><style>${ERROR_STYLE}</style></head><body><main><h1>luxel build failed: ${count} error(s)</h1><p>Fix the code below and save: the page reloads by itself. (Development only: luxel dev never runs with LUXEL_ENV=production.)</p><pre>${escapeHtml(text)}</pre></main><script src="/_luxel/dev/reload.js" integrity="${DEV_HASH}"></script></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Build failed · luxel dev</title><style>${ERROR_STYLE}</style></head><body><main><h1>luxel build failed: ${count} error(s)</h1><p>Fix the build and save: the page reloads by itself. (Development only: luxel dev never runs with LUXEL_ENV=production.)</p><pre>${escapeHtml(text)}</pre></main><script src="/_luxel/dev/reload.js" integrity="${DEV_HASH}"></script></body></html>`;
 }
+/** A failure the host process reported itself (dev-host.ts sends `startFailure`'s coded text). */
+class HostReported extends Error {}
 
 export async function startDev(options: { root: string; port: number; host?: string; log?: (line: string) => void }): Promise<DevServer> {
   if (process.env['LUXEL_ENV'] === 'production') {
@@ -97,11 +120,11 @@ export async function startDev(options: { root: string; port: number; host?: str
           done(message.port);
         } else if (message.type === 'error') {
           proc.off('message', onMessage);
-          fail(new Error(message.message ?? 'the host did not start'));
+          fail(new HostReported(typeof message.message === 'string' ? message.message : 'the host did not start'));
         }
       };
       proc.on('message', onMessage);
-      proc.once('exit', () => fail(new Error('the host process ended')));
+      proc.once('exit', () => fail(new HostReported('the host process ended')));
     });
   // A spare host process, forked ahead with its modules loaded (no app yet): a server change hands
   // it the build instead of waiting for a new process to start.
@@ -167,9 +190,9 @@ export async function startDev(options: { root: string; port: number; host?: str
     const started = performance.now();
     if ([...changed].some((f) => f.startsWith('server/') || f === 'luxel.config.ts')) staleServer = true;
     const result = await buildProject({ root, cache });
-    if (result.diagnostics.length) log(formatText(result.diagnostics, root));
+    if (result.diagnostics.length) log(`luxel dev: ${diagnosticSummary(result.diagnostics)}`);
     if (!result.ok) {
-      broken = { diagnostics: result.diagnostics, text: formatText(result.diagnostics, root) };
+      broken = { diagnostics: result.diagnostics, text: diagnosticSummary(result.diagnostics) };
       log('luxel dev: build failed; the page shows the errors until the next good build');
       broadcast();
       return false;
@@ -186,7 +209,8 @@ export async function startDev(options: { root: string; port: number; host?: str
         staleServer = false;
       }
     } catch (error) {
-      broken = { diagnostics: [], text: `luxel-host could not start the build:\n${error instanceof Error ? error.message : String(error)}` };
+      // Cover fix NB3: the host's own coded report, or a reference: never another exception's text.
+      broken = { diagnostics: [], text: `luxel-host could not start the build:\n${error instanceof HostReported ? error.message : `the host process failed (e-${randomBytes(8).toString('hex')})`}` };
       log(`luxel dev: ${broken.text}`);
       broadcast();
       return false;

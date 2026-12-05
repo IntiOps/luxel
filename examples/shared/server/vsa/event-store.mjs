@@ -92,8 +92,11 @@ export function createPgEventStore({ connectionString, schema = 'public', poolSi
       });
     },
 
-    /** @param {{ viewId: string, userId: string, eventId: string, requestHash: string }} scope @param {(tx: any) => Promise<any>} work */
-    write: (scope, work) => writeEvent(scope, work),
+    /** ADR-067: `options.beforeCommit` is called as the last statement before COMMIT (after the stored result). */
+    callsBeforeCommit: true,
+
+    /** @param {{ viewId: string, userId: string, eventId: string, requestHash: string }} scope @param {(tx: any) => Promise<any>} work @param {{ beforeCommit?: (tx: any) => Promise<void> }} [options] */
+    write: (scope, work, options) => writeEvent(scope, work, options),
 
     async close() {
       if (readPooled) await (await readPooled).end();
@@ -101,8 +104,8 @@ export function createPgEventStore({ connectionString, schema = 'public', poolSi
     },
   };
 
-  /** @param {{ viewId: string, userId: string, eventId: string, requestHash: string }} scope @param {(tx: any) => Promise<any>} work */
-  async function writeEvent({ viewId, userId, eventId, requestHash }, work) {
+  /** @param {{ viewId: string, userId: string, eventId: string, requestHash: string }} scope @param {(tx: any) => Promise<any>} work @param {{ beforeCommit?: (tx: any) => Promise<void> }} [options] */
+  async function writeEvent({ viewId, userId, eventId, requestHash }, work, options = {}) {
     const view = scopeOf(viewId);
     const table = view.idempotencyTable;
     // A scoped table carries the view as the first part of its key.
@@ -125,6 +128,9 @@ export function createPgEventStore({ connectionString, schema = 'public', poolSi
       }
       const result = await work(client);
       await client.query(`UPDATE ${table} SET result = $${keyParams.length + 1} WHERE ${where}`, [...keyParams, JSON.stringify(result)]);
+      // ADR-067: the caller's last check, after every write of this store and immediately before COMMIT (a throw rolls
+      // back). The baselines pass none, so their behaviour is unchanged.
+      if (options.beforeCommit) await options.beforeCommit(client);
       await client.query('COMMIT');
       return { kind: 'done', result, replayed: false };
     } catch (error) {

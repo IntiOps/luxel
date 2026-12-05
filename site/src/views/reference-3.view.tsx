@@ -29,142 +29,147 @@ export default function Reference3() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"LOCAL"}</Text>
-              <Text id="t-6" as="td">{"const"}</Text>
-              <Text id="t-7" as="td">{"The refs kind of an id that names no resource (e.g. the key of a row of a form). */"}</Text>
+              <Text id="t-5" as="td">{"LoadPolicy"}</Text>
+              <Text id="t-6" as="td">{"interface"}</Text>
+              <Text id="t-7" as="td">{"Sprint 12 (SEC-S12): who may load a view (run its defineLoad), like an event's policy: the session's roles (allow([...])) or anyone (publicLoad(), only for a view whose route is public). No default. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-8" as="td">{"LuxelConfig"}</Text>
-              <Text id="t-9" as="td">{"interface"}</Text>
-              <Text id="t-10" as="td">{"—"}</Text>
+              <Text id="t-8" as="td">{"LOCAL"}</Text>
+              <Text id="t-9" as="td">{"const"}</Text>
+              <Text id="t-10" as="td">{"The refs kind of an id that names no resource (e.g. the key of a row of a form). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-11" as="td">{"money"}</Text>
-              <Text id="t-12" as="td">{"const"}</Text>
-              <Text id="t-13" as="td">{"An amount in integer cents; luxel-host formats it. */"}</Text>
+              <Text id="t-11" as="td">{"LuxelConfig"}</Text>
+              <Text id="t-12" as="td">{"interface"}</Text>
+              <Text id="t-13" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-14" as="td">{"MoneyState"}</Text>
-              <Text id="t-15" as="td">{"interface"}</Text>
-              <Text id="t-16" as="td">{"An amount in integer cents; luxel-host formats it with the app's locale and currency. */"}</Text>
+              <Text id="t-14" as="td">{"money"}</Text>
+              <Text id="t-15" as="td">{"const"}</Text>
+              <Text id="t-16" as="td">{"An amount in integer cents; luxel-host formats it. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-17" as="td">{"number"}</Text>
-              <Text id="t-18" as="td">{"const"}</Text>
-              <Text id="t-19" as="td">{"A raw number for a number slot (finite, within [min, max]). */"}</Text>
+              <Text id="t-17" as="td">{"MoneyState"}</Text>
+              <Text id="t-18" as="td">{"interface"}</Text>
+              <Text id="t-19" as="td">{"An amount in integer cents; luxel-host formats it with the app's locale and currency. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-20" as="td">{"numbers"}</Text>
+              <Text id="t-20" as="td">{"number"}</Text>
               <Text id="t-21" as="td">{"const"}</Text>
-              <Text id="t-22" as="td">{"A list of exactly length raw numbers for a number-list slot. */"}</Text>
+              <Text id="t-22" as="td">{"A raw number for a number slot (finite, within [min, max]). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-23" as="td">{"NumbersState"}</Text>
-              <Text id="t-24" as="td">{"interface"}</Text>
-              <Text id="t-25" as="td">{"A list of raw finite numbers, exactly length of them (a number-list slot, Sprint 7). */"}</Text>
+              <Text id="t-23" as="td">{"numbers"}</Text>
+              <Text id="t-24" as="td">{"const"}</Text>
+              <Text id="t-25" as="td">{"A list of exactly length raw numbers for a number-list slot. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-26" as="td">{"NumberState"}</Text>
+              <Text id="t-26" as="td">{"NumbersState"}</Text>
               <Text id="t-27" as="td">{"interface"}</Text>
-              <Text id="t-28" as="td">{"A raw finite number for number slots (a bar, a viewBox), bounded at build time (Sprint 7). */"}</Text>
+              <Text id="t-28" as="td">{"A list of raw finite numbers, exactly length of them (a number-list slot, Sprint 7). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-29" as="td">{"options"}</Text>
-              <Text id="t-30" as="td">{"const"}</Text>
-              <Text id="t-31" as="td">{"The options of a select, at most max. */"}</Text>
+              <Text id="t-29" as="td">{"NumberState"}</Text>
+              <Text id="t-30" as="td">{"interface"}</Text>
+              <Text id="t-31" as="td">{"A raw finite number for number slots (a bar, a viewBox), bounded at build time (Sprint 7). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-32" as="td">{"OptionsState"}</Text>
-              <Text id="t-33" as="td">{"interface"}</Text>
-              <Text id="t-34" as="td">{"The options of a select (key + label), at most max (Sprint 7). */"}</Text>
+              <Text id="t-32" as="td">{"options"}</Text>
+              <Text id="t-33" as="td">{"const"}</Text>
+              <Text id="t-34" as="td">{"The options of a select, at most max. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-35" as="td">{"publicEvent"}</Text>
-              <Text id="t-36" as="td">{"const"}</Text>
-              <Text id="t-37" as="td">{"An event any session may send (e.g. login). */"}</Text>
+              <Text id="t-35" as="td">{"OptionsState"}</Text>
+              <Text id="t-36" as="td">{"interface"}</Text>
+              <Text id="t-37" as="td">{"The options of a select (key + label), at most max (Sprint 7). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-38" as="td">{"publicLoad"}</Text>
+              <Text id="t-38" as="td">{"publicEvent"}</Text>
               <Text id="t-39" as="td">{"const"}</Text>
-              <Text id="t-40" as="td">{"Sprint 12: a view anyone may load (a public route: a login, a public page). */"}</Text>
+              <Text id="t-40" as="td">{"An event any session may send (e.g. login). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-41" as="td">{"quantity"}</Text>
+              <Text id="t-41" as="td">{"publicLoad"}</Text>
               <Text id="t-42" as="td">{"const"}</Text>
-              <Text id="t-43" as="td">{"A number shown as text; luxel-host formats it. */"}</Text>
+              <Text id="t-43" as="td">{"Sprint 12: a view anyone may load (a public route: a login, a public page). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-44" as="td">{"QuantityState"}</Text>
-              <Text id="t-45" as="td">{"interface"}</Text>
-              <Text id="t-46" as="td">{"A number shown as text; luxel-host formats it with the page's language (Sprint 7). */"}</Text>
+              <Text id="t-44" as="td">{"quantity"}</Text>
+              <Text id="t-45" as="td">{"const"}</Text>
+              <Text id="t-46" as="td">{"A number shown as text; luxel-host formats it. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-47" as="td">{"ServerContract"}</Text>
-              <Text id="t-48" as="td">{"type"}</Text>
-              <Text id="t-49" as="td">{"—"}</Text>
+              <Text id="t-47" as="td">{"QuantityState"}</Text>
+              <Text id="t-48" as="td">{"interface"}</Text>
+              <Text id="t-49" as="td">{"A number shown as text; luxel-host formats it with the page's language (Sprint 7). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-50" as="td">{"StateLeaf"}</Text>
+              <Text id="t-50" as="td">{"ServerContract"}</Text>
               <Text id="t-51" as="td">{"type"}</Text>
               <Text id="t-52" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-53" as="td">{"StateTree"}</Text>
-              <Text id="t-54" as="td">{"interface"}</Text>
+              <Text id="t-53" as="td">{"StateLeaf"}</Text>
+              <Text id="t-54" as="td">{"type"}</Text>
               <Text id="t-55" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-56" as="td">{"status"}</Text>
-              <Text id="t-57" as="td">{"const"}</Text>
-              <Text id="t-58" as="td">{"One of a closed list of states (shown as an enumerated attribute). */"}</Text>
+              <Text id="t-56" as="td">{"StateTree"}</Text>
+              <Text id="t-57" as="td">{"interface"}</Text>
+              <Text id="t-58" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-59" as="td">{"StatusState"}</Text>
-              <Text id="t-60" as="td">{"interface"}</Text>
-              <Text id="t-61" as="td">{"One of a closed list of states, shown as an enumerated attribute (e.g. a class; Sprint 7). */"}</Text>
+              <Text id="t-59" as="td">{"status"}</Text>
+              <Text id="t-60" as="td">{"const"}</Text>
+              <Text id="t-61" as="td">{"One of a closed list of states (shown as an enumerated attribute). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-62" as="td">{"SurfaceConfig"}</Text>
+              <Text id="t-62" as="td">{"StatusState"}</Text>
               <Text id="t-63" as="td">{"interface"}</Text>
+              <Text id="t-64" as="td">{"One of a closed list of states, shown as an enumerated attribute (e.g. a class; Sprint 7). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-65" as="td">{"SurfaceConfig"}</Text>
+              <Text id="t-66" as="td">{"interface"}</Text>
               <Stack as="td">
-                <Text id="t-64" as="span">{"A dynamic surface (ADR-017): a UI generated at run time (e.g. by an agent) for a view of the server contract. The host asks the bindings for it per request, refuses it with luxel check unless it passes the policies, and projects it (dynamic "}</Text>
-                <Text id="t-65" as="span">{"projection, path addressing). /"}</Text>
+                <Text id="t-67" as="span">{"A dynamic surface (ADR-017): a UI generated at run time (e.g. by an agent) for a view of the server contract. The host asks the bindings for it per request, refuses it with luxel check unless it passes the policies, and projects it (dynamic "}</Text>
+                <Text id="t-68" as="span">{"projection, path addressing). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-66" as="td">{"text"}</Text>
-              <Text id="t-67" as="td">{"const"}</Text>
-              <Text id="t-68" as="td">{"Text the server formats (a summary, a name…). */"}</Text>
+              <Text id="t-69" as="td">{"text"}</Text>
+              <Text id="t-70" as="td">{"const"}</Text>
+              <Text id="t-71" as="td">{"Text the server formats (a summary, a name…). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-69" as="td">{"TextState"}</Text>
-              <Text id="t-70" as="td">{"interface"}</Text>
-              <Text id="t-71" as="td">{"—"}</Text>
+              <Text id="t-72" as="td">{"TextState"}</Text>
+              <Text id="t-73" as="td">{"interface"}</Text>
+              <Text id="t-74" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-72" as="td">{"value"}</Text>
-              <Text id="t-73" as="td">{"const"}</Text>
-              <Text id="t-74" as="td">{"The value of an input inside a row. */"}</Text>
+              <Text id="t-75" as="td">{"value"}</Text>
+              <Text id="t-76" as="td">{"const"}</Text>
+              <Text id="t-77" as="td">{"The value of an input inside a row. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-75" as="td">{"ValueState"}</Text>
-              <Text id="t-76" as="td">{"interface"}</Text>
-              <Text id="t-77" as="td">{"The value of an input inside a row (what the server proposes; the person may change it; Sprint 7). */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-78" as="td">{"VariantConfig"}</Text>
+              <Text id="t-78" as="td">{"ValueState"}</Text>
               <Text id="t-79" as="td">{"interface"}</Text>
-              <Text id="t-80" as="td">{"One renderer variant. A view with no path is served under /‹variant>/‹view id> in each of its variants. */"}</Text>
+              <Text id="t-80" as="td">{"The value of an input inside a row (what the server proposes; the person may change it; Sprint 7). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-81" as="td">{"ViewContract"}</Text>
+              <Text id="t-81" as="td">{"VariantConfig"}</Text>
               <Text id="t-82" as="td">{"interface"}</Text>
-              <Text id="t-83" as="td">{"—"}</Text>
+              <Text id="t-83" as="td">{"One renderer variant. A view with no path is served under /‹variant>/‹view id> in each of its variants. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-84" as="td">{"ViewRouteConfig"}</Text>
+              <Text id="t-84" as="td">{"ViewContract"}</Text>
               <Text id="t-85" as="td">{"interface"}</Text>
-              <Text id="t-86" as="td">{"How the host serves one view (routing and access; the view itself lives in its .view.tsx). */"}</Text>
+              <Text id="t-86" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-87" as="td">{"ViewRouteConfig"}</Text>
+              <Text id="t-88" as="td">{"interface"}</Text>
+              <Text id="t-89" as="td">{"How the host serves one view (routing and access; the view itself lives in its .view.tsx). */"}</Text>
             </Stack>
           </Stack>
         </Stack>

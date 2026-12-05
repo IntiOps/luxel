@@ -7,6 +7,143 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [0.2.0-alpha.1] - unreleased
+
+An **alpha**, published under the npm dist-tag `alpha`; `latest` stays `0.1.0-beta.2`. Install it with
+`npm create luxel@alpha`. No external security review, not "production ready", no WCAG or OWASP conformance
+claimed; the authoring API (ADR-061) is still a draft. Upgrade guide:
+[Upgrading to 0.2.0-alpha.1](docs/guide/upgrading-0.2.0-alpha.1.md). Release notes:
+[docs/release/notes-0.2.0-alpha.1.md](docs/release/notes-0.2.0-alpha.1.md).
+
+### Added
+
+- Identity from a trusted gateway, `identity.mode: "gateway-jwt"` (ADR-065), stage **S1-A**: complete responses
+  with the bundled memory or PostgreSQL session store. Confirm, and the check after it, run before any byte of the
+  response; a failed, timed-out or ambiguous confirm is a 401 or 503 with no cookie, and the session is closed with
+  bounded retries. A `HEAD` request never opens a session. Guide: `docs/guide/behind-a-gateway.md`.
+- Logout under `gateway-jwt`: the logout clears the cookie; closing the prior session is bounded, and an outage
+  after an unacknowledged close counts as a failed close.
+- Support-matrix refusals at start (`docs/guide/support-matrix.md`): `LUXEL-M001` (gateway identity with streamed
+  pages, stage S1-B) and `LUXEL-M002` (gateway identity with a delegated or third-party session store, stage S1-C).
+  Exported as `SUPPORT_MATRIX_CODES` from `@luxel-framework/check`.
+- New environment variables for `gateway-jwt`: `LUXEL_OPEN_DELIVERY_MS`, `LUXEL_OPEN_CLOCK_MARGIN_MS`,
+  `LUXEL_OPEN_CONFIRM_MS`.
+
+- E4 (clock margin): `SessionStore.now()`, an optional reference clock (the PostgreSQL store reads the database's
+  clock; a delegated store offers its backend's when the delegate has `now`). luxel-host compares its clock with it
+  at start, as an interval as wide as the call's round trip (monotonic; a host clock step during the call widens it):
+  readiness holds only once the whole interval is within `LUXEL_OPEN_CLOCK_MARGIN_MS` (default 5 s). Wholly beyond it
+  logs `luxel.clock.skew` (LUXEL-C001) and `/healthz` answers 503 `clock-skew`; a reference clock that fails, does not
+  answer within 3 s or answers no time, or an interval that straddles the margin, logs `luxel.clock.unmeasured`
+  (LUXEL-C002), `/healthz` answers 503 `clock-unmeasured`, and the measurement is retried until it decides. The
+  clock-margin assumption is documented in `docs/guide/production.md`. No runtime module changes.
+
+- Sprint 12.6 E5 (item 19): `identity.signOutPath` (gateway-jwt only). A `<Logout>` form ends the Luxel session, then
+  answers `303` to the gateway's own sign-out path (Envoy Gateway's `logoutPath`, oauth2-proxy's `/oauth2/sign_out`,
+  Cloudflare Access's `/cdn-cgi/access/logout`) instead of its public view. One plain absolute path of this origin; the
+  build and luxel-host refuse any other value (`isGatewaySignOutPath`, `@luxel-framework/check`; `gatewaySignOut` in
+  `createGateway`). No runtime module change.
+  E5 review round 2 fix: a sign-out form with identity headers (`X-Actor`, `X-User-*`) and no verified token is
+  refused (401) instead of being redirected to the gateway's sign-out path; a clearing cookie the request earned
+  stays on the refusal.
+
+- Sprint 12.6, E7 (items 5 and 22): measurements in `docs/perf/`, with their scripts and a first run. They cover the
+  heap per request with and without A4's second copy of a load answer, and the p50/p95 latency that `confirm` adds to
+  the first request of a session under `gateway-jwt`. No package changes.
+
+### Changed
+
+- **Breaking for log consumers: allowlist logging** (owner decisions (a) and (1) of 2026-12-05). Framework sinks
+  write only a fixed event name from a closed set and framework-chosen field names, with numbers, booleans,
+  framework enums, coded errors (`LUXEL-xxxx` or a fixed error class), the matched route template (or
+  `unmatched`), the method, status, durations, sizes, counts and a random request id. Never raw paths or query
+  strings, exception messages or stacks, app-supplied keys. No verbose mode. Error envelopes refuse protected
+  values: envelopes are built from a checked record (code from the wire grammar, one of the four recoveries,
+  bounded integers, copied string arguments), and a refusal holding a session id, its store key, the bearer JWT,
+  the session cookie value or a credential-shaped run (any run of 43 or more base64url characters included)
+  becomes a generic 500 (the framework's clearing cookie is kept). `luxel dev`, `luxel-host` and
+  `luxel-host --check` print start failures by code and reference (`startFailure`, new export of
+  `@luxel-framework/gateway`); `luxel dev` prints build diagnostics by code, severity and count; the `LUXEL-M002`
+  refusal names no store kind supplied by an adapter.
+- Version of the ten published packages (`@luxel-framework/*` and `create-luxel`): `0.2.0-alpha.1`.
+
+- **Breaking:** `LUXEL_TRUST_PROXY` is now the list of trusted proxies, addresses or CIDRs separated by commas
+  (`10.0.4.17`, `10.0.4.0/24,2001:db8::/48`), and the default trusts nothing (Sprint 12.6, E1). Only a request
+  from a listed peer has its `X-Forwarded-For` read: from the right, past the listed hops, to the first address
+  that is not one. A forged `X-Forwarded-For` from any other peer no longer changes the address the rate limits
+  (A8) key on. There is no trust-all value: `1`, a CIDR wider than /8 (IPv4) or /16 (IPv6), entries that together cover more than a /6 (IPv4) or /14
+  (IPv6) or a malformed list refuses to start; replace
+  `LUXEL_TRUST_PROXY=1` with your proxy's address. `clientAddress(req, trusted?)` takes the list as its second
+  argument instead of a boolean. Envoy setup: [Behind a gateway](docs/guide/behind-a-gateway.md#the-client-address).
+  E1 review fix: every spelling of an IPv4-mapped IPv6 address (dotted `::ffff:1.2.3.4`, hexadecimal
+  `::ffff:102:304`, expanded, any case) is normalized once to its IPv4 address, which both the trusted-hop match
+  and the rate-limit buckets (A8, S1) use: two IPv4 clients written in hexadecimal no longer share one bucket, and
+  one client no longer gets a second budget by changing spelling. `clientAddress` returns the normalized address.
+
+### Fixed
+
+- E6 (GAPS: the confirmed orphan session): under `identity.mode: "gateway-jwt"`, a session the store confirmed whose
+  request was refused before the check after the confirmation (its id was delivered to nobody) no longer stays until
+  its ordinary expiry (8 hours when signed in). The memory and PostgreSQL session stores mark a session opened with a
+  delivery deadline until it is read after its confirmation, and their expiry sweep deletes one still marked
+  `unusedMs` (new store option, 30 minutes by default) after that deadline. luxel-host reads every session it
+  delivers that way before the head that carries its cookie, so a delivered session is never swept. In the
+  PostgreSQL store the read that clears the mark is one conditional `UPDATE ... RETURNING`, atomic with the sweep. It
+  adds an `unused_until` column in place; rows written before it carry no mark and end at their ordinary expiry.
+  E4 x E6 review fix: two hosts each within the clock margin of the database may differ by twice it, so the
+  PostgreSQL store keeps the unused mark of a session opened under gateway-jwt `2 x LUXEL_OPEN_CLOCK_MARGIN_MS` longer
+  (new open option `clockMarginMs`, which luxel-host gives): a faster host's `purgeExpired` no longer deletes a session
+  a slower host has confirmed and is still delivering (its sign-in was refused). An orphan lives that much longer.
+  E4 x E6 review round 2 fix: the session's delivery deadline is one cutoff for the response gate and the sweep. The
+  gate delivers a session only if the confirmation's answer and its final read are both back before that deadline
+  (the opening host's clock); a later reply is the generic 503 and the session is ended, whether or not a faster host
+  swept it meanwhile. Before, a confirmation answered late was still read and served when no sweep had run.
+  E6 review round 2 fix (`luxel dev`): when the memory store's sweep cannot remove an orphan's session file, the
+  unused mark is kept and the next sweep retries the removal (before, the file came back without its mark and the
+  orphan stayed until its ordinary expiry). Also under `luxel dev`: a provisional session is no longer dropped by the
+  store's look at its session files before it is confirmed (it has no file until then), so it can be confirmed.
+
+- Gateway identity (S1-A follow-up): a session close's logout retry no longer starts after the close's deadline
+  when its backoff wait wakes late (event-loop delay); the close goes on to the abandon and fails closed. The
+  PostgreSQL store's comment on `revocationEpoch` now says its read waits for a revocation in progress.
+
+### Known gaps
+
+- **Allowlist logging, known gaps** (owner decision 2026-12-05c; gaps 1 and 2 must close before 0.2.0-beta.1):
+  1. A start-up failure (`HostStartError`) still embeds the configuration diagnostic it came from
+     (`invalid configuration: …`), which can quote a configured value. Operator-facing, once, at start.
+  2. A refusal message written by an app or adapter that quotes another request's custom session id is not
+     detected when that id is short and not credential-shaped. Only custom session ids are affected; the bundled
+     stores issue 43-character ids, which are always protected.
+  3. The `luxel.start` line keeps the view key ids (`viewKeys`), which a frozen harness assertion needs.
+- **Cover review of the allowlist, open (not blockers; `GAPS.md`):** a listen failure (port in use) and a timing
+  collector that throws from `dump()` can still print a raw Node exception and stack to stderr; a request cookie
+  whose value contains a word of a fixed refusal text turns that framework refusal (429, 413) into a generic 500
+  and drops its `Retry-After` / `Connection: close`; `luxel-host --check` prints module names and log records carry
+  an ISO timestamp and a build-digest prefix; the canary sweep does not drive the `luxel dev` rebuild failure, the
+  dev session-file warning or the sweeper.
+- **Review round 3 of the easy items, open (not blockers; `GAPS.md`):** with PostgreSQL, the response gate checks
+  the delivery cutoff only after the final read returns, so a stalled final read can hold the response past the
+  cutoff without the 503 and the bounded undo; a host whose clock runs ahead (within the margin) can sweep a
+  provisional row before the opener confirms it (a refused sign-in, fails closed). Both must close before
+  0.2.0-beta.1. Also: under `luxel dev` a failed unlink after `abandon()` can lose the unused marker; the E7
+  measurements are exploratory (one or two runs per series; the 20-run criterion is unverified).
+- **Redaction scope (a):** text an app or adapter deliberately puts in its own refusal messages is outside the
+  guarantee, except that a refusal quoting a protected value (a session id, its store key, the bearer JWT, the
+  session cookie value) must not reach the client or a log.
+- **Not in this release:** E3; A4 (host-side enforcement of load and event policies; its pieces M1, M3 and M5 were
+  not accepted, M5 has no review verdict). E2, E8 and E9 were reclassified out of this release.
+- **A5, request bodies over the limit:** not fixed. An early host refusal can leave an unread event body on a
+  kept-alive connection.
+- **D5 / D6 and the exposure-policy gaps** (S12.3-D5-1 to D5-9): deferred. Do not rely on `luxel check` alone to
+  prove that a build's public output holds no secret.
+- **Confirmed orphan session** (now swept by E6 when it was never read; see `GAPS.md` for the cases that still end
+  at expiry) and **refusal delay under a failing store** (`GAPS.md`, ADR-065 §13 and §24). With PostgreSQL, the
+  scheduled `purgeExpired()` must run on a host whose clock is within `LUXEL_OPEN_CLOCK_MARGIN_MS`, and every host
+  needs the same margin (documented, not enforced).
+- Gateways named in the guide (Envoy, oauth2-proxy, Cloudflare Access) were tested only with a Node stand-in, a
+  hand-written Envoy bootstrap and Keycloak.
+
 ## [0.1.0-beta.2] - 2026-12-03
 
 **No package behaviour changes in this release: only the version.** The published packages are the same

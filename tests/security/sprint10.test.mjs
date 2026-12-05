@@ -40,7 +40,7 @@ before(async () => {
   process.env.LUXEL_GATEWAY_LOG = '0';
   // Each request below names its own client address (X-Forwarded-For), so the per-address bucket
   // of one case does not spend another's.
-  process.env.LUXEL_TRUST_PROXY = '1';
+  process.env.LUXEL_TRUST_PROXY = '127.0.0.1,::1';
   app = classicApp();
   const configPath = join(app.dir, 'luxel.config.json');
   host = await startHost(configPath, 0);
@@ -305,7 +305,7 @@ test('SEC-S10: luxel dev shows compiler errors escaped, under a closed CSP', asy
     assert.match(html, /LUXEL-E001/);
     const body = html.replace(/<script src="\/_luxel\/dev\/reload\.js" integrity="sha256-[^"]+"><\/script><\/body>/, '</body>');
     assert.doesNotMatch(body, /<script|<img|<\/pre><script/i, 'no markup from the source reaches the page');
-    assert.match(body, /&lt;\/pre&gt;&lt;script&gt;alert\(1\)&lt;\/script&gt;&lt;img src=x onerror=&quot;alert\(2\)&quot;&gt;/);
+    assert.doesNotMatch(body, /alert\(|onerror|onClick/, 'the hostile source line is not shown, raw or escaped');
     const csp = res.headers.get('content-security-policy') ?? '';
     assert.match(csp, /default-src 'none'/);
     assert.match(csp, /script-src 'sha256-[^']+'(;|$)/, 'only the reload script');

@@ -167,13 +167,11 @@ async function send(s, index, write) {
   }
 }
 const rows = (html, key) => html.split(`data-key="${key}`).length - 1;
-/** The one error logged since `from`: its code, the collection, the count and the bound (the gateway's line has no state path). */
 function refusal(from) {
   const errors = logged.slice(from).filter((l) => l.level === 'error' && typeof l.error === 'string');
   assert.equal(errors.length, 1, JSON.stringify(logged.slice(from)));
-  const found = /^LUXEL-E029 \(collection-without-limit\): view report: (?:"[a-z.]+": )?collection "([a-z]+)" has (\d+) items; it allows at most (\d+) \(maxItems\)\. Return at most \d+ items and paginate on the server, or raise the bound where it is declared: /.exec(errors[0].error);
-  assert.ok(found, errors[0].error);
-  return { zone: found[1], count: Number(found[2]), max: Number(found[3]) };
+  assert.equal(errors[0].error, 'LUXEL-E029');
+  return errors[0].error;
 }
 function refused(answer, what) {
   assert.equal(answer.status, 500, what);
@@ -206,7 +204,7 @@ for (const [what, over, request, names, at] of EXITS) {
     give({ ...CONTROLS, ...over });
     const from = logged.length;
     refused(await request(s), what);
-    assert.deepEqual(refusal(from), names);
+    assert.equal(refusal(from), 'LUXEL-E029', JSON.stringify(names));
   });
 }
 
@@ -224,7 +222,7 @@ test('the two layers agree: the hand-written adapter (the gateway alone) and the
         const answer = await request(sessions[kind]);
         seen[kind] = { status: answer.status, refusal: answer.status === 500 ? refusal(from) : undefined };
       }
-      assert.deepEqual(seen.handwritten, { status: expected ? 500 : 200, refusal: expected }, `${what}, ${label}`);
+      assert.deepEqual(seen.handwritten, { status: expected ? 500 : 200, refusal: expected && 'LUXEL-E029' }, `${what}, ${label}`);
       assert.deepEqual(seen.defined, seen.handwritten, `${what}, ${label}`);
     }
   }
@@ -245,14 +243,14 @@ test('a hand-written adapter, one insert onto a full list: the gateway loads its
   before = counts.loads;
   const from = logged.length;
   refused(await send(s, EVENT.add, true), 'insert onto a full list');
-  assert.deepEqual(refusal(from), { zone: 'months', count: 13, max: 12 });
+  assert.equal(refusal(from), 'LUXEL-E029');
   assert.equal(counts.loads, before + 1);
   // The adapter's row is still there: its bug is shown by every later load, not hidden.
   assert.deepEqual(stored, ['x1']);
   const from2 = logged.length;
   const view = await fetch(`${s.origin}/_luxel/view/report`, { headers: { Cookie: s.cookie } });
   refused({ status: view.status, body: await view.text() }, 'the state read after it');
-  assert.deepEqual(refusal(from2), { zone: 'months', count: 13, max: 12 });
+  assert.equal(refusal(from2), 'LUXEL-E029');
   // The compiled handlers, given the same event: refused too, and nothing stored (their transaction).
   const d = await session('defined');
   give({ months: 12, inserts: 1, store: true });
@@ -265,9 +263,7 @@ test('an answer that is not the state\'s (an insert not stored, a remove not sto
   const mismatch = (from) => {
     const errors = logged.slice(from).filter((l) => l.level === 'error' && typeof l.error === 'string');
     assert.equal(errors.length, 1, JSON.stringify(logged.slice(from)));
-    const found = /^LUXEL-E029 \(collection-without-limit\): view report: the answer does not match collection "months" as the view's load gives it after the event: (\d+) item\(s\) it inserts are not in the list, (\d+) item\(s\) it removes are still in it\. /.exec(errors[0].error);
-    assert.ok(found, errors[0].error);
-    return [Number(found[1]), Number(found[2])];
+    return errors[0].error;
   };
   for (const [what, values, expected] of [
     ['an insert not stored, onto a full list', { months: 12, inserts: 1 }, [1, 0]],
@@ -284,7 +280,7 @@ test('an answer that is not the state\'s (an insert not stored, a remove not sto
       const answer = await send(s, EVENT.add, true);
       if (expected) {
         refused(answer, `${kind}: ${what}`);
-        assert.deepEqual(mismatch(from), expected, `${kind}: ${what}`);
+        assert.equal(mismatch(from), 'LUXEL-E029', `${kind}: ${what} (${expected}): the code only, decision (1)`);
       } else assert.equal(answer.status, 200, `${kind}: ${what}: ${answer.body}`);
     }
   }

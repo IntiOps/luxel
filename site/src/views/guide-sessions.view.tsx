@@ -60,221 +60,256 @@ export default function GuideSessions() {
             <Text id="t-28" as="span">{"  httpSessionDelegate({ url: process.env.SESSION_BACKEND_URL, secret: process.env.SESSION_BACKEND_SECRET }),\n);"}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-29" as="span">{"The backend implements five operations, each keyed by the hash luxel-host sends (it never sees the session id or the cookie): open, validate, revoke, revoke-user, purge. httpSessionDelegate calls them as POST ‹url>/‹op> with a JSON body and "}</Text>
-            <Text id="t-30" as="span">{"Authorization: Bearer ‹secret>, server to server. The backend decides whether a session is still valid; luxel-host checks the expiry too. You can also pass your own SessionDelegate object instead of the HTTP one."}</Text>
+            <Text id="t-29" as="span">{"The backend implements five operations, each keyed by the hash luxel-host sends (it never sees the session id or the cookie): open, validate, revoke, revoke-user, purge. Behind a gateway (identity.mode: \"gateway-jwt\") it also implements "}</Text>
+            <Text id="t-30" as="span">{"revocation-epoch, abandon and confirm, and open becomes conditional: an open carrying revocationEpoch that no longer matches the user's counter, or whose key was abandoned (a tombstone kept until the until it was given), is refused with 409 "}</Text>
+            <Text id="t-31" as="span">{"and stores nothing. An open there also carries pendingUntil: the session ends by itself at that time unless confirm removed it first (see behind-a-gateway.md for the full contract). httpSessionDelegate calls them as POST ‹url>/‹op> with a "}</Text>
+            <Text id="t-32" as="span">{"JSON body and Authorization: Bearer ‹secret>, server to server. The backend decides whether a session is still valid; luxel-host checks the expiry too. You can also pass your own SessionDelegate object instead of the HTTP one; one with a "}</Text>
+            <Text id="t-33" as="span">{"now() (the backend's clock, epoch ms) gives luxel-host a reference clock to check its own against at start (clock margin). httpSessionDelegate has none."}</Text>
           </Stack>
-          <Text id="t-31" as="h2" className="h3">{"Which one"}</Text>
+          <Stack as="p">
+            <Text id="t-34" as="span">{"When a gateway in front of the app signs people in (Envoy Gateway with Keycloak, oauth2-proxy, Cloudflare Access), luxel-host opens sessions from the JWT the gateway forwards: see Luxel behind a gateway. In stage S1-A that mode runs on the "}</Text>
+            <Text id="t-35" as="span">{"memory and PostgreSQL stores only: a delegated store is refused at startup there (LUXEL-M002, support matrix)."}</Text>
+          </Stack>
+          <Text id="t-36" as="h2" className="h3">{"Which one"}</Text>
           <Stack as="table" className="table">
             <Stack as="thead">
               <Stack as="tr">
-                <Text id="t-32" as="th">{"Situation"}</Text>
-                <Text id="t-33" as="th">{"Store"}</Text>
+                <Text id="t-37" as="th">{"Situation"}</Text>
+                <Text id="t-38" as="th">{"Store"}</Text>
               </Stack>
             </Stack>
             <Stack as="tbody">
               <Stack as="tr">
-                <Text id="t-34" as="td">{"Development, tests, one node where a restart may sign people out"}</Text>
-                <Text id="t-35" as="td">{"Memory"}</Text>
+                <Text id="t-39" as="td">{"Development, tests, one node where a restart may sign people out"}</Text>
+                <Text id="t-40" as="td">{"Memory"}</Text>
               </Stack>
               <Stack as="tr">
-                <Text id="t-36" as="td">{"Several nodes, or sessions that survive restarts"}</Text>
-                <Text id="t-37" as="td">{"PostgreSQL"}</Text>
+                <Text id="t-41" as="td">{"Several nodes, or sessions that survive restarts"}</Text>
+                <Text id="t-42" as="td">{"PostgreSQL"}</Text>
               </Stack>
               <Stack as="tr">
-                <Text id="t-38" as="td">{"An existing backend keeps and revokes its own sessions"}</Text>
-                <Text id="t-39" as="td">{"Delegated"}</Text>
+                <Text id="t-43" as="td">{"An existing backend keeps and revokes its own sessions"}</Text>
+                <Text id="t-44" as="td">{"Delegated"}</Text>
               </Stack>
             </Stack>
           </Stack>
-          <Text id="t-40" as="h2" className="h2">{"Sign-in: ctx.signIn"}</Text>
+          <Text id="t-45" as="h2" className="h2">{"Sign-in: ctx.signIn"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-41" as="span">{"export const login = defineEvent(events.sessionLogin, async ({ username, password }, ctx) => {\n  if (username.trim() === '' || password === '') return ctx.reject('VALIDATION', ctx.message('missing'));\n"}</Text>
-            <Text id="t-42" as="span">{"  const user = await checkCredentials(username, password);\n  if (!user) return ctx.reject('VALIDATION', ctx.message('invalid'));\n  return ctx.signIn({ userId: user.id, roles: ['user'], displayName: user.name }).navigate('contacts');\n});"}</Text>
+            <Text id="t-46" as="span">{"export const login = defineEvent(events.sessionLogin, async ({ username, password }, ctx) => {\n  if (username.trim() === '' || password === '') return ctx.reject('VALIDATION', ctx.message('missing'));\n"}</Text>
+            <Text id="t-47" as="span">{"  const user = await checkCredentials(username, password);\n  if (!user) return ctx.reject('VALIDATION', ctx.message('invalid'));\n  return ctx.signIn({ userId: user.id, roles: ['user'], displayName: user.name }).navigate('contacts');\n});"}</Text>
           </Stack>
-          <Text id="t-43" as="p">{"After the answer, the framework opens a new session (new id, new CSRF token), drops the session the request carried if any, and sets the cookie. The handler checks the credentials; the framework handles everything about the session."}</Text>
-          <Text id="t-44" as="p">{"What the template does that you should keep:"}</Text>
+          <Text id="t-48" as="p">{"After the answer, the framework opens a new session (new id, new CSRF token), drops the session the request carried if any, and sets the cookie. The handler checks the credentials; the framework handles everything about the session."}</Text>
+          <Text id="t-49" as="p">{"What the template does that you should keep:"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-45" as="li">{"one message for an unknown user and a wrong password;"}</Text>
-            <Text id="t-46" as="li">{"the same work in both cases (it runs scrypt against a dummy hash for an unknown user), so neither the answer nor its time tells who exists."}</Text>
+            <Text id="t-50" as="li">{"one message for an unknown user and a wrong password;"}</Text>
+            <Text id="t-51" as="li">{"the same work in both cases (it runs scrypt against a dummy hash for an unknown user), so neither the answer nor its time tells who exists."}</Text>
           </Stack>
-          <Text id="t-47" as="p">{"The framework cannot enforce these for an arbitrary handler: they are yours."}</Text>
-          <Text id="t-48" as="p">{"The sign-in event is publicEvent(), or anyone() in a screen file. In the template it is anyone({ effect: 'read' }): it reads the user store and changes no business data."}</Text>
-          <Text id="t-49" as="p">{"displayName is kept by the session store and is never a secret. Handlers see ctx.session as { id, userId, roles } only: to show a name, read it from your user store by userId in the load."}</Text>
-          <Text id="t-50" as="h2" className="h2">{"Sign-out"}</Text>
-          <Text id="t-51" as="p">{"Three ways. Each ends the session in the store (on every node) and clears the cookie."}</Text>
+          <Text id="t-52" as="p">{"The framework cannot enforce these for an arbitrary handler: they are yours."}</Text>
+          <Text id="t-53" as="p">{"The sign-in event is publicEvent(), or anyone() in a screen file. In the template it is anyone({ effect: 'read' }): it reads the user store and changes no business data."}</Text>
+          <Text id="t-54" as="p">{"displayName is kept by the session store and is never a secret. Handlers see ctx.session as { id, userId, roles } only: to show a name, read it from your user store by userId in the load."}</Text>
+          <Text id="t-55" as="h2" className="h2">{"Sign-out"}</Text>
+          <Text id="t-56" as="p">{"Three ways. Each ends the session in the store (on every node) and clears the cookie."}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-52" as="li">{"‹Logout>, a sign-out button that needs no JavaScript:"}</Text>
+            <Text id="t-57" as="li">{"‹Logout>, a sign-out button that needs no JavaScript:"}</Text>
           </Stack>
-          <Text id="t-53" as="p" className="code">{"import { Logout } from '@luxel-framework/ui';\n\n‹Logout to=\"login\" className=\"button\">Sign out‹/Logout>"}</Text>
+          <Text id="t-58" as="p" className="code">{"import { Logout } from '@luxel-framework/ui';\n\n‹Logout to=\"login\" className=\"button\">Sign out‹/Logout>"}</Text>
           <Stack as="p">
-            <Text id="t-54" as="span">{"The compiler writes a form of its own, ‹form method=\"post\" action=\"/_luxel/logout\"> with one submit button. The browser submits it; the server ends the session and answers 303 to the page of to. With the runtime loaded it works the same "}</Text>
-            <Text id="t-55" as="span">{"way: the runtime leaves this form to the browser."}</Text>
+            <Text id="t-59" as="span">{"The compiler writes a form of its own, ‹form method=\"post\" action=\"/_luxel/logout\"> with one submit button. The browser submits it; the server ends the session and answers 303 to the page of to. With the runtime loaded it works the same "}</Text>
+            <Text id="t-60" as="span">{"way: the runtime leaves this form to the browser."}</Text>
           </Stack>
           <Stack as="ul" className="list">
             <Stack as="li" className="depth-1">
-              <Text id="t-56" as="span">{"to is a public view of the app (public: true), fixed when you build; without it, the view's loginView (login by default). The visitor has no session when they arrive, so a private view or a page is refused (LUXEL-E066): the host would only "}</Text>
-              <Text id="t-57" as="span">{"redirect it to its own loginView. The form does not carry it: the build writes the address into the host's config (logout: \"/‹variant>/‹view>\", the variant of home), and the answer never reads where to go from the request. So an app has one "}</Text>
-              <Text id="t-58" as="span">{"destination: every ‹Logout> names the same one, a route served in the variant of home, or the build stops (LUXEL-E066). If that view has a path (Routes), the address in the config is still its id address; the host answers it with a redirect "}</Text>
-              <Text id="t-59" as="span">{"to the path, like any id address of a view with a path."}</Text>
+              <Text id="t-61" as="span">{"to is a public view of the app (public: true), fixed when you build; without it, the view's loginView (login by default). The visitor has no session when they arrive, so a private view or a page is refused (LUXEL-E066): the host would only "}</Text>
+              <Text id="t-62" as="span">{"redirect it to its own loginView. The form does not carry it: the build writes the address into the host's config (logout: \"/‹variant>/‹view>\", the variant of home), and the answer never reads where to go from the request. So an app has one "}</Text>
+              <Text id="t-63" as="span">{"destination: every ‹Logout> names the same one, a route served in the variant of home, or the build stops (LUXEL-E066). If that view has a path (Routes), the address in the config is still its id address; the host answers it with a redirect "}</Text>
+              <Text id="t-64" as="span">{"to the path, like any id address of a view with a path."}</Text>
             </Stack>
-            <Text id="t-60" as="li" className="depth-1">{"The form holds no token and nothing of the session, so the view's template stays public and the same for everyone. What the server asks of the request instead is in Security."}</Text>
+            <Text id="t-65" as="li" className="depth-1">{"The form holds no token and nothing of the session, so the view's template stays public and the same for everyone. What the server asks of the request instead is in Security."}</Text>
             <Stack as="li" className="depth-1">
-              <Text id="t-61" as="span">{"It is a text zone (id, default logout), styled with className (the button's). It cannot be inside a form (as=\"form\") or in a collection's item template, and it exists only in filled pages (variants with projection: 'slots'): a view served "}</Text>
-              <Text id="t-62" as="span">{"in another kind of variant signs out with an event (LUXEL-E066 says so)."}</Text>
+              <Text id="t-66" as="span">{"It is a text zone (id, default logout), styled with className (the button's). It cannot be inside a form (as=\"form\") or in a collection's item template, and it exists only in filled pages (variants with projection: 'slots'): a view served "}</Text>
+              <Text id="t-67" as="span">{"in another kind of variant signs out with an event (LUXEL-E066 says so)."}</Text>
             </Stack>
-            <Text id="t-63" as="li" className="depth-1">{"It needs sessionStore in the bindings (the host does not start without one)."}</Text>
-            <Text id="t-64" as="li" className="depth-1">{"For policies.allowedComponents, luxel check counts it as Logout, not as a Text: a policy that sets the list must name 'Logout' to allow it (LUXEL-E035 otherwise). Without the policy every component is allowed."}</Text>
+            <Text id="t-68" as="li" className="depth-1">{"It needs sessionStore in the bindings (the host does not start without one)."}</Text>
+            <Text id="t-69" as="li" className="depth-1">{"For policies.allowedComponents, luxel check counts it as Logout, not as a Text: a policy that sets the list must name 'Logout' to allow it (LUXEL-E035 otherwise). Without the policy every component is allowed."}</Text>
           </Stack>
           <Stack as="ul" className="list">
-            <Text id="t-65" as="li">{"An event, when signing out has something else to do (the handler runs first):"}</Text>
+            <Text id="t-70" as="li">{"An event, when signing out has something else to do (the handler runs first):"}</Text>
           </Stack>
-          <Text id="t-66" as="p" className="code">{"export const logout = defineEvent(events.sessionLogout, async (_input, ctx) => ctx.signOut().navigate('login'));"}</Text>
-          <Text id="t-67" as="p">{"In a screen file: signOut: s.event({ policy: allow(USER, { effect: 'read' }) }, async (_input, ctx) => ctx.signOut().navigate(login)), sent by an ‹Action event={events.signOut}>. An event needs the runtime (JavaScript)."}</Text>
+          <Text id="t-71" as="p" className="code">{"export const logout = defineEvent(events.sessionLogout, async (_input, ctx) => ctx.signOut().navigate('login'));"}</Text>
+          <Text id="t-72" as="p">{"In a screen file: signOut: s.event({ policy: allow(USER, { effect: 'read' }) }, async (_input, ctx) => ctx.signOut().navigate(login)), sent by an ‹Action event={events.signOut}>. An event needs the runtime (JavaScript)."}</Text>
           <Stack as="ul" className="list">
             <Stack as="li">
-              <Text id="t-68" as="span">{"The framework route from a script POST /_luxel/logout: same origin, with the CSRF header, and the same checks as an event (rate limit, Fetch Metadata, Origin, session, CSRF). It answers 204 with the cookie cleared and Clear-Site-Data: "}</Text>
-              <Text id="t-69" as="span">{"\"cache\"."}</Text>
+              <Text id="t-73" as="span">{"The framework route from a script POST /_luxel/logout: same origin, with the CSRF header, and the same checks as an event (rate limit, Fetch Metadata, Origin, session, CSRF). It answers 204 with the cookie cleared and Clear-Site-Data: "}</Text>
+              <Text id="t-74" as="span">{"\"cache\"."}</Text>
             </Stack>
           </Stack>
-          <Text id="t-70" as="p">{"An administrator can end every session of a user with sessionStore.revokeUser(userId). Expired sessions are deleted by sessionStore.purgeExpired(); run it on a schedule with a shared store (the memory store sweeps itself)."}</Text>
-          <Text id="t-71" as="h2" className="h2">{"Routing by session"}</Text>
-          <Text id="t-72" as="p" className="code">{"views: {\n  login: { public: true, static: true, identity: 'username' },\n  contacts: { loginView: 'login' },\n},"}</Text>
+          <Stack as="p">
+            <Text id="t-75" as="span">{"An administrator can end every session of a user with sessionStore.revokeUser(userId). Expired sessions are deleted by sessionStore.purgeExpired(); run it on a schedule with a shared store (the memory store sweeps itself). Under "}</Text>
+            <Text id="t-76" as="span">{"identity.mode: \"gateway-jwt\" the same sweep also deletes a session opened for a request and never read after its confirmation, 30 minutes after its delivery deadline (the store option unusedMs of the memory and PostgreSQL stores, default "}</Text>
+            <Text id="t-77" as="span">{"DEFAULT_UNUSED_SESSION_MS): the confirmed orphan of Behind a gateway, whose id was sent to nobody. A delivered session is always read after its confirmation before its cookie is sent, so this sweep never ends one."}</Text>
+          </Stack>
+          <Text id="t-78" as="h2" className="h2">{"Routing by session"}</Text>
+          <Text id="t-79" as="p" className="code">{"views: {\n  login: { public: true, static: true, identity: 'username' },\n  contacts: { loginView: 'login' },\n},"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-73" as="li">{"loginView: where an anonymous visitor of a private view is sent."}</Text>
-            <Text id="t-74" as="li">{"public: true: the view accepts anonymous sessions."}</Text>
-            <Text id="t-75" as="li">{"whenAuthenticated: for a public (non-static) view, where a signed-in user is sent instead."}</Text>
+            <Text id="t-80" as="li">{"loginView: where an anonymous visitor of a private view is sent."}</Text>
+            <Text id="t-81" as="li">{"public: true: the view accepts anonymous sessions."}</Text>
+            <Text id="t-82" as="li">{"whenAuthenticated: for a public (non-static) view, where a signed-in user is sent instead."}</Text>
           </Stack>
-          <Text id="t-76" as="h2" className="h2">{"Static public views"}</Text>
-          <Text id="t-77" as="p">{"A sign-in page shows no user data. Luxel can serve it as a static page: the same bytes for everyone, with no session before the sign-in succeeds."}</Text>
-          <Text id="t-78" as="p" className="code">{"login: { public: true, static: true, identity: 'username' },"}</Text>
+          <Text id="t-83" as="h2" className="h2">{"Static public views"}</Text>
+          <Text id="t-84" as="p">{"A sign-in page shows no user data. Luxel can serve it as a static page: the same bytes for everyone, with no session before the sign-in succeeds."}</Text>
+          <Text id="t-85" as="p" className="code">{"login: { public: true, static: true, identity: 'username' },"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-79" as="li">{"static needs public: true and cannot be combined with whenAuthenticated (the page cannot depend on who asks). identity must name an input of the view's events. Otherwise: LUXEL-E051."}</Text>
+            <Text id="t-86" as="li">{"static needs public: true and cannot be combined with whenAuthenticated (the page cannot depend on who asks). identity must name an input of the view's events. Otherwise: LUXEL-E051."}</Text>
             <Stack as="li">
-              <Text id="t-80" as="span">{"The host fills the page once at start-up, with what its load returns without a session (or no load at all). It serves it without reading the Cookie header, without opening a session and without Set-Cookie, as Cache-Control: public, no-cache "}</Text>
-              <Text id="t-81" as="span">{"with an ETag: any cache may store it and must revalidate it."}</Text>
+              <Text id="t-87" as="span">{"The host fills the page once at start-up, with what its load returns without a session (or no load at all). It serves it without reading the Cookie header, without opening a session and without Set-Cookie, as Cache-Control: public, no-cache "}</Text>
+              <Text id="t-88" as="span">{"with an ETag: any cache may store it and must revalidate it."}</Text>
             </Stack>
-            <Text id="t-82" as="li">{"A page with anyone's data is never static."}</Text>
+            <Text id="t-89" as="li">{"A page with anyone's data is never static."}</Text>
             <Stack as="li">
-              <Text id="t-83" as="span">{"Its load has no session (Sprint 11). A static view's defineLoad gets a context without session: no user, no roles, no scopes. Reading them fails the build (LUXEL-E056, also in luxel check), and at run time ctx.session throws, so the host "}</Text>
-              <Text id="t-84" as="span">{"does not start. Show only what is the same for everyone."}</Text>
+              <Text id="t-90" as="span">{"Its load has no session (Sprint 11). A static view's defineLoad gets a context without session: no user, no roles, no scopes. Reading them fails the build (LUXEL-E056, also in luxel check), and at run time ctx.session throws, so the host "}</Text>
+              <Text id="t-91" as="span">{"does not start. Show only what is the same for everyone."}</Text>
             </Stack>
-            <Text id="t-85" as="li">{"A static page is part of the build. luxel sign fills it and records its hash. If its load returns something else at start-up (the time, a database row, an edited module), a production host refuses to start."}</Text>
+            <Text id="t-92" as="li">{"A static page is part of the build. luxel sign fills it and records its hash. If its load returns something else at start-up (the time, a database row, an edited module), a production host refuses to start."}</Text>
           </Stack>
-          <Text id="t-86" as="h2" className="h3">{"Browsers"}</Text>
+          <Text id="t-93" as="h2" className="h3">{"Browsers"}</Text>
           <Stack as="p">
-            <Text id="t-87" as="span">{"A static form needs Fetch Metadata (Sec-Fetch-Site). There is no session CSRF token to fall back on. Supported: Chrome and Edge 76/79 and later, Firefox 90 and later, Safari 16.4 and later. Checked in Chromium 159, Firefox 159 and WebKit "}</Text>
-            <Text id="t-88" as="span">{"27.2 (tests/browsers, Sprint 11). An older browser gets 403 FORBIDDEN with a message that says it needs a current browser."}</Text>
+            <Text id="t-94" as="span">{"A static form needs Fetch Metadata (Sec-Fetch-Site). There is no session CSRF token to fall back on. Supported: Chrome and Edge 76/79 and later, Firefox 90 and later, Safari 16.4 and later. Checked in Chromium 159, Firefox 159 and WebKit "}</Text>
+            <Text id="t-95" as="span">{"27.2 (tests/browsers, Sprint 11). An older browser gets 403 FORBIDDEN with a message that says it needs a current browser."}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-89" as="span">{"If your users include older browsers, keep the sign-in view non-static (drop static: true). It then gets an anonymous session and its CSRF token, and Origin and that token protect it, as before Sprint 10. That costs a session row per visit "}</Text>
-            <Text id="t-90" as="span">{"of the sign-in page. Keep identity on it: since Sprint 11 (red team RT-1) the per-address and per-account sign-in limits apply to non-static sign-in views too, and a public view whose handler calls ctx.signIn without identity gets a build "}</Text>
-            <Text id="t-91" as="span">{"warning (LUXEL-W004)."}</Text>
+            <Text id="t-96" as="span">{"If your users include older browsers, keep the sign-in view non-static (drop static: true). It then gets an anonymous session and its CSRF token, and Origin and that token protect it, as before Sprint 10. That costs a session row per visit "}</Text>
+            <Text id="t-97" as="span">{"of the sign-in page. Keep identity on it: since Sprint 11 (red team RT-1) the per-address and per-account sign-in limits apply to non-static sign-in views too, and a public view whose handler calls ctx.signIn without identity gets a build "}</Text>
+            <Text id="t-98" as="span">{"warning (LUXEL-W004)."}</Text>
           </Stack>
-          <Text id="t-92" as="h2" className="h3">{"How the form is protected without a session"}</Text>
+          <Text id="t-99" as="h2" className="h3">{"How the form is protected without a session"}</Text>
           <Stack as="p">
-            <Text id="t-93" as="span">{"There is no session, so there is no session CSRF token. Instead, right before each send, the runtime asks the gateway for a form token (GET /_luxel/view/‹id>, which opens no session for a static view). The token is signed, bound to the view "}</Text>
-            <Text id="t-94" as="span">{"and its build, valid for 2 minutes, single use, and stored nowhere when issued."}</Text>
+            <Text id="t-100" as="span">{"There is no session, so there is no session CSRF token. Instead, right before each send, the runtime asks the gateway for a form token (GET /_luxel/view/‹id>, which opens no session for a static view). The token is signed, bound to the view "}</Text>
+            <Text id="t-101" as="span">{"and its build, valid for 2 minutes, single use, and stored nowhere when issued."}</Text>
           </Stack>
-          <Text id="t-95" as="p">{"The event (POST /_luxel/event) is accepted only if, in order:"}</Text>
+          <Text id="t-102" as="p">{"The event (POST /_luxel/event) is accepted only if, in order:"}</Text>
           <Stack as="ol" className="list">
-            <Text id="t-96" as="li">{"the general rate limit (by client address) passes;"}</Text>
-            <Text id="t-97" as="li">{"Sec-Fetch-Site: same-origin is present and Origin names this host (both required);"}</Text>
-            <Text id="t-98" as="li">{"Content-Type: application/json and the size limit;"}</Text>
-            <Text id="t-99" as="li">{"the protocol version is compatible;"}</Text>
-            <Text id="t-100" as="li">{"the body decodes against the view's manifest and the Avt header carries a token;"}</Text>
-            <Text id="t-101" as="li">{"the form token verifies (signature, view, build, key, expiry);"}</Text>
-            <Text id="t-102" as="li">{"the sign-in rate limit passes: one bucket per client address and one per account (the value of the input named by identity, trimmed and lower-cased, hashed);"}</Text>
-            <Text id="t-103" as="li">{"the replay guard claims the token's nonce: a token is used once, whatever the handler answers."}</Text>
+            <Text id="t-103" as="li">{"the general rate limit (by client address) passes;"}</Text>
+            <Text id="t-104" as="li">{"Sec-Fetch-Site: same-origin is present and Origin names this host (both required);"}</Text>
+            <Text id="t-105" as="li">{"Content-Type: application/json and the size limit;"}</Text>
+            <Text id="t-106" as="li">{"the protocol version is compatible;"}</Text>
+            <Text id="t-107" as="li">{"the body decodes against the view's manifest and the Avt header carries a token;"}</Text>
+            <Text id="t-108" as="li">{"the form token verifies (signature, view, build, key, expiry);"}</Text>
+            <Text id="t-109" as="li">{"the sign-in rate limit passes: one bucket per client address and one per account (the value of the input named by identity, trimmed and lower-cased, hashed);"}</Text>
+            <Text id="t-110" as="li">{"the replay guard claims the token's nonce: a token is used once, whatever the handler answers."}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-104" as="span">{"What stops a cross-site sign-in attempt is what the browser enforces: Fetch Metadata and Origin, which a page cannot forge, and the custom Avt header with a JSON content type, which a cross-origin page cannot send without a CORS preflight "}</Text>
-            <Text id="t-105" as="span">{"that the gateway never grants. The form token is not a secret (anyone can get one); it bounds time, form, integrity and replay."}</Text>
+            <Text id="t-111" as="span">{"What stops a cross-site sign-in attempt is what the browser enforces: Fetch Metadata and Origin, which a page cannot forge, and the custom Avt header with a JSON content type, which a cross-origin page cannot send without a CORS preflight "}</Text>
+            <Text id="t-112" as="span">{"that the gateway never grants. The form token is not a secret (anyone can get one); it bounds time, form, integrity and replay."}</Text>
           </Stack>
-          <Text id="t-106" as="h2" className="h3">{"Why there is no session before sign-in"}</Text>
+          <Text id="t-113" as="h2" className="h3">{"Why there is no session before sign-in"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-107" as="li">{"No session row is created per visit, so the store grows only with real sign-ins."}</Text>
-            <Text id="t-108" as="li">{"There is no id to plant through the sign-in page (no fixation), and a session cookie the request carries is dropped on success, never adopted."}</Text>
-            <Text id="t-109" as="li">{"One page for everyone: a shared cache may store it, because it holds no user data."}</Text>
+            <Text id="t-114" as="li">{"No session row is created per visit, so the store grows only with real sign-ins."}</Text>
+            <Text id="t-115" as="li">{"There is no id to plant through the sign-in page (no fixation), and a session cookie the request carries is dropped on success, never adopted."}</Text>
+            <Text id="t-116" as="li">{"One page for everyone: a shared cache may store it, because it holds no user data."}</Text>
           </Stack>
-          <Text id="t-110" as="p">{"The trade-offs: a browser without Fetch Metadata cannot sign in through a static form (see Browsers), and anyone can spend an account's sign-in bucket (10 attempts, then one every 6 seconds by default)."}</Text>
-          <Text id="t-111" as="h2" className="h3">{"When someone spends an account's limit: accountLimit"}</Text>
-          <Text id="t-112" as="p">{"The per-account limit slows down guessing a password. It also lets anyone slow down the real user, by sending wrong passwords for that account. Choose what a spent account bucket does (Sprint 11):"}</Text>
+          <Text id="t-117" as="p">{"The trade-offs: a browser without Fetch Metadata cannot sign in through a static form (see Browsers), and anyone can spend an account's sign-in bucket (10 attempts, then one every 6 seconds by default)."}</Text>
+          <Text id="t-118" as="h2" className="h3">{"When someone spends an account's limit: accountLimit"}</Text>
         </Stack>
         <Stack as="div" className="block">
-          <Text id="t-113" as="p" className="code">{"login: { public: true, static: true, identity: 'username', accountLimit: 'delay' },"}</Text>
+          <Text id="t-119" as="p">{"The per-account limit slows down guessing a password. It also lets anyone slow down the real user, by sending wrong passwords for that account. Choose what a spent account bucket does (Sprint 11):"}</Text>
+          <Text id="t-120" as="p" className="code">{"login: { public: true, static: true, identity: 'username', accountLimit: 'delay' },"}</Text>
           <Stack as="table" className="table">
             <Stack as="thead">
               <Stack as="tr">
-                <Text id="t-114" as="th">{"accountLimit"}</Text>
-                <Text id="t-115" as="th">{"When the account's bucket is spent"}</Text>
+                <Text id="t-121" as="th">{"accountLimit"}</Text>
+                <Text id="t-122" as="th">{"When the account's bucket is spent"}</Text>
               </Stack>
             </Stack>
             <Stack as="tbody">
               <Stack as="tr">
-                <Text id="t-116" as="td">{"'refuse' (default)"}</Text>
-                <Text id="t-117" as="td">{"429 until it refills: the real user waits too"}</Text>
+                <Text id="t-123" as="td">{"'refuse' (default)"}</Text>
+                <Text id="t-124" as="td">{"429 until it refills: the real user waits too"}</Text>
               </Stack>
               <Stack as="tr">
-                <Text id="t-118" as="td">{"'delay'"}</Text>
+                <Text id="t-125" as="td">{"'delay'"}</Text>
                 <Stack as="td">
-                  <Text id="t-119" as="span">{"The attempt waits for the account's next slot (at most 6 s), then goes on. The wait holds no exclusive slot (red team RT-3: an attacker with two addresses used to keep the one waiting slot and lock the victim out). The real user signs in a "}</Text>
-                  <Text id="t-120" as="span">{"few seconds later"}</Text>
+                  <Text id="t-126" as="span">{"The attempt waits for the account's next slot (at most 6 s), then goes on. The wait holds no exclusive slot (red team RT-3: an attacker with two addresses used to keep the one waiting slot and lock the victim out). The real user signs in a "}</Text>
+                  <Text id="t-127" as="span">{"few seconds later"}</Text>
                 </Stack>
               </Stack>
               <Stack as="tr">
-                <Text id="t-121" as="td">{"'handler'"}</Text>
-                <Text id="t-122" as="td">{"The attempt goes on, and the handler sees ctx.throttled === true: ask for a second factor or a CAPTCHA before ctx.signIn. A handler that never reads ctx.throttled fails the build (LUXEL-E057, RT-4)"}</Text>
+                <Text id="t-128" as="td">{"'handler'"}</Text>
+                <Text id="t-129" as="td">{"The attempt goes on, and the handler sees ctx.throttled === true: ask for a second factor or a CAPTCHA before ctx.signIn. A handler that never reads ctx.throttled fails the build (LUXEL-E057, RT-4)"}</Text>
               </Stack>
             </Stack>
           </Stack>
-          <Text id="t-123" as="p">{"The per-address limit refuses in every mode."}</Text>
-          <Text id="t-124" as="p" className="code">{"export const login = defineEvent(events.sessionLogin, async ({ username, password, code }, ctx) => {\n  if (ctx.throttled && !(await secondFactorOk(username, code))) return ctx.reject('VALIDATION', ctx.message('secondFactor'));\n  // …\n});"}</Text>
-          <Text id="t-125" as="h2" className="h2">{"Rate limits"}</Text>
+          <Text id="t-130" as="p">{"The per-address limit refuses in every mode."}</Text>
+          <Text id="t-131" as="p" className="code">{"export const login = defineEvent(events.sessionLogin, async ({ username, password, code }, ctx) => {\n  if (ctx.throttled && !(await secondFactorOk(username, code))) return ctx.reject('VALIDATION', ctx.message('secondFactor'));\n  // …\n});"}</Text>
+          <Text id="t-132" as="h2" className="h2">{"Rate limits"}</Text>
           <Stack as="table" className="table">
             <Stack as="thead">
               <Stack as="tr">
-                <Text id="t-126" as="th">{"Binding"}</Text>
-                <Text id="t-127" as="th">{"What it limits"}</Text>
-                <Text id="t-128" as="th">{"Default"}</Text>
+                <Text id="t-133" as="th">{"Binding"}</Text>
+                <Text id="t-134" as="th">{"What it limits"}</Text>
+                <Text id="t-135" as="th">{"Default"}</Text>
               </Stack>
             </Stack>
             <Stack as="tbody">
               <Stack as="tr">
-                <Text id="t-129" as="td">{"rateLimiter"}</Text>
-                <Text id="t-130" as="td">{"Every event and logout, by session or client address"}</Text>
-                <Text id="t-131" as="td">{"Memory: a burst of 30, refilling 10 per second"}</Text>
+                <Text id="t-136" as="td">{"rateLimiter"}</Text>
+                <Stack as="td">
+                  <Text id="t-137" as="span">{"Every event and logout, by session or client address; and, by client address, every request without a session on the routes listed below (a:‹address>, one budget per address), plus route redirects in a bucket of their own (r:‹address>); an "}</Text>
+                  <Text id="t-138" as="span">{"address that is no route is not limited (Sprint 13.5, A8)"}</Text>
+                </Stack>
+                <Text id="t-139" as="td">{"Memory: a burst of 30, refilling 10 per second"}</Text>
               </Stack>
               <Stack as="tr">
-                <Text id="t-132" as="td">{"publicRateLimiter"}</Text>
-                <Text id="t-133" as="td">{"Sign-in through public views, per address and per account"}</Text>
-                <Text id="t-134" as="td">{"Memory: 10 attempts, then one every 6 s"}</Text>
+                <Text id="t-140" as="td">{"publicRateLimiter"}</Text>
+                <Text id="t-141" as="td">{"Sign-in through public views, per address and per account"}</Text>
+                <Text id="t-142" as="td">{"Memory: 10 attempts, then one every 6 s"}</Text>
               </Stack>
               <Stack as="tr">
-                <Text id="t-135" as="td">{"anonymousRateLimiter"}</Text>
-                <Text id="t-136" as="td">{"Events from anonymous sessions on public views, per address (IPv6 per /64)"}</Text>
-                <Text id="t-137" as="td">{"Memory: a burst of 30, then one per second (RT-1)"}</Text>
+                <Text id="t-143" as="td">{"anonymousRateLimiter"}</Text>
+                <Text id="t-144" as="td">{"Events from anonymous sessions on public views, per address (IPv6 per /64)"}</Text>
+                <Text id="t-145" as="td">{"Memory: a burst of 30, then one per second (RT-1)"}</Text>
               </Stack>
               <Stack as="tr">
-                <Text id="t-138" as="td">{"sessionStartLimiter"}</Text>
-                <Text id="t-139" as="td">{"Anonymous sessions started, per address (IPv6 per /64)"}</Text>
-                <Text id="t-140" as="td">{"Memory: a burst of 600, then 10 per second (RT-2)"}</Text>
+                <Text id="t-146" as="td">{"sessionStartLimiter"}</Text>
+                <Text id="t-147" as="td">{"Anonymous sessions started, per address (IPv6 per /64)"}</Text>
+                <Text id="t-148" as="td">{"Memory: a burst of 600, then 10 per second (RT-2)"}</Text>
               </Stack>
               <Stack as="tr">
-                <Text id="t-141" as="td">{"loadRateLimiter"}</Text>
-                <Text id="t-142" as="td">{"Page and state loads, per session, or per address without one (Sprint 12, RT-6)"}</Text>
-                <Text id="t-143" as="td">{"luxel-host: the configured rateLimiter (global when it is shared); otherwise memory: a burst of 30, then 10 per second"}</Text>
+                <Text id="t-149" as="td">{"loadRateLimiter"}</Text>
+                <Text id="t-150" as="td">{"Page and state loads, per session, or per address without one (Sprint 12, RT-6)"}</Text>
+                <Text id="t-151" as="td">{"luxel-host: the configured rateLimiter (global when it is shared); otherwise memory: a burst of 30, then 10 per second"}</Text>
               </Stack>
             </Stack>
           </Stack>
-          <Text id="t-144" as="p">{"The memory session store keeps anonymous sessions under their own cap (maxAnonymousSessions, half of maxSessions by default); they only evict each other, never a signed-in session (RT-2)."}</Text>
-          <Text id="t-145" as="p">{"With several nodes, an in-memory limiter multiplies the limit by the number of nodes. Use the shared PostgreSQL limiter, which takes each token with one atomic statement:"}</Text>
+          <Text id="t-152" as="p">{"The memory session store keeps anonymous sessions under their own cap (maxAnonymousSessions, half of maxSessions by default); they only evict each other, never a signed-in session (RT-2)."}</Text>
+          <Text id="t-153" as="p">{"With several nodes, an in-memory limiter multiplies the limit by the number of nodes. Use the shared PostgreSQL limiter, which takes each token with one atomic statement:"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-146" as="span">{"import { createPgRateLimiter } from '@luxel-framework/postgres';\n\nexport const rateLimiter = createPgRateLimiter({ pool, capacity: 30, refillPerSecond: 10 });\n"}</Text>
-            <Text id="t-147" as="span">{"export const publicRateLimiter = createPgRateLimiter({ pool, capacity: 10, refillPerSecond: 1 / 6, table: 'luxel_login_bucket' });"}</Text>
+            <Text id="t-154" as="span">{"import { createPgRateLimiter } from '@luxel-framework/postgres';\n\nexport const rateLimiter = createPgRateLimiter({ pool, capacity: 30, refillPerSecond: 10 });\n"}</Text>
+            <Text id="t-155" as="span">{"export const publicRateLimiter = createPgRateLimiter({ pool, capacity: 10, refillPerSecond: 1 / 6, table: 'luxel_login_bucket' });"}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-148" as="span">{"Behind a proxy, every request comes from the proxy's address, so every client shares one address bucket. Set LUXEL_TRUST_PROXY=1 to take the client address from the last entry of X-Forwarded-For (the one your proxy appended). Only do this "}</Text>
-            <Text id="t-149" as="span">{"when the host is reachable through that one proxy alone: if clients can reach the host directly, they can choose their own address."}</Text>
+            <Text id="t-156" as="span">{"A request without a session (none, expired or invalid) spends one token of its client address's rateLimiter bucket, a:‹address>, before it gets any answer on these routes: the state load (/_luxel/view/…), the event and sign-out routes, any "}</Text>
+            <Text id="t-157" as="span">{"other /_luxel/ address, pages (the redirect to the sign-in page included), a page address with another method (405), and a dynamic surface's page and both manifest routes (in memory and from the shared store). These share that one budget, "}</Text>
+            <Text id="t-158" as="span">{"so a burst from one address gets 429 with Retry-After whatever it asks for (Sprint 13.5, A8)."}</Text>
+          </Stack>
+          <Stack as="ul" className="list">
+            <Text id="t-159" as="li">{"A route redirect (an id address's 302, a trailing slash's 308) spends from a bucket of its own per address, r:‹address> (the same size), not from a:‹address>."}</Text>
+            <Text id="t-160" as="li">{"An address that is no route (404) is not limited."}</Text>
+            <Stack as="li">
+              <Text id="t-161" as="span">{"A request that carries no Cookie header takes its address token before the session lookup, so once the budget is spent it causes no lookup at all. A request with a cookie is looked up first (its bucket is its session's); when no session "}</Text>
+              <Text id="t-162" as="span">{"matches, it then spends the address token: a cookie that matches no session still costs one lookup per request."}</Text>
+            </Stack>
+            <Text id="t-163" as="li">{"A malformed event (another method, a query string) or a sign-out with another method is refused without a lookup."}</Text>
+            <Text id="t-164" as="li">{"A limiter or session resolver that fails (it throws or rejects) gets 500."}</Text>
+          </Stack>
+          <Stack as="p">
+            <Text id="t-165" as="span">{"Not limited: public files (hashed, immutable), /healthz, /favicon.ico, an address that is no route (404), and the 421 / 503 a host answers for a name it does not serve or a revoked build. The default memory limiters keep at most "}</Text>
+            <Text id="t-166" as="span">{"DEFAULT_LIMITER_KEYS (100 000) buckets each (the least recently used goes first); the PostgreSQL limiter removes idle rows but has no such bound."}</Text>
+          </Stack>
+          <Stack as="p">
+            <Text id="t-167" as="span">{"Behind a proxy, every request comes from the proxy's address, so every client shares one address bucket: every client without a session then shares one budget (30, then 10 a second by default), and a burst from one of them gets 429 for all "}</Text>
+            <Text id="t-168" as="span">{"of them. Set LUXEL_TRUST_PROXY to your proxy's address or CIDR (several, separated by commas, behind several proxies). For a request from a listed peer the host reads X-Forwarded-For from the right, skips the listed proxies and takes the "}</Text>
+            <Text id="t-169" as="span">{"first address that is not one. A request from any other peer keeps its socket address: a client that reaches the host directly cannot choose its address with a forged header. There is no trust-all value: 1, a CIDR wider than /8 (IPv4) or "}</Text>
+            <Text id="t-170" as="span">{"/16 (IPv6) or entries that together cover more than a /6 (IPv4) or /14 (IPv6) refuses to start."}</Text>
           </Stack>
         </Stack>
         <Stack as="div" className="part-links">

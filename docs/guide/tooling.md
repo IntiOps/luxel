@@ -1,6 +1,7 @@
 # Tooling
 
-Luxel has four command-line tools: `luxel` (build, check, dev), `luxel-host` (the server),
+Luxel has four command-line tools: `luxel` (build, check, test, dev, and the build provenance commands keygen,
+sign, verify and revoke), `luxel-host` (the server),
 `create-luxel` (new apps), and the repository script `npm run pack:local`.
 
 All of them exit with 0 on success, 1 on errors, and 2 on a usage error.
@@ -75,13 +76,38 @@ be evaluated. The runs are one at a time unless `--jobs` says otherwise, and the
 pass before and after them. It does not run with `LUXEL_ENV=production`. See [Testing screens](testing-screens.md); this
 command is Sprint 12.3 work and not frozen.
 
+## Build provenance: keygen, sign, verify, revoke
+
+```sh
+luxel keygen [--kid <id>]
+luxel sign [--out <dir>]
+luxel verify [--out <dir>]
+luxel revoke <digest> [--out <dir>]
+```
+
+All of them also take `--root <dir>` (the project, default the current directory). `--out` is the build's
+directory: where `luxel.config.json` is (the project or `dist/`) when it is left out. See
+[Production](production.md#build-and-verify) for the full flow.
+
+- `luxel keygen` prints a new ed25519 key pair as two `NAME=value` lines (with comment lines): `LUXEL_SIGNING_KEY=<kid>:<seed>` (keep it in a
+  secret store, never in the repository) and `LUXEL_PROVENANCE_KEYS=<kid>:<public key>` (give it to every host).
+  `--kid` names the key: 1 to 16 characters of `A-Z`, `a-z`, `0-9`, `_` and `-` (default `k1`).
+- `luxel sign` signs the build with `LUXEL_SIGNING_KEY`, writes `.luxel/provenance.json` and
+  `.luxel/provenance.sig` next to it, and prints the build digest.
+- `luxel verify` runs what a production host checks at start, with `LUXEL_PROVENANCE_KEYS`, without serving. It
+  exits 1 and lists the problems when the build does not verify.
+- `luxel revoke <digest>` adds a build digest (64 hex characters, printed by `luxel sign`) to the revocation list
+  that your bindings export as `revocations`. Without one, it fails: with one node, set `LUXEL_REVOKED_BUILDS` on
+  the host and restart it.
+
 ## luxel dev
 
 ```sh
-luxel dev [--port <n>] [--root <dir>]
+luxel dev [--port <n>] [--host <address>] [--root <dir>]
 ```
 
-Builds, serves on http://localhost:4321 (or `--port`, or `PORT`), rebuilds on save and reloads the page.
+Builds, serves on http://localhost:4321 (or `--port`, or `PORT`), rebuilds on save and reloads the page. It listens on
+the loopback address unless `--host` gives another one.
 
 - **Recompiles only what changed.** A view whose inputs, config and contract are unchanged is reused.
   The handlers are bundled again only when their directory changed.
@@ -170,19 +196,23 @@ publishing anything. Each package's `file:` dependencies on its siblings are rew
 version. Run `npm run build` first: the tarballs carry the built `dist/`. (`npm run build` also builds
 the lab in `examples/`; `npx tsc -b && npm run bundle -w @luxel-framework/runtime` builds only the framework.)
 
-This is how you install Luxel until it is published on npm.
+Use it to install a build of your own checkout. The published packages are on npm (see [Getting started](getting-started.md)).
 
 ## create-luxel
 
 ```sh
+npm create luxel@beta <directory> [--name <package name>]
 node <path-to-luxel>/packages/create-luxel/bin.mjs <directory> --packages <dir> [--name <package name>]
 npx --yes --package=<path-to-luxel>/.packs/create-luxel-<version>.tgz create-luxel <directory> --packages <dir> [--name <package name>]
 ```
 
+Without `--packages`, the `@luxel-framework` packages come from the npm registry, at exactly the version of
+`create-luxel`. With it, they come from local tarballs and nothing of `@luxel-framework` is downloaded.
+
 | Option | Meaning |
 |---|---|
 | `<directory>` | Where to create the app; it must not exist or must be empty |
-| `--packages <dir>` | The directory with the tarballs of `npm run pack:local` (or the `LUXEL_PACKAGES` environment variable). Required while Luxel is not on npm |
+| `--packages <dir>` | The directory with the tarballs of `npm run pack:local` (or the `LUXEL_PACKAGES` environment variable). Optional: without it the packages come from the npm registry |
 | `--name <name>` | The package name (default: from the directory name) |
 
 It copies the template, writes `package.json` with `file:` dependencies on the tarballs of `@luxel-framework/check`,

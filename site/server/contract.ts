@@ -23,6 +23,21 @@ export default defineContract({
     load: publicLoad(),
     events: {},
   },
+  "guide-behind-a-gateway": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
+  "guide-behind-a-gateway-2": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
+  "guide-behind-a-gateway-3": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
   "guide-charts": {
     state: {},
     load: publicLoad(),
@@ -123,12 +138,22 @@ export default defineContract({
     load: publicLoad(),
     events: {},
   },
+  "guide-support-matrix": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
   "guide-testing-screens": {
     state: {},
     load: publicLoad(),
     events: {},
   },
   "guide-tooling": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
+  "guide-upgrading-0.2.0-alpha.1": {
     state: {},
     load: publicLoad(),
     events: {},
@@ -189,6 +214,16 @@ export default defineContract({
     events: {},
   },
   "reference-10": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
+  "reference-11": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
+  "reference-12": {
     state: {},
     load: publicLoad(),
     events: {},

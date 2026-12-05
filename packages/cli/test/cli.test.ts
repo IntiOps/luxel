@@ -99,9 +99,16 @@ test('luxel dev: serves the filled page with the reload script, rebuilds on save
     const shown = await broken.text();
     assert.equal(broken.status, 500);
     assert.match(shown, /LUXEL-E001/);
-    assert.match(shown, /&lt;Action id=&quot;wave&quot; onClick=\{\(\) =&gt; 1\}/, 'the source line is escaped');
+    assert.doesNotMatch(shown, /Action id=|onClick/, 'the source line is not shown (raw or escaped)');
     assert.doesNotMatch(shown.replace(/<script src="\/_luxel\/dev\/reload\.js"[^>]*><\/script>/, ''), /<Action|<script/, 'no markup from the source');
     assert.match(broken.headers.get('content-security-policy') ?? '', /default-src 'none'.*require-trusted-types-for 'script'/);
+    // Cover fix NB3 (allowlist logging): codes, severities and counts only, in the terminal and on the page; never a
+    // path, a message or a source line.
+    const said = lines.join('\n');
+    assert.match(said, /luxel dev: \d+ error\(s\), \d+ warning\(s\): .*LUXEL-E001 error x1/);
+    assert.ok(!/hello\.view\.tsx|src\/views|onClick|no-function-handler/.test(said), said);
+    assert.match(shown, /\d+ error\(s\), \d+ warning\(s\): .*LUXEL-E001 error x1/);
+    assert.ok(!/hello\.view\.tsx|src\/views|onClick|no-function-handler/.test(shown), 'no path, rule, message or source line on the page');
     const fixed = dev.nextBuild();
     writeFileSync(view, readFileSync(view, 'utf8').replace(' onClick={() => 1}', ''));
     assert.equal(await fixed, true);
@@ -235,7 +242,8 @@ test('luxel dev: a host that does not start leaves the old one serving; the next
     // The build is good and needs a new process, which fails to start.
     writeFileSync(marker, '');
     assert.equal(await app.editHandler(), false);
-    assert.match(app.lines.join('\n'), /luxel-host could not start the build:\n.*bindings: no start/);
+    assert.match(app.lines.join('\n'), /luxel-host could not start the build:\nthe configuration, bindings or handlers failed \(uncoded, e-[0-9a-f]{16}\)/);
+    assert.doesNotMatch(app.lines.join('\n'), /bindings: no start/, 'never the exception\'s message (allowlist logging)');
     assert.deepEqual(await app.emptySignIn(), MISSING, 'the host that was running still answers');
 
     // The cause is gone. The next build has the same handlers as the one that did not start, and

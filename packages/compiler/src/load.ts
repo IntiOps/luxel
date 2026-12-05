@@ -193,6 +193,10 @@ function plain(value: unknown, property: string, seen: Map<object, unknown>): un
   if (Array.isArray(value)) {
     // A list is a plain Array: an object of a class that extends Array has code behind it like any other.
     if (Object.getPrototypeOf(value) !== Array.prototype) throw new NotPlainData(property, describe(value));
+    // ADR-065 §24 (class C): a list holds its items and nothing else. A field of its own (a `toJSON`, a named
+    // property, a symbol) is code or data that the copy would drop without a word: it is refused by name instead,
+    // like a function anywhere else in the configuration.
+    if (Reflect.ownKeys(value).some((key) => key !== 'length' && !(typeof key === 'string' && /^(?:0|[1-9]\d*)$/.test(key)))) throw new NotPlainData(property, 'a list with a field of its own');
     const copy: unknown[] = [];
     seen.set(value, copy);
     const length = Number(value.length);

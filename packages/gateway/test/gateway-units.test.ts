@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { test } from 'node:test';
-import { createRateLimiter, redact, securityHeaders } from '../src/support.js';
+import { createRateLimiter, securityHeaders } from '../src/support.js';
 import { mintViewToken, parseViewKeys, sessionBinding, verifyViewToken } from '../src/view-token.js';
 
 const key = (kid: string) => `${kid}:${randomBytes(32).toString('base64')}`;
@@ -78,7 +78,3 @@ test('security headers: CSP per decision 13', () => {
   assert.throws(() => securityHeaders("'unsafe-inline'"));
 });
 
-test('redact keeps a short prefix and the length only', () => {
-  assert.equal(redact('v1.k1.abcdefghijklmnop'), 'v1.k1.…(22)');
-  assert.equal(redact(undefined), undefined);
-});

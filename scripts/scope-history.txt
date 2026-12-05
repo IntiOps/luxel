@@ -38,3 +38,7 @@ docs/migration-aegis-to-luxel.md :: `@luxel/protocol`, `@luxel/runtime`, `@luxel
 scripts/scope-history.txt
 scripts/rename-scope.mjs
 scripts/rename-scope.test.mjs
+
+# The version check's fixture (Sprint 13.5, A2): a release tree at a test version (9.9.9-test.1) that
+# a migration to the next real version must not rewrite (review A2d).
+scripts/fixtures/version-check/**

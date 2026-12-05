@@ -1,0 +1,6 @@
+{
+  "name": "release-fixture",
+  "workspaces": [
+    "packages/*"
+  ]
+}

@@ -31,7 +31,10 @@ ADR-041); Sprint 10 (ADR-046: static public views, the `Avt` header). This is a 
     `@luxel-framework/postgres`;
   - the app's backend owns sessions (the pilot application: FastAPI keeps its JWT): `createDelegatedSessionStore(
     httpSessionDelegate({ url, secret }))`; the backend implements `open`, `validate`, `revoke`,
-    `revoke-user`, `purge`, keyed by the hash luxel-host sends (it never sees the session id).
+    `revoke-user`, `purge` (and, under `identity.mode: "gateway-jwt"`, `revocation-epoch`, `abandon`, `confirm`
+    and the conditional `open`: 409 on a changed counter or an abandoned key, and a `pendingUntil` after which
+    an unconfirmed session ends by itself; see the guide behind-a-gateway.md),
+    keyed by the hash luxel-host sends (it never sees the session id).
   No store keeps a session id or a CSRF token: the key is a hash, the CSRF token is derived.
 - [ ] **Rate limit:** one node: the default (memory). Several nodes: `createPgRateLimiter({ pool,
       capacity, refillPerSecond })` so the limit is global (`LUXEL_NODES` declares the count).
@@ -43,9 +46,12 @@ ADR-041); Sprint 10 (ADR-046: static public views, the `Avt` header). This is a 
       shared `replayGuard` (`createPgReplayGuard({ pool })`) and a shared `publicRateLimiter`
       (`createPgRateLimiter({ pool, capacity: 10, refillPerSecond: 1 / 6, table: 'luxel_login_bucket' })`). With `LUXEL_NODES > 1` it also needs a shared `revocations` list (Sprint 11).
       A static view's load runs once, without a session: it must not read anyone's data.
-- [ ] **Behind one proxy** (Caddy, nginx, a load balancer): `LUXEL_TRUST_PROXY=1`, so rate limits key
-      on the client's address (the last X-Forwarded-For entry) and not on the proxy's. Only when the
-      host is reachable through that proxy alone; otherwise a client could choose its address.
+- [ ] **Behind a proxy** (Caddy, nginx, Envoy, a load balancer): `LUXEL_TRUST_PROXY=<the proxy's
+      address or CIDR>`, so rate limits key on the client's address (the first X-Forwarded-For entry,
+      from the right, that is not a listed proxy) and not on the proxy's. List only your proxies: a
+      request from any other peer keeps its socket address, whatever its X-Forwarded-For says. There is
+      no trust-all value (`1`, a CIDR wider than /8 (IPv4) or /16 (IPv6) and entries that
+      together cover more than a /6 (IPv4) or /14 (IPv6) refuse to start).
 - [ ] **Never `luxel dev` in production:** it refuses `LUXEL_ENV=production` (it generates a key,
       injects a reload script and shows source code). Production runs `luxel build` and `luxel-host`.
 - [ ] **Early send** (`views.<id>.stream` in `luxel.config`) is off by default. Turn it on only for

@@ -21,7 +21,9 @@ ready. An external security review is still pending.
 
 For `POST /_luxel/event` on a view with a session, cheapest and least revealing first:
 
-1. **rate limit** (per session, or per client address without one);
+1. **rate limit** (per session, or per client address without one). Without a session the state load,
+   event, sign-out and page routes take the address's token before any answer, a refusal included: one
+   budget per address (route redirects have a bucket of their own) ([Sessions](sessions.md#rate-limits) lists what is not limited);
 2. **Fetch Metadata**: a cross-site request is refused;
 3. **Origin**: it must be exactly this host's origin, with the request's scheme (https; http only on
    loopback). Behind a TLS proxy on a loopback name, the proxy's `X-Forwarded-Proto` gives the scheme;
@@ -252,6 +254,14 @@ not "no leaks".
 - **It does not keep user data in browser storage**, so the browser cache cannot revalidate user data
   the way an ETag-based client can.
 - **It does not hydrate, and does not run components per request.**
+- **It does not log detail** (0.2.0-alpha.1, ADR-065): framework lines carry fixed events and allowlisted
+  fields only (route template, method, status, durations, codes); keep your own logger for more. Text your
+  handlers put in a refusal reaches the client as written, unless it quotes the request's session id, its
+  store key or token, or holds a run of 43+ base64url characters (the grammar of a bundled store's session
+  id and store key, whatever its letters) or of 32+ with 2 digits or 4 capitals: that refusal becomes the
+  generic 500; its code, recovery and numbers must be the protocol's (else the same 500). A short custom
+  session id of another request is not detected (known gap). Start failures print `startFailure(error)`: a
+  `HostStartError`'s text, else a code and a reference.
 - **It is not certified or conformant with WCAG or OWASP**, and it is not "production ready" by claim:
   nothing in the project proves it. Treat the [deploy checklist](../production.md) as a checklist, not
   a guarantee.

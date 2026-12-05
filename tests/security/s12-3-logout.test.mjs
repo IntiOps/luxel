@@ -20,7 +20,7 @@ import { createServer, request } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { checkProject } from '@luxel-framework/check';
+import { checkProject, isGatewaySignOutPath } from '@luxel-framework/check';
 import { checkMarkup, hasLogoutForm, LOGOUT_ACTION, logoutZones } from '@luxel-framework/check/markup';
 import { buildProject } from '@luxel-framework/compiler';
 import { createGateway, parseViewKeys, startHost } from '@luxel-framework/gateway';
@@ -336,6 +336,67 @@ test('SEC-C15 gateway: createGateway refuses a redirect that is not "/<variant>/
   assert.doesNotThrow(() => gateway({ logoutRedirect: '/alt-2/sign-in' }));
   assert.doesNotThrow(() => gateway({ logoutRedirect: undefined }));
   assert.deepEqual(logoutRedirectTarget('/dom/login'), { variant: 'dom', view: 'login' });
+});
+
+// Sprint 12.6 E5 (item 19): under gateway identity the real sign-out is the gateway's. With `gatewaySignOut` (luxel-host:
+// identity.signOutPath) the form's answer goes to that one fixed path of this origin, after the session ended.
+test('E5 gateway: with gatewaySignOut the form ends the session, then 303s to the gateway\'s sign-out path; without a fixed redirect it still accepts no form', async () => {
+  const g = await listen(gateway({ gatewaySignOut: '/oauth2/logout' }));
+  try {
+    ended = [];
+    const answer = await send(g.origin, '/_luxel/logout', { headers: { ...formHeaders(g.origin), Cookie: 'sid=alice' } });
+    assert.equal(answer.status, 303, answer.text);
+    assert.equal(answer.headers.location, '/oauth2/logout');
+    assert.deepEqual(answer.headers['set-cookie'], ['sid=; Max-Age=0']);
+    assert.equal(answer.headers['clear-site-data'], '"cache"');
+    assert.deepEqual(ended, ['u-alice'], 'the session ended before the answer');
+    // The script path is unchanged: 204, no redirect.
+    ended = [];
+    const script = await send(g.origin, '/_luxel/logout', { headers: { ...scriptHeaders(g.origin), Cookie: 'sid=alice', 'X-CSRF-Token': SESSIONS.alice.csrfToken } });
+    assert.equal(script.status, 204);
+    assert.equal(script.headers.location, undefined);
+  } finally {
+    stop(g.server);
+  }
+  const noForm = await listen(gateway({ logoutRedirect: undefined, gatewaySignOut: '/oauth2/logout' }));
+  try {
+    ended = [];
+    assertRefused('gatewaySignOut without logoutRedirect', await send(noForm.origin, '/_luxel/logout', { headers: { ...formHeaders(noForm.origin), Cookie: 'sid=alice' } }));
+  } finally {
+    stop(noForm.server);
+  }
+});
+
+test('E5 gateway: createGateway refuses a gatewaySignOut that is not one plain path of this origin (the value goes into Location)', () => {
+  const refused = {
+    'another site': 'https://evil.example/logout',
+    'protocol-relative': '//evil.example/logout',
+    'a backslash host': '/\\evil.example/logout',
+    'a query': '/oauth2/logout?rd=https://evil.example',
+    'a fragment': '/oauth2/logout#x',
+    'a relative path': 'oauth2/logout',
+    'dot segments': '/oauth2/../logout',
+    'a dot segment': '/./logout',
+    'an empty segment': '/oauth2//logout',
+    'the root': '/',
+    'an empty string': '',
+    'a line break after (header splitting)': '/logout\r\nSet-Cookie: x=1',
+    'an encoded slash': '/logout%2f..',
+    'a space': '/sign out',
+    "the framework's own routes": '/_luxel/logout',
+    'too long': `/${'a'.repeat(300)}`,
+    'a number': 7,
+    'null': null,
+  };
+  for (const [name, gatewaySignOut] of Object.entries(refused)) {
+    assert.throws(() => gateway({ gatewaySignOut }), /"gatewaySignOut" must be/, name);
+    assert.equal(isGatewaySignOutPath(gatewaySignOut), false, name);
+  }
+  for (const value of ['/logout', '/oauth2/sign_out', '/cdn-cgi/access/logout', '/oauth2/logout']) {
+    assert.doesNotThrow(() => gateway({ gatewaySignOut: value }), value);
+    assert.equal(isGatewaySignOutPath(value), true, value);
+  }
+  assert.doesNotThrow(() => gateway({ gatewaySignOut: undefined }));
 });
 
 /* ── 2. the markup check ────────────────────────────────────────────────────────────────────────── */
@@ -783,4 +844,75 @@ test('SEC-C15 policy: <Logout> is its own component for policies.allowedComponen
   assert.ok(noText.length > 0 && noText.every((d) => / uses Text /.test(d.message) && !/zone "logout"/.test(d.message)), JSON.stringify(noText.map((d) => d.message)));
   // Default: without allowedComponents every component is allowed, <Logout> included.
   assert.deepEqual(withPolicy(undefined), []);
+});
+
+test('S1 review round 6 (gateway identity): while sessions are frozen (a key set outage), a sign-out answers 503 and ends nothing; control: thawed, it ends the session', async () => {
+  let frozen = true;
+  const g = await listen(gateway({ sessionsFrozen: () => frozen }));
+  try {
+    ended = [];
+    const viaForm = await send(g.origin, '/_luxel/logout', { headers: { ...formHeaders(g.origin), Cookie: 'sid=alice' } });
+    assert.equal(viaForm.status, 503, `the form: ${viaForm.text}`);
+    const viaScript = await send(g.origin, '/_luxel/logout', { headers: { ...scriptHeaders(g.origin), Cookie: 'sid=alice', 'X-CSRF-Token': SESSIONS.alice.csrfToken } });
+    assert.equal(viaScript.status, 503, `the script: ${viaScript.text}`);
+    assert.deepEqual(ended, [], 'no session ended');
+    assert.equal(viaForm.headers['set-cookie'], undefined);
+    assert.equal(viaScript.headers['set-cookie'], undefined);
+    frozen = false;
+    const thawed = await send(g.origin, '/_luxel/logout', { headers: { ...formHeaders(g.origin), Cookie: 'sid=alice' } });
+    assert.equal(thawed.status, 303);
+    assert.deepEqual(ended, ['u-alice'], 'control: ended once thawed');
+  } finally {
+    stop(g.server);
+    ended = [];
+  }
+});
+
+test('S1 review round 8 (gateway identity): a sign-out whose credential no longer holds (sessionLive false) answers 401 and ends nothing; control: it ends the session', async () => {
+  let live = false;
+  const g = await listen(gateway({ sessionLive: async () => live }));
+  try {
+    ended = [];
+    const viaForm = await send(g.origin, '/_luxel/logout', { headers: { ...formHeaders(g.origin), Cookie: 'sid=alice' } });
+    assert.equal(viaForm.status, 401, viaForm.text);
+    const viaScript = await send(g.origin, '/_luxel/logout', { headers: { ...scriptHeaders(g.origin), Cookie: 'sid=alice', 'X-CSRF-Token': SESSIONS.alice.csrfToken } });
+    assert.equal(viaScript.status, 401, viaScript.text);
+    assert.deepEqual(ended, [], 'no session ended by this request');
+    live = true;
+    assert.equal((await send(g.origin, '/_luxel/logout', { headers: { ...formHeaders(g.origin), Cookie: 'sid=alice' } })).status, 303);
+    assert.deepEqual(ended, ['u-alice'], 'control');
+  } finally {
+    stop(g.server);
+    ended = [];
+  }
+});
+
+test('S1 review round 9 (gateway identity): a visitor session whose open outlives the start of an outage is closed again and not handed out', async () => {
+  let frozen = false;
+  let openedId = '';
+  const closed = [];
+  const view = { viewId: 'pub', public: true, load: async () => ({ stateVersion: 0, zones: {} }), handleEvent: async () => ({ ok: false, code: 'VALIDATION', message: 'x', recovery: 'none' }) };
+  const g = gateway({
+    views: [view],
+    sessionsFrozen: () => frozen,
+    // S1l (ADR-065 §17): the session opens under the id the gateway chose (as luxel-host's starter does).
+    startSession: async (options) => {
+      frozen = true; // the outage begins while the store opens the session
+      openedId = options?.id ?? 'n'.repeat(43);
+      return { session: { id: openedId, userId: null, csrfToken: 'csrf-new-0123456789' }, setCookie: 'sid=new' };
+    },
+    endSession: async (session) => {
+      closed.push(session.id);
+      return 'sid=; Max-Age=0';
+    },
+    // ADR-065 §24 (M-OPEN): a visitor open under the identity hooks is provisional and confirmed when delivered.
+    confirmSession: async () => true,
+  });
+  assert.deepEqual(await g.pageSession(undefined, ['pub'], null, '127.0.0.1'), { unavailable: true });
+  assert.deepEqual(closed, [openedId], 'the session opened meanwhile is closed');
+  frozen = false;
+  // S1k (ADR-065 §16): the session opens under the id the gateway chose (as luxel-host's starter does).
+  const g2 = gateway({ views: [view], sessionsFrozen: () => false, confirmSession: async () => true, startSession: async (options) => ({ session: { id: options?.id ?? 'm'.repeat(43), userId: null, csrfToken: 'c' }, setCookie: 'sid=ok' }) });
+  const ok = await g2.pageSession(undefined, ['pub'], null, '127.0.0.1');
+  assert.equal(ok?.setCookie, 'sid=ok', 'control: handed out when no outage began');
 });

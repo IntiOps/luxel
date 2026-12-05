@@ -140,7 +140,8 @@ test('a failure after the first byte: the compiled generic error state, no detai
   assert.ok(!/<script\b[^>]*src=/.test(page.body), 'no runtime');
   assert.match(page.body, /<\/html>\s*$/, 'a complete document');
   await new Promise((r) => setTimeout(r, 100));
-  assert.match(logs[STREAM], /"msg":"luxel\.page\.stream".*luxel_ledger/, 'the failure is logged on the server, with its detail');
+  assert.match(logs[STREAM], /"msg":"luxel\.page\.stream".*"ref":"e-[0-9a-f]{16}".*"error":"uncoded"/, 'the failure is logged on the server, by reference');
+  assert.doesNotMatch(logs[STREAM], /luxel_ledger/, 'never its detail');
   results.failureAfterFirstByte = { status: page.status, errorState: true, detailInPage: false, logged: true };
 });
 
