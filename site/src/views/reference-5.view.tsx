@@ -29,184 +29,184 @@ export default function Reference5() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"KeyedOp"}</Text>
-              <Text id="t-6" as="td">{"type"}</Text>
-              <Text id="t-7" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-8" as="td">{"Leaf"}</Text>
-              <Text id="t-9" as="td">{"type"}</Text>
-              <Text id="t-10" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-11" as="td">{"LoadContext"}</Text>
-              <Text id="t-12" as="td">{"interface"}</Text>
-              <Text id="t-13" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-14" as="td">{"LoadDefinition"}</Text>
-              <Text id="t-15" as="td">{"interface"}</Text>
-              <Text id="t-16" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-17" as="td">{"LoadValues"}</Text>
-              <Text id="t-18" as="td">{"type"}</Text>
-              <Text id="t-19" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-20" as="td">{"Locked"}</Text>
-              <Text id="t-21" as="td">{"type"}</Text>
-              <Text id="t-22" as="td">{"What a lock reads: the current version, or (for \"not-newer\") the current version and max, the highest version ever issued (e.g. the shared sequence's last value): a version above it was never seen by anyone and is a conflict. /"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-23" as="td">{"LockFn"}</Text>
-              <Text id="t-24" as="td">{"type"}</Text>
-              <Text id="t-25" as="td">{"The current version of what an event changes, read under lock in the event's transaction. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-26" as="td">{"MessageRef"}</Text>
-              <Text id="t-27" as="td">{"interface"}</Text>
-              <Text id="t-28" as="td">{"A compiled message of view V: its key and arguments (sent as [index, ...args] on the wire). */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-29" as="td">{"MoneyLeaf"}</Text>
-              <Text id="t-30" as="td">{"interface"}</Text>
-              <Text id="t-31" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-32" as="td">{"NumberLeaf"}</Text>
-              <Text id="t-33" as="td">{"interface"}</Text>
-              <Text id="t-34" as="td">{"Sprint 7: a raw finite number for a number slot. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-35" as="td">{"NumbersLeaf"}</Text>
-              <Text id="t-36" as="td">{"interface"}</Text>
-              <Text id="t-37" as="td">{"Sprint 7: a list of raw finite numbers for a number-list slot. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-38" as="td">{"OptionsLeaf"}</Text>
-              <Text id="t-39" as="td">{"interface"}</Text>
-              <Text id="t-40" as="td">{"Sprint 7: the options of a select. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-41" as="td">{"PendingKeys"}</Text>
-              <Text id="t-42" as="td">{"type"}</Text>
-              <Text id="t-43" as="td">{"What an answer does to a collection it did not give whole: the keys it leaves inserted and removed. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-44" as="td">{"PolicyContract"}</Text>
-              <Text id="t-45" as="td">{"interface"}</Text>
-              <Text id="t-46" as="td">{"An event's authorization policy, as the compiler copies it from the contract (Sprint 7). */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-47" as="td">{"QuantityLeaf"}</Text>
-              <Text id="t-48" as="td">{"interface"}</Text>
-              <Text id="t-49" as="td">{"Sprint 7: a number shown as text, formatted by the host. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-50" as="td">{"ReadContext"}</Text>
-              <Text id="t-51" as="td">{"type"}</Text>
+              <Text id="t-5" as="td">{"keyedDelta"}</Text>
+              <Text id="t-6" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-52" as="span">{"Sprint 11 (ADR-050): the context of a READ (effect: 'read': a search, a page, a recalculation). No event id: a read has no effect to deduplicate. tx is the store's read-only connection (an EventStore that can, runs it in a READ ONLY "}</Text>
-                <Text id="t-53" as="span">{"transaction: a write fails and changes nothing). It can change what the page shows (set, insert…), never stored data. luxel build refuses a read handler that writes (LUXEL-E055). /"}</Text>
+                <Text id="t-7" as="span">{"The operations that turn the list before (keys, in order, as the page showed them at seen) into now (Sprint 9, ADR-043). Applied in order by the browser's collection module, they give exactly now: removals first, then each item of now in "}</Text>
+                <Text id="t-8" as="span">{"order is placed after its predecessor (inserted if new, moved if it was elsewhere, replaced if its version is above seen). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-54" as="td">{"RejectCode"}</Text>
-              <Text id="t-55" as="td">{"type"}</Text>
-              <Text id="t-56" as="td">{"Business refusals a handler may return; the protocol's other codes are the framework's. */"}</Text>
+              <Text id="t-9" as="td">{"KeyedOp"}</Text>
+              <Text id="t-10" as="td">{"type"}</Text>
+              <Text id="t-11" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-57" as="td">{"Rejection"}</Text>
-              <Text id="t-58" as="td">{"interface"}</Text>
-              <Text id="t-59" as="td">{"—"}</Text>
+              <Text id="t-12" as="td">{"Leaf"}</Text>
+              <Text id="t-13" as="td">{"type"}</Text>
+              <Text id="t-14" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-60" as="td">{"RequestIdentity"}</Text>
+              <Text id="t-15" as="td">{"LoadContext"}</Text>
+              <Text id="t-16" as="td">{"interface"}</Text>
+              <Text id="t-17" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-18" as="td">{"LoadDefinition"}</Text>
+              <Text id="t-19" as="td">{"interface"}</Text>
+              <Text id="t-20" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-21" as="td">{"LoadValues"}</Text>
+              <Text id="t-22" as="td">{"type"}</Text>
+              <Text id="t-23" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-24" as="td">{"Locked"}</Text>
+              <Text id="t-25" as="td">{"type"}</Text>
+              <Text id="t-26" as="td">{"What a lock reads: the current version, or (for \"not-newer\") the current version and max, the highest version ever issued (e.g. the shared sequence's last value): a version above it was never seen by anyone and is a conflict. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-27" as="td">{"LockFn"}</Text>
+              <Text id="t-28" as="td">{"type"}</Text>
+              <Text id="t-29" as="td">{"The current version of what an event changes, read under lock in the event's transaction. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-30" as="td">{"LOCK_SCOPES"}</Text>
+              <Text id="t-31" as="td">{"const"}</Text>
+              <Text id="t-32" as="td">{"P4 (ADR-068): the lock scopes a view may declare. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-33" as="td">{"LockScopeError"}</Text>
+              <Text id="t-34" as="td">{"class"}</Text>
+              <Text id="t-35" as="td">{"P4 (ADR-068, fail closed), code: 'LUXEL-S048': a view has a write event and declares no valid lockScope. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-36" as="td">{"LockScopeKey"}</Text>
+              <Text id="t-37" as="td">{"type"}</Text>
+              <Text id="t-38" as="td">{"The key the store's lockScope locks. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-39" as="td">{"LockScopeKind"}</Text>
+              <Text id="t-40" as="td">{"type"}</Text>
+              <Text id="t-41" as="td">{"P4 (ADR-068): what a view's stateVersion represents: 'view' (state its users share) or 'user'. No default. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-42" as="td">{"MessageRef"}</Text>
+              <Text id="t-43" as="td">{"interface"}</Text>
+              <Text id="t-44" as="td">{"A compiled message of view V: its key and arguments (sent as [index, ...args] on the wire). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-45" as="td">{"MoneyLeaf"}</Text>
+              <Text id="t-46" as="td">{"interface"}</Text>
+              <Text id="t-47" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-48" as="td">{"NumberLeaf"}</Text>
+              <Text id="t-49" as="td">{"interface"}</Text>
+              <Text id="t-50" as="td">{"Sprint 7: a raw finite number for a number slot. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-51" as="td">{"NumbersLeaf"}</Text>
+              <Text id="t-52" as="td">{"interface"}</Text>
+              <Text id="t-53" as="td">{"Sprint 7: a list of raw finite numbers for a number-list slot. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-54" as="td">{"OptionsLeaf"}</Text>
+              <Text id="t-55" as="td">{"interface"}</Text>
+              <Text id="t-56" as="td">{"Sprint 7: the options of a select. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-57" as="td">{"PendingKeys"}</Text>
+              <Text id="t-58" as="td">{"type"}</Text>
+              <Text id="t-59" as="td">{"What an answer does to a collection it did not give whole: the keys it leaves inserted and removed. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-60" as="td">{"PolicyContract"}</Text>
               <Text id="t-61" as="td">{"interface"}</Text>
-              <Text id="t-62" as="td">{"Sprint 13.5 (ADR-065): the verified token of the request (structural copy of @luxel-framework/gateway's type). */"}</Text>
+              <Text id="t-62" as="td">{"An event's authorization policy, as the compiler copies it from the contract (Sprint 7). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-63" as="td">{"rowsHeld"}</Text>
-              <Text id="t-64" as="td">{"function"}</Text>
-              <Text id="t-65" as="td">{"The rows an event carried, per collection zone: a rows input is named after its collection (the compiler's rule), so the compiled manifest alone says which collection an event holds whole. /"}</Text>
+              <Text id="t-63" as="td">{"QuantityLeaf"}</Text>
+              <Text id="t-64" as="td">{"interface"}</Text>
+              <Text id="t-65" as="td">{"Sprint 7: a number shown as text, formatted by the host. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-66" as="td">{"Scope"}</Text>
-              <Text id="t-67" as="td">{"interface"}</Text>
-              <Text id="t-68" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-69" as="td">{"ScopeFn"}</Text>
-              <Text id="t-70" as="td">{"type"}</Text>
+              <Text id="t-66" as="td">{"ReadContext"}</Text>
+              <Text id="t-67" as="td">{"type"}</Text>
               <Stack as="td">
-                <Text id="t-71" as="span">{"Object authorization (Sprint 7): for each resource kind the contract's refs name, the ids the session may use. Called with every id an event carries, inside its transaction (or connection, for a read); any id not returned refuses the event "}</Text>
-                <Text id="t-72" as="span">{"(VALIDATION with the generic message: the same answer for an id that does not exist and one of another scope). /"}</Text>
+                <Text id="t-68" as="span">{"Sprint 11 (ADR-050): the context of a READ (effect: 'read': a search, a page, a recalculation). No event id: a read has no effect to deduplicate. tx is the store's read-only connection (an EventStore that can, runs it in a READ ONLY "}</Text>
+                <Text id="t-69" as="span">{"transaction: a write fails and changes nothing). It can change what the page shows (set, insert…), never stored data. luxel build refuses a read handler that writes (LUXEL-E055). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-73" as="td">{"screenDefinitions"}</Text>
-              <Text id="t-74" as="td">{"function"}</Text>
-              <Text id="t-75" as="td">{"Every definition of the app's screens: { ‹view id>: ‹the screen file's default export> }. */"}</Text>
+              <Text id="t-70" as="td">{"RejectCode"}</Text>
+              <Text id="t-71" as="td">{"type"}</Text>
+              <Text id="t-72" as="td">{"Business refusals a handler may return; the protocol's other codes are the framework's. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-76" as="td">{"ServerColumnContract"}</Text>
+              <Text id="t-73" as="td">{"Rejection"}</Text>
+              <Text id="t-74" as="td">{"interface"}</Text>
+              <Text id="t-75" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-76" as="td">{"RequestIdentity"}</Text>
               <Text id="t-77" as="td">{"interface"}</Text>
-              <Text id="t-78" as="td">{"—"}</Text>
+              <Text id="t-78" as="td">{"Sprint 13.5 (ADR-065): the verified token of the request (structural copy of @luxel-framework/gateway's type). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-79" as="td">{"ServerFieldContract"}</Text>
-              <Text id="t-80" as="td">{"interface"}</Text>
-              <Text id="t-81" as="td">{"—"}</Text>
+              <Text id="t-79" as="td">{"rowsHeld"}</Text>
+              <Text id="t-80" as="td">{"function"}</Text>
+              <Text id="t-81" as="td">{"The rows an event carried, per collection zone: a rows input is named after its collection (the compiler's rule), so the compiled manifest alone says which collection an event holds whole. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-82" as="td">{"ServerRowContract"}</Text>
+              <Text id="t-82" as="td">{"Scope"}</Text>
               <Text id="t-83" as="td">{"interface"}</Text>
               <Text id="t-84" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-85" as="td">{"ServerViewAdapter"}</Text>
-              <Text id="t-86" as="td">{"interface"}</Text>
-              <Text id="t-87" as="td">{"The gateway's ViewAdapter shape (kept structural: @luxel-framework/server does not depend on the gateway). */"}</Text>
+              <Text id="t-85" as="td">{"ScopeFn"}</Text>
+              <Text id="t-86" as="td">{"type"}</Text>
+              <Stack as="td">
+                <Text id="t-87" as="span">{"Object authorization (Sprint 7): for each resource kind the contract's refs name, the ids the session may use. Called with every id an event carries, inside its transaction (or connection, for a read); any id not returned refuses the event "}</Text>
+                <Text id="t-88" as="span">{"(VALIDATION with the generic message: the same answer for an id that does not exist and one of another scope). /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-88" as="td">{"ServerViewContract"}</Text>
-              <Text id="t-89" as="td">{"interface"}</Text>
-              <Text id="t-90" as="td">{"The server-only contract the compiler writes (.luxel/events.json), per view. */"}</Text>
+              <Text id="t-89" as="td">{"screenDefinitions"}</Text>
+              <Text id="t-90" as="td">{"function"}</Text>
+              <Text id="t-91" as="td">{"Every definition of the app's screens: { ‹view id>: ‹the screen file's default export> }. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-91" as="td">{"Session"}</Text>
-              <Text id="t-92" as="td">{"interface"}</Text>
-              <Text id="t-93" as="td">{"—"}</Text>
+              <Text id="t-92" as="td">{"ServerColumnContract"}</Text>
+              <Text id="t-93" as="td">{"interface"}</Text>
+              <Text id="t-94" as="td">{"—"}</Text>
             </Stack>
           </Stack>
         </Stack>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-94" as="th">{"Export"}</Text>
-              <Text id="t-95" as="th">{"Kind"}</Text>
-              <Text id="t-96" as="th">{"Description"}</Text>
+              <Text id="t-95" as="th">{"Export"}</Text>
+              <Text id="t-96" as="th">{"Kind"}</Text>
+              <Text id="t-97" as="th">{"Description"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-97" as="td">{"SignInPrincipal"}</Text>
-              <Text id="t-98" as="td">{"interface"}</Text>
-              <Text id="t-99" as="td">{"Sprint 10: who signs in (the session store keeps it; the page never sees it). */"}</Text>
+              <Text id="t-98" as="td">{"ServerFieldContract"}</Text>
+              <Text id="t-99" as="td">{"interface"}</Text>
+              <Text id="t-100" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-100" as="td">{"Snapshot"}</Text>
-              <Text id="t-101" as="td">{"interface"}</Text>
-              <Text id="t-102" as="td">{"A load's answer (Sprint 7): the state and the version it was read with, from one statement. */"}</Text>
+              <Text id="t-101" as="td">{"ServerRowContract"}</Text>
+              <Text id="t-102" as="td">{"interface"}</Text>
+              <Text id="t-103" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-103" as="td">{"stateWithinBounds"}</Text>
-              <Text id="t-104" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-105" as="span">{"THE rule (one place, every adapter): a state never leaves the server with a collection over its declared bound. The gateway calls it on every state it is about to send or fill a page with, whoever wrote the adapter (defineLoad, a screen, or "}</Text>
-                <Text id="t-106" as="span">{"a hand-written one in bindings.views). /"}</Text>
-              </Stack>
+              <Text id="t-104" as="td">{"ServerViewAdapter"}</Text>
+              <Text id="t-105" as="td">{"interface"}</Text>
+              <Text id="t-106" as="td">{"The gateway's ViewAdapter shape (kept structural: @luxel-framework/server does not depend on the gateway). */"}</Text>
             </Stack>
           </Stack>
         </Stack>

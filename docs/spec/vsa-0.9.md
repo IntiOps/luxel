@@ -282,6 +282,7 @@ recovery = "none" / "retry" / "refresh" / "full-sync";   retry-ms = 0–3 600 00
   (`r: 1`), with another request `IDEMPOTENCY_MISMATCH`, never a second effect. {M-RW-1}
 - A write MUST compare the version the person saw with the current version under lock, in the same
   transaction (`STATE_CONFLICT`, recovery `refresh`). {M-RW-2}
+  (Reference implementation, ADR-068: under the lock scope the view declares; every applied write moves the version.)
 - A **read** has no effect. The gateway MUST run it without a claim and on a read-only context.
   Repeating a read MUST NOT change stored data. {M-RW-3}
 - A read MUST pass every other check of an event: session, CSRF, Origin, Fetch Metadata, the view

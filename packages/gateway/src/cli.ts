@@ -8,7 +8,8 @@
 // Sprint 9: LUXEL_ENV=production refuses to start without LUXEL_VIEW_KEYS, with LUXEL_NODES > 1 and
 //      a session store or rate limiter that is not shared, or with an invalid configuration
 //      (docs/production.md). SIGTERM / SIGINT: graceful stop (LUXEL_SHUTDOWN_GRACE_MS, default 10 s).
-import { buildApp, HostStartError, readHostConfig, renderBootPage, startFailure, startHost } from './host.js';
+import { RUNTIME_MODULES } from '@luxel-framework/check';
+import { attempt, buildApp, HostStartError, readStartConfig, renderBootPage, startFailure, startHost } from './host.js';
 
 const [configPath, flag] = process.argv.slice(2);
 if (!configPath) {
@@ -23,10 +24,13 @@ const refuse = (error: unknown): never => {
 };
 if (flag === '--check') {
   try {
-    const { config, dir } = readHostConfig(configPath);
-    const app = buildApp(config, dir);
-    for (const viewId of Object.keys(config.views)) for (const variant of Object.keys(config.variants)) renderBootPage(app, config, viewId, variant);
-    console.log(`luxel-host: ok — ${app.manifests.size} manifests, ${app.assetUrls.size} assets, ${Object.keys(config.variants).length} variants, runtime modules ${[...app.modules.keys()].join(', ')}`);
+    // B1: every failure coded as a start codes it (start-codes.ts); the ok line names only the framework's modules.
+    const { config, dir } = readStartConfig(configPath);
+    const app = attempt(() => buildApp(config, dir), 'LUXEL-S022');
+    for (const viewId of Object.keys(config.views)) for (const variant of Object.keys(config.variants)) attempt(() => renderBootPage(app, config, viewId, variant), 'LUXEL-S022');
+    const modules = [...app.modules.keys()];
+    const other = modules.filter((name) => !RUNTIME_MODULES.includes(name)).length;
+    console.log(`luxel-host: ok — ${app.manifests.size} manifests, ${app.assetUrls.size} assets, ${Object.keys(config.variants).length} variants, runtime modules ${modules.filter((name) => RUNTIME_MODULES.includes(name)).join(', ')}${other ? ` and ${other} other` : ''}`);
   } catch (error) {
     refuse(error);
   }
@@ -35,7 +39,8 @@ if (flag === '--check') {
   try {
     // Sprint 12.3 (D13): the development session file belongs to `luxel dev`, which starts its hosts
     // itself; this command never keeps sessions in a file, whatever LUXEL_ENV says.
-    if (process.env['LUXEL_DEV_SESSION_FILE']) throw new HostStartError('LUXEL_DEV_SESSION_FILE is set: that variable belongs to `luxel dev`; luxel-host keeps no session file. Unset it.');
+    // LUXEL-S006: unset LUXEL_DEV_SESSION_FILE.
+    if (process.env['LUXEL_DEV_SESSION_FILE']) throw new HostStartError('LUXEL-S006');
     const host = await startHost(configPath, port);
     console.log(`luxel-host: serving on :${port}`);
     let stopping = false;

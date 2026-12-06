@@ -162,6 +162,8 @@ async function send(s, index, write) {
       body: JSON.stringify([PROTOCOL_VERSION, 'report', index, ...(write ? [eventId] : []), s.state.stateVersion, []]),
     });
     const body = await res.text();
+    // P4 (ADR-068): the page takes the version of each answer (an applied write moves it).
+    if (res.status === 200) s.state.stateVersion = JSON.parse(body)[0];
     if (res.status !== 429) return { status: res.status, body };
     await new Promise((r) => setTimeout(r, Number(res.headers.get('retry-after') ?? 1) * 1000));
   }

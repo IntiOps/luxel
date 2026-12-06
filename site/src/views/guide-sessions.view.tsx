@@ -56,8 +56,8 @@ export default function GuideSessions() {
           <Text id="t-25" as="h2" className="h3">{"Delegated: your backend owns sessions"}</Text>
           <Text id="t-26" as="p">{"When an existing backend already keeps sessions (for example a JWT it issued), luxel-host can keep nothing and ask the backend:"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-27" as="span">{"import { createDelegatedSessionStore, httpSessionDelegate } from '@luxel-framework/gateway';\n\nexport const sessionStore = createDelegatedSessionStore(\n"}</Text>
-            <Text id="t-28" as="span">{"  httpSessionDelegate({ url: process.env.SESSION_BACKEND_URL, secret: process.env.SESSION_BACKEND_SECRET }),\n);"}</Text>
+            <Text id="t-27" as="span">{"import { createDelegatedSessionStore, httpSessionDelegate } from '@luxel-framework/gateway';\n\nconst { SESSION_BACKEND_URL: url, SESSION_BACKEND_SECRET: secret } = process.env;\n"}</Text>
+            <Text id="t-28" as="span">{"export const sessionStore = createDelegatedSessionStore(httpSessionDelegate({ url, secret }));"}</Text>
           </Stack>
           <Stack as="p">
             <Text id="t-29" as="span">{"The backend implements five operations, each keyed by the hash luxel-host sends (it never sees the session id or the cookie): open, validate, revoke, revoke-user, purge. Behind a gateway (identity.mode: \"gateway-jwt\") it also implements "}</Text>

@@ -219,7 +219,9 @@ test('RT-8: provenance covers the bindings and the app\'s own server modules', (
     writeFileSync(users, `${readFileSync(users, 'utf8')}\n// a backdoor\n`);
     const backdoor = start();
     results.rt8 = `${backdoor.stdout}${backdoor.stderr}`.trim().split('\n').pop();
-    assert.match(`${backdoor.stdout}${backdoor.stderr}`, /not starting: provenance: server file changed: server\/users\.mjs/);
+    // B1: the host prints the code and a count; luxel verify names the file.
+    assert.match(`${backdoor.stdout}${backdoor.stderr}`, /not starting: LUXEL-S061 \(provenance-build-files\) count=1; see /);
+    assert.match(spawnSync(process.execPath, [CLI, 'verify'], { cwd: app.dir, encoding: 'utf8', env: { ...process.env, LUXEL_PROVENANCE_KEYS: verifying } }).stderr, /server file changed: server\/users\.mjs/);
   } finally {
     app.remove();
   }

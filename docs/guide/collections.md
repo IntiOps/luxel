@@ -404,6 +404,8 @@ guide. Each input of a row is a `value()` field of the item, named like the inpu
 ```ts
 // contract
 guide: {
+  // guide.submit is a write: the view declares its lock scope (the guide is the operator's own).
+  lockScope: 'user',
   state: {
     guide: {
       products: options({ max: 30 }),

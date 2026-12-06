@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { createDelegatedSessionStore, createMemorySessionStore, httpSessionDelegate, readHostConfig, startHost, watchSessionStore } from '@luxel-framework/gateway';
+import { createDelegatedSessionStore, createMemorySessionStore, httpSessionDelegate, readHostConfig, startFailure, startHost, watchSessionStore } from '@luxel-framework/gateway';
 import { jwk, makeKeys, send, sessionCookieOf, signJwt, startJwksServer, startSessionBackend } from './hosts/identity-kit.mjs';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -131,13 +131,12 @@ async function assertRefused(name, configPath, code, { combination, stage, bindi
     error = failure;
   }
   assert.ok(error instanceof Error, `${name}: the host did not start`);
+  // B1: the code, its fixed name (naming the stage), parameters naming the combination, and the code reference.
   assert.equal(error.code, code, `${name}: the refusal carries its stable code (${error.message})`);
-  assert.ok(error.message.includes(code), `${name}: the message carries the code`);
-  assert.match(error.message, /identity\.mode "gateway-jwt"/, `${name}: the message names gateway identity`);
-  assert.match(error.message, combination, `${name}: the message names the combination`);
-  assert.match(error.message, new RegExp(`stage ${stage}\\b`), `${name}: the message names the stage that brings it (${stage})`);
-  assert.match(error.message, /stage S1-A/, `${name}: the message says what this stage is`);
-  assert.match(error.message, /docs\/guide\/support-matrix\.md/, `${name}: the message points to the support matrix`);
+  assert.ok(error.message.startsWith(`${code} (`), `${name}: the message carries the code`);
+  assert.ok(combination(error.params), `${name}: the parameters name the combination (${error.message})`);
+  assert.match(error.message, new RegExp(`^${code} \\([a-z-]+-stage-${stage}\\)`), `${name}: the code's name names the stage that brings it (${stage})`);
+  assert.match(startFailure(error), /; see docs\/guide\/reference\/start-up-codes\.md$/, `${name}: what is printed points to the code reference`);
   assert.equal(taken.length > takenBefore, bindingsLoaded, `${name}: the bindings were ${bindingsLoaded ? '' : 'not '}loaded before the refusal`);
   return error;
 }
@@ -154,19 +153,19 @@ async function assertServes(name, configPath) {
   return { host, origin };
 }
 
-const STREAMED = /with streamed pages/;
-const DELEGATED = /with a delegated session backend/;
-const THIRD_PARTY = /with a third-party session backend/;
+const STREAMED = (params) => typeof params.source === 'string';
+const DELEGATED = (params) => params.store === 'delegated';
+const THIRD_PARTY = (params) => typeof params.store === 'string' && params.store !== 'delegated';
 
 test('S1v blocker "an existing-session streamed page reads the store after the head" (deferred to S1-B): a gateway-jwt host that streams its pages no longer starts: LUXEL-M001, before its bindings are loaded (app-wide stream: true, the configuration of the s1u streaming host; a view\'s stream: true; LUXEL_STREAM=1; stream: true with LUXEL_STREAM=0)', async () => {
   const appWide = await assertRefused('app-wide "stream": true', hostApp(createMemorySessionStore(), { patch: (c) => ({ ...c, stream: true }) }), 'LUXEL-M001', { combination: STREAMED, stage: 'S1-B', bindingsLoaded: false });
-  assert.match(appWide.message, /"stream": true for the app/, 'the message says where the configuration asks for streaming');
+  assert.equal(appWide.params.source, 'app', 'the refusal says where the configuration asks for streaming');
   const perView = await assertRefused('a view\'s "stream": true', hostApp(createMemorySessionStore(), { patch: (c) => ({ ...c, views: { ...c.views, contacts: { ...c.views.contacts, stream: true } } }) }), 'LUXEL-M001', { combination: STREAMED, stage: 'S1-B', bindingsLoaded: false });
-  assert.match(perView.message, /"stream": true on view "contacts"/, 'the message names the view');
+  assert.equal(perView.params.source, 'view', 'the refusal says a view asks for it (the view id is not printed)');
   process.env.LUXEL_STREAM = '1';
   try {
     const overridden = await assertRefused('LUXEL_STREAM=1', hostApp(createMemorySessionStore()), 'LUXEL-M001', { combination: STREAMED, stage: 'S1-B', bindingsLoaded: false });
-    assert.match(overridden.message, /LUXEL_STREAM=1/);
+    assert.equal(overridden.params.source, 'env');
     // The configuration is what ships: a measurement override that turns streaming off does not make it supported.
     process.env.LUXEL_STREAM = '0';
     await assertRefused('"stream": true with LUXEL_STREAM=0', hostApp(createMemorySessionStore(), { patch: (c) => ({ ...c, stream: true }) }), 'LUXEL-M001', { combination: STREAMED, stage: 'S1-B', bindingsLoaded: false });
@@ -185,9 +184,9 @@ test('LUXEL-M001 in production: LUXEL_ENV=production with LUXEL_STREAM=1 under g
   process.env.LUXEL_STREAM = '1';
   try {
     const refused = await assertRefused('production with LUXEL_STREAM=1', hostApp(createMemorySessionStore()), 'LUXEL-M001', { combination: STREAMED, stage: 'S1-B', bindingsLoaded: false });
-    assert.match(refused.message, /LUXEL_STREAM=1/, 'the message names the override');
-    assert.doesNotMatch(refused.message, /set "stream" per view/, 'the message does not advise per-view streaming');
-    assert.match(refused.message, /LUXEL_HOSTS is required in production/, 'the other early production problems are still reported');
+    assert.equal(refused.params.source, 'env', 'the refusal names the override');
+    assert.ok(!refused.refusals.some((r) => r.code === 'LUXEL-S003' && r.params.var === 'LUXEL_STREAM'), 'the refusal does not advise per-view streaming');
+    assert.ok(refused.refusals.some((r) => r.code === 'LUXEL-S002' && r.params.var === 'LUXEL_HOSTS'), 'the other early production problems are still reported');
     let generic;
     try {
       hosts.push(await startHost(hostApp(createMemorySessionStore(), { identity: false }), 0));
@@ -195,8 +194,8 @@ test('LUXEL-M001 in production: LUXEL_ENV=production with LUXEL_STREAM=1 under g
       generic = failure;
     }
     assert.ok(generic instanceof Error, 'control: production with LUXEL_STREAM does not start without gateway identity either');
-    assert.equal(generic.code, undefined, 'control: no matrix code without gateway identity');
-    assert.match(generic.message, /LUXEL_STREAM is a measurement override/, 'control: the generic production refusal');
+    assert.ok(!generic.refusals.some((r) => r.code.startsWith('LUXEL-M')), 'control: no matrix code without gateway identity');
+    assert.ok(generic.refusals.some((r) => r.code === 'LUXEL-S003' && r.params.var === 'LUXEL_STREAM'), 'control: the generic production refusal');
   } finally {
     delete process.env.LUXEL_ENV;
     delete process.env.LUXEL_STREAM;
@@ -247,7 +246,7 @@ test('LUXEL-M002: a third-party session backend (its own kind; no kind; a kind t
   const methods = Object.fromEntries(['resolve', 'createAnonymous', 'rotate', 'logout', 'revokeUser', 'revocationEpoch', 'abandon', 'confirm', 'purgeExpired'].map((op) => [op, (...args) => inner[op](...args)]));
   const named = await assertRefused('kind "redis-sessions"', hostApp({ kind: 'redis-sessions', shared: true, ...methods }), 'LUXEL-M002', { combination: THIRD_PARTY, stage: 'S1-C', bindingsLoaded: true });
   assert.doesNotMatch(named.message, /redis-sessions/, 'the message never prints the kind');
-  assert.match(named.message, /a session store with no recognized kind/, 'the code\'s fixed text');
+  assert.equal(named.params.store, 'custom', 'a kind the framework does not name is "custom"');
   await assertRefused('no kind', hostApp({ shared: true, ...methods }), 'LUXEL-M002', { combination: THIRD_PARTY, stage: 'S1-C', bindingsLoaded: true });
   await assertRefused('kind "Memory"', hostApp({ kind: 'Memory', shared: false, ...methods }), 'LUXEL-M002', { combination: THIRD_PARTY, stage: 'S1-C', bindingsLoaded: true });
   const odd = await assertRefused('a kind that is not a plain name', hostApp({ kind: 'postgres://user:pw@db/x', shared: true, ...methods }), 'LUXEL-M002', { combination: THIRD_PARTY, stage: 'S1-C', bindingsLoaded: true });
@@ -284,7 +283,7 @@ test('LUXEL-M002 by provenance: a delegated store relabelled "memory" or "postgr
     const factory = kind === 'memory' ? 'createMemorySessionStore' : 'createPgSessionStore';
     const says = new RegExp(`a session store that says "${kind}" but was not made by ${factory}`);
     const relabelled = await assertRefused(`delegated, relabelled "${kind}"`, hostApp({ ...createDelegatedSessionStore(delegate), kind }), 'LUXEL-M002', { combination: THIRD_PARTY, stage: 'S1-C', bindingsLoaded: true });
-    assert.match(relabelled.message, says, 'the message says the kind is not the factory');
+    assert.equal(relabelled.params.store, kind, `the refusal says the store calls itself "${kind}" (${says}: no bundled factory made it)`);
     const http = createDelegatedSessionStore(httpSessionDelegate({ url: backend.url, secret: SECRET }));
     await assertRefused(`delegated over HTTP, relabelled "${kind}" (a prototype-free copy)`, hostApp(Object.assign(Object.create(null), http, { kind })), 'LUXEL-M002', { combination: THIRD_PARTY, stage: 'S1-C', bindingsLoaded: true });
     await assertRefused(`third-party, saying "${kind}"`, hostApp({ kind, shared: kind === 'postgres', ...methods }), 'LUXEL-M002', { combination: THIRD_PARTY, stage: 'S1-C', bindingsLoaded: true });
@@ -322,7 +321,7 @@ test('LUXEL-M002 by provenance: a delegated store relabelled "memory" or "postgr
 test('LUXEL-M001 after the bindings: bindings that set LUXEL_STREAM=1 (an env loader) stop the start with the code, after they were loaded and before anything listens; a LUXEL_STREAM=1 set after the start refuses every request with 503 before any store call, /healthz included, and nothing is served buffered; once unset the host serves again', async () => {
   try {
     const refused = await assertRefused('bindings that set LUXEL_STREAM=1', hostApp(createMemorySessionStore(), { bindingsPrefix: "process.env.LUXEL_STREAM = '1';\n" }), 'LUXEL-M001', { combination: STREAMED, stage: 'S1-B', bindingsLoaded: true });
-    assert.match(refused.message, /LUXEL_STREAM=1/, 'the message names the override');
+    assert.equal(refused.params.source, 'env', 'the refusal names the override');
   } finally {
     delete process.env.LUXEL_STREAM;
   }
@@ -391,7 +390,7 @@ test('LUXEL-M002, round 2: a bundled store watched while its methods (all, or on
   for (const [name, alter] of cases) {
     for (const layersAfter of [0, 2]) {
       const store = watchedWhile(alter, layersAfter);
-      await assertRefused(`a memory store watched while it had ${name}${layersAfter ? ', under two more layers' : ''}`, hostApp(store), 'LUXEL-M002', { combination: /with a (third-party|delegated) session backend/, stage: 'S1-C', bindingsLoaded: true });
+      await assertRefused(`a memory store watched while it had ${name}${layersAfter ? ', under two more layers' : ''}`, hostApp(store), 'LUXEL-M002', { combination: (params) => typeof params.store === 'string', stage: 'S1-C', bindingsLoaded: true });
     }
   }
   assert.deepEqual(calls, [], 'nothing was asked of the delegate');

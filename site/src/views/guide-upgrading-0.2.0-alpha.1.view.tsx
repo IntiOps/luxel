@@ -24,7 +24,7 @@ export default function GuideUpgrading020Alpha1() {
           <Text id="t-3" as="span">{"For application developers and operators. This release carries S1-A gateway identity, its support matrix, allowlist logging and the items E1 (trusted proxies), E4 (clock margin check), E5 (sign-out to the gateway), E6 (orphan-session "}</Text>
           <Text id="t-4" as="span">{"sweep), E7 (measurements) and E10 (S1-A follow-ups). A4 (host policies) and E3 are not in this release."}</Text>
         </Stack>
-        <Text id="t-5" as="p">{"0.2.0-alpha.1 is an alpha: no external security review, not \"production ready\". It is published under the alpha dist-tag; latest stays 0.1.0-beta.2 (.github/workflows/release.yml derives the dist-tag alpha from the version)."}</Text>
+        <Text id="t-5" as="p">{"0.2.0-alpha.1 is an alpha: no external security review, not \"production ready\". It is published under the alpha dist-tag. The latest tag stays at 0.1.0-beta.1."}</Text>
         <Text id="t-6" as="h2" className="h2">{"Do these first (breaking or refused changes)"}</Text>
         <Stack as="ol" className="list">
           <Text id="t-7" as="li">{"If you set LUXEL_TRUST_PROXY=1, replace it. 1 now makes luxel-host refuse to start. See \"Trusted proxies\"."}</Text>
@@ -218,26 +218,27 @@ export default function GuideUpgrading020Alpha1() {
           <Text id="t-123" as="li">{"Review your log parsers and alerts for the allowlist logging change."}</Text>
         </Stack>
         <Text id="t-124" as="h2" className="h2">{"Known gaps in this release"}</Text>
+        <Text id="t-125" as="p">{"See the beta.1 release notes for what shipped and what moved to beta.2."}</Text>
         <Stack as="ul" className="list">
           <Stack as="li">
-            <Text id="t-125" as="span">{"Redaction scope (owner decision (a)): text an app or adapter deliberately puts in its own refusal messages is not filtered, unless it holds a protected value (session id, store key, bearer JWT, session cookie value). Such a refusal must not "}</Text>
-            <Text id="t-126" as="span">{"reach the client or a log."}</Text>
+            <Text id="t-126" as="span">{"Redaction scope (owner decision (a)): text an app or adapter deliberately puts in its own refusal messages is not filtered, unless it holds a protected value (session id, store key, bearer JWT, session cookie value). Such a refusal must not "}</Text>
+            <Text id="t-127" as="span">{"reach the client or a log."}</Text>
           </Stack>
-          <Text id="t-127" as="li">{"A4 M1 (a write event's transaction holds the session), M3 (a stored surface is one session's grant) and M5 (the commit check bound to the attempt that owns the transaction) are not merged."}</Text>
-          <Text id="t-128" as="li">{"A5 (request-body findings): reproduced, fix planned for a later beta."}</Text>
-          <Text id="t-129" as="li">{"D5/D6: diagnostics at the point of failure and the nine known gaps in luxel check's exposure policy (S12.3-D5-1 to D5-9) stay open. Do not rely on luxel check alone to prove that a build's public output holds no secret."}</Text>
-          <Text id="t-130" as="li">{"The three allowlist-logging gaps listed under \"Logs\" above."}</Text>
+          <Text id="t-128" as="li">{"A4 M1 (a write event's transaction holds the session), M3 (a stored surface is one session's grant) and M5 (the commit check bound to the attempt that owns the transaction) are not merged."}</Text>
+          <Text id="t-129" as="li">{"A5 (request-body findings): reproduced, fix planned for a later beta."}</Text>
+          <Text id="t-130" as="li">{"D5/D6: diagnostics at the point of failure and the nine known gaps in luxel check's exposure policy (S12.3-D5-1 to D5-9) stay open. Do not rely on luxel check alone to prove that a build's public output holds no secret."}</Text>
+          <Text id="t-131" as="li">{"The three allowlist-logging gaps listed under \"Logs\" above."}</Text>
           <Stack as="li">
-            <Text id="t-131" as="span">{"With PostgreSQL and gateway identity, a stalled final read can hold a new session's response past its delivery cutoff, and a host whose clock runs ahead can sweep a provisional row before it is confirmed (a refused sign-in). Both are to "}</Text>
-            <Text id="t-132" as="span">{"close before 0.2.0-beta.1 (GAPS.md)."}</Text>
+            <Text id="t-132" as="span">{"With PostgreSQL and gateway identity, a stalled final read can hold a new session's response past its delivery cutoff, and a host whose clock runs ahead can sweep a provisional row before it is confirmed (a refused sign-in). Both are to "}</Text>
+            <Text id="t-133" as="span">{"close before 0.2.0-beta.1 (GAPS.md)."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-133" as="span">{"Confirmed orphan sessions that were refused after the post-confirmation read (an outage or expiry seen right after the store's answer, a client that left before the head) and PostgreSQL rows written before the upgrade still end at their "}</Text>
-            <Text id="t-134" as="span">{"normal expiry or at a revocation of their user (GAPS.md)."}</Text>
+            <Text id="t-134" as="span">{"Confirmed orphan sessions that were refused after the post-confirmation read (an outage or expiry seen right after the store's answer, a client that left before the head) and PostgreSQL rows written before the upgrade still end at their "}</Text>
+            <Text id="t-135" as="span">{"normal expiry or at a revocation of their user (GAPS.md)."}</Text>
           </Stack>
-          <Text id="t-135" as="li">{"Host-side policy enforcement for hand-written bindings (A4) and E3 are not in this release; E2, E8 and E9 were reclassified out of it."}</Text>
-          <Text id="t-136" as="li">{"Envoy Gateway's control plane, oauth2-proxy and Cloudflare Access were not tested in the repository; the Envoy run uses a hand-written bootstrap. Browser cookie handling and TLS termination in front of the host are not tested."}</Text>
-          <Text id="t-137" as="li">{"Not available yet: streamed pages under gateway identity (S1-B), delegated and third-party session stores (S1-C), sign-out addresses on another host."}</Text>
+          <Text id="t-136" as="li">{"Host-side policy enforcement for hand-written bindings (A4) and E3 are not in this release; E2, E8 and E9 were reclassified out of it."}</Text>
+          <Text id="t-137" as="li">{"Envoy Gateway's control plane, oauth2-proxy and Cloudflare Access were not tested in the repository; the Envoy run uses a hand-written bootstrap. Browser cookie handling and TLS termination in front of the host are not tested."}</Text>
+          <Text id="t-138" as="li">{"Not available yet: streamed pages under gateway identity (S1-B), delegated and third-party session stores (S1-C), sign-out addresses on another host."}</Text>
         </Stack>
 
       </Stack>

@@ -147,4 +147,9 @@ const pgStore = () => {
 export const eventStore = {
   read: (scope, work, options) => pgStore().read(scope, work, options),
   write: (scope, work) => pgStore().write(scope, work),
+  // P4 (ADR-068): the PostgreSQL store's lock scopes; without them the adapters refuse to start (LUXEL-S047).
+  lockScopes: ['view', 'user'],
+  lockScope: (tx, scope) => pgStore().lockScope(tx, scope),
+  discardEffects: (tx, work) => pgStore().discardEffects(tx, work),
+  appliedVersion: (tx, scope, version) => pgStore().appliedVersion(tx, scope, version),
 };

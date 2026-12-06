@@ -1967,6 +1967,65 @@ environment that wrote it). The branch-only tests that stated the replaced behav
 with no time bound; a session ended after its head) are adapted in a commit titled "Changes to security tests:",
 each with its reason.
 
+### 25. 0.2.0-beta.1, B4: the sweep of provisional rows and the clock margin
+
+**The gap (E4 x E6 review round 3).** A provisional session carries its deadline `pending_until` (P), chosen by the
+opening host's clock; the opener confirms it only while its own clock is before P (`confirm`, the `LIVE` predicate),
+and the response gate delivers it only if the confirmation's answer and its final read are back before P. The
+PostgreSQL store's sweep (`purgeExpired`) ran `pending_until <= cutoff` with the clock of whichever host called it.
+Every host proves its clock within the margin M of the database's at start (E4), so two hosts may differ by up to 2M:
+a sweeping host up to 2M ahead could delete an unconfirmed row while the opener still had up to 2M to confirm it. The
+confirmation then found no row and the sign-in was refused: fail closed, availability only.
+
+**Decision: a persisted purge deadline, P + 2M.** The open stores a second bound beside the deadline,
+`pending_purge_at = pendingUntil + 2 * clockMarginMs` (the margin luxel-host already passes for the unused mark of E6).
+The sweep deletes an unconfirmed provisional row only when `pending_until IS NOT NULL AND pending_purge_at <= cutoff`.
+`pending_until`, the confirmation cutoff, is unchanged, and so is `confirm`: a confirmation at or after P by the
+opener's clock is still refused.
+
+**Why it holds for every pair of host clocks within the margin.** Let the opener's clock be `o`, the sweeper's `s` and
+the database's `d`, with `|o - d| <= M` and `|s - d| <= M`, so `s - o <= 2M` at every instant. The sweep's statement
+carries `s` read when it is sent (`t1`) and runs at `t2 >= t1`; it deletes the row only if `s(t1) >= P + 2M`, so
+`o(t2) >= o(t1) >= s(t1) - 2M >= P`. The confirmation and the DELETE are serialized by the row lock: a confirmation
+that ran first cleared `pending_until`, so the DELETE no longer matches the row; one that runs after the DELETE runs
+when the opener's clock has passed P: sent after P, its own predicate refuses it; sent before P and delayed, its
+answer can only be back after P, which the response gate refuses whatever it says. So the sweep never removes a row
+its opener can still confirm and deliver. It still removes every unconfirmed row: by the sweeping host's clock, at
+P + 2M (the control of the tests: kept 1 ms before, swept at it). A sweeper behind the opener only sweeps later.
+
+**Rejected: the database clock in the sweep** (`pending_until + M <= clock_timestamp()`). It needs one bound and does
+not depend on the sweeping host's clock, but the store does not know the opener's margin at sweep time (each open
+carries its own), `purgeExpired(at)` takes the caller's time by contract (tests and schedules pass it), and the unused
+mark of E6 already uses the persisted, host-clock form; one form for both marks is easier to reason about. A host that
+calls `purgeExpired()` without having proven its clock (a cron outside luxel-host) can be ahead by more than M and
+sweep early; the sign-in then fails closed as before. The production guide says to run the schedule on a host whose
+clock is within the margin.
+
+**Schema and rows written by 0.2.0-alpha.1.** The migration adds `pending_purge_at bigint` in place (`ADD COLUMN IF
+NOT EXISTS`, no row changed, NULL on existing rows). The sweep's clause is
+`pending_until IS NOT NULL AND COALESCE(pending_purge_at, unused_until, pending_until) <= cutoff`:
+
+- a row written by beta.1 has `pending_purge_at`;
+- a provisional row written by alpha.1 has no `pending_purge_at` but always has `unused_until = P + 2M + unusedMs`
+  (alpha.1 sets both together). It is swept at that later bound, which is safe for the same reason, and still swept;
+- a row with a deadline and neither bound (no release wrote one) falls back to its deadline, as before.
+
+`pending_until IS NOT NULL` keeps a confirmed row out of this clause whoever confirmed it, so a confirmation by an
+alpha.1 host during a rolling upgrade (it clears only `pending_until`) never leaves the row exposed to its stale purge
+deadline. beta.1's `confirm` does not clear `pending_purge_at` either (its statement is unchanged; the clause ignores
+the column once `pending_until` is NULL). An alpha.1 host that still runs the sweep keeps the old clause
+(`pending_until <= cutoff`) for every row: the guarantee holds once the hosts that run `purgeExpired` are on beta.1.
+
+**Scope.** The PostgreSQL store only. The memory store has one clock (its host's). A delegated backend judges the
+deadline with its own clock, and is refused under gateway-jwt in S1-A (stage S1-C).
+
+**Tests.** `tests/sessions/pg-provisional-sweep-skew.test.mjs` (real PostgreSQL: two stores with simulated clocks, the
+sweeper from 2M ahead of the opener to 2M behind it; the controls; a table as alpha.1 left it, migrated in place; and
+through luxel-host, a host 8 s ahead of the opening host, each within 4 s of the database, sweeping after the open
+and right before the confirmation: served, nothing swept). `tests/security/b4-provisional-sweep-skew.test.mjs` (the same cases at store level, with a
+fake pool that evaluates the WHERE clause the store sends). The fake pools of `s13-5-gateway-s1m`, `-s1n` and `-s1t`
+accept the new statement, in a commit titled "Changes to existing assertions:".
+
 ## Threats
 
 | Threat | Mitigation | Test |

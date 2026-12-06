@@ -1,6 +1,6 @@
 # Luxel 0.2.0-alpha.1: release notes
 
-An **alpha**, published under the npm dist-tag `alpha`. `latest` stays `0.1.0-beta.2`. Install it with
+An **alpha**, published under the npm dist-tag `alpha`. The `latest` tag stays at `0.1.0-beta.1`. Install it with
 `npm create luxel@alpha`. Still no external security review, and it is not "production ready". No WCAG or OWASP
 conformance is claimed. The authoring API (ADR-061) is still a draft. Full list of changes: `CHANGELOG.md`.
 Upgrading: [Upgrading to 0.2.0-alpha.1](../guide/upgrading-0.2.0-alpha.1.md).
@@ -102,6 +102,9 @@ and `luxel dev` build diagnostics are printed by code, severity and count.
   hand-written Envoy bootstrap and Keycloak.
 
 ## Must close before 0.2.0-beta.1
+
+This was the alpha.1 plan. Beta.1 ships the skew-adjusted sweep and moves the remaining work to beta.2.
+See the [beta.1 release notes](notes-0.2.0-beta.1.md#known-limitations).
 
 - Allowlist gap 1: coded start-up errors instead of free text (about 24 refusal sites).
 - Allowlist gap 2: adapter refusals as codes only.

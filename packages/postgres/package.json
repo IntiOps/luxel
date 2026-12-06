@@ -1,6 +1,6 @@
 {
   "name": "@luxel-framework/postgres",
-  "version": "0.2.0-alpha.1",
+  "version": "0.2.0-beta.1",
   "description": "Optional PostgreSQL adapters for luxel-host: a shared SessionStore and a shared rate limiter (several nodes). Takes a pg Pool; no dependency of its own. Part of Luxel, a framework for CWP (Compiled Web Projection).",
   "keywords": [
     "luxel",

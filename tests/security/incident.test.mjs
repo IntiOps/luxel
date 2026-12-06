@@ -139,12 +139,14 @@ test('incident 3: a revoked build, or one signed with a dropped key, does not st
   assert.equal(sign(oldKey).status, 0);
   const digest = /build digest ([0-9a-f]{64})/.exec(verify(oldKey.provenance).stdout)[1];
   const revoked = start({ LUXEL_PROVENANCE_KEYS: oldKey.provenance, LUXEL_REVOKED_BUILDS: digest });
-  assert.match(`${revoked.stdout}${revoked.stderr}`, /not starting: this build is revoked/);
+  assert.match(`${revoked.stdout}${revoked.stderr}`, /not starting: LUXEL-S064 \(build-revoked\); see /);
   // Rotation of the signing key: during it, hosts accept both; the build is signed again with the
   // new key; once the old key is dropped, a build still signed with it does not start.
   assert.equal(verify(`${newKey.provenance},${oldKey.provenance}`).status, 0, 'both keys accepted during the rotation');
   const dropped = start({ LUXEL_PROVENANCE_KEYS: newKey.provenance });
-  assert.match(`${dropped.stdout}${dropped.stderr}`, /signed by key "old", which is not in LUXEL_PROVENANCE_KEYS/);
+  // B1: the host prints the code; luxel verify names the key.
+  assert.match(`${dropped.stdout}${dropped.stderr}`, /not starting: LUXEL-S060 \(provenance-signature\); see /);
+  assert.match(verify(newKey.provenance).stderr, /signed by key "old", which is not in LUXEL_PROVENANCE_KEYS/);
   assert.equal(sign(newKey).status, 0);
   const resigned = start({ LUXEL_PROVENANCE_KEYS: newKey.provenance });
   assert.match(`${resigned.stdout}${resigned.stderr}`, /luxel-host: serving/);

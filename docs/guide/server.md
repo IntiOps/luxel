@@ -228,7 +228,34 @@ For `POST /_luxel/event`, the gateway first checks the request (see
 
 ## Versions: lock and compare
 
-A page shows data at a version. A write must not change something the person did not see.
+A page shows data at a version. A write must not change something the person did not see. Since 0.2.0-beta.1
+(ADR-068) **every write** (an event without `effect: 'read'`) is compared with the current version, in its
+transaction and before your handler, under the **lock scope** its view declares. Any other version is refused with
+`STATE_CONFLICT` (409, recovery `refresh`): the handler does not run, and the page reloads its state.
+
+### The lock scope (required)
+
+Every view that has a write event declares what its stateVersion represents, next to `load` and `events`:
+
+```ts
+contacts: { lockScope: 'user', load: allow(['user']), state: { … }, events: { … } }, // server/contract.ts
+export default s.define({ lockScope: 'user', load: s.load(…), events: { … }, view }); // a screen
+```
+
+- **`'user'`**: the signed-in user's own state (their contacts). One user's writes on the view run one after
+  another; other users never wait for them.
+- **`'view'`**: state its users share (a board, a stock count). Every write of the view runs one after another: of
+  two users writing at one version, one is applied and the other gets `STATE_CONFLICT`. When unsure, `'view'`: it
+  serializes more, never less. A static view is always held as `'view'`, and no write moves its version: its page
+  is the same for everyone, and every write sent at that version is applied.
+
+There is no default: a view with a write and no valid `lockScope` fails `luxel build` and `luxel check`
+(`LUXEL-E067`), and luxel-host refuses to start (`LUXEL-S048`). The scope is the view's: state that two views both
+write is serialized across them only by an event `lock` (below).
+
+### lock and compare
+
+`lock` runs inside the view's lock scope:
 
 ```ts
 defineEvent(events.transferSubmit, handler, {
@@ -247,13 +274,26 @@ changes, and the page reloads its state.
 - **`'not-newer'`**: the view's version is the highest of several resources (a page of rows), so the
   locked row may be older than the page, but not newer. With `'not-newer'`, `lock` returns
   `{ version, max }`, where `max` is the highest version ever issued (for example a shared sequence's
-  last value); a claimed version above `max` was never seen by anyone and is refused.
+  last value); a claimed version above `max` was never seen by anyone and is refused. The write must move the row
+  above `max` (its new version from that sequence): a second write at the same version is then refused.
 
-Without `lock`, no version is compared: use that for an event that changes nothing the person saw
-(creating a new record).
+**Without `lock`**, the write is compared with the view's own version: under the scope lock, the framework runs the
+view's load in the event's transaction (READ ONLY with the lab's store: a load that writes fails the event), and
+any other version, older or newer, is refused. The framework also moves that version: after an applied write it is
+one above the version the write was sent at, unless your load gives a higher one. So two writes sent at one version
+are never both applied, even when the load returns plain state (version 0). Reads are never compared.
 
-After a write, the page's version is the one the handler set with `ctx.version(v)`, else the locked
-version, else the one the person sent.
+Declare `lock` when the view's version depends on what the person is looking at (a page of rows, a search), or when
+another view writes the same resources. Give every write of a view a `lock`, or none: in a view that has both, the
+version is yours, and every write there is also compared with the view's load and must raise the version it gives,
+or the next one is refused with a server error (`LUXEL-S049`).
+
+**A write without a version** (absent, negative, fractional, not a number) is refused with `VALIDATION` (400)
+before anything runs.
+
+After a write compared with the view's own version, the page's version is that version read again after the
+handler (`ctx.version` is not used). In a view whose writes all have a `lock`, it is the one the handler set with
+`ctx.version(v)`, else the locked version.
 
 ## Idempotency by event id
 
@@ -275,8 +315,13 @@ The framework runs loads and events through an `EventStore` your bindings provid
 interface EventStore<Tx = unknown> {
   read<T>(scope: Scope, work: (tx: Tx) => Promise<T>, options?: { snapshot?: boolean }): Promise<T>;
   write(scope: Scope & { eventId: string; requestHash: string }, work: (tx: Tx) => Promise<StoredResult>): Promise<WriteOutcome>;
+  lockScopes?: readonly ('view' | 'user')[];
+  lockScope?(tx: Tx, scope: LockScopeKey): Promise<void>;
+  discardEffects?<T>(tx: Tx, work: (tx: Tx) => Promise<T>): Promise<T>;
+  appliedVersion?(tx: Tx, scope: LockScopeKey, version?: number): Promise<number | undefined>;
 }
 // Scope = { viewId: string; userId: string }
+// LockScopeKey = { kind: 'view'; viewId: string } | { kind: 'user'; viewId: string; userId: string }
 ```
 
 - **`read`** runs `work` on a connection, without a transaction. A load reads its state and version in
@@ -289,6 +334,24 @@ interface EventStore<Tx = unknown> {
   after that runs again.
 
 What your handlers receive as `ctx.tx` is your store's `Tx`.
+
+**The lock scope** (since 0.2.0-beta.1, ADR-068). The last four members are required as soon as the app has a write
+event: without one of them `createAdapterFactory` throws `EventStoreCapabilityError` (`LUXEL-S047`, naming it) and
+luxel-host does not start. A store that wraps another passes them on; `createMemoryEventStore` has them.
+
+- `lockScopes` lists the scopes the store can hold, and `lockScope(tx, scope)` holds `scope` until the write's
+  transaction ends: every other write of the scope waits. With PostgreSQL, a transaction advisory lock
+  (`pg_advisory_xact_lock`, keyed by `viewId`, or by `viewId` and `userId`). **Isolation:** after it returns, the
+  transaction must read what was committed before it: open writes with `BEGIN ISOLATION LEVEL READ COMMITTED` (a
+  bare `BEGIN` on a connection that defaults to REPEATABLE READ lets two writes at one version pass).
+- `discardEffects(tx, work)` runs `work` and leaves nothing of what it does through `tx`, whatever its outcome (a
+  savepoint made READ ONLY, since a rollback gives back no sequence value, and rolled back to). Every load the
+  framework runs for a write's version goes through it.
+- `appliedVersion(tx, scope)` returns the version the scope's last write was applied at (undefined: none yet);
+  `appliedVersion(tx, scope, version)` records it, in the write's transaction. The framework also reads it when it
+  loads a page (`tx` is then the read's handle), before the app's load runs.
+
+The lab's store is the example: `examples/shared/server/vsa/event-store.mjs`.
 
 `createMemoryEventStore()` from `@luxel-framework/server` has the same contract, in memory. It is for unit tests
 and for a single process only (the template uses it so the demo runs without a database). For real data,

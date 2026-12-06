@@ -23,6 +23,8 @@ logic and no `onSubmit`.
 
 ```ts
 // server/contract.ts (the contacts view)
+// Required with a write: every write is compared with the version under this lock (docs/guide/server.md).
+lockScope: 'user',
 events: {
   'contact.add': allow(['user']),
 },

@@ -16,6 +16,7 @@ import { PROTOCOL_VERSION, type StaticManifest, validateExtensions, validateStat
 import { KNOWN_EXTENSIONS, validateSlotMap } from '@luxel-framework/protocol/ext';
 import type { ItemPart } from '@luxel-framework/protocol/ext/projection-slots';
 import { type DomChild, MAX_DOM_DEPTH } from '@luxel-framework/protocol/ext/render-dom';
+import { lockScopeProblem } from '@luxel-framework/check';
 import type { ServerEvent, ViewParts } from './analyze.js';
 import { type AnalyzedOk, compileView } from './compile-view.js';
 import type { CollectionState, EventPolicy, LuxelConfig, ServerContract, StateLeaf, StateTree, ViewRouteConfig } from './config.js';
@@ -93,7 +94,7 @@ function vocabularyOf(parts: ViewParts, into: ViewVocabulary = emptyVocabulary()
   return into;
 }
 
-export const COMPILER_VERSION = '0.2.0-alpha.1';
+export const COMPILER_VERSION = '0.2.0-beta.1';
 
 export interface BuildOptions {
   /** Project directory (where luxel.config.ts is). */
@@ -518,6 +519,9 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
       if (!valid) diagnostics.push(diagnostic('LUXEL-E044', contractAt, `Event "${event}" of view "${viewId}" has no valid authorization policy.`, 'Write allow(["operator"]) (one or more roles) or publicEvent(); there is no default.'));
       if (policy?.effect !== undefined && policy.effect !== 'write' && policy.effect !== 'read') diagnostics.push(diagnostic('LUXEL-E044', contractAt, `Event "${event}" of view "${viewId}": effect must be "write" or "read".`, 'Omit it for a write.'));
     }
+    // P4 (ADR-068): every write is checked under the lock scope its view declares; there is no default.
+    const scopeProblem = lockScopeProblem(viewId, view as { events: unknown; lockScope?: unknown }, (policy) => (policy as { effect?: unknown } | null)?.effect);
+    if (scopeProblem) diagnostics.push(diagnostic('LUXEL-E067', contractAt, scopeProblem.message, scopeProblem.suggestion));
   }
   if (diagnostics.some((d) => d.severity === 'error')) return fail(outDir);
 
@@ -923,6 +927,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
       messages: Object.fromEntries(Object.keys(contractMessages).map((key, index) => [key, index])),
       // Sprint 12 (SEC-S12): who may load the view (checked before every load).
       load: (contract[id] as { load?: { roles?: readonly string[]; public?: true } } | undefined)?.load ?? null,
+      ...(contract[id]?.lockScope !== undefined ? { lockScope: contract[id]?.lockScope } : {}),
       // Every state path of the view (dynamic surfaces may bind any of them; luxel check scans them).
       paths: Object.fromEntries(statePaths(contract[id]?.state ?? {})),
     };

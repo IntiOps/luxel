@@ -109,8 +109,9 @@ the scope gets the same answer as an id that does not exist. See
 
 - A write claims its event id in the same transaction as its effect: a retried or duplicated event gets
   the stored answer, never a second effect.
-- A write locks what it changes and compares its version with the one the person saw; a newer version
-  refuses the event with `STATE_CONFLICT`.
+- Every write is compared with the current version in its transaction, under the lock scope its view declares
+  (`lockScope`, required since 0.2.0-beta.1, ADR-068), and every applied write moves that version: a write sent at
+  any other is refused with `STATE_CONFLICT`. A read is never refused for its version.
 
 ## A closed grammar: no HTML travels
 
@@ -261,7 +262,7 @@ not "no leaks".
   id and store key, whatever its letters) or of 32+ with 2 digits or 4 capitals: that refusal becomes the
   generic 500; its code, recovery and numbers must be the protocol's (else the same 500). A short custom
   session id of another request is not detected (known gap). Start failures print `startFailure(error)`: a
-  `HostStartError`'s text, else a code and a reference.
+  [start-up code](reference/start-up-codes.md) and parameters from closed sets, never a value.
 - **It is not certified or conformant with WCAG or OWASP**, and it is not "production ready" by claim:
   nothing in the project proves it. Treat the [deploy checklist](../production.md) as a checklist, not
   a guarantee.

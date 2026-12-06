@@ -90,6 +90,7 @@ Rules for both formats:
 | `LUXEL-W001` | `canvas-missing-slot` | warning | A zone has no slot in the Canvas layout (Luxel Visual will not paint it) | Add the slot |
 | `LUXEL-W002` | `not-verifiable-statically` | warning | `luxel check`: a policy needs a measurement (`initialTransferKiB`, `scalability`); the check reports it as NOT VERIFIABLE STATICALLY with any static lower bound | Measure it (examples/bench, a load test) |
 | `LUXEL-W003` | `critical-css-over-limit` | warning | Sprint 8: a page's CSS is above the 4 096 B inline limit and even its first-paint part (critical CSS) is above it, so the whole CSS is linked and blocks the paint | Trim the rules the template uses, or split the view |
+| `LUXEL-E067` | `write-without-lock-scope` | error | 0.2.0-beta.1 (PENTEST-1 P4, ADR-068): a view has a write event (an event whose policy is not `effect: 'read'`) and declares no `lockScope`, or declares one other than `'view'` or `'user'`; there is no default. `luxel build` reports it on the contract, `luxel check` on `.luxel/events.json`; luxel-host refuses the same at start (`LUXEL-S048`) | `lockScope: 'user'` when the view shows the signed-in user's own state, `'view'` when its users share it: in `server/contract.ts`, or `s.define({ lockScope })` in a screen |
 
 ## luxel check
 

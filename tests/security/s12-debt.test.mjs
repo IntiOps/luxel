@@ -15,7 +15,7 @@ const alice = { id: 's-a', userId: 'u-a', csrfToken: 'c', roles: ['user'] };
 const manifest = { viewId: 'v', zones: [{ zoneId: 'out', kind: 'text' }], events: [] };
 
 function adapterWith(events) {
-  const contract = { v: { zones: { out: { bind: 'v.out', kind: 'text' } }, events: Object.fromEntries(Object.entries(events).map(([n, e]) => [n, { fields: [], policy: e.policy }])), messages: {} } };
+  const contract = { v: { lockScope: 'user', zones: { out: { bind: 'v.out', kind: 'text' } }, events: Object.fromEntries(Object.entries(events).map(([n, e]) => [n, { fields: [], policy: e.policy }])), messages: {} } };
   const definitions = [defineLoad(viewRef('v'), async (ctx) => ctx.snapshot(1, { 'v.out': 'x' })), ...Object.entries(events).map(([n, e]) => defineEvent(eventRef('v', n), e.handler))];
   return createAdapterFactory({ contract, definitions, store: createMemoryEventStore(), formatMoney: String, manifest: () => manifest, isPublic: () => false }).adapters[0];
 }
@@ -338,14 +338,22 @@ test('provenance: the installed production dependencies are signed file by file;
     assert.match(start(), /luxel-host: serving/, 'the signed build starts');
     assert.equal(run(['verify'], { LUXEL_PROVENANCE_KEYS: provenanceKeys }).status, 0, 'luxel verify agrees');
     writeFileSync(join(nm, 'fake-dep', 'index.js'), 'module.exports = 2; // tampered\n');
-    assert.match(start(), /provenance: dependency file changed: fake-dep@1\.0\.0\/index\.js/);
-    assert.notEqual(run(['verify'], { LUXEL_PROVENANCE_KEYS: provenanceKeys }).status, 0);
+    // B1: the host prints the code and a count; luxel verify names the file.
+    const verified = () => {
+      const result = run(['verify'], { LUXEL_PROVENANCE_KEYS: provenanceKeys });
+      assert.equal(result.status, 1, result.stderr);
+      return result.stderr;
+    };
+    assert.match(start(), /not starting: LUXEL-S062 \(provenance-dependencies\) count=1; see /);
+    assert.match(verified(), /dependency file changed: fake-dep@1\.0\.0\/index\.js/);
     writeFileSync(join(nm, 'fake-dep', 'index.js'), 'module.exports = 1;\n');
     writeFileSync(join(nm, 'fake-dep', 'extra.js'), 'require("child_process");\n');
-    assert.match(start(), /provenance: dependency file added: fake-dep@1\.0\.0\/extra\.js/);
+    assert.match(start(), /not starting: LUXEL-S062 \(provenance-dependencies\) count=1; see /);
+    assert.match(verified(), /dependency file added: fake-dep@1\.0\.0\/extra\.js/);
     rmSync(join(nm, 'fake-dep', 'extra.js'));
     rmSync(join(nm, 'fake-dep', 'index.js'));
-    assert.match(start(), /provenance: dependency file missing: fake-dep@1\.0\.0\/index\.js/);
+    assert.match(start(), /not starting: LUXEL-S062 \(provenance-dependencies\) count=1; see /);
+    assert.match(verified(), /dependency file missing: fake-dep@1\.0\.0\/index\.js/);
   } finally {
     copy.remove();
   }

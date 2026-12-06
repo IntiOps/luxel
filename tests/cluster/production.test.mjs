@@ -70,20 +70,20 @@ const refresh = (origin, cookie, p) => {
 test('H-PROD-CONFIG: production refuses to start unsafe, with a clear reason and no secret', async () => {
   const secretUrl = `postgres://luxel:${'S3cr3t'.repeat(4)}@127.0.0.1:54329/luxel`;
   const cases = {
-    'no LUXEL_VIEW_KEYS': { env: { ...BASE, DATABASE_URL: secretUrl, LUXEL_ENV: 'production' }, reason: /LUXEL_VIEW_KEYS is required in production/ },
-    '3 nodes, sessions in memory': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_NODES: '3' }, reason: /LUXEL_NODES=3 with the "memory" session store/ },
-    '3 nodes, shared sessions, rate limit in memory': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_NODES: '3', LUXEL_SESSION_STORE: 'postgres' }, reason: /shared rate limiter/ },
-    'a view key too short': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: `k1:${Buffer.from('short-secret-value').toString('base64')}` }, reason: /must be at least 32 bytes/ },
-    'an invalid setting': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_STREAM: '2' }, reason: /LUXEL_STREAM must be one of 0, 1/ },
-    'a measurement override in production': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_STREAM: '1' }, reason: /LUXEL_STREAM is a measurement override/ },
+    'no LUXEL_VIEW_KEYS': { env: { ...BASE, DATABASE_URL: secretUrl, LUXEL_ENV: 'production' }, reason: /LUXEL-S002 \(env-required-in-production\) var=LUXEL_VIEW_KEYS/ },
+    '3 nodes, sessions in memory': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_NODES: '3' }, reason: /LUXEL-S004 \(nodes-need-shared-binding\) binding=sessionStore store=memory/ },
+    '3 nodes, shared sessions, rate limit in memory': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_NODES: '3', LUXEL_SESSION_STORE: 'postgres' }, reason: /LUXEL-S004 \(nodes-need-shared-binding\) binding=rateLimiter/ },
+    'a view key too short': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: `k1:${Buffer.from('short-secret-value').toString('base64')}` }, reason: /LUXEL-S005 \(view-keys-invalid\)/ },
+    'an invalid setting': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_STREAM: '2' }, reason: /LUXEL-S001 \(env-invalid\) var=LUXEL_STREAM/ },
+    'a measurement override in production': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_STREAM: '1' }, reason: /LUXEL-S003 \(env-not-for-production\) var=LUXEL_STREAM/ },
   };
   // An invalid config file (an unknown field), with a secret in another field.
   const dir = mkdtempSync(join(tmpdir(), 'luxel-badconfig-'));
   const config = JSON.parse(readFileSync(join(EXAMPLES, '03-luxel', 'luxel.config.json'), 'utf8'));
   const bad = join(dir, 'luxel.config.json');
   writeFileSync(bad, JSON.stringify({ ...config, secretToken: 'TOPSECRET-value-123', bindings: join(EXAMPLES, '03-luxel', config.bindings) }));
-  cases['an unknown config field'] = { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1 }, reason: /invalid configuration: config: unknown field "secretToken"/, args: [CLI[0], bad] };
-  const secrets = [K1.split(':')[1], 'S3cr3t', 'TOPSECRET-value-123', 'short-secret-value', Buffer.from('short-secret-value').toString('base64')];
+  cases['an unknown config field'] = { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1 }, reason: /LUXEL-S011 \(config-invalid\)/, args: [CLI[0], bad] };
+  const secrets = [K1.split(':')[1], 'S3cr3t', 'TOPSECRET-value-123', 'secretToken', 'short-secret-value', Buffer.from('short-secret-value').toString('base64')];
   results.refusals = {};
   for (const [name, c] of Object.entries(cases)) {
     const r = await run(c.env, c.args ? { args: c.args } : {});

@@ -297,6 +297,7 @@ const adv = () => ((globalThis as any).__adv ??= {}) as any;
 const tokenOf = (ctx: any) => ctx.session.identity?.token ?? 'no-identity';
 export default s.define({
   route: { loginView: login },
+  lockScope: 'user',
   load: s.load(allow(['user']), async (ctx: any) => {
     const a = adv();
     if (a.load) await a.load(ctx);
@@ -387,6 +388,7 @@ const s = screen({ state: {} });
 const adv = () => ((globalThis as any).__adv ??= {}) as any;
 export default s.define({
   load: s.staticLoad(),
+  lockScope: 'view',
   events: {
     sign: s.event({ policy: anyone({ effect: 'write' }), inputs: { name: input({ maxLength: 40, required: true }) } }, async ({ name }: any, ctx: any) => {
       const a = adv();

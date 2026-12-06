@@ -21,6 +21,8 @@ const s = screen({
 
 export default s.define({
   route: { loginView: login },
+  // Required with a write event: each user's own contacts ('view' for shared state). server.md, "The lock scope".
+  lockScope: 'user',
   load: s.load(allow(['user']), async (ctx) => ctx.snapshot(1, await contacts.page(ctx.session.userId))),
   events: {
     add: s.event({ policy: allow(['user']), inputs: { name: input({ maxLength: 60, required: true }) } }, async ({ name }, ctx) => {

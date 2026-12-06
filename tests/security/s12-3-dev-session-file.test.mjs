@@ -23,7 +23,7 @@ test('luxel-host does not start with LUXEL_DEV_SESSION_FILE set (development, pr
         env: { ...process.env, PORT: '0', LUXEL_VIEW_KEYS: `t:${randomBytes(32).toString('base64')}`, LUXEL_DEV_SESSION_FILE: file, ...(env ? { LUXEL_ENV: env } : { LUXEL_ENV: '' }) },
       });
       assert.equal(result.status, 1, `LUXEL_ENV=${env}: exit 1 (stdout: ${result.stdout}; stderr: ${result.stderr})`);
-      assert.match(result.stderr, /not starting: LUXEL_DEV_SESSION_FILE is set/);
+      assert.match(result.stderr, /not starting: LUXEL-S006 \(dev-session-file-set\); see /);
       assert.equal(existsSync(file), false);
     }
   } finally {

@@ -15,7 +15,8 @@ ADR-041); Sprint 10 (ADR-046: static public views, the `Avt` header). This is a 
       another key, and any build file or served byte that differs from the signed provenance. Keep
       the build digest `luxel sign` prints: it names the build in logs and revocations.
 - [ ] **`LUXEL_ENV=production`.** With it, the host refuses to start (exit 1, a line
-      `luxel-host: not starting: <reason>` that names the problem and never a value) when:
+      `luxel-host: not starting: <code> …`, a [start-up code](guide/reference/start-up-codes.md) that names the
+      problem and never a value) when:
   - `LUXEL_VIEW_KEYS` is missing (no key is ever generated at start-up; only `luxel dev` does);
   - `LUXEL_PROVENANCE_KEYS` is missing, the provenance does not verify, a file differs from it, or
     the build is revoked (`provenance: …`, `this build is revoked`);

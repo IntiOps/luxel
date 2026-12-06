@@ -49,10 +49,13 @@ This guide is for React and Next.js developers who have never seen Luxel.
   refuses at startup (`LUXEL-M001`, `LUXEL-M002`).
 - [Upgrading to 0.2.0-alpha.1](upgrading-0.2.0-alpha.1.md): what changes from 0.1.0-beta.2 (gateway
   identity, the support matrix, allowlist logging) and the known gaps of the alpha.
+- [Upgrading to 0.2.0-beta.1](upgrading-0.2.0-beta.1.md) from 0.2.0-alpha.1: breaking changes first, the
+  PostgreSQL session sweep and rolling upgrades, start-up codes, versions on writes.
 
 ## Reference
 
 - [API reference](reference/api.md), generated from the types.
+- [Start-up codes](reference/start-up-codes.md): every code luxel-host prints when it refuses to start.
 - [Typical React mistakes](react-mistakes.md): the mistakes a React developer makes in Luxel, each
   with its diagnostic.
 - [Diagnostic catalog](../../packages/compiler/DIAGNOSTICS.md): every `LUXEL-E…` and `LUXEL-W…` code.
@@ -61,7 +64,7 @@ This guide is for React and Next.js developers who have never seen Luxel.
 
 ## Status
 
-Luxel is a research framework. Its current release is a beta (0.1.0-beta.2), with no external
+Luxel is a research framework. Its current release is a beta (0.2.0-beta.1), with no external
 security review. Install it from npm with `npm create luxel@beta`, or from tarballs you pack locally
 from a checkout (see [Getting started](getting-started.md)). Nothing in this guide claims that Luxel is production ready,
 or WCAG or OWASP conformant.

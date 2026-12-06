@@ -437,6 +437,8 @@ export interface ScreenDeclaration {
   readonly messages: MessagesDecl;
   readonly route: RouteSpec;
   readonly load: LoadDecl;
+  /** P4 (ADR-068): what the screen's stateVersion represents (`'user'`: the user's own state; `'view'`: shared). Required with a write event (LUXEL-E067). */
+  readonly lockScope?: 'view' | 'user';
   readonly events: Readonly<Record<string, EventDecl>>;
   /** Runs at build time only, with the accessors; returns the view's elements. */
   readonly view: () => unknown;
@@ -462,7 +464,7 @@ export interface ScreenBuilder<S extends StateTree, M extends MessagesDecl> {
     options?: EventOptions<I>,
   ): EventDecl<I>;
   /** The screen: its route, load, events and view. `export default` it from `<id>.screen.tsx`. */
-  define<const E extends Readonly<Record<string, EventDecl>>>(parts: { route?: RouteSpec; load: LoadDecl; events?: E; view: (helpers: ViewHelpers<S, E>) => unknown }): ScreenDeclaration;
+  define<const E extends Readonly<Record<string, EventDecl>>>(parts: { route?: RouteSpec; load: LoadDecl; lockScope?: 'view' | 'user'; events?: E; view: (helpers: ViewHelpers<S, E>) => unknown }): ScreenDeclaration;
 }
 
 /** Declares a screen's schema: its state and its messages. Data only; handlers and the view come with `define`. */
@@ -493,6 +495,7 @@ export function screen<const S extends StateTree, const M extends MessagesDecl =
         messages,
         route: parts.route ?? {},
         load: parts.load,
+        ...(parts.lockScope !== undefined ? { lockScope: parts.lockScope } : {}),
         events,
         view: () => parts.view(helpers as never),
         wire: Object.freeze(wire),

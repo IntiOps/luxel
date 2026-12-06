@@ -130,7 +130,11 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
        -- Sprint 12.6, E6: for a session opened with a delivery deadline, when purgeExpired deletes it if it was not read
        -- since its confirmation by then (the deadline plus unusedMs); NULL from that read on, for a tombstone, and for
        -- every other row (also those written before the column existed: they end at their ordinary expiry).
-       ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS unused_until bigint;`,
+       ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS unused_until bigint;
+       -- 0.2.0-beta.1 (B4, ADR-065 §25): for a provisional session, when purgeExpired may delete it while it is still
+       -- unconfirmed: its deadline plus twice the opening host's clock margin. Only read while pending_until is set.
+       -- NULL for every row written before the column existed (purgeExpired then waits for unused_until).
+       ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS pending_purge_at bigint;`,
     ).catch((error) => {
       ready = null;
       throw error;
@@ -164,6 +168,11 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
     // delivers the session only if the confirmation's answer and its final read are both back before it (its own
     // clock), and no host within the margin sweeps the row before that host's clock has passed it.
     const unusedUntil = pendingUntil === null ? null : pendingUntil + 2 * (chosen?.clockMarginMs ?? 0) + unusedMs;
+    // 0.2.0-beta.1 (B4, ADR-065 §25): the same allowance for a provisional row that is still unconfirmed. The opener
+    // confirms only before `pendingUntil` by its own clock (unchanged: a confirmation after it is refused); the sweep
+    // takes the unconfirmed row only once the sweeping host's clock has passed this, by when every host proven within
+    // the margin (the opener included) has passed `pendingUntil`.
+    const pendingPurgeAt = pendingUntil === null ? null : pendingUntil + 2 * (chosen?.clockMarginMs ?? 0);
     const p = await db();
     // One statement: the previous session is gone in the same instant the new one exists.
     // S1l (ADR-065 §17): with `revocationEpoch`, the insert happens only if the user's counter row still holds that
@@ -175,10 +184,10 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
     const result = await p
       .query(
       `WITH gone AS (DELETE FROM ${table} WHERE id_hash = $7)
-       INSERT INTO ${table} (id_hash, user_id, roles, display_name, created_at, expires_at, identity_key, pending_until, unused_until)
-       SELECT $1, $2, $3, $4, $5, $6, $8, $10::bigint, $11::bigint
+       INSERT INTO ${table} (id_hash, user_id, roles, display_name, created_at, expires_at, identity_key, pending_until, unused_until, pending_purge_at)
+       SELECT $1, $2, $3, $4, $5, $6, $8, $10::bigint, $11::bigint, $12::bigint
        WHERE $9::bigint IS NULL OR EXISTS (SELECT 1 FROM ${table}_revocation WHERE user_id = $2 AND epoch = $9::bigint FOR SHARE)`,
-      [hashSessionId(id), principal?.userId ?? null, principal?.roles ? [...principal.roles] : null, principal?.displayName ?? null, createdAt, kept.expiresAt, replaced ?? '', principal?.identityKey ?? null, condition ?? null, pendingUntil, unusedUntil],
+      [hashSessionId(id), principal?.userId ?? null, principal?.roles ? [...principal.roles] : null, principal?.displayName ?? null, createdAt, kept.expiresAt, replaced ?? '', principal?.identityKey ?? null, condition ?? null, pendingUntil, unusedUntil, pendingPurgeAt],
       )
       .catch((error: unknown) => {
         if ((error as { code?: unknown } | null)?.code === '23505') throw new Error('session store: that session id is already open or was abandoned');
@@ -307,7 +316,17 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
       // ADR-065 §24: and the provisional sessions whose confirmation never came (a tombstone has no deadline). E6: and
       // the sessions opened for a request and never read since their confirmation, past their bound (the confirmed
       // orphan).
-      const result = await p.query(`DELETE FROM ${table} WHERE expires_at <= $1 OR pending_until <= $1 OR unused_until <= $1`, [cutoff]);
+      // 0.2.0-beta.1 (B4, ADR-065 §25): a provisional row is judged by its purge deadline (its deadline plus twice the
+      // opener's margin), never by the deadline itself, which is the opener's confirmation cutoff by the opener's
+      // clock: a sweeping host whose clock runs ahead within the margin must not take a row its opener can still
+      // confirm. `pending_until IS NOT NULL` keeps a confirmed row out of this clause whoever confirmed it (a host
+      // that does not clear pending_purge_at included). A row written before pending_purge_at existed falls back to its
+      // unused mark, which 0.2.0-alpha.1 already set to its deadline plus twice the margin plus unusedMs (later, so as
+      // safe), and to its deadline only when it has neither.
+      const result = await p.query(
+        `DELETE FROM ${table} WHERE expires_at <= $1 OR (pending_until IS NOT NULL AND COALESCE(pending_purge_at, unused_until, pending_until) <= $1) OR unused_until <= $1`,
+        [cutoff],
+      );
       // S1m (ADR-065 §18): counters of users with no session left, untouched for 10 minutes. Safe for the race guarantee:
       // a removed row's value never comes back (the sequence), so an open that read it is refused, never admitted.
       await p.query(`DELETE FROM ${table}_revocation r WHERE r.touched_at <= $1 AND NOT EXISTS (SELECT 1 FROM ${table} s WHERE s.user_id = r.user_id)`, [cutoff - 600_000]);

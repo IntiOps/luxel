@@ -153,7 +153,7 @@ test('H-PROVENANCE: the host does not start with a changed, removed or added bui
       const run = startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance });
       results.cases[name] = run.out.trim().split('\n').pop();
       assert.equal(run.started, false, name);
-      assert.match(run.out, /not starting: provenance: /, name);
+      assert.match(run.out, /not starting: LUXEL-S061 \(provenance-build-files\) count=1; see /, name);
     } finally {
       app.remove();
     }
@@ -167,7 +167,8 @@ test('H-PROVENANCE: a static page that fills differently at start-up stops the h
     const run = startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance, LUXEL_TEST_NOTICE: 'Changed after signing.' });
     results.cases['static page changed'] = run.out.trim().split('\n').pop();
     assert.equal(run.started, false);
-    assert.match(run.out, /served file changed: static:dom\/login/);
+    assert.match(run.out, /not starting: LUXEL-S063 \(provenance-served-files\) count=1; see /);
+    assert.match(cli(app.dir, ['verify'], { LUXEL_PROVENANCE_KEYS: pair.provenance, LUXEL_TEST_NOTICE: 'Changed after signing.' }).stderr, /served file changed: static:dom\/login/);
     assert.doesNotMatch(run.out, /build file/);
   } finally {
     app.remove();
@@ -177,24 +178,31 @@ test('H-PROVENANCE: a static page that fills differently at start-up stops the h
 test('H-PROVENANCE: another key, an edited provenance, no provenance or no key → the host does not start', () => {
   const app = noticeApp();
   try {
-    assert.equal(startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance }).out.includes('has no signed provenance'), true, 'unsigned');
+    // B1: the host prints LUXEL-S060; luxel verify names the reason.
+    const S060 = /not starting: LUXEL-S060 \(provenance-signature\); see /;
+    const verified = (keys) => cli(app.dir, ['verify'], { LUXEL_PROVENANCE_KEYS: keys }).stderr;
+    assert.match(startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance }).out, S060, 'unsigned');
+    assert.equal(verified(pair.provenance).includes('has no signed provenance'), true, 'unsigned');
     assert.equal(cli(app.dir, ['sign'], { LUXEL_SIGNING_KEY: pair.signing }).status, 0);
     const other = keys();
     const wrongKey = startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: other.provenance });
     assert.equal(wrongKey.started, false);
-    assert.match(wrongKey.out, /not in LUXEL_PROVENANCE_KEYS/);
+    assert.match(wrongKey.out, S060);
+    assert.match(verified(other.provenance), /not in LUXEL_PROVENANCE_KEYS/);
     const noKey = startsInProduction(app.dir, {});
     assert.equal(noKey.started, false);
-    assert.match(noKey.out, /LUXEL_PROVENANCE_KEYS is required in production/);
+    assert.match(noKey.out, /LUXEL-S002 \(env-required-in-production\) var=LUXEL_PROVENANCE_KEYS/);
     // Same key id, another key: the signature does not verify.
     const sameKid = `${pair.provenance.split(':')[0]}:${other.provenance.split(':')[1]}`;
-    assert.match(startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: sameKid }).out, /signature does not verify/);
+    assert.match(startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: sameKid }).out, S060);
+    assert.match(verified(sameKid), /signature does not verify/);
     // An edited provenance (a file's hash replaced to match a tampered file) fails the signature.
     const path = join(app.dir, '.luxel', 'provenance.json');
     writeFileSync(path, readFileSync(path, 'utf8').replace('"format":"luxel-provenance/1"', '"format":"luxel-provenance/1" '));
     const edited = startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance });
     assert.equal(edited.started, false);
-    assert.match(edited.out, /signature does not verify/);
+    assert.match(edited.out, S060);
+    assert.match(verified(pair.provenance), /signature does not verify/);
     results.cases.keys = 'unsigned, wrong key, no key, same kid with another key, edited provenance: refused';
   } finally {
     app.remove();
@@ -313,7 +321,7 @@ test('H-PROVENANCE: a revoked build stops accepting its view and form tokens on 
     // A revoked build does not start again.
     const again = startsInProduction(app.dir, { DATABASE_URL, LUXEL_NODES: '3', LUXEL_PROVENANCE_KEYS: pair.provenance });
     assert.equal(again.started, false);
-    assert.match(again.out, /this build is revoked/);
+    assert.match(again.out, /not starting: LUXEL-S064 \(build-revoked\); see /);
   } finally {
     for (const c of children) c.kill();
     await admin.query(`DROP SCHEMA IF EXISTS ${app.schema} CASCADE`).catch(() => {});

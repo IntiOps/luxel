@@ -7,9 +7,78 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
-## [0.2.0-alpha.1] - unreleased
+## [0.2.0-beta.1] - 2026-12-06
 
-An **alpha**, published under the npm dist-tag `alpha`; `latest` stays `0.1.0-beta.2`. Install it with
+This prerelease uses the npm `beta` dist-tag. The `latest` tag stays at `0.1.0-beta.1`.
+See the [release notes](docs/release/notes-0.2.0-beta.1.md) and
+[upgrade guide](docs/guide/upgrading-0.2.0-beta.1.md).
+
+Install it with `npm create luxel@beta`; it builds on 0.2.0-alpha.1, and the `alpha` tag stays at `0.2.0-alpha.1`.
+The authoring API is still a draft and an external security review is still pending. There is one release line from
+now on, 0.2.0: the 0.1.x line is frozen (no 0.1.0-beta.3, no 0.1.0 stable) and what was planned for 0.1.0-beta.3
+moves into 0.2.0. "0.2.0 stable" means the former v0.1 closing criteria.
+
+### Changed (breaking)
+
+- **Security, breaking (P4, ADR-068).** Every write event is compared with the current version in its transaction,
+  before its handler, under the lock scope its view declares (`lockScope: 'user'` or `'view'`, required for every view
+  with a write event, no default). Any other version is `STATE_CONFLICT` (409, `refresh`): nothing changes, the
+  runtime reloads state and the person sends again. A missing or invalid version is `VALIDATION` (400). Every applied
+  write moves the version.
+- Fail closed: `LUXEL-E067` at `luxel build` and `luxel check` when a view with a write event has no valid
+  `lockScope`, `LUXEL-S048` at luxel-host start, and `LUXEL-S047` when a custom event store lacks `lockScopes`,
+  `lockScope(tx, scope)`, `discardEffects(tx, work)` or `appliedVersion(tx, scope, version?)`
+  (`createMemoryEventStore` has them). Writes use READ COMMITTED. `LUXEL-S049` is raised at request time in a view
+  that mixes writes with and without `lock`, when a write does not raise the version.
+- Upgrade steps, in the [upgrade guide](docs/guide/upgrading-0.2.0-beta.1.md): declare `lockScope` on every view with
+  a write event (`'view'` when unsure); custom stores add the four members; scripts and tests that post events send
+  the version they last read; give every write of a view a `lock` or none, and make the load of a view with a write
+  without `lock` not write (the check runs it READ ONLY, and loads using `SELECT ... FOR UPDATE`/`SHARE` are refused
+  too). `ctx.version` in such a write no longer sets the answer's version. A static view's writes at the page version
+  are all applied in turn.
+
+### Changed
+
+- A failed start (`luxel-host`, `luxel-host --check`, `startHost`, `luxel dev`) prints a stable code (for example
+  `LUXEL-S011 (config-invalid)`) with parameters from closed sets, plus a pointer to the
+  [start-up codes](docs/guide/reference/start-up-codes.md) reference page; it never prints a diagnostic's text, a
+  configured value or a file path. The code and parameters are on `HostStartError.code` and `HostStartError.params`.
+  Scripts or alerts that matched the old start-up text must match the code instead. Finer codes and parameters are
+  planned for 0.2.0-beta.2.
+- `luxel verify` checks a build's signature, files and dependencies before importing its bindings.
+- Release tooling: the public export now records the scanned package tarballs (no user-facing change).
+
+### Fixed
+
+- PostgreSQL session store (B4, ADR-065 §25): an unconfirmed provisional session is swept only once the sweeping
+  host's clock has passed its deadline plus twice the opener's clock margin (new column `pending_purge_at`, added in
+  place by the store's schema step; rows written by 0.2.0-alpha.1 fall back to their unused mark). Rolling upgrade:
+  alpha.1 sweepers still use the original cutoff, so run `purgeExpired()` only on beta.1 hosts, with the same
+  `LUXEL_OPEN_CLOCK_MARGIN_MS`.
+
+### Known limitations
+
+Planned for 0.2.0-beta.2 unless noted; see `GAPS.md`.
+
+- App and adapter refusals (B2): free-text refusal messages can reveal request-specific identifiers. Mitigation: use
+  fixed refusal messages without request data. Planned: codes for app and adapter refusals.
+- PostgreSQL final session read with gateway identity (B3): a stalled final read can delay sign-in past the delivery
+  cutoff. Mitigation: configure PostgreSQL client query timeouts and monitor session-read latency. Planned: bound the
+  read.
+- P4: in a view that mixes writes with and without `lock`, one applied write that does not raise the version makes
+  later writes fail with `LUXEL-S049` (mitigation: give every write of a view a `lock`, or none); the per-scope
+  applied-version rows are never swept and grow with sessions on `'user'`-scope views; with `lock`, a write that does
+  not move its locked row is not detected; the framework cannot verify a custom store's contract. See the
+  [upgrade guide](docs/guide/upgrading-0.2.0-beta.1.md).
+- B1: a `views` export that is not iterable is treated as empty instead of refusing to start, and a successful start
+  still prints view-key ids and the port.
+- Moved to 0.2.0-beta.2: design tokens and themes (C9), View Transitions (C10), the remaining small fixes (state value
+  checks, request-body limit plan, exposure-gap triage) and the event store follow-ups. Deferred with no target:
+  `luxel deploy init` and `luxel doctor`.
+
+## [0.2.0-alpha.1] - 2026-12-05
+
+An **alpha**, published under the npm dist-tag `alpha`. The `latest` tag stays at `0.1.0-beta.1`. Install it with
 `npm create luxel@alpha`. No external security review, not "production ready", no WCAG or OWASP conformance
 claimed; the authoring API (ADR-061) is still a draft. Upgrade guide:
 [Upgrading to 0.2.0-alpha.1](docs/guide/upgrading-0.2.0-alpha.1.md). Release notes:
@@ -298,6 +367,7 @@ OWASP conformance is claimed. Install it with `npm create luxel@beta`. Luxel is 
 - See `docs/security/threat-model.md` for what Luxel protects and what it does not, and
   `docs/security/CHANGELOG.md` for every issue found and fixed before this release.
 
-[Unreleased]: https://github.com/IntiOps/luxel/compare/v0.1.0-beta.2...HEAD
+[Unreleased]: https://github.com/IntiOps/luxel/compare/v0.2.0-beta.1...HEAD
+[0.2.0-beta.1]: https://github.com/IntiOps/luxel/compare/v0.2.0-alpha.1...v0.2.0-beta.1
 [0.1.0-beta.2]: https://github.com/IntiOps/luxel/compare/v0.1.0-beta.1...v0.1.0-beta.2
 [0.1.0-beta.1]: https://github.com/IntiOps/luxel/releases/tag/v0.1.0-beta.1

@@ -6,8 +6,7 @@ allowlist logging and the items E1 (trusted proxies), E4 (clock margin check), E
 this release.
 
 0.2.0-alpha.1 is an alpha: no external security review, not "production ready". It is published under the
-`alpha` dist-tag; `latest` stays 0.1.0-beta.2 (`.github/workflows/release.yml` derives the dist-tag `alpha` from the
-version).
+`alpha` dist-tag. The `latest` tag stays at `0.1.0-beta.1`.
 
 ## Do these first (breaking or refused changes)
 
@@ -212,6 +211,9 @@ New store option: `unusedMs` on the memory and PostgreSQL session stores (above)
 8. Review your log parsers and alerts for the allowlist logging change.
 
 ## Known gaps in this release
+
+See the [beta.1 release notes](../release/notes-0.2.0-beta.1.md#known-limitations) for what shipped and
+what moved to beta.2.
 
 - Redaction scope (owner decision (a)): text an app or adapter deliberately puts in its own refusal messages is not
   filtered, unless it holds a protected value (session id, store key, bearer JWT, session cookie value). Such a

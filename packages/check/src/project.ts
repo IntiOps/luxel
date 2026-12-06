@@ -15,7 +15,8 @@ import { checkProjectionTemplate, linkTargets, logoutZones } from './markup.js';
 import { modulesFor, type RuntimeShipment, type VariantSettings } from './layout.js';
 import { COMPONENT_OF_KIND, DATA_CLASS_RANK, DEFAULT_POLICIES, POLICY_KINDS, type Policies, type PolicyResult } from './policies.js';
 import { checkReadHandlers, checkSignInLimits, checkStaticLoads, eventRefs, viewRefs } from './read-check.js';
-import { linkProblems, type RouteDecl, routeTable } from './routes.js';
+import { lockScopeProblem } from './lock-scope.js';
+import { linkProblems, type RouteDecl, routeProblemCode, routeTable } from './routes.js';
 
 export interface ProjectReport {
   ok: boolean;
@@ -56,7 +57,7 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
 
   /* ── the route table (Sprint 12.3, C5): the function the host starts with, on the built configuration ── */
   const routes = routeTable(config);
-  for (const problem of routes.problems) report(problem.kind === 'collision' ? 'LUXEL-E065' : problem.kind === 'home' ? 'LUXEL-E024' : 'LUXEL-E064', 'luxel.config.json', problem.message, `${problem.suggestion} Then rebuild with luxel build.`);
+  for (const problem of routes.problems) report(routeProblemCode(problem), 'luxel.config.json', problem.message, `${problem.suggestion} Then rebuild with luxel build.`);
 
   /* ── manifests and the server-only contract ── */
   const manifests = new Map<string, { file: string; manifest: StaticManifest }>();
@@ -99,6 +100,11 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
   }
   const contractFile = join(dir, '.luxel', 'events.json');
   const contract = existsSync(contractFile) ? (JSON.parse(readFileSync(contractFile, 'utf8')) as { views: Record<string, { zones: Record<string, { bind?: string; page?: unknown; maxItems?: unknown }>; paths?: Record<string, string> }> }).views : {};
+  // P4 (ADR-068): every view with a write event declares its lock scope (luxel build's rule, on what the host loads).
+  for (const [viewId, view] of Object.entries(contract)) {
+    const problem = lockScopeProblem(viewId, view as { events?: unknown; lockScope?: unknown }, (event) => (event as { policy?: { effect?: unknown } | null } | null)?.policy?.effect);
+    if (problem) report('LUXEL-E067', '.luxel/events.json', problem.message, problem.suggestion);
+  }
   // Sprint 11 (SEC-READ, ADR-050): the read events' handlers in the built bundle must not write
   // (the same rule as luxel build, LUXEL-E055, on what will run).
   const bundle = join(dir, '.luxel', 'events.mjs');

@@ -2,6 +2,14 @@
 
 Every defect found, its root cause and the test that keeps it from coming back. Newest first.
 
+## 0.2.0-beta.1 gate (2026-12-05)
+
+### Found and fixed
+
+| Id | What | Root cause | Fix | Test |
+|---|---|---|---|---|
+| PENTEST-1 P4 | Reported by the owner's frontend pentest of a development deployment: a write event accepted an old stateVersion. Reproduced on `claude/beta1` (25c52a04): the create-luxel template's add and remove at a stale version answered 200 and changed the contacts; with PostgreSQL, two concurrent writes at one version both committed. Present in 0.2.0-alpha.1 for every write without `lock`. Found by the blind reviews of the fix: two users writing one shared row at one version both passed; so did two writes at a version the view's load kept, a write on data read before another write moved the version, and a `lock` write at a version a write without `lock` had used; a refused write's check left what its load wrote, then a sequence value | VSA M-RW-2 was implemented only for events that declared `lock`; then the lock scope was implied; then nothing moved the version a write is compared with | ADR-068: every write is compared with the current version in its transaction, before its handler, under the lock scope its view declares (`lockScope: 'view' \| 'user'`, required), and every applied write moves the version. `STATE_CONFLICT`, `VALIDATION`, `LUXEL-E067`, `LUXEL-S047` to `LUXEL-S049`. Limits in GAPS.md | `tests/security/p4-*.test.mjs` |
+
 ## Sprint 12.6 (2026-12-05)
 
 ### Found and fixed in this sprint

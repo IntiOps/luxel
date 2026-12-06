@@ -15,8 +15,10 @@ const components = [];
 for (const [path, info] of Object.entries(lock.packages)) {
   if (path === '') continue;
   if (path.startsWith('packages/')) {
-    if (!info.name || !info.version) continue;
-    components.push({ type: 'library', name: info.name, version: info.version, purl: purl(info.name, info.version), scope: 'required', properties: [{ name: 'luxel:workspace', value: path }] });
+    if (!info.version) continue;
+    // npm omits the name when it matches the workspace directory, as for create-luxel.
+    const name = info.name ?? path.slice('packages/'.length);
+    components.push({ type: 'library', name, version: info.version, purl: purl(name, info.version), scope: 'required', properties: [{ name: 'luxel:workspace', value: path }] });
     continue;
   }
   if (!path.startsWith('node_modules/') || info.link) continue;
@@ -33,7 +35,7 @@ for (const [path, info] of Object.entries(lock.packages)) {
   });
 }
 const unique = [...new Map(components.map((c) => [`${c.purl}|${c.scope}`, c])).values()].sort((a, b) => (a.purl < b.purl ? -1 : a.purl > b.purl ? 1 : 0));
-const sbom = { bomFormat: 'CycloneDX', specVersion: '1.5', version: 1, metadata: { component: { type: 'framework', name: 'luxel', version: '0.2.0-alpha.1' } }, components: unique };
+const sbom = { bomFormat: 'CycloneDX', specVersion: '1.5', version: 1, metadata: { component: { type: 'framework', name: 'luxel', version: '0.2.0-beta.1' } }, components: unique };
 writeFileSync(out, `${JSON.stringify(sbom, null, 2)}\n`);
 const third = unique.filter((c) => !c.properties);
 console.log(`sbom: ${unique.length} components (${unique.length - third.length} workspace, ${third.filter((c) => c.scope === 'required').length} third-party required, ${third.filter((c) => c.scope === 'optional').length} development)`);

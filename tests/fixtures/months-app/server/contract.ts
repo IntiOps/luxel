@@ -2,6 +2,8 @@ import { collection, defineContract, publicEvent, publicLoad, text } from '@luxe
 
 export default defineContract({
   report: {
+    // One report shared by every visitor: the lock scope of the view's writes (P4, ADR-068).
+    lockScope: 'view',
     load: publicLoad(),
     state: {
       report: {

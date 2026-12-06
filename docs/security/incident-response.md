@@ -49,7 +49,7 @@ A build is named by its **digest**, the SHA-256 of its signed provenance. `luxel
 2. Within one poll (`LUXEL_REVOCATION_POLL_MS`, default 5 s) every node running that build answers
    **503 to everything**, `/healthz` included, so the balancer takes it out. It serves no page, no
    state, no event, and issues no token. It logs `luxel.revoked`.
-3. A revoked build refuses to start again (`not starting: this build is revoked`).
+3. A revoked build refuses to start again (`not starting: LUXEL-S064 (build-revoked)`).
 4. Deploy a fixed build. Its tokens differ from the revoked build's: the build digest is inside
    every token's MAC, so a node of another build also refuses the revoked build's tokens.
 

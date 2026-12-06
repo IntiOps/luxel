@@ -107,6 +107,8 @@ async function send(s, index, { write = false } = {}) {
       body: JSON.stringify([PROTOCOL_VERSION, 'report', index, ...(write ? [eventId] : []), s.state.stateVersion, []]),
     });
     const body = await res.text();
+    // P4 (ADR-068): the page takes the version of each answer (an applied write moves it).
+    if (res.status === 200) s.state.stateVersion = JSON.parse(body)[0];
     if (res.status !== 429) return { status: res.status, body, eventId };
     await new Promise((r) => setTimeout(r, Number(res.headers.get('retry-after') ?? 1) * 1000));
   }
@@ -329,15 +331,19 @@ test('the second load is paid only by an answer that inserts into a list it did 
     assert.equal(answer.status, 200, answer.body);
     return data.loads - before;
   };
+  // PENTEST-1 P4 (ADR-068): a write without `lock` (this app's) also runs the view's load once before its handler (the
+  // stale-version check) and, when its handler sets no version, once after it for the version of its answer; the
+  // load C14 makes for an insert is that second one. Reads are unchanged.
   // No insert at all: a set, a write that sets, a sync that changes nothing.
   assert.equal(await loadsOf({}, EVENT.refresh), 0, 'set');
-  assert.equal(await loadsOf({}, EVENT.save, { write: true }), 0, 'a write that sets');
+  assert.equal(await loadsOf({}, EVENT.save, { write: true }), 2, 'a write that sets: no C14 load (P4: the check, then the version)');
   assert.equal(await loadsOf({ SYNC: 12 }, EVENT.sync), 0, 'sync');
   // Inserts after the list was given whole: counted on the list the answer gave.
   assert.equal(await loadsOf({ SYNC: 12, THEN: '-m12,+x1' }, EVENT.sync), 0, 'sync, then a remove and an insert');
-  // An insert into a list not given: one load, in the event's transaction.
-  assert.equal(await loadsOf({ MONTHS: 11 }, EVENT.add, { write: true }), 1, 'insert');
-  assert.equal(await loadsOf({ MONTHS: 12, DROP: 'm1' }, EVENT.add, { write: true }), 1, 'remove and insert');
+  // An insert into a list not given: one load, in the event's transaction (P4: plus the check before the handler; the
+  // C14 load also gives the answer's version).
+  assert.equal(await loadsOf({ MONTHS: 11 }, EVENT.add, { write: true }), 2, 'insert');
+  assert.equal(await loadsOf({ MONTHS: 12, DROP: 'm1' }, EVENT.add, { write: true }), 2, 'remove and insert');
 });
 
 /* ── the screen form: the same mapping behind ctx.snapshot / a returned state and ctx.update ── */
@@ -351,6 +357,7 @@ const extra: string[] = [];
 const months = () => [...extra.map((id) => ({ id, month: 'Extra', total: '0.00' })), ...NAMES.slice(0, Number(process.env['YEAR_SCREEN_MONTHS'] ?? 12)).map((month, i) => ({ id: \`m\${i}\`, month, total: '0.00' }))];
 const s = screen({ state: { months: collection({ key: 'id', fields: { month: text(), total: text() }, page: false, maxItems: 12 }) } });
 export default s.define({
+  lockScope: 'view',
   load: s.load(anyone(), async (ctx) => ctx.snapshot(1, { months: months() })),
   events: {
     refresh: s.event({ policy: anyone({ effect: 'read' }) }, async (_input, ctx) => ctx.update({ months: months() })),
@@ -424,6 +431,8 @@ test('a screen (the bound left to the accessor): its load, ctx.update and one ct
     process.env.YEAR_SCREEN_MONTHS = '11';
     const added = await add();
     assert.equal(added.status, 200, await added.text());
+    // P4 (ADR-068): the applied insert moved the view's version; the page reloads its state.
+    state.stateVersion = (await (await fetch(`${at}/_luxel/view/year`, { headers: { Cookie: cookie } })).json()).stateVersion;
     const from = logged.length;
     const full = await add();
     refusedAnswer({ status: full.status, body: await full.text() }, 'ctx.insert onto a full list');

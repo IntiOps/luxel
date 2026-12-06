@@ -145,6 +145,9 @@ export interface OpenOptions {
    * several hosts (PostgreSQL) keeps the unused mark of the session (E6) twice this margin longer, so a sweep run with
    * the clock of another host proven within the same margin (up to twice the margin ahead) never takes a session the
    * opening host is still delivering. Ignored by a store whose hosts share one clock (memory). Given by luxel-host.
+   * 0.2.0-beta.1 (B4, ADR-065 §25): the same store also keeps a provisional session that is still unconfirmed until
+   * `pendingUntil` plus twice this margin before its sweep may take it, so a host up to twice the margin ahead never
+   * sweeps a session the opening host can still confirm; the confirmation cutoff stays `pendingUntil` (opener's clock).
    */
   clockMarginMs?: number;
 }

@@ -76,11 +76,12 @@ function fakePg() {
           await gate;
         }
         // ADR-065 §24 (M-OPEN): the tenth value is the deadline of a provisional open (null: an ordinary session).
-        const [hash, userId, roles, displayName, createdAt, expiresAt, replaced, identityKey, condition, pendingUntil] = values;
+        // 0.2.0-beta.1 (B4): the twelfth value is its purge deadline (null: an ordinary session).
+        const [hash, userId, roles, displayName, createdAt, expiresAt, replaced, identityKey, condition, pendingUntil, , pendingPurgeAt] = values;
         if (replaced) sessions.delete(replaced);
         if (condition !== null && condition !== undefined && String(counters.get(userId)?.epoch) !== String(condition)) return { rows: [], rowCount: 0 };
         if (sessions.has(hash)) throw Object.assign(new Error('duplicate key value violates unique constraint'), { code: '23505' });
-        sessions.set(hash, { id_hash: hash, user_id: userId, roles, display_name: displayName, created_at: createdAt, expires_at: expiresAt, identity_key: identityKey, abandoned: false, pending_until: pendingUntil ?? null });
+        sessions.set(hash, { id_hash: hash, user_id: userId, roles, display_name: displayName, created_at: createdAt, expires_at: expiresAt, identity_key: identityKey, abandoned: false, pending_until: pendingUntil ?? null, pending_purge_at: pendingPurgeAt ?? null });
         return { rows: [], rowCount: 1 };
       }
       if (/^INSERT INTO \S+ \(id_hash, user_id, roles, display_name, created_at, expires_at, identity_key, abandoned\) VALUES/.test(sql)) {
@@ -102,14 +103,19 @@ function fakePg() {
         return { rows: [], rowCount: n };
       }
       if (/^DELETE FROM \S+ WHERE id_hash = \$1$/.test(sql)) return { rows: [], rowCount: Number(sessions.delete(values[0])) };
-      if (/^DELETE FROM \S+ WHERE expires_at <= \$1( OR pending_until <= \$1)?( OR unused_until <= \$1)?$/.test(sql)) {
+      const purge = /^DELETE FROM \S+ WHERE expires_at <= \$1( OR pending_until <= \$1)?( OR unused_until <= \$1)?$/.test(sql);
+      // 0.2.0-beta.1 (B4): the purge of 0.2.0-beta.1 judges a provisional row by its purge deadline (its deadline plus
+      // twice the opener's clock margin; for a row without one, its unused mark, then its deadline).
+      const purgeBySkew = /^DELETE FROM \S+ WHERE expires_at <= \$1 OR \(pending_until IS NOT NULL AND COALESCE\(pending_purge_at, unused_until, pending_until\) <= \$1\) OR unused_until <= \$1$/.test(sql);
+      if (purge || purgeBySkew) {
         // ADR-065 §24 (M-OPEN): the purge also removes a provisional session past its deadline (a tombstone has none).
         // Sprint 12.6, E6: and a session opened for a request and never read since its confirmation, past its bound.
         let n = 0;
         for (const [h, r] of sessions) {
           const provisional = r.pending_until !== null && r.pending_until !== undefined;
           const unused = r.unused_until !== null && r.unused_until !== undefined;
-          if (Number(r.expires_at) <= Number(values[0]) || (provisional && Number(r.pending_until) <= Number(values[0])) || (unused && Number(r.unused_until) <= Number(values[0]))) n += Number(sessions.delete(h));
+          const purgeAt = purgeBySkew ? (r.pending_purge_at ?? r.unused_until ?? r.pending_until) : r.pending_until;
+          if (Number(r.expires_at) <= Number(values[0]) || (provisional && Number(purgeAt) <= Number(values[0])) || (unused && Number(r.unused_until) <= Number(values[0]))) n += Number(sessions.delete(h));
         }
         return { rows: [], rowCount: n };
       }

@@ -61,6 +61,9 @@ export interface RouteProblem {
 }
 
 /** What the table is computed from: the host configuration's fields (or the same, known at build). */
+/** The `luxel check` code of a route problem; luxel-host names the same code when it refuses the table (B1). */
+export const routeProblemCode = (problem: Pick<RouteProblem, 'kind'>): 'LUXEL-E024' | 'LUXEL-E064' | 'LUXEL-E065' => (problem.kind === 'collision' ? 'LUXEL-E065' : problem.kind === 'home' ? 'LUXEL-E024' : 'LUXEL-E064');
+
 export interface RouteConfig {
   views: Readonly<Record<string, { variants?: readonly string[]; contexts?: readonly string[] }>>;
   variants: Readonly<Record<string, unknown>>;

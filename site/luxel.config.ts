@@ -47,6 +47,7 @@ export default defineConfig({
     "guide-testing-screens": { public: true, static: true },
     "guide-tooling": { public: true, static: true },
     "guide-upgrading-0.2.0-alpha.1": { public: true, static: true },
+    "guide-upgrading-0.2.0-beta.1": { public: true, static: true },
     "guide-views": { public: true, static: true },
     "guide-views-2": { public: true, static: true },
     "reference": { public: true, static: true },

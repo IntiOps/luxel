@@ -16,6 +16,11 @@ const copy = () => ({ kept: { months: [...data.kept.months], agencies: [...data.
 const claims = createMemoryEventStore();
 export const eventStore = {
   claims: claims.claims,
+  // P4 (ADR-068): the memory store's scope lock (a no-op: its writes run one at a time).
+  lockScopes: claims.lockScopes,
+  lockScope: claims.lockScope,
+  discardEffects: claims.discardEffects,
+  appliedVersion: claims.appliedVersion,
   read: (scope, work) => claims.read(scope, () => work(copy())),
   write: (scope, work) =>
     claims.write(scope, async () => {

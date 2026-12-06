@@ -74,8 +74,8 @@ with it. Early send is configured per view with `views.<id>.stream` (off by defa
 
 ## What the host refuses in production
 
-With `LUXEL_ENV=production`, luxel-host exits with `luxel-host: not starting: <reason>` (the reason never
-contains a value) when:
+With `LUXEL_ENV=production`, luxel-host exits with `luxel-host: not starting: <code> …`, a
+[start-up code](reference/start-up-codes.md) that never contains a value, when:
 
 - `LUXEL_VIEW_KEYS` is missing, or a key is malformed or shorter than 32 bytes;
 - `LUXEL_PROVENANCE_KEYS` is missing, the build is not signed by one of them, or any build file or
@@ -132,8 +132,28 @@ check to decide; with `LUXEL_OPEN_CLOCK_MARGIN_MS=0` it can decide only a skew o
 clock that judges: two hosts each within the margin of it may differ from each other by up to twice the margin. The
 PostgreSQL store's sweep of sessions never read after their confirmation (`purgeExpired`, `unusedMs`) allows for that:
 a session opened under gateway-jwt keeps its unused mark twice the opening host's margin longer, so a host up to twice
-the margin ahead never sweeps a session another host is still delivering. Give every host the same margin, and run the
-scheduled `purgeExpired()` on a host whose clock is within it.
+the margin ahead never sweeps a session another host is still delivering. Since 0.2.0-beta.1 the same holds before the
+confirmation (ADR-065 §25): a provisional session not yet confirmed is swept only once the sweeping host's clock has
+passed its delivery deadline plus twice the opening host's margin (`pending_purge_at`), while the opening host still
+confirms it only before the deadline itself by its own clock. So a host up to twice the margin ahead never sweeps a
+sign-in its opener can still confirm. Give every host the same margin, and run the scheduled `purgeExpired()` on a host
+whose clock is within it (a host never checked can be ahead by more, and then sweep early: the sign-in fails closed).
+During a rolling upgrade from 0.2.0-alpha.1, an alpha.1 sweeper can still delete a provisional row at the opener's
+delivery cutoff, including a row written by beta.1. Run `purgeExpired()` only on beta.1 hosts for the B4 guarantee.
+See [Upgrading to 0.2.0-beta.1](upgrading-0.2.0-beta.1.md).
+
+## Known limitations
+
+These limitations apply to 0.2.0-beta.1 and are planned for 0.2.0-beta.2.
+
+- App or adapter refusals can expose another request's short custom session ID. Use fixed refusal messages that
+  omit request data and identifiers.
+- With PostgreSQL and gateway identity, a stalled final session read can hold a sign-in response past the delivery
+  cutoff. Configure PostgreSQL client query timeouts and monitor session-read latency.
+- A write sent with an older `stateVersion` can overwrite newer data. If your app needs optimistic concurrency,
+  compare `ctx.seen` with the current version in the write transaction and refuse a stale event before mutation.
+
+See the [release notes](../release/notes-0.2.0-beta.1.md#known-limitations).
 
 ## Before more than one node
 

@@ -242,7 +242,7 @@ test('luxel dev: a host that does not start leaves the old one serving; the next
     // The build is good and needs a new process, which fails to start.
     writeFileSync(marker, '');
     assert.equal(await app.editHandler(), false);
-    assert.match(app.lines.join('\n'), /luxel-host could not start the build:\nthe configuration, bindings or handlers failed \(uncoded, e-[0-9a-f]{16}\)/);
+    assert.match(app.lines.join('\n'), /luxel-host could not start the build:\nLUXEL-S030 \(bindings-invalid\); see docs\/guide\/reference\/start-up-codes\.md/);
     assert.doesNotMatch(app.lines.join('\n'), /bindings: no start/, 'never the exception\'s message (allowlist logging)');
     assert.deepEqual(await app.emptySignIn(), MISSING, 'the host that was running still answers');
 

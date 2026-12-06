@@ -260,7 +260,7 @@ before(async () => {
     // A copy of the built app whose event store does not declare callsBeforeCommit.
     const plain = mkdtempSync(join(TMP, 'plain-'));
     cpSync(dir, plain, { recursive: true });
-    writeFileSync(join(plain, 'server', 'bindings.mjs'), bindingsWith('{ read: memory.read, write: memory.write }'));
+    writeFileSync(join(plain, 'server', 'bindings.mjs'), bindingsWith('{ read: memory.read, write: memory.write, lockScopes: memory.lockScopes, lockScope: memory.lockScope, discardEffects: memory.discardEffects, appliedVersion: memory.appliedVersion }'));
     const base = JSON.parse(readFileSync(join(dir, 'luxel.config.json'), 'utf8'));
     const config = { ...base, identity: { ...base.identity, jwksUrl: jwks.url, jwksMinRefreshSeconds: 1 } };
     const file = join(dir, 'luxel.config.main.json');
@@ -319,7 +319,7 @@ test('S1r finding 3 (host): under gateway-jwt an event store that does not decla
       const started = await startHost(plainStoreConfig, 0);
       hosts.push(started);
     })(),
-    /must declare callsBeforeCommit/,
+    (error) => error.message === 'LUXEL-S050 (identity-event-store-no-before-commit)',
   );
   assert.ok(hostOrigin, 'control: the host with the memory event store started');
 });

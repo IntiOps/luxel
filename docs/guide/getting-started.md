@@ -10,7 +10,7 @@ You need Node.js 22.12 or later.
 
 ## 1. Create the app
 
-The current release of Luxel is a beta, `0.1.0-beta.2`. Create an app from it with npm:
+Use npm to create an app with the current Luxel beta, `0.2.0-beta.1`.
 
 ```sh
 npm create luxel@beta my-app

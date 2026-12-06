@@ -75,6 +75,7 @@ const manifest: StaticManifest = {
 const rows = { texts: [{ field: 'amount', format: 'money' as const }], values: ['product', 'qty'], numbers: [], enums: [{ field: 'state', values: ['ok', 'low'] }], options: 'cart.products' };
 const contract = {
   wallet: {
+    lockScope: 'user' as const,
     zones: {
       balance: { kind: 'money', bind: 'account.balance' },
       items: { kind: 'collection', bind: 'panel.items', itemKey: 'id', itemText: 'label' },
@@ -559,6 +560,12 @@ function steppedStore(mode: 'calls' | 'declares-only' | 'plain') {
   const claims = new Map<string, unknown>();
   const store = {
     ...(mode === 'plain' ? {} : { callsBeforeCommit: true }),
+    // P4 fix (ADR-068, fail closed): a write without lock needs the scope lock; a no-op here, as each test sends one
+    // write at a time.
+    lockScopes: ['view', 'user'] as const,
+    lockScope: async () => {},
+    discardEffects: async <T>(tx: null, work: (tx: null) => Promise<T>) => work(tx),
+    appliedVersion: async () => undefined,
     read: async <T>(_scope: unknown, work: (tx: null) => Promise<T>) => work(null),
     async write(scope: { eventId: string }, work: (tx: null) => Promise<unknown>, options?: { beforeCommit?: (tx: null) => Promise<void> }) {
       steps.push('begin');

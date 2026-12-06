@@ -3,6 +3,9 @@
 // budget of each page): one function, so what is checked is what is served.
 import type { Capability, StaticManifest } from '@luxel-framework/protocol';
 
+/** The framework's universal runtime modules (packages/runtime/build.mjs MODULES; a test checks they agree). */
+export const RUNTIME_MODULES: readonly string[] = Object.freeze(['core', 'collection', 'forms', 'numeric', 'canvas', 'bridge', 'dynamic', 'poll', 'styles']);
+
 export interface RuntimeLayout {
   renderers: Record<string, { capability: string; module: string; zones: Record<string, string>; inputs?: Record<string, string>; unfilled?: string; capabilities?: Record<string, string> }>;
   profiles: Record<string, { module: string }>;

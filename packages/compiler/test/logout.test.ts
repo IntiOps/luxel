@@ -40,7 +40,7 @@ async function build({ views, routes = '{}', variants = "{ dom: { renderer: 'dom
   mkdirSync(join(root, 'server'), { recursive: true });
   writeFileSync(join(root, 'luxel.config.ts'), `import { defineConfig } from '@luxel-framework/compiler/config';\nconst routes: Record<string, object> = ${routes};\nfor (const id of ${JSON.stringify(isOpen)}) routes[id] = { ...routes[id], public: true };\nexport default defineConfig({ lang: 'en', server: { bindings: './server/bindings.mjs' }, variants: ${variants}, views: routes, home: '${home}' });\n`);
   writeFileSync(join(root, 'server', 'bindings.mjs'), 'export const views = [];\nexport const resolveSession = () => null;\n');
-  const entry = "{ load: allow(['user']), state: { rows: collection({ key: 'id', fields: { label: text() } }) }, events: { 'x.go': allow(['user']) } }";
+  const entry = "{ lockScope: 'user', load: allow(['user']), state: { rows: collection({ key: 'id', fields: { label: text() } }) }, events: { 'x.go': allow(['user']) } }";
   writeFileSync(join(root, 'server', 'contract.ts'), `import { allow, collection, defineContract, publicLoad, text } from '@luxel-framework/compiler/config';\nexport default defineContract({ ${Object.keys(views).map((id) => `'${id}': ${isOpen.includes(id) ? entry.replace("allow(['user'])", 'publicLoad()') : entry}`).join(', ')} });\n`);
   for (const [id, source] of Object.entries(views)) writeFileSync(join(root, 'src', 'views', `${id}.view.tsx`), source);
   const result = await buildProject({ root });

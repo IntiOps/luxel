@@ -335,6 +335,8 @@ export interface ViewContract {
   load: LoadPolicy;
   /** Events the server handles for this view, each with its authorization policy (Sprint 7). */
   events: Readonly<Record<string, EventPolicy>>;
+  /** P4 (ADR-068): what the view's stateVersion represents ("user": the user's own state; "view": shared). Required with a write event (LUXEL-E067). */
+  lockScope?: 'view' | 'user';
   /**
    * Message templates the server sends as compiled references (VSA 0.6): a delta carries the
    * message's index and its arguments ("Pago de {0} autorizado" + ["$250.00"]). The keys are

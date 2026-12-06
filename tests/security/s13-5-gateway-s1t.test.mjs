@@ -165,11 +165,12 @@ function fakePg() {
     }
     if (/^SELECT epoch FROM/.test(sql)) return epochs.has(values[0]) ? { rows: [{ epoch: String(epochs.get(values[0])) }], rowCount: 1 } : { rows: [], rowCount: 0 };
     if (/^WITH gone AS \(DELETE FROM \S+ WHERE id_hash = \$7\) INSERT INTO/.test(sql)) {
-      const [hash, userId, roles, displayName, createdAt, expiresAt, replaced, identityKey, condition, pendingUntil] = values;
+      // 0.2.0-beta.1 (B4): the twelfth value is the purge deadline of a provisional open.
+      const [hash, userId, roles, displayName, createdAt, expiresAt, replaced, identityKey, condition, pendingUntil, , pendingPurgeAt] = values;
       if (sessions.has(hash)) throw Object.assign(new Error('duplicate key value violates unique constraint'), { code: '23505' });
       if (replaced) sessions.delete(replaced);
       const insert = condition === null || condition === undefined || (epochs.has(userId) && String(epochs.get(userId)) === String(condition));
-      if (insert) sessions.set(hash, { id_hash: hash, user_id: userId, roles, display_name: displayName, created_at: createdAt, expires_at: expiresAt, identity_key: identityKey, abandoned: false, pending_until: pendingUntil ?? null });
+      if (insert) sessions.set(hash, { id_hash: hash, user_id: userId, roles, display_name: displayName, created_at: createdAt, expires_at: expiresAt, identity_key: identityKey, abandoned: false, pending_until: pendingUntil ?? null, pending_purge_at: pendingPurgeAt ?? null });
       return { rows: [], rowCount: insert ? 1 : 0 };
     }
     if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2 AND NOT abandoned AND \(pending_until IS NULL OR pending_until > \$2\)$/.test(sql)) {
@@ -203,10 +204,14 @@ function fakePg() {
       return { rows: [], rowCount: hashes.length };
     }
     if (/^DELETE FROM \S+ WHERE id_hash = \$1$/.test(sql)) return { rows: [], rowCount: Number(sessions.delete(values[0])) };
-    if (/^DELETE FROM \S+ WHERE expires_at <= \$1 OR pending_until <= \$1 OR unused_until <= \$1$/.test(sql)) {
+    const purgeBySkew = /^DELETE FROM \S+ WHERE expires_at <= \$1 OR \(pending_until IS NOT NULL AND COALESCE\(pending_purge_at, unused_until, pending_until\) <= \$1\) OR unused_until <= \$1$/.test(sql);
+    if (purgeBySkew || /^DELETE FROM \S+ WHERE expires_at <= \$1 OR pending_until <= \$1 OR unused_until <= \$1$/.test(sql)) {
       // Sprint 12.6, E6: also a session opened for a request and never read since its confirmation, past its bound.
+      // 0.2.0-beta.1 (B4): a provisional row is judged by its purge deadline (for a row without one, its unused mark,
+      // then its deadline).
       let count = 0;
-      for (const [hash, row] of sessions) if (Number(row.expires_at) <= Number(values[0]) || (row.pending_until !== null && Number(row.pending_until) <= Number(values[0])) || (row.unused_until != null && Number(row.unused_until) <= Number(values[0]))) count += Number(sessions.delete(hash));
+      const purgeAt = (row) => (purgeBySkew ? (row.pending_purge_at ?? row.unused_until ?? row.pending_until) : row.pending_until);
+      for (const [hash, row] of sessions) if (Number(row.expires_at) <= Number(values[0]) || (row.pending_until !== null && Number(purgeAt(row)) <= Number(values[0])) || (row.unused_until != null && Number(row.unused_until) <= Number(values[0]))) count += Number(sessions.delete(hash));
       return { rows: [], rowCount: count };
     }
     if (/^DELETE FROM \S+_revocation r WHERE/.test(sql)) return { rows: [], rowCount: 0 };

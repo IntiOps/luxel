@@ -25,8 +25,8 @@ import { request } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { checkMarkup, checkProject, routeTable } from '@luxel-framework/check';
-import { startHost, storeSessions } from '@luxel-framework/gateway';
+import { checkMarkup, checkProject, readRoutes, routeTable } from '@luxel-framework/check';
+import { buildApp, readHostConfig, startHost, storeSessions } from '@luxel-framework/gateway';
 import { buildRoutesApp, errorsOf, rawGet } from '../helpers/routes-app.mjs';
 
 const TMP = join(import.meta.dirname, '.tmp-route-table');
@@ -228,16 +228,36 @@ test('3. luxel check refuses a built configuration whose routes collide or leave
   assert.deepEqual(control.diagnostics.filter((d) => d.severity === 'error'), []);
 });
 
+/** B1: the host's coded refusal of a route table: the `luxel check` code of its first problem, its kind, the count. */
+const S018 = (code, kind, count = 1) => `LUXEL-S018 (routes-invalid) cause=${code} kind=${kind} count=${count}`;
+/** The kind of each of TAMPERINGS' problems, in order. */
+const TAMPERING_KINDS = ['collision', 'collision', 'reserved', 'reserved', 'path', 'path', 'parameter', 'unknown-view', 'home', 'home'];
+/** The first problem of the table the host builds from `dir`'s configuration, and luxel check's report of it. */
+const firstProblem = (dir) => {
+  const problem = routeTable(JSON.parse(readFileSync(join(dir, 'luxel.config.json'), 'utf8'))).problems[0];
+  return { problem, found: checkProject({ dir }).diagnostics.find((d) => d.file === 'luxel.config.json' && d.message === problem.message) };
+};
+
 test('3. luxel-host does not start on such a configuration; the control starts', async () => {
-  for (const [what, change, , message] of TAMPERINGS) {
-    await assert.rejects(startHost(join(await tampered(change), 'luxel.config.json'), 0, '127.0.0.1'), (error) => /invalid configuration: routes: /.test(error.message) && message.test(error.message), what);
+  assert.equal(TAMPERING_KINDS.length, TAMPERINGS.length);
+  for (const [index, [what, change, code, message]] of TAMPERINGS.entries()) {
+    const dir = await tampered(change);
+    // The same verdict as luxel check: the problem the host refuses is the one the check reports, with its code.
+    const { problem, found } = firstProblem(dir);
+    assert.ok(message.test(problem.message) && found?.code === code, `${what}: ${problem.message}`);
+    await assert.rejects(startHost(join(dir, 'luxel.config.json'), 0, '127.0.0.1'), (error) => error.message === S018(code, TAMPERING_KINDS[index]), what);
   }
   // Fields the route grammar does not have are refused too (the configuration is closed).
-  await assert.rejects(startHost(join(await tampered((c) => Object.assign(c.routes[1], { redirect: 'https://evil.example/' })), 'luxel.config.json'), 0, '127.0.0.1'), /a route is \{ "path"/);
-  await assert.rejects(startHost(join(await tampered((c) => Object.assign(c, { routes: { '/pricing': 'pricing' } })), 'luxel.config.json'), 0, '127.0.0.1'), /"routes" must be a list/);
+  for (const [routes, message] of [[(c) => Object.assign(c.routes[1], { redirect: 'https://evil.example/' }), /a route is \{ "path"/], [(c) => Object.assign(c, { routes: { '/pricing': 'pricing' } }), /"routes" must be a list/]]) {
+    const dir = await tampered(routes);
+    assert.match(readRoutes(JSON.parse(readFileSync(join(dir, 'luxel.config.json'), 'utf8')).routes).problems[0].message, message);
+    await assert.rejects(startHost(join(dir, 'luxel.config.json'), 0, '127.0.0.1'), (error) => error.message === S018('LUXEL-E064', 'shape'));
+  }
   // A valid route added after the build, for a view the compiled templates link to by its id address:
-  // the table and the templates no longer agree, and the host does not start.
-  await assert.rejects(startHost(join(await tampered((c) => void c.routes.push({ path: '/status', view: 'status' })), 'luxel.config.json'), 0, '127.0.0.1'), /the value "\/dom\/status" of "href" on <a> is not allowed/);
+  // the table and the templates no longer agree, and the host does not start (buildApp, which it runs, names the link).
+  const relinked = await tampered((c) => void c.routes.push({ path: '/status', view: 'status' }));
+  await assert.rejects(startHost(join(relinked, 'luxel.config.json'), 0, '127.0.0.1'), (error) => error.message === 'LUXEL-S022 (build-invalid)');
+  assert.throws(() => buildApp(readHostConfig(join(relinked, 'luxel.config.json')).config, relinked), /the value "\/dom\/status" of "href" on <a> is not allowed/);
   // Control: the same file rewritten with its routes in another order is the same table.
   const control = await startHost(join(await tampered((c) => void c.routes.reverse()), 'luxel.config.json'), 0, '127.0.0.1');
   try {
@@ -380,7 +400,9 @@ test('5. luxel-host and luxel check refuse a built template whose link was rewri
     // "pricing" as a relative address from "/" happens to be "/pricing": it is in the table, so it is accepted.
   ]) {
     const dir = await rewritten(href);
-    await assert.rejects(startHost(join(dir, 'luxel.config.json'), 0, '127.0.0.1'), message, href);
+    // B1: the host refuses by code; buildApp, which it runs, names the problem.
+    await assert.rejects(startHost(join(dir, 'luxel.config.json'), 0, '127.0.0.1'), (error) => error.message === 'LUXEL-S022 (build-invalid)', href);
+    assert.throws(() => buildApp(readHostConfig(join(dir, 'luxel.config.json')).config, dir), message, href);
     const report = checkProject({ dir });
     assert.ok(report.diagnostics.some((d) => d.severity === 'error' && (d.code === 'LUXEL-E022' || d.code === 'LUXEL-E059')), `${href}: ${JSON.stringify(report.diagnostics.filter((d) => d.severity === 'error'))}`);
   }
@@ -563,9 +585,13 @@ test('7. each malformed shape of `routes`: luxel check reports it (LUXEL-E064) a
     assert.equal(report.ok, false, what);
     const found = report.diagnostics.find((d) => d.code === 'LUXEL-E064' && d.file === 'luxel.config.json' && message.test(d.message));
     assert.ok(found, `${what}: ${JSON.stringify(report.diagnostics.filter((d) => d.severity === 'error'))}`);
+    // B1: the host prints the check's code and the problem's kind, never its message (it quotes the file); the
+    // reader the host refuses with reports the very message the check does.
+    const routes = JSON.parse(readFileSync(join(dir, 'luxel.config.json'), 'utf8')).routes;
+    assert.equal(readRoutes(routes).problems[0].message, found.message, what);
     await assert.rejects(
       startHost(join(dir, 'luxel.config.json'), 0, '127.0.0.1'),
-      (error) => /^invalid configuration: /.test(error.message) && message.test(error.message) && error.message.includes(found.message),
+      (error) => error.message === S018(found.code, 'shape'),
       what,
     );
   }

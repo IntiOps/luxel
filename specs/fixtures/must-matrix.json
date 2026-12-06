@@ -36,7 +36,7 @@
     "M-SM-3": ["packages/runtime/test/runtime-units.test.ts::STATE_CONFLICT shows the message and refreshes the state", "packages/runtime/test/runtime-units.test.ts::triggers a resync"],
     "M-SM-4": ["tests/e2e/sprint5-slots.spec.mjs::H-RESUME: the runtime creates, removes and rewrites nothing until mounted"],
     "M-RW-1": ["tests/security/matrix.test.mjs::replay: same request twice charges once", "tests/security/matrix.test.mjs::20 concurrent requests with the same key"],
-    "M-RW-2": ["tests/security/matrix.test.mjs::tampered token", "tests/security/sprint7.test.mjs::context binding"],
+    "M-RW-2": ["tests/security/matrix.test.mjs::tampered token", "tests/security/sprint7.test.mjs::context binding", "tests/security/p4-stale-version.test.mjs::P4 (template over HTTP)", "tests/security/p4-stale-version-pg.test.mjs::P4 (PostgreSQL)"],
     "M-RW-3": ["tests/security/reads.test.mjs::repeating a read changes nothing", "tests/security/reads.test.mjs::at run time a write through a read connection fails"],
     "M-RW-4": ["tests/security/reads.test.mjs::pass session, CSRF, Origin, view token, roles, scopes and the rate limit"],
     "M-CTX-1": ["tests/security/sprint7.test.mjs::context binding", "tests/security/matrix.test.mjs::expired token / session", "tests/security/provenance.test.mjs::another build refuses them"],

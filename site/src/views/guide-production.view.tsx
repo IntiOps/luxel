@@ -142,7 +142,7 @@ export default function GuideProduction() {
         </Stack>
         <Text id="t-65" as="p">{"Do not set LUXEL_STREAM in production: it is a measurement override, and the host refuses to start with it. Early send is configured per view with views.‹id>.stream (off by default)."}</Text>
         <Text id="t-66" as="h2" className="h2">{"What the host refuses in production"}</Text>
-        <Text id="t-67" as="p">{"With LUXEL_ENV=production, luxel-host exits with luxel-host: not starting: ‹reason> (the reason never contains a value) when:"}</Text>
+        <Text id="t-67" as="p">{"With LUXEL_ENV=production, luxel-host exits with luxel-host: not starting: ‹code> …, a start-up code that never contains a value, when:"}</Text>
         <Stack as="ul" className="list">
           <Text id="t-68" as="li">{"LUXEL_VIEW_KEYS is missing, or a key is malformed or shorter than 32 bytes;"}</Text>
           <Stack as="li">
@@ -210,15 +210,27 @@ export default function GuideProduction() {
           <Text id="t-103" as="span">{"The memory store has no reference clock (it is the host's own) and is not checked. Once decided, the check is not repeated: a clock that drifts later is not seen. The round trip to the reference must be well under the margin for the check "}</Text>
           <Text id="t-104" as="span">{"to decide; with LUXEL_OPEN_CLOCK_MARGIN_MS=0 it can decide only a skew of exactly zero. With PostgreSQL, the database's clock is a common reference, not the clock that judges: two hosts each within the margin of it may differ from each "}</Text>
           <Text id="t-105" as="span">{"other by up to twice the margin. The PostgreSQL store's sweep of sessions never read after their confirmation (purgeExpired, unusedMs) allows for that: a session opened under gateway-jwt keeps its unused mark twice the opening host's margin "}</Text>
-          <Text id="t-106" as="span">{"longer, so a host up to twice the margin ahead never sweeps a session another host is still delivering. Give every host the same margin, and run the scheduled purgeExpired() on a host whose clock is within it."}</Text>
+          <Text id="t-106" as="span">{"longer, so a host up to twice the margin ahead never sweeps a session another host is still delivering. Since 0.2.0-beta.1 the same holds before the confirmation (ADR-065 §25): a provisional session not yet confirmed is swept only once the "}</Text>
+          <Text id="t-107" as="span">{"sweeping host's clock has passed its delivery deadline plus twice the opening host's margin (pending_purge_at), while the opening host still confirms it only before the deadline itself by its own clock. So a host up to twice the margin "}</Text>
+          <Text id="t-108" as="span">{"ahead never sweeps a sign-in its opener can still confirm. Give every host the same margin, and run the scheduled purgeExpired() on a host whose clock is within it (a host never checked can be ahead by more, and then sweep early: the "}</Text>
+          <Text id="t-109" as="span">{"sign-in fails closed). During a rolling upgrade from 0.2.0-alpha.1, an alpha.1 sweeper can still delete a provisional row at the opener's delivery cutoff, including a row written by beta.1. Run purgeExpired() only on beta.1 hosts for the B4 "}</Text>
+          <Text id="t-110" as="span">{"guarantee. See Upgrading to 0.2.0-beta.1."}</Text>
         </Stack>
-        <Text id="t-107" as="h2" className="h2">{"Before more than one node"}</Text>
+        <Text id="t-111" as="h2" className="h2">{"Known limitations"}</Text>
+        <Text id="t-112" as="p">{"These limitations apply to 0.2.0-beta.1 and are planned for 0.2.0-beta.2."}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-108" as="li">{"Shared sessionStore, rateLimiter, and (with static views) replayGuard and publicRateLimiter: see Sessions."}</Text>
-          <Text id="t-109" as="li">{"A shared eventStore over your database, so idempotency and versions hold across nodes: see Server."}</Text>
-          <Text id="t-110" as="li">{"The same LUXEL_VIEW_KEYS on every node."}</Text>
+          <Text id="t-113" as="li">{"App or adapter refusals can expose another request's short custom session ID. Use fixed refusal messages that omit request data and identifiers."}</Text>
+          <Text id="t-114" as="li">{"With PostgreSQL and gateway identity, a stalled final session read can hold a sign-in response past the delivery cutoff. Configure PostgreSQL client query timeouts and monitor session-read latency."}</Text>
+          <Text id="t-115" as="li">{"A write sent with an older stateVersion can overwrite newer data. If your app needs optimistic concurrency, compare ctx.seen with the current version in the write transaction and refuse a stale event before mutation."}</Text>
         </Stack>
-        <Text id="t-111" as="p">{"Then go through the full checklist."}</Text>
+        <Text id="t-116" as="p">{"See the release notes."}</Text>
+        <Text id="t-117" as="h2" className="h2">{"Before more than one node"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-118" as="li">{"Shared sessionStore, rateLimiter, and (with static views) replayGuard and publicRateLimiter: see Sessions."}</Text>
+          <Text id="t-119" as="li">{"A shared eventStore over your database, so idempotency and versions hold across nodes: see Server."}</Text>
+          <Text id="t-120" as="li">{"The same LUXEL_VIEW_KEYS on every node."}</Text>
+        </Stack>
+        <Text id="t-121" as="p">{"Then go through the full checklist."}</Text>
 
       </Stack>
       <Stack as="footer" className="site-footer">

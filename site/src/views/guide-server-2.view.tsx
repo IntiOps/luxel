@@ -31,96 +31,118 @@ export default function GuideServer2() {
         <Text id="t-9" as="p">{"The framework runs loads and events through an EventStore your bindings provide for your database:"}</Text>
         <Stack as="p" className="code">
           <Text id="t-10" as="span">{"interface EventStore‹Tx = unknown> {\n  read‹T>(scope: Scope, work: (tx: Tx) => Promise‹T>, options?: { snapshot?: boolean }): Promise‹T>;\n"}</Text>
-          <Text id="t-11" as="span">{"  write(scope: Scope & { eventId: string; requestHash: string }, work: (tx: Tx) => Promise‹StoredResult>): Promise‹WriteOutcome>;\n}\n// Scope = { viewId: string; userId: string }"}</Text>
+          <Text id="t-11" as="span">{"  write(scope: Scope & { eventId: string; requestHash: string }, work: (tx: Tx) => Promise‹StoredResult>): Promise‹WriteOutcome>;\n  lockScopes?: readonly ('view' | 'user')[];\n  lockScope?(tx: Tx, scope: LockScopeKey): Promise‹void>;\n"}</Text>
+          <Text id="t-12" as="span">{"  discardEffects?‹T>(tx: Tx, work: (tx: Tx) => Promise‹T>): Promise‹T>;\n  appliedVersion?(tx: Tx, scope: LockScopeKey, version?: number): Promise‹number | undefined>;\n}\n// Scope = { viewId: string; userId: string }\n"}</Text>
+          <Text id="t-13" as="span">{"// LockScopeKey = { kind: 'view'; viewId: string } | { kind: 'user'; viewId: string; userId: string }"}</Text>
         </Stack>
         <Stack as="ul" className="list">
           <Stack as="li">
-            <Text id="t-12" as="span">{"read runs work on a connection, without a transaction. A load reads its state and version in one statement, so they come from one snapshot. { snapshot: true } asks for a REPEATABLE READ transaction instead, for a load that cannot be one "}</Text>
-            <Text id="t-13" as="span">{"statement."}</Text>
+            <Text id="t-14" as="span">{"read runs work on a connection, without a transaction. A load reads its state and version in one statement, so they come from one snapshot. { snapshot: true } asks for a REPEATABLE READ transaction instead, for a load that cannot be one "}</Text>
+            <Text id="t-15" as="span">{"statement."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-14" as="span">{"write, in one transaction: claim (user, eventId) with requestHash (a claimed key returns its stored result, or { kind: 'mismatch' } for another request); run work (which locks, compares versions and runs the handler); store the result with "}</Text>
-            <Text id="t-15" as="span">{"the key; commit. Return { kind: 'done', result, replayed }. Claimed keys may expire; the store decides when, and a replay after that runs again."}</Text>
+            <Text id="t-16" as="span">{"write, in one transaction: claim (user, eventId) with requestHash (a claimed key returns its stored result, or { kind: 'mismatch' } for another request); run work (which locks, compares versions and runs the handler); store the result with "}</Text>
+            <Text id="t-17" as="span">{"the key; commit. Return { kind: 'done', result, replayed }. Claimed keys may expire; the store decides when, and a replay after that runs again."}</Text>
           </Stack>
         </Stack>
-        <Text id="t-16" as="p">{"What your handlers receive as ctx.tx is your store's Tx."}</Text>
+        <Text id="t-18" as="p">{"What your handlers receive as ctx.tx is your store's Tx."}</Text>
         <Stack as="p">
-          <Text id="t-17" as="span">{"createMemoryEventStore() from @luxel-framework/server has the same contract, in memory. It is for unit tests and for a single process only (the template uses it so the demo runs without a database). For real data, implement the contract "}</Text>
-          <Text id="t-18" as="span">{"over your database, with the claim in the same transaction as the effect; PostgreSQL is the reference."}</Text>
+          <Text id="t-19" as="span">{"The lock scope (since 0.2.0-beta.1, ADR-068). The last four members are required as soon as the app has a write event: without one of them createAdapterFactory throws EventStoreCapabilityError (LUXEL-S047, naming it) and luxel-host does not "}</Text>
+          <Text id="t-20" as="span">{"start. A store that wraps another passes them on; createMemoryEventStore has them."}</Text>
         </Stack>
-        <Text id="t-19" as="h2" className="h2">{"Bindings: what luxel-host needs from your app"}</Text>
-        <Text id="t-20" as="p">{"server/bindings.mjs exports:"}</Text>
+        <Stack as="ul" className="list">
+          <Stack as="li">
+            <Text id="t-21" as="span">{"lockScopes lists the scopes the store can hold, and lockScope(tx, scope) holds scope until the write's transaction ends: every other write of the scope waits. With PostgreSQL, a transaction advisory lock (pg_advisory_xact_lock, keyed by "}</Text>
+            <Text id="t-22" as="span">{"viewId, or by viewId and userId). Isolation: after it returns, the transaction must read what was committed before it: open writes with BEGIN ISOLATION LEVEL READ COMMITTED (a bare BEGIN on a connection that defaults to REPEATABLE READ lets "}</Text>
+            <Text id="t-23" as="span">{"two writes at one version pass)."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-24" as="span">{"discardEffects(tx, work) runs work and leaves nothing of what it does through tx, whatever its outcome (a savepoint made READ ONLY, since a rollback gives back no sequence value, and rolled back to). Every load the framework runs for a "}</Text>
+            <Text id="t-25" as="span">{"write's version goes through it."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-26" as="span">{"appliedVersion(tx, scope) returns the version the scope's last write was applied at (undefined: none yet); appliedVersion(tx, scope, version) records it, in the write's transaction. The framework also reads it when it loads a page (tx is "}</Text>
+            <Text id="t-27" as="span">{"then the read's handle), before the app's load runs."}</Text>
+          </Stack>
+        </Stack>
+        <Text id="t-28" as="p">{"The lab's store is the example: examples/shared/server/vsa/event-store.mjs."}</Text>
+        <Stack as="p">
+          <Text id="t-29" as="span">{"createMemoryEventStore() from @luxel-framework/server has the same contract, in memory. It is for unit tests and for a single process only (the template uses it so the demo runs without a database). For real data, implement the contract "}</Text>
+          <Text id="t-30" as="span">{"over your database, with the claim in the same transaction as the effect; PostgreSQL is the reference."}</Text>
+        </Stack>
+        <Text id="t-31" as="h2" className="h2">{"Bindings: what luxel-host needs from your app"}</Text>
+        <Text id="t-32" as="p">{"server/bindings.mjs exports:"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-21" as="th">{"Export"}</Text>
-              <Text id="t-22" as="th">{"Needed"}</Text>
-              <Text id="t-23" as="th">{"What it is"}</Text>
+              <Text id="t-33" as="th">{"Export"}</Text>
+              <Text id="t-34" as="th">{"Needed"}</Text>
+              <Text id="t-35" as="th">{"What it is"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-24" as="td">{"eventStore"}</Text>
-              <Text id="t-25" as="td">{"With defineEvent/defineLoad"}</Text>
-              <Text id="t-26" as="td">{"Your EventStore"}</Text>
+              <Text id="t-36" as="td">{"eventStore"}</Text>
+              <Text id="t-37" as="td">{"With defineEvent/defineLoad"}</Text>
+              <Text id="t-38" as="td">{"Your EventStore"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-27" as="td">{"formatMoney"}</Text>
-              <Text id="t-28" as="td">{"With defineEvent/defineLoad"}</Text>
-              <Text id="t-29" as="td">{"(cents) => string: how money is shown (integer cents in)"}</Text>
+              <Text id="t-39" as="td">{"formatMoney"}</Text>
+              <Text id="t-40" as="td">{"With defineEvent/defineLoad"}</Text>
+              <Text id="t-41" as="td">{"(cents) => string: how money is shown (integer cents in)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-30" as="td">{"scopes"}</Text>
-              <Text id="t-31" as="td">{"When refs name resource kinds"}</Text>
-              <Text id="t-32" as="td">{"One scope function per kind"}</Text>
+              <Text id="t-42" as="td">{"scopes"}</Text>
+              <Text id="t-43" as="td">{"When refs name resource kinds"}</Text>
+              <Text id="t-44" as="td">{"One scope function per kind"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-33" as="td">{"sessionStore"}</Text>
-              <Text id="t-34" as="td">{"Recommended"}</Text>
-              <Text id="t-35" as="td">{"Where sessions live (Sessions)"}</Text>
+              <Text id="t-45" as="td">{"sessionStore"}</Text>
+              <Text id="t-46" as="td">{"Recommended"}</Text>
+              <Text id="t-47" as="td">{"Where sessions live (Sessions)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-36" as="td">{"rateLimiter"}</Text>
-              <Text id="t-37" as="td">{"Optional; shared with several nodes"}</Text>
-              <Text id="t-38" as="td">{"The gateway's rate limiter"}</Text>
+              <Text id="t-48" as="td">{"rateLimiter"}</Text>
+              <Text id="t-49" as="td">{"Optional; shared with several nodes"}</Text>
+              <Text id="t-50" as="td">{"The gateway's rate limiter"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-39" as="td">{"publicRateLimiter"}</Text>
-              <Text id="t-40" as="td">{"Optional; shared with several nodes"}</Text>
-              <Text id="t-41" as="td">{"The sign-in rate limit of static views"}</Text>
+              <Text id="t-51" as="td">{"publicRateLimiter"}</Text>
+              <Text id="t-52" as="td">{"Optional; shared with several nodes"}</Text>
+              <Text id="t-53" as="td">{"The sign-in rate limit of static views"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-42" as="td">{"replayGuard"}</Text>
-              <Text id="t-43" as="td">{"Optional; shared with several nodes"}</Text>
-              <Text id="t-44" as="td">{"Spends each static form token once"}</Text>
+              <Text id="t-54" as="td">{"replayGuard"}</Text>
+              <Text id="t-55" as="td">{"Optional; shared with several nodes"}</Text>
+              <Text id="t-56" as="td">{"Spends each static form token once"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-45" as="td">{"resolveSession, startSession"}</Text>
-              <Text id="t-46" as="td">{"Only without sessionStore"}</Text>
-              <Text id="t-47" as="td">{"Your own session resolution"}</Text>
+              <Text id="t-57" as="td">{"resolveSession, startSession"}</Text>
+              <Text id="t-58" as="td">{"Only without sessionStore"}</Text>
+              <Text id="t-59" as="td">{"Your own session resolution"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-48" as="td">{"surfaces, surfaceStore"}</Text>
-              <Text id="t-49" as="td">{"Only for dynamic surfaces"}</Text>
-              <Text id="t-50" as="td">{"UIs generated at run time (not covered here)"}</Text>
+              <Text id="t-60" as="td">{"surfaces, surfaceStore"}</Text>
+              <Text id="t-61" as="td">{"Only for dynamic surfaces"}</Text>
+              <Text id="t-62" as="td">{"UIs generated at run time (not covered here)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-51" as="td">{"views"}</Text>
-              <Text id="t-52" as="td">{"Only for hand-written adapters"}</Text>
-              <Text id="t-53" as="td">{"Low-level view adapters (below)"}</Text>
+              <Text id="t-63" as="td">{"views"}</Text>
+              <Text id="t-64" as="td">{"Only for hand-written adapters"}</Text>
+              <Text id="t-65" as="td">{"Low-level view adapters (below)"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-54" as="p">{"The template's bindings:"}</Text>
+        <Text id="t-66" as="p">{"The template's bindings:"}</Text>
         <Stack as="p" className="code">
-          <Text id="t-55" as="span">{"import { createMemorySessionStore } from '@luxel-framework/gateway';\nimport { createMemoryEventStore } from '@luxel-framework/server';\nimport { contactOps } from './contacts.mjs';\n\nexport const sessionStore = createMemorySessionStore();\n"}</Text>
-          <Text id="t-56" as="span">{"export const eventStore = createMemoryEventStore();\nexport const formatMoney = (cents) => {\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(cents);\n"}</Text>
-          <Text id="t-57" as="span">{"  return `${sign}${(abs - (abs % 100)) / 100}.${String(abs % 100).padStart(2, '0')}`;\n};\nexport const scopes = {\n  contact: async (_tx, session, ids) => contactOps.owned(session.userId, ids),\n};"}</Text>
+          <Text id="t-67" as="span">{"import { createMemorySessionStore } from '@luxel-framework/gateway';\nimport { createMemoryEventStore } from '@luxel-framework/server';\nimport { contactOps } from './contacts.mjs';\n\nexport const sessionStore = createMemorySessionStore();\n"}</Text>
+          <Text id="t-68" as="span">{"export const eventStore = createMemoryEventStore();\nexport const formatMoney = (cents) => {\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(cents);\n"}</Text>
+          <Text id="t-69" as="span">{"  return `${sign}${(abs - (abs % 100)) / 100}.${String(abs % 100).padStart(2, '0')}`;\n};\nexport const scopes = {\n  contact: async (_tx, session, ids) => contactOps.owned(session.userId, ids),\n};"}</Text>
         </Stack>
-        <Text id="t-58" as="h2" className="h3">{"Hand-written adapters"}</Text>
+        <Text id="t-70" as="h2" className="h3">{"Hand-written adapters"}</Text>
         <Stack as="p">
-          <Text id="t-59" as="span">{"views in the bindings takes low-level view adapters that speak the gateway's zone protocol directly. The internal pilot used them to delegate everything to an existing backend. You give up the framework's typed paths, policies, scopes, "}</Text>
-          <Text id="t-60" as="span">{"idempotency and version checks, and must do each yourself. A view cannot have both a hand-written adapter and defineEvent handlers. Prefer defineEvent."}</Text>
+          <Text id="t-71" as="span">{"views in the bindings takes low-level view adapters that speak the gateway's zone protocol directly. The internal pilot used them to delegate everything to an existing backend. You give up the framework's typed paths, policies, scopes, "}</Text>
+          <Text id="t-72" as="span">{"idempotency and version checks, and must do each yourself. A view cannot have both a hand-written adapter and defineEvent handlers. Prefer defineEvent."}</Text>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-server" className="nav-link">{"Previous: Server"}</Link>

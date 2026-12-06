@@ -20,6 +20,7 @@ const refused = (code, text) => ({ ok: false, code, message: EN[text], recovery:
 function factory(events, { scopes, store = createMemoryEventStore(), isPublic = () => false, isStatic, load, zones, omitIsPublic = false } = {}) {
   const contract = {
     v: {
+      lockScope: 'user',
       zones: zones ?? { out: { bind: 'v.out', kind: 'text' }, status: { kind: 'status' } },
       events: Object.fromEntries(Object.entries(events).map(([name, e]) => [name, { fields: e.fields ?? [], ...(e.param ? { param: { collection: 'items' } } : {}), policy: e.policy }])),
       messages: {},
@@ -27,7 +28,7 @@ function factory(events, { scopes, store = createMemoryEventStore(), isPublic = 
   };
   const runs = [];
   const definitions = [
-    defineLoad(viewRef('v'), load ?? (async (ctx) => ctx.snapshot(1, { 'v.out': 'loaded' }))),
+    defineLoad(viewRef('v'), load ?? (async (ctx) => ctx.snapshot(version, { 'v.out': 'loaded' }))),
     ...Object.entries(events)
       .filter(([, e]) => !e.undefinedHandler)
       .map(([name, e]) =>
@@ -35,6 +36,7 @@ function factory(events, { scopes, store = createMemoryEventStore(), isPublic = 
           eventRef('v', name),
           async (input, ctx) => {
             runs.push({ name, input, ctx });
+            version += 1;
             return e.handler ? e.handler(input, ctx) : ctx.set('v.out', 'ok').version(2);
           },
           e.options ?? {},
@@ -46,7 +48,15 @@ function factory(events, { scopes, store = createMemoryEventStore(), isPublic = 
 }
 let counter = 0;
 const nextId = () => `evt-${String(++counter).padStart(16, '0')}`;
-const send = (a, session, event, payload = {}, extra = {}) => a.handleEvent(session, { event, eventId: extra.eventId ?? nextId(), stateVersion: 1, payload, ...extra });
+// P4 (ADR-068 decision 19): the fixture's version is raised by every handler that runs; a retry of an event id repeats its request.
+let version = 1;
+const pages = new WeakMap();
+const send = (a, session, event, payload = {}, extra = {}) => {
+  const sent = pages.get(a) ?? pages.set(a, new Map()).get(a);
+  const id = `${session.userId}|${extra.eventId}`;
+  if (!extra.eventId || !sent.has(id)) sent.set(id, version);
+  return a.handleEvent(session, { event, eventId: extra.eventId ?? nextId(), stateVersion: sent.get(id), payload, ...extra });
+};
 
 test('version lock "not-newer": equal to the current or to the highest issued is fine, one past either side conflicts', async () => {
   const locks = [];
@@ -153,9 +163,9 @@ test('refusals, rejections and answers are whole: no stray keys', async () => {
     'v.ghost': { policy: { roles: ['user'] }, undefinedHandler: true },
   });
   assert.deepEqual(await send(adapter, alice, 'v.rej'), { ok: false, code: 'INSUFFICIENT_FUNDS', message: 'Not enough', recovery: 'none' });
-  assert.deepEqual(await send(adapter, alice, 'v.plain'), { ok: true, stateVersion: 3, ops: [{ op: 'set', zoneId: 'out', state: { text: 'done' } }], replayed: false });
-  assert.deepEqual(await send(adapter, alice, 'v.nav'), { ok: true, stateVersion: 3, ops: [], replayed: false, navigate: 'w' });
-  assert.deepEqual(await send(adapter, alice, 'v.none'), { ok: true, stateVersion: 3, ops: [{ op: 'clear', zoneId: 'status' }], replayed: false }, 'no change: the status zones are cleared');
+  assert.deepEqual(await send(adapter, alice, 'v.plain'), { ok: true, stateVersion: version, ops: [{ op: 'set', zoneId: 'out', state: { text: 'done' } }], replayed: false });
+  assert.deepEqual(await send(adapter, alice, 'v.nav'), { ok: true, stateVersion: version, ops: [], replayed: false, navigate: 'w' });
+  assert.deepEqual(await send(adapter, alice, 'v.none'), { ok: true, stateVersion: version, ops: [{ op: 'clear', zoneId: 'status' }], replayed: false }, 'no change: the status zones are cleared');
   assert.deepEqual(await send(adapter, alice, 'v.ghost'), refused('VALIDATION', 'unsupported'), 'in the contract, never defined');
   assert.deepEqual(await adapter.handleEvent(alice, { event: 'v.plain', stateVersion: 1, payload: {} }), refused('VALIDATION', 'invalid'), 'a write without an event id');
 });

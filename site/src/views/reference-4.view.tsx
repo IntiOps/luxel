@@ -160,47 +160,44 @@ export default function Reference4() {
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-82" as="td">{"FieldType"}</Text>
-              <Text id="t-83" as="td">{"type"}</Text>
-              <Text id="t-84" as="td">{"An item field's type: a text kind, a number, a row input's value, or the states of a status. */"}</Text>
+              <Text id="t-82" as="td">{"EventStoreCapabilityError"}</Text>
+              <Text id="t-83" as="td">{"class"}</Text>
+              <Text id="t-84" as="td">{"P4 (ADR-068, fail closed), code: 'LUXEL-S047': the event store cannot hold the lock scope a view declares; capability names what it lacks. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-85" as="td">{"FieldValue"}</Text>
+              <Text id="t-85" as="td">{"FieldType"}</Text>
               <Text id="t-86" as="td">{"type"}</Text>
-              <Text id="t-87" as="td">{"What an item field takes. */"}</Text>
+              <Text id="t-87" as="td">{"An item field's type: a text kind, a number, a row input's value, or the states of a status. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-88" as="td">{"FillValues"}</Text>
+              <Text id="t-88" as="td">{"FieldValue"}</Text>
               <Text id="t-89" as="td">{"type"}</Text>
-              <Text id="t-90" as="td">{"Data only the page shows and nothing updates (Sprint 7): the options every row select lists. */"}</Text>
+              <Text id="t-90" as="td">{"What an item field takes. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-91" as="td">{"Formatters"}</Text>
-              <Text id="t-92" as="td">{"interface"}</Text>
-              <Text id="t-93" as="td">{"—"}</Text>
+              <Text id="t-91" as="td">{"FillValues"}</Text>
+              <Text id="t-92" as="td">{"type"}</Text>
+              <Text id="t-93" as="td">{"Data only the page shows and nothing updates (Sprint 7): the options every row select lists. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-94" as="td">{"HandlerContext"}</Text>
-              <Text id="t-95" as="td">{"type"}</Text>
-              <Text id="t-96" as="td">{"The handler's context: a ReadContext for a read, an EventContext for a write. */"}</Text>
+              <Text id="t-94" as="td">{"Formatters"}</Text>
+              <Text id="t-95" as="td">{"interface"}</Text>
+              <Text id="t-96" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-97" as="td">{"Inputs"}</Text>
+              <Text id="t-97" as="td">{"HandlerContext"}</Text>
               <Text id="t-98" as="td">{"type"}</Text>
-              <Text id="t-99" as="td">{"Inputs as a handler gets them: strings, and (Sprint 7) rows as keyed objects. */"}</Text>
+              <Text id="t-99" as="td">{"The handler's context: a ReadContext for a read, an EventContext for a write. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-100" as="td">{"intlFormatters"}</Text>
-              <Text id="t-101" as="td">{"function"}</Text>
-              <Text id="t-102" as="td">{"Formatters for a language and currency (Intl, on the server). Money stays integer cents. */"}</Text>
+              <Text id="t-100" as="td">{"Inputs"}</Text>
+              <Text id="t-101" as="td">{"type"}</Text>
+              <Text id="t-102" as="td">{"Inputs as a handler gets them: strings, and (Sprint 7) rows as keyed objects. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-103" as="td">{"keyedDelta"}</Text>
+              <Text id="t-103" as="td">{"intlFormatters"}</Text>
               <Text id="t-104" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-105" as="span">{"The operations that turn the list before (keys, in order, as the page showed them at seen) into now (Sprint 9, ADR-043). Applied in order by the browser's collection module, they give exactly now: removals first, then each item of now in "}</Text>
-                <Text id="t-106" as="span">{"order is placed after its predecessor (inserted if new, moved if it was elsewhere, replaced if its version is above seen). /"}</Text>
-              </Stack>
+              <Text id="t-105" as="td">{"Formatters for a language and currency (Intl, on the server). Money stays integer cents. */"}</Text>
             </Stack>
           </Stack>
         </Stack>

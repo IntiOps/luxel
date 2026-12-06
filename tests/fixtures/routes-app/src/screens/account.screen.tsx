@@ -9,6 +9,7 @@ const s = screen({ state: { who: text() } });
 
 export default s.define({
   route: { path: '/account', loginView: login },
+  lockScope: 'user',
   load: s.load(allow(USER), async (ctx) => ctx.snapshot(1, { who: `Signed in as ${ctx.session.userId}` })),
   events: {
     signOut: s.event({ policy: allow(USER) }, async (_input, ctx) => ctx.signOut().navigate(login)),

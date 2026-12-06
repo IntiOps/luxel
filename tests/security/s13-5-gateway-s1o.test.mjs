@@ -421,7 +421,7 @@ export const views = [{ viewId: 'extra', ${declares ? 'checksSessionInTransactio
   writeFileSync(join(app, 'server', 'bindings-declared.mjs'), handwritten(true));
   const undeclared = join(app, 'luxel.config.undeclared.json');
   writeFileSync(undeclared, JSON.stringify({ ...base, bindings: 'server/bindings-undeclared.mjs' }));
-  await assert.rejects(startHost(undeclared, 0), /"extra" must declare checksSessionInTransaction/);
+  await assert.rejects(startHost(undeclared, 0), (error) => error.message === 'LUXEL-S053 (identity-adapter-unchecked) count=1');
   const declared = join(app, 'luxel.config.declared.json');
   writeFileSync(declared, JSON.stringify({ ...base, bindings: 'server/bindings-declared.mjs' }));
   const started = await startHost(declared, 0).then(
@@ -431,7 +431,7 @@ export const views = [{ viewId: 'extra', ${declares ? 'checksSessionInTransactio
     },
     (error) => String(error?.message ?? error),
   );
-  assert.ok(!/checksSessionInTransaction/.test(started), `control: not refused for the contract (${started})`);
+  assert.ok(!/LUXEL-S053/.test(started), `control: not refused for the contract (${started})`);
 });
 
 /* ── Part C: a host without gateway identity ─────────────────────────────────────────────────── */

@@ -29,131 +29,156 @@ export default function Reference12() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"ViewKey"}</Text>
-              <Text id="t-6" as="td">{"interface"}</Text>
+              <Text id="t-5" as="td">{"verifySignature"}</Text>
+              <Text id="t-6" as="td">{"function"}</Text>
               <Text id="t-7" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-8" as="td">{"ViewTokenClaims"}</Text>
-              <Text id="t-9" as="td">{"interface"}</Text>
+              <Text id="t-8" as="td">{"verifyViewToken"}</Text>
+              <Text id="t-9" as="td">{"function"}</Text>
               <Text id="t-10" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-11" as="td">{"wireView"}</Text>
-              <Text id="t-12" as="td">{"const"}</Text>
-              <Text id="t-13" as="td">{"What the decoder needs from a manifest. */"}</Text>
+              <Text id="t-11" as="td">{"ViewAdapter"}</Text>
+              <Text id="t-12" as="td">{"interface"}</Text>
+              <Text id="t-13" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-14" as="td">{"withLogSecrets"}</Text>
-              <Text id="t-15" as="td">{"function"}</Text>
-              <Text id="t-16" as="td">{"Runs fn with these values (tokens) never written to a log line; nested calls add to the outer values. */"}</Text>
+              <Text id="t-14" as="td">{"ViewEvent"}</Text>
+              <Text id="t-15" as="td">{"interface"}</Text>
+              <Text id="t-16" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-17" as="td">{"ViewEventResult"}</Text>
+              <Text id="t-18" as="td">{"type"}</Text>
+              <Text id="t-19" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-20" as="td">{"ViewKey"}</Text>
+              <Text id="t-21" as="td">{"interface"}</Text>
+              <Text id="t-22" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-23" as="td">{"ViewTokenClaims"}</Text>
+              <Text id="t-24" as="td">{"interface"}</Text>
+              <Text id="t-25" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-26" as="td">{"wireView"}</Text>
+              <Text id="t-27" as="td">{"const"}</Text>
+              <Text id="t-28" as="td">{"What the decoder needs from a manifest. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-29" as="td">{"withLogSecrets"}</Text>
+              <Text id="t-30" as="td">{"function"}</Text>
+              <Text id="t-31" as="td">{"Runs fn with these values (tokens) never written to a log line; nested calls add to the outer values. */"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-17" as="h2" className="h2">{"@luxel-framework/postgres"}</Text>
-        <Text id="t-18" as="p">{"Shared stores for several nodes."}</Text>
+        <Text id="t-32" as="h2" className="h2">{"@luxel-framework/postgres"}</Text>
+        <Text id="t-33" as="p">{"Shared stores for several nodes."}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-19" as="th">{"Export"}</Text>
-              <Text id="t-20" as="th">{"Kind"}</Text>
-              <Text id="t-21" as="th">{"Description"}</Text>
+              <Text id="t-34" as="th">{"Export"}</Text>
+              <Text id="t-35" as="th">{"Kind"}</Text>
+              <Text id="t-36" as="th">{"Description"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-22" as="td">{"createPgRateLimiter"}</Text>
-              <Text id="t-23" as="td">{"function"}</Text>
+              <Text id="t-37" as="td">{"createPgRateLimiter"}</Text>
+              <Text id="t-38" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-24" as="span">{"Token buckets shared by every node. One statement per take: the bucket is refilled for the time elapsed, capped at the capacity, and a token is taken only if one is there; the row lock of the upsert serialises concurrent takes of one key "}</Text>
-                <Text id="t-25" as="span">{"across nodes. /"}</Text>
+                <Text id="t-39" as="span">{"Token buckets shared by every node. One statement per take: the bucket is refilled for the time elapsed, capped at the capacity, and a token is taken only if one is there; the row lock of the upsert serialises concurrent takes of one key "}</Text>
+                <Text id="t-40" as="span">{"across nodes. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-26" as="td">{"createPgReplayGuard"}</Text>
-              <Text id="t-27" as="td">{"function"}</Text>
+              <Text id="t-41" as="td">{"createPgReplayGuard"}</Text>
+              <Text id="t-42" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-28" as="span">{"Sprint 10 (ADR-046): spends a key once across every node. One statement per claim: the insert wins, or the existing row is replaced only when it has expired. Expired rows are swept now and then. The key is a hash of the token's nonce, never "}</Text>
-                <Text id="t-29" as="span">{"the token. /"}</Text>
+                <Text id="t-43" as="span">{"Sprint 10 (ADR-046): spends a key once across every node. One statement per claim: the insert wins, or the existing row is replaced only when it has expired. Expired rows are swept now and then. The key is a hash of the token's nonce, never "}</Text>
+                <Text id="t-44" as="span">{"the token. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-30" as="td">{"createPgRevocationList"}</Text>
-              <Text id="t-31" as="td">{"function"}</Text>
-              <Text id="t-32" as="td">{"Sprint 11 (H-PROVENANCE, ADR-048): revoked builds, shared by every node. A row per digest; rows are never removed by the framework (a revoked build stays revoked). /"}</Text>
+              <Text id="t-45" as="td">{"createPgRevocationList"}</Text>
+              <Text id="t-46" as="td">{"function"}</Text>
+              <Text id="t-47" as="td">{"Sprint 11 (H-PROVENANCE, ADR-048): revoked builds, shared by every node. A row per digest; rows are never removed by the framework (a revoked build stays revoked). /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-33" as="td">{"createPgSessionStore"}</Text>
-              <Text id="t-34" as="td">{"function"}</Text>
-              <Text id="t-35" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-36" as="td">{"PgPoolLike"}</Text>
-              <Text id="t-37" as="td">{"interface"}</Text>
-              <Text id="t-38" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-39" as="td">{"PgQueryable"}</Text>
-              <Text id="t-40" as="td">{"interface"}</Text>
-              <Text id="t-41" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-42" as="td">{"PgRateLimiterOptions"}</Text>
-              <Text id="t-43" as="td">{"interface"}</Text>
-              <Text id="t-44" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-45" as="td">{"PgReplayGuardOptions"}</Text>
-              <Text id="t-46" as="td">{"interface"}</Text>
-              <Text id="t-47" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-48" as="td">{"PgRevocationListOptions"}</Text>
-              <Text id="t-49" as="td">{"interface"}</Text>
+              <Text id="t-48" as="td">{"createPgSessionStore"}</Text>
+              <Text id="t-49" as="td">{"function"}</Text>
               <Text id="t-50" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-51" as="td">{"PgSessionStoreOptions"}</Text>
+              <Text id="t-51" as="td">{"PgPoolLike"}</Text>
               <Text id="t-52" as="td">{"interface"}</Text>
               <Text id="t-53" as="td">{"—"}</Text>
             </Stack>
+            <Stack as="tr">
+              <Text id="t-54" as="td">{"PgQueryable"}</Text>
+              <Text id="t-55" as="td">{"interface"}</Text>
+              <Text id="t-56" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-57" as="td">{"PgRateLimiterOptions"}</Text>
+              <Text id="t-58" as="td">{"interface"}</Text>
+              <Text id="t-59" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-60" as="td">{"PgReplayGuardOptions"}</Text>
+              <Text id="t-61" as="td">{"interface"}</Text>
+              <Text id="t-62" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-63" as="td">{"PgRevocationListOptions"}</Text>
+              <Text id="t-64" as="td">{"interface"}</Text>
+              <Text id="t-65" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-66" as="td">{"PgSessionStoreOptions"}</Text>
+              <Text id="t-67" as="td">{"interface"}</Text>
+              <Text id="t-68" as="td">{"—"}</Text>
+            </Stack>
           </Stack>
         </Stack>
-        <Text id="t-54" as="h2" className="h2">{"Example: Envoy Gateway (OIDC) with Keycloak, identity.mode: \"gateway-jwt\""}</Text>
+        <Text id="t-69" as="h2" className="h2">{"Example: Envoy Gateway (OIDC) with Keycloak, identity.mode: \"gateway-jwt\""}</Text>
         <Stack as="p">
-          <Text id="t-55" as="span">{"The token's iss is Keycloak's public address; luxel-host, inside the cluster, fetches the key set from Keycloak's service address over http. Keycloak access tokens carry aud: \"account\", so only azp (the client) is checked. Envoy Gateway "}</Text>
-          <Text id="t-56" as="span">{"forwards the access token as Authorization: Bearer … (forwardAccessToken). The guide Luxel behind a gateway explains each field."}</Text>
+          <Text id="t-70" as="span">{"The token's iss is Keycloak's public address; luxel-host, inside the cluster, fetches the key set from Keycloak's service address over http. Keycloak access tokens carry aud: \"account\", so only azp (the client) is checked. Envoy Gateway "}</Text>
+          <Text id="t-71" as="span">{"forwards the access token as Authorization: Bearer … (forwardAccessToken). The guide Luxel behind a gateway explains each field."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-57" as="span">{"The host names, the realm (development), the client (app-frontend-dev) and the service (keycloak.oauth) are placeholders: write your own issuer, realm, client and service in their place. What matters is the shape: authorizedParty and no "}</Text>
-          <Text id="t-58" as="span">{"audience; the issuer (a public https address) and the key set (an http address on a cluster service name, with jwksHttpInCluster: true) on different hosts; the token in Authorization. luxel build applies to these values the rules luxel-host "}</Text>
-          <Text id="t-59" as="span">{"applies at start, so a value the host would refuse is never written to luxel.config.json. This shape runs through a real Envoy (OAuth2 filter) and a real Keycloak in tests/identity/envoy.test.mjs, with the service name resolved by a test "}</Text>
-          <Text id="t-60" as="span">{"stub: not in a cluster."}</Text>
+          <Text id="t-72" as="span">{"The host names, the realm (development), the client (app-frontend-dev) and the service (keycloak.oauth) are placeholders: write your own issuer, realm, client and service in their place. What matters is the shape: authorizedParty and no "}</Text>
+          <Text id="t-73" as="span">{"audience; the issuer (a public https address) and the key set (an http address on a cluster service name, with jwksHttpInCluster: true) on different hosts; the token in Authorization. luxel build applies to these values the rules luxel-host "}</Text>
+          <Text id="t-74" as="span">{"applies at start, so a value the host would refuse is never written to luxel.config.json. This shape runs through a real Envoy (OAuth2 filter) and a real Keycloak in tests/identity/envoy.test.mjs, with the service name resolved by a test "}</Text>
+          <Text id="t-75" as="span">{"stub: not in a cluster."}</Text>
         </Stack>
-        <Text id="t-61" as="p">{"luxel.config.ts:"}</Text>
+        <Text id="t-76" as="p">{"luxel.config.ts:"}</Text>
         <Stack as="p" className="code">
-          <Text id="t-62" as="span">{"import { defineConfig } from '@luxel-framework/compiler/config';\n\nexport default defineConfig({\n  // … server, variants, views, home …\n  identity: {\n    mode: 'gateway-jwt',\n    issuer: 'https://idp.example.net/realms/development',\n"}</Text>
-          <Text id="t-63" as="span">{"    authorizedParty: 'app-frontend-dev',\n    jwksUrl: 'http://keycloak.oauth.svc.cluster.local:8080/realms/development/protocol/openid-connect/certs',\n"}</Text>
-          <Text id="t-64" as="span">{"    jwksHttpInCluster: true, // an http jwksUrl in production: only a cluster service name\n    tokenHeader: 'authorization', // the default; Envoy's forwardAccessToken\n"}</Text>
-          <Text id="t-65" as="span">{"    signOutPath: '/oauth2/logout', // ‹Logout> ends the Luxel session, then goes to Envoy's logoutPath\n  },\n});"}</Text>
+          <Text id="t-77" as="span">{"import { defineConfig } from '@luxel-framework/compiler/config';\n\nexport default defineConfig({\n  // … server, variants, views, home …\n  identity: {\n    mode: 'gateway-jwt',\n    issuer: 'https://idp.example.net/realms/development',\n"}</Text>
+          <Text id="t-78" as="span">{"    authorizedParty: 'app-frontend-dev',\n    jwksUrl: 'http://keycloak.oauth.svc.cluster.local:8080/realms/development/protocol/openid-connect/certs',\n"}</Text>
+          <Text id="t-79" as="span">{"    jwksHttpInCluster: true, // an http jwksUrl in production: only a cluster service name\n    tokenHeader: 'authorization', // the default; Envoy's forwardAccessToken\n"}</Text>
+          <Text id="t-80" as="span">{"    signOutPath: '/oauth2/logout', // ‹Logout> ends the Luxel session, then goes to Envoy's logoutPath\n  },\n});"}</Text>
         </Stack>
-        <Text id="t-66" as="p">{"Envoy Gateway:"}</Text>
+        <Text id="t-81" as="p">{"Envoy Gateway:"}</Text>
         <Stack as="p" className="code">
-          <Text id="t-67" as="span">{"apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: SecurityPolicy\nmetadata:\n  name: app-oidc\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: HTTPRoute\n      name: app\n  oidc:\n    provider:\n"}</Text>
-          <Text id="t-68" as="span">{"      issuer: https://idp.example.net/realms/development\n    clientID: app-frontend-dev\n    clientSecret:\n      name: app-oidc-client-secret\n    redirectURL: https://app.example.net/oauth2/callback\n    logoutPath: /oauth2/logout\n"}</Text>
-          <Text id="t-69" as="span">{"    forwardAccessToken: true\n    refreshToken: true"}</Text>
+          <Text id="t-82" as="span">{"apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: SecurityPolicy\nmetadata:\n  name: app-oidc\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: HTTPRoute\n      name: app\n  oidc:\n    provider:\n"}</Text>
+          <Text id="t-83" as="span">{"      issuer: https://idp.example.net/realms/development\n    clientID: app-frontend-dev\n    clientSecret:\n      name: app-oidc-client-secret\n    redirectURL: https://app.example.net/oauth2/callback\n    logoutPath: /oauth2/logout\n"}</Text>
+          <Text id="t-84" as="span">{"    forwardAccessToken: true\n    refreshToken: true"}</Text>
         </Stack>
-        <Text id="t-70" as="p">{"refreshToken: true: Envoy renews an expired access token itself (Envoy Gateway's default is false). The callback (redirectURL's path) and logoutPath must be matched by an HTTPRoute this policy covers (here app, with a / prefix match)."}</Text>
-        <Text id="t-71" as="p">{"server/bindings.mjs (the session store and the mapping of the verified claims):"}</Text>
+        <Text id="t-85" as="p">{"refreshToken: true: Envoy renews an expired access token itself (Envoy Gateway's default is false). The callback (redirectURL's path) and logoutPath must be matched by an HTTPRoute this policy covers (here app, with a / prefix match)."}</Text>
+        <Text id="t-86" as="p">{"server/bindings.mjs (the session store and the mapping of the verified claims):"}</Text>
         <Stack as="p" className="code">
-          <Text id="t-72" as="span">{"import { createDelegatedSessionStore, defineIdentityPrincipal, httpSessionDelegate } from '@luxel-framework/gateway';\n\nexport const sessionStore = createDelegatedSessionStore(\n"}</Text>
-          <Text id="t-73" as="span">{"  httpSessionDelegate({ url: process.env.SESSION_BACKEND_URL, secret: process.env.SESSION_BACKEND_SECRET }),\n);\nexport const identityPrincipal = defineIdentityPrincipal((claims) => ({ userId: String(claims.sub), roles: ['user'], "}</Text>
-          <Text id="t-74" as="span">{"displayName: String(claims.email ?? '') }));"}</Text>
+          <Text id="t-87" as="span">{"import { createDelegatedSessionStore, defineIdentityPrincipal, httpSessionDelegate } from '@luxel-framework/gateway';\n\nconst { SESSION_BACKEND_URL: url, SESSION_BACKEND_SECRET: secret } = process.env;\n"}</Text>
+          <Text id="t-88" as="span">{"export const sessionStore = createDelegatedSessionStore(httpSessionDelegate({ url, secret }));\nexport const identityPrincipal = defineIdentityPrincipal((claims) => ({ userId: String(claims.sub), roles: ['user'], displayName: "}</Text>
+          <Text id="t-89" as="span">{"String(claims.email ?? '') }));"}</Text>
         </Stack>
-        <Text id="t-75" as="p">{"In a handler, the request's verified token (Session.identity; never put the token in state, a page, a URL or a log):"}</Text>
+        <Text id="t-90" as="p">{"In a handler, the request's verified token (Session.identity; never put the token in state, a page, a URL or a log):"}</Text>
         <Stack as="p" className="code">
-          <Text id="t-76" as="span">{"export const home = defineLoad(views.home, async (ctx) => {\n  const { subject, email, token, claims } = ctx.session.identity ?? {};\n"}</Text>
-          <Text id="t-77" as="span">{"  // call your own backend with an Authorization: Bearer header holding `token`; claims.locale, claims.groups are given, not enforced\n  …\n});"}</Text>
+          <Text id="t-91" as="span">{"export const home = defineLoad(views.home, async (ctx) => {\n  const { subject, email, token, claims } = ctx.session.identity ?? {};\n"}</Text>
+          <Text id="t-92" as="span">{"  // call your own backend with an Authorization: Bearer header holding `token`; claims.locale, claims.groups are given, not enforced\n  …\n});"}</Text>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="reference-11" className="nav-link">{"Previous: API reference (part 11)"}</Link>

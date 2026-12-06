@@ -385,6 +385,6 @@ test('decision (1): luxel-host refusing to start reports a failing bindings modu
     env: { ...process.env, PORT: '0', LUXEL_ENV: 'development', LUXEL_SWEEP_LOAD_FAILS: secret },
   });
   assert.equal(run.status, 1, `${run.stdout}\n${run.stderr}`);
-  assert.match(run.stderr, /luxel-host: not starting: the configuration, bindings or handlers failed \(uncoded, e-[0-9a-f]{16}\)/);
+  assert.match(run.stderr, /luxel-host: not starting: LUXEL-S030 \(bindings-invalid\); see docs\/guide\/reference\/start-up-codes\.md/);
   for (const value of secret.split(' ')) for (let at = 0; at + 12 <= value.length; at += 1) assert.ok(!`${run.stdout}${run.stderr}`.includes(value.slice(at, at + 12)), run.stderr);
 });

@@ -381,6 +381,7 @@ const leak = (ctx: { session: { identity?: { token: string } } }) => {
 };
 export default s.define({
   route: { loginView: login },
+  lockScope: 'user',
   load: s.load(allow(['user']), async (ctx) => {
     if (ctx.session.userId.startsWith('kc-boom-load')) throw leak(ctx);
     return ctx.snapshot(1, { line: 'ok' });

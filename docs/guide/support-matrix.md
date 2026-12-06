@@ -36,9 +36,9 @@ Raised when `identity` is set and the configuration asks for early send anywhere
 - `luxel build`, as a `LUXEL-E024` configuration diagnostic whose message carries `LUXEL-M001` (nothing is
   written; a composite page's `stream` is never dropped to serve it buffered);
 - `luxel-host --check` and `luxel-host` at start (and `luxel dev`, which starts the same host), before anything
-  of the build is loaded: `luxel-host: not starting: invalid configuration: LUXEL-M001: …`;
+  of the build is loaded: `luxel-host: not starting: LUXEL-M001 (streamed-pages-need-stage-S1-B); …`;
 - `luxel-host` again after the bindings are loaded and once more just before it listens, so a `LUXEL_STREAM=1`
-  that the bindings set (an environment loader, say) stops the start: `luxel-host: not starting: LUXEL-M001: …`;
+  that the bindings set (an environment loader, say) stops the start the same way;
 - a running `luxel-host` whose `LUXEL_STREAM` becomes `1` after the start: every request is answered 503
   (`unsupported configuration (LUXEL-M001)`, `/healthz` included so a balancer takes the node out) before any work,
   and one `luxel.matrix.refused` line is logged. Nothing is served buffered in its place;
@@ -62,9 +62,9 @@ sent whole.
 Raised by `luxel-host` (and `luxel dev`) at start, after the bindings are loaded and before the host listens,
 when `identity` is set and `bindings.sessionStore` is not a store that `createMemorySessionStore` or
 `createPgSessionStore` made (directly, or under `watchSessionStore` layers): `luxel-host: not starting:
-LUXEL-M002: …`. The host establishes this from the store object itself: each factory records the stores it made
+LUXEL-M002 (session-backend-needs-stage-S1-C) store=…`. The host establishes this from the store object itself: each factory records the stores it made
 and their properties as made, and the host asks it (for PostgreSQL, `isPgSessionStore` of the
-`@luxel-framework/postgres` the bindings resolve). The store's `kind` only names it in the message. A delegated or
+`@luxel-framework/postgres` the bindings resolve). The store's `kind` only names it (`store`: a bundled kind, else `custom`). A delegated or
 third-party store that says `"memory"` or `"postgres"`, a copy (`{ ...store }`), proxy or relabelled object of a
 bundled store, and a bundled store whose methods were replaced, added or removed after it was made, are refused.
 `luxel-host --check` does not load the bindings, so it cannot raise this one.
@@ -98,8 +98,8 @@ fail it, never change it, so the store keeps every guarantee. Any other wrapper 
 
 Both codes are stable: they never change meaning, and a later stage that supports a combination stops raising
 its code. In code they are `SUPPORT_MATRIX_CODES` of `@luxel-framework/check`. A refusal at start is a
-`HostStartError` whose `code` is the matrix code, and whose message names the combination, the stage that brings
-it and this page. The message never holds a configuration value other than a view or page id or a store's kind.
+`HostStartError` whose `code` is the matrix code; since 0.2.0-beta.1 its message is the coded text of the
+[start-up codes](reference/start-up-codes.md), which holds no view or page id and no configuration value.
 
 ## What stage S1-A keeps from the earlier rounds
 

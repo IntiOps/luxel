@@ -12,7 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { createMemoryReplayGuard, startHost } from '@luxel-framework/gateway';
+import { buildApp, createMemoryReplayGuard, fillStaticPages, loadViews, readHostConfig, startHost } from '@luxel-framework/gateway';
 import { createPgReplayGuard } from '@luxel-framework/postgres';
 import { PROTOCOL_VERSION } from '@luxel-framework/protocol';
 import pg from '../../examples/node_modules/pg/lib/index.js';
@@ -80,7 +80,11 @@ test('SEC-STATIC-REVIEW: at run time a static load has no session: reading it th
     assert.equal(spawnSync(process.execPath, [CLI, 'build'], { cwd: app.dir, encoding: 'utf8' }).status, 0);
     process.env.LUXEL_VIEW_KEYS = `sr:${randomBytes(32).toString('base64')}`;
     process.env.LUXEL_GATEWAY_LOG = '0';
-    await assert.rejects(startHost(join(app.dir, 'luxel.config.json'), 0), /is static: its load runs once, for everyone, and has no session/);
+    // B1: the host refuses by code; fillStaticPages, which it runs, names the reason.
+    await assert.rejects(startHost(join(app.dir, 'luxel.config.json'), 0), (error) => error.message === 'LUXEL-S043 (static-page-failed)');
+    const { config, dir } = readHostConfig(join(app.dir, 'luxel.config.json'));
+    const built = buildApp(config, dir);
+    await assert.rejects(fillStaticPages(config, built, (await loadViews(config, dir, built)).views), /is static: its load runs once, for everyone, and has no session/);
     results.runtime = 'startHost refused: the static load read ctx.session';
   } finally {
     app.remove();
