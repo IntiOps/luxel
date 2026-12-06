@@ -18,6 +18,15 @@ The authoring API is still a draft and an external security review is still pend
 now on, 0.2.0: the 0.1.x line is frozen (no 0.1.0-beta.3, no 0.1.0 stable) and what was planned for 0.1.0-beta.3
 moves into 0.2.0. "0.2.0 stable" means the former v0.1 closing criteria.
 
+### Added
+
+- **Design tokens and themes (C9).** The CSS extractor keeps the custom properties (design tokens) a page reads: it
+  keeps the selectors the page can use, follows their `var()` references across all the page's stylesheets (a token
+  that references another keeps both), and keeps `@media (prefers-color-scheme)`, `@supports` and `@layer` overrides,
+  `light-dark()` and `color-scheme`. A stylesheet with more than 64 nested group rules is refused at build with
+  `LUXEL-E000` (syntax). New guide page: [theming a view](docs/perf/theming.md), with a fixture and a byte-size
+  report script.
+
 ### Changed (breaking)
 
 - **Security, breaking (P4, ADR-068).** Every write event is compared with the current version in its transaction,
@@ -39,6 +48,10 @@ moves into 0.2.0. "0.2.0 stable" means the former v0.1 closing criteria.
 
 ### Changed
 
+- P4 refinements, no new behaviour for normal apps: a write that would advance a view's version past
+  `Number.MAX_SAFE_INTEGER` is refused with `VALIDATION` (400) and loads keep working; the docs now state that the
+  version check runs the view's load READ ONLY, so a load that writes, takes a sequence value or uses
+  `SELECT ... FOR UPDATE`/`FOR SHARE` fails the write (mixed and static views included).
 - A failed start (`luxel-host`, `luxel-host --check`, `startHost`, `luxel dev`) prints a stable code (for example
   `LUXEL-S011 (config-invalid)`) with parameters from closed sets, plus a pointer to the
   [start-up codes](docs/guide/reference/start-up-codes.md) reference page; it never prints a diagnostic's text, a
@@ -49,6 +62,20 @@ moves into 0.2.0. "0.2.0 stable" means the former v0.1 closing criteria.
 - Release tooling: the public export now records the scanned package tarballs (no user-facing change).
 
 ### Fixed
+
+- Gateway identity with the PostgreSQL session store (B3, security, ADR-065 §26 "the seal"): luxel-host opens every
+  session for a request sealed until its delivery is decided (new column `sealed_until`, added in place by the store's
+  schema step; `OpenOptions.sealed`, `SessionStore.unseal(id, { timeoutMs })`, `GatewayOptions.unsealSession`, identity
+  option `sealOpens`, all set by luxel-host from the same store). A sealed session is returned only to the request that
+  opened it and before its deadline; the final read of a sealed session writes nothing and is bounded by the delivery
+  cutoff (`LUXEL_OPEN_DELIVERY_MS`); the gate unseals once, after the final read passed and before the response head,
+  never for a refused request. If the store cannot unseal, the answer is the generic 503 with no cookie and no session
+  is usable on any node; if the unseal's answer is lost or late at the cutoff, the response is still sent (the session
+  may stay sealed and ends at its deadline). One extra store round trip per delivered sign-in. `abandon` again waits for
+  the session row, so event order is kept. Upgrade: allow the schema step (it adds `sealed_until` and
+  `pending_purge_at`); a custom `SessionStore` may implement `unseal` (stores without it, such as the memory store and
+  `luxel dev`, do not seal); during a rolling upgrade, 0.2.0-alpha.1 hosts sharing the table do not know the seal, so
+  upgrade every host.
 
 - PostgreSQL session store (B4, ADR-065 §25): an unconfirmed provisional session is swept only once the sweeping
   host's clock has passed its deadline plus twice the opener's clock margin (new column `pending_purge_at`, added in
@@ -62,9 +89,9 @@ Planned for 0.2.0-beta.2 unless noted; see `GAPS.md`.
 
 - App and adapter refusals (B2): free-text refusal messages can reveal request-specific identifiers. Mitigation: use
   fixed refusal messages without request data. Planned: codes for app and adapter refusals.
-- PostgreSQL final session read with gateway identity (B3): a stalled final read can delay sign-in past the delivery
-  cutoff. Mitigation: configure PostgreSQL client query timeouts and monitor session-read latency. Planned: bound the
-  read.
+- B3: the pool must destroy a connection released with an error (node-postgres does; use it); a refusal by the last
+  credential check after a successful unseal relies on the bounded `abandon`; stores without `unseal` and
+  0.2.0-alpha.1 hosts do not seal.
 - P4: in a view that mixes writes with and without `lock`, one applied write that does not raise the version makes
   later writes fail with `LUXEL-S049` (mitigation: give every write of a view a `lock`, or none); the per-scope
   applied-version rows are never swept and grow with sessions on `'user'`-scope views; with `lock`, a write that does
@@ -72,9 +99,12 @@ Planned for 0.2.0-beta.2 unless noted; see `GAPS.md`.
   [upgrade guide](docs/guide/upgrading-0.2.0-beta.1.md).
 - B1: a `views` export that is not iterable is treated as empty instead of refusing to start, and a successful start
   still prints view-key ids and the port.
-- Moved to 0.2.0-beta.2: design tokens and themes (C9), View Transitions (C10), the remaining small fixes (state value
-  checks, request-body limit plan, exposure-gap triage) and the event store follow-ups. Deferred with no target:
-  `luxel deploy init` and `luxel doctor`.
+- C9: animations inside nested CSS rules can lose their `@keyframes` and the tokens those keyframes read; an animation
+  name supplied through a custom property can lose its keyframes; unread custom properties can survive inside nested
+  rules (a few extra bytes). Mitigation: declare animations and their keyframes at the top level with literal names.
+- Moved to 0.2.0-beta.2: View Transitions (C10), the remaining small fixes (state value checks, request-body limit
+  plan, exposure-gap triage) and the event store follow-ups. Deferred with no target: `luxel deploy init` and
+  `luxel doctor`.
 
 ## [0.2.0-alpha.1] - 2026-12-05
 

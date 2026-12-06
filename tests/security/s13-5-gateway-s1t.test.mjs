@@ -143,11 +143,15 @@ function fakePg() {
   const sessions = new Map();
   const epochs = new Map();
   let sequence = 0;
-  const live = (row, at) => Boolean(row) && !row.abandoned && Number(row.expires_at) > Number(at) && (row.pending_until === null || Number(row.pending_until) > Number(at));
+  /** B3 fix round 3 (ADR-065 §26): a sealed row is live only before its delivery deadline (and only for its own request). */
+  const sealed = (row) => row.sealed_until !== null && row.sealed_until !== undefined;
+  const live = (row, at) => Boolean(row) && !row.abandoned && Number(row.expires_at) > Number(at) && (row.pending_until === null || Number(row.pending_until) > Number(at)) && (!sealed(row) || Number(row.sealed_until) > Number(at));
   async function exec(text, values = [], tx) {
     const sql = text.replace(/\s+/g, ' ').trim();
     if (/^SELECT pg_advisory/.test(sql) || sql.startsWith('CREATE')) return { rows: [], rowCount: 0 };
     if (sql === 'BEGIN') return Object.assign(tx, { epochs: new Map(), deletes: new Set() }) && { rows: [], rowCount: 0 };
+    // B3 (0.2.0-beta.1): the final read's transaction bounds its statements by the time left (nothing to model here).
+    if (/^SELECT set_config\('statement_timeout', \$1, true\), set_config\('idle_in_transaction_session_timeout', \$2, true\)$/.test(sql)) return { rows: [{}], rowCount: 1 };
     if (sql === 'COMMIT' || sql === 'ROLLBACK') {
       if (sql === 'COMMIT') {
         for (const [user, epoch] of tx.epochs ?? []) epochs.set(user, epoch);
@@ -166,24 +170,32 @@ function fakePg() {
     if (/^SELECT epoch FROM/.test(sql)) return epochs.has(values[0]) ? { rows: [{ epoch: String(epochs.get(values[0])) }], rowCount: 1 } : { rows: [], rowCount: 0 };
     if (/^WITH gone AS \(DELETE FROM \S+ WHERE id_hash = \$7\) INSERT INTO/.test(sql)) {
       // 0.2.0-beta.1 (B4): the twelfth value is the purge deadline of a provisional open.
-      const [hash, userId, roles, displayName, createdAt, expiresAt, replaced, identityKey, condition, pendingUntil, , pendingPurgeAt] = values;
+      // B3 fix round 3: the thirteenth is the seal of an open made for a request.
+      const [hash, userId, roles, displayName, createdAt, expiresAt, replaced, identityKey, condition, pendingUntil, , pendingPurgeAt, sealedUntil] = values;
       if (sessions.has(hash)) throw Object.assign(new Error('duplicate key value violates unique constraint'), { code: '23505' });
       if (replaced) sessions.delete(replaced);
       const insert = condition === null || condition === undefined || (epochs.has(userId) && String(epochs.get(userId)) === String(condition));
-      if (insert) sessions.set(hash, { id_hash: hash, user_id: userId, roles, display_name: displayName, created_at: createdAt, expires_at: expiresAt, identity_key: identityKey, abandoned: false, pending_until: pendingUntil ?? null, pending_purge_at: pendingPurgeAt ?? null });
+      if (insert) sessions.set(hash, { id_hash: hash, user_id: userId, roles, display_name: displayName, created_at: createdAt, expires_at: expiresAt, identity_key: identityKey, abandoned: false, pending_until: pendingUntil ?? null, pending_purge_at: pendingPurgeAt ?? null, sealed_until: sealedUntil ?? null });
       return { rows: [], rowCount: insert ? 1 : 0 };
     }
-    if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2 AND NOT abandoned AND \(pending_until IS NULL OR pending_until > \$2\)$/.test(sql)) {
+    if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2 AND NOT abandoned AND \(pending_until IS NULL OR pending_until > \$2\) AND \(sealed_until IS NULL OR sealed_until > \$2\)$/.test(sql)) {
       // The read of the request that opened the session (S1u): a provisional row before its deadline is returned.
       const row = sessions.get(values[0]);
       return live(row, values[1]) ? { rows: [row], rowCount: 1 } : { rows: [], rowCount: 0 };
     }
-    if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2 AND NOT abandoned AND pending_until IS NULL$/.test(sql)) {
+    if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2 AND NOT abandoned AND pending_until IS NULL AND sealed_until IS NULL$/.test(sql)) {
       // The ordinary read (S1u): a provisional row is never returned, whatever its deadline.
       const row = sessions.get(values[0]);
-      return live(row, values[1]) && row.pending_until === null ? { rows: [row], rowCount: 1 } : { rows: [], rowCount: 0 };
+      return live(row, values[1]) && row.pending_until === null && !sealed(row) ? { rows: [row], rowCount: 1 } : { rows: [], rowCount: 0 };
     }
-    if (/^UPDATE \S+ SET pending_until = NULL WHERE id_hash = \$1 AND expires_at > \$2 AND NOT abandoned AND \(pending_until IS NULL OR pending_until > \$2\)$/.test(sql)) {
+    if (/^UPDATE \S+ SET sealed_until = NULL, unused_until = NULL WHERE id_hash = \$1 AND pending_until IS NULL AND expires_at > \$2 AND NOT abandoned AND \(pending_until IS NULL OR pending_until > \$2\) AND \(sealed_until IS NULL OR sealed_until > \$2\)$/.test(sql)) {
+      // unseal (B3 fix round 3): one statement; a live, confirmed row becomes an ordinary session.
+      const row = sessions.get(values[0]);
+      if (!live(row, values[1]) || row.pending_until !== null) return { rows: [], rowCount: 0 };
+      row.sealed_until = null;
+      return { rows: [], rowCount: 1 };
+    }
+    if (/^UPDATE \S+ SET pending_until = NULL WHERE id_hash = \$1 AND expires_at > \$2 AND NOT abandoned AND \(pending_until IS NULL OR pending_until > \$2\) AND \(sealed_until IS NULL OR sealed_until > \$2\)$/.test(sql)) {
       // confirm: one statement; true only for a row that is live.
       const row = sessions.get(values[0]);
       if (!live(row, values[1])) return { rows: [], rowCount: 0 };

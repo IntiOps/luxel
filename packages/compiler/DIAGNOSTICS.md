@@ -19,7 +19,7 @@ Rules for both formats:
 
 | Code | Rule | Severity | When | What to write instead |
 |---|---|---|---|---|
-| `LUXEL-E000` | `syntax` | error | TypeScript/JSX syntax error | Fix the syntax at the position |
+| `LUXEL-E000` | `syntax` | error | TypeScript/JSX syntax error, or CSS with more than 64 nested group rules | Fix the syntax at the position or flatten CSS groups |
 | `LUXEL-E001` | `no-function-handler` | error | A prop is a function (`onClick={…}`, `onMouseEnter`, any `on*`) | Logic runs on the server: `<Action event="…">` and `defineEvent`; local changes in `onSuccess` |
 | `LUXEL-E002` | `no-react-import` | error | Import of `react`, `react-dom` or a client component library | Components from `@luxel-framework/ui`; your own helpers and data are fine |
 | `LUXEL-E003` | `no-hooks` | error | A hook (`useState`, `useEffect`…) imported from React or `@luxel-framework/ui` | Server state with `bind`, changes with `<Action event>`, local presentation with `onSuccess` |

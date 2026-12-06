@@ -1,0 +1,24 @@
+@layer tokens, views;
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+    --surface-base: #eef2ff;
+    --surface: var(--surface-base);
+    --day-ink: #172554;
+    --night-ink: #dbeafe;
+    --unused: "unused; example";
+    --off-page: #f00000;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-base: #172554;
+      --unused: #250025;
+    }
+  }
+
+  @supports (color: light-dark(black, white)) {
+    :root { --day-ink: #1e3a8a; }
+  }
+}

@@ -1350,8 +1350,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           const returned = await load.load(ctx as unknown as LoadContext<ViewSpec, unknown>);
         // A load without a snapshot shows no versioned resource (e.g. a new, empty form): version 0.
         const { version: loaded, values, fill } = isSnapshot(returned) ? returned[SNAPSHOT] : { version: 0, values: returned, fill: undefined };
-        // Never below one above the version the scope's last write was applied at, whatever the load answers.
-        const version = last === undefined || loaded > last ? loaded : last + 1;
+        // Raise the load above the last applied version. A scope that already recorded the maximum can still load.
+        const version = last === undefined || loaded > last ? loaded : last + (last === Number.MAX_SAFE_INTEGER ? 0 : 1);
         if (!Number.isSafeInteger(version) || version < 0) throw new Error(`view ${viewId}: a version is a non-negative safe integer`);
         const zones: Record<string, ZoneState> = {};
         for (const [path, v] of Object.entries(values as Record<string, unknown>)) {
@@ -1507,6 +1507,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             // person saw. No exemption: a static view, or a session its load policy excludes, is loaded too.
             const current = (await versionLoad(tx)).stateVersion;
             if (event.stateVersion !== current) return { ok: false, code: 'STATE_CONFLICT', version: current };
+            // A moved view needs a safe successor for every applied write, including the answer's fallback version.
+            if (moved && current === Number.MAX_SAFE_INTEGER) return { ok: false, code: 'VALIDATION', message: framework('invalid') };
             // Decisions 19, 23: one version takes one write, with `lock` or not. `loadIn` keeps a moved view above
             // the applied version; in a mixed view a version the app did not raise is refused here.
             const last = mixed ? await store.appliedVersion(tx as Tx, key) : undefined;

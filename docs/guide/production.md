@@ -54,7 +54,7 @@ on every node.
 | `LUXEL_PROVENANCE_KEYS` | `kid:<base64url public key>[,…]` (from `luxel keygen`). Required in production: the build must be signed by one of them |
 | `LUXEL_REVOCATION_POLL_MS` | How often a node reads the revocation list (default 5000) |
 | `LUXEL_REVOKED_BUILDS` | One node without a shared list: build digests that must not start |
-| `LUXEL_OPEN_DELIVERY_MS` | Under `identity.mode: "gateway-jwt"`: how long a session opened for a request lives without the confirmation that its cookie was delivered (default 30000; 100 to 300000). See [Behind a gateway](behind-a-gateway.md) |
+| `LUXEL_OPEN_DELIVERY_MS` | Under `identity.mode: "gateway-jwt"`: how long a session opened for a request lives without the confirmation that its cookie was delivered (default 30000; 100 to 300000). It is also the delivery cutoff: the confirmation and the final read of the session must both answer before it, or the request gets the generic 503 (the PostgreSQL store cancels a read still waiting then). See [Behind a gateway](behind-a-gateway.md) |
 | `LUXEL_OPEN_CLOCK_MARGIN_MS` | How far the clocks of the hosts and of a delegated session backend may differ (default 5000; 0 to 60000). Under `identity.mode: "gateway-jwt"` it bounds the deadlines of a session open; in every mode it is what the start-up clock check compares against ([Clock margin](#clock-margin)) |
 | `LUXEL_OPEN_CONFIRM_MS` | Under `identity.mode: "gateway-jwt"`: how long the response that delivers a new session waits for the store's confirmation of that session; after it the request is refused (503, no cookie) and the session is closed (default 5000; 50 to 60000) |
 | `PORT` | Listening port (default 8080) |

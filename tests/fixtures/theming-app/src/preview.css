@@ -1,0 +1,8 @@
+@layer views {
+  .theme-card {
+    background-color: VAR(--surface);
+    color: light-dark(var(--day-ink), var(--night-ink));
+  }
+
+  .off-page { color: var(--off-page); }
+}

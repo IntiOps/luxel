@@ -33,6 +33,7 @@ export default defineConfig({
     "guide-migrating-from-react-2": { public: true, static: true },
     "guide-polling": { public: true, static: true },
     "guide-production": { public: true, static: true },
+    "guide-production-2": { public: true, static: true },
     "guide-react-mistakes": { public: true, static: true },
     "guide-react-mistakes-2": { public: true, static: true },
     "guide-react-mistakes-3": { public: true, static: true },

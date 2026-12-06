@@ -21,7 +21,7 @@ import type { ServerEvent, ViewParts } from './analyze.js';
 import { type AnalyzedOk, compileView } from './compile-view.js';
 import type { CollectionState, EventPolicy, LuxelConfig, ServerContract, StateLeaf, StateTree, ViewRouteConfig } from './config.js';
 import { addHtml, emptyVocabulary, type ViewVocabulary, viewCss } from './css.js';
-import { type Diagnostic, diagnostic, type Location, sortDiagnostics } from './diagnostics.js';
+import { CssNestingError, type Diagnostic, diagnostic, type Location, sortDiagnostics } from './diagnostics.js';
 import { guard as importGuard, loadModule, toDiagnostic, toPosix } from './load.js';
 import { checkScreenEvents, type EvaluatedScreen, loadScreens, SCREEN_SUFFIX, SCREENS_DIR, screenFileOf } from './screen.js';
 import { bundleEvents, screensEntry, serverTypes } from './server-types.js';
@@ -973,8 +973,17 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   const pageCss = async (pageId: string, views: string[], extraStyles: string[]): Promise<{ css: string; critical?: string } | undefined> => {
     const vocabulary = merged(views, vocabularies);
     if (!vocabulary) return undefined;
-    const sheets = [...new Set([...(config.styles ?? []), ...views.flatMap((v) => config.views?.[baseOf(v)]?.styles ?? []), ...extraStyles].filter((p) => existsSync(resolve(root, p))))].map(sheetText);
-    const css = await viewCss(sheets, vocabulary);
+    const paths = [...new Set([...(config.styles ?? []), ...views.flatMap((v) => config.views?.[baseOf(v)]?.styles ?? []), ...extraStyles].filter((p) => existsSync(resolve(root, p))))];
+    const sheets = paths.map(sheetText);
+    let css: string;
+    try {
+      css = await viewCss(sheets, vocabulary);
+    } catch (error) {
+      if (!(error instanceof CssNestingError)) throw error;
+      const file = toPosix(relative(root, resolve(root, paths[error.stylesheet] as string)));
+      diagnostics.push(diagnostic(error.code, { file, line: 1, column: 1 }, error.message, 'Flatten nested @media, @supports, @layer, or @container blocks.'));
+      return undefined;
+    }
     const name = `${pageId}.page.css`;
     addAsset(name, Buffer.from(css));
     // Sprint 12.1 (ADR-059): the budget, and what it counts, are luxel-host's (@luxel-framework/check inlineBudget).

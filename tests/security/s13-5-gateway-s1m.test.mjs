@@ -188,12 +188,12 @@ function fakePg() {
         sessions.set(values[0], { id_hash: values[0], user_id: null, roles: null, display_name: null, created_at: values[1], expires_at: values[2], identity_key: null, abandoned: true });
         return { rows: [], rowCount: 1 };
       }
-      if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2( AND NOT abandoned)?( AND (\(pending_until IS NULL OR pending_until > \$2\)|pending_until IS NULL))?$/.test(sql)) {
+      if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2( AND NOT abandoned)?( AND (\(pending_until IS NULL OR pending_until > \$2\) AND \(sealed_until IS NULL OR sealed_until > \$2\)|pending_until IS NULL AND sealed_until IS NULL))?$/.test(sql)) {
         // ADR-065 §24 (M-OPEN): a provisional session is live until its deadline. S1u: the ordinary read (the
         // statement that ends in "pending_until IS NULL") never returns a provisional row; only its own request reads it.
         const row = sessions.get(values[0]);
         const provisional = row && row.pending_until !== null && row.pending_until !== undefined;
-        const ordinary = / AND pending_until IS NULL$/.test(sql);
+        const ordinary = / AND pending_until IS NULL AND sealed_until IS NULL$/.test(sql);
         const live = row && Number(row.expires_at) > Number(values[1]) && (!/NOT abandoned/.test(sql) || !row.abandoned) && (!provisional || (!ordinary && Number(row.pending_until) > Number(values[1])));
         return live ? { rows: [row], rowCount: 1 } : { rows: [], rowCount: 0 };
       }
