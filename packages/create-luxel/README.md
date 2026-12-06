@@ -5,7 +5,7 @@ its view.
 
 ## Install
 
-The current release is a beta, `0.1.0-beta.2`. Nothing to install first:
+The current release is a beta, `0.2.0-beta.1` (npm dist-tag `beta`). Nothing to install first:
 
 ```sh
 npm create luxel@beta my-app
