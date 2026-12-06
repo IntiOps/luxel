@@ -1,9 +1,9 @@
 # Upgrading from 0.2.0-alpha.1 to 0.2.0-beta.1
 
 For application developers and operators. This beta fixes how the PostgreSQL session store sweeps provisional
-sessions (B4), makes start-up refusals codes (B1) and refuses stale versions on writes (P4). It uses the npm `beta`
-dist-tag. See the [release notes](../release/notes-0.2.0-beta.1.md). 0.2.0-beta.1 is a pre-1.0 release: it may
-break apps, and each break is listed under "Do these first".
+sessions (B4), makes start-up refusals codes (B1), refuses stale versions on writes (P4), seals sessions until
+delivery (B3) and keeps design tokens and themes in the extracted CSS (C9). It uses the npm `beta` dist-tag. See the [release notes](../release/notes-0.2.0-beta.1.md).
+0.2.0-beta.1 is a pre-1.0 release: it may break apps, and each break is listed under "Do these first".
 
 ## Do these first (breaking or refused changes)
 
@@ -16,14 +16,16 @@ break apps, and each break is listed under "Do these first".
    `409 STATE_CONFLICT`, and every applied write moves the version; a write without one is `400 VALIDATION`.
 4. **P4: give every write of a view a `lock`, or none.** In a view that mixes them, a write that does not raise the
    version triggers `LUXEL-S049` at request time and later writes in that view also fail.
-5. **P4: the load of a view with a write without `lock` does not write** (the check runs it READ ONLY; loads using
-   `SELECT ... FOR UPDATE/SHARE` are refused too), and `ctx.version` in such a write no longer sets the answer's
-   version (the view's load does).
+5. **P4: the version check runs the view's load READ ONLY with the lab's PostgreSQL store.** A load that writes,
+   takes a sequence value, or locks rows with `SELECT ... FOR UPDATE` or `SELECT ... FOR SHARE` fails the write.
+   This applies to each write checked against the load, including those on mixed and static views. For those writes,
+   the load sets the answer's version and the framework ignores `ctx.version`.
 
 ## PostgreSQL schema and rolling upgrades
 
-The PostgreSQL session store adds `pending_purge_at bigint` with `ADD COLUMN IF NOT EXISTS` as part of its
-schema step. Give the store's database role permission to apply the schema change. Existing rows stay in place.
+The PostgreSQL session store adds `pending_purge_at bigint` and `sealed_until bigint` with
+`ADD COLUMN IF NOT EXISTS` as part of its schema step. Give the store's database role permission to apply the schema
+change. Existing rows stay in place.
 
 On a beta.1 host, `purgeExpired()` uses `pending_purge_at` while the session is provisional and unconfirmed.
 The value is the opener's delivery cutoff plus twice its clock margin. The opener itself confirms only before
@@ -36,6 +38,29 @@ For the B4 guarantee, upgrade every host or scheduled worker that runs `purgeExp
 sweep jobs during the rollout and resume the schedule on upgraded hosts. Keep the same
 `LUXEL_OPEN_CLOCK_MARGIN_MS` across the fleet and run the sweep on a host whose clock is within that margin of
 PostgreSQL's clock. See [Production](production.md).
+
+## B3: sessions are sealed until delivery
+
+With gateway identity and the PostgreSQL session store, `luxel-host` opens every session for a request sealed until
+its delivery is decided. A sealed session is returned only to the request that opened it, before its deadline. The
+final read of a sealed session writes nothing and is bounded by the delivery cutoff (`LUXEL_OPEN_DELIVERY_MS`). The
+gate unseals once, after the final read passed and before the response head, never for a refused request. If the store
+cannot unseal, the answer is the generic 503 with no cookie and no session is usable on any node. If the unseal's
+answer is lost or late at the cutoff, the response is still sent (availability; the session may stay sealed and ends
+at its deadline). One extra store round trip per delivered sign-in (gateway identity + PostgreSQL).
+
+### What changes for operators
+
+Allow the schema step (it adds `sealed_until` and `pending_purge_at`). During a rolling upgrade, alpha.1 hosts sharing
+the table do not know the seal: upgrade every host. The pool must destroy a connection released with an error
+(node-postgres does; use it). A refusal by the last credential check after a successful unseal relies on the bounded
+abandon. Stores without `unseal` and alpha.1 hosts do not seal.
+
+### What changes for custom SessionStore authors
+
+A custom `SessionStore` may implement the optional `unseal(id, { timeoutMs })` method. Stores without it (such as the
+memory store and `luxel dev`) do not seal. The framework passes `OpenOptions.sealed` when opening, `GatewayOptions.unsealSession`
+at the gateway level, and the identity option `sealOpens` (luxel-host sets them from the same store).
 
 ## Start-up refusals are codes
 
@@ -52,8 +77,9 @@ From this release every write (an event without `effect: 'read'`) is compared wi
 transaction, before its handler, under the lock scope its view declares: with `lock`, the locked resources' version;
 without it, the view's own load. Any other version is `STATE_CONFLICT` (409, recovery `refresh`): nothing changes,
 the runtime reloads the state and the person sends again. Every applied write moves the version; in a view whose
-writes have no `lock` the framework does it, so a load that returns plain state needs no change. Reads and replays
-of an applied event are unchanged.
+writes have no `lock` the framework does it, so a load that returns plain state needs no change. A write that would
+advance a view's version past `Number.MAX_SAFE_INTEGER` is refused with `VALIDATION` (400), and loads keep working.
+Reads and replays of an applied event are unchanged.
 
 ### How an app declares its lock scope
 
@@ -75,7 +101,7 @@ event changes nothing (a sign-in) declares `effect: 'read'`, as the template's d
 | Code | Where | Meaning |
 |---|---|---|
 | `STATE_CONFLICT` (409, `refresh`) | an event | the write's version is not the current one |
-| `VALIDATION` (400, `none`) | an event | the write carries no valid version |
+| `VALIDATION` (400, `none`) | an event | the write carries no valid version, or the framework would have to advance the view's version past `Number.MAX_SAFE_INTEGER` |
 | `LUXEL-E067` | `luxel build`, `luxel check` | a view with a write event declares no valid `lockScope` |
 | `LUXEL-S048` | `luxel-host` start | the same, on what the host loaded (`LockScopeError`) |
 | `LUXEL-S047` | `luxel-host` start | the event store lacks one of the four (`EventStoreCapabilityError`) |
@@ -83,13 +109,23 @@ event changes nothing (a sign-in) declares `effect: 'read'`, as the template's d
 
 Known limits: GAPS.md.
 
+## C9: design tokens and themes (no action needed)
+
+The CSS extractor keeps the custom properties (design tokens) a page reads: it keeps the selectors the page can use,
+follows their `var()` references across all the page's stylesheets, and keeps `@media (prefers-color-scheme)`,
+`@supports` and `@layer` overrides, `light-dark()` and `color-scheme`. No action is needed. A stylesheet with more
+than 64 nested group rules is refused at build with `LUXEL-E000` (syntax). See
+[Theming a view](../perf/theming.md).
+
 ## Upgrade steps
 
 1. Pin every `@luxel-framework/*` package your app uses to `0.2.0-beta.1`.
-2. If you use PostgreSQL, allow the schema step to run and upgrade the hosts or jobs that sweep sessions as
-   described above.
+2. If you use PostgreSQL, allow the schema step to run (it adds `sealed_until` and `pending_purge_at`) and upgrade
+   the hosts or jobs that sweep sessions as described above.
 3. Run `luxel build`, your app tests, and `luxel-host luxel.config.json --check` before starting the upgraded host.
 4. Update any log matching or alert that relied on the text of start-up failures to use the start-up codes.
 5. Apply the P4 steps under "Do these first" (lock scope, custom event store, versions sent by scripts).
+6. If you use gateway identity with the PostgreSQL session store, upgrade every host (alpha.1 hosts do not know the
+   seal); a custom `SessionStore` may implement `unseal` to participate in sealing.
 
 For mitigations while running this release, see [Known limitations](production.md#known-limitations).

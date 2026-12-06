@@ -134,8 +134,9 @@ export type SessionResolver = (cookieHeader: string | undefined, req?: IncomingM
  * `options.id` (S1k, ADR-065 §16): the id the new session must have (luxel-host's starter honours it).
  * `options.pendingUntil` (ADR-065 §24, M-OPEN): the session is opened provisional, ending by itself at that time.
  * `options.clockMarginMs`: the host's clock margin, for the store's unused mark (`OpenOptions.clockMarginMs`).
+ * `options.sealed` (B3, ADR-065 §26): the session is opened sealed (`OpenOptions.sealed`); given with `unsealSession`.
  */
-export type SessionStarter = (options?: { id?: string; pendingUntil?: number; clockMarginMs?: number }) => { session: GatewaySession; setCookie: string } | Promise<{ session: GatewaySession; setCookie: string }>;
+export type SessionStarter = (options?: { id?: string; pendingUntil?: number; clockMarginMs?: number; sealed?: boolean }) => { session: GatewaySession; setCookie: string } | Promise<{ session: GatewaySession; setCookie: string }>;
 
 /** Sprint 11 (ADR-049): the longest an attempt waits for its account's next slot (accountLimit "delay"). */
 export const ACCOUNT_DELAY_MAX_MS = 6_000;
@@ -309,9 +310,10 @@ export interface GatewayOptions {
   /**
    * Sprint 13.5 (S1 review round 2): given to the adapter as `ViewEvent.sessionLive`. `provisional` (S1u): set by
    * the response gate alone, for the session opened for this very request (no other reader of the store resolves a
-   * session before it is confirmed).
+   * session before it is confirmed). B3: `timeoutMs`, with `provisional` only: the remaining delivery time of the
+   * gate's final read (the store bounds a call that waits by it; the gate stops waiting at the cutoff regardless).
    */
-  sessionLive?: (req: IncomingMessage, session: GatewaySession | null, tx?: unknown, options?: { readOnly?: boolean; provisional?: boolean }) => Promise<boolean>;
+  sessionLive?: (req: IncomingMessage, session: GatewaySession | null, tx?: unknown, options?: { readOnly?: boolean; provisional?: boolean; timeoutMs?: number }) => Promise<boolean>;
   /**
    * S1r (ADR-065 §23): whether the request carried a gateway token. Such a request gets the credential-only check
    * (`sessionLive(req, null)` and `sessionsFrozen`) before every write even without a Luxel session (a sessionless static
@@ -351,6 +353,14 @@ export interface GatewayOptions {
    * `endSession`, before a visitor session is opened.
    */
   confirmSession?: (session: GatewaySession) => Promise<boolean>;
+  /**
+   * 0.2.0-beta.1 (B3, ADR-065 §26): unseals a session opened for a request (the store's `unseal`): true when it is
+   * an ordinary session after it, false when the store knows it unsealed nothing; a rejection is an outcome that is
+   * not known. With it every open is SEALED: confirmed or not, no other reader is given the session until this is
+   * called, and it ends by itself at its deadline. The response gate calls it once, after the last store read of
+   * the response that delivers the session's cookie and before its head; never for a request it refuses.
+   */
+  unsealSession?: (session: GatewaySession, options: { timeoutMs: number }) => Promise<boolean>;
   /**
    * ADR-065 §24 (M-OPEN): how long a session opened for a request lives without that confirmation (default 30 s),
    * how far the clocks that judge the deadline may differ (default 5 s), and (S1u) how long the held response waits
@@ -1333,9 +1343,31 @@ export function createGateway(options: GatewayOptions) {
         if (now() >= open.deadline) return { kind: 'refuse', status: 503, why: 'outlived-at-confirmation' };
         // The final check, after the confirmation: the credential, the key set, and the session in the store (a
         // revocation, an expiry or an outage that landed while the store confirmed).
-        const still = await decide(req);
-        if (now() >= open.deadline) return { kind: 'refuse', status: 503, why: 'outlived-after-confirmation' };
+        // B3 (0.2.0-beta.1): the same cutoff BOUNDS this read, not only judges its answer. It is waited for until the
+        // deadline at most; a read still out then (a row lock that holds the store's update of the session, a lost
+        // reply) is the same generic 503, and `finish` ends the session (the bounded undo) before it is written. The
+        // store is told the remaining time, so a call that waits is stopped there and does not hold its connection;
+        // whatever it answers later is ignored (this answer is already decided).
+        const still = await byCutoff(decide(req, undefined, { timeoutMs: Math.max(1, Math.floor(open.deadline - now())) }), open.deadline);
+        if (still === 'late' || now() >= open.deadline) return { kind: 'refuse', status: 503, why: 'outlived-after-confirmation' };
         if (!still.ok) return refusal(still, '-after-confirmation');
+        // B3 fix round 3 (ADR-065 §26): the session was opened SEALED: confirmed, but still no session for any other
+        // reader, and still ending by itself at this deadline. Every refusal above leaves it so, whatever became of
+        // its abandon. It is unsealed here, once, after the last store read and before anything is written. `false`
+        // (the store knows it unsealed nothing): the generic 503; the session stays sealed. Any other outcome (true;
+        // a call that failed or is still out at the cutoff, which may have been applied): the response is sent, since
+        // a refusal could then leave a session that can be used; a session that stayed sealed ends at its deadline
+        // (the cookie then names no session, and the next request opens one).
+        const unseal = options.unsealSession;
+        if (unseal && g.opened) {
+          const sealed = g.opened.session;
+          const call = Promise.resolve()
+            .then(() => unseal(sealed, { timeoutMs: Math.max(1, Math.floor(open.deadline - now())) }))
+            .catch((): unknown => undefined);
+          const unsealed = await byCutoff(call, open.deadline);
+          if (unsealed === false) return { kind: 'refuse', status: 503, why: 'unconfirmed' };
+          if (unsealed !== true) log('error', 'luxel.session.confirm', { reason: 'confirm-unacknowledged' });
+        }
         return { kind: 'send', keep: true };
       }
       if (g.open) {
@@ -1452,12 +1484,33 @@ export function createGateway(options: GatewayOptions) {
   }
 
   /**
+   * B3 (0.2.0-beta.1): `work`, or 'late' once `deadline` (this host's clock, the session's delivery cutoff) has
+   * passed, whichever comes first. The clock may be injected: it is polled, never scheduled once. `work` is not
+   * cancelled; its later answer (or rejection) is dropped.
+   */
+  function byCutoff<T>(work: Promise<T>, deadline: number): Promise<T | 'late'> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let done = false;
+    const late = new Promise<'late'>((resolve) => {
+      const tick = () => {
+        if (done) return;
+        if (now() >= deadline) return resolve('late');
+        timer = setTimeout(tick, Math.max(1, Math.min(200, deadline - now())));
+      };
+      tick();
+    });
+    return Promise.race([work, late]).finally(() => {
+      done = true;
+      clearTimeout(timer);
+    });
+  }
+  /**
    * The one check before a response (and, for a streamed page, before its data): no key set outage, the request's
    * token (if any) still valid by the clock and against the key set held now, and the session the request acts with
    * still in the store for the same user (`sessionLive`). `session`: asked for another session than the request's
    * (luxel-host, a streamed page's data). Without the identity hooks it passes.
    */
-  async function decide(req: IncomingMessage, session?: GatewaySession | null): Promise<{ ok: true } | { ok: false; status: 401 | 503 }> {
+  async function decide(req: IncomingMessage, session?: GatewaySession | null, bound?: { timeoutMs: number }): Promise<{ ok: true } | { ok: false; status: 401 | 503 }> {
     if (!gated) return { ok: true };
     // 1. M-CRED. An observed key set outage refuses every response, with or without a session or a credential
     //    (S1s, finding 2). A token that no longer holds goes on to the store read below, which ends its session.
@@ -1476,7 +1529,7 @@ export function createGateway(options: GatewayOptions) {
     //    that session). No session and no gateway token: there is nothing to read.
     if (live && (subject || g?.ended || options.credentialCarried?.(req) === true)) {
       try {
-        holds = await (own ? live(req, subject, undefined, { provisional: true }) : live(req, subject));
+        holds = await (own ? live(req, subject, undefined, { provisional: true, ...(bound ? { timeoutMs: bound.timeoutMs } : {}) }) : live(req, subject));
       } catch {
         failed = true;
         log('error', 'luxel.session.check', { reason: 'check-failed' });
@@ -1639,7 +1692,7 @@ export function createGateway(options: GatewayOptions) {
     return opener.run<{ ok: true; session: GatewaySession; setCookie: string; open: SessionOpen; undo: () => Promise<unknown> } | { ok: false; status: 401 | 503 }>(
       { abandon: (id) => end(asSession(id)), confirm: (id) => confirmSession(asSession(id)) },
       async (open) => {
-        const started = await start({ id: open.id, pendingUntil: open.deadline, clockMarginMs: open.marginMs });
+        const started = await start({ id: open.id, pendingUntil: open.deadline, clockMarginMs: open.marginMs, ...(options.unsealSession ? { sealed: true } : {}) });
         if (started.session.id !== open.id) {
           // S1l: the session it answered with is closed too.
           open.alsoClose(started.session.id);

@@ -57,6 +57,43 @@ test('P4 r2 blocker (memory store): two users write a shared counter at once at 
   assert.deepEqual(await both(bump, 12), [1, 17]);
 });
 
+test('P4: a moved view refuses a write that would exceed the safe version range', async () => {
+  const max = Number.MAX_SAFE_INTEGER;
+  const store = createMemoryEventStore();
+  let writes = 0;
+  const bump = counter(store, async (ctx) => ctx.snapshot(max - 1, {}), async (_input, ctx) => {
+    writes += 1;
+    return ctx;
+  });
+
+  const eventId = newId();
+  const last = await bump('u1', max - 1, eventId);
+  assert.equal(last.ok, true);
+  assert.equal(last.stateVersion, max);
+  assert.equal(await bump.version('u2'), max);
+
+  const refused = await bump('u2', max);
+  assert.deepEqual([refused.ok, refused.code, refused.recovery], [false, 'VALIDATION', 'none']);
+  assert.equal(await bump.version('u1'), max);
+  const replay = await bump('u1', max - 1, eventId);
+  assert.deepEqual([replay.ok, replay.stateVersion, replay.replayed], [true, max, true]);
+  const stale = await bump('u2', max - 1);
+  assert.deepEqual([stale.code, stale.stateVersion], ['STATE_CONFLICT', max]);
+  assert.equal(writes, 1);
+});
+
+test('P4: a moved view still loads if an earlier release recorded a write at the maximum safe version', async () => {
+  const max = Number.MAX_SAFE_INTEGER;
+  const store = createMemoryEventStore();
+  await store.appliedVersion(null, { kind: 'view', viewId: 'counter' }, max);
+  const bump = counter(store, async (ctx) => ctx.snapshot(max, {}), async () => assert.fail('handler ran at the maximum version'));
+
+  assert.equal(await bump.version('u1'), max);
+  const refused = await bump('u1', max);
+  assert.deepEqual([refused.ok, refused.code], [false, 'VALIDATION']);
+  assert.equal(await bump.version('u2'), max);
+});
+
 test('P4 r2 blocker (a view that also has a write with lock keeps its own version): a write without lock is applied once at a version; again at it, by two users: both refused before the handler, LUXEL-S049; a write with lock at the used version too', async () => {
   const data = { n: 0, version: 5 };
   const count = async (_input, ctx) => {

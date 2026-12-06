@@ -95,6 +95,18 @@ export interface SessionStore {
    */
   confirm?(id: string): Promise<boolean>;
   /**
+   * 0.2.0-beta.1 (B3, ADR-065 §26): a session opened with `sealed: true` stays SEALED after its confirmation: no
+   * reader but the request that opened it (`resolve(id, { provisional: true })`) is given it, `resolveLocked` never,
+   * and it still ends by itself at its `pendingUntil`. `unseal` makes it an ordinary session: true when it is live,
+   * confirmed and unsealed after the call (also one unsealed before); false when the store knows this call unsealed
+   * nothing (the session is gone or was never confirmed, or the call was stopped before it could commit); a call
+   * whose outcome it does not know must reject. `timeoutMs` as for `resolve`. luxel-host calls it once, after the
+   * last store read of the response that delivers the session and before its head, and never for a request it
+   * refuses: so a refused request leaves no session anybody can use, whether or not its `abandon` reached the store.
+   * A store that has it must honour `sealed`; luxel-host seals its opens only with a store that has it (PostgreSQL).
+   */
+  unseal?(id: string, options?: { timeoutMs?: number }): Promise<boolean>;
+  /**
    * Deletes expired sessions. Returns how many. Sprint 12.6, E6 (memory, PostgreSQL): also a session opened with
    * `pendingUntil` that was never resolved after its confirmation by that deadline plus the store's `unusedMs` (the
    * confirmed orphan of GAPS, whose id was delivered to nobody: luxel-host reads a session once more after `confirm`
@@ -120,6 +132,13 @@ export interface ResolveOptions {
    * session (it alone holds the id until the response that delivers the cookie is written).
    */
   provisional?: boolean;
+  /**
+   * B3 (0.2.0-beta.1, ADR-065 §13): how long the caller still waits for this answer (ms, a positive integer): the
+   * remaining delivery time of the response gate's final read. The caller stops waiting at that bound whatever the
+   * store does (a later answer is ignored); a store that can stop a call that waits (PostgreSQL: a row lock) bounds
+   * that call by it so it does not hold its connection past the bound. Other stores ignore it.
+   */
+  timeoutMs?: number;
 }
 
 /**
@@ -150,6 +169,11 @@ export interface OpenOptions {
    * sweeps a session the opening host can still confirm; the confirmation cutoff stays `pendingUntil` (opener's clock).
    */
   clockMarginMs?: number;
+  /**
+   * 0.2.0-beta.1 (B3, ADR-065 §26): with `pendingUntil`, open the session SEALED (see `SessionStore.unseal`). Given by
+   * luxel-host only to a store that has `unseal`.
+   */
+  sealed?: boolean;
 }
 
 /** S1l (ADR-065 §17): the user was revoked between the read of the revocation counter and the open: nothing opened. */

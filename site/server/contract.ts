@@ -88,6 +88,11 @@ export default defineContract({
     load: publicLoad(),
     events: {},
   },
+  "guide-production-2": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
   "guide-react-mistakes": {
     state: {},
     load: publicLoad(),

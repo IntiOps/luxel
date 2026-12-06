@@ -20,8 +20,8 @@ export default function GuideUpgrading020Beta1() {
       <Stack as="main" className="content">
         <Text id="t-1" as="h1">{"Upgrading from 0.2.0-alpha.1 to 0.2.0-beta.1"}</Text>
         <Stack as="p">
-          <Text id="t-2" as="span">{"For application developers and operators. This beta fixes how the PostgreSQL session store sweeps provisional sessions (B4), makes start-up refusals codes (B1) and refuses stale versions on writes (P4). It uses the npm beta dist-tag. See "}</Text>
-          <Text id="t-3" as="span">{"the release notes. 0.2.0-beta.1 is a pre-1.0 release: it may break apps, and each break is listed under \"Do these first\"."}</Text>
+          <Text id="t-2" as="span">{"For application developers and operators. This beta fixes how the PostgreSQL session store sweeps provisional sessions (B4), makes start-up refusals codes (B1), refuses stale versions on writes (P4), seals sessions until delivery (B3) and "}</Text>
+          <Text id="t-3" as="span">{"keeps design tokens and themes in the extracted CSS (C9). It uses the npm beta dist-tag. See the release notes. 0.2.0-beta.1 is a pre-1.0 release: it may break apps, and each break is listed under \"Do these first\"."}</Text>
         </Stack>
         <Text id="t-4" as="h2" className="h2">{"Do these first (breaking or refused changes)"}</Text>
         <Stack as="ol" className="list">
@@ -33,12 +33,12 @@ export default function GuideUpgrading020Beta1() {
           <Text id="t-8" as="li">{"P4: scripts and tests that post events send the version they last read or were answered. Any other is 409 STATE_CONFLICT, and every applied write moves the version; a write without one is 400 VALIDATION."}</Text>
           <Text id="t-9" as="li">{"P4: give every write of a view a lock, or none. In a view that mixes them, a write that does not raise the version triggers LUXEL-S049 at request time and later writes in that view also fail."}</Text>
           <Stack as="li">
-            <Text id="t-10" as="span">{"P4: the load of a view with a write without lock does not write (the check runs it READ ONLY; loads using SELECT ... FOR UPDATE/SHARE are refused too), and ctx.version in such a write no longer sets the answer's version (the view's load "}</Text>
-            <Text id="t-11" as="span">{"does)."}</Text>
+            <Text id="t-10" as="span">{"P4: the version check runs the view's load READ ONLY with the lab's PostgreSQL store. A load that writes, takes a sequence value, or locks rows with SELECT ... FOR UPDATE or SELECT ... FOR SHARE fails the write. This applies to each write "}</Text>
+            <Text id="t-11" as="span">{"checked against the load, including those on mixed and static views. For those writes, the load sets the answer's version and the framework ignores ctx.version."}</Text>
           </Stack>
         </Stack>
         <Text id="t-12" as="h2" className="h2">{"PostgreSQL schema and rolling upgrades"}</Text>
-        <Text id="t-13" as="p">{"The PostgreSQL session store adds pending_purge_at bigint with ADD COLUMN IF NOT EXISTS as part of its schema step. Give the store's database role permission to apply the schema change. Existing rows stay in place."}</Text>
+        <Text id="t-13" as="p">{"The PostgreSQL session store adds pending_purge_at bigint and sealed_until bigint with ADD COLUMN IF NOT EXISTS as part of its schema step. Give the store's database role permission to apply the schema change. Existing rows stay in place."}</Text>
         <Stack as="p">
           <Text id="t-14" as="span">{"On a beta.1 host, purgeExpired() uses pending_purge_at while the session is provisional and unconfirmed. The value is the opener's delivery cutoff plus twice its clock margin. The opener itself confirms only before the original cutoff. An "}</Text>
           <Text id="t-15" as="span">{"alpha.1 row with an unused_until mark falls back to that mark. A provisional row with neither a purge deadline nor an unused mark falls back to its original cutoff. Ordinary expiration still applies."}</Text>
@@ -48,81 +48,105 @@ export default function GuideUpgrading020Beta1() {
           <Text id="t-17" as="span">{"guarantee, upgrade every host or scheduled worker that runs purgeExpired() to beta.1. Pause alpha.1 sweep jobs during the rollout and resume the schedule on upgraded hosts. Keep the same LUXEL_OPEN_CLOCK_MARGIN_MS across the fleet and run "}</Text>
           <Text id="t-18" as="span">{"the sweep on a host whose clock is within that margin of PostgreSQL's clock. See Production."}</Text>
         </Stack>
-        <Text id="t-19" as="h2" className="h2">{"Start-up refusals are codes"}</Text>
+        <Text id="t-19" as="h2" className="h2">{"B3: sessions are sealed until delivery"}</Text>
         <Stack as="p">
-          <Text id="t-20" as="span">{"A failed start (luxel-host, luxel-host --check, startHost, luxel dev) now prints a stable code such as LUXEL-S011 (config-invalid) with parameters from closed sets and a pointer to the start-up codes. It no longer prints the diagnostic's "}</Text>
-          <Text id="t-21" as="span">{"text, a configured value or a file path. If a script or alert matched the old start-up text, match the code instead (HostStartError.code in code). Run luxel check or luxel verify for the detail; luxel verify now checks the signature, files "}</Text>
-          <Text id="t-22" as="span">{"and dependencies before it imports a build's bindings."}</Text>
+          <Text id="t-20" as="span">{"With gateway identity and the PostgreSQL session store, luxel-host opens every session for a request sealed until its delivery is decided. A sealed session is returned only to the request that opened it, before its deadline. The final read "}</Text>
+          <Text id="t-21" as="span">{"of a sealed session writes nothing and is bounded by the delivery cutoff (LUXEL_OPEN_DELIVERY_MS). The gate unseals once, after the final read passed and before the response head, never for a refused request. If the store cannot unseal, the "}</Text>
+          <Text id="t-22" as="span">{"answer is the generic 503 with no cookie and no session is usable on any node. If the unseal's answer is lost or late at the cutoff, the response is still sent (availability; the session may stay sealed and ends at its deadline). One extra "}</Text>
+          <Text id="t-23" as="span">{"store round trip per delivered sign-in (gateway identity + PostgreSQL)."}</Text>
         </Stack>
-        <Text id="t-23" as="h2" className="h2">{"P4: every write is compared with the current version under an explicit lock scope (ADR-068)"}</Text>
+        <Text id="t-24" as="h2" className="h3">{"What changes for operators"}</Text>
         <Stack as="p">
-          <Text id="t-24" as="span">{"From this release every write (an event without effect: 'read') is compared with the current version in its transaction, before its handler, under the lock scope its view declares: with lock, the locked resources' version; without it, the "}</Text>
-          <Text id="t-25" as="span">{"view's own load. Any other version is STATE_CONFLICT (409, recovery refresh): nothing changes, the runtime reloads the state and the person sends again. Every applied write moves the version; in a view whose writes have no lock the "}</Text>
-          <Text id="t-26" as="span">{"framework does it, so a load that returns plain state needs no change. Reads and replays of an applied event are unchanged."}</Text>
+          <Text id="t-25" as="span">{"Allow the schema step (it adds sealed_until and pending_purge_at). During a rolling upgrade, alpha.1 hosts sharing the table do not know the seal: upgrade every host. The pool must destroy a connection released with an error (node-postgres "}</Text>
+          <Text id="t-26" as="span">{"does; use it). A refusal by the last credential check after a successful unseal relies on the bounded abandon. Stores without unseal and alpha.1 hosts do not seal."}</Text>
         </Stack>
-        <Text id="t-27" as="h2" className="h3">{"How an app declares its lock scope"}</Text>
+        <Text id="t-27" as="h2" className="h3">{"What changes for custom SessionStore authors"}</Text>
         <Stack as="p">
-          <Text id="t-28" as="span">{"Add lockScope to every view that has a write event, next to load and events (lockScope: 'user' in server/contract.ts, or s.define({ lockScope: 'user', … }) in a screen; the create-luxel template has it): 'user' when the view shows the "}</Text>
-          <Text id="t-29" as="span">{"signed-in user's own state, 'view' when its users share it (every write of the view then runs one after another). When unsure, 'view': it serializes more, never less."}</Text>
+          <Text id="t-28" as="span">{"A custom SessionStore may implement the optional unseal(id, { timeoutMs }) method. Stores without it (such as the memory store and luxel dev) do not seal. The framework passes OpenOptions.sealed when opening, GatewayOptions.unsealSession at "}</Text>
+          <Text id="t-29" as="span">{"the gateway level, and the identity option sealOpens (luxel-host sets them from the same store)."}</Text>
+        </Stack>
+        <Text id="t-30" as="h2" className="h2">{"Start-up refusals are codes"}</Text>
+        <Stack as="p">
+          <Text id="t-31" as="span">{"A failed start (luxel-host, luxel-host --check, startHost, luxel dev) now prints a stable code such as LUXEL-S011 (config-invalid) with parameters from closed sets and a pointer to the start-up codes. It no longer prints the diagnostic's "}</Text>
+          <Text id="t-32" as="span">{"text, a configured value or a file path. If a script or alert matched the old start-up text, match the code instead (HostStartError.code in code). Run luxel check or luxel verify for the detail; luxel verify now checks the signature, files "}</Text>
+          <Text id="t-33" as="span">{"and dependencies before it imports a build's bindings."}</Text>
+        </Stack>
+        <Text id="t-34" as="h2" className="h2">{"P4: every write is compared with the current version under an explicit lock scope (ADR-068)"}</Text>
+        <Stack as="p">
+          <Text id="t-35" as="span">{"From this release every write (an event without effect: 'read') is compared with the current version in its transaction, before its handler, under the lock scope its view declares: with lock, the locked resources' version; without it, the "}</Text>
+          <Text id="t-36" as="span">{"view's own load. Any other version is STATE_CONFLICT (409, recovery refresh): nothing changes, the runtime reloads the state and the person sends again. Every applied write moves the version; in a view whose writes have no lock the "}</Text>
+          <Text id="t-37" as="span">{"framework does it, so a load that returns plain state needs no change. A write that would advance a view's version past Number.MAX_SAFE_INTEGER is refused with VALIDATION (400), and loads keep working. Reads and replays of an applied event "}</Text>
+          <Text id="t-38" as="span">{"are unchanged."}</Text>
+        </Stack>
+        <Text id="t-39" as="h2" className="h3">{"How an app declares its lock scope"}</Text>
+        <Stack as="p">
+          <Text id="t-40" as="span">{"Add lockScope to every view that has a write event, next to load and events (lockScope: 'user' in server/contract.ts, or s.define({ lockScope: 'user', … }) in a screen; the create-luxel template has it): 'user' when the view shows the "}</Text>
+          <Text id="t-41" as="span">{"signed-in user's own state, 'view' when its users share it (every write of the view then runs one after another). When unsure, 'view': it serializes more, never less."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-30" as="span">{"A view with only reads needs none. An event's own lock keeps working, inside the scope. A static view is held as 'view' whatever it declares; its writes at the page version are all applied in turn. A static form whose event changes nothing "}</Text>
-          <Text id="t-31" as="span">{"(a sign-in) declares effect: 'read', as the template's does."}</Text>
+          <Text id="t-42" as="span">{"A view with only reads needs none. An event's own lock keeps working, inside the scope. A static view is held as 'view' whatever it declares; its writes at the page version are all applied in turn. A static form whose event changes nothing "}</Text>
+          <Text id="t-43" as="span">{"(a sign-in) declares effect: 'read', as the template's does."}</Text>
         </Stack>
-        <Text id="t-32" as="h2" className="h3">{"A custom event store"}</Text>
-        <Text id="t-33" as="p">{"The server guide, \"The EventStore contract\": the four members of step 2 and the isolation rule."}</Text>
-        <Text id="t-34" as="h2" className="h3">{"Codes"}</Text>
+        <Text id="t-44" as="h2" className="h3">{"A custom event store"}</Text>
+        <Text id="t-45" as="p">{"The server guide, \"The EventStore contract\": the four members of step 2 and the isolation rule."}</Text>
+        <Text id="t-46" as="h2" className="h3">{"Codes"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-35" as="th">{"Code"}</Text>
-              <Text id="t-36" as="th">{"Where"}</Text>
-              <Text id="t-37" as="th">{"Meaning"}</Text>
+              <Text id="t-47" as="th">{"Code"}</Text>
+              <Text id="t-48" as="th">{"Where"}</Text>
+              <Text id="t-49" as="th">{"Meaning"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-38" as="td">{"STATE_CONFLICT (409, refresh)"}</Text>
-              <Text id="t-39" as="td">{"an event"}</Text>
-              <Text id="t-40" as="td">{"the write's version is not the current one"}</Text>
+              <Text id="t-50" as="td">{"STATE_CONFLICT (409, refresh)"}</Text>
+              <Text id="t-51" as="td">{"an event"}</Text>
+              <Text id="t-52" as="td">{"the write's version is not the current one"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-41" as="td">{"VALIDATION (400, none)"}</Text>
-              <Text id="t-42" as="td">{"an event"}</Text>
-              <Text id="t-43" as="td">{"the write carries no valid version"}</Text>
+              <Text id="t-53" as="td">{"VALIDATION (400, none)"}</Text>
+              <Text id="t-54" as="td">{"an event"}</Text>
+              <Text id="t-55" as="td">{"the write carries no valid version, or the framework would have to advance the view's version past Number.MAX_SAFE_INTEGER"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-44" as="td">{"LUXEL-E067"}</Text>
-              <Text id="t-45" as="td">{"luxel build, luxel check"}</Text>
-              <Text id="t-46" as="td">{"a view with a write event declares no valid lockScope"}</Text>
+              <Text id="t-56" as="td">{"LUXEL-E067"}</Text>
+              <Text id="t-57" as="td">{"luxel build, luxel check"}</Text>
+              <Text id="t-58" as="td">{"a view with a write event declares no valid lockScope"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-47" as="td">{"LUXEL-S048"}</Text>
-              <Text id="t-48" as="td">{"luxel-host start"}</Text>
-              <Text id="t-49" as="td">{"the same, on what the host loaded (LockScopeError)"}</Text>
+              <Text id="t-59" as="td">{"LUXEL-S048"}</Text>
+              <Text id="t-60" as="td">{"luxel-host start"}</Text>
+              <Text id="t-61" as="td">{"the same, on what the host loaded (LockScopeError)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-50" as="td">{"LUXEL-S047"}</Text>
-              <Text id="t-51" as="td">{"luxel-host start"}</Text>
-              <Text id="t-52" as="td">{"the event store lacks one of the four (EventStoreCapabilityError)"}</Text>
+              <Text id="t-62" as="td">{"LUXEL-S047"}</Text>
+              <Text id="t-63" as="td">{"luxel-host start"}</Text>
+              <Text id="t-64" as="td">{"the event store lacks one of the four (EventStoreCapabilityError)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-53" as="td">{"LUXEL-S049"}</Text>
-              <Text id="t-54" as="td">{"request time"}</Text>
-              <Text id="t-55" as="td">{"a write in a view that mixes writes with and without lock does not raise the version"}</Text>
+              <Text id="t-65" as="td">{"LUXEL-S049"}</Text>
+              <Text id="t-66" as="td">{"request time"}</Text>
+              <Text id="t-67" as="td">{"a write in a view that mixes writes with and without lock does not raise the version"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-56" as="p">{"Known limits: GAPS.md."}</Text>
-        <Text id="t-57" as="h2" className="h2">{"Upgrade steps"}</Text>
-        <Stack as="ol" className="list">
-          <Text id="t-58" as="li">{"Pin every @luxel-framework/* package your app uses to 0.2.0-beta.1."}</Text>
-          <Text id="t-59" as="li">{"If you use PostgreSQL, allow the schema step to run and upgrade the hosts or jobs that sweep sessions as described above."}</Text>
-          <Text id="t-60" as="li">{"Run luxel build, your app tests, and luxel-host luxel.config.json --check before starting the upgraded host."}</Text>
-          <Text id="t-61" as="li">{"Update any log matching or alert that relied on the text of start-up failures to use the start-up codes."}</Text>
-          <Text id="t-62" as="li">{"Apply the P4 steps under \"Do these first\" (lock scope, custom event store, versions sent by scripts)."}</Text>
+        <Text id="t-68" as="p">{"Known limits: GAPS.md."}</Text>
+        <Text id="t-69" as="h2" className="h2">{"C9: design tokens and themes (no action needed)"}</Text>
+        <Stack as="p">
+          <Text id="t-70" as="span">{"The CSS extractor keeps the custom properties (design tokens) a page reads: it keeps the selectors the page can use, follows their var() references across all the page's stylesheets, and keeps @media (prefers-color-scheme), @supports and "}</Text>
+          <Text id="t-71" as="span">{"@layer overrides, light-dark() and color-scheme. No action is needed. A stylesheet with more than 64 nested group rules is refused at build with LUXEL-E000 (syntax). See Theming a view."}</Text>
         </Stack>
-        <Text id="t-63" as="p">{"For mitigations while running this release, see Known limitations."}</Text>
+        <Text id="t-72" as="h2" className="h2">{"Upgrade steps"}</Text>
+        <Stack as="ol" className="list">
+          <Text id="t-73" as="li">{"Pin every @luxel-framework/* package your app uses to 0.2.0-beta.1."}</Text>
+          <Text id="t-74" as="li">{"If you use PostgreSQL, allow the schema step to run (it adds sealed_until and pending_purge_at) and upgrade the hosts or jobs that sweep sessions as described above."}</Text>
+          <Text id="t-75" as="li">{"Run luxel build, your app tests, and luxel-host luxel.config.json --check before starting the upgraded host."}</Text>
+          <Text id="t-76" as="li">{"Update any log matching or alert that relied on the text of start-up failures to use the start-up codes."}</Text>
+          <Text id="t-77" as="li">{"Apply the P4 steps under \"Do these first\" (lock scope, custom event store, versions sent by scripts)."}</Text>
+          <Text id="t-78" as="li">{"If you use gateway identity with the PostgreSQL session store, upgrade every host (alpha.1 hosts do not know the seal); a custom SessionStore may implement unseal to participate in sealing."}</Text>
+        </Stack>
+        <Text id="t-79" as="p">{"For mitigations while running this release, see Known limitations."}</Text>
 
       </Stack>
       <Stack as="footer" className="site-footer">

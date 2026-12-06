@@ -67,10 +67,12 @@ checked under an EXPLICIT lock scope; without a scope or a version it is refused
     version both passed when the load's version stayed fixed; a plain-state load is version 0). The store keeps,
     per lock scope, the version its last write was applied at: `appliedVersion(tx, scope)` reads it; with
     `version`, it records it in the write's transaction, when the handler returns its changes (not a `ctx.reject`).
-    In a view none of whose writes declares `lock`, the framework moves the version: every load of the view gives
-    the load's own or one above the recorded one, whichever is higher. So of two writes sent at one version one is
-    applied and the other is `STATE_CONFLICT` at the moved version. With `lock` on every write the version is the
-    app's rows' (decision 2); with `lock` on some, decision 23.
+    In a view none of whose writes declares `lock`, the framework moves the version. Each load uses the higher of
+    its own version and the recorded version's successor. The successor is capped at `Number.MAX_SAFE_INTEGER`.
+    When a write applies, another sent at the same version gets `STATE_CONFLICT` at the moved version. The view
+    remains loadable at the maximum, including when the store already recorded that version. A write at the maximum
+    returns `VALIDATION` (400, recovery `none`) before the handler runs. With `lock` on every write the version is
+    the app's rows' (decision 2); with `lock` on some, decision 23.
 20. **`discardEffects` and `appliedVersion` are required** (major: a transactional store with a scope and no
     `discardEffects` started, and a stale 409 committed the check's load). A store that holds a scope without either
     is `LUXEL-S047` at creation and inside the write, `capability` naming it. Both loads run for a write's version
@@ -99,10 +101,12 @@ checked under an EXPLICIT lock scope; without a scope or a version it is refused
     said 9, and the next write was refused). After a write compared with the view's load it is that load's, read
     again after the handler; `ctx.version` is not used. With `lock` on every write, as before.
 26. **The check's load runs READ ONLY** (major: a savepoint's rollback gives back no sequence value). The lab's
-    `discardEffects` makes its savepoint READ ONLY: a load that writes or takes a sequence value fails the write
-    (a server error, all rolled back) instead of leaving something behind a 409; a view whose load must write
-    gives every write a `lock` (no check load). PostgreSQL neither refuses nor undoes there: session-level
-    advisory locks, a temporary sequence's values, what a function does outside the database.
+    `discardEffects` makes its savepoint READ ONLY. A load that writes, takes a sequence value, or locks rows
+    with `SELECT ... FOR UPDATE` or `SELECT ... FOR SHARE` fails the write with a server error and rolls back
+    the transaction. This applies to every write checked against the view's load, including mixed and static
+    views. A view whose load needs these operations can give every write a `lock` to skip the check load.
+    PostgreSQL allows session-level advisory locks and temporary sequence values in this check, and it cannot
+    undo them or effects outside the database.
 
 ## Consequences
 

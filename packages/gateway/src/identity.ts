@@ -235,6 +235,11 @@ export interface GatewayIdentityOptions {
   /** S1u: how long a held response waits for the confirmation of the session opened for its request (default 5 s). */
   confirmWaitMs?: number;
   /**
+   * 0.2.0-beta.1 (B3, ADR-065 §26): open every session SEALED (`OpenOptions.sealed`). Given by luxel-host together
+   * with the gateway's `unsealSession`, for a store that has `unseal`: whoever seals an open must unseal it.
+   */
+  sealOpens?: boolean;
+  /**
    * The owner's boundary (set 7, item 5): the wait before the second call of the close of an existing session (the
    * wait before the third is four times as long). Default 50 ms.
    */
@@ -289,7 +294,7 @@ export interface GatewayIdentity {
    * S1 review round 2: whether the session is still open in the store, for the same user. The adapter
    * asks it last, inside its transaction, right before the app's handler (`ViewEvent.sessionLive`).
    */
-  live(req: IncomingMessage, session: GatewaySession | null, tx?: unknown, options?: { readOnly?: boolean; provisional?: boolean }): Promise<boolean>;
+  live(req: IncomingMessage, session: GatewaySession | null, tx?: unknown, options?: { readOnly?: boolean; provisional?: boolean; timeoutMs?: number }): Promise<boolean>;
   /**
    * The owner's boundary (set 7, item 5): the cookie that clears the session cookie, when a refusal of this request
    * tried to close the session it carried and the store did not acknowledge it after the retries (the request
@@ -569,9 +574,17 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
   /**
    * The store's read of the session a request carries (its cookie's, or the one it acts with). S1u: a provisional
    * session (opened for a request, not confirmed yet) is read only when asked so, which only the request that opened
-   * it does; for every other request it does not exist.
+   * it does; for every other request it does not exist. B3: `timeoutMs`, the remaining delivery time of the response
+   * gate's final read, is passed on to the store (only with `provisional`: the read of the request's own open).
    */
-  const carried = (id: string, read?: { provisional?: boolean }): Promise<SessionRecord | null> => (read?.provisional ? store.resolve(id, { provisional: true }) : store.resolve(id));
+  /** B3: what is left of a budget of `ms` started at `from` (performance.now()); none left: the read is not made. */
+  const leftOf = (ms: number, from: number): number => {
+    const left = Math.floor(ms - (performance.now() - from));
+    if (left <= 0) throw new Error('the final read outlived its budget');
+    return left;
+  };
+  const carried = (id: string, read?: { provisional?: boolean; timeoutMs?: number | undefined }): Promise<SessionRecord | null> =>
+    read?.provisional ? store.resolve(id, { provisional: true, ...(read.timeoutMs === undefined ? {} : { timeoutMs: read.timeoutMs }) }) : store.resolve(id);
 
 
   const methods: Omit<GatewayIdentity, 'frozen' | 'credential' | 'clearing' | 'end'> = {
@@ -722,7 +735,8 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
           let opened: SessionRecord;
           try {
             // S1l (ADR-065 §17): conditional on the counter read above, atomically with any revocation.
-            opened = await store.rotate(null, principal, { id: open.id, revocationEpoch: epochBefore, pendingUntil: open.deadline, clockMarginMs: open.marginMs });
+            // B3 (ADR-065 §26): sealed when the host says so (the response gate unseals it once it delivers it).
+            opened = await store.rotate(null, principal, { id: open.id, revocationEpoch: epochBefore, pendingUntil: open.deadline, clockMarginMs: open.marginMs, ...(options.sealOpens === true ? { sealed: true } : {}) });
           } catch (error) {
             // By class or by name (a store built against another copy of this package throws its own class).
             if (!(error instanceof SessionRevokedError) && (error as { name?: unknown } | null)?.name !== 'SessionRevokedError') throw error;
@@ -809,6 +823,8 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
       return { ok: true };
     },
     async live(req, session, tx, liveOptions) {
+      // B3: the response gate's budget for its final read runs from this call; the store gets what is left of it.
+      const budgetFrom = performance.now();
       // S1 review round 4: everything again, against the key set held now and without fetching. The key set
       // must be usable (no failed fetch, not past its age), for every event: a visitor's or a static form's
       // too. The request's token, if any, must verify with the key that holds now (a retired key fails) and
@@ -840,7 +856,7 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
       // S1p: inside an event's transaction (tx) with the row locked when the host can; otherwise the store's read.
       // S1q (finding 5): a read event's handle may be READ ONLY (nothing commits): a plain read, no lock.
       // S1u: `provisional`: asked by the response gate for the session opened for this very request.
-      const record = session ? (tx !== undefined && options.resolveLocked ? await options.resolveLocked(tx, session.id, { lock: !liveOptions?.readOnly }) : await carried(session.id, { provisional: liveOptions?.provisional === true })) : null;
+      const record = session ? (tx !== undefined && options.resolveLocked ? await options.resolveLocked(tx, session.id, { lock: !liveOptions?.readOnly }) : await carried(session.id, { provisional: liveOptions?.provisional === true, timeoutMs: liveOptions?.timeoutMs === undefined ? undefined : leftOf(liveOptions.timeoutMs, budgetFrom) })) : null;
       if (session && (record === null || record === undefined || (record.principal?.userId ?? null) !== (session.userId ?? null))) return false;
       const end = async () => {
         // S1q (finding 4): inside an event's transaction (tx) nothing is closed through another connection (with the

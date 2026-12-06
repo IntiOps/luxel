@@ -234,12 +234,12 @@ function fakePg() {
       }
       if (insert) sessions.set(hash, { id_hash: hash, user_id: userId, roles, display_name: displayName, created_at: createdAt, expires_at: expiresAt, identity_key: identityKey, pending_until: pendingUntil ?? null });
       result = { rows: [], rowCount: insert ? 1 : 0 };
-    } else if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2( AND NOT abandoned)?( AND (\(pending_until IS NULL OR pending_until > \$2\)|pending_until IS NULL))?$/.test(sql)) {
+    } else if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2( AND NOT abandoned)?( AND (\(pending_until IS NULL OR pending_until > \$2\) AND \(sealed_until IS NULL OR sealed_until > \$2\)|pending_until IS NULL AND sealed_until IS NULL))?$/.test(sql)) {
       // ADR-065 §24 (M-OPEN): a provisional session is live until its deadline. S1u: the ordinary read (the statement
       // that ends in "pending_until IS NULL") never returns a provisional row; only its own request reads it.
       const row = sessions.get(values[0]);
       const provisional = row && row.pending_until !== null && row.pending_until !== undefined;
-      const ordinary = / AND pending_until IS NULL$/.test(sql);
+      const ordinary = / AND pending_until IS NULL AND sealed_until IS NULL$/.test(sql);
       result = row && !row.abandoned && Number(row.expires_at) > Number(values[1]) && (!provisional || (!ordinary && Number(row.pending_until) > Number(values[1]))) ? { rows: [row], rowCount: 1 } : { rows: [], rowCount: 0 };
     } else if (/^DELETE FROM \S+ WHERE user_id = \$1$/.test(sql)) {
       const hashes = [...sessions.values()].filter((r) => r.user_id === values[0]).map((r) => r.id_hash);
