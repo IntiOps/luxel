@@ -337,6 +337,10 @@ export const agencySave = defineEvent(events.agencySave, async ({ name, owner, p
 });
 ```
 
+`agency.save` is a write, so since 0.2.0-beta.1 the form's view declares a `lockScope` next to `load` and
+`events` (`'user'` or `'view'`; see [Server](server.md#the-lock-scope-required)). The handler does not read the
+version: the runtime sends the one the page last read and the server compares it before the handler runs.
+
 What changed: the controlled inputs, the client-side check and the saving flag are gone. The rule that
 the name is required lives in one place, the server, and its message is a template in the contract. A
 title that differs between "New agency" and "Edit agency" is a bound text the server fills

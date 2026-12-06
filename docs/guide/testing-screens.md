@@ -1,7 +1,7 @@
 # Testing screens (preview)
 
 > **Status: preview, not frozen.** `luxel test` is Sprint 12.3 work (ADR-061 §5, a draft). Names and
-> shapes can still change before v0.1. What it does not cover yet, and what has and has not been
+> shapes can still change before 0.2.0 stable. What it does not cover yet, and what has and has not been
 > measured, is listed at the end of this page.
 
 In Luxel the state of a page is server data: the server fills the page's slots and answers each event
@@ -99,8 +99,9 @@ without a path stays at `/<variant>/<id>`. The harness does not follow or list `
 When two zones share a label, name one by its id: `page.press({ zone: 'add' })`.
 
 `outcome` is `applied` when the answer's changes are in the page. Otherwise it is the server's error
-code (`VALIDATION`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`…), `resync`, `network-error` or
-`protocol-error`. An error's message is in the action's status zone, as in the browser.
+code (`VALIDATION`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `STATE_CONFLICT`…), `resync`, `network-error` or
+`protocol-error`. An error's message is in the action's status zone, as in the browser. After
+`STATE_CONFLICT` (a write sent at an old version, since 0.2.0-beta.1) the page reloads its state, as in the browser.
 
 A lookup that fails throws a `ScreenTestError` that lists what the page does show:
 
