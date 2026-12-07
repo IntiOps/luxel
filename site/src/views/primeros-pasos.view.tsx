@@ -23,7 +23,7 @@ export default function PrimerosPasos() {
           <Text id="t-3" as="p">{"Esta página te lleva de cero a una app de Luxel en marcha y luego por un cambio de cada tipo: una vista, una ruta de estado y un evento validado en el servidor. Al final compilas, pruebas y ejecutas la app como se ejecuta en producción."}</Text>
           <Text id="t-4" as="p">{"Necesitas Node.js 22.12 o posterior."}</Text>
           <Text id="t-5" as="h2" className="h2">{"1. Crea la app"}</Text>
-          <Text id="t-6" as="p">{"Usa npm para crear una aplicación con la beta actual de Luxel, 0.2.0-beta.1."}</Text>
+          <Text id="t-6" as="p">{"Usa npm para crear una aplicación con la beta actual de Luxel, 0.2.0-beta.2."}</Text>
           <Text id="t-7" as="p" className="code">{"npm create luxel@beta my-app"}</Text>
           <Text id="t-8" as="p">{"Los paquetes del framework se instalan desde el registro de npm en el paso 3."}</Text>
           <Text id="t-9" as="p">{"create-luxel rechaza un directorio de destino que existe y no está vacío. --name fija el nombre del paquete (por defecto sale del nombre del directorio)."}</Text>

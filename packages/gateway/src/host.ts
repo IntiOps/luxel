@@ -4,7 +4,7 @@
 //
 //   /_luxel/r/<module file>         the universal runtime modules (decision 15; hash in the name,
 //                                   immutable, each loaded with its integrity)
-//   /_luxel/m/<viewId>.<hash>.json  manifests, validated at start-up, immutable
+//   /_luxel/m/<viewId>.<hash>.json  manifests, private with ETag revalidation
 //   /_luxel/a/<name>.<hash>.<ext>   public assets (SVG templates, CSS), immutable
 //   /_luxel/view/*, /_luxel/event   the gateway
 //   /<variant>/<view>               boot pages (no-cache; nothing private in them), or, for a
@@ -246,6 +246,8 @@ interface Served {
   br: Buffer;
   type: string;
   etag: string;
+  cacheControl: string;
+  vary: string;
 }
 
 const TYPES: Record<string, string> = {
@@ -257,31 +259,31 @@ const TYPES: Record<string, string> = {
 };
 const ID = /^[a-z][a-z0-9-]{0,62}$/;
 const IMMUTABLE = 'public, max-age=31536000, immutable';
+const MANIFEST_CACHE = 'private, no-cache';
 /** Sprint 10 (ADR-046): a static view's page may be stored by any cache and is revalidated by ETag. */
 const STATIC_CACHE = 'public, no-cache';
 /** Written in a static page's resume block: well formed, never accepted by a gateway. */
 const STATIC_PLACEHOLDER_TOKEN = 'luxel-static-page';
 
 const sha = (data: Buffer | string, encoding: 'hex' | 'base64') => createHash('sha256').update(data).digest(encoding);
+const entityTag = (body: Buffer) => `"${sha(body, 'base64').slice(0, 27)}"`;
 
-function served(body: Buffer, type: string): Served {
-  const etag = `"${sha(body, 'base64').slice(0, 27)}"`;
+function served(body: Buffer, type: string, cacheControl = IMMUTABLE): Served {
+  const file = { body, type, etag: entityTag(body), cacheControl, vary: 'Accept-Encoding' };
   // Sprint 10 (luxel dev, H-DEV-RELOAD): in development each file is compressed on its first request,
   // so a reload does not spend ~200 ms compressing every module and asset at Brotli 11. Production
   // compresses everything at start-up, as before (the same bytes either way).
   if (process.env['LUXEL_ENV'] === 'development') {
     let br: Buffer | undefined;
     return {
-      body,
+      ...file,
       get br() {
         br ??= brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11 } });
         return br;
       },
-      type,
-      etag,
     };
   }
-  return { body, br: brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11 } }), type, etag };
+  return { ...file, br: brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11 } }) };
 }
 
 /** Throws on anything unexpected: a host that cannot validate its app must not start. */
@@ -364,7 +366,7 @@ export interface BuiltApp {
   routes: RouteTable;
 }
 
-/** Everything public, hashed and validated. Pure: reads files, starts nothing. */
+/** Build artifacts, hashed and validated. Pure: reads files, starts nothing. */
 export function buildApp(config: HostConfig, dir: string): BuiltApp {
   const require = createRequire(join(dir, 'package.json'));
   const runtimeDir = dirname(require.resolve(`${config.runtime}/package.json`));
@@ -424,7 +426,7 @@ export function buildApp(config: HostConfig, dir: string): BuiltApp {
     if (checked.value.viewId !== viewId) throw new Error(`manifest ${view.manifest} declares viewId "${checked.value.viewId}", config says "${viewId}"`);
     const body = Buffer.from(JSON.stringify(checked.value));
     const url = `/_luxel/m/${viewId}.${sha(body, 'hex').slice(0, 12)}.json`;
-    assets.set(url, served(body, TYPES['.json'] as string));
+    assets.set(url, served(body, TYPES['.json'] as string, MANIFEST_CACHE));
     manifests.set(viewId, { url, integrity: `sha256-${sha(body, 'base64')}`, manifest: checked.value });
   }
 
@@ -952,14 +954,14 @@ export async function fillStaticPages(config: HostConfig, app: BuiltApp, views: 
       if (!checked.ok) throw new HostStartError('LUXEL-S043');
       const filled = new Map([[viewId, fillProjection(projection, checked.value, '', 'luxel-resume', fill)]]);
       const page = renderBootPage(app, config, viewId, variant, filled);
-      staticPages.set(`${variant}/${viewId}`, { file: served(Buffer.from(page.html), TYPES['.html'] as string), page });
+      staticPages.set(`${variant}/${viewId}`, { file: served(Buffer.from(page.html), TYPES['.html'] as string, STATIC_CACHE), page });
     }
   }
   return staticPages;
 }
 
 /**
- * Sprint 11 (ADR-048): the sha256 of every byte the host serves as a public file: runtime modules,
+ * Sprint 11 (ADR-048): the sha256 of every file the host serves from the build: runtime modules,
  * assets (templates, slot maps, stylesheets), manifests as served, and the static pages
  * (`static:<variant>/<view>`). Filled private pages are not artifacts (their template is).
  */
@@ -1365,22 +1367,22 @@ async function runHost(configPath: string, port: number, listenHost?: string): P
     ...(process.env['LUXEL_GATEWAY_LOG'] === '0' ? { logger: () => {} } : { logger: jsonLogger }),
   });
 
-  const sendServed = (req: IncomingMessage, res: ServerResponse, file: Served, cacheControl: string, fileHeaders = headers) => {
+  const sendServed = (req: IncomingMessage, res: ServerResponse, file: Served, fileHeaders = headers) => {
     const br = /\bbr\b/.test(String(req.headers['accept-encoding'] ?? ''));
     // Sprint 11 (red team RT-14): one entity tag per encoding (the Brotli bytes are another entity),
     // and Vary on the 304 too.
     const etag = br ? `${file.etag.slice(0, -1)}-br"` : file.etag;
+    const cacheHeaders = { 'Cache-Control': file.cacheControl, Vary: file.vary };
     if (req.headers['if-none-match'] === etag) {
-      res.writeHead(304, { ...fileHeaders, ETag: etag, 'Cache-Control': cacheControl, Vary: 'Accept-Encoding' }).end();
+      res.writeHead(304, { ...fileHeaders, ...cacheHeaders, ETag: etag }).end();
       return;
     }
     const body = br ? file.br : file.body;
     res.writeHead(200, {
       ...fileHeaders,
+      ...cacheHeaders,
       'Content-Type': file.type,
-      'Cache-Control': cacheControl,
       ETag: etag,
-      Vary: 'Accept-Encoding',
       'Content-Length': String(body.length),
       ...(br ? { 'Content-Encoding': 'br' } : {}),
     });
@@ -1474,12 +1476,12 @@ async function runHost(configPath: string, port: number, listenHost?: string): P
     }
     if (handleTimingRequest(req, res)) return markRoute('/__luxel_timing');
     const path = (req.url ?? '/').split('?')[0] ?? '/';
-    // Public files first: the gateway owns the rest of /_luxel/ (view state and events).
+    // Serve build files before the identity gate. Each file carries its start-up cache policy.
     const isRead = req.method === 'GET' || req.method === 'HEAD';
-    const publicFile = isRead ? (app.moduleFiles.get(path) ?? app.assets.get(path)) : undefined;
-    if (publicFile) {
+    const file = isRead ? (app.moduleFiles.get(path) ?? app.assets.get(path)) : undefined;
+    if (file) {
       markRoute('/:asset');
-      return sendServed(req, res, publicFile, IMMUTABLE);
+      return sendServed(req, res, file);
     }
     // Sprint 13.5 (ADR-065): under gateway-jwt, the identity gate runs before anything reads a session.
     // S1 review round 1: after the cheap admission checks (a route that uses a session, Origin and the
@@ -1593,7 +1595,7 @@ async function runHost(configPath: string, port: number, listenHost?: string): P
   /**
    * Sprint 13.5 (ADR-065): what needs no identity, so the token is not read: /healthz, the favicon,
    * and a static public view's page and state (the same bytes for everyone; no session is read or
-   * opened for them, and no cookie may be set on a page any cache may keep). Public files are
+   * opened for them, and no cookie may be set on a page any cache may keep). Build files are
    * answered before the gate.
    */
   const identityExempt = (path: string, isRead: boolean): boolean => {
@@ -1626,9 +1628,13 @@ async function runHost(configPath: string, port: number, listenHost?: string): P
     res.writeHead(outcome.status, { ...headers, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', ...retry }).end(text);
   };
 
-  /** Everything after the public files (and, under gateway-jwt, after the identity gate). */
+  const sendSurfaceManifest = (res: ServerResponse, body: Buffer) => {
+    sendDynamic(res, 200, body, TYPES['.json'] as string, { ...headers, 'Cache-Control': MANIFEST_CACHE, Vary: 'Cookie', ETag: entityTag(body) });
+  };
+
+  /** Everything after the build files (and, under gateway-jwt, after the identity gate). */
   const serve = (req: IncomingMessage, res: ServerResponse, path: string, isRead: boolean) => {
-    // A surface's manifest: private (it was generated for this session), never cached.
+    // Revalidate only after checking that the current session owns the surface.
     const surfaceManifest = isRead ? [...surfaces.values()].find((s) => s.url === path) : undefined;
     if (surfaceManifest) {
       markRoute('/_luxel/m/:manifest');
@@ -1644,7 +1650,7 @@ async function runHost(configPath: string, port: number, listenHost?: string): P
             return;
           }
           // A manifest generated for this session (under gateway identity the response gate checks it, M-GATE).
-          sendDynamic(res, 200, surfaceManifest.body, TYPES['.json'] as string, { ...headers, 'Cache-Control': 'no-store', Vary: 'Cookie' });
+          sendSurfaceManifest(res, surfaceManifest.body);
         })
         // Review A8: a failing session lookup or limiter (a store that is down) is answered, as on the stored path.
         .catch((failure: unknown) => {
@@ -1667,7 +1673,7 @@ async function runHost(configPath: string, port: number, listenHost?: string): P
           res.writeHead(404, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('Not Found');
           return;
         }
-        sendDynamic(res, 200, entry.body, TYPES['.json'] as string, { ...headers, 'Cache-Control': 'no-store', Vary: 'Cookie' });
+        sendSurfaceManifest(res, entry.body);
       })().catch(() => {
         if (!res.headersSent) res.writeHead(500, { ...headers, 'Cache-Control': 'no-store' }).end();
       });
@@ -1779,7 +1785,7 @@ async function runHost(configPath: string, port: number, listenHost?: string): P
     if (fixed) {
       // Sprint 12 (RT-6): every page load takes a token (here the address's: no session is read).
       if (!(await loadAllowed(req, res, null))) return;
-      return sendServed(req, res, fixed.file, STATIC_CACHE, pageHeaders(fixed.page));
+      return sendServed(req, res, fixed.file, pageHeaders(fixed.page));
     }
     const within = await sessionWithin(req, res);
     if (!within) return;
@@ -1794,7 +1800,7 @@ async function runHost(configPath: string, port: number, listenHost?: string): P
     if (config.variants[variant]?.projection === 'slots') return fillPage(req, res, viewId, variant, view, session);
     const page = renderBootPage(app, config, viewId, variant);
     // The page is the same for everyone (no user data): revalidate, but do not vary by user.
-    sendServed(req, res, served(Buffer.from(page.html), TYPES['.html'] as string), 'no-cache', pageHeaders(page));
+    sendServed(req, res, served(Buffer.from(page.html), TYPES['.html'] as string, 'no-cache'), pageHeaders(page));
   }
 
   /** S1o (ADR-065 §20): after an awaited call, the session opened for this request still holds; else the refusal. */

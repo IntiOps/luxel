@@ -39,6 +39,7 @@ export default function Guide() {
           <Link id="topic-tooling" to="guide-tooling" className="topic">{"Tooling"}</Link>
           <Link id="topic-upgrading-0.2.0-alpha.1" to="guide-upgrading-0.2.0-alpha.1" className="topic">{"Upgrading from 0.1.0-beta.2 to 0.2.0-alpha.1"}</Link>
           <Link id="topic-upgrading-0.2.0-beta.1" to="guide-upgrading-0.2.0-beta.1" className="topic">{"Upgrading from 0.2.0-alpha.1 to 0.2.0-beta.1"}</Link>
+          <Link id="topic-upgrading-0.2.0-beta.2" to="guide-upgrading-0.2.0-beta.2" className="topic">{"Upgrading from 0.2.0-beta.1 to 0.2.0-beta.2"}</Link>
           <Link id="topic-views" to="guide-views" className="topic">{"Views"}</Link>
         </Stack>
       </Stack>

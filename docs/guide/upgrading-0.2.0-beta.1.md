@@ -13,13 +13,18 @@ delivery (B3) and keeps design tokens and themes in the extracted CSS (C9). It u
    `appliedVersion(tx, scope, version?)`**, and opens its writes with `BEGIN ISOLATION LEVEL READ COMMITTED`.
    Without one of the four `luxel-host` refuses to start with `LUXEL-S047`. `createMemoryEventStore()` has them.
 3. **P4: scripts and tests that post events send the version they last read or were answered.** Any other is
-   `409 STATE_CONFLICT`, and every applied write on a non-static view moves the version. A write without a valid
+   `409 STATE_CONFLICT`. On a non-static view where no write has a `lock`, or where some writes have one and some
+   do not, every applied write advances the version. Where every write has a `lock`, the version is the app's
+   locked rows' version, so whether a write advances it depends on the application. A write without a valid
    version is `400 VALIDATION`.
-4. **P4: give every write of a non-static view a `lock`, or none.** If a write in a non-static view that mixes
-   writes with and without `lock` fails to advance the loaded version, `LUXEL-S049` rolls back the write, frees its
-   event ID, and leaves the previous version available to later writes. The store for such a view must roll back
-   when the write callback throws and declare `rollsBackOnThrow: true`. Forward this declaration if you wrap the
-   store and preserve its rollback behavior. For `createMemoryEventStore({ snapshot })` in tests, supply a
+4. **P4: check the store's rollback support for non-static views with both kinds of writes.** A store for a
+   non-static view that mixes writes with and without `lock` must roll back when the write callback throws and
+   declare `rollsBackOnThrow: true`. Otherwise, `luxel-host` refuses to start with `LUXEL-S047`. Forward this
+   declaration if you wrap the store and preserve its rollback behavior. If a write in such a view returns
+   changes and fails to advance the loaded version, `LUXEL-S049` rolls back the write, frees its event ID, and
+   leaves the previous version available to later writes. Before the handler runs, a load version at or below a
+   previously applied version is refused (see the
+   [start-up code reference](reference/start-up-codes.md#request-time-a measurement container)). For `createMemoryEventStore({ snapshot })` in tests, supply a
    `snapshot` callback that captures the app's mutable state and returns a function that restores it. The store
    captures this state before a write and restores it if the write throws.
 5. **P4: the version check runs the view's load READ ONLY with the lab's PostgreSQL store.** A load that writes,
@@ -83,10 +88,12 @@ imports a build's bindings.
 From this release every write (an event without `effect: 'read'`) is compared with the current version in its
 transaction, before its handler, under the lock scope its view declares: with `lock`, the locked resources' version;
 without it, the view's own load. Any other version is `STATE_CONFLICT` (409, recovery `refresh`): nothing changes,
-the runtime reloads the state and the person sends again. Every applied write moves the version; in a view whose
-writes have no `lock` the framework does it, so a load that returns plain state needs no change. A write that would
-advance a view's version past `Number.MAX_SAFE_INTEGER` is refused with `VALIDATION` (400), and loads keep working.
-Reads and replays of an applied event are unchanged.
+the runtime reloads the state and the person sends again. On a non-static view where no write has a `lock`, or where
+some writes have one and some do not, every applied write advances the version. Where every write has a `lock`, the
+version is the app's locked rows' version, so whether a write advances it depends on the application.
+If none of that view's writes has a `lock`, the framework moves the version and a load that returns plain state
+needs no change. A write that would advance a view's version past `Number.MAX_SAFE_INTEGER` is refused with
+`VALIDATION` (400), and loads keep working. Reads and replays of an applied event are unchanged.
 
 ### How an app declares its lock scope
 
@@ -111,7 +118,7 @@ event changes nothing (a sign-in) declares `effect: 'read'`, as the template's d
 | `VALIDATION` (400, `none`) | an event | the write carries no valid version, or the framework would have to advance the view's version past `Number.MAX_SAFE_INTEGER` |
 | `LUXEL-E067` | `luxel build`, `luxel check` | a view with a write event declares no valid `lockScope` |
 | `LUXEL-S048` | `luxel-host` start | the same, on what the host loaded (`LockScopeError`) |
-| `LUXEL-S047` | `luxel-host` start | the event store lacks a lock-scope capability or the store for a non-static mixed view does not declare `rollsBackOnThrow: true` (`EventStoreCapabilityError`) |
+| `LUXEL-S047` | `luxel-host` start | the event store lacks a lock-scope capability or the store for a non-static view that mixes writes with and without `lock` does not declare `rollsBackOnThrow: true` (`EventStoreCapabilityError`) |
 | `LUXEL-S049` | request time | a write in a non-static view that mixes writes with and without `lock` rolls back if the handler leaves the loaded version unchanged or lower |
 
 Known limits: GAPS.md.

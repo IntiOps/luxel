@@ -6,7 +6,7 @@
     "component": {
       "type": "framework",
       "name": "luxel",
-      "version": "0.2.0-beta.1"
+      "version": "0.2.0-beta.2"
     }
   },
   "components": [
@@ -753,8 +753,8 @@
     {
       "type": "library",
       "name": "@luxel-framework/check",
-      "version": "0.2.0-beta.1",
-      "purl": "pkg:npm/%40luxel-framework/check@0.2.0-beta.1",
+      "version": "0.2.0-beta.2",
+      "purl": "pkg:npm/%40luxel-framework/check@0.2.0-beta.2",
       "scope": "required",
       "properties": [
         {
@@ -766,8 +766,8 @@
     {
       "type": "library",
       "name": "@luxel-framework/cli",
-      "version": "0.2.0-beta.1",
-      "purl": "pkg:npm/%40luxel-framework/cli@0.2.0-beta.1",
+      "version": "0.2.0-beta.2",
+      "purl": "pkg:npm/%40luxel-framework/cli@0.2.0-beta.2",
       "scope": "required",
       "properties": [
         {
@@ -779,8 +779,8 @@
     {
       "type": "library",
       "name": "@luxel-framework/compiler",
-      "version": "0.2.0-beta.1",
-      "purl": "pkg:npm/%40luxel-framework/compiler@0.2.0-beta.1",
+      "version": "0.2.0-beta.2",
+      "purl": "pkg:npm/%40luxel-framework/compiler@0.2.0-beta.2",
       "scope": "required",
       "properties": [
         {
@@ -792,8 +792,8 @@
     {
       "type": "library",
       "name": "@luxel-framework/gateway",
-      "version": "0.2.0-beta.1",
-      "purl": "pkg:npm/%40luxel-framework/gateway@0.2.0-beta.1",
+      "version": "0.2.0-beta.2",
+      "purl": "pkg:npm/%40luxel-framework/gateway@0.2.0-beta.2",
       "scope": "required",
       "properties": [
         {
@@ -805,8 +805,8 @@
     {
       "type": "library",
       "name": "@luxel-framework/postgres",
-      "version": "0.2.0-beta.1",
-      "purl": "pkg:npm/%40luxel-framework/postgres@0.2.0-beta.1",
+      "version": "0.2.0-beta.2",
+      "purl": "pkg:npm/%40luxel-framework/postgres@0.2.0-beta.2",
       "scope": "required",
       "properties": [
         {
@@ -818,8 +818,8 @@
     {
       "type": "library",
       "name": "@luxel-framework/protocol",
-      "version": "0.2.0-beta.1",
-      "purl": "pkg:npm/%40luxel-framework/protocol@0.2.0-beta.1",
+      "version": "0.2.0-beta.2",
+      "purl": "pkg:npm/%40luxel-framework/protocol@0.2.0-beta.2",
       "scope": "required",
       "properties": [
         {
@@ -831,8 +831,8 @@
     {
       "type": "library",
       "name": "@luxel-framework/runtime",
-      "version": "0.2.0-beta.1",
-      "purl": "pkg:npm/%40luxel-framework/runtime@0.2.0-beta.1",
+      "version": "0.2.0-beta.2",
+      "purl": "pkg:npm/%40luxel-framework/runtime@0.2.0-beta.2",
       "scope": "required",
       "properties": [
         {
@@ -844,8 +844,8 @@
     {
       "type": "library",
       "name": "@luxel-framework/server",
-      "version": "0.2.0-beta.1",
-      "purl": "pkg:npm/%40luxel-framework/server@0.2.0-beta.1",
+      "version": "0.2.0-beta.2",
+      "purl": "pkg:npm/%40luxel-framework/server@0.2.0-beta.2",
       "scope": "required",
       "properties": [
         {
@@ -857,8 +857,8 @@
     {
       "type": "library",
       "name": "@luxel-framework/ui",
-      "version": "0.2.0-beta.1",
-      "purl": "pkg:npm/%40luxel-framework/ui@0.2.0-beta.1",
+      "version": "0.2.0-beta.2",
+      "purl": "pkg:npm/%40luxel-framework/ui@0.2.0-beta.2",
       "scope": "required",
       "properties": [
         {
@@ -1310,8 +1310,8 @@
     {
       "type": "library",
       "name": "create-luxel",
-      "version": "0.2.0-beta.1",
-      "purl": "pkg:npm/create-luxel@0.2.0-beta.1",
+      "version": "0.2.0-beta.2",
+      "purl": "pkg:npm/create-luxel@0.2.0-beta.2",
       "scope": "required",
       "properties": [
         {

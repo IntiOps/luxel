@@ -25,7 +25,7 @@ the [start-up codes](../guide/reference/start-up-codes.md) reference page. A ref
 a configured value or a file path; the code and its parameters are available as `HostStartError.code` and
 `HostStartError.params`. `luxel verify` checks a build's signature, files and dependencies before it imports the
 build's bindings. Scripts or alerts that matched old start-up text must match the code instead. Finer codes and
-parameters are planned for `0.3.0`. A bindings `views` export that is not an array or iterable now refuses to start
+parameters are planned for a later 0.2.0 beta. A bindings `views` export that is not an array or iterable now refuses to start
 with a coded start-up error instead of being read as empty.
 
 **P4 enforces optimistic concurrency on write events (breaking, security).** Every write event is compared with the
@@ -38,7 +38,9 @@ when a view has no valid `lockScope`, `LUXEL-S048` at `luxel-host` start, and `L
 lacks `lockScopes`, `lockScope(tx, scope)`, `discardEffects(tx, work)` or `appliedVersion(tx, scope, version?)`
 (`createMemoryEventStore` provides them). Writes of a static view at the page version are all applied in turn.
 Non-static views that mix writes with and without `lock` require a store that declares `rollsBackOnThrow: true`
-(forward it if you wrap the store). If a write in a view that mixes writes with and without `lock` fails to advance the loaded version, `LUXEL-S049` rolls back the write, frees its event ID, and leaves the previous version available to later writes.
+(forward it if you wrap the store). If a write in a non-static view that mixes writes with and without `lock` fails
+to advance the loaded version, `LUXEL-S049` rolls back the write, frees its event ID, and leaves the previous
+version available to later writes.
 
 Refinements (no new behaviour for normal apps): a write that would advance a view's version past
 `Number.MAX_SAFE_INTEGER` is refused with `VALIDATION` (400) and loads keep working, and the docs now state that the
@@ -92,8 +94,9 @@ or repeats a state path no zone binds: rename the text.
 5. In custom event stores, add `lockScopes`, `lockScope(tx, scope)`, `discardEffects(tx, work)` and
    `appliedVersion(tx, scope, version?)`.
 6. Make scripts and tests that post events send the version they last read.
-7. Give every write of a view a `lock`, or none. The load of a view with a write and no `lock` must not write: the
-   check runs it `READ ONLY`, and loads using `SELECT ... FOR UPDATE`/`SHARE` are refused.
+7. Give every write of a non-static view a `lock`, or none, to avoid the rollback requirement. The load of a view
+   with a write and no `lock` must not write: the check runs it `READ ONLY`, and loads using
+   `SELECT ... FOR UPDATE`/`SHARE` are refused.
 8. Note that `ctx.version` in such a write no longer sets the answer's version.
 9. Update scripts or alerts that matched start-up text so they match the new codes.
 10. For PostgreSQL with gateway identity, allow the schema step to add `sealed_until` and `pending_purge_at`. A custom
@@ -109,10 +112,10 @@ See the [upgrade guide](../guide/upgrading-0.2.0-beta.1.md) for migration and ro
 
 ## Known limitations
 
-The following items are planned for `0.3.0` (features) or `0.2.1` (fixes) unless noted.
+Follow-ups are planned for a later 0.2.0 beta unless noted.
 
 - **App and adapter refusals (B2).** Free-text refusal messages can reveal request-specific identifiers. Use fixed
-  refusal messages without request data. Planned: codes for app and adapter refusals in `0.3.0`.
+  refusal messages without request data. Codes for app and adapter refusals are planned for a later 0.2.0 beta.
 - **B3 limits.** The pool must destroy a connection released with an error (`node-postgres` does; use it). A refusal by
   the last credential check after a successful unseal relies on the bounded abandon. Stores without `unseal` and
   `0.2.0-alpha.1` hosts do not seal. If a database driver drops a queued `ROLLBACK` on timeout and the pool ignores
@@ -130,15 +133,15 @@ The following items are planned for `0.3.0` (features) or `0.2.1` (fixes) unless
 - **Exposure check limits.** Some encodings (for example base64), values split across several parts of a file, some
   character references, decoding steps applied in an order a reader would not use, and names the host writes from its
   configuration at request time are not covered. Mitigation: keep server-only names and secrets out of stylesheets,
-  templates and asset names; review public output. Follow-up in `0.3.0`.
+  templates and asset names; review public output. A follow-up is planned for a later 0.2.0 beta.
 - **Framework-built adapters.** Framework-built adapters exported through `bindings.views` are checked like
   hand-written ones: one extra load per event for them (no security impact).
-- **Moved to `0.3.0`.** State value checks, request-body limit reproduction tests and plan, exposure-gap triage
+- **Moved to a later 0.2.0 beta.** State value checks, request-body limit reproduction tests and plan, exposure-gap triage
   document, and event store follow-ups. Deferred with no target: `luxel deploy init` and `luxel doctor`.
 
 ## Release lines
 
-From this release on there are two release lines: fixes to shipped code go to `0.2.1`; new features go to `0.3.0`.
+Fixes to shipped code and new features are planned for a later 0.2.0 beta.
 The `0.1.x` line is frozen — there will be no `0.1.0-beta.3` and no `0.1.0` stable — and what was planned for
 `0.1.0-beta.3` moves into `0.2.0`. "0.2.0 stable" means the former v0.1 closing criteria.
 

@@ -63,40 +63,75 @@ export default function GuideViews2() {
           <Text id="t-30" as="li">{"In a browser with cross-document View Transitions, an element animates between two documents of the app when each gives one container the same name."}</Text>
           <Text id="t-31" as="li">{"No pending feedback is compiled in this release: while a request is in flight the signals are the ones the runtime already gives (aria-busy, disabled controls, busyLabel, busyClassName), on every action of the view."}</Text>
         </Stack>
-        <Text id="t-32" as="p">{"NOT TESTED in a browser: that a navigation with JavaScript disabled captures the named elements, and that a reduced-motion preference suppresses the transition. The tests read the compiled HTML and CSS, the CSP and the module hashes."}</Text>
-        <Text id="t-33" as="h2" className="h2">{"Static data at build time"}</Text>
-        <Text id="t-34" as="p">{"Because the view runs in Node at build time, you can use anything the build can evaluate:"}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-35" as="li">{"imports of your own files and static data;"}</Text>
-          <Text id="t-36" as="li">{"constants;"}</Text>
-          <Text id="t-37" as="li">{"your own helper components (plain, synchronous functions);"}</Text>
-          <Text id="t-38" as="li">{".map() over arrays;"}</Text>
-          <Text id="t-39" as="li">{"fragments;"}</Text>
-          <Text id="t-40" as="li">{"cond && ‹X />, where cond is known at build time."}</Text>
-        </Stack>
-        <Text id="t-41" as="p">{"A real example, the month labels under a chart:"}</Text>
-        <Text id="t-42" as="p" className="code">{"const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n\n‹Row className=\"chart__labels\">\n  {MONTHS.map((m, i) => (\n    ‹Text id={`m${i + 1}`} as=\"span\">{m}‹/Text>\n  ))}\n‹/Row>"}</Text>
-        <Text id="t-43" as="p">{"Each generated Text gets its own id: static texts need one."}</Text>
-        <Text id="t-44" as="p">{"A helper component:"}</Text>
-        <Text id="t-45" as="p" className="code">{"// src/components/Notice.tsx\nimport { Status } from '@luxel-framework/ui';\n\nexport function Notice({ id }: { id: string }) {\n  return ‹Status id={id} errorClassName=\"notice notice--error\" successClassName=\"notice notice--success\" />;\n}"}</Text>
-        <Text id="t-46" as="p" className="code">{"‹Notice id=\"result\" />"}</Text>
-        <Text id="t-47" as="p">{"What you cannot do:"}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-48" as="li">{"read server state at build time (there is none: state arrives per request through bind);"}</Text>
-          <Text id="t-49" as="li">{"return a Promise from a component (LUXEL-E025);"}</Text>
-          <Text id="t-50" as="li">{"throw (LUXEL-E019), or import a module that does not exist (LUXEL-E020);"}</Text>
-          <Text id="t-51" as="li">{"compute with an item field of a collection (see Collections)."}</Text>
-        </Stack>
-        <Text id="t-52" as="p">{"cond && ‹X /> decides once, at build time. A part that appears or disappears per user is decided by the server: an empty text, a collection with zero items, a state class, or an item marked unavailable."}</Text>
-        <Text id="t-53" as="h2" className="h2">{"Determinism"}</Text>
         <Stack as="p">
-          <Text id="t-54" as="span">{"The compiler runs each view twice. If the two results differ, the build fails with LUXEL-E026. So no Date.now(), no Math.random(), nothing that changes between runs: the same input must give the same bytes. A date or a random id the page "}</Text>
-          <Text id="t-55" as="span">{"needs comes from the server."}</Text>
+          <Text id="t-32" as="span">{"Browser support. When both pages opt in and the user has no reduced-motion preference, same-origin links use native cross-document transitions in browsers that support them. Links load the destination normally in other browsers and when the "}</Text>
+          <Text id="t-33" as="span">{"user prefers reduced motion."}</Text>
         </Stack>
-        <Text id="t-56" as="h2" className="h2">{"Runtime messages"}</Text>
-        <Text id="t-57" as="p">{"The runtime shows two texts of its own: when the server cannot be reached, and on an unexpected error. The app owns them:"}</Text>
-        <Text id="t-58" as="p" className="code">{"// luxel.config.ts\nmessages: {\n  network: 'Could not reach the server. Check your connection and try again.',\n  unexpected: 'Something went wrong. Reload the page.',\n},"}</Text>
-        <Text id="t-59" as="p">{"‹View messages={{ … }}> overrides them for one view."}</Text>
+        <Text id="t-34" as="p">{"Measured for 0.2.0-beta.2 with Playwright's engines (tests/browsers/view-transitions.spec.mjs):"}</Text>
+        <Stack as="table" className="table">
+          <Stack as="thead">
+            <Stack as="tr">
+              <Text id="t-35" as="th">{"Engine"}</Text>
+              <Text id="t-36" as="th">{"Cross-document transition"}</Text>
+              <Text id="t-37" as="th">{"Reduced motion"}</Text>
+              <Text id="t-38" as="th">{"CSP and runtime module hashes"}</Text>
+            </Stack>
+          </Stack>
+          <Stack as="tbody">
+            <Stack as="tr">
+              <Text id="t-39" as="td">{"Chromium 159"}</Text>
+              <Text id="t-40" as="td">{"Runs"}</Text>
+              <Text id="t-41" as="td">{"Plain page load"}</Text>
+              <Text id="t-42" as="td">{"Unchanged"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-43" as="td">{"WebKit 27.2"}</Text>
+              <Text id="t-44" as="td">{"Runs"}</Text>
+              <Text id="t-45" as="td">{"Plain page load"}</Text>
+              <Text id="t-46" as="td">{"Unchanged"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-47" as="td">{"Firefox 159"}</Text>
+              <Text id="t-48" as="td">{"Not supported: plain page load, no errors"}</Text>
+              <Text id="t-49" as="td">{"Plain page load"}</Text>
+              <Text id="t-50" as="td">{"Unchanged"}</Text>
+            </Stack>
+          </Stack>
+        </Stack>
+        <Text id="t-51" as="p">{"These are the engines Playwright ships, not every browser release; other versions are NOT TESTED."}</Text>
+        <Text id="t-52" as="h2" className="h2">{"Static data at build time"}</Text>
+        <Text id="t-53" as="p">{"Because the view runs in Node at build time, you can use anything the build can evaluate:"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-54" as="li">{"imports of your own files and static data;"}</Text>
+          <Text id="t-55" as="li">{"constants;"}</Text>
+          <Text id="t-56" as="li">{"your own helper components (plain, synchronous functions);"}</Text>
+          <Text id="t-57" as="li">{".map() over arrays;"}</Text>
+          <Text id="t-58" as="li">{"fragments;"}</Text>
+          <Text id="t-59" as="li">{"cond && ‹X />, where cond is known at build time."}</Text>
+        </Stack>
+        <Text id="t-60" as="p">{"A real example, the month labels under a chart:"}</Text>
+        <Text id="t-61" as="p" className="code">{"const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n\n‹Row className=\"chart__labels\">\n  {MONTHS.map((m, i) => (\n    ‹Text id={`m${i + 1}`} as=\"span\">{m}‹/Text>\n  ))}\n‹/Row>"}</Text>
+        <Text id="t-62" as="p">{"Each generated Text gets its own id: static texts need one."}</Text>
+        <Text id="t-63" as="p">{"A helper component:"}</Text>
+        <Text id="t-64" as="p" className="code">{"// src/components/Notice.tsx\nimport { Status } from '@luxel-framework/ui';\n\nexport function Notice({ id }: { id: string }) {\n  return ‹Status id={id} errorClassName=\"notice notice--error\" successClassName=\"notice notice--success\" />;\n}"}</Text>
+        <Text id="t-65" as="p" className="code">{"‹Notice id=\"result\" />"}</Text>
+        <Text id="t-66" as="p">{"What you cannot do:"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-67" as="li">{"read server state at build time (there is none: state arrives per request through bind);"}</Text>
+          <Text id="t-68" as="li">{"return a Promise from a component (LUXEL-E025);"}</Text>
+          <Text id="t-69" as="li">{"throw (LUXEL-E019), or import a module that does not exist (LUXEL-E020);"}</Text>
+          <Text id="t-70" as="li">{"compute with an item field of a collection (see Collections)."}</Text>
+        </Stack>
+        <Text id="t-71" as="p">{"cond && ‹X /> decides once, at build time. A part that appears or disappears per user is decided by the server: an empty text, a collection with zero items, a state class, or an item marked unavailable."}</Text>
+        <Text id="t-72" as="h2" className="h2">{"Determinism"}</Text>
+        <Stack as="p">
+          <Text id="t-73" as="span">{"The compiler runs each view twice. If the two results differ, the build fails with LUXEL-E026. So no Date.now(), no Math.random(), nothing that changes between runs: the same input must give the same bytes. A date or a random id the page "}</Text>
+          <Text id="t-74" as="span">{"needs comes from the server."}</Text>
+        </Stack>
+        <Text id="t-75" as="h2" className="h2">{"Runtime messages"}</Text>
+        <Text id="t-76" as="p">{"The runtime shows two texts of its own: when the server cannot be reached, and on an unexpected error. The app owns them:"}</Text>
+        <Text id="t-77" as="p" className="code">{"// luxel.config.ts\nmessages: {\n  network: 'Could not reach the server. Check your connection and try again.',\n  unexpected: 'Something went wrong. Reload the page.',\n},"}</Text>
+        <Text id="t-78" as="p">{"‹View messages={{ … }}> overrides them for one view."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-views" className="nav-link">{"Previous: Views"}</Link>
         </Stack>

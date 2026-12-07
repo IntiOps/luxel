@@ -51,6 +51,12 @@ This guide is for React and Next.js developers who have never seen Luxel.
   identity, the support matrix, allowlist logging) and the known gaps of the alpha.
 - [Upgrading to 0.2.0-beta.1](upgrading-0.2.0-beta.1.md) from 0.2.0-alpha.1: breaking changes first, the
   PostgreSQL session sweep and rolling upgrades, start-up codes, versions on writes.
+- To upgrade from `0.2.0-beta.1`, follow [Upgrading to 0.2.0-beta.2](upgrading-0.2.0-beta.2.md).
+
+## Release notes
+
+- [Luxel 0.2.0-beta.2](../release/notes-0.2.0-beta.2.md)
+- [Luxel 0.2.0-beta.1](../release/notes-0.2.0-beta.1.md)
 
 ## Reference
 
@@ -64,7 +70,7 @@ This guide is for React and Next.js developers who have never seen Luxel.
 
 ## Status
 
-Luxel is a research framework. Its current release is a beta (0.2.0-beta.1), with no external
+Luxel is a research framework. Its current release is a beta (0.2.0-beta.2), with no external
 security review. Install it from npm with `npm create luxel@beta`, or from tarballs you pack locally
 from a checkout (see [Getting started](getting-started.md)). Nothing in this guide claims that Luxel is production ready,
 or WCAG or OWASP conformant.

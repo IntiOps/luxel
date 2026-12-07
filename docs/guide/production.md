@@ -44,6 +44,19 @@ by its IP. A proxy in front should still answer only your names.
 In a real deploy the key comes from your secret store, not from the command line, and it is the same
 on every node.
 
+## Caching
+
+Every manifest at `/_luxel/m/<viewId>.<hash>.json` uses `Cache-Control: private, no-cache` and an
+ETag. Browsers may store a private copy and must revalidate it on reuse. A matching `If-None-Match`
+gets a `304` with the same `Cache-Control`, `ETag` and `Vary` headers. Compiled manifests vary by
+`Accept-Encoding`, and an unknown or missing `dataClass` still makes startup fail. Session-owned
+surface manifests vary by `Cookie`, with `Accept-Encoding` on compressed responses. Runtime modules,
+templates and public assets retain immutable caching.
+
+Manifest entries stored in a shared cache by an earlier release can survive the upgrade because
+unchanged manifest bytes keep the same URL. Purge `/_luxel/m/` entries from your CDN and other
+shared caches when upgrading.
+
 ## Environment variables
 
 | Variable | Meaning |
@@ -139,22 +152,33 @@ confirms it only before the deadline itself by its own clock. So a host up to tw
 sign-in its opener can still confirm. Give every host the same margin, and run the scheduled `purgeExpired()` on a host
 whose clock is within it (a host never checked can be ahead by more, and then sweep early: the sign-in fails closed).
 During a rolling upgrade from 0.2.0-alpha.1, an alpha.1 sweeper can still delete a provisional row at the opener's
-delivery cutoff, including a row written by beta.1. Run `purgeExpired()` only on beta.1 hosts for the B4 guarantee.
+delivery cutoff, including a row written by beta.1. Run `purgeExpired()` only on hosts running beta.1 or later for
+the B4 guarantee.
 See [Upgrading to 0.2.0-beta.1](upgrading-0.2.0-beta.1.md).
 
 ## Known limitations
 
-These limitations apply to 0.2.0-beta.1. Fixes to shipped code are planned for 0.2.1 and new features for 0.3.0.
+These limitations apply to 0.2.0-beta.2. Follow-ups are planned for later 0.2.0 betas.
 
 - App or adapter refusals can expose another request's short custom session ID. Use fixed refusal messages that
-  omit request data and identifiers (refusal codes are planned for 0.3.0).
+  omit request data and identifiers (refusal codes are planned for a later 0.2.0 beta).
 - With gateway identity and PostgreSQL, if a database driver drops a queued `ROLLBACK` on timeout and the pool ignores
   `release(error)`, a connection that held an uncommitted unseal could be reused. Use node-postgres with its default
   pool, which destroys a connection released with an error.
 - The exposure check (`LUXEL-E027`, `luxel check`) does not cover every encoding or a value split across a file.
   Keep server-only names and secrets out of stylesheets, templates and asset names, and review public output.
+- Until host-enforced policies land (planned for a later 0.2.0 beta), per-event authorization, idempotency and
+  parameter-key validation depend on the app's bindings when the bindings are hand-written; adapters built by
+  the framework enforce them.
 
-See the [release notes](../release/notes-0.2.0-beta.1.md#known-limitations).
+- Read routes (page fills, view state reads) are not rate limited by the framework. Put a per-address rate limit on
+  them in the reverse proxy (planned for a later 0.2.0 beta).
+- Events keep the 16 KiB body limit, but other POST routes do not refuse an oversized declared body early, and an
+  oversized upload is not drained or closed in a proxy-friendly way in every case. Set a request-body limit (for
+  example 64 KiB) in the reverse proxy. A full fix is planned for a later 0.2.0 beta.
+- A few valid conditional requests for surface manifests are answered in full instead of `304` (performance only).
+
+See the [release notes](../release/notes-0.2.0-beta.2.md#known-limitations).
 
 ## Before more than one node
 

@@ -7,6 +7,23 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [0.2.0-beta.2] - 2026-12-07
+
+This prerelease moves the npm `beta` dist-tag to `0.2.0-beta.2`. The `latest` tag stays at `0.1.0-beta.1`.
+Install it with `npm create luxel@beta`. See the [release notes](docs/release/notes-0.2.0-beta.2.md) and
+[upgrade guide](docs/guide/upgrading-0.2.0-beta.2.md).
+
+- Luxel-host serves every manifest with `Cache-Control: private, no-cache` and an ETag. Matching
+  revalidation requests receive `304`. When upgrading, purge manifest entries from shared caches.
+- View Transitions (C10) browser acceptance, measured with Playwright's engines: Chromium 159 and WebKit 27.2
+  run the cross-document transition; Firefox 159 does not support it and loads the page normally, with no errors;
+  with reduced motion no transition runs; the CSP and the runtime module hashes are unchanged by the opt-in. Other
+  browser versions are NOT TESTED. The test shows that a transition runs with the named element, not that both
+  pages contribute its snapshot (`tests/browsers/view-transitions.spec.mjs`).
+- Docs: the rollback requirement (`rollsBackOnThrow`, `LUXEL-S047`) and `LUXEL-S049` apply only to non-static views
+  that mix writes with and without `lock` (static views are exempt). The threat model is updated (trust boundaries,
+  what a hand-written adapter must do, the beta.1 security changes).
+
 - View Transitions (C10, opt-in): `transitions: true` in `luxel.config.ts` and `transitionName` on `View`, `Stack`
   and `Row` compile CSS-only cross-document View Transitions into one linked stylesheet per page, inside
   `prefers-reduced-motion: no-preference`. No JavaScript is added and the runtime modules are unchanged.
@@ -47,23 +64,26 @@ moves into 0.2.0. "0.2.0 stable" means the former v0.1 closing criteria.
 - **Security, breaking (P4, ADR-068).** Every write event is compared with the current version in its transaction,
   before its handler, under the lock scope its view declares (`lockScope: 'user'` or `'view'`, required for every view
   with a write event, no default). Any other version is `STATE_CONFLICT` (409, `refresh`): nothing changes, the
-  runtime reloads state and the person sends again. A missing or invalid version is `VALIDATION` (400). Every applied
-  write on a non-static view moves the version.
+  runtime reloads state and the person sends again. A missing or invalid version is `VALIDATION` (400). On a
+  non-static view where no write has a `lock`, or where some writes have one and some do not, every applied write
+  advances the version; where every write has a `lock`, the version is the app's locked rows' version, so whether
+  a write advances it depends on the application.
 - Fail closed: `LUXEL-E067` at `luxel build` and `luxel check` when a view with a write event has no valid
   `lockScope`, `LUXEL-S048` at luxel-host start, and `LUXEL-S047` when a custom event store lacks `lockScopes`,
   `lockScope(tx, scope)`, `discardEffects(tx, work)` or `appliedVersion(tx, scope, version?)`
   (`createMemoryEventStore` has them). Writes use READ COMMITTED.
 - Non-static views that mix writes with and without `lock` require a store that declares `rollsBackOnThrow: true`
-  (forward it if you wrap the store); otherwise luxel-host refuses to start with `LUXEL-S047`. If a write in a view
-  that mixes writes with and without `lock` fails to advance the loaded version, `LUXEL-S049` rolls back the write,
-  frees its event ID, and leaves the previous version available to later writes. `createMemoryEventStore` takes a
-  `snapshot` callback for tests.
+  (forward it if you wrap the store). Otherwise, `luxel-host` refuses to start with `LUXEL-S047`. If a write in a
+  non-static view that mixes writes with and without `lock` returns changes and fails to advance the loaded version,
+  `LUXEL-S049` rolls back the write, frees its event ID, and leaves the previous version available to later
+  writes. A load version at or below a previously applied version is refused before the handler runs.
+  `createMemoryEventStore` takes a `snapshot` callback for tests.
 - Upgrade steps, in the [upgrade guide](docs/guide/upgrading-0.2.0-beta.1.md): declare `lockScope` on every view with
   a write event (`'view'` when unsure); custom stores add the four members; scripts and tests that post events send
-  the version they last read; give every write of a view a `lock` or none, and make the load of a view with a write
-  without `lock` not write (the check runs it READ ONLY, and loads using `SELECT ... FOR UPDATE`/`SHARE` are refused
-  too). `ctx.version` in such a write no longer sets the answer's version. A static view's writes at the page version
-  are all applied in turn.
+  the version they last read; give every write of a non-static view a `lock` or none to avoid the rollback requirement,
+  and make the load of a view with a write without `lock` not write (the check runs it READ ONLY, and loads using
+  `SELECT ... FOR UPDATE`/`SHARE` are refused too). `ctx.version` in such a write no longer sets the answer's version.
+  A static view's writes at the page version are all applied in turn.
 
 ### Changed
 
@@ -76,7 +96,7 @@ moves into 0.2.0. "0.2.0 stable" means the former v0.1 closing criteria.
   [start-up codes](docs/guide/reference/start-up-codes.md) reference page; it never prints a diagnostic's text, a
   configured value or a file path. The code and parameters are on `HostStartError.code` and `HostStartError.params`.
   Scripts or alerts that matched the old start-up text must match the code instead. Finer codes and parameters are
-  planned for 0.3.0.
+  planned for a later 0.2.0 beta.
 - A bindings `views` export that is not an array or iterable now refuses to start with a coded start-up error instead
   of being read as empty.
 - The exposure check: `luxel build` (`LUXEL-E027`) and `luxel check` read each public output as written and with the
@@ -112,10 +132,10 @@ moves into 0.2.0. "0.2.0 stable" means the former v0.1 closing criteria.
 
 ### Known limitations
 
-Planned for 0.3.0 unless noted; see `GAPS.md`.
+Follow-ups are planned for a later 0.2.0 beta unless noted. See `GAPS.md`.
 
 - App and adapter refusals (B2): free-text refusal messages can reveal request-specific identifiers. Mitigation: use
-  fixed refusal messages without request data. Planned for 0.3.0: codes for app and adapter refusals.
+  fixed refusal messages without request data. Codes for app and adapter refusals are planned for a later 0.2.0 beta.
 - B3: if a database driver drops a queued ROLLBACK on timeout and the pool ignores release(error), a connection that
   held an uncommitted unseal could be reused (node-postgres with its default pool destroys it; use it); a refusal by
   the last credential check after a successful unseal relies on the bounded `abandon`; stores without `unseal` and
@@ -130,11 +150,11 @@ Planned for 0.3.0 unless noted; see `GAPS.md`.
 - Exposure check: some encodings (for example base64), values split across several parts of a file, some character
   references, decoding steps applied in an order a reader would not use, and names the host writes from its
   configuration at request time are not covered. Mitigation: keep server-only names and secrets out of stylesheets,
-  templates and asset names; review public output. Follow-up in 0.3.0.
+  templates and asset names; review public output. A follow-up is planned for a later 0.2.0 beta.
 - View Transitions: no pending feedback; browser acceptance NOT TESTED.
 - Framework-built adapters exported through `bindings.views` are checked like hand-written ones: one extra load per
   event for them (no security impact).
-- Moved to 0.3.0: the remaining small fixes (state value checks, request-body limit plan, exposure-gap triage) and
+- Moved to a later 0.2.0 beta: the remaining small fixes (state value checks, request-body limit plan, exposure-gap triage) and
   the event store follow-ups. Deferred with no target: `luxel deploy init` and `luxel doctor`.
 
 ## [0.2.0-alpha.1] - 2026-12-05
@@ -428,7 +448,8 @@ OWASP conformance is claimed. Install it with `npm create luxel@beta`. Luxel is 
 - See `docs/security/threat-model.md` for what Luxel protects and what it does not, and
   `docs/security/CHANGELOG.md` for every issue found and fixed before this release.
 
-[Unreleased]: https://github.com/IntiOps/luxel/compare/v0.2.0-beta.1...HEAD
+[Unreleased]: https://github.com/IntiOps/luxel/compare/v0.2.0-beta.2...HEAD
+[0.2.0-beta.2]: https://github.com/IntiOps/luxel/compare/v0.2.0-beta.1...v0.2.0-beta.2
 [0.2.0-beta.1]: https://github.com/IntiOps/luxel/compare/v0.2.0-alpha.1...v0.2.0-beta.1
 [0.1.0-beta.2]: https://github.com/IntiOps/luxel/compare/v0.1.0-beta.1...v0.1.0-beta.2
 [0.1.0-beta.1]: https://github.com/IntiOps/luxel/releases/tag/v0.1.0-beta.1

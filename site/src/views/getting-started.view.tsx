@@ -26,7 +26,7 @@ export default function GettingStarted() {
           </Stack>
           <Text id="t-5" as="p">{"You need Node.js 22.12 or later."}</Text>
           <Text id="t-6" as="h2" className="h2">{"1. Create the app"}</Text>
-          <Text id="t-7" as="p">{"Use npm to create an app with the current Luxel beta, 0.2.0-beta.1."}</Text>
+          <Text id="t-7" as="p">{"Use npm to create an app with the current Luxel beta, 0.2.0-beta.2."}</Text>
           <Text id="t-8" as="p" className="code">{"npm create luxel@beta my-app"}</Text>
           <Text id="t-9" as="p">{"The framework's packages are installed from the npm registry in step 3."}</Text>
           <Text id="t-10" as="p">{"create-luxel refuses a target directory that exists and is not empty. --name sets the package name (the default comes from the directory name)."}</Text>
