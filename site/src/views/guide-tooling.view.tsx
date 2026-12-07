@@ -154,75 +154,78 @@ export default function GuideTooling() {
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-87" as="p">{"Environment variables are listed in Production. Outside production, a start failure prints its message so a setup mistake names itself."}</Text>
-        <Text id="t-88" as="h2" className="h2">{"npm run pack:local"}</Text>
-        <Text id="t-89" as="p">{"In the Luxel repository:"}</Text>
-        <Text id="t-90" as="p" className="code">{"npm run build\nnpm run pack:local [-- --out ‹dir>]"}</Text>
         <Stack as="p">
-          <Text id="t-91" as="span">{"Packs every framework package, and create-luxel, into tarballs in .packs/ (or --out), without publishing anything. Each package's file: dependencies on its siblings are rewritten to their exact version. Run npm run build first: the tarballs "}</Text>
-          <Text id="t-92" as="span">{"carry the built dist/. (npm run build also builds the lab in examples/; npx tsc -b && npm run bundle -w @luxel-framework/runtime builds only the framework.)"}</Text>
+          <Text id="t-87" as="span">{"Environment variables are listed in Production. Since 0.2.0-beta.1 a start failure prints a stable code and a few parameters (for example LUXEL-S011 (config-invalid)), never a diagnostic's text, a configured value or a file path: see "}</Text>
+          <Text id="t-88" as="span">{"Start-up codes."}</Text>
         </Stack>
-        <Text id="t-93" as="p">{"Use it to install a build of your own checkout. The published packages are on npm (see Getting started)."}</Text>
-        <Text id="t-94" as="h2" className="h2">{"create-luxel"}</Text>
+        <Text id="t-89" as="h2" className="h2">{"npm run pack:local"}</Text>
+        <Text id="t-90" as="p">{"In the Luxel repository:"}</Text>
+        <Text id="t-91" as="p" className="code">{"npm run build\nnpm run pack:local [-- --out ‹dir>]"}</Text>
+        <Stack as="p">
+          <Text id="t-92" as="span">{"Packs every framework package, and create-luxel, into tarballs in .packs/ (or --out), without publishing anything. Each package's file: dependencies on its siblings are rewritten to their exact version. Run npm run build first: the tarballs "}</Text>
+          <Text id="t-93" as="span">{"carry the built dist/. (npm run build also builds the lab in examples/; npx tsc -b && npm run bundle -w @luxel-framework/runtime builds only the framework.)"}</Text>
+        </Stack>
+        <Text id="t-94" as="p">{"Use it to install a build of your own checkout. The published packages are on npm (see Getting started)."}</Text>
+        <Text id="t-95" as="h2" className="h2">{"create-luxel"}</Text>
         <Stack as="p" className="code">
-          <Text id="t-95" as="span">{"npm create luxel@beta ‹directory> [--name ‹package name>]\nnode ‹path-to-luxel>/packages/create-luxel/bin.mjs ‹directory> --packages ‹dir> [--name ‹package name>]\n"}</Text>
-          <Text id="t-96" as="span">{"npx --yes --package=‹path-to-luxel>/.packs/create-luxel-‹version>.tgz create-luxel ‹directory> --packages ‹dir> [--name ‹package name>]"}</Text>
+          <Text id="t-96" as="span">{"npm create luxel@beta ‹directory> [--name ‹package name>]\nnode ‹path-to-luxel>/packages/create-luxel/bin.mjs ‹directory> --packages ‹dir> [--name ‹package name>]\n"}</Text>
+          <Text id="t-97" as="span">{"npx --yes --package=‹path-to-luxel>/.packs/create-luxel-‹version>.tgz create-luxel ‹directory> --packages ‹dir> [--name ‹package name>]"}</Text>
         </Stack>
-        <Text id="t-97" as="p">{"Without --packages, the @luxel-framework packages come from the npm registry, at exactly the version of create-luxel. With it, they come from local tarballs and nothing of @luxel-framework is downloaded."}</Text>
+        <Text id="t-98" as="p">{"Without --packages, the @luxel-framework packages come from the npm registry, at exactly the version of create-luxel. With it, they come from local tarballs and nothing of @luxel-framework is downloaded."}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-98" as="th">{"Option"}</Text>
-              <Text id="t-99" as="th">{"Meaning"}</Text>
+              <Text id="t-99" as="th">{"Option"}</Text>
+              <Text id="t-100" as="th">{"Meaning"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-100" as="td">{"‹directory>"}</Text>
-              <Text id="t-101" as="td">{"Where to create the app; it must not exist or must be empty"}</Text>
+              <Text id="t-101" as="td">{"‹directory>"}</Text>
+              <Text id="t-102" as="td">{"Where to create the app; it must not exist or must be empty"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-102" as="td">{"--packages ‹dir>"}</Text>
-              <Text id="t-103" as="td">{"The directory with the tarballs of npm run pack:local (or the LUXEL_PACKAGES environment variable). Optional: without it the packages come from the npm registry"}</Text>
+              <Text id="t-103" as="td">{"--packages ‹dir>"}</Text>
+              <Text id="t-104" as="td">{"The directory with the tarballs of npm run pack:local (or the LUXEL_PACKAGES environment variable). Optional: without it the packages come from the npm registry"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-104" as="td">{"--name ‹name>"}</Text>
-              <Text id="t-105" as="td">{"The package name (default: from the directory name)"}</Text>
+              <Text id="t-105" as="td">{"--name ‹name>"}</Text>
+              <Text id="t-106" as="td">{"The package name (default: from the directory name)"}</Text>
             </Stack>
           </Stack>
         </Stack>
         <Stack as="p">
-          <Text id="t-106" as="span">{"It copies the template, writes package.json with file: dependencies on the tarballs of @luxel-framework/check, cli, compiler, gateway, protocol, runtime, server and ui, and overrides so every @luxel-framework/* package resolves to the same "}</Text>
-          <Text id="t-107" as="span">{"tarball. @luxel-framework/postgres is not added; install it from its tarball when you need it (Sessions)."}</Text>
+          <Text id="t-107" as="span">{"It copies the template, writes package.json with file: dependencies on the tarballs of @luxel-framework/check, cli, compiler, gateway, protocol, runtime, server and ui, and overrides so every @luxel-framework/* package resolves to the same "}</Text>
+          <Text id="t-108" as="span">{"tarball. @luxel-framework/postgres is not added; install it from its tarball when you need it (Sessions)."}</Text>
         </Stack>
-        <Text id="t-108" as="p">{"The generated app's scripts:"}</Text>
+        <Text id="t-109" as="p">{"The generated app's scripts:"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-109" as="th">{"Script"}</Text>
-              <Text id="t-110" as="th">{"What it does"}</Text>
+              <Text id="t-110" as="th">{"Script"}</Text>
+              <Text id="t-111" as="th">{"What it does"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-111" as="td">{"npm run dev"}</Text>
-              <Text id="t-112" as="td">{"luxel dev"}</Text>
+              <Text id="t-112" as="td">{"npm run dev"}</Text>
+              <Text id="t-113" as="td">{"luxel dev"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-113" as="td">{"npm run build"}</Text>
-              <Text id="t-114" as="td">{"luxel build && luxel check"}</Text>
+              <Text id="t-114" as="td">{"npm run build"}</Text>
+              <Text id="t-115" as="td">{"luxel build && luxel check"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-115" as="td">{"npm start"}</Text>
-              <Text id="t-116" as="td">{"luxel-host luxel.config.json"}</Text>
+              <Text id="t-116" as="td">{"npm start"}</Text>
+              <Text id="t-117" as="td">{"luxel-host luxel.config.json"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-117" as="td">{"npm run test:e2e"}</Text>
-              <Text id="t-118" as="td">{"Playwright, against luxel-host on the build with a fresh key (port E2E_PORT, default 4410)"}</Text>
+              <Text id="t-118" as="td">{"npm run test:e2e"}</Text>
+              <Text id="t-119" as="td">{"Playwright, against luxel-host on the build with a fresh key (port E2E_PORT, default 4410)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-119" as="td">{"npm run typecheck"}</Text>
-              <Text id="t-120" as="td">{"tsc -p tsconfig.json"}</Text>
+              <Text id="t-120" as="td">{"npm run typecheck"}</Text>
+              <Text id="t-121" as="td">{"tsc -p tsconfig.json"}</Text>
             </Stack>
           </Stack>
         </Stack>

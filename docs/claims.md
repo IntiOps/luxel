@@ -11,44 +11,22 @@ Luxel is a framework for CWP (Compiled Web Projection); the model is defined onc
 in the [README](../README.md#what-cwp-is). In this file and in the technical documents the
 architecture keeps its research name, SAVPA, and its protocol is VSA.
 
-## The beta 0.1.0-beta.2: what it says about itself
+## The beta 0.2.0-beta.1: what it says about itself
 
-The current release is a beta, `0.1.0-beta.2` (owner, 2026-12-03). Its packages are the code of the
-first public release, `0.1.0-beta.1`, with a new version number and no change of behaviour; its fixes
-are in the repository's tests, lab, CI and texts, not in a package (K7, K8; criteria note 6). The release gates of the frozen criteria are
-not met by it and are not claimed.
+The current release is a beta, `0.2.0-beta.1` (2026-12-06, npm dist-tag `beta`). It builds on `0.2.0-alpha.1`. The authoring API (ADR-061) is still a **DRAFT**. The release gates of the frozen criteria are not met by it and are not claimed.
 
 - **No external security review.** Release gate 1 is not done (H-EXTERNAL-REVIEW PENDING).
-- **H-DX-EXTERNAL is not claimed.** No session with a developer outside the project has run. The
-  authoring API's ADR-061 ships as a **DRAFT**.
-- **Open, moved by the owner on 2026-12-03** (`docs/criteria-12.3-notes.md`, notes 2 to 6). No
-  row's text, target or verdict changed; none of these is done, and none is "not applicable":
-  - note 2, the rest of Phase 2 (C4, C6, C7, C8, C9, C10, C11, C16, C21), Phase 3 (P2, P3, P4 + O7,
-    P5, P6, P7, P8 cold part, P11, P13, P15, P16, C1), Phase 4 (D10, D11, D12 tools, D14, D16, O1,
-    O2, O4, O5, C22, C23) and Phase 5 (S2, S3, S5, S1 and S4, C20, C24, P14, S6, S7, S8, O3, O6,
-    D9);
-  - notes 5 and 6, D8 (`luxel deploy init` and `luxel doctor`: built; twelve blind reviews, ten in
-    Sprint 12.3 and two in 12.4 on the reduced init and doctor, each blocked; not merged, not in this beta, moved to `0.1.0-beta.3`; deployment is by
-    hand, `docs/guide/production.md`) and D5 and D6 (limits explained where they fail; the position of
-    an error in a template: built, sixteen blind reviews in all, none cleared; not merged, moved to
-    `0.1.0-beta.3`);
-  - note 5, C13 (a table column per chart): built, not merged, moved to a later beta;
-  - note 3, C3 (route parameters and record links): the amendment of ADR-058 point 4 is approved
-    and not built; a row still opens its record by an action;
-  - note 4, navigation by cached template and values (P12, with C17 and the second-page part of
-    P8), earlier intent for reads (P5), push by signal (C1), the framework's own database work
-    (O10) and behaviour under concurrent load (P17). Of note 4, only the text correction P17 (d)
-    is in the beta.
-- **Known gaps in `luxel check`'s exposure policy:** nine (S12.3-D5-1 to D5-9), fixed on a branch
-  that is not merged and **open in `0.1.0-beta.2`**, as in `0.1.0-beta.1` (`docs/security/CHANGELOG.md`).
-  Do not rely on `luxel check` alone to prove that a build's public output holds no secret.
-- **NOT MEASURED:** the Phase 0 baselines that need an isolated window (P5, P8, P10, P12). No
-  window has been opened.
-- **Nothing has been measured with concurrent users** (inventory row P17, open). Every "CPU per
-  view" figure in this file (claims 26, 27, 28, 41 and 43) is a single-user cold page view; it does
-  not cover interactions (a search, a page change, a write) or concurrency.
+- **H-DX-EXTERNAL is not claimed.** No session with a developer outside the project has run.
+- **Moved to 0.3.0:** B2 refusal codes, state value checks (E2), request-body limit tests (E8), exposure-gap triage (E9), the A4 effect boundary. **Deferred, no target:** D8 (`luxel deploy init`, `luxel doctor`).
+- **Release lines:** fixes to shipped code go to `0.2.1`, new features to `0.3.0`. The `0.1.x` line is frozen (no
+  `0.1.0-beta.3`, no `0.1.0` stable); "0.2.0 stable" means the former v0.1 closing criteria.
+- **Known limitations of this release:** [release notes](release/notes-0.2.0-beta.1.md#known-limitations).
+- **NOT MEASURED:** the Phase 0 baselines that need an isolated window (P5, P8, P10, P12). No window has been opened.
+- **Nothing has been measured with concurrent users** (inventory row P17, open). Every "CPU per view" figure in this file (claims 26, 27, 28, 41 and 43) is a single-user cold page view; it does not cover interactions (a search, a page change, a write) or concurrency.
 
 ### Criteria rule 7: the core runtime module changed on 2026-12-03
+
+Recorded for `0.1.0-beta.2` and kept as written.
 
 `0.1.0-beta.2` changes no runtime module file: built from the release tree, the nine files have the
 same names, bytes and hashes as in `0.1.0-beta.1`; the runtime manifest differs only in its `protocol`
