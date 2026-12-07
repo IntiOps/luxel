@@ -16,7 +16,7 @@ import { PROTOCOL_VERSION, type StaticManifest, validateExtensions, validateStat
 import { KNOWN_EXTENSIONS, validateSlotMap } from '@luxel-framework/protocol/ext';
 import type { ItemPart } from '@luxel-framework/protocol/ext/projection-slots';
 import { type DomChild, MAX_DOM_DEPTH } from '@luxel-framework/protocol/ext/render-dom';
-import { lockScopeProblem } from '@luxel-framework/check';
+import { lockScopeProblem, publicForms } from '@luxel-framework/check';
 import type { ServerEvent, ViewParts } from './analyze.js';
 import { type AnalyzedOk, compileView } from './compile-view.js';
 import type { CollectionState, EventPolicy, LuxelConfig, ServerContract, StateLeaf, StateTree, ViewRouteConfig } from './config.js';
@@ -25,6 +25,7 @@ import { CssNestingError, type Diagnostic, diagnostic, type Location, sortDiagno
 import { guard as importGuard, loadModule, toDiagnostic, toPosix } from './load.js';
 import { checkScreenEvents, type EvaluatedScreen, loadScreens, SCREEN_SUFFIX, SCREENS_DIR, screenFileOf } from './screen.js';
 import { bundleEvents, screensEntry, serverTypes } from './server-types.js';
+import { transitionCss, type TransitionName, type TransitionTarget, transitionTargets } from './view-transitions.js';
 
 /** Every leaf of a contract state tree: path → { type, key?, fields? }. */
 function statePaths(tree: StateTree, prefix = ''): [string, { type: string; key?: string; fields?: string[] }][] {
@@ -174,14 +175,14 @@ const escapeHtml = (value: string) => value.replaceAll('&', '&amp;').replaceAll(
 const CONFIG_AT = { file: 'luxel.config.ts', line: 1, column: 1 };
 /** The host's default inline limit for a page's CSS (ADR-015; Astro's rule: at most 4 096 B). */
 
-function pageShell(lang: string, title: string): string {
+function pageShell(lang: string, title: string, transitions?: string): string {
   return `<!doctype html>
 <html lang="${escapeHtml(lang)}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${escapeHtml(title)}</title>
-    {{luxel:styles}}
+    {{luxel:styles}}${transitions ? `\n    <link rel="stylesheet" href="${escapeHtml(transitions)}">` : ''}
   </head>
   <body>
     {{luxel:context}}
@@ -251,6 +252,7 @@ function checkConfig(config: unknown, diagnostics: Diagnostic[]): config is Luxe
   const c = config as Partial<LuxelConfig>;
   if (!c.server || typeof c.server.bindings !== 'string') report('config.server.bindings is required.', 'Point it at the server module that exports resolveSession and views.');
   if (!c.variants || typeof c.variants !== 'object' || Object.keys(c.variants).length === 0) report('config.variants is required.', 'Declare at least one variant, e.g. variants: { dom: { renderer: "dom", projection: "slots" } }.');
+  if (c.transitions !== undefined && typeof c.transitions !== 'boolean') report('config.transitions must be a boolean.', 'Write transitions: true to enable CSS View Transitions.');
   // Sprint 12.3 (C5): optional when a view declares the path "/"; the route table reports an app with no home.
   if (c.home !== undefined && typeof c.home !== 'string') report('config.home must be a string.', 'Write home: "/dom/login", or give a view the path "/".');
   // Sprint 13.5 (S1 review round 1, ADR-065): `identity` is copied into luxel.config.json (a build
@@ -761,6 +763,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
     if (known && known !== file) diagnostics.push(diagnostic('LUXEL-E024', CONFIG_AT, `Two different files publish the asset name "${name}".`, 'Rename one of them: asset names are file base names.'));
     assets.set(name, file);
     files.set(file, body);
+    return file;
   };
   const styleName = (path: string): string | null => {
     const full = resolve(root, path);
@@ -775,9 +778,10 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   const globalStyles = (config.styles ?? []).map(styleName).filter((s): s is string => s !== null);
 
   const manifests = new Map<string, StaticManifest>();
-  const exposures = new Map<string, string>(); // bind path → where it was declared
+  const exposures = new Map<string, string>(); // server state path → where it comes from
   const vocabularies = new Map<string, ViewVocabulary>();
   const firstPaintVocabularies = new Map<string, ViewVocabulary>();
+  const transitionTargetsByView = new Map<string, TransitionTarget[]>();
   const serverViews: Record<string, unknown> = {};
   for (const view of compiled) {
     const { parts } = view;
@@ -909,15 +913,23 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
       );
       continue;
     }
+    if (config.transitions === true && parts.transitionNames.length) {
+      transitionTargetsByView.set(id, transitionTargets(id, parts.transitionNames, markupCheck.fragment));
+    }
     addAsset(`${id}.html`, Buffer.from(parts.template));
     addAsset(`${id}.slots.json`, Buffer.from(json(slotMap)));
     manifests.set(id, manifest);
     files.set(posix.join('manifests', `${id}.json`), Buffer.from(json(manifest)));
     for (const [zoneId, zone] of Object.entries(parts.server.zones)) {
-      if (zone.bind?.includes('.')) exposures.set(zone.bind, `${id}.${zoneId}`);
+      if (zone.bind?.includes('.')) exposures.set(zone.bind, `bound by ${id}.${zoneId}`);
     }
     vocabularies.set(id, vocabularyOf(view.parts));
     firstPaintVocabularies.set(id, vocabularyOf(view.parts, emptyVocabulary(), true));
+    // The names `luxel check` judges too: every state path of the view's contract, bound or not
+    // (a transition name or a stylesheet can spell one that no zone of the view binds).
+    for (const [path] of statePaths(contract[base]?.state ?? {})) {
+      if (path.includes('.') && !exposures.has(path)) exposures.set(path, `a state path of "${base}"`);
+    }
     // A translated view runs its source view's handlers: no server contract of its own.
     if (translation) continue;
     serverViews[id] = {
@@ -942,6 +954,26 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   const lang = config.lang ?? 'en';
   const suffix = config.titleSuffix ?? '';
   const hostViews: Record<string, Record<string, unknown>> = {};
+  const namesByView = new Map(compiled.map(({ parts }) => [parts.viewId, parts.transitionNames]));
+  const pageTransitions = (id: string, views: string[]): string | undefined => {
+    const names = new Map<string, TransitionName>();
+    for (const view of views) {
+      for (const name of namesByView.get(view) ?? []) {
+        const first = names.get(name.name);
+        if (first) {
+          diagnostics.push(diagnostic('LUXEL-E069', name.at, `This transition name is already used on composite page "${id}" at ${first.at.file}:${first.at.line}:${first.at.column}.`, 'Use a unique transitionName for each element on a page.'));
+        } else {
+          names.set(name.name, name);
+        }
+      }
+    }
+    if (config.transitions !== true) return undefined;
+    // A native link makes this sheet available at navigation time, independently of the inline
+    // budget and deferral decisions for the page's ordinary CSS.
+    // A hyphenated stem avoids dotted state paths such as "index.transitions" in the URL.
+    const file = addAsset(`luxel-view-transitions-${id}.css`, Buffer.from(transitionCss(views.flatMap((view) => transitionTargetsByView.get(view) ?? []))));
+    return `/_luxel/a/${basename(file)}`;
+  };
   // Per-page CSS (ADR-015): only the rules of the page's stylesheets its views can use.
   const sheetText = (path: string) => readFileSync(resolve(root, path), 'utf8');
   const merged = (views: string[], from: Map<string, ViewVocabulary>): ViewVocabulary | undefined => {
@@ -1004,7 +1036,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
     // Sprint 7: each page has its language (its lang attribute, and the host formats in it).
     const translation = translations.get(id);
     const pageLang = translation ? (i18n?.languages[translation.lang] as string) : i18n?.views[id]?.length ? (i18n.languages[i18n.source] ?? lang) : (config.views?.[id]?.lang ?? lang);
-    files.set(posix.join('pages', `${id}.html`), Buffer.from(pageShell(pageLang, `${manifest.title}${suffix}`)));
+    files.set(posix.join('pages', `${id}.html`), Buffer.from(pageShell(pageLang, `${manifest.title}${suffix}`, pageTransitions(id, [id]))));
     const styles = (route.styles ?? []).map(styleName).filter((s): s is string => s !== null);
     const pageStyles = await pageCss(id, [id], []);
     const css = pageStyles?.css;
@@ -1032,7 +1064,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
     for (const context of page.contexts) {
       if (!manifests.has(context)) diagnostics.push(diagnostic('LUXEL-E024', CONFIG_AT, `Page "${id}" mounts "${context}", which is not a view.`, `Use one of: ${[...manifests.keys()].join(', ')}.`));
     }
-    files.set(posix.join('pages', `${id}.html`), Buffer.from(pageShell(lang, `${page.title}${suffix}`)));
+    files.set(posix.join('pages', `${id}.html`), Buffer.from(pageShell(lang, `${page.title}${suffix}`, pageTransitions(id, page.contexts))));
     const styles = (page.styles ?? []).map(styleName).filter((s): s is string => s !== null);
     const pageStyles = await pageCss(id, page.contexts, page.styles ?? []);
     const css = pageStyles?.css;
@@ -1052,7 +1084,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
     if (options.only) break;
     if (!manifests.has(surface.contract)) diagnostics.push(diagnostic('LUXEL-E024', CONFIG_AT, `Surface "${id}" binds "${surface.contract}", which is not a compiled view.`, `Use one of: ${[...manifests.keys()].join(', ')}.`));
     if (hostViews[id]) diagnostics.push(diagnostic('LUXEL-E024', CONFIG_AT, `Surface "${id}" has the id of a view or page.`, 'Give the surface its own id.'));
-    files.set(posix.join('pages', `${id}.html`), Buffer.from(pageShell(lang, `${surface.title}${suffix}`)));
+    files.set(posix.join('pages', `${id}.html`), Buffer.from(pageShell(lang, `${surface.title}${suffix}`, pageTransitions(id, []))));
     hostSurfaces[id] = { contract: surface.contract, page: `pages/${id}.html`, ...(surface.loginView ? { loginView: surface.loginView } : {}), ...(surface.style ? { style: surface.style } : {}) };
   }
   const rel = (path: string) => {
@@ -1148,9 +1180,13 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   /* ── nothing of the server contract in public outputs (minimal check; H-EXPOSURE is Sprint 6) ── */
   for (const [file, body] of files) {
     if (file.startsWith('.luxel/') || file === 'luxel.config.json') continue;
-    const text = body.toString('utf8');
+    // Every public output, whoever wrote it (a template, a manifest, an authored stylesheet or SVG,
+    // the transition stylesheet), in every form a client can receive: as written, and with the
+    // escapes of its format decoded (`demo\.heading` in CSS is the name "demo.heading").
+    const forms = publicForms(file, body.toString('utf8'));
     for (const [path, where] of exposures) {
-      if (text.includes(path)) diagnostics.push(diagnostic('LUXEL-E027', CONFIG_AT, `The public output ${file} contains the server state path "${path}" (bound by ${where}).`, 'Bind paths are server-side names: rename the text that repeats it, or report a compiler bug.'));
+      const form = forms.find(({ text }) => text.includes(path));
+      if (form) diagnostics.push(diagnostic('LUXEL-E027', CONFIG_AT, `The public output ${file} contains the server state path "${path}" (${where})${form.decoded ? `, written with ${form.decoded}` : ''}.`, 'Bind paths are server-side names: rename the text that repeats it, or report a compiler bug.'));
     }
   }
   if (diagnostics.some((d) => d.severity === 'error')) return fail(outDir);

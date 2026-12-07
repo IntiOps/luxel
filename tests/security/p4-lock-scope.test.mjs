@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 import { checkProject } from '@luxel-framework/check';
 import { startFailure, startHost } from '@luxel-framework/gateway';
 import { PROTOCOL_VERSION } from '@luxel-framework/protocol';
@@ -24,9 +24,18 @@ import { CLI, templateApp } from '../helpers/template-app.mjs';
 const newId = () => randomBytes(16).toString('base64url');
 const session = (userId, roles = ['user']) => ({ id: `s-${userId}`, userId, csrfToken: 'c'.repeat(43), roles });
 
+function counterStore() {
+  const data = { n: 0, version: 3, runs: 0 };
+  const store = createMemoryEventStore({ snapshot: () => {
+    const before = { ...data };
+    return () => Object.assign(data, before);
+  } });
+  return { ...store, data };
+}
+
 /** A memory store that records every lockScope call (its writes still run one at a time). */
 function recordingStore(lockScopes = ['view', 'user']) {
-  const memory = createMemoryEventStore();
+  const memory = counterStore();
   const locks = [];
   return { ...memory, lockScopes, lockScope: async (_tx, scope) => locks.push(scope), locks, claims: memory.claims };
 }
@@ -35,8 +44,8 @@ function recordingStore(lockScopes = ['view', 'user']) {
  * One shared counter (the same row for every user). `bump` writes without `lock`, `locked` writes with it, `look`
  * reads. `lockScope` is the view's declaration (null: none).
  */
-function sharedCounter({ store = createMemoryEventStore(), lockScope = 'view', isStatic, loadRoles } = {}) {
-  const data = { n: 0, version: 3, runs: 0 };
+function sharedCounter({ store = counterStore(), lockScope = 'view', isStatic, loadRoles } = {}) {
+  const { data } = store;
   const contract = {
     counter: {
       zones: {},
@@ -125,7 +134,7 @@ test('P4 (c) missing scope (inside the write): a contract that loses its lockSco
 test('P4 (c) the store must hold the declared scope: a store without lockScopes listing it (or without lockScope) refuses the adapters with LUXEL-S047; inside the write too; control: a store listing it builds', async () => {
   const userOnly = recordingStore(['user']);
   assert.throws(() => sharedCounter({ store: userOnly, lockScope: 'view' }).make(), (error) => error.code === 'LUXEL-S047' && /view "counter" declares lockScope "view"/.test(error.message));
-  const unlisted = { ...createMemoryEventStore() };
+  const unlisted = counterStore();
   delete unlisted.lockScopes;
   assert.throws(() => sharedCounter({ store: unlisted, lockScope: 'user' }).make(), (error) => error.code === 'LUXEL-S047');
   assert.doesNotThrow(() => sharedCounter({ store: userOnly, lockScope: 'user' }).make());
@@ -264,21 +273,23 @@ test('P4 (c) no exemption for a session the load policy excludes (the old code s
 
 const ENV = { LUXEL_GATEWAY_LOG: process.env.LUXEL_GATEWAY_LOG, LUXEL_VIEW_KEYS: process.env.LUXEL_VIEW_KEYS };
 const META = { 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty' };
-let app;
-const hosts = [];
-before(() => {
+
+function templateForHostTest(t) {
+  let app;
+  const hosts = [];
+  t.after(async () => {
+    for (const host of hosts) await host.close();
+    app?.remove();
+    for (const [k, v] of Object.entries(ENV)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  });
   process.env.LUXEL_GATEWAY_LOG = '0';
   process.env.LUXEL_VIEW_KEYS = `p4c:${Buffer.alloc(32, 46).toString('base64')}`;
   app = templateApp();
-});
-after(async () => {
-  for (const host of hosts) await host.close();
-  app?.remove();
-  for (const [k, v] of Object.entries(ENV)) {
-    if (v === undefined) delete process.env[k];
-    else process.env[k] = v;
-  }
-});
+  return { app, hosts };
+}
 
 test('P4 (c) missing scope (luxel build): the template without its lockScope does not build: LUXEL-E067 names the view and its write; control: the template as shipped builds', () => {
   const copy = templateApp({ build: false });
@@ -299,7 +310,8 @@ test('P4 (c) missing scope (luxel build): the template without its lockScope doe
   }
 });
 
-test('P4 (c) missing scope (luxel check and luxel-host): a built app whose .luxel/events.json lost the lockScope fails luxel check (LUXEL-E067) and luxel-host does not start (LUXEL-S048, printed as its code); control: the shipped build passes the rule and starts', async () => {
+test('P4 (c) missing scope (luxel check and luxel-host): a built app whose .luxel/events.json lost the lockScope fails luxel check (LUXEL-E067) and luxel-host does not start (LUXEL-S048, printed as its code); control: the shipped build passes the rule and starts', async (t) => {
+  const { app, hosts } = templateForHostTest(t);
   const contractFile = join(app.dir, '.luxel', 'events.json');
   const original = readFileSync(contractFile, 'utf8');
   assert.equal(JSON.parse(original).views.contacts.lockScope, 'user', 'the build writes the declaration into the contract');
@@ -331,7 +343,8 @@ test('P4 (c) missing scope (luxel check and luxel-host): a built app whose .luxe
   assert.ok(host.port > 0, 'control: the shipped build starts');
 });
 
-test('P4 (c) missing version (template over HTTP): a write whose body has no stateVersion, or a negative or fractional one, is 400 VALIDATION and adds nothing; control: at the version the page holds it is applied (guard: the wire decoder already refused it)', async () => {
+test('P4 (c) missing version (template over HTTP): a write whose body has no stateVersion, or a negative or fractional one, is 400 VALIDATION and adds nothing; control: at the version the page holds it is applied (guard: the wire decoder already refused it)', async (t) => {
+  const { app, hosts } = templateForHostTest(t);
   const host = await startHost(join(app.dir, 'luxel.config.json'), 0, '127.0.0.1');
   hosts.push(host);
   const origin = `http://127.0.0.1:${host.port}`;

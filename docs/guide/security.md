@@ -242,6 +242,15 @@ refuses to run at all with `LUXEL_ENV=production`.
 The exposure check finds the kinds of leak it knows. A clean report means "no leaks of these kinds",
 not "no leaks".
 
+Since 0.2.0-beta.1 the build (`LUXEL-E027`) and `luxel check` read each public output as written and
+with the escapes of its format decoded: CSS escapes and percent-encoding in a stylesheet (`demo\.heading`
+is the name `demo.heading`), character references in a template or an SVG, JSON escapes in a manifest or
+a slot map. The build judges every state path of the contract, bound to a zone or not.
+
+Not read (GAPS.md): a value in base64, a value split over several elements or tokens, a named character
+reference for a character outside ASCII, and the names the host writes into a page from
+`luxel.config.json` (asset file names, view ids).
+
 ## What Luxel does NOT do
 
 - **It does not protect data from whoever controls the browser.** Compiled templates, view tokens, the

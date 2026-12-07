@@ -127,6 +127,12 @@ export interface LuxelConfig {
   runtime?: string;
   /** Stylesheets linked from every boot page (paths relative to the project). */
   styles?: string[];
+  /**
+   * Enable CSS cross-document View Transitions. Default false.
+   * With no reduced-motion preference, generated names apply only under :root:active-view-transition,
+   * so they leave the resting paint order alone, including in browsers with only same-document support.
+   */
+  transitions?: boolean;
   /** Runtime messages for every view (a <View messages> overrides them). */
   messages?: { network?: string; unexpected?: string };
   /** Per-view routing; views are discovered from src/views/*.view.tsx. */

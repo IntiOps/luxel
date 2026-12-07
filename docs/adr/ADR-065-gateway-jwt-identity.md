@@ -2072,10 +2072,12 @@ no condition on the undo.
 
 **What is not covered.** After an acknowledged unseal the gate makes its synchronous credential check in the turn
 that writes the response (M-CRED, §24). If the token stops holding or a key set outage is observed in exactly that
-turn, the request is refused with the session already unsealed, and it is closed by the bounded abandon as before
-this change (the confirmed orphan of item 7 when that abandon is not acknowledged). Moving the unseal after that
-check would put a store call after the last credential check or after the head, which §24 forbids. Stores without
-`unseal` (memory, `luxel dev`, delegated) are unchanged. A host of 0.2.0-alpha.1 that shares the table does not
+turn, the request is refused with the session already unsealed. The session also stays unsealed if the client
+leaves before the write or if a response head has already left past the gate. The session id is never delivered
+on these exits. Each relies on the bounded abandon to close the session. If the store does not acknowledge the
+abandon, the session is the confirmed orphan of §13 item 7. Moving the unseal after the credential check would put
+a store call after the last credential check or after the head, which §24 forbids. Stores without `unseal`
+(memory, `luxel dev`, delegated) are unchanged. A host of 0.2.0-alpha.1 that shares the table does not
 know the seal (its reads do not look at `sealed_until`): during a rolling upgrade it treats a sealed, confirmed row
 as an ordinary session, as it did before. A sealed row that was never unsealed is removed by its
 abandon's tombstone, by the unused sweep (its mark is kept), or at its expiry; `purgeExpired` has no clause of its

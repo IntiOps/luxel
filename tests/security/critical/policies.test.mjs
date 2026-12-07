@@ -264,7 +264,10 @@ test('refusals are exact (code, generic message, recovery) and integer bounds ar
       'v.pay': { policy: { roles: ['user'] }, fields: [{ name: 'a' }] },
       'v.lock': { policy: { roles: ['user'] }, options: { lock: async () => current }, handler: (_i, ctx) => ctx.set('v.out', 'x') },
     },
-    { scopes },
+    { scopes, store: createMemoryEventStore({ snapshot: () => {
+      const before = version;
+      return () => { version = before; };
+    } }) },
   );
   assert.deepEqual(await send(adapter, alice, 'v.ghost'), refused('VALIDATION', 'unsupported'));
   assert.deepEqual(await send(adapter, anon, 'v.user', { n: '1' }), refused('UNAUTHENTICATED', 'forbidden'));

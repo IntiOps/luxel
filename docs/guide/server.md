@@ -285,8 +285,9 @@ are never both applied, even when the load returns plain state (version 0). Read
 
 Declare `lock` when the view's version depends on what the person is looking at (a page of rows, a search), or when
 another view writes the same resources. Give every write of a view a `lock`, or none: in a view that has both, the
-version is yours, and every write there is also compared with the view's load and must raise the version it gives,
-or the next one is refused with a server error (`LUXEL-S049`).
+version is yours. Each write is also compared with the view's load and must raise the version the load returns.
+The framework checks again after the handler. If the version stayed the same or fell, `LUXEL-S049` rolls back
+that write and leaves its event ID free for a retry.
 
 **A write without a version** (absent, negative, fractional, not a number) is refused with `VALIDATION` (400)
 before anything runs.
@@ -315,6 +316,7 @@ The framework runs loads and events through an `EventStore` your bindings provid
 interface EventStore<Tx = unknown> {
   read<T>(scope: Scope, work: (tx: Tx) => Promise<T>, options?: { snapshot?: boolean }): Promise<T>;
   write(scope: Scope & { eventId: string; requestHash: string }, work: (tx: Tx) => Promise<StoredResult>): Promise<WriteOutcome>;
+  readonly rollsBackOnThrow?: boolean;
   lockScopes?: readonly ('view' | 'user')[];
   lockScope?(tx: Tx, scope: LockScopeKey): Promise<void>;
   discardEffects?<T>(tx: Tx, work: (tx: Tx) => Promise<T>): Promise<T>;
@@ -330,8 +332,8 @@ interface EventStore<Tx = unknown> {
 - **`write`**, in **one** transaction: claim `(user, eventId)` with `requestHash` (a claimed key returns
   its stored result, or `{ kind: 'mismatch' }` for another request); run `work` (which locks, compares
   versions and runs the handler); store the result with the key; commit. Return
-  `{ kind: 'done', result, replayed }`. Claimed keys may expire; the store decides when, and a replay
-  after that runs again.
+  `{ kind: 'done', result, replayed }`. If `work` throws, roll back its changes and the event ID claim,
+  then propagate the error. A replay after the store expires a claim runs again.
 
 What your handlers receive as `ctx.tx` is your store's `Tx`.
 
@@ -351,12 +353,18 @@ luxel-host does not start. A store that wraps another passes them on; `createMem
   `appliedVersion(tx, scope, version)` records it, in the write's transaction. The framework also reads it when it
   loads a page (`tx` is then the read's handle), before the app's load runs.
 
+**Rollback for mixed views.** When a view mixes writes with and without `lock`, its store must declare
+`rollsBackOnThrow: true` or startup fails with `LUXEL-S047`. The framework throws `LUXEL-S049` inside
+the write callback if the version fails to advance. A wrapper must forward the capability and preserve
+the transaction's rollback behavior.
+
 The lab's store is the example: `examples/shared/server/vsa/event-store.mjs`.
 
-`createMemoryEventStore()` from `@luxel-framework/server` has the same contract, in memory. It is for unit tests
-and for a single process only (the template uses it so the demo runs without a database). For real data,
-implement the contract over your database, with the claim in the same transaction as the effect;
-PostgreSQL is the reference.
+`createMemoryEventStore()` from `@luxel-framework/server` is for unit tests and for a single process only
+(the template uses it so the demo runs without a database). For mixed views, pass `{ snapshot }` to capture
+all mutable application state affected by the write and return a function that restores it. The store restores
+that state on throw before the next queued operation can run. For real data, implement the contract over your
+database, with the claim in the same transaction as the effect. PostgreSQL is the reference.
 
 ## Bindings: what luxel-host needs from your app
 

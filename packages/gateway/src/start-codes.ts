@@ -68,7 +68,7 @@ export const START_VARIABLES = Object.freeze([
   'LUXEL_SHUTDOWN_GRACE_MS', 'LUXEL_SHUTDOWN_DELAY_MS', 'LUXEL_REVOCATION_POLL_MS', 'LUXEL_REVOKED_BUILDS', 'LUXEL_PROVENANCE_KEYS', 'LUXEL_TRUST_PROXY',
   'LUXEL_HOSTS', 'LUXEL_VIEW_KEYS', 'LUXEL_SERVER_TIMING', 'LUXEL_OPEN_DELIVERY_MS', 'LUXEL_OPEN_CLOCK_MARGIN_MS', 'LUXEL_OPEN_CONFIRM_MS',
 ]);
-const BINDINGS = ['sessionStore', 'rateLimiter', 'loadRateLimiter', 'publicRateLimiter', 'replayGuard', 'revocations', 'identityPrincipal', 'resolveSession', 'startSession'];
+const BINDINGS = ['sessionStore', 'rateLimiter', 'loadRateLimiter', 'publicRateLimiter', 'replayGuard', 'revocations', 'identityPrincipal', 'resolveSession', 'startSession', 'views'];
 
 /** Every parameter a refusal may print, and the closed set (or count) its value must belong to. */
 const PARAMS = {

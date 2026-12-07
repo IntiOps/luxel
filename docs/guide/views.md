@@ -194,6 +194,37 @@ and `luxel-host` alike).
 
 Hover, focus and other local presentation come from CSS. There is no JavaScript to toggle classes.
 
+## View Transitions (opt-in)
+
+```ts
+// luxel.config.ts
+transitions: true,
+```
+
+```tsx
+<Stack className="card" transitionName="payment-card">…</Stack>
+```
+
+With `transitions: true` every page links one more hashed stylesheet. Inside
+`@media (prefers-reduced-motion: no-preference)` it opts the document into cross-document View
+Transitions (`@view-transition { navigation: auto }`) and gives each container that has a
+`transitionName` its `view-transition-name`. No JavaScript is added: the runtime modules and their
+hashes are the same with the flag on and off, and with the flag off the build's output does not change.
+
+- `transitionName` goes on a `View`, `Stack` or `Row` outside a collection's item template. It is a
+  CSS custom identifier, unique on its page (a composite page counts as one). `LUXEL-E069` reports an
+  invalid, reserved or repeated name, with the flag on or off.
+- The name is public text. A name that decodes to a server state path is `LUXEL-E027`.
+- In a browser with cross-document View Transitions, an element animates between two documents of
+  the app when each gives one container the same name.
+- No pending feedback is compiled in this release: while a request is in flight the signals are the
+  ones the runtime already gives (`aria-busy`, disabled controls, `busyLabel`, `busyClassName`), on
+  every action of the view.
+
+NOT TESTED in a browser: that a navigation with JavaScript disabled captures the named elements, and
+that a reduced-motion preference suppresses the transition. The tests read the compiled HTML and CSS,
+the CSP and the module hashes.
+
 ## Static data at build time
 
 Because the view runs in Node at build time, you can use anything the build can evaluate:

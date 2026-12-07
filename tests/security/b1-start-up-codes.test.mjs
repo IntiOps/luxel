@@ -284,6 +284,34 @@ test('B1 adapters: a static load uses the adapter ID the host validated', () => 
   assert.deepEqual(refused(config, {}, 'changing adapter').refusals, [{ code: 'LUXEL-S064', params: {} }]);
 });
 
+test('M1 bindings: startHost refuses an invalid views export', async (t) => {
+  for (const [name, expression] of [
+    ['an object keyed by view id', '{ login: {} }'],
+    ['false', 'false'],
+    ['a string', '"login"'],
+    ['null', 'null'],
+    ['undefined', 'undefined'],
+    ['an array without an iterator', 'Object.assign([], { [Symbol.iterator]: undefined })'],
+  ]) {
+    await t.test(name, async () => {
+      const file = `server/b1-views-${randomBytes(4).toString('hex')}.mjs`;
+      writeFileSync(join(app.dir, file), `
+        import { HostStartError } from ${HOST_MODULE};
+        export * from './bindings.mjs';
+        export const views = ${expression};
+        // Stop before listening if start-up gets past bindings validation.
+        export const revocations = { async list() { throw new HostStartError('LUXEL-S064'); } };
+      `);
+      const config = configWith((c) => (c.bindings = file));
+      await withEnv({}, () => assert.rejects(startHost(config, 0), (error) => {
+        assert.ok(error instanceof HostStartError);
+        assert.deepEqual(error.refusals, [{ code: 'LUXEL-S030', params: { binding: 'views' } }]);
+        return true;
+      }));
+    });
+  }
+});
+
 test('B1 HostStartError: a reference shaped like a random one cannot carry a callee value', () => {
   const value = `e-${randomBytes(8).toString('hex')}`;
   const error = new HostStartError('LUXEL-S099', { ref: value });

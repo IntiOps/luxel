@@ -144,14 +144,15 @@ See [Upgrading to 0.2.0-beta.1](upgrading-0.2.0-beta.1.md).
 
 ## Known limitations
 
-These limitations apply to 0.2.0-beta.1 and are planned for 0.2.0-beta.2.
+These limitations apply to 0.2.0-beta.1. Fixes to shipped code are planned for 0.2.1 and new features for 0.3.0.
 
 - App or adapter refusals can expose another request's short custom session ID. Use fixed refusal messages that
-  omit request data and identifiers.
-- With PostgreSQL and gateway identity, a stalled final session read can hold a sign-in response past the delivery
-  cutoff. Configure PostgreSQL client query timeouts and monitor session-read latency.
-- A write sent with an older `stateVersion` can overwrite newer data. If your app needs optimistic concurrency,
-  compare `ctx.seen` with the current version in the write transaction and refuse a stale event before mutation.
+  omit request data and identifiers (refusal codes are planned for 0.3.0).
+- With gateway identity and PostgreSQL, if a database driver drops a queued `ROLLBACK` on timeout and the pool ignores
+  `release(error)`, a connection that held an uncommitted unseal could be reused. Use node-postgres with its default
+  pool, which destroys a connection released with an error.
+- The exposure check (`LUXEL-E027`, `luxel check`) does not cover every encoding or a value split across a file.
+  Keep server-only names and secrets out of stylesheets, templates and asset names, and review public output.
 
 See the [release notes](../release/notes-0.2.0-beta.1.md#known-limitations).
 

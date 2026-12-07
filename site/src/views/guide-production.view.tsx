@@ -220,13 +220,16 @@ export default function GuideProduction() {
           <Text id="t-111" as="span">{"guarantee. See Upgrading to 0.2.0-beta.1."}</Text>
         </Stack>
         <Text id="t-112" as="h2" className="h2">{"Known limitations"}</Text>
-        <Text id="t-113" as="p">{"These limitations apply to 0.2.0-beta.1 and are planned for 0.2.0-beta.2."}</Text>
+        <Text id="t-113" as="p">{"These limitations apply to 0.2.0-beta.1. Fixes to shipped code are planned for 0.2.1 and new features for 0.3.0."}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-114" as="li">{"App or adapter refusals can expose another request's short custom session ID. Use fixed refusal messages that omit request data and identifiers."}</Text>
-          <Text id="t-115" as="li">{"With PostgreSQL and gateway identity, a stalled final session read can hold a sign-in response past the delivery cutoff. Configure PostgreSQL client query timeouts and monitor session-read latency."}</Text>
-          <Text id="t-116" as="li">{"A write sent with an older stateVersion can overwrite newer data. If your app needs optimistic concurrency, compare ctx.seen with the current version in the write transaction and refuse a stale event before mutation."}</Text>
+          <Text id="t-114" as="li">{"App or adapter refusals can expose another request's short custom session ID. Use fixed refusal messages that omit request data and identifiers (refusal codes are planned for 0.3.0)."}</Text>
+          <Stack as="li">
+            <Text id="t-115" as="span">{"With gateway identity and PostgreSQL, if a database driver drops a queued ROLLBACK on timeout and the pool ignores release(error), a connection that held an uncommitted unseal could be reused. Use node-postgres with its default pool, which "}</Text>
+            <Text id="t-116" as="span">{"destroys a connection released with an error."}</Text>
+          </Stack>
+          <Text id="t-117" as="li">{"The exposure check (LUXEL-E027, luxel check) does not cover every encoding or a value split across a file. Keep server-only names and secrets out of stylesheets, templates and asset names, and review public output."}</Text>
         </Stack>
-        <Text id="t-117" as="p">{"See the release notes."}</Text>
+        <Text id="t-118" as="p">{"See the release notes."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="guide-production-2" className="nav-link">{"Next: Production (part 2)"}</Link>
         </Stack>

@@ -53,6 +53,8 @@ async function migrate(pool: PgPoolLike, lock: number, sql: string): Promise<voi
 
 /** B3: how much longer than a bounded read's budget the database lets its transaction sit idle (see withinBudget). */
 const IDLE_SLACK_MS = 1_000;
+/** B3: independent timeout for the background rollback after a bounded transaction fails. */
+const ROLLBACK_TIMEOUT_MS = 1_000;
 
 /** B3: the budget of a bounded read is spent (never leaves the store as anything but this fixed error). */
 class BudgetSpent extends Error {
@@ -66,14 +68,15 @@ class BudgetSpent extends Error {
  * final read: what is left of the session's delivery time) on every step:
  *   - the pool's readiness and the checkout are awaited within it; a connection handed over after it is returned to
  *     the pool unused;
- *   - every statement (BEGIN, each read and update, COMMIT) is sent only while time is left and awaited within it;
+ *   - each statement from BEGIN through COMMIT is sent only while time is left and awaited within it;
  *     the database bounds each by what is left too (`statement_timeout`, set again right before the row-locking
  *     UPDATE: `beforeUpdate`), and ends the transaction if the client goes quiet past it
  *     (`idle_in_transaction_session_timeout`, with IDLE_SLACK_MS more);
  *   - it all runs in ONE transaction that commits only within the budget: an UPDATE whose answer comes later, or
  *     that runs after a lost reply, is never committed;
- *   - when anything fails or the budget runs out, the connection is DESTROYED, not returned to the pool (a reply may
- *     still be out on it: it can pin nothing, and the database rolls the transaction back).
+ *   - when anything fails or the budget runs out, queue a best-effort ROLLBACK before requesting that the pool
+ *     destroy the connection. This protects pools that reuse the connection. The rollback has its own timeout
+ *     and the caller gets the failure without waiting for its reply.
  * A spent budget rejects with a fixed error; nothing is waited for after it. `committing` is called right before the
  * COMMIT is sent: a call that fails without it has changed nothing (its transaction was never asked to commit).
  */
@@ -126,6 +129,20 @@ async function withinBudget<T>(ready: () => Promise<PgPoolLike>, timeoutMs: numb
     committed = true;
     return result;
   } finally {
+    if (client && !committed) {
+      try {
+        // Queue cleanup even when the budget is spent, ahead of any queries on a reused connection.
+        const rollback = client.query('ROLLBACK');
+        let rollbackTimer: ReturnType<typeof setTimeout> | undefined;
+        const rollbackTimeout = new Promise<void>((resolve) => {
+          rollbackTimer = setTimeout(resolve, ROLLBACK_TIMEOUT_MS);
+          rollbackTimer.unref();
+        });
+        void Promise.race([rollback, rollbackTimeout]).catch(() => {}).finally(() => clearTimeout(rollbackTimer));
+      } catch {
+        // A synchronous query failure must not replace the original error.
+      }
+    }
     clearTimeout(timer);
     if (client) client.release(committed ? undefined : new Error('session store: a bounded read did not complete; its connection is destroyed'));
   }

@@ -1,7 +1,7 @@
 // @luxel-framework/check — luxel check as a library (ADR-020): the same diagnostics as luxel build, the
 // app's policies verified on a build, and the gate for dynamic surfaces.
 export * from './diagnostics.js';
-export { type ExposureContext, type Finding, findExposures, lineColumn, SECRET_PATTERNS } from './exposure.js';
+export { type Decoding, decodingsOf, type ExposureContext, type Finding, findExposures, findExposuresIn, lineColumn, type PublicForm, publicForms, SECRET_PATTERNS } from './exposure.js';
 export { modulesFor, RUNTIME_MODULES, type RuntimeLayout, type RuntimeModuleInfo, type RuntimeShipment, type VariantSettings } from './layout.js';
 export { COMPONENT_OF_KIND, DATA_CLASS_RANK, DEFAULT_POLICIES, opensWithoutSession, POLICY_KINDS, type Policies, type PolicyResult, type Verifiability } from './policies.js';
 export {

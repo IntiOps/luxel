@@ -47,39 +47,56 @@ export default function GuideViews2() {
           <Text id="t-20" as="span">{"LUXEL_CSS_INLINE_LIMIT and LUXEL_CSS_INLINE_MEASURE override the config (set them for luxel build and luxel-host alike)."}</Text>
         </Stack>
         <Text id="t-21" as="p">{"Hover, focus and other local presentation come from CSS. There is no JavaScript to toggle classes."}</Text>
-        <Text id="t-22" as="h2" className="h2">{"Static data at build time"}</Text>
-        <Text id="t-23" as="p">{"Because the view runs in Node at build time, you can use anything the build can evaluate:"}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-24" as="li">{"imports of your own files and static data;"}</Text>
-          <Text id="t-25" as="li">{"constants;"}</Text>
-          <Text id="t-26" as="li">{"your own helper components (plain, synchronous functions);"}</Text>
-          <Text id="t-27" as="li">{".map() over arrays;"}</Text>
-          <Text id="t-28" as="li">{"fragments;"}</Text>
-          <Text id="t-29" as="li">{"cond && ‹X />, where cond is known at build time."}</Text>
-        </Stack>
-        <Text id="t-30" as="p">{"A real example, the month labels under a chart:"}</Text>
-        <Text id="t-31" as="p" className="code">{"const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n\n‹Row className=\"chart__labels\">\n  {MONTHS.map((m, i) => (\n    ‹Text id={`m${i + 1}`} as=\"span\">{m}‹/Text>\n  ))}\n‹/Row>"}</Text>
-        <Text id="t-32" as="p">{"Each generated Text gets its own id: static texts need one."}</Text>
-        <Text id="t-33" as="p">{"A helper component:"}</Text>
-        <Text id="t-34" as="p" className="code">{"// src/components/Notice.tsx\nimport { Status } from '@luxel-framework/ui';\n\nexport function Notice({ id }: { id: string }) {\n  return ‹Status id={id} errorClassName=\"notice notice--error\" successClassName=\"notice notice--success\" />;\n}"}</Text>
-        <Text id="t-35" as="p" className="code">{"‹Notice id=\"result\" />"}</Text>
-        <Text id="t-36" as="p">{"What you cannot do:"}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-37" as="li">{"read server state at build time (there is none: state arrives per request through bind);"}</Text>
-          <Text id="t-38" as="li">{"return a Promise from a component (LUXEL-E025);"}</Text>
-          <Text id="t-39" as="li">{"throw (LUXEL-E019), or import a module that does not exist (LUXEL-E020);"}</Text>
-          <Text id="t-40" as="li">{"compute with an item field of a collection (see Collections)."}</Text>
-        </Stack>
-        <Text id="t-41" as="p">{"cond && ‹X /> decides once, at build time. A part that appears or disappears per user is decided by the server: an empty text, a collection with zero items, a state class, or an item marked unavailable."}</Text>
-        <Text id="t-42" as="h2" className="h2">{"Determinism"}</Text>
+        <Text id="t-22" as="h2" className="h2">{"View Transitions (opt-in)"}</Text>
+        <Text id="t-23" as="p" className="code">{"// luxel.config.ts\ntransitions: true,"}</Text>
+        <Text id="t-24" as="p" className="code">{"‹Stack className=\"card\" transitionName=\"payment-card\">…‹/Stack>"}</Text>
         <Stack as="p">
-          <Text id="t-43" as="span">{"The compiler runs each view twice. If the two results differ, the build fails with LUXEL-E026. So no Date.now(), no Math.random(), nothing that changes between runs: the same input must give the same bytes. A date or a random id the page "}</Text>
-          <Text id="t-44" as="span">{"needs comes from the server."}</Text>
+          <Text id="t-25" as="span">{"With transitions: true every page links one more hashed stylesheet. Inside @media (prefers-reduced-motion: no-preference) it opts the document into cross-document View Transitions (@view-transition { navigation: auto }) and gives each "}</Text>
+          <Text id="t-26" as="span">{"container that has a transitionName its view-transition-name. No JavaScript is added: the runtime modules and their hashes are the same with the flag on and off, and with the flag off the build's output does not change."}</Text>
         </Stack>
-        <Text id="t-45" as="h2" className="h2">{"Runtime messages"}</Text>
-        <Text id="t-46" as="p">{"The runtime shows two texts of its own: when the server cannot be reached, and on an unexpected error. The app owns them:"}</Text>
-        <Text id="t-47" as="p" className="code">{"// luxel.config.ts\nmessages: {\n  network: 'Could not reach the server. Check your connection and try again.',\n  unexpected: 'Something went wrong. Reload the page.',\n},"}</Text>
-        <Text id="t-48" as="p">{"‹View messages={{ … }}> overrides them for one view."}</Text>
+        <Stack as="ul" className="list">
+          <Stack as="li">
+            <Text id="t-27" as="span">{"transitionName goes on a View, Stack or Row outside a collection's item template. It is a CSS custom identifier, unique on its page (a composite page counts as one). LUXEL-E069 reports an invalid, reserved or repeated name, with the flag on "}</Text>
+            <Text id="t-28" as="span">{"or off."}</Text>
+          </Stack>
+          <Text id="t-29" as="li">{"The name is public text. A name that decodes to a server state path is LUXEL-E027."}</Text>
+          <Text id="t-30" as="li">{"In a browser with cross-document View Transitions, an element animates between two documents of the app when each gives one container the same name."}</Text>
+          <Text id="t-31" as="li">{"No pending feedback is compiled in this release: while a request is in flight the signals are the ones the runtime already gives (aria-busy, disabled controls, busyLabel, busyClassName), on every action of the view."}</Text>
+        </Stack>
+        <Text id="t-32" as="p">{"NOT TESTED in a browser: that a navigation with JavaScript disabled captures the named elements, and that a reduced-motion preference suppresses the transition. The tests read the compiled HTML and CSS, the CSP and the module hashes."}</Text>
+        <Text id="t-33" as="h2" className="h2">{"Static data at build time"}</Text>
+        <Text id="t-34" as="p">{"Because the view runs in Node at build time, you can use anything the build can evaluate:"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-35" as="li">{"imports of your own files and static data;"}</Text>
+          <Text id="t-36" as="li">{"constants;"}</Text>
+          <Text id="t-37" as="li">{"your own helper components (plain, synchronous functions);"}</Text>
+          <Text id="t-38" as="li">{".map() over arrays;"}</Text>
+          <Text id="t-39" as="li">{"fragments;"}</Text>
+          <Text id="t-40" as="li">{"cond && ‹X />, where cond is known at build time."}</Text>
+        </Stack>
+        <Text id="t-41" as="p">{"A real example, the month labels under a chart:"}</Text>
+        <Text id="t-42" as="p" className="code">{"const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n\n‹Row className=\"chart__labels\">\n  {MONTHS.map((m, i) => (\n    ‹Text id={`m${i + 1}`} as=\"span\">{m}‹/Text>\n  ))}\n‹/Row>"}</Text>
+        <Text id="t-43" as="p">{"Each generated Text gets its own id: static texts need one."}</Text>
+        <Text id="t-44" as="p">{"A helper component:"}</Text>
+        <Text id="t-45" as="p" className="code">{"// src/components/Notice.tsx\nimport { Status } from '@luxel-framework/ui';\n\nexport function Notice({ id }: { id: string }) {\n  return ‹Status id={id} errorClassName=\"notice notice--error\" successClassName=\"notice notice--success\" />;\n}"}</Text>
+        <Text id="t-46" as="p" className="code">{"‹Notice id=\"result\" />"}</Text>
+        <Text id="t-47" as="p">{"What you cannot do:"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-48" as="li">{"read server state at build time (there is none: state arrives per request through bind);"}</Text>
+          <Text id="t-49" as="li">{"return a Promise from a component (LUXEL-E025);"}</Text>
+          <Text id="t-50" as="li">{"throw (LUXEL-E019), or import a module that does not exist (LUXEL-E020);"}</Text>
+          <Text id="t-51" as="li">{"compute with an item field of a collection (see Collections)."}</Text>
+        </Stack>
+        <Text id="t-52" as="p">{"cond && ‹X /> decides once, at build time. A part that appears or disappears per user is decided by the server: an empty text, a collection with zero items, a state class, or an item marked unavailable."}</Text>
+        <Text id="t-53" as="h2" className="h2">{"Determinism"}</Text>
+        <Stack as="p">
+          <Text id="t-54" as="span">{"The compiler runs each view twice. If the two results differ, the build fails with LUXEL-E026. So no Date.now(), no Math.random(), nothing that changes between runs: the same input must give the same bytes. A date or a random id the page "}</Text>
+          <Text id="t-55" as="span">{"needs comes from the server."}</Text>
+        </Stack>
+        <Text id="t-56" as="h2" className="h2">{"Runtime messages"}</Text>
+        <Text id="t-57" as="p">{"The runtime shows two texts of its own: when the server cannot be reached, and on an unexpected error. The app owns them:"}</Text>
+        <Text id="t-58" as="p" className="code">{"// luxel.config.ts\nmessages: {\n  network: 'Could not reach the server. Check your connection and try again.',\n  unexpected: 'Something went wrong. Reload the page.',\n},"}</Text>
+        <Text id="t-59" as="p">{"‹View messages={{ … }}> overrides them for one view."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-views" className="nav-link">{"Previous: Views"}</Link>
         </Stack>

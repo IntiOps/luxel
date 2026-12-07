@@ -11,6 +11,7 @@ import type { ItemPart, Slot } from '@luxel-framework/protocol/ext/projection-sl
 import type { CollectionState, ItemFieldState, NumberState, NumbersState, OptionsState, ServerContract, StateLeaf, StateTree, StatusState } from './config.js';
 import { closest, type Diagnostic, diagnostic, type Location } from './diagnostics.js';
 import type { ComponentNode, IrNode } from './ir.js';
+import { type NamedContainer, transitionName } from './view-transitions.js';
 import { LOGOUT_ACTION } from '@luxel-framework/check/markup';
 
 const ID = /^[a-z][a-z0-9-]{0,62}$/;
@@ -108,6 +109,7 @@ export interface ViewParts {
   links: { to: string; at: Location }[];
   /** Sprint 12.3 (C15): its `<Logout>`s, each with the destination it names (none: the view's loginView); checked by the build (LUXEL-E066). */
   logouts: { to?: string; at: Location }[];
+  transitionNames: NamedContainer[];
   /** Where each zone was declared (for locating manifest-level errors). */
   zoneAt: Map<string, Location>;
   viewAt: Location;
@@ -185,6 +187,7 @@ export function analyzeView(
   const pending: PendingAction[] = [];
   const links: ViewParts['links'] = [];
   const logouts: ViewParts['logouts'] = [];
+  const transitionNames = new Map<string, NamedContainer>();
   let polls = false;
   const server: ViewParts['server'] = { zones: {}, events: {} };
   const fieldSpecs = new Map<string, ServerEventField>();
@@ -214,6 +217,21 @@ export function analyzeView(
       return undefined;
     }
     return value;
+  };
+  const registerTransition = (node: ComponentNode, offset: number): void => {
+    const value = node.props['transitionName'];
+    if (value === undefined) return;
+    const entry = transitionName(value, node.at);
+    if (!entry) {
+      report('LUXEL-E069', node.at, 'transitionName must be a CSS custom identifier that is available for View Transitions.', 'Use a CSS identifier such as "payment-card". Avoid reserved names such as "auto", "none", "match-element" and "root".');
+      return;
+    }
+    const first = transitionNames.get(entry.name);
+    if (first) {
+      report('LUXEL-E069', node.at, `This transition name is already used in this view at ${first.at.file}:${first.at.line}:${first.at.column}.`, 'Use a unique transitionName for each element on a page.');
+      return;
+    }
+    transitionNames.set(entry.name, { ...entry, offset });
   };
   const oneOf = <T extends string>(node: ComponentNode, prop: string, allowed: readonly T[]): T | undefined => {
     const value = str(node, prop);
@@ -338,26 +356,27 @@ export function analyzeView(
     report('LUXEL-E011', view.at, '"messages" must be an object { network?, unexpected? }.', 'Write messages={{ network: "...", unexpected: "..." }}.');
   }
 
-  const container = (node: ComponentNode, form: FormScope | null): { dom: DomNode; html: string } => {
+  const container = (node: ComponentNode, form: FormScope | null, offset: number): { dom: DomNode; html: string } => {
     const el = oneOf(node, 'as', CONTAINER_TAGS) ?? (node.name === 'View' ? 'main' : 'div');
     const cls = classOf(node, 'className');
+    registerTransition(node, offset);
+    const open = `<${el}${attrs([
+      ['class', cls],
+      ['novalidate', el === 'form' ? true : undefined],
+      ['method', el === 'form' ? 'post' : undefined],
+    ])}>`;
     const scope = el === 'form' ? { fields: [] } : form;
     const children: DomChild[] = [];
     let inner = '';
     for (const child of node.children) {
-      const out = walk(child, scope);
+      const out = walk(child, scope, offset + open.length + inner.length);
       if (out) {
         children.push(out.dom);
         inner += out.html;
       }
     }
     const dom: DomNode = { el: el as DomNode['el'], ...(cls ? { class: cls } : {}), children };
-    const open = attrs([
-      ['class', cls],
-      ['novalidate', el === 'form' ? true : undefined],
-      ['method', el === 'form' ? 'post' : undefined],
-    ]);
-    return { dom, html: `<${el}${open}>${inner}</${el}>` };
+    return { dom, html: `${open}${inner}</${el}>` };
   };
 
   const slot = (s: WithoutIndex<Slot>): number => {
@@ -366,7 +385,7 @@ export function analyzeView(
     return index;
   };
 
-  const walk = (node: IrNode, form: FormScope | null): { dom: DomChild; html: string } | null => {
+  const walk = (node: IrNode, form: FormScope | null, offset: number): { dom: DomChild; html: string } | null => {
     if (node.kind === 'text') {
       if (node.value.trim() === '') return null;
       report('LUXEL-E017', node.at, `Text "${node.value.trim().slice(0, 40)}" is directly inside a container.`, 'Wrap it in <Text id="..."> so it becomes a zone the renderers know.');
@@ -382,7 +401,7 @@ export function analyzeView(
         return null;
       case 'Stack':
       case 'Row':
-        return container(node, form);
+        return container(node, form, offset);
       case 'Text':
         return text(node);
       case 'Field':
@@ -835,6 +854,9 @@ export function analyzeView(
       switch (node.name) {
         case 'Stack':
         case 'Row': {
+          if (node.props['transitionName'] !== undefined) {
+            report('LUXEL-E069', node.at, 'An item template can repeat a container with the same transitionName.', 'Place transitionName on a container outside the item template.');
+          }
           const tag = oneOf(node, 'as', ROW_TAGS) ?? 'div';
           emit(`<${tag}${attrs([['class', classOf(node, 'className')], ...rootAttrs])}`);
           if (root) {
@@ -1136,7 +1158,7 @@ export function analyzeView(
     };
   };
 
-  const top = container(view, null);
+  const top = container(view, null, 0);
 
   /* ── references, resolved once every zone is known ─────────────── */
   function validFields(fields: string[], at: Location): string[] {
@@ -1191,6 +1213,7 @@ export function analyzeView(
     ...(polls ? { polls } : {}),
     links,
     logouts,
+    transitionNames: [...transitionNames.values()],
     zoneAt,
     viewAt,
   };

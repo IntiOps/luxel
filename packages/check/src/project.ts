@@ -10,7 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { MAX_ITEMS, type StaticManifest, validateStaticManifest } from '@luxel-framework/protocol';
 import { PROJECTION_SLOTS_KEY, validateSlotMap } from '@luxel-framework/protocol/ext/projection-slots';
 import { type Code, type Diagnostic, diagnostic, sortDiagnostics } from './diagnostics.js';
-import { findExposures, lineColumn } from './exposure.js';
+import { findExposuresIn, lineColumn } from './exposure.js';
 import { checkProjectionTemplate, linkTargets, logoutZones } from './markup.js';
 import { modulesFor, type RuntimeShipment, type VariantSettings } from './layout.js';
 import { COMPONENT_OF_KIND, DATA_CLASS_RANK, DEFAULT_POLICIES, POLICY_KINDS, type Policies, type PolicyResult } from './policies.js';
@@ -241,9 +241,10 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
   for (const file of [...publicFiles].sort()) {
     if (file.startsWith('.luxel') || !existsSync(join(dir, file))) continue;
     const text = readFileSync(join(dir, file), 'utf8');
-    for (const finding of findExposures(text, { serverPaths, policies, ...(options.env ? { env: options.env } : {}) })) {
+    // Every form a client can receive (exposure.ts publicForms): as written, and with its escapes decoded.
+    for (const finding of findExposuresIn(file, text, { serverPaths, policies, ...(options.env ? { env: options.env } : {}) })) {
       const { line, column } = lineColumn(text, finding.index);
-      report(finding.code, file, `The public output ${file} contains ${finding.what} (${finding.match}).`, 'Public outputs never carry server names, secrets, internal hosts or secret values: remove it from the view, the stylesheet or the asset.', line, column);
+      report(finding.code, file, `The public output ${file} contains ${finding.what} (${finding.match})${finding.decoded ? `, written with ${finding.decoded}` : ''}.`, 'Public outputs never carry server names, secrets, internal hosts or secret values: remove it from the view, the stylesheet or the asset.', line, column);
     }
   }
 
