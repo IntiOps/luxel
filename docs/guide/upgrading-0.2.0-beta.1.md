@@ -13,11 +13,18 @@ delivery (B3) and keeps design tokens and themes in the extracted CSS (C9). It u
    `appliedVersion(tx, scope, version?)`**, and opens its writes with `BEGIN ISOLATION LEVEL READ COMMITTED`.
    Without one of the four `luxel-host` refuses to start with `LUXEL-S047`. `createMemoryEventStore()` has them.
 3. **P4: scripts and tests that post events send the version they last read or were answered.** Any other is
-   `409 STATE_CONFLICT`, and every applied write moves the version; a write without one is `400 VALIDATION`.
-4. **P4: give every write of a view a `lock`, or none.** In a view that mixes them, a write that does not raise the
-   version triggers `LUXEL-S049` at request time and later writes in that view also fail.
+   `409 STATE_CONFLICT`, and every applied write on a non-static view moves the version. A write without a valid
+   version is `400 VALIDATION`.
+4. **P4: give every write of a non-static view a `lock`, or none.** If a write in a non-static view that mixes
+   writes with and without `lock` fails to advance the loaded version, `LUXEL-S049` rolls back the write, frees its
+   event ID, and leaves the previous version available to later writes. The store for such a view must roll back
+   when the write callback throws and declare `rollsBackOnThrow: true`. Forward this declaration if you wrap the
+   store and preserve its rollback behavior. For `createMemoryEventStore({ snapshot })` in tests, supply a
+   `snapshot` callback that captures the app's mutable state and returns a function that restores it. The store
+   captures this state before a write and restores it if the write throws.
 5. **P4: the version check runs the view's load READ ONLY with the lab's PostgreSQL store.** A load that writes,
    takes a sequence value, or locks rows with `SELECT ... FOR UPDATE` or `SELECT ... FOR SHARE` fails the write.
+   PostgreSQL exempts temporary tables from its READ ONLY check and permits advancing temporary sequences.
    This applies to each write checked against the load, including those on mixed and static views. For those writes,
    the load sets the answer's version and the framework ignores `ctx.version`.
 
@@ -104,8 +111,8 @@ event changes nothing (a sign-in) declares `effect: 'read'`, as the template's d
 | `VALIDATION` (400, `none`) | an event | the write carries no valid version, or the framework would have to advance the view's version past `Number.MAX_SAFE_INTEGER` |
 | `LUXEL-E067` | `luxel build`, `luxel check` | a view with a write event declares no valid `lockScope` |
 | `LUXEL-S048` | `luxel-host` start | the same, on what the host loaded (`LockScopeError`) |
-| `LUXEL-S047` | `luxel-host` start | the event store lacks one of the four (`EventStoreCapabilityError`) |
-| `LUXEL-S049` | request time | a write in a view that mixes writes with and without `lock` does not raise the version |
+| `LUXEL-S047` | `luxel-host` start | the event store lacks a lock-scope capability or the store for a non-static mixed view does not declare `rollsBackOnThrow: true` (`EventStoreCapabilityError`) |
+| `LUXEL-S049` | request time | a write in a non-static view that mixes writes with and without `lock` rolls back if the handler leaves the loaded version unchanged or lower |
 
 Known limits: GAPS.md.
 
@@ -116,6 +123,19 @@ follows their `var()` references across all the page's stylesheets, and keeps `@
 `@supports` and `@layer` overrides, `light-dark()` and `color-scheme`. No action is needed. A stylesheet with more
 than 64 nested group rules is refused at build with `LUXEL-E000` (syntax). See
 [Theming a view](../perf/theming.md).
+
+## C10: View Transitions (opt-in), and the exposure check reads escapes
+
+`transitions: true` in `luxel.config.ts` and `transitionName` on a `View`, `Stack` or `Row` compile CSS-only
+cross-document View Transitions ([Views](views.md#view-transitions-opt-in)). Nothing changes for an app that does
+not set the flag. No pending feedback is compiled, and browser acceptance is NOT TESTED (GAPS.md).
+
+The exposure check of `luxel build` (`LUXEL-E027`) and of `luxel check` now reads each public output as written
+and with the escapes of its format decoded (CSS escapes, character references, JSON escapes, percent-encoding).
+The build also judges every state path of the contract, as `luxel check` already did, not only the paths a zone
+binds. Action needed only if a build that passed now fails with `LUXEL-E027`: a public output holds a server state
+path, a server-only name or a secret spelled with escapes (the message ends in "written with …"; for example
+`content:"account\2e balance"` in a stylesheet), or repeats a state path that no zone binds. Rename the text.
 
 ## Upgrade steps
 

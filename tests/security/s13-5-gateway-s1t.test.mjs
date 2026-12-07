@@ -193,6 +193,7 @@ function fakePg() {
       const row = sessions.get(values[0]);
       if (!live(row, values[1]) || row.pending_until !== null) return { rows: [], rowCount: 0 };
       row.sealed_until = null;
+      row.unused_until = null;
       return { rows: [], rowCount: 1 };
     }
     if (/^UPDATE \S+ SET pending_until = NULL WHERE id_hash = \$1 AND expires_at > \$2 AND NOT abandoned AND \(pending_until IS NULL OR pending_until > \$2\) AND \(sealed_until IS NULL OR sealed_until > \$2\)$/.test(sql)) {
@@ -239,6 +240,19 @@ function fakePg() {
   /** The rows that are a session a request could use now. */
   return { pool, sessions, usable: () => [...sessions.values()].filter((row) => live(row, Date.now())) };
 }
+
+test('B3 fake pool: unseal clears the unused mark with the seal', async () => {
+  const pg = fakePg();
+  const now = 1_900_000_000_000;
+  const store = createPgSessionStore({ pool: pg.pool, now: () => now });
+  const { id } = await store.createAnonymous({ pendingUntil: now + 1_000, sealed: true });
+  assert.equal(await store.confirm(id), true);
+  const [row] = pg.sessions.values();
+  row.unused_until = now + 2_000;
+  assert.equal(await store.unseal(id), true);
+  assert.equal(row.sealed_until, null);
+  assert.equal(row.unused_until, null);
+});
 
 /**
  * A store with a hook after its confirmation answered, and failures a test asks for; every call that matters is listed.

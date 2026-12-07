@@ -1,0 +1,134 @@
+{
+  "fixture": {
+    "assets/detail.page.adbd8a167200.css": {
+      "raw": 20,
+      "brotli": 24,
+      "sha256": "adbd8a167200b2510aa767d9b8936e046d36ebeb83de2394d545ae1dd2ebd509"
+    },
+    "assets/index.page.98237395aa0d.css": {
+      "raw": 49,
+      "brotli": 49,
+      "sha256": "98237395aa0d607d2c14e1509823a67daeb6387fe50d7cd3faea968a6a4cf9f3"
+    },
+    "assets/styles.c8b0470f7fba.css": {
+      "raw": 62,
+      "brotli": 55,
+      "sha256": "c8b0470f7fba5c805042c1dd755319e448367d322c7f42204d270eb6e0d9284e"
+    }
+  },
+  "example": {
+    "assets/agencies.page.16115de10136.css": {
+      "raw": 4035,
+      "brotli": 1187,
+      "sha256": "16115de101366425937b7b7d6dd07460d454660bb00a3a2a863392e1ed7e9e7f"
+    },
+    "assets/cobranza-en.page.60f8c884325a.css": {
+      "raw": 2856,
+      "brotli": 929,
+      "sha256": "60f8c884325a7125186a97848865518d49e5a08326eb02848e01e72267103f7c"
+    },
+    "assets/cobranza.page.60f8c884325a.css": {
+      "raw": 2856,
+      "brotli": 929,
+      "sha256": "60f8c884325a7125186a97848865518d49e5a08326eb02848e01e72267103f7c"
+    },
+    "assets/corrections.page.9ece09f60199.css": {
+      "raw": 4020,
+      "brotli": 1186,
+      "sha256": "9ece09f6019981ed30311f9bf5490007b4be720fb1b1e21af0a5e06b5ecbe13f"
+    },
+    "assets/dashboard.page.6fe3dbd4289d.css": {
+      "raw": 3889,
+      "brotli": 1138,
+      "sha256": "6fe3dbd4289dab46b1ff13754ec824df972bc6a37800cbc290377e9c7cf21682"
+    },
+    "assets/device-panel.page.cdac6356a1a2.css": {
+      "raw": 3046,
+      "brotli": 941,
+      "sha256": "cdac6356a1a27fc831f69fdb843fb7a2bdb5442285d03b7ada3e94a41416245a"
+    },
+    "assets/devices.e216fb317486.css": {
+      "raw": 1072,
+      "brotli": 420,
+      "sha256": "e216fb3174868dec046b576019bb33b51e02d1147371b5c1c8daa74b7cdaf210"
+    },
+    "assets/guide.page.01ddde0a84ad.css": {
+      "raw": 4150,
+      "brotli": 1276,
+      "sha256": "01ddde0a84ada68eebf86ebe7480f4bbb2fc57a478d3047378790fe65d2556fa"
+    },
+    "assets/ledger.bf72790a7103.css": {
+      "raw": 4053,
+      "brotli": 1015,
+      "sha256": "bf72790a7103ac30cc153b34d56642b5a662875d15ba207a66513a34fe9e88ce"
+    },
+    "assets/login.page.63408115f86e.css": {
+      "raw": 3193,
+      "brotli": 1036,
+      "sha256": "63408115f86e3b18f5bce1f859125c387b1558dd1bd0c6d682a13c516c133089"
+    },
+    "assets/multi.page.a4c681d1737b.css": {
+      "raw": 3780,
+      "brotli": 1129,
+      "sha256": "a4c681d1737ba9bbdaadd04d4e8a58b9cd68b50960baa049044435b9b76eaa4b"
+    },
+    "assets/secure-transfer.page.4ce44f6e76d0.css": {
+      "raw": 3055,
+      "brotli": 1014,
+      "sha256": "4ce44f6e76d077a0248321e9e15eea1fc08115f5d77e41c187f1b79113f49de5"
+    },
+    "assets/pilot.56f14f5eba7f.css": {
+      "raw": 2551,
+      "brotli": 787,
+      "sha256": "56f14f5eba7faf1c23e70aae1c69a23614f855ba48f2640d78f57d4732bf1a91"
+    },
+    "assets/styles.f301944ff967.css": {
+      "raw": 14306,
+      "brotli": 2991,
+      "sha256": "f301944ff9670148aacb61202eeda46aea1a712f8cdeaa2891e1952bb3b0d8ad"
+    },
+    "assets/transactions.page.acf4c2cb2346.css": {
+      "raw": 4276,
+      "brotli": 1238,
+      "sha256": "acf4c2cb2346a28f437aaa5fc1df418ea5ad3ff70a801ba7852254db551c9879"
+    }
+  },
+  "runtime": {
+    "core": {
+      "raw": 23421,
+      "sha256": "69d9c408bdcff1f23485cd81a16c60921ef77963ddfec41b6894a4343b1bac35"
+    },
+    "collection": {
+      "raw": 1617,
+      "sha256": "81c520ecf300e7a58c1856ae1b43c7f812c3fbe5e78176c81a123bfcaf61ba1b"
+    },
+    "forms": {
+      "raw": 206,
+      "sha256": "437ee48701ec8b0abacc9740acf73b37e3a450ca3746f976a2fb60b5bb39d9e7"
+    },
+    "numeric": {
+      "raw": 289,
+      "sha256": "569225a84e86be3961304220352ec68dbb25eaa234cfc54acac91439672f922c"
+    },
+    "canvas": {
+      "raw": 19131,
+      "sha256": "910005172e6c96be82f80a9092e3b32ab4eea438d7030b8c9b8bce85443db94c"
+    },
+    "bridge": {
+      "raw": 3039,
+      "sha256": "789bd912cd905f47f17f39fe2d2a2860081da3cd4d459a0c9d7596cbf30e3904"
+    },
+    "dynamic": {
+      "raw": 1789,
+      "sha256": "165540b3247c92a2e0ca75f4fbbbda3a54c90eb02bf2b129159bf6d1eda83bad"
+    },
+    "poll": {
+      "raw": 122,
+      "sha256": "377709c3d3f7b6b801a31614d8b5bf3d019a58b24881917280dad6058c238b2b"
+    },
+    "styles": {
+      "raw": 83,
+      "sha256": "240ee530331ce1c55a0f56861ce7cc9a23941dccf492f7ecfdbf1b7710c5bbff"
+    }
+  }
+}

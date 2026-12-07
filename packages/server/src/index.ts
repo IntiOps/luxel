@@ -679,8 +679,9 @@ export type WriteOutcome = { kind: 'done'; result: StoredResult; replayed: boole
  *          asks for a REPEATABLE READ transaction instead, for a load that cannot be one statement;
  *   write  in ONE transaction: claims (user, eventId) with `requestHash` (a claimed key returns its
  *          stored result, or `mismatch` for another request); runs `work` (which locks, compares
- *          versions, and runs the handler); stores the result with the key; commits. Claimed keys
- *          may expire (the store decides when; a replay after that runs again).
+ *          versions, and runs the handler); stores the result with the key; commits. If `work`
+ *          throws, rolls back its changes and the claim and propagates the error. Claimed keys may
+ *          expire (the store decides when; a replay after that runs again).
  */
 export interface EventStore<Tx = unknown> {
   /**
@@ -698,6 +699,8 @@ export interface EventStore<Tx = unknown> {
   write(scope: Scope & { eventId: string; requestHash: string }, work: (tx: Tx) => Promise<StoredResult>, options?: { beforeCommit?: (tx: Tx) => Promise<void> }): Promise<WriteOutcome>;
   /** S1q (ADR-067): the store calls `write`'s `options.beforeCommit` as its last statement before COMMIT. */
   readonly callsBeforeCommit?: boolean;
+  /** P4 (ADR-068): `write` rolls back application changes and the event ID claim if `work` throws. Required for mixed views. */
+  readonly rollsBackOnThrow?: boolean;
   /** P4 (ADR-068): the lock scopes this store can hold (LUXEL-S047 for a view that declares another). */
   readonly lockScopes?: readonly LockScopeKind[];
   /**
@@ -724,7 +727,7 @@ export const LOCK_SCOPES: readonly LockScopeKind[] = Object.freeze(['view', 'use
 export type LockScopeKey = { kind: 'view'; viewId: string } | { kind: 'user'; viewId: string; userId: string };
 const isLockScope = (value: unknown): value is LockScopeKind => value === 'view' || value === 'user';
 
-/** P4 (ADR-068, fail closed): the event store cannot hold the lock scope a view declares; `capability` names what it lacks. */
+/** P4 (ADR-068, fail closed): the event store lacks a capability required by a view's writes. */
 export class EventStoreCapabilityError extends Error {
   readonly code = 'LUXEL-S047';
   constructor(
@@ -732,21 +735,21 @@ export class EventStoreCapabilityError extends Error {
     kind: string,
     readonly capability = 'lockScope',
   ) {
-    super(
-      `LUXEL-S047 (event-store-no-lock-scope): ${where} declares lockScope "${kind}", and the event store cannot hold it ` +
-        `(missing: ${capability}; it needs lockScope(tx, scope), lockScopes listing "${kind}", discardEffects(tx, work) and appliedVersion(tx, scope, version?)): ` +
-        'docs/guide/server.md, "The EventStore contract"; ADR-068.',
-    );
+    const detail = capability === 'rollsBackOnThrow'
+      ? 'mixes writes with and without lock and needs an event store that declares rollsBackOnThrow: true'
+      : `declares lockScope "${kind}", and the event store cannot hold it ` +
+        `(missing: ${capability}; it needs lockScope(tx, scope), lockScopes listing "${kind}", discardEffects(tx, work) and appliedVersion(tx, scope, version?))`;
+    super(`LUXEL-S047 (event-store-no-lock-scope): ${where} ${detail}: docs/guide/server.md, "The EventStore contract"; ADR-068.`);
   }
 }
 
 /** P4 (decisions 19, 23, fail closed): in a view with writes with and without `lock`, a write found the version not raised. */
 export class VersionNotAdvancedError extends Error {
   readonly code = 'LUXEL-S049';
-  constructor(viewId: string, version: number, applied: number) {
+  constructor(viewId: string, version: number, baseline: number) {
     super(
-      `LUXEL-S049 (version-not-advanced): view "${viewId}" is at version ${version}, and a write was already applied at ${applied}: ` +
-        'the view has writes with and without a lock, so its version is the one its load gives. ' +
+      `LUXEL-S049 (version-not-advanced): view "${viewId}" loaded version ${version}, which must advance above ${baseline}. ` +
+        'The view has writes with and without a lock, so its version is the one its load gives. ' +
         'Raise that version in every write (ctx.snapshot), or give every write a lock, or none. ADR-068.',
     );
   }
@@ -771,20 +774,37 @@ class SessionClosed extends Error {
   }
 }
 
-/** An in-memory EventStore with the same contract, for unit tests only (decision 12). */
-export function createMemoryEventStore(): EventStore<null> & { claims: Map<string, { hash: string; result: StoredResult }> } {
+/**
+ * An in-memory EventStore for unit tests (decision 12). `snapshot` captures the app's mutable state
+ * and returns a function that restores it before a failed write releases the queue. Without it the
+ * store cannot declare rollback for a view with writes with and without `lock`.
+ */
+export function createMemoryEventStore({ snapshot }: { snapshot?: () => () => void } = {}): EventStore<null> & { claims: Map<string, { hash: string; result: StoredResult }> } {
   const claims = new Map<string, { hash: string; result: StoredResult }>();
   const applied = new Map<string, number>();
   /** The versions a running write recorded are kept, like its claim, only if its work ends: how to take them back. */
   let undo: (() => void)[] | undefined;
-  const whole = async <T>(work: () => Promise<T>): Promise<T> => {
-    const taken: (() => void)[] = [];
-    undo = taken;
+  const withUndo = async <T>(work: () => Promise<T>, discard = false): Promise<T> => {
+    const restore = snapshot?.();
+    if (snapshot && typeof restore !== 'function') throw new TypeError('createMemoryEventStore: snapshot must return a restore function');
+    const changes = undo;
+    const start = changes?.length ?? 0;
+    let keep = false;
     try {
-      return await work();
-    } catch (error) {
-      for (const back of taken.reverse()) back();
-      throw error;
+      const result = await work();
+      keep = !discard;
+      return result;
+    } finally {
+      if (!keep) {
+        for (const back of changes?.splice(start).reverse() ?? []) back();
+        if (restore) await restore();
+      }
+    }
+  };
+  const whole = async <T>(work: () => Promise<T>): Promise<T> => {
+    undo = [];
+    try {
+      return await withUndo(work);
     } finally {
       undo = undefined;
     }
@@ -798,13 +818,27 @@ export function createMemoryEventStore(): EventStore<null> & { claims: Map<strin
     );
     return run;
   };
+  const write: EventStore<null>['write'] = (scope, work, options) =>
+    serial(async () => {
+      const id = `${scope.viewId}|${scope.userId}|${scope.eventId}`;
+      const known = claims.get(id);
+      if (known) return known.hash === scope.requestHash ? { kind: 'done', result: known.result, replayed: true } : { kind: 'mismatch' };
+      return whole(async () => {
+        const result = await work(null);
+        // S1q (ADR-067): the last statement before the "commit" (the claim being kept).
+        if (options?.beforeCommit) await options.beforeCommit(null);
+        claims.set(id, { hash: scope.requestHash, result });
+        return { kind: 'done', result, replayed: false };
+      });
+    });
   return {
     claims,
     callsBeforeCommit: true,
-    // P4 (ADR-068): one queue runs every read and write alone: it holds both scopes. `tx` is null: a load writes nothing.
+    rollsBackOnThrow: typeof snapshot === 'function',
+    // P4 (ADR-068): one queue runs every read and write alone, holding both scopes.
     lockScopes: LOCK_SCOPES,
     lockScope: async () => {},
-    discardEffects: (tx, work) => work(tx),
+    discardEffects: (tx, work) => withUndo(() => work(tx), true),
     appliedVersion: async (_tx, scope, version) => {
       const key = JSON.stringify([scope.kind, scope.viewId, scope.kind === 'user' ? scope.userId : null]);
       if (version === undefined) return applied.get(key);
@@ -814,17 +848,7 @@ export function createMemoryEventStore(): EventStore<null> & { claims: Map<strin
       return undefined;
     },
     read: (_scope, work) => serial(() => work(null)),
-    write: (scope, work, options) =>
-      serial(() => whole(async () => {
-        const id = `${scope.viewId}|${scope.userId}|${scope.eventId}`;
-        const known = claims.get(id);
-        if (known) return known.hash === scope.requestHash ? { kind: 'done' as const, result: known.result, replayed: true } : { kind: 'mismatch' as const };
-        const result = await work(null);
-        // S1q (ADR-067): the last statement before the "commit" (the claim being kept).
-        if (options?.beforeCommit) await options.beforeCommit(null);
-        claims.set(id, { hash: scope.requestHash, result });
-        return { kind: 'done' as const, result, replayed: false };
-      })),
+    write,
   };
 }
 
@@ -1328,6 +1352,12 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
     const locks = writes.filter(([, definition]) => definition.lock).length;
     const bare = options.isStatic?.(scopeView) !== true && writes.length > locks;
     const [moved, mixed] = [bare && locks === 0, bare && locks > 0];
+    const requireWriteRollback = () => {
+      if (mixed && options.store.rollsBackOnThrow !== true) {
+        throw new EventStoreCapabilityError(`view "${scopeView}"`, String(contract.lockScope), 'rollsBackOnThrow');
+      }
+    };
+    requireWriteRollback();
 
     /** The view's state as its load gives it inside the transaction `tx` (the mapping to zones included). */
     const loadIn = async (session: AdapterSession, tx: unknown): Promise<{ stateVersion: number; zones: Record<string, ZoneState>; fill?: Record<string, { options: { key: string; text: string }[] }> }> => {
@@ -1492,7 +1522,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             if (lacks) throw new EventStoreCapabilityError(`view "${scopeView}"`, key.kind, lacks);
             await store.lockScope(tx as Tx, key);
           }
-          let applied: (() => Promise<unknown>) | undefined;
+          let checkedVersion: number | undefined;
           const lockCtx = { session: { id: session.id, userId: session.userId }, tx, param: event.param, input, seen: event.stateVersion };
           if (write && definition.lock) {
             const locked = await definition.lock(lockCtx);
@@ -1501,19 +1531,18 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             const conflict = definition.compare === 'not-newer' ? current > event.stateVersion || event.stateVersion > max : current !== event.stateVersion;
             if (conflict) return { ok: false, code: 'STATE_CONFLICT', version: current };
           }
-          const viewChecked = key !== undefined && (mixed || !definition.lock);
-          if (key && viewChecked) {
+          if (key && (mixed || !definition.lock)) {
             // The view's own version, its load run here under the scope lock: a write carries exactly the version the
             // person saw. No exemption: a static view, or a session its load policy excludes, is loaded too.
             const current = (await versionLoad(tx)).stateVersion;
             if (event.stateVersion !== current) return { ok: false, code: 'STATE_CONFLICT', version: current };
             // A moved view needs a safe successor for every applied write, including the answer's fallback version.
             if (moved && current === Number.MAX_SAFE_INTEGER) return { ok: false, code: 'VALIDATION', message: framework('invalid') };
-            // Decisions 19, 23: one version takes one write, with `lock` or not. `loadIn` keeps a moved view above
-            // the applied version; in a mixed view a version the app did not raise is refused here.
+            // Decisions 19, 23: never write at a version the scope already used. `loadIn` keeps a moved view above
+            // the applied version; a mixed view uses the app's version.
             const last = mixed ? await store.appliedVersion(tx as Tx, key) : undefined;
             if (last !== undefined && current <= last) throw new VersionNotAdvancedError(scopeView, current, last);
-            if (moved || mixed) applied = () => store.appliedVersion(tx as Tx, key, current);
+            checkedVersion = current;
           }
           const ctx = {
             ...changes<ViewSpec>([]),
@@ -1533,8 +1562,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           if (!(await liveIn(tx, write))) throw new SessionClosed();
           const returned = await definition.handler(input, handlerCtx as unknown as EventContext<ViewSpec, string, unknown>);
           if (REJECTION in returned) return { ok: false, ...returned[REJECTION] };
-          // Decision 19: applied, so its version is used up.
-          await applied?.();
+          // Decision 19: in moved views, recording the used version makes loadIn return at least the next one.
+          if (key && moved && checkedVersion !== undefined) await store.appliedVersion(tx as Tx, key, checkedVersion);
           if (!(CHANGES in returned)) throw new Error(`defineEvent ${viewId}/${event.event}: the handler must return ctx changes or ctx.reject()`);
           const list = returned[CHANGES];
           // S1 review round 4: a sign-in the host does not give (gateway identity) fails here, inside the
@@ -1545,18 +1574,27 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           // from the request and the answer. For an insert into any other list, the server does not hold
           // the page's list: it runs the view's own load NOW, in this same transaction (it sees what
           // the handler wrote), and the answer must match that state (the inserted keys in it, the
-          // removed ones not) and the state its bound. Refused before anything is committed. Only
-          // such answers pay this second load; a handler avoids it with ctx.sync.
+          // removed ones not) and the state its bound. Refused before anything is committed. A mixed write also
+          // uses this load to check its version, so it runs without load effects.
           const pending = changesWithinBound(list, rowsHeld(manifest(), event.event, event.payload));
-          const after = pending.size ? await loadIn(session, tx) : undefined;
+          const after = pending.size ? await (write && mixed ? versionLoad(tx) : loadIn(session, tx)) : undefined;
           if (after) answerMatchesState(manifest(), pending, after.zones);
-          // P4 (decision 25): after a write compared with the view's version, that version read again (the next
-          // write is compared with it), whatever the handler set. Decision 21: if this load throws, the write stays
-          // applied and the answer carries the version the framework moved to.
-          const reloaded = viewChecked ? (after?.stateVersion ?? (await versionLoad(tx).then((state) => state.stateVersion, () => event.stateVersion + (moved ? 1 : 0)))) : undefined;
+          // Decisions 21, 23, 25: the answer carries the version the next write will check. If a mixed write
+          // did not advance the version, throw inside the store's write callback so it rolls back the handler's
+          // changes and the event ID claim.
+          let reloaded: number | undefined;
+          if (key && checkedVersion !== undefined) {
+            if (mixed) {
+              reloaded = after?.stateVersion ?? (await versionLoad(tx)).stateVersion;
+              if (reloaded <= checkedVersion) throw new VersionNotAdvancedError(scopeView, reloaded, checkedVersion);
+              await store.appliedVersion(tx as Tx, key, checkedVersion);
+            } else {
+              reloaded = after?.stateVersion ?? (await versionLoad(tx).then((state) => state.stateVersion, () => checkedVersion + (moved ? 1 : 0)));
+            }
+          }
           // Else the handler's, else the locked resources' after a write, else the one the person saw.
           const chosen = list.findLast((c) => c.kind === 'version') as { version: number } | undefined;
-          const relocked = !chosen && !viewChecked && write && definition.lock ? await definition.lock(lockCtx) : undefined;
+          const relocked = !chosen && checkedVersion === undefined && write && definition.lock ? await definition.lock(lockCtx) : undefined;
           const version = reloaded ?? chosen?.version ?? (relocked === undefined ? event.stateVersion : typeof relocked === 'number' ? relocked : relocked.version);
           return { ok: true, changes: list, version };
         };
@@ -1582,6 +1620,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             // P4 (ADR-068): a write without a valid version is refused before anything is claimed or run (as on the wire).
             return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
           } else {
+            requireWriteRollback();
             const requestHash = createHash('sha256').update(JSON.stringify([event.event, names.map((n) => event.payload[n]), event.param ?? null, event.stateVersion])).digest('base64url');
             const outcome = await options.store.write({ ...scope, eventId: event.eventId, requestHash }, (tx) => checked(tx, true), commitCheck ? { beforeCommit: commitCheck } : undefined);
             // S1q (ADR-067): a store that declares the hook and committed without calling it broke its contract; nothing

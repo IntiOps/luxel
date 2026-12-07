@@ -205,29 +205,29 @@ test('B4 (PostgreSQL, schema compatibility): a table as 0.2.0-alpha.1 left it is
 });
 
 /**
- * Host S's pool: `dbClockOffset()` adjusts the database clock for the simulated skew and request delay;
+ * Host S's pool: `dbClock()` supplies the simulated database time;
  * `beforeEach(sql)` is awaited before each statement is sent, `afterEach(sql, values)` after it committed.
  */
-const hostSPool = (dbClockOffset, beforeEach, afterEach) => ({
+const hostSPool = (dbClock, beforeEach, afterEach) => ({
   connect: () => pool.connect(),
   async query(text, values) {
     const sql = text.replace(/\s+/g, ' ').trim();
     await beforeEach(sql);
     const result = await pool.query(text, values);
-    if (/clock_timestamp\(\)/.test(text) && result.rows.length === 1 && 'now' in result.rows[0]) return { ...result, rows: [{ now: Number(result.rows[0].now) + dbClockOffset() }] };
+    if (/clock_timestamp\(\)/.test(text) && result.rows.length === 1 && 'now' in result.rows[0]) return { ...result, rows: [{ now: dbClock() }] };
     await afterEach(sql, values);
     return result;
   },
 });
 
 test('B4 (PostgreSQL, two hosts within the margin, through luxel-host): the faster host sweeps after the slower host\'s open and right before its confirmation: nothing is swept, the sign-in is served and the session kept', async (t) => {
-  const realNow = Date.now;
-  let requestDelayMs = 0;
-  t.mock.method(Date, 'now', () => realNow() + requestDelayMs);
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
   const fClock = () => Date.now() + F_AHEAD_MS;
   const hostF = createPgSessionStore({ pool, table: HOST_TABLE, now: fClock, unusedMs: UNUSED_MS });
   const sweeps = [];
   let armed = false;
+  let delayedOpen = false;
   let deadline;
   const sweep = async (when) => {
     const at = Date.now();
@@ -235,16 +235,24 @@ test('B4 (PostgreSQL, two hosts within the margin, through luxel-host): the fast
   };
   const isOpen = (sql) => /^WITH gone AS \(DELETE FROM \S+ WHERE id_hash = \$7\) INSERT INTO /.test(sql);
   const isConfirm = (sql) => /^UPDATE \S+ SET pending_until = NULL /.test(sql);
+  const readRevocationEpoch = `SELECT epoch FROM ${HOST_TABLE}_revocation WHERE user_id = $1`;
   const storeS = createPgSessionStore({
     pool: hostSPool(
-      () => DB_AHEAD_MS + requestDelayMs,
+      () => Date.now() + DB_AHEAD_MS,
       async (sql) => {
         if (armed && isConfirm(sql)) await sweep('before confirm');
       },
       async (sql, values) => {
-        if (armed && isOpen(sql)) {
+        if (!armed) return;
+        if (sql === readRevocationEpoch && !delayedOpen) {
+          // Delay the request after send() but before the gateway chooses pending_until.
+          delayedOpen = true;
+          now += HOST_DELIVERY_MS + 2;
+        }
+        if (isOpen(sql)) {
           deadline = values[9]; // INSERT binds the gateway's pending_until as $10.
           await sweep('after open');
+          now += 1;
         }
       },
     ),
@@ -263,16 +271,14 @@ test('B4 (PostgreSQL, two hosts within the margin, through luxel-host): the fast
   assert.equal(health.status, 200, 'host S: ready (its clock proven within the margin)');
   assert.equal(await health.text(), 'ok');
 
-  // Advance the simulated clocks past the old pre-request estimate before the gateway chooses its own cutoff.
-  // The clocks keep running, so the gateway still enforces its one-second delivery lifetime.
-  const estimatedCutoff = Date.now() + HOST_DELIVERY_MS;
-  requestDelayMs = HOST_DELIVERY_MS + 1;
-
   const dbNow = await storeS.now();
   assert.ok(Math.abs(fClock() - dbNow) <= MARGIN_MS - 500, `host F: within the margin of the database clock (${fClock() - dbNow} ms)`);
   assert.ok(Math.abs(Date.now() - dbNow) <= MARGIN_MS - 500, `host S: within the margin of the database clock (${Date.now() - dbNow} ms)`);
   assert.ok(fClock() - Date.now() > HOST_DELIVERY_MS, 'and F is ahead of S by more than the delivery lifetime (F\'s clock is past S\'s deadline at once)');
 
+  // Sample at the old estimate's location. The request advances S by more than a delivery lifetime before the
+  // gateway chooses its cutoff, so both sweeps fall between that estimate and the cutoff stored by the gateway.
+  const estimatedCutoff = Date.now() + HOST_DELIVERY_MS;
   armed = true;
   const page = await send(origin, '/dom/contacts', { headers: { ...NAV, Authorization: `Bearer ${token('b4-skew')}` } });
   armed = false;
@@ -281,6 +287,7 @@ test('B4 (PostgreSQL, two hosts within the margin, through luxel-host): the fast
   assert.deepEqual(sweeps.map(([when]) => when), ['after open', 'before confirm'], 'host F swept after S\'s open and right before S\'s confirmation');
   assert.ok(sweeps.every(([, inTime]) => inTime), 'both sweeps ran before S\'s cutoff by S\'s clock');
   assert.ok(sweeps.every(([, , , at]) => at > estimatedCutoff), 'both sweeps ran after the pre-request estimate of S\'s cutoff');
+  assert.deepEqual(sweeps.map(([, , , at]) => at - estimatedCutoff), [2, 3], 'only explicit clock advances affect the sweep times');
   assert.deepEqual(sweeps.map(([, , n]) => n), [0, 0], 'and neither took anything');
   const cookie = sessionCookieOf(page);
   assert.ok(cookie, 'with its session cookie');

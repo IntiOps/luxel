@@ -283,12 +283,13 @@ export default function GuideServer() {
           </Stack>
           <Stack as="p">
             <Text id="t-147" as="span">{"Declare lock when the view's version depends on what the person is looking at (a page of rows, a search), or when another view writes the same resources. Give every write of a view a lock, or none: in a view that has both, the version is "}</Text>
-            <Text id="t-148" as="span">{"yours, and every write there is also compared with the view's load and must raise the version it gives, or the next one is refused with a server error (LUXEL-S049)."}</Text>
+            <Text id="t-148" as="span">{"yours. Each write is also compared with the view's load and must raise the version the load returns. The framework checks again after the handler. If the version stayed the same or fell, LUXEL-S049 rolls back that write and leaves its event "}</Text>
+            <Text id="t-149" as="span">{"ID free for a retry."}</Text>
           </Stack>
-          <Text id="t-149" as="p">{"A write without a version (absent, negative, fractional, not a number) is refused with VALIDATION (400) before anything runs."}</Text>
+          <Text id="t-150" as="p">{"A write without a version (absent, negative, fractional, not a number) is refused with VALIDATION (400) before anything runs."}</Text>
           <Stack as="p">
-            <Text id="t-150" as="span">{"After a write compared with the view's own version, the page's version is that version read again after the handler (ctx.version is not used). In a view whose writes all have a lock, it is the one the handler set with ctx.version(v), else "}</Text>
-            <Text id="t-151" as="span">{"the locked version."}</Text>
+            <Text id="t-151" as="span">{"After a write compared with the view's own version, the page's version is that version read again after the handler (ctx.version is not used). In a view whose writes all have a lock, it is the one the handler set with ctx.version(v), else "}</Text>
+            <Text id="t-152" as="span">{"the locked version."}</Text>
           </Stack>
         </Stack>
         <Stack as="div" className="part-links">

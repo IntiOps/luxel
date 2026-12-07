@@ -34,6 +34,12 @@ test('B1: LUXEL-S011 directs readers to the host config reader for grammar error
   assert.doesNotMatch(section, /luxel check/);
 });
 
+test('M1: the production checklist lists the provenance and revocation start-up codes', () => {
+  const production = readFileSync(join(ROOT, 'docs', 'production.md'), 'utf8');
+  const checklist = production.split(/^## 2\./m)[0];
+  assert.match(checklist, /`LUXEL-S060` (?:to|through) `LUXEL-S064`/, 'the checklist gives the full range of codes');
+});
+
 test('B1: every quoted S code is documented, and every documented S code is raised', () => {
   const requestTime = [...PAGE.matchAll(/^### Request-time (LUXEL-S\d{3}) \([A-Za-z0-9-]+\)$/gm)].map((m) => m[1]);
   const quotedCodes = (text) => [...text.matchAll(/(['"`])(LUXEL-S\d{3})\1/g)].map((m) => m[2]);

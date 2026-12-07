@@ -263,6 +263,11 @@ export default function Security() {
         </Stack>
         <Text id="t-145" as="p">{"initialTransferKiB and scalability need a measurement and are reported as NOT VERIFIABLE STATICALLY (LUXEL-W002)."}</Text>
         <Text id="t-146" as="p">{"The exposure check finds the kinds of leak it knows. A clean report means \"no leaks of these kinds\", not \"no leaks\"."}</Text>
+        <Stack as="p">
+          <Text id="t-147" as="span">{"Since 0.2.0-beta.1 the build (LUXEL-E027) and luxel check read each public output as written and with the escapes of its format decoded: CSS escapes and percent-encoding in a stylesheet (demo\\.heading is the name demo.heading), character "}</Text>
+          <Text id="t-148" as="span">{"references in a template or an SVG, JSON escapes in a manifest or a slot map. The build judges every state path of the contract, bound to a zone or not."}</Text>
+        </Stack>
+        <Text id="t-149" as="p">{"Not read (GAPS.md): a value in base64, a value split over several elements or tokens, a named character reference for a character outside ASCII, and the names the host writes into a page from luxel.config.json (asset file names, view ids)."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="security-2" className="nav-link">{"Next: Security (part 2)"}</Link>
         </Stack>

@@ -53,7 +53,7 @@ import { parseViewKeys } from './view-token.js';
 
 export interface HostConfig {
   /**
-   * Server-side module exporting `resolveSession`, `startSession?`, hand-written `views`
+   * Server-side module exporting `resolveSession`, `startSession?`, optional `views`
    * (ViewAdapter[]) and, for handlers written with defineEvent, `eventStore` and `formatMoney`.
    */
   bindings: string;
@@ -720,7 +720,7 @@ function snapshotAdapter(view: ViewAdapter): ViewAdapter {
 }
 
 /**
- * The views a host serves: the bindings' hand-written adapters plus, for handlers written with
+ * The views a host serves: the bindings' adapters plus, for handlers written with
  * defineEvent/defineLoad (ADR-018), the adapters @luxel-framework/server builds with the framework's
  * idempotency, transaction, version control and authorization. Shared with the security tests.
  */
@@ -730,9 +730,16 @@ export async function loadViews(
   app: BuiltApp,
 ): Promise<{ bindings: Bindings; views: ViewAdapter[]; contract: Record<string, ServerViewContract & { paths?: SurfaceContractView['paths'] }>; surface?: (spec: { viewId: string; contractView: string; zones: ServerViewContract['zones']; manifest: StaticManifest }) => ServerViewAdapter }> {
   // Module exports are live. Capture them before any later import or caller can change them.
-  const { views, ...exported } = (await import(pathToFileURL(resolve(dir, config.bindings)).href)) as Bindings;
-  const handwritten = Array.from(views ?? [], snapshotAdapter);
-  const bindings: Bindings = Object.freeze({ ...exported, ...(views ? { views: handwritten } : {}) });
+  const module = (await import(pathToFileURL(resolve(dir, config.bindings)).href)) as Bindings;
+  const { views, ...exported } = module;
+  let boundViews: ViewAdapter[] = [];
+  if (Object.hasOwn(module, 'views')) {
+    if (!Array.isArray(views)) throw new HostStartError('LUXEL-S030', { binding: 'views' });
+    const iterator = views[Symbol.iterator];
+    if (typeof iterator !== 'function') throw new HostStartError('LUXEL-S030', { binding: 'views' });
+    boundViews = Array.from({ [Symbol.iterator]: () => Reflect.apply(iterator, views, []) }, snapshotAdapter);
+  }
+  const bindings: Bindings = Object.freeze({ ...exported, ...(views === undefined ? {} : { views: boundViews }) });
   // ADR-018: views written with defineEvent/defineLoad become adapters with the framework's
   // idempotency, transaction, version control and authorization; hand-written adapters stay.
   let defined: ViewAdapter[] = [];
@@ -777,9 +784,9 @@ export async function loadViews(
       if (!manifest || !contract[view.contract]) throw new Error(`view "${viewId}": contract view "${view.contract}" has no handlers`);
       defined.push(factory.surface({ viewId, contractView: view.contract, zones: (contract[view.contract] as ServerViewContract).zones, manifest }) as ViewAdapter);
     }
-    for (const adapter of defined) if (handwritten.some((v) => v.viewId === adapter.viewId)) throw new Error(`view "${adapter.viewId}" has both a hand-written adapter and defineEvent handlers`);
+    for (const adapter of defined) if (boundViews.some((v) => v.viewId === adapter.viewId)) throw new Error(`view "${adapter.viewId}" has both a hand-written adapter and defineEvent handlers`);
   }
-  return { bindings, views: [...handwritten, ...defined], contract, ...(surface ? { surface } : {}) };
+  return { bindings, views: [...boundViews, ...defined], contract, ...(surface ? { surface } : {}) };
 }
 
 /**

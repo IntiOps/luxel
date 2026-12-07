@@ -1,10 +1,10 @@
 0021dc9c80e171c33d891adaeec85b6da5018f2f6561750eab464b1c203e8a08  luxel-framework-protocol-0.2.0-beta.1.tgz
-058778ee32a51b662a1184ce1cb53aed002bea9b808022595637b898c7c4536d  luxel-framework-ui-0.2.0-beta.1.tgz
+3b33c85b173a275c23f96158a1dfce337a192f875b1ac0c3e1b1c59e843260fe  luxel-framework-postgres-0.2.0-beta.1.tgz
+3e357a988b3100fe3cd48228a79fcc9450cb43b2f8efa5c823220b3ade81b8ab  luxel-framework-gateway-0.2.0-beta.1.tgz
+4523896cd2050c55aea7cb852e5b2e73f5b85e9e5aafd77aef5c606c354934fc  luxel-framework-check-0.2.0-beta.1.tgz
+523cdb4ea28c19eb2ca18dfe13c228e0474ef0e51c854de0bf07af5002220c21  luxel-framework-ui-0.2.0-beta.1.tgz
 588f46f25361e4f8ca62feb0a4e2e093ff04473eebe4cd66718a7368038f2fb4  create-luxel-0.2.0-beta.1.tgz
 63a9ab6c5678e2278de0b448047075e876b49f83706efadbced52332a143298d  luxel-framework-cli-0.2.0-beta.1.tgz
-78510a249a12e9beaf839016e533685d8039b8acf18e94b787afdfdf0db886b1  luxel-framework-postgres-0.2.0-beta.1.tgz
-a63f8c5777a7c0fe09da8f70c6ca9ce34b43d02963ac124454901b8ca89c05a0  luxel-framework-compiler-0.2.0-beta.1.tgz
-aba8e42586e0df9a3c4a3ef19b211c3b880668f6e30b201834633e22a764ccd5  luxel-framework-gateway-0.2.0-beta.1.tgz
-e25a9994e10586689bd6ee3b88c62f09a93ad07bdbaa59954c2bb19d9cc8810e  luxel-framework-server-0.2.0-beta.1.tgz
-e40fb68f6bb192b2dcb1e8cd8d69a894d32d248e5e53934022fa73283f89406e  luxel-framework-check-0.2.0-beta.1.tgz
+706ea9622748498d9068f472b5e0036199a98a2abe48ce145287c3468843d515  luxel-framework-server-0.2.0-beta.1.tgz
+a230beb7aa5063efe29deab542308f3119f6c6d828e7a79137e704c448c5eda6  luxel-framework-compiler-0.2.0-beta.1.tgz
 f1cc65a5bab5eea91840fbc558b5f56375b93d6b44fb490d1c001a452ed53a76  luxel-framework-runtime-0.2.0-beta.1.tgz

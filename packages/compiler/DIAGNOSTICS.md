@@ -46,7 +46,7 @@ Rules for both formats:
 | `LUXEL-E024` | `config` | error | `luxel.config.ts` or the server contract is missing or malformed | The shape documented in `@luxel-framework/compiler/config` |
 | `LUXEL-E025` | `async-component` | error | A view or helper component returns a Promise | Synchronous components; import static data |
 | `LUXEL-E026` | `non-deterministic-view` | error | `new Date()`, `Date.now()` or `Math.random()` called while the view runs (Sprint 10) or while a view file, `luxel.config.ts` or the contract is evaluated (Sprint 12.3), or two evaluations of the view differ | Remove time and randomness: same input, same bytes |
-| `LUXEL-E027` | `public-output-exposure` | error | A public output contains a server state path, or (`luxel check`) a name in `policies.exposure.serverOnly` | Rename the text that repeats it |
+| `LUXEL-E027` | `public-output-exposure` | error | A public output contains a server state path, or (`luxel check`) a name in `policies.exposure.serverOnly`. Since 0.2.0-beta.1 each output is read as written and with the escapes of its format decoded (CSS escapes, character references, JSON escapes, percent-encoding): the message then ends with "written with …" | Rename the text that repeats it |
 | `LUXEL-E028` | `dynamic-attribute` | error | An item field used as an attribute (`className={item.state}`): a dynamic attribute outside the closed list | Only text and `param` come from an item; dynamic attributes are the compiler's (`disabled`, `data-key`, the status class) |
 | `LUXEL-E029` | `collection-without-limit` | error | `<Collection>` without `maxItems`, or outside 1–512; a contract collection with `page: false` and no valid `maxItems` (or `maxItems` without `page: false`); a view's `maxItems` over the bound its exempt collection declares; a view bound by a path string that leaves `maxItems` out for an exempt collection. At run time (the host's log, a `CollectionBoundError`): a load or an event's answer with more items than the collection's `maxItems` | `maxItems={30}`; larger lists need pagination (Sprint 7). An exempt list: `collection({ …, page: false, maxItems: 12 })`. At run time: return at most `maxItems` items, or raise the bound where it is declared |
 | `LUXEL-E030` | `js-budget` | error | `luxel check`: a page downloads more executable JavaScript (Brotli, the runtime modules its manifest declares) than `policies.jsBudgetKiB` | Fewer capabilities on that page, or a budget that states the real need |
@@ -83,6 +83,7 @@ Rules for both formats:
 | `LUXEL-E064` | `route-path` | error | Sprint 12.3 (C5): a declared `path` is not a static route: it has a parameter segment (`:id`, `*`, `[id]`; route parameters are not available yet), it is outside the grammar (lowercase segments of letters, digits and dashes, starting with "/", no trailing slash), it is reserved (`/_luxel`, `/healthz`, a variant's prefix), or its view is served in more or fewer than one variant | Write a path such as `"/"`, `"/pricing"` or `"/docs/getting-started"`; with several variants, `variants: ["dom"]` next to it |
 | `LUXEL-E065` | `route-collision` | error | Sprint 12.3 (C5): two views or pages declare the same path, or one declares two | Give each view its own path, or remove one to keep that view's id address `/<variant>/<view id>` |
 | `LUXEL-E066` | `logout` | error | Sprint 12.3 (C15): a `<Logout>` the build cannot compile to its sign-out form. The form posts to one fixed address and the server answers with one fixed redirect, so an app has one destination: `to` (or, without it, the view's `loginView`) names no view or page of luxel.config, or one not served in the variant of `home`, or one that is not public (the visitor arrives without a session, and the host's route guard would redirect a private view to its `loginView`); two `<Logout>` of the app name different destinations; the `<Logout>` is inside a form (`as="form"`: a form cannot hold another); or the view is served in a variant that does not fill templates (`projection: 'slots'`), where the form does not exist | Give every `<Logout>` the same `to`, a public view served in the variant of `home`, and place it outside the forms; in a view of another kind of variant, sign out with an `<Action>` whose handler calls `ctx.signOut()` |
+| `LUXEL-E069` | `view-transition-name` | error | A `transitionName` is invalid, reserved, used twice on one page (including composite pages), or used inside a repeating collection item template | Use a unique CSS custom identifier such as `"payment-card"` on a `View`, `Stack` or `Row` outside item templates. Raw characters must follow the CSS identifier grammar. The names `root`, `auto`, `none`, `match-element`, `initial`, `inherit`, `unset`, `revert`, `revert-layer`, `revert-rule` and `default` are reserved regardless of case. |
 | `LUXEL-E057` | `throttled-ignored` | error | Sprint 11 (red team RT-4): `accountLimit: 'handler'` and a sign-in handler that never reads `ctx.throttled` (the per-account limit would be gone) | Read `ctx.throttled` and ask for a second factor, or use `refuse` / `delay` |
 | `LUXEL-W004` | `sign-in-without-identity` | warning | Sprint 11 (red team RT-1): a public view's handler signs in and the view names no `identity` (only the per-address limit applies) | Add `identity: '<username field>'` to the view |
 | `LUXEL-E056` | `static-load-session` | error | Sprint 11 (ADR-049): the load of a static view reads `session`, `userId`, `roles` or `scopes` (it runs once, at start-up, for everyone; at run time its context has no session) | Show only what is the same for everyone, or drop `static: true` |
@@ -91,6 +92,26 @@ Rules for both formats:
 | `LUXEL-W002` | `not-verifiable-statically` | warning | `luxel check`: a policy needs a measurement (`initialTransferKiB`, `scalability`); the check reports it as NOT VERIFIABLE STATICALLY with any static lower bound | Measure it (examples/bench, a load test) |
 | `LUXEL-W003` | `critical-css-over-limit` | warning | Sprint 8: a page's CSS is above the 4 096 B inline limit and even its first-paint part (critical CSS) is above it, so the whole CSS is linked and blocks the paint | Trim the rules the template uses, or split the view |
 | `LUXEL-E067` | `write-without-lock-scope` | error | 0.2.0-beta.1 (PENTEST-1 P4, ADR-068): a view has a write event (an event whose policy is not `effect: 'read'`) and declares no `lockScope`, or declares one other than `'view'` or `'user'`; there is no default. `luxel build` reports it on the contract, `luxel check` on `.luxel/events.json`; luxel-host refuses the same at start (`LUXEL-S048`) | `lockScope: 'user'` when the view shows the signed-in user's own state, `'view'` when its users share it: in `server/contract.ts`, or `s.define({ lockScope })` in a screen |
+
+`transitions: true` in `luxel.config.ts` enables CSS-only cross-document View Transitions. The
+compiler validates `transitionName` even when the flag is off. The
+`prefers-reduced-motion: no-preference` media query encloses the navigation opt-in and the compiled
+names, and the stylesheet holds nothing else. A native stylesheet link delivers it. The compiler
+targets named containers by their position in the template, leaving all authored classes
+available. The names match under `:root:active-view-transition` only during an active transition,
+so they leave the resting paint order alone, including in browsers with only same-document support.
+
+A transition name is published in that stylesheet, so it is public text: a name whose CSS escapes
+decode to a server state path (`demo\.heading` on a view that binds `demo.heading`) is
+`LUXEL-E027`, like the same path in any other public output.
+
+No pending feedback is compiled in 0.2.0-beta.1 (GAPS.md): the runtime marks every action of a
+view busy during any request of the view, a poll included, so CSS alone cannot outline only the
+form the user submitted.
+
+Browser acceptance is NOT TESTED: the tests read the compiled HTML, CSS and hashes. Whether a
+browser captures the named element during a navigation with JavaScript disabled, and whether a
+reduced-motion preference suppresses the transition, has not been run in any browser.
 
 ## luxel check
 

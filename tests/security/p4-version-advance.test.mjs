@@ -26,6 +26,13 @@ function counter(store, load, handler, { lockScope = 'view', ...extra } = {}, lo
   const send = (event) => (userId, stateVersion, eventId = newId()) => adapters[0].handleEvent(session(userId), { event, eventId, stateVersion, payload: {} });
   return Object.assign(send('counter.bump'), { set: send('counter.set'), version: async (userId) => (await adapters[0].load(session(userId))).stateVersion });
 }
+
+function memoryCounterStore(data) {
+  return createMemoryEventStore({ snapshot: () => {
+    const before = { ...data };
+    return () => Object.assign(data, before);
+  } });
+}
 /** Two users write at once at `version`: [how many were applied, the version each STATE_CONFLICT carries]. */
 const both = async (bump, version) => {
   const answers = await Promise.all([bump('u1', version), bump('u2', version)]);
@@ -94,17 +101,19 @@ test('P4: a moved view still loads if an earlier release recorded a write at the
   assert.equal(await bump.version('u2'), max);
 });
 
-test('P4 r2 blocker (a view that also has a write with lock keeps its own version): a write without lock is applied once at a version; again at it, by two users: both refused before the handler, LUXEL-S049; a write with lock at the used version too', async () => {
+test('P4 r2 blocker (mixed view): if the load returns to an already applied version, writes by both users are refused before the handler', async () => {
   const data = { n: 0, version: 5 };
   const count = async (_input, ctx) => {
     data.n += 1;
+    data.version += 1;
     return ctx;
   };
-  const bump = counter(createMemoryEventStore(), async (ctx) => ctx.snapshot(data.version, {}), count, {}, async () => data.version);
+  const bump = counter(memoryCounterStore(data), async (ctx) => ctx.snapshot(data.version, {}), count, {}, async () => data.version);
   assert.ok((await bump('u1', 5)).ok);
+  data.version = 5;
   const again = await Promise.allSettled([bump('u1', 5), bump('u2', 5)]);
   assert.deepEqual([again.map((a) => a.reason?.code), data.n, await bump.version('u2')], [['LUXEL-S049', 'LUXEL-S049'], 1, 5]);
-  assert.match(again[0].reason.message, /^LUXEL-S049 \(version-not-advanced\): view "counter" is at version 5, and a write was already applied at 5: /);
+  assert.match(again[0].reason.message, /^LUXEL-S049 \(version-not-advanced\): view "counter" loaded version 5, which must advance above 5\. /);
   assert.equal((await bump.set('u1', 4)).code, 'STATE_CONFLICT');
   await assert.rejects(bump.set('u1', 5), { code: 'LUXEL-S049' });
   data.version = 6;
@@ -257,19 +266,170 @@ test('P4 r4 blocker 1 and major 3 (PostgreSQL, the lab store): the same, the wri
   });
 });
 
-test('P4 r4 blocker 2 (a view with a write with lock and one without, neither raising the version): `bump` at 5 then `set` at 5, and `set` at 6 then `bump` at 6: the second is never applied (LUXEL-S049: that version is used up)', async () => {
+test('P4 r4 blocker 2 (mixed view): an already applied version is refused in either write order if the load returns to it', async () => {
   const data = { n: 0, version: 5 };
   const add = async (_input, ctx) => {
     data.n += 1;
+    data.version += 1;
     return ctx;
   };
-  const bump = counter(createMemoryEventStore(), async (ctx) => ctx.snapshot(data.version, {}), add, {}, async () => data.version);
+  const bump = counter(memoryCounterStore(data), async (ctx) => ctx.snapshot(data.version, {}), add, {}, async () => data.version);
   assert.ok((await bump('u1', 5)).ok);
+  data.version = 5;
   await assert.rejects(bump.set('u2', 5), { code: 'LUXEL-S049' });
   data.version = 6;
   assert.ok((await bump.set('u2', 6)).ok);
+  data.version = 6;
   await assert.rejects(bump('u1', 6), { code: 'LUXEL-S049' });
   assert.equal(data.n, 2);
+});
+
+test('P4 M2 (memory store): a mixed-view write that fails to advance the load version leaves its event id free', async () => {
+  const data = { version: 5 };
+  const store = memoryCounterStore(data);
+  const scope = { kind: 'view', viewId: 'counter' };
+  let advances = false;
+  let calls = 0;
+  const bump = counter(store, async (ctx) => ctx.snapshot(data.version, {}), async (_input, ctx) => {
+    calls += 1;
+    if (advances) data.version += 1;
+    return ctx.version(ctx.seen + 10);
+  }, {}, async () => data.version);
+
+  for (const [refuse, retry, seen, lastApplied] of [[bump, bump.set, 5, undefined], [bump.set, bump, 6, 5]]) {
+    const eventId = newId();
+    advances = false;
+    await assert.rejects(refuse('u1', seen, eventId), { code: 'LUXEL-S049' });
+    assert.equal(await bump.version('u1'), seen);
+    assert.equal(store.claims.size, seen - 5);
+    assert.equal(await store.read({ viewId: scope.viewId, userId: 'u1' }, (tx) => store.appliedVersion(tx, scope)), lastApplied);
+
+    advances = true;
+    const answer = await retry('u1', seen, eventId);
+    assert.deepEqual([answer.ok, answer.stateVersion, answer.replayed], [true, seen + 1, false]);
+  }
+  assert.equal(calls, 4, 'each refusal and each retry reached its handler');
+});
+
+test('P4 M2 r2 (memory store): a mixed-view write rolls back its counter and version and a fresh write can use the previous version', async (t) => {
+  for (const locked of [false, true]) {
+    await t.test(locked ? 'locked write lowers the version' : 'unlocked write keeps the version', async () => {
+      const data = { n: 0, version: 5 };
+      const store = memoryCounterStore(data);
+      let delta = 1;
+      let calls = 0;
+      const bump = counter(store, async (ctx) => ctx.snapshot(data.version, {}), async (_input, ctx) => {
+        calls += 1;
+        data.n += 1;
+        data.version += delta;
+        return ctx;
+      }, {}, async () => data.version);
+      assert.equal((await bump('u1', 5)).stateVersion, 6);
+      const beforeClaims = [...store.claims];
+      const lastApplied = () => store.read({ viewId: 'counter', userId: 'u1' }, (tx) => store.appliedVersion(tx, { kind: 'view', viewId: 'counter' }));
+      const refused = locked ? bump.set : bump;
+      delta = locked ? -1 : 0;
+      await assert.rejects(refused('u1', 6), { code: 'LUXEL-S049' });
+      assert.deepEqual(data, { n: 1, version: 6 });
+      assert.equal(await bump.version('u2'), 6);
+      assert.equal(await lastApplied(), 5);
+      assert.deepEqual([...store.claims], beforeClaims);
+
+      delta = 1;
+      const next = await bump('u2', 6);
+      assert.deepEqual([next.ok, next.stateVersion, next.replayed], [true, 7, false]);
+      assert.deepEqual(data, { n: 2, version: 7 });
+      assert.equal(await lastApplied(), 6);
+      assert.equal(calls, 3);
+    });
+  }
+});
+
+test('P4 M2 r2 (memory store): a mixed view requires an application state snapshot', () => {
+  assert.throws(
+    () => counter(createMemoryEventStore(), async (ctx) => ctx.snapshot(5, {}), (_input, ctx) => ctx, {}, async () => 5),
+    (error) => error.code === 'LUXEL-S047' && error.capability === 'rollsBackOnThrow',
+  );
+});
+
+test('P4 M2 r3 (forwarding memory store): a mixed view refuses to start without rollback', () => {
+  const memory = createMemoryEventStore();
+  const store = { ...memory, write: memory.write.bind(memory) };
+  const data = { n: 0, version: 5 };
+  assert.throws(
+    () => counter(store, async (ctx) => ctx.snapshot(data.version, {}), (_input, ctx) => {
+      data.n += 1;
+      data.version += ctx.seen === 5 ? 1 : -1;
+      return ctx;
+    }, {}, async () => data.version),
+    { code: 'LUXEL-S047', capability: 'rollsBackOnThrow' },
+  );
+});
+
+test('P4 M2 r3 (forwarding memory store): a callback throw leaves the version and event ID usable', async () => {
+  const data = { n: 0, version: 5 };
+  const memory = memoryCounterStore(data);
+  const store = { ...memory, write: memory.write.bind(memory) };
+  let delta = 1;
+  const bump = counter(store, async (ctx) => ctx.snapshot(data.version, {}), (_input, ctx) => {
+    data.n += 1;
+    data.version += delta;
+    return ctx;
+  }, {}, async () => data.version);
+  assert.equal((await bump('u1', 5)).stateVersion, 6);
+
+  delta = -1;
+  const eventId = newId();
+  await assert.rejects(bump('u1', 6, eventId), { code: 'LUXEL-S049' });
+  assert.deepEqual(data, { n: 1, version: 6 });
+
+  delta = 1;
+  const retried = await bump('u1', 6, eventId);
+  assert.deepEqual([retried.ok, retried.stateVersion, retried.replayed, data.n], [true, 7, false, 2]);
+
+  delete store.rollsBackOnThrow;
+  await assert.rejects(bump('u1', 7), { code: 'LUXEL-S047', capability: 'rollsBackOnThrow' });
+  assert.deepEqual(data, { n: 2, version: 7 });
+  assert.equal(memory.claims.size, 2);
+});
+
+test('P4 M2 r3 (PostgreSQL store): mixed views require the store to declare rollback at startup', () => {
+  const store = createPgEventStore({ connectionString: DATABASE_URL, views: { counter: { idempotencyTable: 'luxel_event_idempotency' } } });
+  const make = (eventStore) => counter(eventStore, async (ctx) => ctx.snapshot(5, {}), (_input, ctx) => ctx, {}, async () => 5);
+  assert.throws(() => make({ ...store, rollsBackOnThrow: undefined }), { code: 'LUXEL-S047', capability: 'rollsBackOnThrow' });
+  assert.doesNotThrow(() => make(store));
+});
+
+test('P4 M2 (PostgreSQL): either mixed-view write rolls back its rows and releases its event id if the load version fails to advance', async () => {
+  await withDb('CREATE TABLE counter (n int NOT NULL, version bigint NOT NULL); INSERT INTO counter VALUES (0, 5)', async (db, store) => {
+    const loadVersion = async (tx) => (await tx.query('SELECT version::int AS version FROM counter')).rows[0].version;
+    let delta = 0;
+    const bump = counter(store, async (ctx) => ctx.snapshot(await loadVersion(ctx.tx), {}), async (_input, ctx) => {
+      await ctx.tx.query('UPDATE counter SET n = n + 1, version = version + $1', [delta]);
+      return ctx;
+    }, {}, async ({ tx }) => (await tx.query('SELECT version::int AS version FROM counter FOR UPDATE')).rows[0].version);
+    const row = async () => (await db.query('SELECT n, version::int AS version FROM counter')).rows[0];
+    const applied = async () => (await db.query('SELECT version::int AS version FROM luxel_scope_applied')).rows;
+    const claims = async () => (await db.query('SELECT idempotency_key FROM luxel_event_idempotency')).rows.map((claim) => claim.idempotency_key).sort();
+    const accepted = [];
+
+    for (const [refuse, retry, seen, nonRaisingDelta] of [[bump, bump.set, 5, 0], [bump.set, bump, 6, -1]]) {
+      const eventId = newId();
+      delta = nonRaisingDelta;
+      await assert.rejects(refuse('u1', seen, eventId), { code: 'LUXEL-S049' });
+      assert.deepEqual(await row(), { n: accepted.length, version: seen });
+      assert.deepEqual(await applied(), seen === 5 ? [] : [{ version: 5 }]);
+      assert.deepEqual(await claims(), accepted);
+
+      delta = 1;
+      const answer = await retry('u1', seen, eventId);
+      accepted.push(eventId);
+      assert.deepEqual([answer.ok, answer.stateVersion, answer.replayed], [true, seen + 1, false]);
+      assert.deepEqual(await row(), { n: accepted.length, version: seen + 1 });
+      assert.deepEqual(await applied(), [{ version: seen }]);
+      assert.deepEqual(await claims(), [...accepted].sort());
+    }
+  });
 });
 
 test('P4 r4 major 3 (a static view, memory store): an applied write does not move its version: the same in the answer, a reload and a new factory on that store (a restart)', async () => {

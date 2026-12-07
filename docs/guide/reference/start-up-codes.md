@@ -19,7 +19,7 @@ framework knows, and counts. A value outside its set is omitted, whatever it loo
 | Parameter | Value |
 |---|---|
 | `var` | One of luxel-host's environment variables (`LUXEL_ENV`, `LUXEL_HOSTS`, …) |
-| `binding` | An export of the bindings module: `sessionStore`, `rateLimiter`, `loadRateLimiter`, `publicRateLimiter`, `replayGuard`, `revocations`, `identityPrincipal`, `resolveSession`, `startSession` |
+| `binding` | An export of the bindings module: `sessionStore`, `rateLimiter`, `loadRateLimiter`, `publicRateLimiter`, `replayGuard`, `revocations`, `identityPrincipal`, `resolveSession`, `startSession`, `views` |
 | `module` | A framework runtime module: `core`, `collection`, `forms`, `numeric`, `canvas`, `bridge`, `dynamic`, `poll`, `styles` (any other key of a runtime manifest is omitted) |
 | `store` | A session store's kind: `memory`, `postgres`, `delegated`, `bindings`, or `custom` for any other |
 | `operation` | `resolveLocked` |
@@ -121,7 +121,9 @@ slot template or map, a link, a renderer or capability the runtime does not prov
 
 ### LUXEL-S030 (bindings-invalid)
 
-No parameters. The bindings or events module failed to load, or the handlers do not fit the compiled contract.
+With `binding=views`, the bindings' `views` export must be an iterable array of view adapters. Omit the export
+when the bindings supply no adapters. Without parameters, the bindings or events module failed to load, or the
+handlers do not fit the compiled contract.
 
 ### LUXEL-S034 (view-undeclared)
 
@@ -166,9 +168,10 @@ declared bounds.
 
 ### LUXEL-S047 (event-store-no-lock-scope)
 
-No parameters. The event store cannot hold the lock scope needed by a view with a write event. Use a bundled store
-or implement `lockScope(tx, scope)`, list the required scope in `lockScopes`, and implement
-`discardEffects(tx, work)` and `appliedVersion(tx, scope, version?)`. See the
+No parameters. The event store lacks a capability required by a view's writes. Use a bundled store or implement
+`lockScope(tx, scope)`, list the required scope in `lockScopes`, and implement `discardEffects(tx, work)` and
+`appliedVersion(tx, scope, version?)`. A store for a view with writes both with and without `lock` must also
+guarantee rollback when its write callback throws and declare `rollsBackOnThrow: true`. See the
 [EventStore contract](../server.md#the-eventstore-contract).
 
 ### LUXEL-S048 (write-without-lock-scope)
@@ -242,7 +245,8 @@ Parameters: `cause` when the failure carried a framework code; `ref`. A failure 
 
 ### Request-time LUXEL-S049 (version-not-advanced)
 
-In a view with writes both with and without `lock`, a subsequent write is refused before its handler runs if the
-view's load still reports a version at or below the last applied version. Raise the version returned by the load
-in every write, or configure all writes in the view to use `lock` or all to omit it. See the
-[beta.1 upgrade guide](../upgrading-0.2.0-beta.1.md).
+In a view with writes both with and without `lock`, each write must raise the version returned by the load.
+If the version stayed the same or fell after the handler, the framework throws inside the write transaction.
+The store rolls back the write and its event ID claim. A load version at or below a previously applied version
+is also refused before the handler.
+See the [beta.1 upgrade guide](../upgrading-0.2.0-beta.1.md).

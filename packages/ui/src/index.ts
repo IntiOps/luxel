@@ -84,6 +84,8 @@ export interface ViewProps {
   /** Root element (default "main"). */
   as?: ContainerTag;
   className?: ClassName;
+  /** CSS custom identifier, unique on each page. Used when luxel.config enables transitions. */
+  transitionName?: string;
   /** Overrides the project's runtime messages (luxel.config.ts) for this view. */
   messages?: RuntimeMessages;
   children?: LuxelNode;
@@ -93,6 +95,8 @@ export interface StackProps {
   /** Element to render (default "div"). `as="form"` groups the <Field>s an <Action> sends. */
   as?: ContainerTag;
   className?: ClassName;
+  /** CSS custom identifier, unique on each page. Used when luxel.config enables transitions. */
+  transitionName?: string;
   children?: LuxelNode;
 }
 
@@ -422,9 +426,9 @@ export const Bar: Component<BarProps> = component('Bar');
 
 /** The props each component accepts (the compiler reports any other one). */
 export const COMPONENT_PROPS: Readonly<Record<string, readonly string[]>> = {
-  View: ['title', 'dataClass', 'version', 'trustDomain', 'as', 'className', 'messages', 'children'],
-  Stack: ['as', 'className', 'children'],
-  Row: ['as', 'className', 'children'],
+  View: ['title', 'dataClass', 'version', 'trustDomain', 'as', 'className', 'transitionName', 'messages', 'children'],
+  Stack: ['as', 'className', 'transitionName', 'children'],
+  Row: ['as', 'className', 'transitionName', 'children'],
   Text: ['id', 'bind', 'as', 'className', 'label', 'labelClassName', 'children', 'state', 'stateClasses'],
   Field: ['name', 'for', 'label', 'type', 'placeholder', 'autoComplete', 'maxLength', 'required', 'className', 'labelClassName', 'min', 'max'],
   Action: ['id', 'event', 'status', 'busyLabel', 'onSuccess', 'fields', 'param', 'className', 'busyClassName', 'poll', 'children'],

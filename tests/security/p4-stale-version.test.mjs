@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 import { startHost } from '@luxel-framework/gateway';
 import { PROTOCOL_VERSION } from '@luxel-framework/protocol';
 import { createAdapterFactory, createMemoryEventStore, defineEvent, defineLoad, eventRef, viewRef } from '@luxel-framework/server';
@@ -21,24 +21,24 @@ import { templateApp } from '../helpers/template-app.mjs';
 const ENV = { LUXEL_GATEWAY_LOG: process.env.LUXEL_GATEWAY_LOG, LUXEL_VIEW_KEYS: process.env.LUXEL_VIEW_KEYS };
 const META = { 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty' };
 let app;
-let host;
 let origin;
 
-before(async () => {
+async function startTemplate(t) {
+  let host;
+  t.after(async () => {
+    await host?.close();
+    app?.remove();
+    for (const [k, v] of Object.entries(ENV)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  });
   process.env.LUXEL_GATEWAY_LOG = '0';
   process.env.LUXEL_VIEW_KEYS = `p4:${Buffer.alloc(32, 44).toString('base64')}`;
   app = templateApp();
   host = await startHost(join(app.dir, 'luxel.config.json'), 0, '127.0.0.1');
   origin = `http://127.0.0.1:${host.port}`;
-});
-after(async () => {
-  await host?.close();
-  app?.remove();
-  for (const [k, v] of Object.entries(ENV)) {
-    if (v === undefined) delete process.env[k];
-    else process.env[k] = v;
-  }
-});
+}
 
 const manifestOf = (view) => JSON.parse(readFileSync(join(app.dir, 'manifests', `${view}.json`), 'utf8'));
 const eventIndex = (view, name) => manifestOf(view).events.findIndex((e) => e.event === name);
@@ -79,7 +79,8 @@ const summary = async (cookie) => {
   return /(\d+) contacts? · page/.exec(await res.text())?.[1] ?? '0';
 };
 
-test('P4 (template over HTTP): a write with a stale stateVersion is refused with STATE_CONFLICT (409, refresh, the current version) and changes nothing; a read with it is answered', async () => {
+test('P4 (template over HTTP): a write with a stale stateVersion is refused with STATE_CONFLICT (409, refresh, the current version) and changes nothing; a read with it is answered', async (t) => {
+  await startTemplate(t);
   const cookie = await signIn();
   const seen = (await stateOf('contacts', cookie)).stateVersion;
   const firstId = newId();
@@ -126,8 +127,12 @@ test('P4 (template over HTTP): a write with a stale stateVersion is refused with
 const SESSION = { id: 's1', userId: 'u1', csrfToken: 'c'.repeat(43), roles: ['user'] };
 
 /** A view whose load reads a counter and its version; `bump` writes without `lock`, `look` is a read, `locked` has `lock`. */
-function counterApp({ store = createMemoryEventStore(), delay = 0, setsVersion = true } = {}) {
+function counterApp({ store, delay = 0, setsVersion = true } = {}) {
   const data = { n: 0, version: 3, runs: 0 };
+  store ??= createMemoryEventStore({ snapshot: () => {
+    const before = { ...data };
+    return () => Object.assign(data, before);
+  } });
   const contract = {
     counter: {
       zones: {},

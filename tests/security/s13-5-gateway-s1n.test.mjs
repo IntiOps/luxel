@@ -77,11 +77,11 @@ function fakePg() {
         }
         // ADR-065 §24 (M-OPEN): the tenth value is the deadline of a provisional open (null: an ordinary session).
         // 0.2.0-beta.1 (B4): the twelfth value is its purge deadline (null: an ordinary session).
-        const [hash, userId, roles, displayName, createdAt, expiresAt, replaced, identityKey, condition, pendingUntil, , pendingPurgeAt] = values;
+        const [hash, userId, roles, displayName, createdAt, expiresAt, replaced, identityKey, condition, pendingUntil, , pendingPurgeAt, sealedUntil] = values;
         if (replaced) sessions.delete(replaced);
         if (condition !== null && condition !== undefined && String(counters.get(userId)?.epoch) !== String(condition)) return { rows: [], rowCount: 0 };
         if (sessions.has(hash)) throw Object.assign(new Error('duplicate key value violates unique constraint'), { code: '23505' });
-        sessions.set(hash, { id_hash: hash, user_id: userId, roles, display_name: displayName, created_at: createdAt, expires_at: expiresAt, identity_key: identityKey, abandoned: false, pending_until: pendingUntil ?? null, pending_purge_at: pendingPurgeAt ?? null });
+        sessions.set(hash, { id_hash: hash, user_id: userId, roles, display_name: displayName, created_at: createdAt, expires_at: expiresAt, identity_key: identityKey, abandoned: false, pending_until: pendingUntil ?? null, pending_purge_at: pendingPurgeAt ?? null, sealed_until: sealedUntil ?? null });
         return { rows: [], rowCount: 1 };
       }
       if (/^INSERT INTO \S+ \(id_hash, user_id, roles, display_name, created_at, expires_at, identity_key, abandoned\) VALUES/.test(sql)) {
@@ -89,12 +89,15 @@ function fakePg() {
         return { rows: [], rowCount: 1 };
       }
       if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2( AND NOT abandoned)?( AND (\(pending_until IS NULL OR pending_until > \$2\) AND \(sealed_until IS NULL OR sealed_until > \$2\)|pending_until IS NULL AND sealed_until IS NULL))?$/.test(sql)) {
-        // ADR-065 §24 (M-OPEN): a provisional session is live until its deadline. S1u: the ordinary read (the
-        // statement that ends in "pending_until IS NULL") never returns a provisional row; only its own request reads it.
+        // Only the opening request can read a provisional or sealed session before its deadline (ADR-065 §24, §26).
         const row = sessions.get(values[0]);
         const provisional = row && row.pending_until !== null && row.pending_until !== undefined;
+        const sealed = row && row.sealed_until !== null && row.sealed_until !== undefined;
         const ordinary = / AND pending_until IS NULL AND sealed_until IS NULL$/.test(sql);
-        const live = row && Number(row.expires_at) > Number(values[1]) && (!/NOT abandoned/.test(sql) || !row.abandoned) && (!provisional || (!ordinary && Number(row.pending_until) > Number(values[1])));
+        const at = Number(values[1]);
+        const live = row && Number(row.expires_at) > at && (!/NOT abandoned/.test(sql) || !row.abandoned)
+          && (!provisional || (!ordinary && Number(row.pending_until) > at))
+          && (!sealed || (!ordinary && Number(row.sealed_until) > at));
         return live ? { rows: [row], rowCount: 1 } : { rows: [], rowCount: 0 };
       }
       if (/^DELETE FROM \S+ WHERE user_id = \$1$/.test(sql)) {
@@ -131,6 +134,21 @@ function fakePg() {
   return { pool, sessions, counters, hold };
 }
 
+
+test('B3 fake pool: only the opener reads a confirmed sealed session before its deadline', async () => {
+  const pg = fakePg();
+  let now = 1_900_000_000_000;
+  const pendingUntil = now + 1_000;
+  const store = createPgSessionStore({ pool: pg.pool, now: () => now });
+  const { id } = await store.createAnonymous({ pendingUntil, sealed: true });
+  const [row] = pg.sessions.values();
+  row.pending_until = null; // The session's confirmation cleared the provisional deadline.
+  assert.equal(await store.resolve(id), null, 'the ordinary read excludes the sealed session');
+  assert.equal(row.sealed_until, pendingUntil, 'the insert retained the seal deadline');
+  assert.ok(await store.resolve(id, { provisional: true }), 'the opener can still read it');
+  now = pendingUntil;
+  assert.equal(await store.resolve(id, { provisional: true }), null, 'the opener sees nothing at the seal deadline');
+});
 
 test('S1n blocker 1 (PostgreSQL statements): with anonymousMs > authenticatedMs, a tombstone survives a purge after authenticatedMs, and a visitor open sent before the abandon that lands then is refused; control: an open that lands after the longest lifetime is already expired', async () => {
   const clock = { now: T0 };

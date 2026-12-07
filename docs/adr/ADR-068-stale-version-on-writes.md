@@ -65,8 +65,9 @@ checked under an EXPLICIT lock scope; without a scope or a version it is refused
     decision 26). Not a rollback of the write: the refusal is still stored.
 19. **Every applied write moves the version** (second review, blocker: under the view-wide lock two writes at one
     version both passed when the load's version stayed fixed; a plain-state load is version 0). The store keeps,
-    per lock scope, the version its last write was applied at: `appliedVersion(tx, scope)` reads it; with
-    `version`, it records it in the write's transaction, when the handler returns its changes (not a `ctx.reject`).
+    per lock scope, the version its last write was applied at. `appliedVersion(tx, scope)` reads it. The framework
+    records it with `appliedVersion(tx, scope, version)` in the write's transaction after the handler returns
+    changes and the write passes its version checks.
     In a view none of whose writes declares `lock`, the framework moves the version. Each load uses the higher of
     its own version and the recorded version's successor. The successor is capped at `Number.MAX_SAFE_INTEGER`.
     When a write applies, another sent at the same version gets `STATE_CONFLICT` at the moved version. The view
@@ -77,22 +78,29 @@ checked under an EXPLICIT lock scope; without a scope or a version it is refused
     `discardEffects` started, and a stale 409 committed the check's load). A store that holds a scope without either
     is `LUXEL-S047` at creation and inside the write, `capability` naming it. Both loads run for a write's version
     (the check, the answer's) go through `discardEffects`.
-21. **The load after the handler cannot fail an applied write** (major: on the memory store a load that threw after
-    the handler failed the event with nothing kept under its id, so a retry ran the handler again). That load only
-    tells the page its new version: if it throws, the answer carries the version the framework moved to. The
-    C14 load stays a refusal by design.
+21. **A version load after the handler has a fallback when the framework sets the version.** If the load used
+    for the answer throws, the answer carries the version the framework moved to or, for a static view, the
+    version it checked. A C14 load failure still refuses the write. A mixed view requires a successful load
+    after the handler to verify the advance (decision 23).
 22. **The version first, then the data** (fourth review, blocker: the load read its data, then `appliedVersion`; a
     write committing in between gave old data under the new version, and the next write passed). Every load (the
     page, the state read, the check, the answer) reads the recorded version BEFORE the app's load runs (its data
     and own version are one statement or snapshot, Sprint 7), so it is never newer than the data. New data under
     an old version is only a `STATE_CONFLICT` and a reload.
-23. **A view with writes with and without `lock`** (blocker: `bump` at 5 without `lock`, then `set` at 5 with it,
-    were both applied). Its version is the app's and is not moved (a page above the rows' sequence would pass a
-    stale `'not-newer'` write). EVERY write of such a view, after its `lock` if it has one, is also compared with
-    the view's load (equal), is refused before its handler if that version is not ABOVE the recorded one
-    (`VersionNotAdvancedError`, `LUXEL-S049`: a server error, nothing stored or run), and records it (the load's
-    version, never the client's). One version takes one write, with `lock` or not, in either order: every write
-    of such a view must raise the version its load gives.
+23. **A non-static view with writes with and without `lock`.** The app controls the view's version. After the
+    event's `lock` where declared, the write must match the view's loaded version. If that version is at or below
+    the last applied version, the framework throws `LUXEL-S049` before the handler runs. After the handler returns
+    changes, the framework loads the version again in the
+    same transaction under the same scope lock. If the version is at or below the one loaded before the handler,
+    the framework throws `VersionNotAdvancedError` (`LUXEL-S049`) inside the store's write callback. The store rolls
+    back the write, including the event ID claim and application state, so a later write can still use that
+    version. A mixed view requires an event store that declares `rollsBackOnThrow: true`. The adapter refuses
+    startup and writes with `LUXEL-S047` when that declaration is missing. Wrappers that preserve rollback must
+    pass on the declaration. PostgreSQL rolls back the transaction. The memory store declares this capability
+    when given `snapshot`, a callback that captures the app's mutable state and returns a function that restores
+    it. The store restores the snapshot before releasing a failed write's queue slot and also snapshots and
+    restores around each version load. If the version rose, the framework records the version loaded before the
+    handler and returns the new version in the answer.
 24. **A static view's version is not moved** (major: a write on a signed static form raised it, the page filled at
     the next start was not the build's, and production refused to start). A static page is the same for everyone
     (ADR-046): no write changes what it shows, so none is stale against it. Its writes are compared with its load
@@ -105,8 +113,9 @@ checked under an EXPLICIT lock scope; without a scope or a version it is refused
     with `SELECT ... FOR UPDATE` or `SELECT ... FOR SHARE` fails the write with a server error and rolls back
     the transaction. This applies to every write checked against the view's load, including mixed and static
     views. A view whose load needs these operations can give every write a `lock` to skip the check load.
-    PostgreSQL allows session-level advisory locks and temporary sequence values in this check, and it cannot
-    undo them or effects outside the database.
+    PostgreSQL exempts temporary tables from its READ ONLY check and permits advancing temporary sequences.
+    It also allows session-level advisory locks and cannot undo those locks, sequence advances, or effects
+    outside the database.
 
 ## Consequences
 

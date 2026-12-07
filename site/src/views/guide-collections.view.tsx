@@ -180,9 +180,9 @@ export default function GuideCollections() {
           <Text id="t-85" as="p">{"The page's list is corrected when it next reads the state. A page over its bound is not refused in the browser: the browser applies what the server answers and decides nothing. See GAPS.md."}</Text>
           <Text id="t-86" as="p">{"Answer every change you make to a list (or use ctx.sync), because the page applies only what the answer says."}</Text>
           <Stack as="p">
-            <Text id="t-87" as="span">{"An adapter written by hand has no transaction the framework knows. After an answer of that kind the gateway calls the adapter's load and applies the same two checks to its state (always: the gateway skips this only for the adapters "}</Text>
-            <Text id="t-88" as="span">{"@luxel-framework/server built itself, which it knows by a registry of its own, countsInsertsItself(adapter); nothing an adapter object says about itself changes that); a refused answer is HTTP 500 with the log line, but what the adapter "}</Text>
-            <Text id="t-89" as="span">{"wrote stays written, as with any other invalid answer it gives: every later load is refused until the data is corrected. The adapter's author keeps a list within its bound before writing."}</Text>
+            <Text id="t-87" as="span">{"For every adapter exported through bindings.views, an insert into a collection of unknown size triggers a load after the adapter returns, including when the adapter returns a saved answer on replay. The gateway checks the resulting "}</Text>
+            <Text id="t-88" as="span">{"collection's keys and bound. A refused answer returns HTTP 500 and the gateway logs the error. Any committed write stays in place, and later loads of an over-bound collection are refused until the data is corrected. A hand-written adapter "}</Text>
+            <Text id="t-89" as="span">{"should enforce the bound before it commits. Adapters the host builds directly from event and load definitions use the in-transaction check described above."}</Text>
           </Stack>
           <Stack as="p">
             <Text id="t-90" as="span">{"The functions are exported by @luxel-framework/server for an adapter written by hand that wants to check before it writes: rowsHeld (the rows an event carried), stepsWithinBounds, answerMatchesState (which throws a CollectionAnswerError for "}</Text>

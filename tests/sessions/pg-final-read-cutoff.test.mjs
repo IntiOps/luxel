@@ -1,13 +1,9 @@
 // 0.2.0-beta.1, gate item B3 (GAPS row "S13.5, E4 x E6 review r3"; ADR-065 §13 bounds table), on a real PostgreSQL:
-// the response gate's final read (after the confirmation, before the head of the response that delivers the cookie)
-// runs the store's row-locking UPDATE of `unused_until`. When another connection holds that row (here: SELECT ... FOR
-// UPDATE in an open transaction) across the session's delivery cutoff, luxel-host answers the generic 503 within the
-// bounded undo (by the cutoff plus the clock margin, the bound of the abandon that the same lock holds), with no
-// cookie, and the waiting UPDATE is cancelled by the database at the cutoff (statement_timeout of what was left of the
-// delivery time): it does not hold its connection until the lock is released. Once released, the undo's abandon lands
-// and the session is a tombstone; the stalled read's answer changes nothing. Fix round 3 (ADR-065 §26): the session is
-// SEALED from its open until the response that delivers it is decided, so at every 503 it is unusable for every reader
-// whatever became of the abandon; the statement the lock holds is then the unseal (the final read only reads).
+// The response gate's final read of a sealed session is a plain SELECT. Another connection's SELECT ... FOR UPDATE
+// blocks the subsequent unseal. PostgreSQL cancels the unseal with statement_timeout, so it answers false and
+// luxel-host answers the generic 503 with no cookie within the bounded undo (the cutoff plus the clock margin).
+// The seal makes the session unusable for every reader at the 503. When the lock is released, the undo's abandon
+// lands and the session becomes a tombstone.
 // Controls: no lock, and a lock released before the cutoff, deliver the session (200 with its cookie). Store level:
 // resolve given `timeoutMs` on a locked row is cancelled at that bound; without it, it waits for the lock (unchanged).
 //
@@ -196,15 +192,19 @@ async function usability(id) {
   return { usable, seen };
 }
 
-test('B3 (PostgreSQL): a final read held by a row lock across the delivery cutoff is the 503 within the bounded undo, with no cookie; its UPDATE is cancelled at the cutoff (no connection held); at the 503 the session is already unusable for every reader, and stays so once the lock is released', async () => {
+test('B3 (PostgreSQL): a row lock cancels the unseal by the delivery cutoff, so it answers false and the gate sends 503 within the bounded undo, with no cookie; the sealed session stays unusable', async () => {
   let lock = null;
   let idHash = null;
   let releaseTimer;
+  const cancelled = [];
   afterConfirm = async (values) => {
     idHash = values[0];
     lock = await lockRow(idHash);
     // Whatever happens, the lock goes once well past the cutoff plus the margin (an old build waits for it).
     releaseTimer = setTimeout(() => void lock.release(), HOLD_MS);
+  };
+  faultyHost.state.onError = (sql, error) => {
+    if (error.code === '57014') cancelled.push(sql.split(' WHERE ')[0]);
   };
   try {
     const page = await send(origin, '/dom/contacts', { headers: { ...NAV, Authorization: `Bearer ${token('b3-held')}` } });
@@ -216,15 +216,16 @@ test('B3 (PostgreSQL): a final read held by a row lock across the delivery cutof
     // The bound: the cutoff, plus the clock margin of the undo (its abandon waits for the same lock), plus slack.
     const took = endAt - openedAt;
     assert.ok(took <= DELIVERY_MS + MARGIN_MS + TOLERANCE_MS, `answered within the cutoff plus the undo's margin (${took} ms after the open; bound ${DELIVERY_MS + MARGIN_MS} ms), not when the lock went (${HOLD_MS} ms)`);
-    // The final read's UPDATE no longer waits for the lock: the database cancelled it at the cutoff.
-    assert.equal(await running(`UPDATE ${TABLE} SET unused_until = NULL%`), 0, 'the final read\'s UPDATE is not left waiting for the lock');
-    assert.equal(await running(`UPDATE ${TABLE} SET sealed_until = NULL%`), 0, 'nor is the unseal: the database cancelled it at the cutoff');
+    // The final SELECT can read the locked row. PostgreSQL cancels the subsequent unseal, which answers false.
+    assert.deepEqual(cancelled, [`UPDATE ${TABLE} SET sealed_until = NULL, unused_until = NULL`], 'PostgreSQL cancelled the unseal statement');
+    assert.equal(await running(`UPDATE ${TABLE} SET sealed_until = NULL%`), 0, 'the cancelled unseal is no longer waiting for the lock');
     assert.notEqual((await rowOf(idHash)).sealed_until, null, 'the session was never unsealed');
     // The session is still sealed and past its deadline although the row is locked and the undo's abandon waits for
     // that lock: no reader of any node can use it.
     const atRefusal = await usability(openedIds.at(-1));
     assert.equal(atRefusal.usable, false, `at the 503, with the row still locked, no reader can use the session: ${JSON.stringify(atRefusal.seen)}`);
   } finally {
+    faultyHost.state.onError = null;
     clearTimeout(releaseTimer);
     await lock?.release();
   }
@@ -304,14 +305,21 @@ test('B3 (PostgreSQL store): resolve given timeoutMs on a row another transactio
  * checked-out connection and how it is released (`release(error)` destroys a node-postgres connection).
  */
 function faultyPool() {
-  const state = { armed: false, delayMs: 0, stallMs: 0, lose: null, onLost: null, sent: [], releases: [] };
+  const state = { armed: false, delayMs: 0, stallMs: 0, lose: null, onLost: null, onError: null, sent: [], releases: [] };
   const lost = (text) => state.armed && state.lose?.(text.replace(/\s+/g, ' ').trim());
   /** Fix round 3: while `stallMs` is set, every statement and every checkout of this pool is held back that long. */
   const stalled = async () => {
     if (state.armed && state.stallMs > 0) await sleep(state.stallMs);
   };
   const run = (target, text, values) => {
-    const answer = values === undefined ? target.query(text) : target.query(text, values);
+    let answer = values === undefined ? target.query(text) : target.query(text, values);
+    const onError = state.onError;
+    if (onError) {
+      answer = answer.catch((error) => {
+        onError(text, error);
+        throw error;
+      });
+    }
     if (!lost(text)) return answer;
     answer.catch(() => {});
     state.onLost?.(answer, text);
