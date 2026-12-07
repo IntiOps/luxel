@@ -100,8 +100,8 @@ export default function GuideSecurity() {
         <Stack as="ul" className="list">
           <Text id="t-56" as="li">{"A write claims its event id in the same transaction as its effect: a retried or duplicated event gets the stored answer, never a second effect."}</Text>
           <Stack as="li">
-            <Text id="t-57" as="span">{"Every write is compared with the current version in its transaction, under the lock scope its view declares (lockScope, required since 0.2.0-beta.1, ADR-068), and every applied write moves that version: a write sent at any other is refused "}</Text>
-            <Text id="t-58" as="span">{"with STATE_CONFLICT. A read is never refused for its version."}</Text>
+            <Text id="t-57" as="span">{"Every write is compared with the current version in its transaction, under the lock scope its view declares (lockScope, required since 0.2.0-beta.1, ADR-068), and a write moves that version (unless every write has a lock, where the app's "}</Text>
+            <Text id="t-58" as="span">{"locked rows decide): a write sent at any other is refused with STATE_CONFLICT. A read is never refused for its version."}</Text>
           </Stack>
         </Stack>
         <Text id="t-59" as="h2" className="h2">{"A closed grammar: no HTML travels"}</Text>
@@ -194,7 +194,7 @@ export default function GuideSecurity() {
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-105" as="p">{"On JSON answers: X-Content-Type-Options: nosniff, Cache-Control: no-store, Cross-Origin-Resource-Policy: same-origin."}</Text>
+        <Text id="t-105" as="p">{"On state and event JSON answers: X-Content-Type-Options: nosniff, Cache-Control: no-store, Cross-Origin-Resource-Policy: same-origin."}</Text>
         <Text id="t-106" as="p">{"The session cookie is HttpOnly, Secure, SameSite=Strict, with the __Host- prefix."}</Text>
         <Stack as="p">
           <Text id="t-107" as="span">{"Together these cover the 10 items of the common list the project measures against (CSP, Trusted Types, COOP, CORP, nosniff, frame-ancestors, Referrer-Policy, and the cookie's HttpOnly, Secure and SameSite). luxel-host does not send "}</Text>
@@ -203,72 +203,76 @@ export default function GuideSecurity() {
         <Text id="t-109" as="h2" className="h2">{"Caching"}</Text>
         <Stack as="ul" className="list">
           <Text id="t-110" as="li">{"Filled pages and state answers are private: Cache-Control: no-store, Vary: Cookie."}</Text>
-          <Text id="t-111" as="li">{"Templates, slot maps, manifests, CSS and runtime modules are public, hashed and immutable."}</Text>
-          <Text id="t-112" as="li">{"A static public view is Cache-Control: public, no-cache with an ETag: it holds no user data."}</Text>
-          <Text id="t-113" as="li">{"No user data is kept in browser storage (localStorage, sessionStorage, IndexedDB, Cache Storage)."}</Text>
+          <Text id="t-111" as="li">{"Templates, slot maps, CSS and runtime modules are public, hashed and immutable."}</Text>
+          <Stack as="li">
+            <Text id="t-112" as="span">{"All manifests use Cache-Control: private, no-cache with an ETag. A browser must revalidate its copy before reuse. Session-owned surface manifests check ownership before revalidation. See manifest caching and the shared-cache purge on "}</Text>
+            <Text id="t-113" as="span">{"upgrade."}</Text>
+          </Stack>
+          <Text id="t-114" as="li">{"A static public page holds no user data and uses Cache-Control: public, no-cache with an ETag."}</Text>
+          <Text id="t-115" as="li">{"No user data is kept in browser storage (localStorage, sessionStorage, IndexedDB, Cache Storage)."}</Text>
         </Stack>
-        <Text id="t-114" as="h2" className="h2">{"Logs"}</Text>
-        <Text id="t-115" as="p">{"One JSON line per request. Logs never carry a view token, a CSRF token, a session id, a cookie or a body. A session appears as a prefix of a hash of it."}</Text>
-        <Text id="t-116" as="h2" className="h2">{"Start-up refusals"}</Text>
+        <Text id="t-116" as="h2" className="h2">{"Logs"}</Text>
+        <Text id="t-117" as="p">{"One JSON line per request. Logs never carry a view token, a CSRF token, a session id, a cookie or a body. A session appears as a prefix of a hash of it."}</Text>
+        <Text id="t-118" as="h2" className="h2">{"Start-up refusals"}</Text>
         <Stack as="p">
-          <Text id="t-117" as="span">{"With LUXEL_ENV=production, luxel-host refuses to start (exit 1, a reason that names no value) when LUXEL_VIEW_KEYS is missing or a key is malformed or shorter than 32 bytes, when LUXEL_NODES is above 1 without shared stores, when the "}</Text>
-          <Text id="t-118" as="span">{"configuration is invalid, or when LUXEL_STREAM is set. luxel dev refuses to run at all with LUXEL_ENV=production."}</Text>
+          <Text id="t-119" as="span">{"With LUXEL_ENV=production, luxel-host refuses to start (exit 1, a reason that names no value) when LUXEL_VIEW_KEYS is missing or a key is malformed or shorter than 32 bytes, when LUXEL_NODES is above 1 without shared stores, when the "}</Text>
+          <Text id="t-120" as="span">{"configuration is invalid, or when LUXEL_STREAM is set. luxel dev refuses to run at all with LUXEL_ENV=production."}</Text>
         </Stack>
-        <Text id="t-119" as="h2" className="h2">{"luxel check policies"}</Text>
-        <Text id="t-120" as="p">{"npm run build runs luxel check, which proves these from the build:"}</Text>
+        <Text id="t-121" as="h2" className="h2">{"luxel check policies"}</Text>
+        <Text id="t-122" as="p">{"npm run build runs luxel check, which proves these from the build:"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-121" as="th">{"Policy"}</Text>
-              <Text id="t-122" as="th">{"What it checks"}</Text>
-              <Text id="t-123" as="th">{"Code"}</Text>
+              <Text id="t-123" as="th">{"Policy"}</Text>
+              <Text id="t-124" as="th">{"What it checks"}</Text>
+              <Text id="t-125" as="th">{"Code"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-124" as="td">{"asef"}</Text>
-              <Text id="t-125" as="td">{"No app-specific executable code is published"}</Text>
-              <Text id="t-126" as="td">{"LUXEL-E031"}</Text>
+              <Text id="t-126" as="td">{"asef"}</Text>
+              <Text id="t-127" as="td">{"No app-specific executable code is published"}</Text>
+              <Text id="t-128" as="td">{"LUXEL-E031"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-127" as="td">{"jsBudgetKiB"}</Text>
-              <Text id="t-128" as="td">{"Executable JavaScript per page (Brotli)"}</Text>
-              <Text id="t-129" as="td">{"LUXEL-E030"}</Text>
+              <Text id="t-129" as="td">{"jsBudgetKiB"}</Text>
+              <Text id="t-130" as="td">{"Executable JavaScript per page (Brotli)"}</Text>
+              <Text id="t-131" as="td">{"LUXEL-E030"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-130" as="td">{"maxCollectionItems, pageSize, maxRows, maxOptions"}</Text>
-              <Text id="t-131" as="td">{"Bounds of lists, pages, rows, options. A collection declared page: false, maxItems: n in the contract is exempt from pageSize only, and the check lists it (Collections)"}</Text>
-              <Text id="t-132" as="td">{"E032, E048, E046, E047"}</Text>
+              <Text id="t-132" as="td">{"maxCollectionItems, pageSize, maxRows, maxOptions"}</Text>
+              <Text id="t-133" as="td">{"Bounds of lists, pages, rows, options. A collection declared page: false, maxItems: n in the contract is exempt from pageSize only, and the check lists it (Collections)"}</Text>
+              <Text id="t-134" as="td">{"E032, E048, E046, E047"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-133" as="td">{"maxPayloadBytes"}</Text>
-              <Text id="t-134" as="td">{"The largest event request a view can produce"}</Text>
-              <Text id="t-135" as="td">{"LUXEL-E033"}</Text>
+              <Text id="t-135" as="td">{"maxPayloadBytes"}</Text>
+              <Text id="t-136" as="td">{"The largest event request a view can produce"}</Text>
+              <Text id="t-137" as="td">{"LUXEL-E033"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-136" as="td">{"allowedEvents, allowedComponents"}</Text>
-              <Text id="t-137" as="td">{"What views may send and use (‹Logout> is Logout, a ‹Link> counts as Text)"}</Text>
-              <Text id="t-138" as="td">{"E034, E035"}</Text>
+              <Text id="t-138" as="td">{"allowedEvents, allowedComponents"}</Text>
+              <Text id="t-139" as="td">{"What views may send and use (‹Logout> is Logout, a ‹Link> counts as Text)"}</Text>
+              <Text id="t-140" as="td">{"E034, E035"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-139" as="td">{"exposure"}</Text>
-              <Text id="t-140" as="td">{"Secrets, internal host names, secret environment values, server-only names and state paths in public outputs"}</Text>
-              <Text id="t-141" as="td">{"E027, E036, E037, E038"}</Text>
+              <Text id="t-141" as="td">{"exposure"}</Text>
+              <Text id="t-142" as="td">{"Secrets, internal host names, secret environment values, server-only names and state paths in public outputs"}</Text>
+              <Text id="t-143" as="td">{"E027, E036, E037, E038"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-142" as="td">{"publicMaxDataClass"}</Text>
-              <Text id="t-143" as="td">{"The most sensitive data class a public view may show"}</Text>
-              <Text id="t-144" as="td">{"LUXEL-E039"}</Text>
+              <Text id="t-144" as="td">{"publicMaxDataClass"}</Text>
+              <Text id="t-145" as="td">{"The most sensitive data class a public view may show"}</Text>
+              <Text id="t-146" as="td">{"LUXEL-E039"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-145" as="p">{"initialTransferKiB and scalability need a measurement and are reported as NOT VERIFIABLE STATICALLY (LUXEL-W002)."}</Text>
-        <Text id="t-146" as="p">{"The exposure check finds the kinds of leak it knows. A clean report means \"no leaks of these kinds\", not \"no leaks\"."}</Text>
+        <Text id="t-147" as="p">{"initialTransferKiB and scalability need a measurement and are reported as NOT VERIFIABLE STATICALLY (LUXEL-W002)."}</Text>
+        <Text id="t-148" as="p">{"The exposure check finds the kinds of leak it knows. A clean report means \"no leaks of these kinds\", not \"no leaks\"."}</Text>
         <Stack as="p">
-          <Text id="t-147" as="span">{"Since 0.2.0-beta.1 the build (LUXEL-E027) and luxel check read each public output as written and with the escapes of its format decoded: CSS escapes and percent-encoding in a stylesheet (demo\\.heading is the name demo.heading), character "}</Text>
-          <Text id="t-148" as="span">{"references in a template or an SVG, JSON escapes in a manifest or a slot map. The build judges every state path of the contract, bound to a zone or not."}</Text>
+          <Text id="t-149" as="span">{"Since 0.2.0-beta.1 the build (LUXEL-E027) and luxel check read each public output as written and with the escapes of its format decoded: CSS escapes and percent-encoding in a stylesheet (demo\\.heading is the name demo.heading), character "}</Text>
+          <Text id="t-150" as="span">{"references in a template or an SVG, JSON escapes in a manifest or a slot map. The build judges every state path of the contract, bound to a zone or not."}</Text>
         </Stack>
-        <Text id="t-149" as="p">{"Not read (GAPS.md): a value in base64, a value split over several elements or tokens, a named character reference for a character outside ASCII, and the names the host writes into a page from luxel.config.json (asset file names, view ids)."}</Text>
+        <Text id="t-151" as="p">{"Not read (GAPS.md): a value in base64, a value split over several elements or tokens, a named character reference for a character outside ASCII, and the names the host writes into a page from luxel.config.json (asset file names, view ids)."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="guide-security-2" className="nav-link">{"Next: Security (part 2)"}</Link>
         </Stack>

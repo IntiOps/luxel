@@ -110,7 +110,7 @@ the scope gets the same answer as an id that does not exist. See
 - A write claims its event id in the same transaction as its effect: a retried or duplicated event gets
   the stored answer, never a second effect.
 - Every write is compared with the current version in its transaction, under the lock scope its view declares
-  (`lockScope`, required since 0.2.0-beta.1, ADR-068), and every applied write moves that version: a write sent at
+  (`lockScope`, required since 0.2.0-beta.1, ADR-068), and a write moves that version (unless every write has a `lock`, where the app's locked rows decide): a write sent at
   any other is refused with `STATE_CONFLICT`. A read is never refused for its version.
 
 ## A closed grammar: no HTML travels
@@ -194,7 +194,7 @@ On pages and static files:
 | `Cross-Origin-Opener-Policy` | `same-origin` |
 | `Cross-Origin-Resource-Policy` | `same-origin` |
 
-On JSON answers: `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`,
+On state and event JSON answers: `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`,
 `Cross-Origin-Resource-Policy: same-origin`.
 
 The session cookie is `HttpOnly`, `Secure`, `SameSite=Strict`, with the `__Host-` prefix.
@@ -206,8 +206,11 @@ SameSite). `luxel-host` does not send `Strict-Transport-Security`; set it at you
 ## Caching
 
 - Filled pages and state answers are private: `Cache-Control: no-store`, `Vary: Cookie`.
-- Templates, slot maps, manifests, CSS and runtime modules are public, hashed and immutable.
-- A static public view is `Cache-Control: public, no-cache` with an ETag: it holds no user data.
+- Templates, slot maps, CSS and runtime modules are public, hashed and immutable.
+- All manifests use `Cache-Control: private, no-cache` with an ETag. A browser must revalidate its
+  copy before reuse. Session-owned surface manifests check ownership before revalidation.
+  See [manifest caching and the shared-cache purge on upgrade](production.md#caching).
+- A static public page holds no user data and uses `Cache-Control: public, no-cache` with an ETag.
 - No user data is kept in browser storage (`localStorage`, `sessionStorage`, IndexedDB, Cache Storage).
 
 ## Logs

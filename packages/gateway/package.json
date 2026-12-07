@@ -1,6 +1,6 @@
 {
   "name": "@luxel-framework/gateway",
-  "version": "0.2.0-beta.1",
+  "version": "0.2.0-beta.2",
   "description": "Luxel gateway: VSA view state and the single business event endpoint (POST /_luxel/event) on node:http. Part of Luxel, a framework for CWP (Compiled Web Projection).",
   "keywords": [
     "luxel",

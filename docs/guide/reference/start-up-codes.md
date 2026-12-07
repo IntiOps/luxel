@@ -170,8 +170,8 @@ declared bounds.
 
 No parameters. The event store lacks a capability required by a view's writes. Use a bundled store or implement
 `lockScope(tx, scope)`, list the required scope in `lockScopes`, and implement `discardEffects(tx, work)` and
-`appliedVersion(tx, scope, version?)`. A store for a view with writes both with and without `lock` must also
-guarantee rollback when its write callback throws and declare `rollsBackOnThrow: true`. See the
+`appliedVersion(tx, scope, version?)`. A store for a non-static view that mixes writes with and without `lock`
+must also guarantee rollback when its write callback throws and declare `rollsBackOnThrow: true`. See the
 [EventStore contract](../server.md#the-eventstore-contract).
 
 ### LUXEL-S048 (write-without-lock-scope)
@@ -245,7 +245,7 @@ Parameters: `cause` when the failure carried a framework code; `ref`. A failure 
 
 ### Request-time LUXEL-S049 (version-not-advanced)
 
-In a view with writes both with and without `lock`, each write must raise the version returned by the load.
+In a non-static view that mixes writes with and without `lock`, each write must raise the version returned by the load.
 If the version stayed the same or fell after the handler, the framework throws inside the write transaction.
 The store rolls back the write and its event ID claim. A load version at or below a previously applied version
 is also refused before the handler.

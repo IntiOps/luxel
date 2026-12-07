@@ -557,15 +557,26 @@ export function sendDynamic(
     .map((part) => part.trim().split(';')[0]);
   const encoding =
     status === 200 && payload.length >= COMPRESS_MIN_BYTES ? (accepted.includes('br') ? 'br' : accepted.includes('gzip') ? 'gzip' : null) : null;
-  const sent = timing().span('compress', () =>
-    encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload,
-  );
   const vary = [headers['Vary'], encoding ? 'Accept-Encoding' : undefined].flat().filter(Boolean).join(', ');
-  res.writeHead(status, {
-    'Content-Type': contentType,
+  // A framework ETag enables revalidation after the credential scan. Each encoding has its own tag.
+  const baseEtag = frameworkHeaders['ETag'];
+  const etag = typeof baseEtag === 'string' && encoding ? `${baseEtag.slice(0, -1)}-${encoding}"` : baseEtag;
+  const responseHeaders = {
     'Cache-Control': 'no-store',
     ...headers,
     ...(vary ? { Vary: vary } : {}),
+    ...(typeof etag === 'string' ? { ETag: etag } : {}),
+  };
+  if (status === 200 && typeof etag === 'string' && res.req?.headers['if-none-match'] === etag) {
+    res.writeHead(304, responseHeaders).end();
+    return;
+  }
+  const sent = timing().span('compress', () =>
+    encoding === 'br' ? brotliCompressSync(payload, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } }) : encoding === 'gzip' ? gzipSync(payload, { level: 6 }) : payload,
+  );
+  res.writeHead(status, {
+    'Content-Type': contentType,
+    ...responseHeaders,
     ...(encoding ? { 'Content-Encoding': encoding } : {}),
     'Content-Length': String(sent.length),
   });

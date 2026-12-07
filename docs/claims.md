@@ -11,16 +11,16 @@ Luxel is a framework for CWP (Compiled Web Projection); the model is defined onc
 in the [README](../README.md#what-cwp-is). In this file and in the technical documents the
 architecture keeps its research name, SAVPA, and its protocol is VSA.
 
-## The beta 0.2.0-beta.1: what it says about itself
+## The beta 0.2.0-beta.2: what it says about itself
 
-The current release is a beta, `0.2.0-beta.1` (2026-12-06, npm dist-tag `beta`). It builds on `0.2.0-alpha.1`. The authoring API (ADR-061) is still a **DRAFT**. The release gates of the frozen criteria are not met by it and are not claimed.
+The current release is a beta, `0.2.0-beta.2` (2026-12-07, npm dist-tag `beta`). It builds on `0.2.0-beta.1`. The authoring API (ADR-061) is still a **DRAFT**. The release gates of the frozen criteria are not met by it and are not claimed.
 
 - **No external security review.** Release gate 1 is not done (H-EXTERNAL-REVIEW PENDING).
 - **H-DX-EXTERNAL is not claimed.** No session with a developer outside the project has run.
-- **Moved to 0.3.0:** B2 refusal codes, state value checks (E2), request-body limit tests (E8), exposure-gap triage (E9), the A4 effect boundary. **Deferred, no target:** D8 (`luxel deploy init`, `luxel doctor`).
-- **Release lines:** fixes to shipped code go to `0.2.1`, new features to `0.3.0`. The `0.1.x` line is frozen (no
+- **Moved to later 0.2.0 betas:** B2 refusal codes, state value checks (E2), request-body limit tests (E8), exposure-gap triage (E9), the A4 effect boundary. **Deferred, no target:** D8 (`luxel deploy init`, `luxel doctor`).
+- **Release lines:** there are no other release lines before stable. Fixes and new work go into later `0.2.0` betas (beta.3 and later). `0.2.0` stable stays gated on the external security review, the outside-developer study and the red team. The `0.1.x` line is frozen (no
   `0.1.0-beta.3`, no `0.1.0` stable); "0.2.0 stable" means the former v0.1 closing criteria.
-- **Known limitations of this release:** [release notes](release/notes-0.2.0-beta.1.md#known-limitations).
+- **Known limitations of this release:** [release notes](release/notes-0.2.0-beta.2.md#known-limitations).
 - **NOT MEASURED:** the Phase 0 baselines that need an isolated window (P5, P8, P10, P12). No window has been opened.
 - **Nothing has been measured with concurrent users** (inventory row P17, open). Every "CPU per view" figure in this file (claims 26, 27, 28, 41 and 43) is a single-user cold page view; it does not cover interactions (a search, a page change, a write) or concurrency.
 

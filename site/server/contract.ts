@@ -168,6 +168,11 @@ export default defineContract({
     load: publicLoad(),
     events: {},
   },
+  "guide-upgrading-0.2.0-beta.2": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
   "guide-views": {
     state: {},
     load: publicLoad(),

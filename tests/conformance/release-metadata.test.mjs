@@ -1,26 +1,35 @@
 // Offline release checks. After `npx tsc -b`, run:
-// node --test --test-isolation=none docs/release/release-metadata.test.mjs
+// node --test tests/conformance/release-metadata.test.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
-import { COMPILER_VERSION } from '../../packages/compiler/dist/src/index.js';
 
 const root = resolve(import.meta.dirname, '../..');
-const readJson = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
+const read = (path) => readFileSync(join(root, path), 'utf8');
+const readJson = (path) => JSON.parse(read(path));
 const packages = readdirSync(join(root, 'packages')).map((dir) => `packages/${dir}`);
 const manifests = new Map(packages.map((path) => [path, readJson(`${path}/package.json`)]));
-const version = manifests.get('packages/create-luxel').version;
+const version = '0.2.0-beta.2';
 
-test('published packages, the compiler and the workspace lock entries agree on the release', () => {
+test('published packages and the workspace lock entries match the release', () => {
   const lock = readJson('package-lock.json');
-  assert.equal(COMPILER_VERSION, version);
   for (const [path, manifest] of manifests) {
     assert.equal(manifest.version, version, manifest.name);
     assert.equal(lock.packages[path].version, version, path);
     assert.deepEqual(lock.packages[path].dependencies, manifest.dependencies, path);
   }
+});
+
+test('the compiler source stamps builds with the release version', () => {
+  const source = read('packages/compiler/src/build.ts');
+  assert.equal(source.match(/^export const COMPILER_VERSION = '([^']+)';$/m)?.[1], version);
+});
+
+test('the built compiler stamps builds with the release version', async () => {
+  const { COMPILER_VERSION } = await import('../../packages/compiler/dist/src/index.js');
+  assert.equal(COMPILER_VERSION, version);
 });
 
 test('the checked-in SBOM is reproducible and includes every published workspace', (t) => {
@@ -67,4 +76,66 @@ test('guide files pass the secret-exposure pattern', () => {
     const text = readFileSync(join(file.parentPath, file.name), 'utf8');
     assert.doesNotMatch(text, pattern, file.name);
   }
+});
+
+test('the changelog dates beta.2 and carries the former Unreleased entries into it', () => {
+  const changelog = read('CHANGELOG.md');
+  assert.ok(changelog.includes(`## [Unreleased]\n\n## [${version}] - 2026-12-07\n`));
+  const heading = `## [${version}] - 2026-12-07`;
+  const release = changelog.split(heading)[1]?.split('\n## ')[0] ?? '';
+  assert.match(release, /^- View Transitions \(C10, opt-in\)/m);
+  assert.match(release, /^- Security: the build's exposure check/m);
+});
+
+test('beta.2 release notes and upgrade guide are discoverable and document the beta tag', () => {
+  const notesPath = `../release/notes-${version}.md`;
+  const upgradePath = `upgrading-${version}.md`;
+  const index = read('docs/guide/README.md');
+  assert.ok(index.includes(`(${notesPath})`), notesPath);
+  assert.ok(index.includes(`(${upgradePath})`), upgradePath);
+
+  const notes = read(`docs/release/notes-${version}.md`);
+  assert.ok(notes.includes('| `latest` | `0.1.0-beta.1` | `0.1.0-beta.1` |'));
+  assert.ok(notes.includes(`| \`beta\` | \`0.2.0-beta.1\` | \`${version}\` |`));
+  assert.ok(notes.includes('`npm create luxel@beta`'));
+  assert.ok(notes.includes('(../guide/upgrading-0.2.0-beta.1.md)'));
+  const upgrade = read(`docs/guide/${upgradePath}`);
+  assert.ok(upgrade.includes(`to \`${version}\``));
+  assert.ok(upgrade.includes('(upgrading-0.2.0-beta.1.md)'));
+
+  for (const path of ['README.md', 'docs/guide/getting-started.md', 'docs/guide/getting-started.es.md', 'packages/create-luxel/README.md']) {
+    const install = read(path);
+    assert.ok(install.includes(version), path);
+    assert.ok(install.includes('npm create luxel@beta'), path);
+  }
+});
+
+test('beta.2 documents the hand-written bindings limit and its mitigation', () => {
+  const limit = /Until host-enforced policies land \(planned for a later 0\.2\.0 beta\), per-event authorization, idempotency and parameter-key validation depend on the app's bindings when the bindings are hand-written; adapters built by the framework enforce them\./;
+  for (const path of [`docs/release/notes-${version}.md`, 'docs/guide/production.md']) {
+    const limitations = read(path).split('## Known limitations')[1]?.split('\n## ')[0] ?? '';
+    assert.match(limitations.replace(/\s+/g, ' '), limit, path);
+  }
+  const gap = read('GAPS.md').split('\n').find((line) => line.includes('Until host-enforced policies land')) ?? '';
+  assert.match(gap, limit);
+  assert.match(gap, /Use framework-built adapters, or enforce per-event authorization, idempotency by event id and parameter keys in hand-written bindings/);
+});
+
+test('the roadmap puts follow-ups in the 0.2.0 betas and keeps the stable gates', () => {
+  for (const path of ['ROADMAP.md', 'GAPS.md', 'docs/guide/production.md', 'docs/release/notes-0.2.0-beta.1.md', 'CHANGELOG.md']) {
+    const source = read(path);
+    const relevant = path === 'CHANGELOG.md' ? source.split('## [0.2.0-beta.1]')[1]?.split('\n## ')[0] ?? '' : source;
+    assert.doesNotMatch(relevant, /\b(?:0\.2\.1|0\.3\.0)\b/, path);
+  }
+  const roadmap = read('ROADMAP.md');
+  const planned = roadmap.split('## 0.2.0-beta.3 and later')[1]?.split('\n## ')[0] ?? '';
+  for (const item of [/host-enforced policies/i, /regardless of the bindings module/, /idempotency by event id/, /parameter-key validation against the collection/, /\bB1\b/, /\bB2\b/, /\bE2\b/, /\bE8\b/, /\bE9\b/, /exposure check decoding/i, /\bD5\b/, /\bD6\b/, /event store follow-ups/i]) {
+    assert.match(planned, item);
+  }
+  assert.match(planned.replace(/\s+/g, ' '), /`luxel audit`.*regression check for host enforcement and the request body limit/);
+  assert.match(roadmap, /^## Criteria phases \(not package versions\)$/m);
+  const gates = roadmap.split('### Review and exit gates')[1]?.split('\n## ')[0] ?? '';
+  assert.match(gates, /external security review/);
+  assert.match(gates, /outside developer/);
+  assert.match(gates, /red-team exercise/);
 });

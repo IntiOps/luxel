@@ -1,7 +1,8 @@
 # Luxel threat model
 
-Status: Sprint 11 (2026-12-01), for VSA 0.9.0 and the packages at the Sprint 11 commit. Written for
-the external review (`docs/security/review-pack/`) and the red team (Sprint 11 report). Each
+Status: updated for `0.2.0-beta.2` (2026-12-07). First written in Sprint 11 (2026-12-01) for VSA 0.9.0,
+for the external review (`docs/security/review-pack/`) and the red team (Sprint 11 report). The
+external security review is still pending. Each
 mitigation names the test that checks it. This document makes no claim of conformance with OWASP or
 anything else.
 
@@ -21,6 +22,7 @@ receives no code of the app (ASEF = 0).
 | A person's data (balances, records, what they searched) | App database; filled pages; state and event answers | Confidentiality |
 | The effect of an action (a payment, a change) | App database, through `defineEvent` writes | Integrity; exactly once |
 | Sessions | Session store (only the hash of the id; the CSRF token is derived) | Whoever holds a session acts as its user |
+| Idempotency claims, stored answers and applied versions | The app's event store | A replayed event must get the stored answer; a stale write must change nothing |
 | View keys (`LUXEL_VIEW_KEYS`) | Host environment | Mint view and form tokens |
 | Signing key (`LUXEL_SIGNING_KEY`) | Build pipeline only | A build signed with it is accepted by production hosts |
 | The build (templates, manifests, runtime, handlers bundle) | Host file system | What every visitor's browser runs and sees |
@@ -44,14 +46,62 @@ receives no code of the app (ASEF = 0).
 1. **Browser ↔ luxel-host.** Everything from the browser is untrusted: path, headers, cookies, body.
    The browser receives no secret beyond its own session cookie (HttpOnly) and per-page tokens that
    are bound to the page.
-2. **luxel-host ↔ app handlers.** The gateway decodes and authorizes before a handler runs, and
-   handlers return state paths, never HTML. Handler code is trusted app code.
-3. **luxel-host ↔ stores** (sessions, rate limits, replay guard, revocations, the app's database).
-   The stores are trusted and shared between nodes. Keys are hashes.
-4. **Build pipeline ↔ hosts.** The build is signed (ed25519). A production host refuses any file that
-   differs from the signed provenance (ADR-048).
-5. **Agent ↔ luxel check.** A dynamic surface is untrusted JSON; only what passes the grammar and the
+2. **luxel-host ↔ app handlers and bindings.** The gateway decodes and authorizes before a handler
+   runs, and handlers return state paths, never HTML. Handler code, the bindings module and the app's
+   own server modules are trusted app code, covered by the provenance. What the framework checks for
+   every event, and what a hand-written adapter must check itself, is in §4.1.
+3. **luxel-host ↔ gateway identity** (`identity.mode: "gateway-jwt"`). A trusted gateway signs the
+   person in and forwards the provider's token; luxel-host verifies it on every request that uses a
+   session and binds the session to its subject. Identity headers are never read. luxel-host trusts
+   the provider's keys, so traffic must reach it only through the gateway (§5.8).
+4. **luxel-host ↔ session store.** Trusted and shared between nodes; keys are hashes. With gateway
+   identity and the PostgreSQL session store, every session is opened sealed until its delivery is
+   decided: a sealed session is returned only to the request that opened it, and it is unsealed once,
+   before the response head, never for a refused request (§5.8).
+5. **luxel-host ↔ event store** (the app's database). Trusted. Each write runs in one transaction that
+   claims the event id, locks what it changes under the view's `lockScope`, compares the version, runs
+   the handler and stores the answer. A custom event store must keep that contract; the framework
+   checks the declarations it can at start-up, but cannot verify a custom store's behaviour.
+6. **luxel-host ↔ other stores** (rate limits, replay guard, revocations). Trusted and shared between
+   nodes. Keys are hashes.
+7. **Build pipeline ↔ hosts.** The build is signed (ed25519). A production host refuses any file that
+   differs from the signed provenance (ADR-048). The build and `luxel check` refuse a public output
+   that spells a server state path, a server-only name or a secret, also with the escapes of its
+   format decoded (`LUXEL-E027`).
+8. **Agent ↔ luxel check.** A dynamic surface is untrusted JSON; only what passes the grammar and the
    policies is projected.
+
+### 4.1 Framework guarantees and what hand-written adapters must do
+
+For every view whose events and loads are written with `defineEvent` and `defineLoad` (the framework's
+adapters), the framework enforces, with no app code:
+
+| Guarantee | How |
+|---|---|
+| Authorization, deny by default | Every event and every view load declares a policy (`allow([...])`, or `publicEvent` / `publicLoad` when meant); roles are checked before the handler runs. |
+| Object scope | Every id an event carries (its param, a select, a select column of a rows input) is re-checked against the session by the app's scope function, in the same transaction, before the handler runs; another scope answers like a missing id. |
+| Inputs | The contract's fields are re-validated by kind (integer, date, select key, required, rows bounds); the wire grammar is closed (unknown fields refused). |
+| Exactly once | A write claims `(user, event id)` in the same transaction as its effect; a duplicate gets the stored answer, never a second effect. A read has no event id and stores nothing. |
+| Stale writes | Every write is compared with the current version under its view's `lockScope` (`'user'` or `'view'`, required); a stale write changes nothing (`STATE_CONFLICT`, 409). |
+| Session liveness | Under gateway identity the session is checked after the body is read, and again inside the event's transaction before the commit. |
+
+**Hand-written adapters** (the `views` binding: low-level adapters that speak the zone protocol
+directly) give up the framework's typed paths, policies, scopes, idempotency and version checks. Until
+the host enforces load and event policies for every bindings module (planned for a later 0.2.0 beta), a
+hand-written adapter **must** do these itself:
+
+1. **Per-event authorization.** On the server, check that this session may send this event and act on
+   this record, for every event and load. Otherwise any signed-in user can act on any record.
+2. **Idempotency by event id.** Claim the event id in the same transaction as the effect and answer a
+   repeat with the stored answer. Otherwise a retry or a double send applies twice.
+3. **Parameter-key validation.** Accept only the keys and types the view expects, and refuse anything
+   else before using it. Otherwise unexpected fields reach the handler or the backend behind it.
+4. **Under gateway identity:** declare `checksSessionInTransaction: true` and call `event.sessionLive()`
+   inside the transaction, as its last step before the commit; luxel-host refuses to start a
+   hand-written adapter that does not declare it (`LUXEL-S053`). A custom event store must declare
+   `callsBeforeCommit: true` and call `options.beforeCommit(tx)` last before COMMIT (else `LUXEL-S050`).
+
+Prefer `defineEvent`: a view cannot have both a hand-written adapter and `defineEvent` handlers.
 
 ## 5. Threats and mitigations, by component
 
@@ -68,7 +118,9 @@ receives no code of the app (ASEF = 0).
 | IDOR: an id of another user | Every id an event carries (param, select, row column) is re-checked by the app's scope function before the handler runs; another scope answers exactly like a missing id | `sprint7.test.mjs`, `authz-matrix.test.mjs`, `reads.test.mjs` |
 | Privilege escalation (role) | Deny by default: every event has a policy; roles checked before the handler | `authz-matrix.test.mjs` |
 | A private view loaded by a role that should not see it | Every view declares `load: allow([...])` or `load: publicLoad()` (LUXEL-E058 otherwise); the roles are checked before every page and state load (Sprint 12, S12-5) | `s12-debt.test.mjs` |
-| Stale writes | State version compared under lock in the write's transaction | `matrix.test.mjs` |
+| Stale writes | Every write is compared with the current version in its transaction, under the lock scope its view declares (`lockScope`: `'user'` or `'view'`, required since 0.2.0-beta.1, ADR-068); a stale write changes nothing (`STATE_CONFLICT`, 409); reads are never compared | `matrix.test.mjs`, `tests/security/p4-*.test.mjs` |
+| A view with a write event and no valid `lockScope`, or a custom event store without the version contract | Fails closed: `LUXEL-E067` at `luxel build` and `luxel check`, `LUXEL-S048` at `luxel-host` start, `LUXEL-S047` for a store missing the required functions | `tests/security/p4-lock-scope.test.mjs`, `p4-start-up-codes.test.mjs` |
+| A write that does not advance the loaded version in a view mixing writes with and without `lock` | Needs a store that declares `rollsBackOnThrow: true` (else `LUXEL-S047`); `LUXEL-S049` rolls the write back and frees its event id | `tests/security/p4-version-advance.test.mjs` |
 | A read that writes | No event id; read-only context and connection; LUXEL-E055 at build, and at run time reading a read's event id throws (Sprint 12) | `reads.test.mjs`, `s12-debt.test.mjs` |
 | Malformed or hostile body | Closed grammar (unknown fields refused), bounded sizes and counts, no prototype keys at any depth, plain text only | `wire-fuzz.test.mjs`, differential fuzzing (SEC-FUZZ-DIFF) |
 | Brute force on sign-in | Per-address and per-account limits (global with a shared limiter) | SEC-S10 |
@@ -87,8 +139,9 @@ receives no code of the app (ASEF = 0).
 | A link to another site, a `javascript:` address or an open redirect through a link | `<Link to>` compiles to `<a href="<view id>">`, fixed at build time and checked against the app's routes (LUXEL-E059); no slot can write `href`; the structural check accepts `href` on `<a>` only and only a view id (no scheme, host, path, query or fragment can match); luxel-host refuses to start when a link names a view it does not serve (Sprint 12.1, ADR-058) | `s12-1-link.test.mjs` |
 | A page of another site signs the user out (CSRF on the sign-out form), or turns the answer into a redirect to another site | `<Logout>` compiles to `<form method="post" action="/_luxel/logout">`, with no token (the template is public). The route accepts a navigation only with `Sec-Fetch-Site: same-origin`, `Sec-Fetch-Dest: document` and an `Origin` that is this origin or `null` (pages have `Referrer-Policy: no-referrer`); no Fetch Metadata, no form. The cookie is `SameSite=Strict`. The answer is 303 to one address fixed at build (LUXEL-E066) and held in the host config: the request's URL, body and headers are never read to make it. A script's request keeps the CSRF header (Sprint 12.3, C15). Residual: one proof less than an event (no token); the effect is limited to ending the session | `s12-3-logout.test.mjs`, `tests/e2e/s12-3-logout.spec.mjs` |
 | Script injection | CSP with the hashes of the runtime modules and the import map only; `require-trusted-types-for 'script'; trusted-types 'none'`; the runtime contains no `eval`, `Function`, `innerHTML` or `document.write` | `tests/conformance/capabilities.test.mjs` (H-SPEC), `lint-rules.mjs` |
-| A page of one user served to another by a cache | Filled pages, state and answers are `no-store` with `Vary: Cookie`; only public files are cacheable | `tests/cluster/cache.test.mjs` (SEC-CACHE) |
+| A page of one user served to another by a cache | Filled pages, state and answers are `no-store` with `Vary: Cookie`; only public files are cacheable. Since `0.2.0-beta.2` view manifests are not public files: they are `Cache-Control: private, no-cache` with an ETag (revalidated, `304`), and only runtime modules, templates and public assets keep the immutable cache. After upgrading, purge manifest entries a shared cache stored under an earlier release | `tests/cluster/cache.test.mjs` (SEC-CACHE), `tests/security/manifest-cache.test.mjs` |
 | A static page that shows someone's data | Its load has no session (E056 and run-time guard); the page is part of the signed build | `static-review.test.mjs`, `provenance.test.mjs` |
+| A public output that spells a server state path, a server-only name or a secret | `luxel build` and `luxel check` read each public output as written and with the escapes of its format decoded (CSS escapes, character references, JSON escapes, percent-encoding), and judge every state path of the contract (`LUXEL-E027`). Coverage is not complete (§6) | `packages/check/test/exposure-forms.test.ts`, `packages/compiler/test/exposure-forms.test.ts` |
 
 ### 5.3 Runtime (browser)
 
@@ -110,7 +163,8 @@ make an honest page unsafe.
 | A changed file among the installed dependencies (luxel-host's own included) | The provenance hashes every file of the production dependencies; a changed, added or missing one stops the host (Sprint 12, S12-6) | `s12-debt.test.mjs` |
 | A build signed by an unknown or retired key | Only `LUXEL_PROVENANCE_KEYS` verify; dropping a key stops its builds from starting | `incident.test.mjs` |
 | A compromised build already deployed | `luxel revoke <digest>`: every node of it serves 503 within a poll; its tokens fail elsewhere | `provenance.test.mjs` |
-| Secrets in the public build | The exposure scan and `process.env` refused in views (E038, E054) | H-EXPOSURE, `react-mistakes.test.ts` |
+| Secrets in the public build | The exposure scan and `process.env` refused in views (E038, E054); the decoded exposure check (`LUXEL-E027`, §5.2) | H-EXPOSURE, `react-mistakes.test.ts`, `exposure-forms.test.ts` |
+| A start-up refusal that prints a configured value, a diagnostic's text or a file path | A failed start reports a stable code (`LUXEL-Sxxx`) with parameters from closed sets (`HostStartError.code`, `HostStartError.params`) | `tests/conformance/start-up-codes.test.mjs` |
 | Non-reproducible build (cannot be checked by a third party) | `scripts/reproducible-build.mjs`; two environments compared, and since Sprint 12 two platforms (darwin-arm64 and linux-x64) byte for byte | Sprint 11 and 12 reports |
 
 ### 5.5 Development server
@@ -156,6 +210,7 @@ that uses a session.
 | An event in flight acting after its session ended or its token expired | The session is checked again after the body is read, before dispatch, and inside the event's transaction right before the handler (adapters of `@luxel-framework/server`; a hand-written adapter that skips `sessionLive` keeps a window: GAPS) | SEC-GATEWAY-ID (concurrent), `identity.test.ts`, `server.test.ts` |
 | Verification or session opening driven by requests the host refuses anyway | Route (well-formed manifest addresses only), every header-only event refusal, Origin/CSRF header and address bucket before verification; events never open sessions; bounded caches evict in constant time | SEC-GATEWAY-ID |
 | Two subjects sharing a binding (lone surrogates); a required claim met by an inherited property; two token header fields | Malformed subjects refused; own properties only; raw header fields counted | `identity-hardening.test.ts`, SEC-GATEWAY-ID |
+| A session opened for a request that is refused, or whose delivery is uncertain (PostgreSQL session store) | Every session is opened sealed until its delivery is decided; a sealed session is returned only to the request that opened it, before its deadline; the gate unseals once, after the final read and before the response head, never for a refused request; if the store cannot unseal, the answer is a generic 503 with no cookie and no session is usable on any node (ADR-065 §26) | `tests/security/b3-seal-gate.test.mjs` |
 | A token, a claim value, a path or a store's error in a log line or a page | Never logged or written; refusals are generic; a gate failure is logged with a fixed reason only (no path, no exception message); `luxel build` refuses a `jwksUrl` with credentials, a query or a fragment, and writes only known `identity` fields | SEC-GATEWAY-ID, `identity-config.test.ts` |
 
 Not protected: a request that reaches luxel-host directly with a valid token for the client (route all
@@ -179,6 +234,28 @@ sign-out.
   is the network's and the balancer's problem.
 - **The TLS terminator, HSTS, the balancer, backups.**
 - **Old browsers without Fetch Metadata** on static forms. They are refused. Use a non-static sign-in.
+- **What a hand-written adapter or a custom store does not do.** The framework's guarantees (§4.1) hold
+  for its own adapters and stores. A hand-written adapter must authorize, deduplicate and validate
+  itself; the framework checks a custom store's declarations, not its behaviour.
+
+### Known limitations of 0.2.0-beta.2
+
+Each one is listed with its mitigation in the
+[release notes](../release/notes-0.2.0-beta.2.md#known-limitations). In short:
+
+- App and adapter refusals with free-text messages can reveal request-specific identifiers: use fixed
+  refusal messages.
+- Sealed sessions rely on the pool destroying a connection released with an error (`node-postgres`
+  does); stores without `unseal`, and `0.2.0-alpha.1` hosts, do not seal.
+- Version checks: per-scope applied-version rows are never swept; a write that does not move its locked
+  row is not detected.
+- The exposure check does not cover every encoding or a value split across parts of a file: keep
+  server-only names and secrets out of stylesheets, templates and asset names.
+- A successful start still prints view-key ids and the port.
+- Read routes (page fills, view state reads) are not rate limited by the framework: put a per-address rate limit
+  on them in the reverse proxy.
+- Events keep a 16 KiB body limit, but other POST routes do not refuse an oversized declared body early: set a
+  request-body limit in the reverse proxy.
 
 ## 7. Assumptions
 

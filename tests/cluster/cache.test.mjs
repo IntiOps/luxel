@@ -3,7 +3,8 @@
 // and B (demo2, zone sur) load the same URLs, alternating:
 //   - B never receives A's filled page, state or answer (A's data, CSRF token or view token);
 //   - every response that carries data is private and not storable (no-store), never a cache HIT;
-//   - hashed public files (runtime modules, manifests, templates, CSS) are immutable and cached.
+//   - manifests use private revalidation and never hit the shared cache;
+//   - hashed public files (runtime modules, templates, CSS) are immutable and cached.
 // Then, informative, the cache misconfigured on purpose: (1) ignoring Cache-Control and Expires,
 // (2) also ignoring Vary and Set-Cookie. What leaks is recorded as it is, and so is which defence
 // stops the leaked tokens from being used.
@@ -102,9 +103,16 @@ test('correct shared cache: B never gets A’s page, state or answer; data respo
   assert.equal(event.status, 200);
   assert.match(event.headers.get('cache-control') ?? '', /no-store/);
   assert.notEqual(event.headers.get('x-cache-status'), 'HIT');
-  // Hashed public files: immutable, cached by the shared cache on the second request.
   const html = (await get('/dom/dashboard', cookieA)).body;
-  const publicFiles = [/data-luxel-manifest="([^"]+)"/.exec(html)[1], /src="(\/_luxel\/r\/luxel-core\.[^"]+)"/.exec(html)[1], /src="(\/_luxel\/r\/luxel-poll\.[^"]+)"/.exec(html)[1]];
+  // Manifests are private and require revalidation.
+  const manifestPath = /data-luxel-manifest="([^"]+)"/.exec(html)[1];
+  const manifestFirst = await get(manifestPath);
+  const manifestSecond = await get(manifestPath);
+  results.manifest = { path: manifestPath, first: manifestFirst.cache, second: manifestSecond.cache, cacheControl: manifestSecond.cacheControl };
+  assert.equal(manifestSecond.cacheControl, 'private, no-cache');
+  assert.notEqual(manifestSecond.cache, 'HIT', 'a manifest is never served from the shared cache');
+  // Hashed public files are immutable and hit the shared cache on the second request.
+  const publicFiles = [/src="(\/_luxel\/r\/luxel-core\.[^"]+)"/.exec(html)[1], /src="(\/_luxel\/r\/luxel-poll\.[^"]+)"/.exec(html)[1]];
   results.publicFiles = [];
   for (const path of publicFiles) {
     const first = await get(path);

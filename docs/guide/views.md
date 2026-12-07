@@ -221,9 +221,19 @@ hashes are the same with the flag on and off, and with the flag off the build's 
   ones the runtime already gives (`aria-busy`, disabled controls, `busyLabel`, `busyClassName`), on
   every action of the view.
 
-NOT TESTED in a browser: that a navigation with JavaScript disabled captures the named elements, and
-that a reduced-motion preference suppresses the transition. The tests read the compiled HTML and CSS,
-the CSP and the module hashes.
+**Browser support.** When both pages opt in and the user has no reduced-motion preference, same-origin
+links use native cross-document transitions in browsers that support them. Links load the destination
+normally in other browsers and when the user prefers reduced motion.
+
+Measured for 0.2.0-beta.2 with Playwright's engines (`tests/browsers/view-transitions.spec.mjs`):
+
+| Engine | Cross-document transition | Reduced motion | CSP and runtime module hashes |
+|---|---|---|---|
+| Chromium 159 | Runs | Plain page load | Unchanged |
+| WebKit 27.2 | Runs | Plain page load | Unchanged |
+| Firefox 159 | Not supported: plain page load, no errors | Plain page load | Unchanged |
+
+These are the engines Playwright ships, not every browser release; other versions are NOT TESTED.
 
 ## Static data at build time
 
