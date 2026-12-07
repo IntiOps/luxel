@@ -71,7 +71,7 @@ breaking changes, PostgreSQL schema and rollout steps, then follow the beta.2 up
 - **Request bodies.** Events keep the 16 KiB body limit of earlier releases. Other POST routes do not refuse an
   oversized declared body early, and an oversized upload is not drained or closed in a proxy-friendly way in every
   case. Set a request-body limit (for example 64 KiB) in the reverse proxy. A full fix is planned for a later 0.2.0
-  beta. <!-- E8-LIMITATION -->
+  beta.
 - **Manifest revalidation.** A few valid conditional requests for surface manifests are answered in full instead of
   `304`. This affects performance only.
 - **View Transitions.** The acceptance test shows that a transition runs with the named element, not that both pages
