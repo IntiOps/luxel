@@ -20,7 +20,7 @@ export default function GuideTestingScreens() {
       <Stack as="main" className="content">
         <Text id="t-1" as="h1">{"Testing screens (preview)"}</Text>
         <Text id="t-2" as="p" className="note">{"On this page ‹ stands for the less-than sign: a Luxel view shows text only, and its text grammar refuses that sign before a letter (it would be markup). Replace it when you copy a sample."}</Text>
-        <Text id="t-3" as="p" className="note">{"Status: preview, not frozen. luxel test is Sprint 12.3 work (ADR-061 §5, a draft). Names and shapes can still change before v0.1. What it does not cover yet, and what has and has not been measured, is listed at the end of this page."}</Text>
+        <Text id="t-3" as="p" className="note">{"Status: preview, not frozen. luxel test is Sprint 12.3 work (ADR-061 §5, a draft). Names and shapes can still change before 0.2.0 stable. What it does not cover yet, and what has and has not been measured, is listed at the end of this page."}</Text>
         <Stack as="p">
           <Text id="t-4" as="span">{"In Luxel the state of a page is server data: the server fills the page's slots and answers each event with the slots that change. So a screen can be tested without a browser. A screen test opens a page of your built app, types into its "}</Text>
           <Text id="t-5" as="span">{"fields, presses its actions and reads what the page shows."}</Text>
@@ -117,8 +117,8 @@ export default function GuideTestingScreens() {
         </Stack>
         <Text id="t-54" as="p">{"When two zones share a label, name one by its id: page.press({ zone: 'add' })."}</Text>
         <Stack as="p">
-          <Text id="t-55" as="span">{"outcome is applied when the answer's changes are in the page. Otherwise it is the server's error code (VALIDATION, FORBIDDEN, NOT_FOUND, RATE_LIMITED…), resync, network-error or protocol-error. An error's message is in the action's status "}</Text>
-          <Text id="t-56" as="span">{"zone, as in the browser."}</Text>
+          <Text id="t-55" as="span">{"outcome is applied when the answer's changes are in the page. Otherwise it is the server's error code (VALIDATION, FORBIDDEN, NOT_FOUND, RATE_LIMITED, STATE_CONFLICT…), resync, network-error or protocol-error. An error's message is in the "}</Text>
+          <Text id="t-56" as="span">{"action's status zone, as in the browser. After STATE_CONFLICT (a write sent at an old version, since 0.2.0-beta.1) the page reloads its state, as in the browser."}</Text>
         </Stack>
         <Text id="t-57" as="p">{"A lookup that fails throws a ScreenTestError that lists what the page does show:"}</Text>
         <Text id="t-58" as="p" className="code">{"screen \"contacts\" shows no action labelled \"Delete all\" (it has: \"Sign out\", \"Add\")"}</Text>

@@ -179,8 +179,9 @@ Routes it serves:
 | `POST /_luxel/logout` | Ends the session and clears the cookie: 204 to a script (CSRF header), 303 to the form of `<Logout>` |
 | `GET /healthz` | Health check; 503 while draining |
 
-Environment variables are listed in [Production](production.md#environment-variables). Outside
-production, a start failure prints its message so a setup mistake names itself.
+Environment variables are listed in [Production](production.md#environment-variables). Since 0.2.0-beta.1 a start failure prints a
+stable code and a few parameters (for example `LUXEL-S011 (config-invalid)`), never a diagnostic's text, a
+configured value or a file path: see [Start-up codes](reference/start-up-codes.md).
 
 ## npm run pack:local
 

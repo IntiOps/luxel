@@ -8,7 +8,7 @@ After packing Luxel as described in [Tooling](../../docs/guide/tooling.md), inst
 and its PostgreSQL client in your app.
 
 ```sh
-npm install /path/to/.packs/luxel-framework-postgres-0.1.0-beta.2.tgz pg
+npm install /path/to/.packs/luxel-framework-postgres-0.2.0-beta.1.tgz pg
 ```
 
 ## Example
