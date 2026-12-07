@@ -12,7 +12,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { checkMarkup, linkTargets } from '../../packages/check/dist/src/markup.js';
-import { startHost } from '../../packages/gateway/dist/src/host.js';
+import { buildApp, readHostConfig, startHost } from '../../packages/gateway/dist/src/host.js';
 import { CLI, classicApp } from '../helpers/template-app.mjs';
 
 test('markup: <a href> with a view id is accepted, and its address is read back from the tree', () => {
@@ -146,7 +146,9 @@ test('luxel-host: a template whose link names a view the host does not serve sto
     writeFileSync(join(assets, template), html.replace('href="login"', 'href="nowhere"'));
     process.env.LUXEL_GATEWAY_LOG = '0';
     process.env.LUXEL_VIEW_KEYS = `s121:${Buffer.alloc(32, 121).toString('base64')}`;
-    await assert.rejects(startHost(join(copy.dir, 'luxel.config.json'), 0), /a link goes to "nowhere", which is not a view of this host/);
+    // B1: the host refuses by code; buildApp, which it runs, names the link.
+    await assert.rejects(startHost(join(copy.dir, 'luxel.config.json'), 0), (error) => error.message === 'LUXEL-S022 (build-invalid)');
+    assert.throws(() => buildApp(readHostConfig(join(copy.dir, 'luxel.config.json')).config, copy.dir), /a link goes to "nowhere", which is not a view of this host/);
   } finally {
     for (const [k, v] of Object.entries(env)) {
       if (v === undefined) delete process.env[k];

@@ -32,57 +32,58 @@ export default function GuideScreens() {
           <Text id="t-7" as="span">{"import { allow, collection, input, ref, screen, text } from '@luxel-framework/server/screen';\nimport { Action, Collection, Field, Row, Status, Text, View } from '@luxel-framework/ui';\nimport { contacts } from '../../server/contacts.mjs';\n"}</Text>
           <Text id="t-8" as="span">{"import login from './login.screen.js';\n\nconst s = screen({\n  state: { rows: collection({ key: 'id', fields: { name: text() } }), summary: text() },\n"}</Text>
           <Text id="t-9" as="span">{"  messages: { added: 'Contact {0} added.', nameInvalid: 'Enter a name of 1 to 60 characters.' },\n});\n\nexport default s.define({\n  route: { loginView: login },\n"}</Text>
-          <Text id="t-10" as="span">{"  load: s.load(allow(['user']), async (ctx) => ctx.snapshot(1, await contacts.page(ctx.session.userId))),\n  events: {\n    add: s.event({ policy: allow(['user']), inputs: { name: input({ maxLength: 60, required: true }) } }, async ({ name }, "}</Text>
-          <Text id="t-11" as="span">{"ctx) => {\n      if (name.trim() === '') return ctx.reject('VALIDATION', ctx.message.nameInvalid());\n      await contacts.add(ctx.session.userId, name.trim());\n"}</Text>
-          <Text id="t-12" as="span">{"      return ctx.update(await contacts.page(ctx.session.userId)).success(ctx.message.added(name.trim()));\n    }),\n    remove: s.event({ policy: allow(['user']), param: ref('contact') }, async (_input, ctx) => {\n"}</Text>
-          <Text id="t-13" as="span">{"      await contacts.remove(ctx.session.userId, ctx.param);\n      return ctx.update(await contacts.page(ctx.session.userId));\n    }),\n  },\n  view: ({ state, events }) => (\n    ‹View title=\"Contacts\" dataClass=\"internal\">\n"}</Text>
-          <Text id="t-14" as="span">{"      ‹Row as=\"form\">\n        ‹Field for={events.add.inputs.name} label=\"Name\" />\n        ‹Action id=\"add\" event={events.add} status=\"result\">Add‹/Action>\n      ‹/Row>\n      ‹Status id=\"result\" />\n      ‹Text bind={state.summary} as=\"p\" />\n"}</Text>
-          <Text id="t-15" as="span">{"      ‹Collection bind={state.rows} maxItems={20} label=\"Contacts\">\n        {(c) => ‹Action event={events.remove} param={c.id} status=\"result\">{c.name}‹/Action>}\n      ‹/Collection>\n    ‹/View>\n  ),\n});"}</Text>
+          <Text id="t-10" as="span">{"  // Required with a write event: each user's own contacts ('view' for shared state). server.md, \"The lock scope\".\n  lockScope: 'user',\n"}</Text>
+          <Text id="t-11" as="span">{"  load: s.load(allow(['user']), async (ctx) => ctx.snapshot(1, await contacts.page(ctx.session.userId))),\n  events: {\n    add: s.event({ policy: allow(['user']), inputs: { name: input({ maxLength: 60, required: true }) } }, async ({ name }, "}</Text>
+          <Text id="t-12" as="span">{"ctx) => {\n      if (name.trim() === '') return ctx.reject('VALIDATION', ctx.message.nameInvalid());\n      await contacts.add(ctx.session.userId, name.trim());\n"}</Text>
+          <Text id="t-13" as="span">{"      return ctx.update(await contacts.page(ctx.session.userId)).success(ctx.message.added(name.trim()));\n    }),\n    remove: s.event({ policy: allow(['user']), param: ref('contact') }, async (_input, ctx) => {\n"}</Text>
+          <Text id="t-14" as="span">{"      await contacts.remove(ctx.session.userId, ctx.param);\n      return ctx.update(await contacts.page(ctx.session.userId));\n    }),\n  },\n  view: ({ state, events }) => (\n    ‹View title=\"Contacts\" dataClass=\"internal\">\n"}</Text>
+          <Text id="t-15" as="span">{"      ‹Row as=\"form\">\n        ‹Field for={events.add.inputs.name} label=\"Name\" />\n        ‹Action id=\"add\" event={events.add} status=\"result\">Add‹/Action>\n      ‹/Row>\n      ‹Status id=\"result\" />\n      ‹Text bind={state.summary} as=\"p\" />\n"}</Text>
+          <Text id="t-16" as="span">{"      ‹Collection bind={state.rows} maxItems={20} label=\"Contacts\">\n        {(c) => ‹Action event={events.remove} param={c.id} status=\"result\">{c.name}‹/Action>}\n      ‹/Collection>\n    ‹/View>\n  ),\n});"}</Text>
         </Stack>
-        <Text id="t-16" as="h2" className="h2">{"What you declare"}</Text>
+        <Text id="t-17" as="h2" className="h2">{"What you declare"}</Text>
         <Stack as="ul" className="list">
           <Stack as="li">
-            <Text id="t-17" as="span">{"State (screen({ state })): each leaf with a helper of @luxel-framework/server/screen: text(), money(), date(), quantity(), number({ min, max }), numbers({ min, max, length }), status([...]), value(), options({ max }), collection({ key, "}</Text>
-            <Text id="t-18" as="span">{"fields }). A short, fixed list that is never paginated (the 12 months of a year) is declared collection({ key, fields, page: false, maxItems: 12 }): it is exempt from policies.pageSize, maxItems still bounds it, and its ‹Collection> may "}</Text>
-            <Text id="t-19" as="span">{"leave maxItems out (Collections)."}</Text>
+            <Text id="t-18" as="span">{"State (screen({ state })): each leaf with a helper of @luxel-framework/server/screen: text(), money(), date(), quantity(), number({ min, max }), numbers({ min, max, length }), status([...]), value(), options({ max }), collection({ key, "}</Text>
+            <Text id="t-19" as="span">{"fields }). A short, fixed list that is never paginated (the 12 months of a year) is declared collection({ key, fields, page: false, maxItems: 12 }): it is exempt from policies.pageSize, maxItems still bounds it, and its ‹Collection> may "}</Text>
+            <Text id="t-20" as="span">{"leave maxItems out (Collections)."}</Text>
           </Stack>
-          <Text id="t-20" as="li">{"Messages (screen({ messages })): the texts a handler may show, with {0}, {1}… placeholders; plural({ one, other }) for counts. A handler calls them as functions: ctx.message.added(name)."}</Text>
-          <Text id="t-21" as="li">{"Policies: allow(roles) or anyone(), each with an optional { effect: 'read' }. They are part of the declaration, next to the handler they guard."}</Text>
+          <Text id="t-21" as="li">{"Messages (screen({ messages })): the texts a handler may show, with {0}, {1}… placeholders; plural({ one, other }) for counts. A handler calls them as functions: ctx.message.added(name)."}</Text>
+          <Text id="t-22" as="li">{"Policies: allow(roles) or anyone(), each with an optional { effect: 'read' }. They are part of the declaration, next to the handler they guard."}</Text>
           <Stack as="li">
-            <Text id="t-22" as="span">{"Events (s.event(spec, handler)): inputs are declared with input({ type, maxLength, required, min, max }) (or choice(kind) for a select whose value is an id); an event sent from a collection item declares its parameter: param: ref('‹kind>') "}</Text>
-            <Text id="t-23" as="span">{"for an id your scope function checks, param: local() for a key that names no record (a page number)."}</Text>
+            <Text id="t-23" as="span">{"Events (s.event(spec, handler)): inputs are declared with input({ type, maxLength, required, min, max }) (or choice(kind) for a select whose value is an id); an event sent from a collection item declares its parameter: param: ref('‹kind>') "}</Text>
+            <Text id="t-24" as="span">{"for an id your scope function checks, param: local() for a key that names no record (a page number)."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-24" as="span">{"Route (route): what views.‹id> holds in luxel.config.ts for a view file (path, loginView, whenAuthenticated, identity, accountLimit, styles, pollMs…). Another screen is named by importing it: loginView: login. path: '/pricing' gives the "}</Text>
-            <Text id="t-25" as="span">{"screen a clean address; without it the screen is served at /‹variant>/‹file name>. The paths of all screens are the app's route table, fixed at build (Routes); a path with a parameter (/contacts/:id) does not build yet."}</Text>
+            <Text id="t-25" as="span">{"Route (route): what views.‹id> holds in luxel.config.ts for a view file (path, loginView, whenAuthenticated, identity, accountLimit, styles, pollMs…). Another screen is named by importing it: loginView: login. path: '/pricing' gives the "}</Text>
+            <Text id="t-26" as="span">{"screen a clean address; without it the screen is served at /‹variant>/‹file name>. The paths of all screens are the app's route table, fixed at build (Routes); a path with a parameter (/contacts/:id) does not build yet."}</Text>
           </Stack>
-          <Text id="t-26" as="li">{"Load: s.load(policy, handler), or s.staticLoad(handler?) for a public page that is the same for everyone."}</Text>
+          <Text id="t-27" as="li">{"Load: s.load(policy, handler), or s.staticLoad(handler?) for a public page that is the same for everyone."}</Text>
         </Stack>
-        <Text id="t-27" as="h2" className="h2">{"What the view uses"}</Text>
+        <Text id="t-28" as="h2" className="h2">{"What the view uses"}</Text>
         <Stack as="p">
-          <Text id="t-28" as="span">{"The view receives { state, events } and names things with them, never with strings: bind={state.summary}, event={events.add}, ‹Field for={events.add.inputs.name}>, onSuccess={{ clear: [events.add.inputs.name], focus: events.add.inputs.name "}</Text>
-          <Text id="t-29" as="span">{"}}. A string where a state path, an event or a field's input belongs is a build error (LUXEL-E061), and so is an event or an input that the view and the declaration do not agree on (LUXEL-E062). One string remains: onSuccess.focus also "}</Text>
-          <Text id="t-30" as="span">{"takes a string, the id of an action or the name of a field; the build checks that it names one of them. An event's name on the wire is its key with each capital letter written as a dot and its lowercase (signOut is sign.out)."}</Text>
+          <Text id="t-29" as="span">{"The view receives { state, events } and names things with them, never with strings: bind={state.summary}, event={events.add}, ‹Field for={events.add.inputs.name}>, onSuccess={{ clear: [events.add.inputs.name], focus: events.add.inputs.name "}</Text>
+          <Text id="t-30" as="span">{"}}. A string where a state path, an event or a field's input belongs is a build error (LUXEL-E061), and so is an event or an input that the view and the declaration do not agree on (LUXEL-E062). One string remains: onSuccess.focus also "}</Text>
+          <Text id="t-31" as="span">{"takes a string, the id of an action or the name of a field; the build checks that it names one of them. An event's name on the wire is its key with each capital letter written as a dot and its lowercase (signOut is sign.out)."}</Text>
         </Stack>
-        <Text id="t-31" as="h2" className="h2">{"What runs where"}</Text>
-        <Text id="t-32" as="p">{"The handlers import your server modules (a database, a mailer). The view is compiled at build time. So the build treats a screen file in a particular way:"}</Text>
+        <Text id="t-32" as="h2" className="h2">{"What runs where"}</Text>
+        <Text id="t-33" as="p">{"The handlers import your server modules (a database, a mailer). The view is compiled at build time. So the build treats a screen file in a particular way:"}</Text>
         <Stack as="ul" className="list">
           <Stack as="li">
-            <Text id="t-33" as="span">{"Imports. At build time only @luxel-framework/ui, @luxel-framework/server/screen and relative .tsx / .json files inside src/ are loaded. Every other import (a .ts or .mjs module, a package, node: modules) is replaced by an inert stand-in: "}</Text>
-            <Text id="t-34" as="span">{"its file is not read and its code does not run. Declaring a handler captures the stand-in and runs nothing. Using one outside a handler (calling it, constructing it, writing to it, turning it into text or a number, placing it in the view) "}</Text>
-            <Text id="t-35" as="span">{"is LUXEL-E060. Two things report nothing: reading a property of a stand-in gives another stand-in, and a bare test (if (imported)) is true whatever the real value would be. So do not branch on a server import outside a handler."}</Text>
+            <Text id="t-34" as="span">{"Imports. At build time only @luxel-framework/ui, @luxel-framework/server/screen and relative .tsx / .json files inside src/ are loaded. Every other import (a .ts or .mjs module, a package, node: modules) is replaced by an inert stand-in: "}</Text>
+            <Text id="t-35" as="span">{"its file is not read and its code does not run. Declaring a handler captures the stand-in and runs nothing. Using one outside a handler (calling it, constructing it, writing to it, turning it into text or a number, placing it in the view) "}</Text>
+            <Text id="t-36" as="span">{"is LUXEL-E060. Two things report nothing: reading a property of a stand-in gives another stand-in, and a bare test (if (imported)) is true whatever the real value would be. So do not branch on a server import outside a handler."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-36" as="span">{"A separate process. The screens are evaluated in another Node process started with Node's permission model and nothing allowed: no file reads or writes, no child processes, no workers; no network where the Node version's permission model "}</Text>
-            <Text id="t-37" as="span">{"covers it (it does not on Node 22). This is a guard against a build that reads server code by mistake. It is not a sandbox: do not build code you do not trust."}</Text>
+            <Text id="t-37" as="span">{"A separate process. The screens are evaluated in another Node process started with Node's permission model and nothing allowed: no file reads or writes, no child processes, no workers; no network where the Node version's permission model "}</Text>
+            <Text id="t-38" as="span">{"covers it (it does not on Node 22). This is a guard against a build that reads server code by mistake. It is not a sandbox: do not build code you do not trust."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-38" as="span">{"On the server. The server bundle (.luxel/events.mjs) has the real imports. It is generated: it registers every screen's load and handlers with screenDefinitions from @luxel-framework/server, which an app does not call itself. A server "}</Text>
-            <Text id="t-39" as="span">{"module written in TypeScript is compiled into that bundle, so its text is there (the bundle is never served)."}</Text>
+            <Text id="t-39" as="span">{"On the server. The server bundle (.luxel/events.mjs) has the real imports. It is generated: it registers every screen's load and handlers with screenDefinitions from @luxel-framework/server, which an app does not call itself. A server "}</Text>
+            <Text id="t-40" as="span">{"module written in TypeScript is compiled into that bundle, so its text is there (the bundle is never served)."}</Text>
           </Stack>
-          <Text id="t-40" as="li">{"A view file (src/views/*.view.tsx) and luxel.config.ts cannot import a screen file."}</Text>
+          <Text id="t-41" as="li">{"A view file (src/views/*.view.tsx) and luxel.config.ts cannot import a screen file."}</Text>
         </Stack>
-        <Text id="t-41" as="p">{"Everything else is as in views, the server and forms: the browser receives the compiled template and the universal runtime, and no code of the screen."}</Text>
+        <Text id="t-42" as="p">{"Everything else is as in views, the server and forms: the browser receives the compiled template and the universal runtime, and no code of the screen."}</Text>
 
       </Stack>
       <Stack as="footer" className="site-footer">

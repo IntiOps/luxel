@@ -60,7 +60,7 @@ export const methodOf = (method: string | undefined): Method => ((METHODS as rea
 /** The family labels of untrusted identity headers (identity.ts UNTRUSTED, and the other token headers). */
 const HEADER_FAMILIES = ['x-user-*', 'x-actor', 'x-forwarded-user', 'x-auth-request-*', 'remote-user', 'x-principal', 'cf-access-authenticated-user-email', 'authorization', 'x-forwarded-access-token', 'cf-access-jwt-assertion'];
 /** The framework's own codes a failure may carry (any other `code` is "uncoded"). */
-const LUXEL_CODES = ['LUXEL-M001', 'LUXEL-M002', 'LUXEL-L001', 'LUXEL-E029', 'LUXEL-E055', 'LUXEL-E056', 'LUXEL-C001', 'LUXEL-C002'];
+export const LUXEL_CODES: readonly string[] = ['LUXEL-M001', 'LUXEL-M002', 'LUXEL-L001', 'LUXEL-E029', 'LUXEL-E055', 'LUXEL-E056', 'LUXEL-C001', 'LUXEL-C002', 'LUXEL-S047', 'LUXEL-S048', 'LUXEL-S049'];
 const KINDS = ['memory', 'postgres', 'delegated', 'bindings', 'custom'];
 const ENVS = ['production', 'development', 'test', 'other'];
 

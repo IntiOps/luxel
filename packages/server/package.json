@@ -1,6 +1,6 @@
 {
   "name": "@luxel-framework/server",
-  "version": "0.2.0-alpha.1",
+  "version": "0.2.0-beta.1",
   "description": "Luxel server API: defineEvent and defineLoad, typed from the contract the compiler generates. Handlers return changes by STATE PATH; the framework translates them to zone changes (and the gateway to slot indices). Idempotency, one transaction per event, state-version control and authorization are built in. Server only: nothing from this package reaches the browser. Part of Luxel, a framework for CWP (Compiled Web Projection).",
   "keywords": [
     "luxel",

@@ -22,6 +22,8 @@ export default defineContract({
     },
   },
   contacts: {
+    // Each user's own contacts: the lock scope of the view's writes (P4, ADR-068).
+    lockScope: 'user',
     // Who may load the view (deny by default, like events).
     load: allow(USER),
     state: {

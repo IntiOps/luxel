@@ -65,9 +65,8 @@ nothing and ask the backend:
 ```js
 import { createDelegatedSessionStore, httpSessionDelegate } from '@luxel-framework/gateway';
 
-export const sessionStore = createDelegatedSessionStore(
-  httpSessionDelegate({ url: process.env.SESSION_BACKEND_URL, secret: process.env.SESSION_BACKEND_SECRET }),
-);
+const { SESSION_BACKEND_URL: url, SESSION_BACKEND_SECRET: secret } = process.env;
+export const sessionStore = createDelegatedSessionStore(httpSessionDelegate({ url, secret }));
 ```
 
 The backend implements five operations, each keyed by the hash luxel-host sends (it never sees the

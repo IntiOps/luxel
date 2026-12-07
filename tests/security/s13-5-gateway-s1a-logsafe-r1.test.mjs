@@ -118,9 +118,9 @@ test('blocker 2: luxel-host --check and the `luxel dev` host report a failure by
   writeFileSync(join(dir, 'luxel.config.json'), JSON.stringify({ bindings: 'b.mjs', views: {}, variants: {}, routes: [{ path: `/https://x.test/?t=${canary}` }] }));
   const run = spawnSync(process.execPath, [join(ROOT, 'packages', 'gateway', 'dist', 'src', 'cli.js'), join(dir, 'luxel.config.json'), '--check'], { encoding: 'utf8' });
   assert.equal(run.status, 1, run.stderr);
-  assert.match(run.stderr, /^luxel-host: not starting: the configuration, bindings or handlers failed \(uncoded, e-[0-9a-f]{16}\)\n$/);
+  assert.match(run.stderr, /^luxel-host: not starting: LUXEL-S011 \(config-invalid\); see docs\/guide\/reference\/start-up-codes\.md\n$/);
   assert.equal(startFailure(Object.assign(new Error(canary), { code: canary })).includes(canary.slice(5, 17)), false);
-  assert.match(startFailure(Object.assign(new Error(canary), { code: 'LUXEL-M001' })), /^the configuration, bindings or handlers failed \(LUXEL-M001, e-[0-9a-f]{16}\): streamed pages .* S1-B/);
+  assert.match(startFailure(Object.assign(new Error(canary), { code: 'LUXEL-M001' })), /^LUXEL-M001 \(streamed-pages-need-stage-S1-B\); see docs\/guide\/reference\/start-up-codes\.md$/);
 });
 
 test('security major 3: every direct write to stdout or stderr in the framework\'s runtime sources is inventoried (a new one fails here)', () => {

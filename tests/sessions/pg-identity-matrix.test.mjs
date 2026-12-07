@@ -119,7 +119,7 @@ test('supported (stage S1-A): gateway-jwt with complete responses on the bundled
 
 test('LUXEL-M001: the same PostgreSQL-backed gateway-jwt host asking for streamed pages does not start (stage S1-B), before its bindings are loaded', async () => {
   const store = createPgSessionStore({ pool, table: TABLE });
-  await assert.rejects(startHost(hostApp(store, (config) => ({ ...config, stream: true })), 0), (error) => error.code === 'LUXEL-M001' && /stage S1-B/.test(error.message));
+  await assert.rejects(startHost(hostApp(store, (config) => ({ ...config, stream: true })), 0), (error) => error.code === 'LUXEL-M001' && /^LUXEL-M001 \([a-z-]+-stage-S1-B\) source=app$/.test(error.message));
   assert.equal(handedOver.length, 1, 'the bindings were not loaded');
 });
 
@@ -140,7 +140,7 @@ test('LUXEL-M002 by provenance (PostgreSQL): the store createPgSessionStore made
   added.flush = async () => undefined;
   for (const [name, store] of [['a copy', { ...createPgSessionStore({ pool, table: TABLE }) }], ['a proxy', new Proxy(createPgSessionStore({ pool, table: TABLE }), {})], ['a method replaced', replaced], ['a method added', watchSessionStore(added, {})]]) {
     assert.equal(store.kind, 'postgres', `${name} says "postgres"`);
-    await assert.rejects(startHost(hostApp(store), 0), (error) => error.code === 'LUXEL-M002' && /says "postgres" but was not made by createPgSessionStore/.test(error.message) && /stage S1-C/.test(error.message), name);
+    await assert.rejects(startHost(hostApp(store), 0), (error) => error.code === 'LUXEL-M002' && error.message === 'LUXEL-M002 (session-backend-needs-stage-S1-C) store=postgres', name);
   }
 });
 
@@ -152,7 +152,7 @@ test('LUXEL-M002, round 2 (PostgreSQL): a store createPgSessionStore made, watch
   made.confirm = async () => true;
   const watched = watchSessionStore(made, {});
   made.confirm = confirm;
-  await assert.rejects(startHost(hostApp(watched), 0), (error) => error.code === 'LUXEL-M002' && /stage S1-C/.test(error.message), 'watched while altered');
+  await assert.rejects(startHost(hostApp(watched), 0), (error) => error.code === 'LUXEL-M002' && /^LUXEL-M002 \([a-z-]+-stage-S1-C\)/.test(error.message), 'watched while altered');
   assert.equal(Object.isFrozen(made), false, 'a refused store is left as it was');
   const kept = createPgSessionStore({ pool, table: TABLE });
   hosts.push(await startHost(hostApp(watchSessionStore(kept, {})), 0));

@@ -34,7 +34,8 @@ export interface PgQueryable {
   query(text: string, values?: unknown[]): Promise<{ rows: Record<string, unknown>[]; rowCount?: number | null }>;
 }
 export interface PgPoolLike extends PgQueryable {
-  connect(): Promise<PgQueryable & { release(): void }>;
+  /** node-postgres' checkout: `release(error)` with an error destroys the connection instead of returning it to the pool. */
+  connect(): Promise<PgQueryable & { release(error?: Error | boolean): void }>;
 }
 
 const TABLE = /^[a-z_][a-z0-9_]{0,62}$/;
@@ -47,6 +48,103 @@ async function migrate(pool: PgPoolLike, lock: number, sql: string): Promise<voi
   } finally {
     await client.query('SELECT pg_advisory_unlock($1)', [lock]).catch(() => {});
     client.release();
+  }
+}
+
+/** B3: how much longer than a bounded read's budget the database lets its transaction sit idle (see withinBudget). */
+const IDLE_SLACK_MS = 1_000;
+/** B3: independent timeout for the background rollback after a bounded transaction fails. */
+const ROLLBACK_TIMEOUT_MS = 1_000;
+
+/** B3: the budget of a bounded read is spent (never leaves the store as anything but this fixed error). */
+class BudgetSpent extends Error {
+  constructor() {
+    super('session store: the read outlived its timeout');
+  }
+}
+
+/**
+ * B3 (0.2.0-beta.1, ADR-065 §13): `work` on a connection of its own, bounded by `timeoutMs` from this call (luxel-host's
+ * final read: what is left of the session's delivery time) on every step:
+ *   - the pool's readiness and the checkout are awaited within it; a connection handed over after it is returned to
+ *     the pool unused;
+ *   - each statement from BEGIN through COMMIT is sent only while time is left and awaited within it;
+ *     the database bounds each by what is left too (`statement_timeout`, set again right before the row-locking
+ *     UPDATE: `beforeUpdate`), and ends the transaction if the client goes quiet past it
+ *     (`idle_in_transaction_session_timeout`, with IDLE_SLACK_MS more);
+ *   - it all runs in ONE transaction that commits only within the budget: an UPDATE whose answer comes later, or
+ *     that runs after a lost reply, is never committed;
+ *   - when anything fails or the budget runs out, queue a best-effort ROLLBACK before requesting that the pool
+ *     destroy the connection. This protects pools that reuse the connection. The rollback has its own timeout
+ *     and the caller gets the failure without waiting for its reply.
+ * A spent budget rejects with a fixed error; nothing is waited for after it. `committing` is called right before the
+ * COMMIT is sent: a call that fails without it has changed nothing (its transaction was never asked to commit).
+ */
+async function withinBudget<T>(ready: () => Promise<PgPoolLike>, timeoutMs: number, work: (q: PgQueryable, beforeUpdate: () => Promise<unknown>) => Promise<T>, committing?: () => void): Promise<T> {
+  const started = performance.now();
+  const left = () => Math.floor(timeoutMs - (performance.now() - started));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const spent = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new BudgetSpent()), timeoutMs);
+  });
+  spent.catch(() => {});
+  const within = <V>(step: Promise<V>): Promise<V> => Promise.race([step, spent]);
+  let client: (PgQueryable & { release(error?: Error | boolean): void }) | undefined;
+  let committed = false;
+  try {
+    const pool = await within(ready());
+    if (left() <= 0) throw new BudgetSpent();
+    const checkout = pool.connect();
+    try {
+      client = await within(checkout);
+    } catch (error) {
+      // Handed over after the budget: back to the pool, unused (nothing was sent on it).
+      void checkout.then((late) => late.release(), () => {});
+      throw error;
+    }
+    const held = client;
+    const q: PgQueryable = {
+      query: (text, values) => {
+        if (left() <= 0) return Promise.reject(new BudgetSpent());
+        return within(values === undefined ? held.query(text) : held.query(text, values));
+      },
+    };
+    // statement_timeout: what is left, minus a small lead (at most 50 ms, a fifth of what is left), so a statement
+    // still waiting (a row lock) is cancelled by the database before the client gives up on it, and nothing waits on
+    // after the budget. idle_in_transaction_session_timeout: what is left plus IDLE_SLACK_MS, so the client, which
+    // closes the connection at the budget, always goes first; the database's bound only matters when the client
+    // cannot reach it (then it frees the row lock an UPDATE took). Equal bounds would race, and a FATAL that reaches a
+    // closing pooled connection surfaces as the pool's 'error'.
+    const bound = () => {
+      const ms = Math.max(1, left());
+      const statement = Math.max(1, ms - Math.min(50, Math.floor(ms / 5)));
+      return q.query(`SELECT set_config('statement_timeout', $1, true), set_config('idle_in_transaction_session_timeout', $2, true)`, [String(statement), String(ms + IDLE_SLACK_MS)]);
+    };
+    await q.query('BEGIN');
+    await bound();
+    const result = await work(q, bound);
+    if (left() <= 0) throw new BudgetSpent();
+    committing?.();
+    await q.query('COMMIT');
+    committed = true;
+    return result;
+  } finally {
+    if (client && !committed) {
+      try {
+        // Queue cleanup even when the budget is spent, ahead of any queries on a reused connection.
+        const rollback = client.query('ROLLBACK');
+        let rollbackTimer: ReturnType<typeof setTimeout> | undefined;
+        const rollbackTimeout = new Promise<void>((resolve) => {
+          rollbackTimer = setTimeout(resolve, ROLLBACK_TIMEOUT_MS);
+          rollbackTimer.unref();
+        });
+        void Promise.race([rollback, rollbackTimeout]).catch(() => {}).finally(() => clearTimeout(rollbackTimer));
+      } catch {
+        // A synchronous query failure must not replace the original error.
+      }
+    }
+    clearTimeout(timer);
+    if (client) client.release(committed ? undefined : new Error('session store: a bounded read did not complete; its connection is destroyed'));
   }
 }
 
@@ -130,7 +228,15 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
        -- Sprint 12.6, E6: for a session opened with a delivery deadline, when purgeExpired deletes it if it was not read
        -- since its confirmation by then (the deadline plus unusedMs); NULL from that read on, for a tombstone, and for
        -- every other row (also those written before the column existed: they end at their ordinary expiry).
-       ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS unused_until bigint;`,
+       ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS unused_until bigint;
+       -- 0.2.0-beta.1 (B4, ADR-065 §25): for a provisional session, when purgeExpired may delete it while it is still
+       -- unconfirmed: its deadline plus twice the opening host's clock margin. Only read while pending_until is set.
+       -- NULL for every row written before the column existed (purgeExpired then waits for unused_until).
+       ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS pending_purge_at bigint;
+       -- 0.2.0-beta.1 (B3, ADR-065 §26): for a session opened SEALED, its delivery deadline. While it is set, only
+       -- the request that opened the session reads it, and only before that time; unseal clears it once the response
+       -- that delivers the session is decided. NULL for every other row (also those written before the column existed).
+       ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS sealed_until bigint;`,
     ).catch((error) => {
       ready = null;
       throw error;
@@ -164,6 +270,15 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
     // delivers the session only if the confirmation's answer and its final read are both back before it (its own
     // clock), and no host within the margin sweeps the row before that host's clock has passed it.
     const unusedUntil = pendingUntil === null ? null : pendingUntil + 2 * (chosen?.clockMarginMs ?? 0) + unusedMs;
+    // 0.2.0-beta.1 (B4, ADR-065 §25): the same allowance for a provisional row that is still unconfirmed. The opener
+    // confirms only before `pendingUntil` by its own clock (unchanged: a confirmation after it is refused); the sweep
+    // takes the unconfirmed row only once the sweeping host's clock has passed this, by when every host proven within
+    // the margin (the opener included) has passed `pendingUntil`.
+    const pendingPurgeAt = pendingUntil === null ? null : pendingUntil + 2 * (chosen?.clockMarginMs ?? 0);
+    // B3 (ADR-065 §26): a sealed open stays unusable for every other reader, and ends by itself at the same deadline,
+    // until `unseal`: its confirmation alone does not make it a session anybody else can act with.
+    if (chosen?.sealed === true && pendingUntil === null) throw new Error('session store: a sealed open needs a deadline');
+    const sealedUntil = chosen?.sealed === true ? pendingUntil : null;
     const p = await db();
     // One statement: the previous session is gone in the same instant the new one exists.
     // S1l (ADR-065 §17): with `revocationEpoch`, the insert happens only if the user's counter row still holds that
@@ -175,10 +290,10 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
     const result = await p
       .query(
       `WITH gone AS (DELETE FROM ${table} WHERE id_hash = $7)
-       INSERT INTO ${table} (id_hash, user_id, roles, display_name, created_at, expires_at, identity_key, pending_until, unused_until)
-       SELECT $1, $2, $3, $4, $5, $6, $8, $10::bigint, $11::bigint
+       INSERT INTO ${table} (id_hash, user_id, roles, display_name, created_at, expires_at, identity_key, pending_until, unused_until, pending_purge_at, sealed_until)
+       SELECT $1, $2, $3, $4, $5, $6, $8, $10::bigint, $11::bigint, $12::bigint, $13::bigint
        WHERE $9::bigint IS NULL OR EXISTS (SELECT 1 FROM ${table}_revocation WHERE user_id = $2 AND epoch = $9::bigint FOR SHARE)`,
-      [hashSessionId(id), principal?.userId ?? null, principal?.roles ? [...principal.roles] : null, principal?.displayName ?? null, createdAt, kept.expiresAt, replaced ?? '', principal?.identityKey ?? null, condition ?? null, pendingUntil, unusedUntil],
+      [hashSessionId(id), principal?.userId ?? null, principal?.roles ? [...principal.roles] : null, principal?.displayName ?? null, createdAt, kept.expiresAt, replaced ?? '', principal?.identityKey ?? null, condition ?? null, pendingUntil, unusedUntil, pendingPurgeAt, sealedUntil],
       )
       .catch((error: unknown) => {
         if ((error as { code?: unknown } | null)?.code === '23505') throw new Error('session store: that session id is already open or was abandoned');
@@ -190,34 +305,46 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
 
   /**
    * ADR-065 §24 (M-OPEN): what "live" means, in one place ($2 is this host's clock): not expired, not a tombstone,
-   * and, for a provisional session, before its deadline.
+   * and, for a provisional session, before its deadline. B3 (§26): and, for a sealed one, before its delivery deadline.
    */
-  const LIVE = 'expires_at > $2 AND NOT abandoned AND (pending_until IS NULL OR pending_until > $2)';
+  const LIVE = 'expires_at > $2 AND NOT abandoned AND (pending_until IS NULL OR pending_until > $2) AND (sealed_until IS NULL OR sealed_until > $2)';
   /**
    * S1u (ADR-065 §24): what every reader but the request that opened the session sees: live AND confirmed. A
-   * provisional row (its deadline still set) is not a session for them.
+   * provisional row (its deadline still set) is not a session for them. B3 (§26): nor is a sealed row, confirmed or
+   * not, whatever the clock says: it becomes one only by `unseal`.
    */
-  const CONFIRMED = 'expires_at > $2 AND NOT abandoned AND pending_until IS NULL';
+  const CONFIRMED = 'expires_at > $2 AND NOT abandoned AND pending_until IS NULL AND sealed_until IS NULL';
 
   const store: SessionStore = {
     kind: 'postgres',
     shared: true,
     async resolve(id, options) {
       if (!isSessionId(id)) return null;
+      const timeoutMs = options?.timeoutMs;
+      if (timeoutMs !== undefined && (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0)) throw new Error('session store: a read was given an invalid timeout');
       // S1u: `provisional` (the request that opened the session): also a provisional row before its deadline.
-      const p = await db();
       const condition = options?.provisional === true ? LIVE : CONFIRMED;
-      const values = [hashSessionId(id), now()];
-      let row = (await p.query(`SELECT * FROM ${table} WHERE id_hash = $1 AND ${condition}`, values)).rows[0];
       // E6: the first read after its confirmation (luxel-host's check before the head of the response that delivers it,
       // or a later request) clears the mark, and the row it returns is the one that UPDATE kept: the clear and the
       // sweep's DELETE are serialized by the row lock, so a row the sweep took is never returned (it is read again:
       // gone, or cleared by another reader). Only a row still marked is updated (and locked): once cleared, a read takes
       // no row lock, so it never waits for an event transaction that holds the row (resolveLocked, FOR SHARE).
-      if (row && row['pending_until'] === null && row['unused_until'] !== null && row['unused_until'] !== undefined) {
-        const cleared = await p.query(`UPDATE ${table} SET unused_until = NULL WHERE id_hash = $1 AND unused_until IS NOT NULL AND ${CONFIRMED} RETURNING *`, values);
-        row = cleared.rows[0] ?? (await p.query(`SELECT * FROM ${table} WHERE id_hash = $1 AND ${condition}`, values)).rows[0];
-      }
+      // B3 (§26): a SEALED row is only read (it is `unseal` that clears its mark, with its seal): the final read of
+      // luxel-host changes nothing, so a reply of it that is lost leaves nothing behind.
+      const read = async (q: PgQueryable, beforeUpdate?: () => Promise<unknown>) => {
+        const values = [hashSessionId(id), now()];
+        let row = (await q.query(`SELECT * FROM ${table} WHERE id_hash = $1 AND ${condition}`, values)).rows[0];
+        const sealed = row !== undefined && row['sealed_until'] !== null && row['sealed_until'] !== undefined;
+        if (row && !sealed && row['pending_until'] === null && row['unused_until'] !== null && row['unused_until'] !== undefined) {
+          await beforeUpdate?.();
+          const cleared = await q.query(`UPDATE ${table} SET unused_until = NULL WHERE id_hash = $1 AND unused_until IS NOT NULL AND ${CONFIRMED} RETURNING *`, values);
+          row = cleared.rows[0] ?? (await q.query(`SELECT * FROM ${table} WHERE id_hash = $1 AND ${condition}`, values)).rows[0];
+        }
+        return row;
+      };
+      // B3 (0.2.0-beta.1): luxel-host's final read gives what is left of the delivery time (`timeoutMs`): the whole read
+      // is bounded by it (withinBudget), checkout and every statement included, and commits only within it.
+      const row = timeoutMs === undefined ? await read(await db()) : await withinBudget(db, timeoutMs, read);
       return row ? sessionRecord(id, { principal: principalOf(row), createdAt: Number(row['created_at']), expiresAt: Number(row['expires_at']) }) : null;
     },
     async confirm(id) {
@@ -226,6 +353,28 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
       // row lock. True when the session is live after it (a session confirmed before stays confirmed).
       const result = await (await db()).query(`UPDATE ${table} SET pending_until = NULL WHERE id_hash = $1 AND ${LIVE}`, [hashSessionId(id), now()]);
       return (result.rowCount ?? 0) > 0;
+    },
+    async unseal(id, options) {
+      if (!isSessionId(id)) return false;
+      const timeoutMs = options?.timeoutMs;
+      if (timeoutMs !== undefined && (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0)) throw new Error('session store: an unseal was given an invalid timeout');
+      // B3 (ADR-065 §26): one statement, serialized with abandon (UPDATE) and revokeUser/logout (DELETE) by the row
+      // lock: the seal and the unused mark (E6) of a session that is live and confirmed are cleared; from its commit
+      // every reader sees the session. True when the session is live and confirmed after it (also one unsealed before).
+      const values = [hashSessionId(id), now()];
+      const unseal = async (q: PgQueryable) => ((await q.query(`UPDATE ${table} SET sealed_until = NULL, unused_until = NULL WHERE id_hash = $1 AND pending_until IS NULL AND ${LIVE}`, values)).rowCount ?? 0) > 0;
+      if (timeoutMs === undefined) return unseal(await db());
+      // Bounded like the final read (withinBudget). A call that fails before its COMMIT was sent has unsealed nothing
+      // (false: known); once the COMMIT was sent, a failure is an outcome that is not known (it rejects).
+      let asked = false;
+      try {
+        return await withinBudget(db, timeoutMs, unseal, () => {
+          asked = true;
+        });
+      } catch (error) {
+        if (asked) throw error;
+        return false;
+      }
     },
     async resolveLocked(tx, id, options) {
       if (!isSessionId(id)) return null;
@@ -307,7 +456,17 @@ export function createPgSessionStore(options: PgSessionStoreOptions): SessionSto
       // ADR-065 §24: and the provisional sessions whose confirmation never came (a tombstone has no deadline). E6: and
       // the sessions opened for a request and never read since their confirmation, past their bound (the confirmed
       // orphan).
-      const result = await p.query(`DELETE FROM ${table} WHERE expires_at <= $1 OR pending_until <= $1 OR unused_until <= $1`, [cutoff]);
+      // 0.2.0-beta.1 (B4, ADR-065 §25): a provisional row is judged by its purge deadline (its deadline plus twice the
+      // opener's margin), never by the deadline itself, which is the opener's confirmation cutoff by the opener's
+      // clock: a sweeping host whose clock runs ahead within the margin must not take a row its opener can still
+      // confirm. `pending_until IS NOT NULL` keeps a confirmed row out of this clause whoever confirmed it (a host
+      // that does not clear pending_purge_at included). A row written before pending_purge_at existed falls back to its
+      // unused mark, which 0.2.0-alpha.1 already set to its deadline plus twice the margin plus unusedMs (later, so as
+      // safe), and to its deadline only when it has neither.
+      const result = await p.query(
+        `DELETE FROM ${table} WHERE expires_at <= $1 OR (pending_until IS NOT NULL AND COALESCE(pending_purge_at, unused_until, pending_until) <= $1) OR unused_until <= $1`,
+        [cutoff],
+      );
       // S1m (ADR-065 §18): counters of users with no session left, untouched for 10 minutes. Safe for the race guarantee:
       // a removed row's value never comes back (the sequence), so an open that read it is refused, never admitted.
       await p.query(`DELETE FROM ${table}_revocation r WHERE r.touched_at <= $1 AND NOT EXISTS (SELECT 1 FROM ${table} s WHERE s.user_id = r.user_id)`, [cutoff - 600_000]);

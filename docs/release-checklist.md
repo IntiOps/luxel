@@ -241,14 +241,38 @@ Then publish the draft GitHub release, marked as a pre-release, and update luxel
 
 ## From 0.2.0-beta.1 on: the approval gate in `release.yml` (Sprint 13.5, A3)
 
-This replaces the known limit above for every release after `0.1.0-beta.2`; the steps of this checklist are
-rewritten for `0.2.0-beta.1` when it is prepared. What changes:
+### Prepare the scanned tarballs
 
-- **The scanned list is part of the tree.** After step 2 (the export packed and its ten tarballs scanned), the
-  orchestrator writes their SHA-256 to `release/scanned-packs.sha256` (`sha256sum` format, one line per tarball,
-  exactly the ten names of the version), commits it on the private `main`, exports again, and checks that the new
-  export's tarballs hash the same. `release/` is in no package, so the file does not change what is packed. The
-  pull request, and so the tagged commit, carries the list.
+1. From the private checkout, run `node scripts/export-public.mjs --force --without-scanned-packs` to make the
+   preliminary export. Run the source scans in step 1 above.
+2. Build and pack inside the export with Node **26.13.1**. Use the paths and shell settings from step 1.
+
+   ```sh
+   cd "$EXPORT"
+   umask 022
+   npm ci
+   npx tsc -b
+   npm run bundle -w @luxel-framework/runtime
+   npm run pack:local -- --out "$WORK/packs"
+   ```
+
+3. Unpack and scan the ten tarballs as in step 2 above. After the scans pass, record one SHA-256 per tarball.
+
+   ```sh
+   mkdir -p "$EXPORT/release"
+   (
+     cd "$WORK/packs"
+     for name in *.tgz; do sha256sum -- "$name"; done
+   ) | LC_ALL=C sort > "$EXPORT/release/scanned-packs.sha256"
+   ```
+
+4. Copy `release/scanned-packs.sha256` into the private checkout and commit it on the release ref. Run
+   `node scripts/export-public.mjs --force` from that ref. The export gate checks the checksum list and the
+   exporter includes it in the final export commit. Repack the final export with the same commands and compare
+   its hashes with the committed list. Carry that list into the pull request and the commit the owner tags.
+
+### What the workflow checks
+
 - **Four jobs:**
   - `build`: tests only. It uploads nothing and targets no environment.
   - `pack`: needs the `npm` environment (**approval 1**). No OIDC permission. It installs, builds and packs. Then

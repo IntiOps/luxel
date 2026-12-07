@@ -204,7 +204,10 @@ test('SEC-GATEWAY-ID config: the build writes identity as given; luxel-host refu
     [{ surprise: true }, /unknown field/],
   ];
   for (const [identity, pattern] of refusals) {
-    await assert.rejects(startHost(writeConfig('bad', identity), 0), (error) => error.constructor.name === 'HostStartError' && /invalid configuration: identity:/.test(error.message) && pattern.test(error.message), JSON.stringify(identity));
+    // B1: the host refuses by code; readHostConfig, which it runs, names the field.
+    const path = writeConfig('bad', identity);
+    await assert.rejects(startHost(path, 0), (error) => error.constructor.name === 'HostStartError' && error.message === 'LUXEL-S011 (config-invalid)', JSON.stringify(identity));
+    assert.throws(() => readHostConfig(path), (error) => /^identity:/.test(error.message) && pattern.test(error.message), JSON.stringify(identity));
   }
   // The key set over http: accepted outside production, refused when the config is read in production.
   assert.equal(readHostConfig(writeConfig('http', {})).config.identity.jwksUrl, jwks.url);
@@ -217,8 +220,8 @@ test('SEC-GATEWAY-ID config: the build writes identity as given; luxel-host refu
   // Bindings: identityPrincipal is required; resolveSession is not allowed with this mode.
   writeFileSync(join(app, 'server', 'bindings-noprincipal.mjs'), BINDINGS.replace(/export const identityPrincipal = \(claims\) => \{[\s\S]*?\n\};\n/, ''));
   writeFileSync(join(app, 'server', 'bindings-resolver.mjs'), `${BINDINGS}\nexport const resolveSession = () => null;\n`);
-  await assert.rejects(startHost(writeConfig('nop', {}, { bindings: './server/bindings-noprincipal.mjs' }), 0), /needs bindings\.identityPrincipal/);
-  await assert.rejects(startHost(writeConfig('res', {}, { bindings: './server/bindings-resolver.mjs' }), 0), /must not export resolveSession or startSession/);
+  await assert.rejects(startHost(writeConfig('nop', {}, { bindings: './server/bindings-noprincipal.mjs' }), 0), (error) => error.message === 'LUXEL-S051 (identity-needs-binding) binding=identityPrincipal');
+  await assert.rejects(startHost(writeConfig('res', {}, { bindings: './server/bindings-resolver.mjs' }), 0), (error) => error.message === 'LUXEL-S052 (identity-forbidden-binding) binding=resolveSession');
 });
 
 /* ── controls: a valid token signs in, the session follows the subject ───────────────────────────── */
@@ -489,8 +492,11 @@ test('E5 (item 19): when the store does not acknowledge the end of the Luxel ses
 test('E5 (item 19): luxel-host refuses at start a signOutPath that is not one plain path of this origin; the message never repeats the value', async () => {
   const refused = ['//evil.example/logout', '/\\evil.example/logout', 'https://evil.example/logout', 'oauth2/logout', '/', '/oauth2/logout?rd=https://evil.example', '/oauth2/logout#x', '/a/../logout', '/./logout', '/oauth2//logout', '/a%2Fb', '/a b', '/_luxel/logout', '/_luxel/view/contacts', `/${'a'.repeat(300)}`, 42, ''];
   for (const value of refused) {
-    await assert.rejects(startHost(writeConfig('bad-signout', { signOutPath: value }), 0), (error) => {
-      assert.match(error.message, /"signOutPath"/, String(value));
+    // B1: the host refuses by code and never repeats the value; readHostConfig, which it runs, names the field.
+    const path = writeConfig('bad-signout', { signOutPath: value });
+    assert.throws(() => readHostConfig(path), /"signOutPath"/, String(value));
+    await assert.rejects(startHost(path, 0), (error) => {
+      assert.equal(error.message, 'LUXEL-S011 (config-invalid)', String(value));
       if (typeof value === 'string' && value.length > 1) assert.ok(!error.message.includes(value), `${value}: not repeated`);
       return true;
     }, String(value));

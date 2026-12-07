@@ -28,7 +28,7 @@ async function build(identity: string, edit: (config: string) => string = (confi
   mkdirSync(join(root, 'server'), { recursive: true });
   writeFileSync(join(root, 'luxel.config.ts'), edit(`import { defineConfig } from '@luxel-framework/compiler/config';\nexport default defineConfig({ lang: 'en', server: { bindings: './server/bindings.mjs' }, variants: { dom: { renderer: 'dom', projection: 'slots' } }, views: {}, home: '/dom/home', identity: ${identity} });\n`));
   writeFileSync(join(root, 'server', 'bindings.mjs'), 'export const views = [];\n');
-  writeFileSync(join(root, 'server', 'contract.ts'), "import { allow, collection, defineContract, text } from '@luxel-framework/compiler/config';\nexport default defineContract({ home: { load: allow(['user']), state: { rows: collection({ key: 'id', fields: { label: text() } }) }, events: { 'x.go': allow(['user']) } } });\n");
+  writeFileSync(join(root, 'server', 'contract.ts'), "import { allow, collection, defineContract, text } from '@luxel-framework/compiler/config';\nexport default defineContract({ home: { lockScope: 'user', load: allow(['user']), state: { rows: collection({ key: 'id', fields: { label: text() } }) }, events: { 'x.go': allow(['user']) } } });\n");
   writeFileSync(join(root, 'src', 'views', 'home.view.tsx'), VIEW.replace('Stack, ', ''));
   const result = await buildProject({ root });
   return { result, text: formatText(result.diagnostics, root), written: [...result.files.keys()] };

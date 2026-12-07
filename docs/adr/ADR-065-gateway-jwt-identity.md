@@ -403,6 +403,7 @@ the fix author and recorded in this ADR.
 | Bound | Value | Why this one |
 |---|---|---|
 | The wait for the store's confirmation (item 3, "times out") | `confirmWaitMs`: 5 s by default (`LUXEL_OPEN_CONFIRM_MS`, 50 ms to 60 s). Within it `confirm` is called at most four times (waits of 25, 50 and 100 ms after a call that failed or answered ambiguously); a call that has not answered when the bound passes is not waited for | The first byte of the response that delivers a session waits for it. Longer than a store's ordinary timeout serves nobody; shorter turns a slow store into refusals. A confirmation that lands after the bound finds the tombstone of the close |
+| The final read after the confirmation (item 2; 0.2.0-beta.1, gate item B3) | The session's delivery cutoff: its deadline by the host's clock, 30 s after the open by default (`LUXEL_OPEN_DELIVERY_MS`), the one cutoff the gate already judges the confirmation's answer and this read's answer by (E4 x E6). The gate waits for the read until the cutoff at most; a read still out then is the generic 503, written after the close of the row below. The store is given what is left of that time (`resolve(id, { provisional: true, timeoutMs })`). The PostgreSQL store bounds the WHOLE read by it: the pool's checkout (a connection handed over later goes back unused), every statement (sent only while time is left, awaited within it), and one transaction that commits only within the budget; the database bounds each statement too (`statement_timeout` of what is left, a little earlier than the client) and ends a quiet transaction (`idle_in_transaction_session_timeout`, 1 s past the budget). On a failure or a spent budget the connection is destroyed, not pooled, so a lost reply pins no connection. The final read of a sealed session (§26) writes nothing; the one write between the confirmation and the head is the unseal, bounded the same way. A reply that arrives later is ignored | One cutoff, no new setting. Before, the cutoff only judged the read's answer once it came back: a read held by a row lock or a lost reply held the response until it answered. A read whose reply is lost is refused like any other. The refusal does not depend on the undo reaching the store (fix round 3, §26): the session is sealed until its delivery is decided, so when the refusal is written it is unusable for every node, whether the abandon was acknowledged, waits for a row lock or never got a connection |
 | The close of a session opened for the request (item 3) | The store's `abandon`, retried with a back-off (25 ms, doubling to 1 s) until the store acknowledges it or the session's deadline plus the clock margin has passed by the host's clock: 30 s + 5 s after the open by default (`LUXEL_OPEN_DELIVERY_MS`, `LUXEL_OPEN_CLOCK_MARGIN_MS`). The same bound in every state of the open; at least one call is always made | It is the moment at which a session that was never confirmed has ended by itself in every store, so a retry after it gains nothing for those. It was already the latest moment of a refusal that the owner accepted (the liveness cost of the fifth set). One rule for every state, and no new setting |
 | The close of a previous session (item 5) | The store's `logout`, 3 calls (`SESSION_CLOSE_ATTEMPTS`; waits of 50 ms and 200 ms between them), then the store's `abandon`, once. S1-A (S1v major): all of it within the close's DEADLINE, `closeWaitMs` after its first call, by default the confirmation's bound (`confirmWaitMs`: 5 s, `LUXEL_OPEN_CONFIRM_MS`). A call still unanswered at the deadline is not acknowledged, no `logout` is sent after it (nor a retry whose wait would reach it), and the abandon is always sent once and awaited until the deadline | An existing session has no deadline to wait for, and the request that asks is refused either way: a quarter of a second covers a transient failure without holding refused requests on a store that is down. The abandon is the store's other way to end a session (a tombstone), so it is tried before failing closed. The deadline is the bound a request already waits on one store call (the confirmation), so a store that hangs costs a refused request no more than one that is slow to confirm, and no new setting is added |
 
@@ -1966,6 +1967,124 @@ visitor's session; the bound of the close and the orphan; the stated scope for a
 environment that wrote it). The branch-only tests that stated the replaced behaviour ("200, then cut"; an undo
 with no time bound; a session ended after its head) are adapted in a commit titled "Changes to security tests:",
 each with its reason.
+
+### 25. 0.2.0-beta.1, B4: the sweep of provisional rows and the clock margin
+
+**The gap (E4 x E6 review round 3).** A provisional session carries its deadline `pending_until` (P), chosen by the
+opening host's clock; the opener confirms it only while its own clock is before P (`confirm`, the `LIVE` predicate),
+and the response gate delivers it only if the confirmation's answer and its final read are back before P. The
+PostgreSQL store's sweep (`purgeExpired`) ran `pending_until <= cutoff` with the clock of whichever host called it.
+Every host proves its clock within the margin M of the database's at start (E4), so two hosts may differ by up to 2M:
+a sweeping host up to 2M ahead could delete an unconfirmed row while the opener still had up to 2M to confirm it. The
+confirmation then found no row and the sign-in was refused: fail closed, availability only.
+
+**Decision: a persisted purge deadline, P + 2M.** The open stores a second bound beside the deadline,
+`pending_purge_at = pendingUntil + 2 * clockMarginMs` (the margin luxel-host already passes for the unused mark of E6).
+The sweep deletes an unconfirmed provisional row only when `pending_until IS NOT NULL AND pending_purge_at <= cutoff`.
+`pending_until`, the confirmation cutoff, is unchanged, and so is `confirm`: a confirmation at or after P by the
+opener's clock is still refused.
+
+**Why it holds for every pair of host clocks within the margin.** Let the opener's clock be `o`, the sweeper's `s` and
+the database's `d`, with `|o - d| <= M` and `|s - d| <= M`, so `s - o <= 2M` at every instant. The sweep's statement
+carries `s` read when it is sent (`t1`) and runs at `t2 >= t1`; it deletes the row only if `s(t1) >= P + 2M`, so
+`o(t2) >= o(t1) >= s(t1) - 2M >= P`. The confirmation and the DELETE are serialized by the row lock: a confirmation
+that ran first cleared `pending_until`, so the DELETE no longer matches the row; one that runs after the DELETE runs
+when the opener's clock has passed P: sent after P, its own predicate refuses it; sent before P and delayed, its
+answer can only be back after P, which the response gate refuses whatever it says. So the sweep never removes a row
+its opener can still confirm and deliver. It still removes every unconfirmed row: by the sweeping host's clock, at
+P + 2M (the control of the tests: kept 1 ms before, swept at it). A sweeper behind the opener only sweeps later.
+
+**Rejected: the database clock in the sweep** (`pending_until + M <= clock_timestamp()`). It needs one bound and does
+not depend on the sweeping host's clock, but the store does not know the opener's margin at sweep time (each open
+carries its own), `purgeExpired(at)` takes the caller's time by contract (tests and schedules pass it), and the unused
+mark of E6 already uses the persisted, host-clock form; one form for both marks is easier to reason about. A host that
+calls `purgeExpired()` without having proven its clock (a cron outside luxel-host) can be ahead by more than M and
+sweep early; the sign-in then fails closed as before. The production guide says to run the schedule on a host whose
+clock is within the margin.
+
+**Schema and rows written by 0.2.0-alpha.1.** The migration adds `pending_purge_at bigint` in place (`ADD COLUMN IF
+NOT EXISTS`, no row changed, NULL on existing rows). The sweep's clause is
+`pending_until IS NOT NULL AND COALESCE(pending_purge_at, unused_until, pending_until) <= cutoff`:
+
+- a row written by beta.1 has `pending_purge_at`;
+- a provisional row written by alpha.1 has no `pending_purge_at` but always has `unused_until = P + 2M + unusedMs`
+  (alpha.1 sets both together). It is swept at that later bound, which is safe for the same reason, and still swept;
+- a row with a deadline and neither bound (no release wrote one) falls back to its deadline, as before.
+
+`pending_until IS NOT NULL` keeps a confirmed row out of this clause whoever confirmed it, so a confirmation by an
+alpha.1 host during a rolling upgrade (it clears only `pending_until`) never leaves the row exposed to its stale purge
+deadline. beta.1's `confirm` does not clear `pending_purge_at` either (its statement is unchanged; the clause ignores
+the column once `pending_until` is NULL). An alpha.1 host that still runs the sweep keeps the old clause
+(`pending_until <= cutoff`) for every row: the guarantee holds once the hosts that run `purgeExpired` are on beta.1.
+
+**Scope.** The PostgreSQL store only. The memory store has one clock (its host's). A delegated backend judges the
+deadline with its own clock, and is refused under gateway-jwt in S1-A (stage S1-C).
+
+**Tests.** `tests/sessions/pg-provisional-sweep-skew.test.mjs` (real PostgreSQL: two stores with simulated clocks, the
+sweeper from 2M ahead of the opener to 2M behind it; the controls; a table as alpha.1 left it, migrated in place; and
+through luxel-host, a host 8 s ahead of the opening host, each within 4 s of the database, sweeping after the open
+and right before the confirmation: served, nothing swept). `tests/security/b4-provisional-sweep-skew.test.mjs` (the same cases at store level, with a
+fake pool that evaluates the WHERE clause the store sends). The fake pools of `s13-5-gateway-s1m`, `-s1n` and `-s1t`
+accept the new statement, in a commit titled "Changes to existing assertions:".
+
+### 26. 0.2.0-beta.1, B3: a session opened for a request is sealed until its delivery is decided
+
+Blind review of gate item B3, round 3. Two findings on the PostgreSQL store:
+
+1. **Blocker.** A refusal could be written while the session it refused was usable. The final read's COMMIT is
+   applied, its reply lost; the gate refuses at the cutoff and starts the bounded undo; the undo's `abandon` does not
+   reach the database before its bound (no connection in time). The 503 leaves, and the confirmed row is resolved by
+   any node until the abandon lands. Fix round 2 had made the abandon faster (a record in a table of its own); it
+   still had to arrive.
+2. **Major.** That faster abandon gave up the row lock after 250 ms and was acknowledged anyway, so a close could be
+   acknowledged while an event transaction that had already checked the session (`resolveLocked`, `FOR SHARE`) was
+   still open: the ordering of §21 was lost.
+
+The cause of 1 is in the shape, not in the speed: between the confirmation and the head, the session was already an
+ordinary one, and only a write that reaches the store could take that back. Whatever is done last before the head,
+its reply can be lost. So the refusal must not need a write.
+
+**Decision.** With a store that has `unseal` (PostgreSQL), luxel-host opens every session for a request SEALED
+(`OpenOptions.sealed`; column `sealed_until`, the delivery deadline).
+
+- A sealed session is given to no reader but the request that opened it (`resolve(id, { provisional: true })`), and
+  to that one only before the deadline. The ordinary `resolve` and `resolveLocked` never return it, confirmed or
+  not, whatever clock the reader has. `confirm` works as before (it removes `pending_until`); the seal stays.
+- The final read of a sealed session only reads. The unused mark (E6) is cleared with the seal.
+- `unseal(id, { timeoutMs })` clears the seal and the mark in one statement, for a session that is live and
+  confirmed. The response gate calls it once: after the final read is back before the cutoff and passed, before the
+  head. It is never sent for a request the gate refuses.
+- Its answer: `true`, the response is sent. `false` (the store knows the call unsealed nothing: the session is
+  gone, or the call was stopped before its COMMIT was sent, for example by a row lock at the cutoff), the generic
+  503; the session is still sealed. A rejection, or no answer by the cutoff, is an outcome that is not known: the
+  response is sent. Refusing there would bring finding 1 back (a refusal with a session that may be usable). If the
+  unseal was not applied, the cookie names a session that ends at its deadline and the next request opens another:
+  it fails closed.
+- The PostgreSQL `abandon` is the single statement of §18 again, unchanged from before B3: it waits for the row, so
+  it is acknowledged only after an event transaction that locked the row has ended (§21). The `<table>_abandon`
+  table and the 250 ms lock wait of fix round 2 are removed. An undo that waits (a row lock) or cannot arrive (no
+  connection) still ends at the deadline plus the clock margin, and the refusal is written then, as before; the
+  session it leaves is sealed and past its deadline.
+
+So for every refusal the gate decides from the store's answers (a confirmation not answered or answered late, a
+final read that is late, lost or refused), the session is unusable on every node when the refusal is written, with
+no condition on the undo.
+
+**What is not covered.** After an acknowledged unseal the gate makes its synchronous credential check in the turn
+that writes the response (M-CRED, §24). If the token stops holding or a key set outage is observed in exactly that
+turn, the request is refused with the session already unsealed. The session also stays unsealed if the client
+leaves before the write or if a response head has already left past the gate. The session id is never delivered
+on these exits. Each relies on the bounded abandon to close the session. If the store does not acknowledge the
+abandon, the session is the confirmed orphan of §13 item 7. Moving the unseal after the credential check would put
+a store call after the last credential check or after the head, which §24 forbids. Stores without `unseal`
+(memory, `luxel dev`, delegated) are unchanged. A host of 0.2.0-alpha.1 that shares the table does not
+know the seal (its reads do not look at `sealed_until`): during a rolling upgrade it treats a sealed, confirmed row
+as an ordinary session, as it did before. A sealed row that was never unsealed is removed by its
+abandon's tombstone, by the unused sweep (its mark is kept), or at its expiry; `purgeExpired` has no clause of its
+own for it.
+
+Tests: `tests/sessions/pg-final-read-cutoff.test.mjs` ("fix round 3": the undo held back past its bound; the
+abandon and an open event transaction; the seal at the store; a lost reply of the unseal).
 
 ## Threats
 

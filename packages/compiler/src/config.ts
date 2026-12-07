@@ -127,6 +127,12 @@ export interface LuxelConfig {
   runtime?: string;
   /** Stylesheets linked from every boot page (paths relative to the project). */
   styles?: string[];
+  /**
+   * Enable CSS cross-document View Transitions. Default false.
+   * With no reduced-motion preference, generated names apply only under :root:active-view-transition,
+   * so they leave the resting paint order alone, including in browsers with only same-document support.
+   */
+  transitions?: boolean;
   /** Runtime messages for every view (a <View messages> overrides them). */
   messages?: { network?: string; unexpected?: string };
   /** Per-view routing; views are discovered from src/views/*.view.tsx. */
@@ -335,6 +341,8 @@ export interface ViewContract {
   load: LoadPolicy;
   /** Events the server handles for this view, each with its authorization policy (Sprint 7). */
   events: Readonly<Record<string, EventPolicy>>;
+  /** P4 (ADR-068): what the view's stateVersion represents ("user": the user's own state; "view": shared). Required with a write event (LUXEL-E067). */
+  lockScope?: 'view' | 'user';
   /**
    * Message templates the server sends as compiled references (VSA 0.6): a delta carries the
    * message's index and its arguments ("Pago de {0} autorizado" + ["$250.00"]). The keys are

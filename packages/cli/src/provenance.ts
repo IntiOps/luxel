@@ -18,8 +18,9 @@ import { pathToFileURL } from 'node:url';
 import {
   buildApp,
   canonicalJson,
+  checkBuildFiles,
   checkDependencies,
-  checkProvenance,
+  checkServed,
   dependencyHashes,
   fillStaticPages,
   loadViews,
@@ -106,11 +107,13 @@ export async function signBuild(dir: string, signingSpec: string | undefined): P
 }
 
 export async function verifyBuild(dir: string, keysSpec: string | undefined): Promise<{ problems: string[]; digest?: string }> {
-  const checked = checkProvenance(dir, parseProvenanceKeys(keysSpec), await servedOf(dir));
-  // Sprint 12 (SEC-S12): the installed dependencies too, once the signature verified.
-  if (!checked.digest) return checked;
-  const signed = JSON.parse(readFileSync(join(dir, PROVENANCE_FILE), 'utf8')) as Provenance;
-  return { ...checked, problems: [...checked.problems, ...checkDependencies(dir, signed)] };
+  // Match the host: check the signature, build files and dependencies before running any app code.
+  const { problems, provenance, digest } = checkBuildFiles(dir, parseProvenanceKeys(keysSpec));
+  const checked = { problems, ...(digest ? { digest } : {}) };
+  if (!provenance || problems.length) return checked;
+  const dependencies = checkDependencies(dir, provenance);
+  if (dependencies.length) return { ...checked, problems: dependencies };
+  return { ...checked, problems: checkServed(provenance, await servedOf(dir)) };
 }
 
 export async function revokeBuild(dir: string, digest: string): Promise<string> {

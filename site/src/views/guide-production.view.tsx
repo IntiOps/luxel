@@ -77,149 +77,162 @@ export default function GuideProduction() {
             </Stack>
             <Stack as="tr">
               <Text id="t-34" as="td">{"LUXEL_OPEN_DELIVERY_MS"}</Text>
-              <Text id="t-35" as="td">{"Under identity.mode: \"gateway-jwt\": how long a session opened for a request lives without the confirmation that its cookie was delivered (default 30000; 100 to 300000). See Behind a gateway"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-36" as="td">{"LUXEL_OPEN_CLOCK_MARGIN_MS"}</Text>
               <Stack as="td">
-                <Text id="t-37" as="span">{"How far the clocks of the hosts and of a delegated session backend may differ (default 5000; 0 to 60000). Under identity.mode: \"gateway-jwt\" it bounds the deadlines of a session open; in every mode it is what the start-up clock check "}</Text>
-                <Text id="t-38" as="span">{"compares against (Clock margin)"}</Text>
+                <Text id="t-35" as="span">{"Under identity.mode: \"gateway-jwt\": how long a session opened for a request lives without the confirmation that its cookie was delivered (default 30000; 100 to 300000). It is also the delivery cutoff: the confirmation and the final read of "}</Text>
+                <Text id="t-36" as="span">{"the session must both answer before it, or the request gets the generic 503 (the PostgreSQL store cancels a read still waiting then). See Behind a gateway"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-39" as="td">{"LUXEL_OPEN_CONFIRM_MS"}</Text>
-              <Text id="t-40" as="td">{"Under identity.mode: \"gateway-jwt\": how long the response that delivers a new session waits for the store's confirmation of that session; after it the request is refused (503, no cookie) and the session is closed (default 5000; 50 to 60000)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-41" as="td">{"PORT"}</Text>
-              <Text id="t-42" as="td">{"Listening port (default 8080)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-43" as="td">{"LUXEL_NODES"}</Text>
-              <Text id="t-44" as="td">{"How many nodes run. Above 1, production requires shared stores (Sessions)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-45" as="td">{"LUXEL_TRUST_PROXY"}</Text>
+              <Text id="t-37" as="td">{"LUXEL_OPEN_CLOCK_MARGIN_MS"}</Text>
               <Stack as="td">
-                <Text id="t-46" as="span">{"The proxies in front of the host, as addresses or CIDRs separated by commas (10.0.4.17, 10.0.4.0/24,2001:db8::/48). For a request from a listed peer the client address is the first X-Forwarded-For entry, from the right, that is not listed; "}</Text>
-                <Text id="t-47" as="span">{"any other peer is its socket address. Unset or 0: nothing is trusted. There is no trust-all value: 1, a CIDR wider than /8 (IPv4) or /16 (IPv6), entries that together cover more than a /6 (IPv4) or /14 (IPv6), an IPv4-mapped IPv6 entry or a "}</Text>
-                <Text id="t-48" as="span">{"malformed list refuses to start. See Behind a gateway"}</Text>
+                <Text id="t-38" as="span">{"How far the clocks of the hosts and of a delegated session backend may differ (default 5000; 0 to 60000). Under identity.mode: \"gateway-jwt\" it bounds the deadlines of a session open; in every mode it is what the start-up clock check "}</Text>
+                <Text id="t-39" as="span">{"compares against (Clock margin)"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-49" as="td">{"LUXEL_VIEW_TOKEN_TTL_MS"}</Text>
-              <Text id="t-50" as="td">{"View token lifetime (default 15 minutes)"}</Text>
+              <Text id="t-40" as="td">{"LUXEL_OPEN_CONFIRM_MS"}</Text>
+              <Text id="t-41" as="td">{"Under identity.mode: \"gateway-jwt\": how long the response that delivers a new session waits for the store's confirmation of that session; after it the request is refused (503, no cookie) and the session is closed (default 5000; 50 to 60000)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-51" as="td">{"LUXEL_SHUTDOWN_DELAY_MS"}</Text>
-              <Text id="t-52" as="td">{"On SIGTERM, how long /healthz answers 503 before the listener closes (default: no delay; a positive whole number of milliseconds when set); longer than your balancer needs to see the node as down"}</Text>
+              <Text id="t-42" as="td">{"PORT"}</Text>
+              <Text id="t-43" as="td">{"Listening port (default 8080)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-53" as="td">{"LUXEL_SHUTDOWN_GRACE_MS"}</Text>
-              <Text id="t-54" as="td">{"How long requests in flight may finish (default 10 s)"}</Text>
+              <Text id="t-44" as="td">{"LUXEL_NODES"}</Text>
+              <Text id="t-45" as="td">{"How many nodes run. Above 1, production requires shared stores (Sessions)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-55" as="td">{"LUXEL_GATEWAY_LOG"}</Text>
-              <Text id="t-56" as="td">{"0 silences the per-request log lines"}</Text>
+              <Text id="t-46" as="td">{"LUXEL_TRUST_PROXY"}</Text>
+              <Stack as="td">
+                <Text id="t-47" as="span">{"The proxies in front of the host, as addresses or CIDRs separated by commas (10.0.4.17, 10.0.4.0/24,2001:db8::/48). For a request from a listed peer the client address is the first X-Forwarded-For entry, from the right, that is not listed; "}</Text>
+                <Text id="t-48" as="span">{"any other peer is its socket address. Unset or 0: nothing is trusted. There is no trust-all value: 1, a CIDR wider than /8 (IPv4) or /16 (IPv6), entries that together cover more than a /6 (IPv4) or /14 (IPv6), an IPv4-mapped IPv6 entry or a "}</Text>
+                <Text id="t-49" as="span">{"malformed list refuses to start. See Behind a gateway"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-57" as="td">{"LUXEL_ACCESS_LOG"}</Text>
-              <Text id="t-58" as="td">{"1 prints one line per request (which node served what); 0 or unset: none. Meant for cluster tests"}</Text>
+              <Text id="t-50" as="td">{"LUXEL_VIEW_TOKEN_TTL_MS"}</Text>
+              <Text id="t-51" as="td">{"View token lifetime (default 15 minutes)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-59" as="td">{"LUXEL_CSS"}</Text>
-              <Text id="t-60" as="td">{"inline, link or auto: overrides css.mode of luxel.config, the mode of the per-view CSS of filled pages (measurements; see Views)."}</Text>
+              <Text id="t-52" as="td">{"LUXEL_SHUTDOWN_DELAY_MS"}</Text>
+              <Text id="t-53" as="td">{"On SIGTERM, how long /healthz answers 503 before the listener closes (default: no delay; a positive whole number of milliseconds when set); longer than your balancer needs to see the node as down"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-61" as="td">{"LUXEL_BOOT_PRELOAD"}</Text>
-              <Text id="t-62" as="td">{"0 or 1: overrides preload of luxel.config, for pages the runtime renders (filled pages never preload at high priority)."}</Text>
+              <Text id="t-54" as="td">{"LUXEL_SHUTDOWN_GRACE_MS"}</Text>
+              <Text id="t-55" as="td">{"How long requests in flight may finish (default 10 s)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-63" as="td">{"DATABASE_URL"}</Text>
-              <Text id="t-64" as="td">{"Not read by luxel-host itself; your bindings read it (for example for @luxel-framework/postgres)"}</Text>
+              <Text id="t-56" as="td">{"LUXEL_GATEWAY_LOG"}</Text>
+              <Text id="t-57" as="td">{"0 silences the per-request log lines"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-58" as="td">{"LUXEL_ACCESS_LOG"}</Text>
+              <Text id="t-59" as="td">{"1 prints one line per request (which node served what); 0 or unset: none. Meant for cluster tests"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-60" as="td">{"LUXEL_CSS"}</Text>
+              <Text id="t-61" as="td">{"inline, link or auto: overrides css.mode of luxel.config, the mode of the per-view CSS of filled pages (measurements; see Views)."}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-62" as="td">{"LUXEL_BOOT_PRELOAD"}</Text>
+              <Text id="t-63" as="td">{"0 or 1: overrides preload of luxel.config, for pages the runtime renders (filled pages never preload at high priority)."}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-64" as="td">{"DATABASE_URL"}</Text>
+              <Text id="t-65" as="td">{"Not read by luxel-host itself; your bindings read it (for example for @luxel-framework/postgres)"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-65" as="p">{"Do not set LUXEL_STREAM in production: it is a measurement override, and the host refuses to start with it. Early send is configured per view with views.‹id>.stream (off by default)."}</Text>
-        <Text id="t-66" as="h2" className="h2">{"What the host refuses in production"}</Text>
-        <Text id="t-67" as="p">{"With LUXEL_ENV=production, luxel-host exits with luxel-host: not starting: ‹reason> (the reason never contains a value) when:"}</Text>
+        <Text id="t-66" as="p">{"Do not set LUXEL_STREAM in production: it is a measurement override, and the host refuses to start with it. Early send is configured per view with views.‹id>.stream (off by default)."}</Text>
+        <Text id="t-67" as="h2" className="h2">{"What the host refuses in production"}</Text>
+        <Text id="t-68" as="p">{"With LUXEL_ENV=production, luxel-host exits with luxel-host: not starting: ‹code> …, a start-up code that never contains a value, when:"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-68" as="li">{"LUXEL_VIEW_KEYS is missing, or a key is malformed or shorter than 32 bytes;"}</Text>
+          <Text id="t-69" as="li">{"LUXEL_VIEW_KEYS is missing, or a key is malformed or shorter than 32 bytes;"}</Text>
           <Stack as="li">
-            <Text id="t-69" as="span">{"LUXEL_PROVENANCE_KEYS is missing, the build is not signed by one of them, or any build file or served byte differs from the signed provenance (changed, missing or added; a static page that fills differently; the bindings or one of the app's "}</Text>
-            <Text id="t-70" as="span">{"own server modules, Sprint 11 RT-8; a file of an installed production dependency, Sprint 12); or the build is revoked;"}</Text>
+            <Text id="t-70" as="span">{"LUXEL_PROVENANCE_KEYS is missing, the build is not signed by one of them, or any build file or served byte differs from the signed provenance (changed, missing or added; a static page that fills differently; the bindings or one of the app's "}</Text>
+            <Text id="t-71" as="span">{"own server modules, Sprint 11 RT-8; a file of an installed production dependency, Sprint 12); or the build is revoked;"}</Text>
           </Stack>
-          <Text id="t-71" as="li">{"LUXEL_HOSTS is missing (Sprint 12);"}</Text>
-          <Text id="t-72" as="li">{"LUXEL_NODES is above 1 and the session store or rate limiter is not shared, or, with a static view, the replay guard or sign-in rate limiter is not shared, or the revocation list is not shared;"}</Text>
-          <Text id="t-73" as="li">{"the configuration is invalid (unknown field, bad JSON, a bad value of an LUXEL_* setting);"}</Text>
-          <Text id="t-74" as="li">{"LUXEL_STREAM or LUXEL_SERVER_TIMING is set (both are measurement switches)."}</Text>
+          <Text id="t-72" as="li">{"LUXEL_HOSTS is missing (Sprint 12);"}</Text>
+          <Text id="t-73" as="li">{"LUXEL_NODES is above 1 and the session store or rate limiter is not shared, or, with a static view, the replay guard or sign-in rate limiter is not shared, or the revocation list is not shared;"}</Text>
+          <Text id="t-74" as="li">{"the configuration is invalid (unknown field, bad JSON, a bad value of an LUXEL_* setting);"}</Text>
+          <Text id="t-75" as="li">{"LUXEL_STREAM or LUXEL_SERVER_TIMING is set (both are measurement switches)."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-75" as="span">{"In every environment, with identity.mode: \"gateway-jwt\", it also refuses the combinations stage S1-A does not support, each with a stable code: streamed pages (LUXEL-M001, stage S1-B) and a delegated or third-party session store "}</Text>
-          <Text id="t-76" as="span">{"(LUXEL-M002, stage S1-C). See the support matrix."}</Text>
+          <Text id="t-76" as="span">{"In every environment, with identity.mode: \"gateway-jwt\", it also refuses the combinations stage S1-A does not support, each with a stable code: streamed pages (LUXEL-M001, stage S1-B) and a delegated or third-party session store "}</Text>
+          <Text id="t-77" as="span">{"(LUXEL-M002, stage S1-C). See the support matrix."}</Text>
         </Stack>
-        <Text id="t-77" as="h2" className="h2">{"When something is compromised"}</Text>
-        <Text id="t-78" as="p">{"Rotate view keys, end sessions, revoke a build (npx luxel revoke ‹digest>: every node of that build stops serving within seconds) or rotate the signing key: docs/security/incident-response.md."}</Text>
-        <Text id="t-79" as="h2" className="h2">{"Health and shutdown"}</Text>
+        <Text id="t-78" as="h2" className="h2">{"When something is compromised"}</Text>
+        <Text id="t-79" as="p">{"Rotate view keys, end sessions, revoke a build (npx luxel revoke ‹digest>: every node of that build stops serving within seconds) or rotate the signing key: docs/security/incident-response.md."}</Text>
+        <Text id="t-80" as="h2" className="h2">{"Health and shutdown"}</Text>
         <Stack as="ul" className="list">
           <Stack as="li">
-            <Text id="t-80" as="span">{"GET /healthz answers a word and a status, no data; 503 while draining (draining), and, with a session store that offers a reference clock, 503 until the clock check proved the skew within the clock margin (clock-skew beyond it, "}</Text>
-            <Text id="t-81" as="span">{"clock-unmeasured not yet decided; below)."}</Text>
+            <Text id="t-81" as="span">{"GET /healthz answers a word and a status, no data; 503 while draining (draining), and, with a session store that offers a reference clock, 503 until the clock check proved the skew within the clock margin (clock-skew beyond it, "}</Text>
+            <Text id="t-82" as="span">{"clock-unmeasured not yet decided; below)."}</Text>
           </Stack>
-          <Text id="t-82" as="li">{"On SIGTERM or SIGINT the node turns /healthz to 503 and answers with Connection: close for LUXEL_SHUTDOWN_DELAY_MS, then stops accepting connections and lets requests in flight finish."}</Text>
-          <Text id="t-83" as="li">{"Restart one node at a time."}</Text>
+          <Text id="t-83" as="li">{"On SIGTERM or SIGINT the node turns /healthz to 503 and answers with Connection: close for LUXEL_SHUTDOWN_DELAY_MS, then stops accepting connections and lets requests in flight finish."}</Text>
+          <Text id="t-84" as="li">{"Restart one node at a time."}</Text>
         </Stack>
-        <Text id="t-84" as="h2" className="h2">{"Clock margin"}</Text>
+        <Text id="t-85" as="h2" className="h2">{"Clock margin"}</Text>
         <Stack as="p">
-          <Text id="t-85" as="span">{"The hosts of a deployment and, with a delegated session store, its backend must keep their clocks within the clock margin (LUXEL_OPEN_CLOCK_MARGIN_MS, 5 s by default): under identity.mode: \"gateway-jwt\" the deadline of a session open is "}</Text>
-          <Text id="t-86" as="span">{"chosen by the host that opens it and judged by whoever reads it (the PostgreSQL store with the reading host's clock, a delegated backend with its own). Run NTP (or your platform's time sync) on every host and on the backend."}</Text>
+          <Text id="t-86" as="span">{"The hosts of a deployment and, with a delegated session store, its backend must keep their clocks within the clock margin (LUXEL_OPEN_CLOCK_MARGIN_MS, 5 s by default): under identity.mode: \"gateway-jwt\" the deadline of a session open is "}</Text>
+          <Text id="t-87" as="span">{"chosen by the host that opens it and judged by whoever reads it (the PostgreSQL store with the reading host's clock, a delegated backend with its own). Run NTP (or your platform's time sync) on every host and on the backend."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-87" as="span">{"At start, when the session store offers a reference clock (SessionStore.now(): the PostgreSQL store reads the database's clock; a delegated store, its backend's when the delegate has now), the host compares its own clock with it. The "}</Text>
-          <Text id="t-88" as="span">{"reference was read at some moment of the call, so each call places the skew (the reference minus the host) in an interval as wide as its round trip, measured on the monotonic clock; if the host's wall clock steps during a call, the interval "}</Text>
-          <Text id="t-89" as="span">{"widens to cover both readings. Nothing is rounded before it is compared. Up to three calls are made in a round, each judged on its own (never combined: the host's clock may step between two calls). The start waits up to 3 s for the first "}</Text>
-          <Text id="t-90" as="span">{"round; the host then serves either way."}</Text>
+          <Text id="t-88" as="span">{"At start, when the session store offers a reference clock (SessionStore.now(): the PostgreSQL store reads the database's clock; a delegated store, its backend's when the delegate has now), the host compares its own clock with it. The "}</Text>
+          <Text id="t-89" as="span">{"reference was read at some moment of the call, so each call places the skew (the reference minus the host) in an interval as wide as its round trip, measured on the monotonic clock; if the host's wall clock steps during a call, the interval "}</Text>
+          <Text id="t-90" as="span">{"widens to cover both readings. Nothing is rounded before it is compared. Up to three calls are made in a round, each judged on its own (never combined: the host's clock may step between two calls). The start waits up to 3 s for the first "}</Text>
+          <Text id="t-91" as="span">{"round; the host then serves either way."}</Text>
         </Stack>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-91" as="th">{"Result"}</Text>
-              <Text id="t-92" as="th">{"Log line"}</Text>
-              <Text id="t-93" as="th">{"/healthz"}</Text>
+              <Text id="t-92" as="th">{"Result"}</Text>
+              <Text id="t-93" as="th">{"Log line"}</Text>
+              <Text id="t-94" as="th">{"/healthz"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-94" as="td">{"The whole interval is within the margin"}</Text>
-              <Text id="t-95" as="td">{"none (luxel.clock.measured, info, after an unmeasured round)"}</Text>
-              <Text id="t-96" as="td">{"200 ok; the check is done"}</Text>
+              <Text id="t-95" as="td">{"The whole interval is within the margin"}</Text>
+              <Text id="t-96" as="td">{"none (luxel.clock.measured, info, after an unmeasured round)"}</Text>
+              <Text id="t-97" as="td">{"200 ok; the check is done"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-97" as="td">{"The whole interval is beyond the margin"}</Text>
-              <Text id="t-98" as="td">{"luxel.clock.skew (warn), code LUXEL-C001, with skewMs (the middle of the interval), skewLowMs, skewHighMs, marginMs, roundTripMs"}</Text>
-              <Text id="t-99" as="td">{"503 clock-skew for as long as the host runs, so a balancer keeps it out. Synchronize the clocks and restart it"}</Text>
+              <Text id="t-98" as="td">{"The whole interval is beyond the margin"}</Text>
+              <Text id="t-99" as="td">{"luxel.clock.skew (warn), code LUXEL-C001, with skewMs (the middle of the interval), skewLowMs, skewHighMs, marginMs, roundTripMs"}</Text>
+              <Text id="t-100" as="td">{"503 clock-skew for as long as the host runs, so a balancer keeps it out. Synchronize the clocks and restart it"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-100" as="td">{"Not decided: the reference clock fails, does not answer within 3 s, answers no time, or the interval straddles the margin (a round trip too long for it, a clock step)"}</Text>
-              <Text id="t-101" as="td">{"luxel.clock.unmeasured (warn), code LUXEL-C002, with attempt and retryMs"}</Text>
-              <Text id="t-102" as="td">{"503 clock-unmeasured: an unmeasured skew is not taken for one within the margin. Retried after 1, 2, 5, 10 and then every 30 s until it decides; a call that answers after its 3 s is still judged, and no new call is made while it hangs"}</Text>
+              <Text id="t-101" as="td">{"Not decided: the reference clock fails, does not answer within 3 s, answers no time, or the interval straddles the margin (a round trip too long for it, a clock step)"}</Text>
+              <Text id="t-102" as="td">{"luxel.clock.unmeasured (warn), code LUXEL-C002, with attempt and retryMs"}</Text>
+              <Text id="t-103" as="td">{"503 clock-unmeasured: an unmeasured skew is not taken for one within the margin. Retried after 1, 2, 5, 10 and then every 30 s until it decides; a call that answers after its 3 s is still judged, and no new call is made while it hangs"}</Text>
             </Stack>
           </Stack>
         </Stack>
         <Stack as="p">
-          <Text id="t-103" as="span">{"The memory store has no reference clock (it is the host's own) and is not checked. Once decided, the check is not repeated: a clock that drifts later is not seen. The round trip to the reference must be well under the margin for the check "}</Text>
-          <Text id="t-104" as="span">{"to decide; with LUXEL_OPEN_CLOCK_MARGIN_MS=0 it can decide only a skew of exactly zero. With PostgreSQL, the database's clock is a common reference, not the clock that judges: two hosts each within the margin of it may differ from each "}</Text>
-          <Text id="t-105" as="span">{"other by up to twice the margin. The PostgreSQL store's sweep of sessions never read after their confirmation (purgeExpired, unusedMs) allows for that: a session opened under gateway-jwt keeps its unused mark twice the opening host's margin "}</Text>
-          <Text id="t-106" as="span">{"longer, so a host up to twice the margin ahead never sweeps a session another host is still delivering. Give every host the same margin, and run the scheduled purgeExpired() on a host whose clock is within it."}</Text>
+          <Text id="t-104" as="span">{"The memory store has no reference clock (it is the host's own) and is not checked. Once decided, the check is not repeated: a clock that drifts later is not seen. The round trip to the reference must be well under the margin for the check "}</Text>
+          <Text id="t-105" as="span">{"to decide; with LUXEL_OPEN_CLOCK_MARGIN_MS=0 it can decide only a skew of exactly zero. With PostgreSQL, the database's clock is a common reference, not the clock that judges: two hosts each within the margin of it may differ from each "}</Text>
+          <Text id="t-106" as="span">{"other by up to twice the margin. The PostgreSQL store's sweep of sessions never read after their confirmation (purgeExpired, unusedMs) allows for that: a session opened under gateway-jwt keeps its unused mark twice the opening host's margin "}</Text>
+          <Text id="t-107" as="span">{"longer, so a host up to twice the margin ahead never sweeps a session another host is still delivering. Since 0.2.0-beta.1 the same holds before the confirmation (ADR-065 §25): a provisional session not yet confirmed is swept only once the "}</Text>
+          <Text id="t-108" as="span">{"sweeping host's clock has passed its delivery deadline plus twice the opening host's margin (pending_purge_at), while the opening host still confirms it only before the deadline itself by its own clock. So a host up to twice the margin "}</Text>
+          <Text id="t-109" as="span">{"ahead never sweeps a sign-in its opener can still confirm. Give every host the same margin, and run the scheduled purgeExpired() on a host whose clock is within it (a host never checked can be ahead by more, and then sweep early: the "}</Text>
+          <Text id="t-110" as="span">{"sign-in fails closed). During a rolling upgrade from 0.2.0-alpha.1, an alpha.1 sweeper can still delete a provisional row at the opener's delivery cutoff, including a row written by beta.1. Run purgeExpired() only on beta.1 hosts for the B4 "}</Text>
+          <Text id="t-111" as="span">{"guarantee. See Upgrading to 0.2.0-beta.1."}</Text>
         </Stack>
-        <Text id="t-107" as="h2" className="h2">{"Before more than one node"}</Text>
+        <Text id="t-112" as="h2" className="h2">{"Known limitations"}</Text>
+        <Text id="t-113" as="p">{"These limitations apply to 0.2.0-beta.1. Fixes to shipped code are planned for 0.2.1 and new features for 0.3.0."}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-108" as="li">{"Shared sessionStore, rateLimiter, and (with static views) replayGuard and publicRateLimiter: see Sessions."}</Text>
-          <Text id="t-109" as="li">{"A shared eventStore over your database, so idempotency and versions hold across nodes: see Server."}</Text>
-          <Text id="t-110" as="li">{"The same LUXEL_VIEW_KEYS on every node."}</Text>
+          <Text id="t-114" as="li">{"App or adapter refusals can expose another request's short custom session ID. Use fixed refusal messages that omit request data and identifiers (refusal codes are planned for 0.3.0)."}</Text>
+          <Stack as="li">
+            <Text id="t-115" as="span">{"With gateway identity and PostgreSQL, if a database driver drops a queued ROLLBACK on timeout and the pool ignores release(error), a connection that held an uncommitted unseal could be reused. Use node-postgres with its default pool, which "}</Text>
+            <Text id="t-116" as="span">{"destroys a connection released with an error."}</Text>
+          </Stack>
+          <Text id="t-117" as="li">{"The exposure check (LUXEL-E027, luxel check) does not cover every encoding or a value split across a file. Keep server-only names and secrets out of stylesheets, templates and asset names, and review public output."}</Text>
         </Stack>
-        <Text id="t-111" as="p">{"Then go through the full checklist."}</Text>
-
+        <Text id="t-118" as="p">{"See the release notes."}</Text>
+        <Stack as="div" className="part-links">
+          <Link id="part-next" to="guide-production-2" className="nav-link">{"Next: Production (part 2)"}</Link>
+        </Stack>
       </Stack>
       <Stack as="footer" className="site-footer">
         <Text id="footer" as="p">Built with Luxel: static public views, no app JavaScript. Apache-2.0.</Text>

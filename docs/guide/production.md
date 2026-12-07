@@ -54,7 +54,7 @@ on every node.
 | `LUXEL_PROVENANCE_KEYS` | `kid:<base64url public key>[,…]` (from `luxel keygen`). Required in production: the build must be signed by one of them |
 | `LUXEL_REVOCATION_POLL_MS` | How often a node reads the revocation list (default 5000) |
 | `LUXEL_REVOKED_BUILDS` | One node without a shared list: build digests that must not start |
-| `LUXEL_OPEN_DELIVERY_MS` | Under `identity.mode: "gateway-jwt"`: how long a session opened for a request lives without the confirmation that its cookie was delivered (default 30000; 100 to 300000). See [Behind a gateway](behind-a-gateway.md) |
+| `LUXEL_OPEN_DELIVERY_MS` | Under `identity.mode: "gateway-jwt"`: how long a session opened for a request lives without the confirmation that its cookie was delivered (default 30000; 100 to 300000). It is also the delivery cutoff: the confirmation and the final read of the session must both answer before it, or the request gets the generic 503 (the PostgreSQL store cancels a read still waiting then). See [Behind a gateway](behind-a-gateway.md) |
 | `LUXEL_OPEN_CLOCK_MARGIN_MS` | How far the clocks of the hosts and of a delegated session backend may differ (default 5000; 0 to 60000). Under `identity.mode: "gateway-jwt"` it bounds the deadlines of a session open; in every mode it is what the start-up clock check compares against ([Clock margin](#clock-margin)) |
 | `LUXEL_OPEN_CONFIRM_MS` | Under `identity.mode: "gateway-jwt"`: how long the response that delivers a new session waits for the store's confirmation of that session; after it the request is refused (503, no cookie) and the session is closed (default 5000; 50 to 60000) |
 | `PORT` | Listening port (default 8080) |
@@ -74,8 +74,8 @@ with it. Early send is configured per view with `views.<id>.stream` (off by defa
 
 ## What the host refuses in production
 
-With `LUXEL_ENV=production`, luxel-host exits with `luxel-host: not starting: <reason>` (the reason never
-contains a value) when:
+With `LUXEL_ENV=production`, luxel-host exits with `luxel-host: not starting: <code> …`, a
+[start-up code](reference/start-up-codes.md) that never contains a value, when:
 
 - `LUXEL_VIEW_KEYS` is missing, or a key is malformed or shorter than 32 bytes;
 - `LUXEL_PROVENANCE_KEYS` is missing, the build is not signed by one of them, or any build file or
@@ -132,8 +132,29 @@ check to decide; with `LUXEL_OPEN_CLOCK_MARGIN_MS=0` it can decide only a skew o
 clock that judges: two hosts each within the margin of it may differ from each other by up to twice the margin. The
 PostgreSQL store's sweep of sessions never read after their confirmation (`purgeExpired`, `unusedMs`) allows for that:
 a session opened under gateway-jwt keeps its unused mark twice the opening host's margin longer, so a host up to twice
-the margin ahead never sweeps a session another host is still delivering. Give every host the same margin, and run the
-scheduled `purgeExpired()` on a host whose clock is within it.
+the margin ahead never sweeps a session another host is still delivering. Since 0.2.0-beta.1 the same holds before the
+confirmation (ADR-065 §25): a provisional session not yet confirmed is swept only once the sweeping host's clock has
+passed its delivery deadline plus twice the opening host's margin (`pending_purge_at`), while the opening host still
+confirms it only before the deadline itself by its own clock. So a host up to twice the margin ahead never sweeps a
+sign-in its opener can still confirm. Give every host the same margin, and run the scheduled `purgeExpired()` on a host
+whose clock is within it (a host never checked can be ahead by more, and then sweep early: the sign-in fails closed).
+During a rolling upgrade from 0.2.0-alpha.1, an alpha.1 sweeper can still delete a provisional row at the opener's
+delivery cutoff, including a row written by beta.1. Run `purgeExpired()` only on beta.1 hosts for the B4 guarantee.
+See [Upgrading to 0.2.0-beta.1](upgrading-0.2.0-beta.1.md).
+
+## Known limitations
+
+These limitations apply to 0.2.0-beta.1. Fixes to shipped code are planned for 0.2.1 and new features for 0.3.0.
+
+- App or adapter refusals can expose another request's short custom session ID. Use fixed refusal messages that
+  omit request data and identifiers (refusal codes are planned for 0.3.0).
+- With gateway identity and PostgreSQL, if a database driver drops a queued `ROLLBACK` on timeout and the pool ignores
+  `release(error)`, a connection that held an uncommitted unseal could be reused. Use node-postgres with its default
+  pool, which destroys a connection released with an error.
+- The exposure check (`LUXEL-E027`, `luxel check`) does not cover every encoding or a value split across a file.
+  Keep server-only names and secrets out of stylesheets, templates and asset names, and review public output.
+
+See the [release notes](../release/notes-0.2.0-beta.1.md#known-limitations).
 
 ## Before more than one node
 

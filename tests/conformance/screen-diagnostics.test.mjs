@@ -19,6 +19,7 @@ import { anyone, input, screen } from '@luxel-framework/server/screen';
 import { Action, Field, Stack, Status, Text, View } from '@luxel-framework/ui';
 const s = screen({ state: { title: { type: 'text', maxLength: 40 } } });
 export default s.define({
+  lockScope: 'view',
   load: s.load(anyone(), async () => ({ title: 'Probe' })),
   events: { ${events} },
   view: ({ state, events }) => (

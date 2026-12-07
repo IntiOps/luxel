@@ -2,6 +2,7 @@
 import { allow, collection, defineContract, LOCAL, money, number, status, text } from '@luxel-framework/compiler/config';
 
 const view = {
+  lockScope: 'user' as const,
   load: allow(['user']),
   state: {
     cart: {

@@ -2,6 +2,7 @@
 import { allow, collection, defineContract, money, text } from '@luxel-framework/compiler/config';
 
 const view = {
+  lockScope: 'user' as const,
   load: allow(['customer']),
   state: {
     account: { balance: money() },

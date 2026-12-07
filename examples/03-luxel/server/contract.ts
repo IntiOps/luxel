@@ -50,11 +50,14 @@ const cobranza = {
 
 export default defineContract({
   login: {
+    // P4 (ADR-068): a sign-in is per (anonymous) session.
+    lockScope: 'user',
     load: publicLoad(),
     state: {},
     events: { 'session.login': publicEvent() },
   },
   'secure-transfer': {
+    lockScope: 'user',
     load: allow(ANY_USER),
     state: { account: { balance: money() } },
     events: { 'transfer.submit': allow(CUSTOMER) },
@@ -63,6 +66,7 @@ export default defineContract({
     },
   },
   'device-panel': {
+    lockScope: 'user',
     load: allow(ANY_USER),
     state: {
       panel: {
@@ -83,6 +87,7 @@ export default defineContract({
   // 1–50 lines with a product select and a quantity, the total computed by the server, and an
   // idempotent submit of every line.
   guide: {
+    lockScope: 'user',
     load: allow(ANY_USER),
     state: {
       guide: {
@@ -111,6 +116,8 @@ export default defineContract({
   },
   // "Agencias": a table paginated and searched on the server, three actions per row.
   agencies: {
+    // P4 (ADR-068): the agencies are shared by every user of the view.
+    lockScope: 'view',
     load: allow(ANY_USER),
     state: {
       agencies: {
@@ -189,6 +196,7 @@ export default defineContract({
   // brings the list from what the page showed at its version to what it is now (removals, inserts),
   // whatever other tabs or the server changed meanwhile. A movement of another user is refused.
   corrections: {
+    lockScope: 'user',
     load: allow(ANY_USER),
     state: {
       corrections: {

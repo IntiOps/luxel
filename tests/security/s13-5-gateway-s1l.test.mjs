@@ -225,22 +225,26 @@ function fakePg() {
       result = epochs.has(values[0]) ? { rows: [{ epoch: String(epochs.get(values[0])) }], rowCount: 1 } : { rows: [], rowCount: 0 };
     } else if (/^WITH gone AS \(DELETE FROM \S+ WHERE id_hash = \$7\) INSERT INTO/.test(sql)) {
       // ADR-065 §24 (M-OPEN): the tenth value is the deadline of a provisional open (null: an ordinary session).
-      const [hash, userId, roles, displayName, createdAt, expiresAt, replaced, identityKey, condition, pendingUntil] = values;
+      const [hash, userId, roles, displayName, createdAt, expiresAt, replaced, identityKey, condition, pendingUntil, , , sealedUntil] = values;
       if (replaced) sessions.delete(replaced);
       let insert = true;
       if (/FOR SHARE/.test(sql) && condition !== null && condition !== undefined) {
         await waitFor(userId, null);
         insert = epochs.has(userId) && String(epochs.get(userId)) === String(condition);
       }
-      if (insert) sessions.set(hash, { id_hash: hash, user_id: userId, roles, display_name: displayName, created_at: createdAt, expires_at: expiresAt, identity_key: identityKey, pending_until: pendingUntil ?? null });
+      if (insert) sessions.set(hash, { id_hash: hash, user_id: userId, roles, display_name: displayName, created_at: createdAt, expires_at: expiresAt, identity_key: identityKey, pending_until: pendingUntil ?? null, sealed_until: sealedUntil ?? null });
       result = { rows: [], rowCount: insert ? 1 : 0 };
-    } else if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2( AND NOT abandoned)?( AND (\(pending_until IS NULL OR pending_until > \$2\)|pending_until IS NULL))?$/.test(sql)) {
-      // ADR-065 §24 (M-OPEN): a provisional session is live until its deadline. S1u: the ordinary read (the statement
-      // that ends in "pending_until IS NULL") never returns a provisional row; only its own request reads it.
+    } else if (/^SELECT \* FROM \S+ WHERE id_hash = \$1 AND expires_at > \$2( AND NOT abandoned)?( AND (\(pending_until IS NULL OR pending_until > \$2\) AND \(sealed_until IS NULL OR sealed_until > \$2\)|pending_until IS NULL AND sealed_until IS NULL))?$/.test(sql)) {
+      // Only the opening request can read a provisional or sealed session before its deadline (ADR-065 §24, §26).
       const row = sessions.get(values[0]);
       const provisional = row && row.pending_until !== null && row.pending_until !== undefined;
-      const ordinary = / AND pending_until IS NULL$/.test(sql);
-      result = row && !row.abandoned && Number(row.expires_at) > Number(values[1]) && (!provisional || (!ordinary && Number(row.pending_until) > Number(values[1]))) ? { rows: [row], rowCount: 1 } : { rows: [], rowCount: 0 };
+      const sealed = row && row.sealed_until !== null && row.sealed_until !== undefined;
+      const ordinary = / AND pending_until IS NULL AND sealed_until IS NULL$/.test(sql);
+      const at = Number(values[1]);
+      const live = row && !row.abandoned && Number(row.expires_at) > at
+        && (!provisional || (!ordinary && Number(row.pending_until) > at))
+        && (!sealed || (!ordinary && Number(row.sealed_until) > at));
+      result = live ? { rows: [row], rowCount: 1 } : { rows: [], rowCount: 0 };
     } else if (/^DELETE FROM \S+ WHERE user_id = \$1$/.test(sql)) {
       const hashes = [...sessions.values()].filter((r) => r.user_id === values[0]).map((r) => r.id_hash);
       if (tx?.deletes) for (const h of hashes) tx.deletes.add(h);
@@ -270,6 +274,21 @@ function fakePg() {
   };
   return { pool, sessions, epochs, statements, pause: (after, fn) => pauses.push({ after, fn, done: false }) };
 }
+
+test('B3 fake pool: only the opener reads a confirmed sealed session before its deadline', async () => {
+  const pg = fakePg();
+  let now = 1_900_000_000_000;
+  const pendingUntil = now + 1_000;
+  const store = createPgSessionStore({ pool: pg.pool, now: () => now });
+  const { id } = await store.createAnonymous({ pendingUntil, sealed: true });
+  const [row] = pg.sessions.values();
+  row.pending_until = null; // The session's confirmation cleared the provisional deadline.
+  assert.equal(await store.resolve(id), null, 'the ordinary read excludes the sealed session');
+  assert.equal(row.sealed_until, pendingUntil, 'the insert retained the seal deadline');
+  assert.ok(await store.resolve(id, { provisional: true }), 'the opener can still read it');
+  now = pendingUntil;
+  assert.equal(await store.resolve(id, { provisional: true }), null, 'the opener sees nothing at the seal deadline');
+});
 
 test('S1l blocker 2 (PostgreSQL): a revocation paused after its DELETE while an open runs leaves no session of the user; control: an open with no revocation keeps its session', async () => {
   // Control.
@@ -479,6 +498,7 @@ const s = screen({ state: { line: text() } });
 const tokenOf = (ctx: { session: { identity?: { token: string } } }) => ctx.session.identity?.token ?? 'no-identity';
 export default s.define({
   route: { loginView: login },
+  lockScope: 'user',
   load: s.load(allow(['user']), async (ctx) => ctx.snapshot(1, { line: ctx.session.userId.startsWith('kc-echo') ? 'token ' + tokenOf(ctx) : 'plain' })),
   events: {
     go: s.event({ policy: allow(['user']), inputs: { note: input({ maxLength: 40, required: true }) } }, async (_input, ctx) => ctx.reject('VALIDATION', 'your token is ' + tokenOf(ctx))),
@@ -501,6 +521,7 @@ import { Action, Field, Stack, Status, View } from '@luxel-framework/ui';
 const s = screen({ state: {} });
 export default s.define({
   load: s.staticLoad(),
+  lockScope: 'view',
   events: {
     sign: s.event({ policy: anyone({ effect: 'write' }), inputs: { name: input({ maxLength: 40, required: true }) } }, async ({ name }, ctx) => {
       const book = ((globalThis as unknown as { __s1lGuestbook?: string[] }).__s1lGuestbook ??= []);

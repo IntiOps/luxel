@@ -44,6 +44,8 @@ export function createPgEventStore({ connectionString, schema = 'public', poolSi
       try {
         await lock.query('SELECT pg_advisory_lock(823010)');
         await ready?.(p);
+        // P4 (ADR-068 decision 19): the version each lock scope's last write without `lock` was applied at.
+        await p.query('CREATE TABLE IF NOT EXISTS luxel_scope_applied (scope text PRIMARY KEY, version bigint NOT NULL)');
       } finally {
         await lock.query('SELECT pg_advisory_unlock(823010)').catch(() => {});
         lock.release();
@@ -95,8 +97,43 @@ export function createPgEventStore({ connectionString, schema = 'public', poolSi
     /** ADR-067: `options.beforeCommit` is called as the last statement before COMMIT (after the stored result). */
     callsBeforeCommit: true,
 
+    rollsBackOnThrow: true,
+
     /** @param {{ viewId: string, userId: string, eventId: string, requestHash: string }} scope @param {(tx: any) => Promise<any>} work @param {{ beforeCommit?: (tx: any) => Promise<void> }} [options] */
     write: (scope, work, options) => writeEvent(scope, work, options),
+
+    lockScopes: ['view', 'user'],
+
+    /**
+     * P4 (ADR-068): a lock on the scope a view declares, until the write's transaction ends: a second write waits here
+     * for the first's COMMIT, then reads the version it left. Two int4 keys: 823020 one user of a view, 823021 a view.
+     */
+    async lockScope(tx, scope) {
+      const [space, key] = scope.kind === 'view' ? [823021, scope.viewId] : scope.kind === 'user' ? [823020, `${scope.viewId}|${scope.userId}`] : [];
+      if (space === undefined) throw new Error('lockScope: unknown scope kind');
+      // Fail closed: the check after the lock is fresh only under READ COMMITTED, read in the statement that locks.
+      const { rows } = await tx.query("SELECT current_setting('transaction_isolation') AS iso, CASE WHEN current_setting('transaction_isolation') = 'read committed' THEN pg_advisory_xact_lock($1, hashtext($2)) END", [space, key]);
+      if (rows[0].iso !== 'read committed') throw new Error(`lockScope: the write transaction is ${rows[0].iso}; the version check needs READ COMMITTED`);
+    },
+
+    /** P4 (ADR-068 decisions 18, 26): a load run for a write's version, in a READ ONLY savepoint always rolled back to. */
+    async discardEffects(tx, work) {
+      await tx.query('SAVEPOINT luxel_check; SET TRANSACTION READ ONLY');
+      try {
+        return await work(tx);
+      } finally {
+        await tx.query('ROLLBACK TO SAVEPOINT luxel_check');
+        await tx.query('RELEASE SAVEPOINT luxel_check');
+      }
+    },
+
+    /** P4 (ADR-068 decision 19): the version the scope's last write without `lock` was applied at, read or recorded. */
+    async appliedVersion(tx, scope, version) {
+      const key = JSON.stringify([scope.kind, scope.viewId, scope.kind === 'user' ? scope.userId : null]);
+      if (version !== undefined) return void (await tx.query('INSERT INTO luxel_scope_applied (scope, version) VALUES ($1, $2) ON CONFLICT (scope) DO UPDATE SET version = EXCLUDED.version', [key, version]));
+      const { rows } = await tx.query('SELECT version FROM luxel_scope_applied WHERE scope = $1', [key]);
+      return rows.length ? Number(rows[0].version) : undefined;
+    },
 
     async close() {
       if (readPooled) await (await readPooled).end();
@@ -114,7 +151,8 @@ export function createPgEventStore({ connectionString, schema = 'public', poolSi
     const client = await (await pool()).connect();
     try {
       await view.ensure?.(client, userId);
-      await client.query('BEGIN');
+      // P4 (ADR-068): READ COMMITTED, explicitly: the check after the scope lock reads what the previous write left.
+      await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
       // An expired key (scoped tables only) is claimed again as a new event.
       if (view.scoped) await client.query(`DELETE FROM ${table} WHERE ${where} AND created_at < now() - make_interval(secs => $4)`, [...keyParams, ttlSeconds]);
       const claimed = view.scoped

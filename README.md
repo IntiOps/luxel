@@ -12,7 +12,7 @@ resumes the page that is already painted, writes the values the server sends and
 back. **The browser computes nothing and decides nothing, and it receives no code of your app**
 (ASEF = 0: zero app-specific executable bytes).
 
-> **Status: beta (0.1.0-beta.2), no external security review.** Luxel has been designed, attacked
+> **Status: beta (0.2.0-beta.1), no external security review.** Luxel has been designed, attacked
 > and measured by one small team. No independent security review and no study with outside
 > developers have been done yet. It is not "production ready", and it does not claim WCAG or OWASP
 > conformance. [What this beta is, and is not](#what-this-beta-is-and-is-not).
@@ -117,9 +117,9 @@ users at once: nothing has been measured with concurrent users (inventory row P1
 
 ## What this beta is, and is not
 
-The current release is a beta, `0.1.0-beta.2`. Its packages are the code of the first public release,
-`0.1.0-beta.1`, with a new version number and no change of behaviour; beta.2 fixes one test, one page of
-the comparison lab, the development CI and texts ([changelog](CHANGELOG.md)). It says this about itself:
+The current release, `0.2.0-beta.1`, carries forward `0.2.0-alpha.1` and fixes the PostgreSQL sweep
+of provisional sessions across hosts with clock skew. Install it with `npm create luxel@beta`.
+The npm `latest` tag stays at `0.1.0-beta.1`. [Release notes](docs/release/notes-0.2.0-beta.1.md)
 
 - **No external security review.** The review is a release gate that is not done; the review pack
   is ready (`docs/security/review-pack/`).

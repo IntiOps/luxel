@@ -37,6 +37,7 @@ let changes = 0;
 
 export default s.define({
   route: { loginView: login },
+  lockScope: 'view',
   load: s.load(allow(['user']), async (ctx) =>
     ctx.snapshot(1 + changes, { current: 'No plan.', plans: [{ key: 'basic', label: 'Basic' }, { key: 'pro', label: 'Pro' }] }),
   ),

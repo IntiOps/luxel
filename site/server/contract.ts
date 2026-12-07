@@ -88,6 +88,11 @@ export default defineContract({
     load: publicLoad(),
     events: {},
   },
+  "guide-production-2": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
   "guide-react-mistakes": {
     state: {},
     load: publicLoad(),
@@ -154,6 +159,11 @@ export default defineContract({
     events: {},
   },
   "guide-upgrading-0.2.0-alpha.1": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
+  "guide-upgrading-0.2.0-beta.1": {
     state: {},
     load: publicLoad(),
     events: {},

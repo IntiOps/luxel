@@ -36,7 +36,7 @@ export default function Security2() {
             <Text id="t-10" as="span">{"It does not log detail (0.2.0-alpha.1, ADR-065): framework lines carry fixed events and allowlisted fields only (route template, method, status, durations, codes); keep your own logger for more. Text your handlers put in a refusal reaches "}</Text>
             <Text id="t-11" as="span">{"the client as written, unless it quotes the request's session id, its store key or token, or holds a run of 43+ base64url characters (the grammar of a bundled store's session id and store key, whatever its letters) or of 32+ with 2 digits "}</Text>
             <Text id="t-12" as="span">{"or 4 capitals: that refusal becomes the generic 500; its code, recovery and numbers must be the protocol's (else the same 500). A short custom session id of another request is not detected (known gap). Start failures print "}</Text>
-            <Text id="t-13" as="span">{"startFailure(error): a HostStartError's text, else a code and a reference."}</Text>
+            <Text id="t-13" as="span">{"startFailure(error): a start-up code and parameters from closed sets, never a value."}</Text>
           </Stack>
           <Text id="t-14" as="li">{"It is not certified or conformant with WCAG or OWASP, and it is not \"production ready\" by claim: nothing in the project proves it. Treat the deploy checklist as a checklist, not a guarantee."}</Text>
         </Stack>

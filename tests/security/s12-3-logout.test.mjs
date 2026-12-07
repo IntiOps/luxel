@@ -23,7 +23,7 @@ import { pathToFileURL } from 'node:url';
 import { checkProject, isGatewaySignOutPath } from '@luxel-framework/check';
 import { checkMarkup, hasLogoutForm, LOGOUT_ACTION, logoutZones } from '@luxel-framework/check/markup';
 import { buildProject } from '@luxel-framework/compiler';
-import { createGateway, parseViewKeys, startHost } from '@luxel-framework/gateway';
+import { buildApp, createGateway, parseViewKeys, readHostConfig, startHost } from '@luxel-framework/gateway';
 import { logoutFormAllowed, logoutRedirectTarget } from '../../packages/gateway/dist/src/gateway.js';
 import { createRateLimiter } from '../../packages/gateway/dist/src/support.js';
 
@@ -777,21 +777,26 @@ test('SEC-C15 host: a host that cannot answer the form as built does not start',
     const started = await startHost(file, 0);
     await started.close();
   };
+  // B1: the host refuses by code; readHostConfig and buildApp, which it runs, name the rule.
+  const S011 = (error) => error.message === 'LUXEL-S011 (config-invalid)';
   for (const logout of ['https://evil.example/', '//evil.example/x', '/dom/nowhere', '/nowhere/login', '/dom/login?next=x', '/dom/login/', 'login', '/dom/../x', '', 7, null, { to: 'login' }]) {
     await assert.rejects(startWith((c) => {
       c.logout = logout;
-    }), /"logout" must be "\/<variant>\/<view>"/, JSON.stringify(logout));
+    }), S011, JSON.stringify(logout));
+    assert.throws(() => readHostConfig(file), /"logout" must be "\/<variant>\/<view>"/, JSON.stringify(logout));
   }
   // A view the host serves, but private: the visitor arrives without a session and could not open it.
   assert.equal(config.views.contacts.public, undefined);
   assert.equal(config.views.login.public, true, 'the control below goes to a public view');
   await assert.rejects(startWith((c) => {
     c.logout = '/dom/contacts';
-  }), /"logout" goes to "contacts", which a visitor without a session cannot open/);
+  }), S011);
+  assert.throws(() => readHostConfig(file), /"logout" goes to "contacts", which a visitor without a session cannot open/);
   // The template has the form, and the config lost its destination.
   await assert.rejects(startWith((c) => {
     delete c.logout;
-  }), /view contacts: its template has a sign-out form, but the config declares no "logout" destination/);
+  }), (error) => error.message === 'LUXEL-S022 (build-invalid)');
+  assert.throws(() => buildApp(readHostConfig(file).config, dir), /view contacts: its template has a sign-out form, but the config declares no "logout" destination/);
   // Control: the config as built starts.
   await startWith(() => {});
 });
@@ -814,7 +819,7 @@ test('SEC-C15 host: a built template whose sign-out form was changed (no method,
       const started = await startHost(join(dir, 'luxel.config.json'), 0);
       await started.close();
     };
-    await assert.rejects(start(), /invalid configuration/, name);
+    await assert.rejects(start(), (error) => error.message === 'LUXEL-S022 (build-invalid)', name);
     // luxel check refuses the same build.
     assert.ok(checkProject({ dir }).diagnostics.some((d) => d.code === 'LUXEL-E022' && /structural markup check/.test(d.message)), name);
   }

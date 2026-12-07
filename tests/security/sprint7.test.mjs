@@ -155,7 +155,7 @@ test('SEC-S7 an event without a policy: a compiler error (LUXEL-E044), and denie
   }
   // The framework denies an event whose compiled contract has no policy, whatever the session.
   let runs = 0;
-  const contract = { v: { zones: {}, events: { 'v.go': { fields: [], policy: null } } } };
+  const contract = { v: { zones: {}, lockScope: 'user', events: { 'v.go': { fields: [], policy: null } } } };
   const factory = createAdapterFactory({
     contract,
     store: createMemoryEventStore(),
@@ -289,7 +289,10 @@ test('SEC-S7 idempotency: 20 parallel submits of all the lines with one eventId 
   const mismatch = await demo.send('guide', 'guide.submit', ['ag-001', '2026-11-30', [line('l1', 'p02', '9')]], { context: ctx, eventId });
   assert.equal(mismatch.status, 409, 'the same eventId with another request');
   await new Promise((r) => setTimeout(r, (TTL_S + 1) * 1000));
-  const again = await demo.send('guide', 'guide.submit', ['ag-001', '2026-11-30', lines], { context: ctx, eventId });
+  // P4 (ADR-068 decision 19): the guide created moved the view's version: the page that still holds the old one is refused.
+  const stale = await demo.send('guide', 'guide.submit', ['ag-001', '2026-11-30', lines], { context: ctx });
+  assert.deepEqual([stale.status, stale.json.e, await guides()], [409, 'STATE_CONFLICT', before + 1], 'a second guide at the version of the first');
+  const again = await demo.send('guide', 'guide.submit', ['ag-001', '2026-11-30', lines], { context: await demo.state('guide'), eventId });
   assert.equal(again.status, 200);
   assert.equal(await guides(), before + 2, 'after the key expired, the same eventId is a new event');
   results.idempotency = { parallel: 20, guides: 1, replays: 19, lines: lineCount, mismatch: mismatch.status, afterExpiry: 'new effect', ttlSeconds: TTL_S };

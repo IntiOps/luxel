@@ -10,12 +10,13 @@ import { dirname, join, resolve } from 'node:path';
 import { MAX_ITEMS, type StaticManifest, validateStaticManifest } from '@luxel-framework/protocol';
 import { PROJECTION_SLOTS_KEY, validateSlotMap } from '@luxel-framework/protocol/ext/projection-slots';
 import { type Code, type Diagnostic, diagnostic, sortDiagnostics } from './diagnostics.js';
-import { findExposures, lineColumn } from './exposure.js';
+import { findExposuresIn, lineColumn } from './exposure.js';
 import { checkProjectionTemplate, linkTargets, logoutZones } from './markup.js';
 import { modulesFor, type RuntimeShipment, type VariantSettings } from './layout.js';
 import { COMPONENT_OF_KIND, DATA_CLASS_RANK, DEFAULT_POLICIES, POLICY_KINDS, type Policies, type PolicyResult } from './policies.js';
 import { checkReadHandlers, checkSignInLimits, checkStaticLoads, eventRefs, viewRefs } from './read-check.js';
-import { linkProblems, type RouteDecl, routeTable } from './routes.js';
+import { lockScopeProblem } from './lock-scope.js';
+import { linkProblems, type RouteDecl, routeProblemCode, routeTable } from './routes.js';
 
 export interface ProjectReport {
   ok: boolean;
@@ -56,7 +57,7 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
 
   /* ── the route table (Sprint 12.3, C5): the function the host starts with, on the built configuration ── */
   const routes = routeTable(config);
-  for (const problem of routes.problems) report(problem.kind === 'collision' ? 'LUXEL-E065' : problem.kind === 'home' ? 'LUXEL-E024' : 'LUXEL-E064', 'luxel.config.json', problem.message, `${problem.suggestion} Then rebuild with luxel build.`);
+  for (const problem of routes.problems) report(routeProblemCode(problem), 'luxel.config.json', problem.message, `${problem.suggestion} Then rebuild with luxel build.`);
 
   /* ── manifests and the server-only contract ── */
   const manifests = new Map<string, { file: string; manifest: StaticManifest }>();
@@ -99,6 +100,11 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
   }
   const contractFile = join(dir, '.luxel', 'events.json');
   const contract = existsSync(contractFile) ? (JSON.parse(readFileSync(contractFile, 'utf8')) as { views: Record<string, { zones: Record<string, { bind?: string; page?: unknown; maxItems?: unknown }>; paths?: Record<string, string> }> }).views : {};
+  // P4 (ADR-068): every view with a write event declares its lock scope (luxel build's rule, on what the host loads).
+  for (const [viewId, view] of Object.entries(contract)) {
+    const problem = lockScopeProblem(viewId, view as { events?: unknown; lockScope?: unknown }, (event) => (event as { policy?: { effect?: unknown } | null } | null)?.policy?.effect);
+    if (problem) report('LUXEL-E067', '.luxel/events.json', problem.message, problem.suggestion);
+  }
   // Sprint 11 (SEC-READ, ADR-050): the read events' handlers in the built bundle must not write
   // (the same rule as luxel build, LUXEL-E055, on what will run).
   const bundle = join(dir, '.luxel', 'events.mjs');
@@ -235,9 +241,10 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
   for (const file of [...publicFiles].sort()) {
     if (file.startsWith('.luxel') || !existsSync(join(dir, file))) continue;
     const text = readFileSync(join(dir, file), 'utf8');
-    for (const finding of findExposures(text, { serverPaths, policies, ...(options.env ? { env: options.env } : {}) })) {
+    // Every form a client can receive (exposure.ts publicForms): as written, and with its escapes decoded.
+    for (const finding of findExposuresIn(file, text, { serverPaths, policies, ...(options.env ? { env: options.env } : {}) })) {
       const { line, column } = lineColumn(text, finding.index);
-      report(finding.code, file, `The public output ${file} contains ${finding.what} (${finding.match}).`, 'Public outputs never carry server names, secrets, internal hosts or secret values: remove it from the view, the stylesheet or the asset.', line, column);
+      report(finding.code, file, `The public output ${file} contains ${finding.what} (${finding.match})${finding.decoded ? `, written with ${finding.decoded}` : ''}.`, 'Public outputs never carry server names, secrets, internal hosts or secret values: remove it from the view, the stylesheet or the asset.', line, column);
     }
   }
 

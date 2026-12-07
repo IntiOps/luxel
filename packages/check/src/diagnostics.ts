@@ -95,6 +95,9 @@ export const CODES = {
   'LUXEL-E065': ['route-collision', 'error'],
   // Sprint 12.3 (C15): a <Logout> inside a form, in a page that has no form, or with a destination the build cannot fix.
   'LUXEL-E066': ['logout', 'error'],
+  // 0.2.0-beta.1 (PENTEST-1 P4, ADR-068): a view with a write event declares no lock scope ('view' or 'user').
+  'LUXEL-E067': ['write-without-lock-scope', 'error'],
+  'LUXEL-E069': ['view-transition-name', 'error'],
   'LUXEL-E045': ['id-without-scope', 'error'],
   'LUXEL-E046': ['rows-over-limit', 'error'],
   'LUXEL-E047': ['options-over-limit', 'error'],

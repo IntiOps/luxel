@@ -33,11 +33,11 @@ import { createRequire } from 'node:module';
 import { dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { brotliCompressSync, createBrotliCompress, createGzip, constants as zlib } from 'node:zlib';
-import { checkSurface, fitsInline, identitySessionStoreRefusal, identityStreamRefusal, inlineBudget, linkProblems, modulesFor, opensWithoutSession, type Policies, projectSurface, type RouteDecl, type RouteTable, type RuntimeLayout, readRoutes, resolveRoute, routeTable, type SupportMatrixRefusal, type Surface, type SurfaceContractView, type SurfaceStyle } from '@luxel-framework/check';
+import { checkSurface, fitsInline, identitySessionStoreRefusal, identityStreamRefusal, inlineBudget, linkProblems, modulesFor, opensWithoutSession, type Policies, projectSurface, type RouteDecl, type RouteProblem, type RouteTable, type RuntimeLayout, readRoutes, resolveRoute, routeProblemCode, routeTable, type Surface, type SurfaceContractView, type SurfaceStyle } from '@luxel-framework/check';
 import { hasLogoutForm, linkTargets } from '@luxel-framework/check/markup';
 import { type Capability, encodeErrorResponse, negotiate, PROTOCOL_VERSION, readExtension, type StaticManifest, validateDynamicState, validateExtensions, validateStaticManifest } from '@luxel-framework/protocol';
 import { KNOWN_EXTENSIONS, projectionSlots, validateSlotMap } from '@luxel-framework/protocol/ext';
-import { createAdapterFactory, type Definition, type EventStore, intlFormatters, type ScopeFn, type ServerViewAdapter, type ServerViewContract, stateWithinBounds } from '@luxel-framework/server';
+import { createAdapterFactory, type Definition, type EventStore, EventStoreCapabilityError, intlFormatters, LockScopeError, type ScopeFn, type ServerViewAdapter, type ServerViewContract, stateWithinBounds } from '@luxel-framework/server';
 import { boundedWait, createGateway, DEFAULT_MAX_EVENT_BYTES, fetchMetadataAllows, type GatewaySession, logoutFormAllowed, logoutRedirectTarget, type SessionResolver, type SessionStarter, STATIC_SESSION, type ViewAdapter } from './gateway.js';
 import { createGatewayIdentity, type GatewayIdentity, type IdentityConfig, type IdentityPrincipalFn, parseIdentityConfig, readIdentityToken, type ResolvedIdentityConfig } from './identity.js';
 import { type CompiledProjection, compileProjection, fillProjection } from './projector.js';
@@ -47,12 +47,13 @@ import { DEFAULT_CLOCK_MARGIN_MS } from './session-open.js';
 import { hashSessionId, isMemorySessionStore, newSessionId, type SessionPrincipal, type SessionStore, storeSessions, watchedSessionStore } from './session-store.js';
 import { failureFields, jsonLogger, kindOf, methodOf, registerRoutes } from './log.js';
 import { API_HEADERS, addressGroup, BUILD_DIGEST, clientAddress, createMemoryRevocationList, createRateLimiter, hostName, holdsRequestSecret, isSameOrigin, markRoute, parseAllowedHosts, parseTrustedProxies, protectSession, type RateLimiter, type ReplayGuard, type RevocationList, requestScope, securityHeaders, sendDynamic, withRequest } from './support.js';
+import { formatRefusal, isStartCode, START_CODES_DOC, type StartCode, type StartParams, type StartRefusal, safeParams } from './start-codes.js';
 import { handleTimingRequest, timing } from './timing.js';
 import { parseViewKeys } from './view-token.js';
 
 export interface HostConfig {
   /**
-   * Server-side module exporting `resolveSession`, `startSession?`, hand-written `views`
+   * Server-side module exporting `resolveSession`, `startSession?`, optional `views`
    * (ViewAdapter[]) and, for handlers written with defineEvent, `eventStore` and `formatMoney`.
    */
   bindings: string;
@@ -297,8 +298,8 @@ export function readHostConfig(path: string): { config: HostConfig; dir: string 
   if (config.identity !== undefined) parseIdentityConfig(config.identity, { production: process.env['LUXEL_ENV'] === 'production' });
   // Ninth owner set (stage S1-A, docs/guide/support-matrix.md): gateway-jwt with streamed pages is refused here, with
   // its code, before anything of the build is loaded (luxel-host --check included).
-  const streamed = identityStreamRefusal(config.identity, { stream: config.stream, views: config.views }, { LUXEL_STREAM: process.env['LUXEL_STREAM'] });
-  if (streamed) throw new SupportMatrixError(streamed);
+  const streamed = streamRefusal(config.identity, { stream: config.stream, views: config.views });
+  if (streamed) throw streamed;
   for (const [id, view] of Object.entries(config.views)) {
     for (const key of Object.keys(view)) if (!viewFields.has(key)) throw new Error(`config: view "${id}" has an unknown field "${key}"`);
     if (view.stream !== undefined && typeof view.stream !== 'boolean') throw new Error(`config: view "${id}": "stream" must be true or false`);
@@ -324,7 +325,7 @@ export function readHostConfig(path: string): { config: HostConfig; dir: string 
   }
   // `routes` (Sprint 12.3, C5) is read by the route table's own function, the one luxel check uses.
   const routes = readRoutes(config.routes);
-  if (routes.problems.length) throw new Error(`config: ${routes.problems[0]?.message}`);
+  if (routes.problems.length) throw routesRefusal(routes.problems);
   const timeout = config.transportTimeoutMs;
   if (timeout !== undefined && (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 9_999_999)) {
     throw new Error('config: "transportTimeoutMs" must be an integer in [1, 9999999]');
@@ -368,14 +369,16 @@ export function buildApp(config: HostConfig, dir: string): BuiltApp {
   const require = createRequire(join(dir, 'package.json'));
   const runtimeDir = dirname(require.resolve(`${config.runtime}/package.json`));
   const shipped = JSON.parse(readFileSync(join(runtimeDir, 'dist', 'runtime-manifest.json'), 'utf8')) as { modules?: Record<string, RuntimeModuleInfo> } & Partial<RuntimeLayout>;
-  if (!shipped.modules?.['core'] || !shipped.renderers || !shipped.profiles) throw new Error('runtime has no module "core" or no layout (rebuild @luxel-framework/runtime: Sprint 6 modules)');
+  // Rebuild @luxel-framework/runtime (Sprint 6 modules): a runtime with no module "core" or no layout.
+  if (!shipped.modules?.['core'] || !shipped.renderers || !shipped.profiles) throw new HostStartError('LUXEL-S020');
   const layout: RuntimeLayout = { renderers: shipped.renderers, profiles: shipped.profiles };
   const modules = new Map<string, HostModule>();
   const moduleFiles = new Map<string, Served>();
   for (const [name, info] of Object.entries(shipped.modules)) {
     const body = readFileSync(join(runtimeDir, 'dist', info.file));
     const integrity = `sha256-${sha(body, 'base64')}`;
-    if (integrity !== info.integrity) throw new Error(`runtime module ${name} does not match its manifest (rebuild @luxel-framework/runtime)`);
+    // B1: named only when it is one of the framework's modules (start-codes.ts); any other manifest key is omitted.
+    if (integrity !== info.integrity) throw new HostStartError('LUXEL-S021', { module: name });
     const url = `/_luxel/r/${info.file}`;
     modules.set(name, { name, url, integrity, provides: info.provides });
     moduleFiles.set(url, served(body, TYPES['.js'] as string));
@@ -384,7 +387,7 @@ export function buildApp(config: HostConfig, dir: string): BuiltApp {
   // Sprint 12.3 (C5): the route table, from the same function the build and the check use. A table
   // with a problem (a path outside the grammar, a collision, a home that is not an address) is not served.
   const routes = routeTable(config);
-  if (routes.problems.length) throw new Error(`routes: ${routes.problems.slice(0, 5).map((p) => p.message).join(' ')}`);
+  if (routes.problems.length) throw routesRefusal(routes.problems);
 
   const assets = new Map<string, Served>();
   const assetUrls = new Map<string, string>();
@@ -702,8 +705,22 @@ function findErrorClass(manifest: StaticManifest | undefined): string | undefine
   return found;
 }
 
+/** Capture the adapter fields used by the host and keep its receiver for calls. */
+function snapshotAdapter(view: ViewAdapter): ViewAdapter {
+  const { viewId, public: isPublic, checksSessionInTransaction, load, handleEvent, mayLoad } = view;
+  const adapter: ViewAdapter = {
+    viewId,
+    ...(isPublic === undefined ? {} : { public: isPublic }),
+    ...(checksSessionInTransaction === undefined ? {} : { checksSessionInTransaction }),
+    load: (session) => Reflect.apply(load, view, [session]),
+    handleEvent: (session, event) => Reflect.apply(handleEvent, view, [session, event]),
+    ...(mayLoad ? { mayLoad: (session: GatewaySession) => Reflect.apply(mayLoad, view, [session]) } : {}),
+  };
+  return Object.freeze(adapter);
+}
+
 /**
- * The views a host serves: the bindings' hand-written adapters plus, for handlers written with
+ * The views a host serves: the bindings' adapters plus, for handlers written with
  * defineEvent/defineLoad (ADR-018), the adapters @luxel-framework/server builds with the framework's
  * idempotency, transaction, version control and authorization. Shared with the security tests.
  */
@@ -712,19 +729,40 @@ export async function loadViews(
   dir: string,
   app: BuiltApp,
 ): Promise<{ bindings: Bindings; views: ViewAdapter[]; contract: Record<string, ServerViewContract & { paths?: SurfaceContractView['paths'] }>; surface?: (spec: { viewId: string; contractView: string; zones: ServerViewContract['zones']; manifest: StaticManifest }) => ServerViewAdapter }> {
-  const bindings = (await import(pathToFileURL(resolve(dir, config.bindings)).href)) as Bindings;
+  // Module exports are live. Capture them before any later import or caller can change them.
+  const module = (await import(pathToFileURL(resolve(dir, config.bindings)).href)) as Bindings;
+  const { views, ...exported } = module;
+  let boundViews: ViewAdapter[] = [];
+  if (Object.hasOwn(module, 'views')) {
+    if (!Array.isArray(views)) throw new HostStartError('LUXEL-S030', { binding: 'views' });
+    const iterator = views[Symbol.iterator];
+    if (typeof iterator !== 'function') throw new HostStartError('LUXEL-S030', { binding: 'views' });
+    boundViews = Array.from({ [Symbol.iterator]: () => Reflect.apply(iterator, views, []) }, snapshotAdapter);
+  }
+  const bindings: Bindings = Object.freeze({ ...exported, ...(views === undefined ? {} : { views: boundViews }) });
   // ADR-018: views written with defineEvent/defineLoad become adapters with the framework's
   // idempotency, transaction, version control and authorization; hand-written adapters stay.
-  const handwritten = bindings.views ?? [];
   let defined: ViewAdapter[] = [];
   const contractFile = resolve(dir, '.luxel', 'events.json');
   const contract = existsSync(contractFile) ? (JSON.parse(readFileSync(contractFile, 'utf8')) as { views: Record<string, ServerViewContract> }).views : {};
   let surface: ((spec: { viewId: string; contractView: string; zones: ServerViewContract['zones']; manifest: StaticManifest }) => ServerViewAdapter) | undefined;
   if (config.events) {
     const module = (await import(pathToFileURL(resolve(dir, config.events)).href)) as Record<string, unknown>;
-    const definitions = Object.values(module).flat().filter((d): d is Definition => typeof d === 'object' && d !== null && ((d as Definition).kind === 'event' || (d as Definition).kind === 'load'));
+    const definitions: Definition[] = [];
+    for (const value of Object.values(module).flat()) {
+      if (typeof value !== 'object' || value === null) continue;
+      const kind = (value as Definition).kind;
+      if (kind === 'load') {
+        const { view, load } = value as Extract<Definition, { kind: 'load' }>;
+        definitions.push({ kind, view, load });
+      } else if (kind === 'event') {
+        const { view, event, handler, authorize, lock, compare } = value as Extract<Definition, { kind: 'event' }>;
+        definitions.push({ kind, view, event, handler, ...(authorize ? { authorize } : {}), ...(lock ? { lock } : {}), ...(compare ? { compare } : {}) });
+      }
+    }
     if (!bindings.eventStore || !bindings.formatMoney) throw new Error('bindings: handlers written with defineEvent need `eventStore` and `formatMoney`');
     const locale = config.locale;
+    const scopes = bindings.scopes;
     const factory = createAdapterFactory({
       contract,
       definitions,
@@ -732,7 +770,7 @@ export async function loadViews(
       formatMoney: bindings.formatMoney,
       // Sprint 7: values formatted by the host, in the page's language (the browser formats nothing).
       ...(locale ? { formatters: (lang: string) => intlFormatters(lang, locale.currency), lang: (viewId: string) => config.views[viewId]?.lang, defaultLang: locale.lang } : {}),
-      ...(bindings.scopes ? { scopes: bindings.scopes } : {}),
+      ...(scopes ? { scopes: Object.freeze({ ...scopes }) } : {}),
       manifest: (viewId) => app.manifests.get(viewId)?.manifest,
       isPublic: (viewId) => config.views[viewId]?.public === true,
       isStatic: (viewId) => config.views[viewId]?.static === true,
@@ -746,48 +784,120 @@ export async function loadViews(
       if (!manifest || !contract[view.contract]) throw new Error(`view "${viewId}": contract view "${view.contract}" has no handlers`);
       defined.push(factory.surface({ viewId, contractView: view.contract, zones: (contract[view.contract] as ServerViewContract).zones, manifest }) as ViewAdapter);
     }
-    for (const adapter of defined) if (handwritten.some((v) => v.viewId === adapter.viewId)) throw new Error(`view "${adapter.viewId}" has both a hand-written adapter and defineEvent handlers`);
+    for (const adapter of defined) if (boundViews.some((v) => v.viewId === adapter.viewId)) throw new Error(`view "${adapter.viewId}" has both a hand-written adapter and defineEvent handlers`);
   }
-  return { bindings, views: [...handwritten, ...defined], contract, ...(surface ? { surface } : {}) };
+  return { bindings, views: [...boundViews, ...defined], contract, ...(surface ? { surface } : {}) };
 }
 
 /**
- * Sprint 9 (H-PROD-CONFIG, ADR-040): a host that cannot run safely refuses to start. The message
- * names what is wrong and never a value (no secret, no URL, no key).
+ * Sprint 9 (H-PROD-CONFIG, ADR-040): a host that cannot run safely refuses to start. B1: the message is only the
+ * coded text (start-codes.ts), never a value; `refusals`: every refusal found at once, the first being `code`.
  */
+/** B1: the validated refusals and their text, captured when the error was constructed. */
+const STARTED = new WeakMap<object, { readonly refusals: readonly StartRefusal[]; readonly text: string }>();
 export class HostStartError extends Error {
-  /** Ninth owner set: the stable code of a refusal that has one (the support matrix: LUXEL-M001, LUXEL-M002). */
-  readonly code: string | undefined;
-  constructor(message: string, code?: string) {
-    super(message);
-    this.code = code;
+  readonly code: StartCode;
+  readonly params: StartParams;
+  readonly refusals: readonly StartRefusal[];
+  constructor(code: StartCode, params: StartParams = {}, also: readonly StartRefusal[] = []) {
+    const refusals = Object.freeze([{ code, params }, ...also].map((refusal) => {
+      const { code, params } = refusal;
+      return Object.freeze({ code: isStartCode(code) ? code : ('LUXEL-S099' as const), params: safeParams(params) });
+    }));
+    const text = refusals.map(formatRefusal).join('; ');
+    super(text);
+    STARTED.set(this, { refusals, text });
+    this.code = (refusals[0] as StartRefusal).code;
+    this.params = (refusals[0] as StartRefusal).params;
+    this.refusals = refusals;
   }
-}
-/** What luxel-host and `luxel dev` print of a failed start: a HostStartError's own text, else a code and a reference. */
-export const startFailure = (error: unknown): string => {
-  if (error instanceof HostStartError) return error.message;
-  const { error: code, ref } = failureFields(error);
-  const stage = { 'LUXEL-M001': 'streamed pages under gateway-jwt come with stage S1-B', 'LUXEL-M002': 'a session store no bundled factory made comes with stage S1-C' }[code];
-  return `the configuration, bindings or handlers failed (${code}, ${ref})${stage ? `: ${stage} (docs/guide/support-matrix.md)` : ''}`;
-};
-/** Ninth owner set (docs/guide/support-matrix.md): a combination stage S1-A does not support. */
-class SupportMatrixError extends Error {
-  readonly code: string;
-  constructor(refusal: SupportMatrixRefusal) {
-    super(refusal.message);
-    this.code = refusal.code;
+  /** Every refusal of a non-empty list, the first one as `code` and `params`. */
+  static of(refusals: readonly StartRefusal[]): HostStartError {
+    return refusalError(refusals);
   }
 }
 
+function refusalError(refusals: readonly StartRefusal[]): HostStartError {
+  const [first = { code: 'LUXEL-S099' as const, params: {} }, ...rest] = refusals;
+  return new HostStartError(first.code, first.params, rest);
+}
+
+/** What luxel-host and `luxel dev` print of a failed start: the codes and the code reference, never a message. */
+export const startFailure = (error: unknown): string => {
+  const recorded = STARTED.get(error as object) ?? STARTED.get(coded(error));
+  return `${recorded?.text}; see ${START_CODES_DOC}`;
+};
+
+/** B1: a route table with a problem: the problem's kind and its `luxel check` code, never the message (it quotes paths). */
+const routesRefusal = (problems: readonly RouteProblem[]): HostStartError => {
+  const { kind } = problems[0] as RouteProblem;
+  return new HostStartError('LUXEL-S018', { cause: routeProblemCode({ kind }), kind, count: problems.length });
+};
+
+/**
+ * B1: copy a recorded refusal, or use the failure's start code, the given fallback code, or LUXEL-S099.
+ */
+const coded = (error: unknown, code?: StartCode): HostStartError => {
+  const recorded = STARTED.get(error as object);
+  if (recorded) return Object.freeze(refusalError(recorded.refusals));
+  const { error: cause, ref } = failureFields(error);
+  // P4: the code captured by failureFields is accepted only for the corresponding framework error.
+  if (cause === 'LUXEL-S047' || cause === 'LUXEL-S048') {
+    const errorClass = cause === 'LUXEL-S047' ? EventStoreCapabilityError : LockScopeError;
+    try {
+      if (error instanceof errorClass) return Object.freeze(new HostStartError(cause));
+    } catch {
+      // The prototype lookup may throw for a proxy. Use the same fallback as an uncoded error.
+    }
+    return Object.freeze(code ? new HostStartError(code) : new HostStartError('LUXEL-S099', { ref }));
+  }
+  if (isStartCode(cause)) return Object.freeze(new HostStartError(cause));
+  if (code) return Object.freeze(new HostStartError(code));
+  return Object.freeze(new HostStartError('LUXEL-S099', { ...(cause === 'uncoded' ? {} : { cause }), ref }));
+};
+
+/** `run()`, or (B1) the coded refusal of what it threw: `code` for anything but a HostStartError or a start code. */
+export function attempt<T>(run: () => T, code: StartCode): T {
+  try {
+    return run();
+  } catch (error) {
+    throw coded(error, code);
+  }
+}
+
+/**
+ * B1, the configuration as luxel-host reads it (a start and --check): an unreadable file or invalid JSON is
+ * LUXEL-S010, anything else readHostConfig refuses LUXEL-S011 (or its own code: routes, the support matrix).
+ */
+export function readStartConfig(path: string): { config: HostConfig; dir: string } {
+  try {
+    return readHostConfig(path);
+  } catch (error) {
+    if (error instanceof SyntaxError) throw new HostStartError('LUXEL-S010', { reason: 'not-json' });
+    if (typeof (error as { errno?: unknown } | null)?.errno === 'number') throw new HostStartError('LUXEL-S010', { reason: 'unreadable' });
+    throw coded(error, 'LUXEL-S011');
+  }
+}
+
+/** Ninth owner set (docs/guide/support-matrix.md): a combination stage S1-A does not support. */
+function streamRefusal(identity: unknown, settings: { stream?: unknown; views?: Readonly<Record<string, { stream?: unknown } | undefined>> }): HostStartError | null {
+  const env = process.env['LUXEL_STREAM'];
+  const refusal = identityStreamRefusal(identity, settings, { LUXEL_STREAM: env });
+  if (!refusal) return null;
+  // B1: where streaming is asked for (a closed set), never which view.
+  const source = [...(settings.stream === true ? ['app'] : []), ...(Object.values(settings.views ?? {}).some((view) => view?.stream === true) ? ['view'] : []), ...(env === '1' ? ['env'] : [])].join('-');
+  return new HostStartError(refusal.code as StartCode, { source });
+}
+
 /** LUXEL-M001 for the early production check: the config's `identity`, read as data, with LUXEL_STREAM=1. */
-function earlyStreamRefusal(configPath: string): SupportMatrixRefusal | null {
+function earlyStreamRefusal(configPath: string): HostStartError | null {
   let identity: unknown;
   try {
     identity = (JSON.parse(readFileSync(configPath, 'utf8')) as { identity?: unknown } | null)?.identity;
   } catch {
     return null;
   }
-  return identityStreamRefusal(identity, {}, { LUXEL_STREAM: process.env['LUXEL_STREAM'] });
+  return streamRefusal(identity, {});
 }
 
 /**
@@ -828,9 +938,9 @@ export async function fillStaticPages(config: HostConfig, app: BuiltApp, views: 
   const staticPages = new Map<string, { file: Served; page: RenderedPage }>();
   for (const [viewId, view] of Object.entries(config.views)) {
     if (!view.static) continue;
-    if (!view.public) throw new HostStartError(`view "${viewId}": a static view must be public`);
+    if (!view.public) throw new HostStartError('LUXEL-S041');
     const adapter = views.find((v) => v.viewId === viewId);
-    if (!adapter) throw new HostStartError(`view "${viewId}": static, but the bindings have no adapter for it`);
+    if (!adapter) throw new HostStartError('LUXEL-S042');
     for (const [variant, spec] of Object.entries(config.variants)) {
       if (spec.projection !== 'slots' || (view.variants && !view.variants.includes(variant))) continue;
       const { projection } = app.projections.get(viewId) as { projection: CompiledProjection };
@@ -839,7 +949,7 @@ export async function fillStaticPages(config: HostConfig, app: BuiltApp, views: 
       stateWithinBounds((app.manifests.get(viewId) as { manifest: StaticManifest }).manifest, zones);
       const state = { vsa: PROTOCOL_VERSION, type: 'DynamicState' as const, viewId, stateVersion, viewToken: STATIC_PLACEHOLDER_TOKEN, zones };
       const checked = validateDynamicState(state);
-      if (!checked.ok) throw new HostStartError(`view "${viewId}": its load produced an invalid state`);
+      if (!checked.ok) throw new HostStartError('LUXEL-S043');
       const filled = new Map([[viewId, fillProjection(projection, checked.value, '', 'luxel-resume', fill)]]);
       const page = renderBootPage(app, config, viewId, variant, filled);
       staticPages.set(`${variant}/${viewId}`, { file: served(Buffer.from(page.html), TYPES['.html'] as string), page });
@@ -871,61 +981,77 @@ const ENV_CHOICES: Record<string, readonly string[]> = {
 };
 const ENV_INTEGERS = ['LUXEL_VIEW_TOKEN_TTL_MS', 'LUXEL_NODES', 'LUXEL_SHUTDOWN_GRACE_MS', 'LUXEL_SHUTDOWN_DELAY_MS', 'LUXEL_REVOCATION_POLL_MS'];
 
+/** A problem of the environment: its coded refusal and its `productionProblems` text. */
+export interface ProductionRefusal extends StartRefusal {
+  readonly text: string;
+}
+type ProductionStores = { sessions?: Pick<SessionStore, 'kind' | 'shared'>; rateLimiter?: RateLimiter; loadRateLimiter?: RateLimiter; staticViews?: boolean; publicRateLimiter?: RateLimiter; replayGuard?: ReplayGuard; revocations?: RevocationList };
+
 /** Everything that keeps a host from starting in production, without any value in the text. */
-export function productionProblems(env: NodeJS.ProcessEnv, stores: { sessions?: SessionStore; rateLimiter?: RateLimiter; loadRateLimiter?: RateLimiter; staticViews?: boolean; publicRateLimiter?: RateLimiter; replayGuard?: ReplayGuard; revocations?: RevocationList }): string[] {
-  const problems: string[] = [];
+export function productionProblems(env: NodeJS.ProcessEnv, stores: ProductionStores): string[] {
+  return productionRefusals(env, stores).map((refusal) => refusal.text);
+}
+
+/** The same problems as coded refusals (B1): what a refused start prints. */
+export function productionRefusals(env: NodeJS.ProcessEnv, stores: ProductionStores): ProductionRefusal[] {
+  const problems: ProductionRefusal[] = [];
+  const add = (code: StartCode, params: StartParams, text: string) => problems.push({ code, params, text });
   for (const [name, choices] of Object.entries(ENV_CHOICES)) {
     const value = env[name];
-    if (value !== undefined && !choices.includes(value)) problems.push(`${name} must be one of ${choices.join(', ')}`);
+    if (value !== undefined && !choices.includes(value)) add('LUXEL-S001', { var: name }, `${name} must be one of ${choices.join(', ')}`);
   }
   for (const name of ENV_INTEGERS) {
     const value = env[name];
-    if (value !== undefined && !/^[1-9][0-9]{0,9}$/.test(value)) problems.push(`${name} must be a positive integer`);
+    if (value !== undefined && !/^[1-9][0-9]{0,9}$/.test(value)) add('LUXEL-S001', { var: name }, `${name} must be a positive integer`);
   }
   const revoked = env['LUXEL_REVOKED_BUILDS'];
-  if (revoked !== undefined && !revoked.split(',').every((d) => BUILD_DIGEST.test(d.trim()))) problems.push('LUXEL_REVOKED_BUILDS must list build digests (64 hex characters), separated by commas');
+  if (revoked !== undefined && !revoked.split(',').every((d) => BUILD_DIGEST.test(d.trim()))) add('LUXEL-S001', { var: 'LUXEL_REVOKED_BUILDS' }, 'LUXEL_REVOKED_BUILDS must list build digests (64 hex characters), separated by commas');
   if (env['LUXEL_PROVENANCE_KEYS'] !== undefined) {
     try {
       parseProvenanceKeys(env['LUXEL_PROVENANCE_KEYS']);
     } catch (error) {
-      problems.push(error instanceof Error ? error.message : 'LUXEL_PROVENANCE_KEYS is invalid');
+      add('LUXEL-S001', { var: 'LUXEL_PROVENANCE_KEYS' }, error instanceof Error ? error.message : 'LUXEL_PROVENANCE_KEYS is invalid');
     }
   }
   // Sprint 12.6 (E1): the trusted hops, addresses or CIDRs; no trust-all value.
   try {
     parseTrustedProxies(env['LUXEL_TRUST_PROXY']);
   } catch (error) {
-    problems.push(error instanceof Error ? error.message : 'LUXEL_TRUST_PROXY is invalid');
+    add('LUXEL-S001', { var: 'LUXEL_TRUST_PROXY' }, error instanceof Error ? error.message : 'LUXEL_TRUST_PROXY is invalid');
   }
   if (env['LUXEL_HOSTS'] !== undefined) {
     try {
       parseAllowedHosts(env['LUXEL_HOSTS']);
     } catch (error) {
-      problems.push(error instanceof Error ? error.message : 'LUXEL_HOSTS is invalid');
+      add('LUXEL-S001', { var: 'LUXEL_HOSTS' }, error instanceof Error ? error.message : 'LUXEL_HOSTS is invalid');
     }
   }
   if (env['LUXEL_ENV'] !== 'production') return problems;
-  if (!env['LUXEL_VIEW_KEYS']) problems.push('LUXEL_VIEW_KEYS is required in production (no key is generated at start-up)');
+  if (!env['LUXEL_VIEW_KEYS']) add('LUXEL-S002', { var: 'LUXEL_VIEW_KEYS' }, 'LUXEL_VIEW_KEYS is required in production (no key is generated at start-up)');
   // Sprint 12 (SEC-S12): production answers only its own names.
-  if (!env['LUXEL_HOSTS']) problems.push('LUXEL_HOSTS is required in production (the host names this app answers to, separated by commas)');
+  if (!env['LUXEL_HOSTS']) add('LUXEL-S002', { var: 'LUXEL_HOSTS' }, 'LUXEL_HOSTS is required in production (the host names this app answers to, separated by commas)');
   // Sprint 11 (ADR-048): production serves only a signed build whose files all match.
-  if (!env['LUXEL_PROVENANCE_KEYS']) problems.push('LUXEL_PROVENANCE_KEYS is required in production (the host serves only a signed build: `luxel sign`)');
+  if (!env['LUXEL_PROVENANCE_KEYS']) add('LUXEL-S002', { var: 'LUXEL_PROVENANCE_KEYS' }, 'LUXEL_PROVENANCE_KEYS is required in production (the host serves only a signed build: `luxel sign`)');
   const nodes = Number(env['LUXEL_NODES'] ?? 1);
   if (nodes > 1) {
-    if (!stores.sessions) problems.push(`LUXEL_NODES=${nodes} needs a SessionStore in the bindings (sessionStore)`);
-    else if (!stores.sessions.shared) problems.push(`LUXEL_NODES=${nodes} with the "${stores.sessions.kind}" session store: every node needs the same sessions (postgres or delegated)`);
-    if (!stores.rateLimiter?.shared) problems.push(`LUXEL_NODES=${nodes} needs a shared rate limiter in the bindings (rateLimiter): an in-memory one multiplies the limit by the nodes`);
+    const { sessions, rateLimiter, loadRateLimiter, staticViews, replayGuard, publicRateLimiter, revocations } = stores;
+    if (!sessions) add('LUXEL-S004', { binding: 'sessionStore' }, `LUXEL_NODES=${nodes} needs a SessionStore in the bindings (sessionStore)`);
+    else if (!sessions.shared) {
+      const store = kindOf(sessions.kind);
+      add('LUXEL-S004', { binding: 'sessionStore', store }, `LUXEL_NODES=${nodes} with the "${store}" session store: every node needs the same sessions (postgres or delegated)`);
+    }
+    if (!rateLimiter?.shared) add('LUXEL-S004', { binding: 'rateLimiter' }, `LUXEL_NODES=${nodes} needs a shared rate limiter in the bindings (rateLimiter): an in-memory one multiplies the limit by the nodes`);
     // Sprint 12 (RT-6): page and state loads are limited globally too.
-    if (stores.loadRateLimiter && !stores.loadRateLimiter.shared) problems.push(`LUXEL_NODES=${nodes} with a loadRateLimiter in memory: every node needs the same load buckets (a shared limiter, or none to use rateLimiter)`);
+    if (loadRateLimiter && !loadRateLimiter.shared) add('LUXEL-S004', { binding: 'loadRateLimiter' }, `LUXEL_NODES=${nodes} with a loadRateLimiter in memory: every node needs the same load buckets (a shared limiter, or none to use rateLimiter)`);
     // Sprint 10 (ADR-046): a static view's form tokens are spent once and its login limit is global.
-    if (stores.staticViews && !stores.replayGuard?.shared) problems.push(`LUXEL_NODES=${nodes} with static views needs a shared replay guard in the bindings (replayGuard): otherwise a form token can be used once per node`);
-    if (stores.staticViews && !stores.publicRateLimiter?.shared) problems.push(`LUXEL_NODES=${nodes} with static views needs a shared login rate limiter in the bindings (publicRateLimiter)`);
+    if (staticViews && !replayGuard?.shared) add('LUXEL-S004', { binding: 'replayGuard' }, `LUXEL_NODES=${nodes} with static views needs a shared replay guard in the bindings (replayGuard): otherwise a form token can be used once per node`);
+    if (staticViews && !publicRateLimiter?.shared) add('LUXEL-S004', { binding: 'publicRateLimiter' }, `LUXEL_NODES=${nodes} with static views needs a shared login rate limiter in the bindings (publicRateLimiter)`);
     // Sprint 11 (ADR-048): a revoked build must stop on every node, not only on the one told.
-    if (!stores.revocations?.shared) problems.push(`LUXEL_NODES=${nodes} needs a shared revocation list in the bindings (revocations)`);
+    if (!revocations?.shared) add('LUXEL-S004', { binding: 'revocations' }, `LUXEL_NODES=${nodes} needs a shared revocation list in the bindings (revocations)`);
   }
-  if (env['LUXEL_STREAM'] !== undefined) problems.push('LUXEL_STREAM is a measurement override; set "stream" per view in luxel.config instead');
+  if (env['LUXEL_STREAM'] !== undefined) add('LUXEL-S003', { var: 'LUXEL_STREAM' }, 'LUXEL_STREAM is a measurement override; set "stream" per view in luxel.config instead');
   // Sprint 11 (red team RT-10): server timing opens an unauthenticated measurement endpoint.
-  if (env['LUXEL_SERVER_TIMING'] !== undefined) problems.push('LUXEL_SERVER_TIMING is a measurement switch (it opens an unauthenticated endpoint); never in production');
+  if (env['LUXEL_SERVER_TIMING'] !== undefined) add('LUXEL-S003', { var: 'LUXEL_SERVER_TIMING' }, 'LUXEL_SERVER_TIMING is a measurement switch (it opens an unauthenticated endpoint); never in production');
   return problems;
 }
 
@@ -934,7 +1060,7 @@ function readEnvMs(name: string, least: number, most: number): number | undefine
   const raw = process.env[name];
   if (raw === undefined || raw === '') return undefined;
   const value = Number(raw);
-  if (!Number.isSafeInteger(value) || value < least || value > most) throw new HostStartError(`${name} must be a whole number of milliseconds from ${least} to ${most}`);
+  if (!Number.isSafeInteger(value) || value < least || value > most) throw new HostStartError('LUXEL-S001', { var: name });
   return value;
 }
 
@@ -946,10 +1072,10 @@ function readEnvMs(name: string, least: number, most: number): number | undefine
  * (LUXEL-C001) or not yet measured (LUXEL-C002, retried) /healthz answers 503. No store, or one without a reference
  * clock: nothing is checked.
  */
-function storeClockCheck(store: SessionStore | undefined, marginMs: number): ClockCheck | undefined {
+function storeClockCheck(store: SessionStore | undefined, kind: string, marginMs: number): ClockCheck | undefined {
   const read = store?.now;
   if (store === undefined || typeof read !== 'function') return undefined;
-  return startClockCheck({ read: () => Reflect.apply(read, store, []), marginMs, store: store.kind, log: (level, msg, fields) => jsonLogger(level, msg, fields) });
+  return startClockCheck({ read: () => Reflect.apply(read, store, []), marginMs, store: kind, log: (level, msg, fields) => jsonLogger(level, msg, fields) });
 }
 
 export interface RunningHost {
@@ -967,59 +1093,54 @@ export interface RunningHost {
  * `listenHost`: the address to listen on (default: every interface, as a server behind a proxy needs).
  * Sprint 11: `luxel dev` passes 127.0.0.1 (a development host is never reachable from the network).
  */
-export async function startHost(configPath: string, port: number, listenHost?: string): Promise<RunningHost> {
+export function startHost(configPath: string, port: number, listenHost?: string): Promise<RunningHost> {
+  // B1: the public start rejects with a coded HostStartError only, whatever a callee threw (its message is dropped).
+  try {
+    return runHost(configPath, port, listenHost).catch((error: unknown) => Promise.reject(coded(error)));
+  } catch (error) {
+    return Promise.reject(coded(error));
+  }
+}
+async function runHost(configPath: string, port: number, listenHost?: string): Promise<RunningHost> {
   // Production checks that need no file come first: nothing is loaded or connected before them.
-  const early = productionProblems(process.env, {}).filter((p) => !p.startsWith('LUXEL_NODES='));
+  const early = productionRefusals(process.env, {}).filter((p) => p.code !== 'LUXEL-S004');
   if (early.length) {
-    // Ninth owner set (LUXEL-M001): under gateway identity a production LUXEL_STREAM=1 is the S1-B refusal, with its
-    // code and explanation, the other early problems after it (the config is only parsed; nothing of the build).
+    // Ninth owner set (LUXEL-M001): under gateway identity a production LUXEL_STREAM=1 is the S1-B refusal, the other
+    // early problems after it (the config is only parsed; nothing of the build).
     const streamed = process.env['LUXEL_STREAM'] === '1' ? earlyStreamRefusal(configPath) : null;
-    if (streamed) throw new HostStartError([streamed.message, ...early.filter((p) => !p.startsWith('LUXEL_STREAM is '))].join('; '), streamed.code);
-    throw new HostStartError(early.join('; '));
+    if (streamed) throw new HostStartError(streamed.code, streamed.params, early.filter((p) => p.params.var !== 'LUXEL_STREAM'));
+    throw refusalError(early);
   }
   let viewKeys: ReturnType<typeof parseViewKeys>;
   try {
     viewKeys = parseViewKeys(process.env['LUXEL_VIEW_KEYS']);
-  } catch (error) {
-    // parseViewKeys names key ids and lengths only, never a secret.
-    throw new HostStartError(error instanceof Error ? error.message : 'LUXEL_VIEW_KEYS is invalid');
+  } catch {
+    // parseViewKeys quotes a key id, which may be the secret itself: only the code is kept.
+    throw new HostStartError('LUXEL-S005');
   }
-  let config: HostConfig;
-  let dir: string;
-  let app: BuiltApp;
-  const invalid = (error: unknown) => new HostStartError(`invalid configuration: ${error instanceof SyntaxError ? 'the config is not valid JSON' : error instanceof Error ? error.message : String(error)}`, error instanceof SupportMatrixError ? error.code : undefined);
-  try {
-    // Data only: the config is parsed and checked field by field; nothing of the build runs.
-    ({ config, dir } = readHostConfig(configPath));
-  } catch (error) {
-    throw invalid(error);
-  }
+  // Data only: the config is parsed and checked field by field; nothing of the build runs.
+  const { config, dir } = readStartConfig(configPath);
   // Sprint 11 (H-PROVENANCE, ADR-048): in production, the signature and every build file are checked
   // BEFORE anything of the build is loaded or run (manifests, templates, bindings, handlers).
   const verifying = process.env['LUXEL_ENV'] === 'production' || process.env['LUXEL_PROVENANCE_KEYS'] !== undefined;
   let signed: { provenance: Provenance; digest: string } | undefined;
   if (verifying) {
     const files = checkBuildFiles(dir, parseProvenanceKeys(process.env['LUXEL_PROVENANCE_KEYS']));
-    if (files.problems.length || !files.provenance) throw new HostStartError(`provenance: ${files.problems.slice(0, 5).join('; ')}${files.problems.length > 5 ? `; and ${files.problems.length - 5} more` : ''}`);
+    // B1: how many build files differ, never their names.
+    if (!files.provenance) throw new HostStartError('LUXEL-S060');
+    if (files.problems.length) throw new HostStartError('LUXEL-S061', { count: files.problems.length });
     // Sprint 12 (SEC-S12): the installed dependencies (luxel-host's included), file by file, before any is imported for the app.
     const deps = checkDependencies(dir, files.provenance);
-    if (deps.length) throw new HostStartError(`provenance: ${deps.slice(0, 5).join('; ')}${deps.length > 5 ? `; and ${deps.length - 5} more` : ''}`);
+    if (deps.length) throw new HostStartError('LUXEL-S062', { count: deps.length });
     signed = { provenance: files.provenance, digest: files.digest as string };
   }
-  try {
-    app = buildApp(config, dir);
-  } catch (error) {
-    throw invalid(error);
-  }
-  const { bindings: exported, views: allViews, contract, surface: surfaceAdapter } = await loadViews(config, dir, app);
-  // Read ONCE: a module's exports are live (`export let sessionStore`, assigned again later). What is judged below
-  // (the session store, LUXEL-M002) is what every later use takes, not what the module exports by then.
-  const bindings: Bindings = Object.freeze({ ...exported });
+  const app = attempt(() => buildApp(config, dir), 'LUXEL-S022');
+  const { bindings, views: allViews, contract, surface: surfaceAdapter } = await loadViews(config, dir, app).catch((error: unknown) => Promise.reject(coded(error, 'LUXEL-S030')));
   // Ninth owner set (stage S1-A, LUXEL-M001): the bindings ran, and may have set LUXEL_STREAM (an env loader): the
   // effective configuration is checked again here and once more just before listening; never served buffered.
   const refuseStreaming = () => {
-    const streamed = identityStreamRefusal(config.identity, { stream: config.stream, views: config.views }, { LUXEL_STREAM: process.env['LUXEL_STREAM'] });
-    if (streamed) throw new HostStartError(streamed.message, streamed.code);
+    const streamed = streamRefusal(config.identity, { stream: config.stream, views: config.views });
+    if (streamed) throw streamed;
   };
   refuseStreaming();
   /**
@@ -1038,8 +1159,10 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     return asked;
   };
   const hasStatic = Object.values(config.views).some((v) => v.static === true);
-  const late = productionProblems(process.env, {
-    ...(bindings.sessionStore ? { sessions: bindings.sessionStore } : {}),
+  const store = bindings.sessionStore;
+  const storeKind = kindOf(store?.kind);
+  const late = productionRefusals(process.env, {
+    ...(store ? { sessions: { kind: storeKind, get shared() { return store.shared; } } } : {}),
     ...(bindings.rateLimiter ? { rateLimiter: bindings.rateLimiter } : {}),
     ...(bindings.loadRateLimiter ? { loadRateLimiter: bindings.loadRateLimiter } : {}),
     staticViews: hasStatic,
@@ -1047,9 +1170,9 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     ...(bindings.replayGuard ? { replayGuard: bindings.replayGuard } : {}),
     ...(bindings.revocations ? { revocations: bindings.revocations } : {}),
   });
-  if (late.length) throw new HostStartError(late.join('; '));
+  if (late.length) throw refusalError(late);
   const revocations = bindings.revocations ?? createMemoryRevocationList((process.env['LUXEL_REVOKED_BUILDS'] ?? '').split(',').map((d) => d.trim()));
-  const sessions = bindings.sessionStore ? storeSessions(bindings.sessionStore) : undefined;
+  const sessions = store ? storeSessions(store) : undefined;
   // Sprint 13.5 (ADR-065): under `identity.mode: "gateway-jwt"` the host alone resolves sessions: each
   // request passes the identity gate first, and the session is the one the gate resolved for it.
   let identity: GatewayIdentity | undefined;
@@ -1084,31 +1207,31 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     // An event store that does not declare it calls `beforeCommit` is refused (the memory store and the lab's
     // PostgreSQL store declare it).
     if (bindings.eventStore && (bindings.eventStore as { callsBeforeCommit?: unknown }).callsBeforeCommit !== true) {
-      throw new HostStartError('identity.mode "gateway-jwt": bindings.eventStore must declare callsBeforeCommit: true and call write\'s options.beforeCommit(tx) as its last statement before COMMIT (ADR-067)');
+      throw new HostStartError('LUXEL-S050');
     }
-    if (!bindings.sessionStore) throw new HostStartError('identity.mode "gateway-jwt" needs bindings.sessionStore (memory, or postgres for several nodes)');
+    if (!store) throw new HostStartError('LUXEL-S051', { binding: 'sessionStore' });
     // Ninth owner set (stage S1-A, docs/guide/support-matrix.md): only the bundled session stores; a delegated or
     // third-party backend is refused with its code before anything is served.
     // The store is judged by the factory that made it (under any watchSessionStore layer), never by its `kind`.
-    const unsupported = identitySessionStoreRefusal(bindings.sessionStore.kind, await bundledStoreMaker(bindings.sessionStore, resolve(dir, config.bindings)));
-    if (unsupported) throw new HostStartError(unsupported.message, unsupported.code);
+    const unsupported = identitySessionStoreRefusal(storeKind, await bundledStoreMaker(store, resolve(dir, config.bindings)));
+    if (unsupported) throw new HostStartError(unsupported.code as StartCode, { store: storeKind });
     openDelivery = readOpenDelivery();
-    if (typeof bindings.identityPrincipal !== 'function') throw new HostStartError('identity.mode "gateway-jwt" needs bindings.identityPrincipal (the function that maps the verified claims to a principal)');
-    if (bindings.resolveSession || bindings.startSession) throw new HostStartError('identity.mode "gateway-jwt": the bindings must not export resolveSession or startSession (the host resolves every session from the verified token)');
+    if (typeof bindings.identityPrincipal !== 'function') throw new HostStartError('LUXEL-S051', { binding: 'identityPrincipal' });
+    // The host resolves every session from the verified token.
+    if (bindings.resolveSession || bindings.startSession) throw new HostStartError('LUXEL-S052', { binding: bindings.resolveSession ? 'resolveSession' : 'startSession' });
     // S1o (ADR-065 §20): an event committed after another request closed the session must be impossible: a
     // hand-written adapter must check the session inside its transaction (the framework's adapters always do).
-    const unchecked = (bindings.views ?? []).filter((view) => view.checksSessionInTransaction !== true).map((view) => view.viewId);
-    if (unchecked.length) throw new HostStartError(`identity.mode "gateway-jwt": the hand-written view adapter(s) ${unchecked.map((id) => `"${id}"`).join(', ')} must declare checksSessionInTransaction: true and ask event.sessionLive() inside the transaction that commits the event, refusing when it answers false`);
+    const unchecked = (bindings.views ?? []).filter((view) => view.checksSessionInTransaction !== true);
+    if (unchecked.length) throw new HostStartError('LUXEL-S053', { count: unchecked.length });
     // S1p (ADR-065 §21): with the session store and the event store on the same database (declared by the bindings),
     // the framework adapters check the session inside the event's transaction with its row locked.
-    const store = bindings.sessionStore;
-    if (bindings.sessionsInEventTransaction === true && typeof store.resolveLocked !== 'function') throw new HostStartError(`bindings.sessionsInEventTransaction: the "${kindOf(store.kind)}" session store cannot read a session inside the event's transaction (resolveLocked)`);
-    const resolveLocked = bindings.sessionsInEventTransaction === true ? (tx: unknown, id: string, lock?: { lock?: boolean }) => (store.resolveLocked as NonNullable<SessionStore['resolveLocked']>)(tx, id, lock) : undefined;
+    const resolveLocked = bindings.sessionsInEventTransaction === true ? store.resolveLocked : undefined;
+    if (bindings.sessionsInEventTransaction === true && typeof resolveLocked !== 'function') throw new HostStartError('LUXEL-S054', { operation: 'resolveLocked', store: storeKind });
     try {
-      identity = createGatewayIdentity({ config: identityConfig, store, principal: bindings.identityPrincipal, logger: process.env['LUXEL_GATEWAY_LOG'] === '0' ? () => {} : jsonLogger, ...(resolveLocked ? { resolveLocked } : {}), ...openDelivery.identity });
-    } catch (failure) {
+      identity = createGatewayIdentity({ config: identityConfig, store, principal: bindings.identityPrincipal, logger: process.env['LUXEL_GATEWAY_LOG'] === '0' ? () => {} : jsonLogger, ...(resolveLocked ? { resolveLocked: resolveLocked.bind(store) } : {}), ...(typeof store.unseal === 'function' ? { sealOpens: true } : {}), ...openDelivery.identity });
+    } catch {
       // A session store that cannot serve this mode (no revocation counter, abandon or confirm): the host does not start.
-      throw new HostStartError(failure instanceof Error ? failure.message : 'identity.mode "gateway-jwt": the session store cannot serve this mode');
+      throw new HostStartError('LUXEL-S055');
     }
     // Ninth owner set (LUXEL-M001), review round 2: a configuration that asks for streamed pages NOW is refused like
     // an outage by every check of the response gate, the synchronous one in the turn that writes the response
@@ -1127,14 +1250,17 @@ export async function startHost(configPath: string, port: number, listenHost?: s
   const noVisitor = new WeakSet<IncomingMessage>();
   const identityAddressLimiter: RateLimiter = bindings.rateLimiter ?? createRateLimiter({ capacity: 30, refillPerSecond: 10, maxKeys: 100_000 });
   const resolver: SessionResolver | undefined = identity ? (_cookie, req) => (req !== undefined && gated.has(req) ? (gated.get(req) ?? null) : null) : (bindings.resolveSession ?? sessions?.resolveSession);
-  if (!resolver) throw new HostStartError('the bindings export neither resolveSession nor sessionStore');
+  if (!resolver) throw new HostStartError('LUXEL-S039');
   const resolveSession: SessionResolver = resolver;
   const startSession: SessionStarter | undefined = bindings.startSession ?? sessions?.startSession;
   // Sprint 12.3 (C15): the sign-out form ends a session in the store; a host that cannot must not start.
-  if (config.logout !== undefined && !sessions) throw new HostStartError('the app has a <Logout> (config "logout"), which needs bindings.sessionStore: without a session store the host cannot end a session');
+  if (config.logout !== undefined && !sessions) throw new HostStartError('LUXEL-S040');
+  const surfaceBindings = new Map<string, NonNullable<Bindings['surfaces']>[string]>();
   for (const [id, surface] of Object.entries(config.surfaces ?? {})) {
-    if (!bindings.surfaces?.[id]) throw new Error(`surface "${id}": the bindings export no surfaces.${id}`);
-    if (!surfaceAdapter || !contract[surface.contract]) throw new Error(`surface "${id}": view "${surface.contract}" has no defineEvent/defineLoad handlers`);
+    const produce = bindings.surfaces?.[id];
+    if (typeof produce !== 'function') throw new HostStartError('LUXEL-S037');
+    if (!surfaceAdapter || !contract[surface.contract]) throw new HostStartError('LUXEL-S038');
+    surfaceBindings.set(id, produce);
   }
   /** Surfaces projected at run time, by view id (bounded: oldest first out). */
   const surfaces = new Map<string, { body: Buffer; url: string; owners: Set<string> }>();
@@ -1143,18 +1269,19 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     if (variant.projection !== 'slots') continue;
     for (const [viewId, view] of Object.entries(config.views)) {
       if (view.variants && !view.variants.includes(id)) continue;
-      if (view.manifest !== undefined && !app.projections.has(viewId)) throw new Error(`variant "${id}" projects slots, but view "${viewId}" has no compiled slot template`);
+      if (view.manifest !== undefined && !app.projections.has(viewId)) throw new HostStartError('LUXEL-S036');
     }
   }
   for (const view of allViews) {
-    const declared = config.views[view.viewId];
-    if (!declared?.manifest) throw new Error(`bindings expose view "${view.viewId}" that the config does not declare`);
-    if (Boolean(declared.public) !== Boolean(view.public)) throw new Error(`view "${view.viewId}": config and adapter disagree on "public"`);
+    const { viewId, public: isPublic } = view;
+    const declared = typeof viewId === 'string' && Object.hasOwn(config.views, viewId) ? config.views[viewId] : undefined;
+    if (!declared?.manifest) throw new HostStartError('LUXEL-S034');
+    if (Boolean(declared.public) !== Boolean(isPublic)) throw new HostStartError('LUXEL-S035');
   }
   // Files and redirects carry no script; each page gets its own CSP (renderBootPage).
   const headers = securityHeaders({ scripts: [] });
   const pageHeaders = (page: RenderedPage) => securityHeaders({ scripts: page.scripts, styles: page.styles });
-  const staticPages = await fillStaticPages(config, app, allViews);
+  const staticPages = await fillStaticPages(config, app, allViews).catch((error: unknown) => Promise.reject(coded(error, 'LUXEL-S043')));
   registerRoutes(app.routes.entries.keys());
 
   // Sprint 11 (H-PROVENANCE, ADR-048): in production, every byte the host is about to serve (and
@@ -1165,13 +1292,16 @@ export async function startHost(configPath: string, port: number, listenHost?: s
   const digest = signed ? signed.digest : buildDigest(dir);
   if (signed) {
     const problems = checkServed(signed.provenance, servedFiles);
-    if (problems.length) throw new HostStartError(`provenance: ${problems.slice(0, 5).join('; ')}${problems.length > 5 ? `; and ${problems.length - 5} more` : ''}`);
+    if (problems.length) throw new HostStartError('LUXEL-S063', { count: problems.length });
   }
-  if ((await revocations.list()).includes(digest)) throw new HostStartError(`this build is revoked (${digest.slice(0, 12)})`);
+  const listRevocations = revocations.list;
+  if ((await Reflect.apply(listRevocations, revocations, [])).includes(digest)) throw new HostStartError('LUXEL-S064');
+  const rateLimiterKind = kindOf(bindings.rateLimiter?.kind ?? 'memory');
+  const revocationsKind = kindOf(revocations.kind);
   let revoked = false;
   const pollMs = Number(process.env['LUXEL_REVOCATION_POLL_MS'] ?? 5_000);
   const revocationTimer = setInterval(() => {
-    revocations.list().then(
+    Reflect.apply(listRevocations, revocations, []).then(
       (list) => {
         if (!revoked && list.includes(digest)) jsonLogger('error', 'luxel.revoked', { build: digest.slice(0, 12) });
         revoked = revoked || list.includes(digest);
@@ -1194,7 +1324,7 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     ...(identity ? { clearingCookie: identity.clearing } : {}),
     // Sprint 13.5 (S1 review round 1): under gateway-jwt an event's session is checked again after its
     // body was read, right before its handler runs.
-    ...(identity ? { recheckSession: (identity as GatewayIdentity).recheck, sessionLive: (identity as GatewayIdentity).live, credentialCarried: (req: IncomingMessage) => identityTokenHeader !== undefined && readIdentityToken(req, identityTokenHeader).present, noSignIn: true, sessionsFrozen: (identity as GatewayIdentity).frozen, credentialNow: (identity as GatewayIdentity).credential, ...(bindings.sessionStore?.revocationEpoch ? { revocationMark: async (session: GatewaySession) => (session.userId ? (bindings.sessionStore as Required<Pick<SessionStore, 'revocationEpoch'>>).revocationEpoch(session.userId) : null) } : {}), addressPrepaid: (req: IncomingMessage) => prepaid.has(req), unverifiedIdentity: (req: IncomingMessage) => noVisitor.has(req), ...(bindings.sessionStore?.abandon ? { abandonSession: (session: GatewaySession) => (bindings.sessionStore as Required<Pick<SessionStore, 'abandon'>>).abandon(session.id) } : {}), ...(bindings.sessionStore?.confirm ? { confirmSession: (session: GatewaySession) => (bindings.sessionStore as Required<Pick<SessionStore, 'confirm'>>).confirm(session.id) } : {}), openDelivery: openDelivery.gateway, identityGated: (req: IncomingMessage) => gated.has(req) } : {}),
+    ...(identity ? { recheckSession: (identity as GatewayIdentity).recheck, sessionLive: (identity as GatewayIdentity).live, credentialCarried: (req: IncomingMessage) => identityTokenHeader !== undefined && readIdentityToken(req, identityTokenHeader).present, noSignIn: true, sessionsFrozen: (identity as GatewayIdentity).frozen, credentialNow: (identity as GatewayIdentity).credential, ...(bindings.sessionStore?.revocationEpoch ? { revocationMark: async (session: GatewaySession) => (session.userId ? (bindings.sessionStore as Required<Pick<SessionStore, 'revocationEpoch'>>).revocationEpoch(session.userId) : null) } : {}), addressPrepaid: (req: IncomingMessage) => prepaid.has(req), unverifiedIdentity: (req: IncomingMessage) => noVisitor.has(req), ...(bindings.sessionStore?.abandon ? { abandonSession: (session: GatewaySession) => (bindings.sessionStore as Required<Pick<SessionStore, 'abandon'>>).abandon(session.id) } : {}), ...(bindings.sessionStore?.confirm ? { confirmSession: (session: GatewaySession) => (bindings.sessionStore as Required<Pick<SessionStore, 'confirm'>>).confirm(session.id) } : {}), ...(bindings.sessionStore?.unseal ? { unsealSession: (session: GatewaySession, bound: { timeoutMs: number }) => (bindings.sessionStore as Required<Pick<SessionStore, 'unseal'>>).unseal(session.id, bound) } : {}), openDelivery: openDelivery.gateway, identityGated: (req: IncomingMessage) => gated.has(req) } : {}),
     // Sprint 12.3 (C15): the fixed redirect of the sign-out form's answer.
     ...(sessions && config.logout !== undefined ? { logoutRedirect: config.logout } : {}),
     // Sprint 12.6 E5 (item 19): under gateway-jwt, the gateway's own sign-out path after the Luxel session ended.
@@ -1270,7 +1400,7 @@ export async function startHost(configPath: string, port: number, listenHost?: s
   // Sprint 12.6 (E4): this host's clock against the session store's reference clock, after the store was judged (a
   // store refused above is never called). Until the skew is proven within the clock margin readiness fails; the host
   // still serves. The start waits a bounded time for the first measurement.
-  const clockCheck = storeClockCheck(bindings.sessionStore, readEnvMs('LUXEL_OPEN_CLOCK_MARGIN_MS', 0, 60_000) ?? DEFAULT_CLOCK_MARGIN_MS);
+  const clockCheck = storeClockCheck(store, storeKind, readEnvMs('LUXEL_OPEN_CLOCK_MARGIN_MS', 0, 60_000) ?? DEFAULT_CLOCK_MARGIN_MS);
   await clockCheck?.started;
   // Sprint 8 (cluster tests): LUXEL_ACCESS_LOG=1 prints one line per request (which node served what).
   const accessLog = process.env['LUXEL_ACCESS_LOG'] === '1';
@@ -1727,7 +1857,7 @@ export async function startHost(configPath: string, port: number, listenHost?: s
     const { session } = within;
     const contractPublic = config.views[surface.contract]?.public === true;
     if (!session || (!session.userId && !contractPublic)) return redirect(res, addressOf(surface.loginView ?? 'login', variant));
-    const produce = bindings.surfaces?.[surfaceId] as NonNullable<Bindings['surfaces']>[string];
+    const produce = surfaceBindings.get(surfaceId) as NonNullable<Bindings['surfaces']>[string];
     const proposed = await produce({ id: session.id, userId: session.userId }, { params: new URL(req.url ?? '/', 'http://host').searchParams });
     const ctx = {
       contract: Object.fromEntries(Object.entries(contract).map(([id, v]) => [id, { paths: (v as { paths?: SurfaceContractView['paths'] }).paths ?? {}, events: v.events as SurfaceContractView['events'] }])),
@@ -1911,18 +2041,36 @@ export async function startHost(configPath: string, port: number, listenHost?: s
   // Sprint 13.5: the key set is fetched once before serving (a failure denies tokens until a fetch works).
   if (identity) await identity.warm();
   refuseStreaming();
-  await new Promise<void>((done) => (listenHost ? server.listen(port, listenHost, done) : server.listen(port, done)));
+  // B1: a listen failure rejects the start with its code (not an `error` event outside it, nor a throw).
+  await new Promise<void>((done, fail) => {
+    const failed = (error: NodeJS.ErrnoException) => {
+      clearInterval(revocationTimer);
+      clockCheck?.stop();
+      fail(new HostStartError('LUXEL-S070', { reason: { EADDRINUSE: 'address-in-use', EACCES: 'access', ERR_SOCKET_BAD_PORT: 'bad-port' }[error?.code ?? ''] ?? 'other' }));
+    };
+    server.once('error', failed);
+    const listening = () => {
+      server.off('error', failed);
+      done();
+    };
+    try {
+      if (listenHost) server.listen(port, listenHost, listening);
+      else server.listen(port, listening);
+    } catch (error) {
+      failed(error as NodeJS.ErrnoException); // a port out of range throws here, not as an `error` event
+    }
+  });
   const address = server.address();
   const env = process.env['LUXEL_ENV'] ?? 'development';
   jsonLogger('info', 'luxel.start', {
     port: typeof address === 'object' && address ? address.port : port,
     env: ['production', 'development', 'test'].includes(env) ? env : 'other',
-    sessions: bindings.sessionStore ? kindOf(bindings.sessionStore.kind) : 'bindings',
-    rateLimiter: kindOf(bindings.rateLimiter?.kind ?? 'memory'),
+    sessions: store ? storeKind : 'bindings',
+    rateLimiter: rateLimiterKind,
     nodes: Number(process.env['LUXEL_NODES'] ?? 1),
     viewKeys: viewKeys.map((k) => k.kid).join(','),
     build: digest.slice(0, 12),
-    revocations: kindOf(revocations.kind),
+    revocations: revocationsKind,
     ...(identity ? { identity: 'gateway-jwt' } : {}),
   });
   /** Stops accepting, lets requests in flight finish (up to graceMs), then closes the rest. */

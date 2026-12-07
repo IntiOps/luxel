@@ -45,6 +45,7 @@ function contactPage(message: typeof s.types.messages, userId: string, page: num
 
 export default s.define({
   route: { loginView: login },
+  lockScope: 'user',
   load: s.load(allow(USER), async (ctx) => {
     const p = contactPage(ctx.message, ctx.session.userId, 1);
     return ctx.snapshot(p.version, p.values);

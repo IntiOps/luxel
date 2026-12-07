@@ -138,6 +138,7 @@ defineLoad, defineEvent and the handler context.
 | `EventRef` | interface | An event of view V, as the generated `events` object exposes it. */ |
 | `EventSpec` | interface | — |
 | `EventStore` | interface | The app's persistence of events (Sprint 7 contract): read runs `work` on a connection, without a transaction: a load reads its state and version in ONE statement (ctx.snapshot), so they come from one snapshot. `{ snapshot: true }` asks for a REPEATABLE READ transaction instead, for a load that cannot be one statement; write in ONE transaction: claims (user, eventId) with `requestHash` (a claimed key returns its stored result, or `mismatch` for another request); runs `work` (which locks, compares versions, and runs the handler); stores the result with the key; commits. Claimed keys may expire (the store decides when; a replay after that runs again). / |
+| `EventStoreCapabilityError` | class | P4 (ADR-068, fail closed), `code: 'LUXEL-S047'`: the event store cannot hold the lock scope a view declares; `capability` names what it lacks. / |
 | `FieldType` | type | An item field's type: a text kind, a number, a row input's value, or the states of a status. */ |
 | `FieldValue` | type | What an item field takes. */ |
 | `FillValues` | type | Data only the page shows and nothing updates (Sprint 7): the options every row select lists. */ |
@@ -153,6 +154,10 @@ defineLoad, defineEvent and the handler context.
 | `LoadValues` | type | — |
 | `Locked` | type | What a lock reads: the current version, or (for "not-newer") the current version and `max`, the highest version ever issued (e.g. the shared sequence's last value): a version above it was never seen by anyone and is a conflict. / |
 | `LockFn` | type | The current version of what an event changes, read under lock in the event's transaction. */ |
+| `LOCK_SCOPES` | const | P4 (ADR-068): the lock scopes a view may declare. / |
+| `LockScopeError` | class | P4 (ADR-068, fail closed), `code: 'LUXEL-S048'`: a view has a write event and declares no valid `lockScope`. / |
+| `LockScopeKey` | type | The key the store's `lockScope` locks. / |
+| `LockScopeKind` | type | P4 (ADR-068): what a view's stateVersion represents: `'view'` (state its users share) or `'user'`. No default. / |
 | `MessageRef` | interface | A compiled message of view V: its key and arguments (sent as [index, ...args] on the wire). */ |
 | `MoneyLeaf` | interface | — |
 | `NumberLeaf` | interface | Sprint 7: a raw finite number for a number slot. */ |
@@ -185,6 +190,7 @@ defineLoad, defineEvent and the handler context.
 | `TextLeaf` | interface | — |
 | `ValueOf` | type | What a path takes. */ |
 | `VersionedItem` | interface | An item of a versioned collection: its key, the version of the row behind it, its fields. */ |
+| `VersionNotAdvancedError` | class | P4 (ADR-068 decisions 19, 23, fail closed), `code: 'LUXEL-S049'`: in a view with writes with and without `lock`, a write found the version not raised. / |
 | `viewRef` | const | — |
 | `ViewRef` | interface | A view, as the generated `views` object exposes it. */ |
 | `ViewSpec` | interface | — |
@@ -200,7 +206,7 @@ luxel-host, sessions, rate limits (what bindings use).
 |---|---|---|
 | `ACCOUNT_DELAY_MAX_MS` | const | Sprint 11 (ADR-049): the longest an attempt waits for its account's next slot (accountLimit "delay"). */ |
 | `addLogIdentity` | function | ADR-065 §24 (class L): adds values that identify the current request's user or session (see `logIdentity`). Strings only, of 3 to 2048 characters; at most 256 a request. Outside a request's context it does nothing. / |
-| `addLogSecret` | function | S1o (ADR-065 §20): adds a credential to the current request's secrets, from the moment it is known to be one: luxel-host starts each request with none and the identity gate adds the token it VERIFIED for the request (and its segments of 16 characters or more). A value a client merely sent (an Authorization header that verified as nothing) is never a secret: otherwise a client could name any text of a response (a CSP directive) and have it treated as its credential. Outside a request's context it does nothing. / |
+| `addLogSecret` | function | S1o (ADR-065 §20): adds a credential to the current request's secrets, from the moment it is known to be one: luxel-host starts each request with none and the identity gate adds the token it VERIFIED for the request (and its segments of 16 characters or more). A value a client merely sent (an Authorization header that verified as nothing) is never treated as a credential, otherwise a client could name any text of a response (a CSP directive) and have it treated as its credential. Outside a request's context it does nothing. / |
 | `addressGroup` | function | Sprint 11 (red team RT-5): the key of an address for rate limits. An IPv6 client usually holds a whole /64, so its buckets are per /64; an IPv4-mapped IPv6 address is its IPv4 address. / |
 | `API_HEADERS` | const | API response header policy (ADR-006): the same minimal set as the lab's baselines (examples/shared/server/api-headers.mjs). Documents keep securityHeaders(); JSON answers are never rendered, so they carry only nosniff, no-store and same-origin CORP (they hold user data). / |
 | `Bindings` | interface | — |
@@ -463,9 +469,8 @@ with a `/` prefix match).
 ```js
 import { createDelegatedSessionStore, defineIdentityPrincipal, httpSessionDelegate } from '@luxel-framework/gateway';
 
-export const sessionStore = createDelegatedSessionStore(
-  httpSessionDelegate({ url: process.env.SESSION_BACKEND_URL, secret: process.env.SESSION_BACKEND_SECRET }),
-);
+const { SESSION_BACKEND_URL: url, SESSION_BACKEND_SECRET: secret } = process.env;
+export const sessionStore = createDelegatedSessionStore(httpSessionDelegate({ url, secret }));
 export const identityPrincipal = defineIdentityPrincipal((claims) => ({ userId: String(claims.sub), roles: ['user'], displayName: String(claims.email ?? '') }));
 ```
 

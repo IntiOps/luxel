@@ -75,8 +75,16 @@ that deadline. Until it is confirmed, no request but the one that opened it can 
 it (a status below 400) is held whole while two things happen, in this order: the store's `confirm` removes the
 deadline (awaited for at most 5 s; `LUXEL_OPEN_CONFIRM_MS`), and the request is checked once more (its token, the
 key set, the session in the store). That check is the last one: only then are the head, with the cookie, and the
-body written, and nothing is asked of the store after that head. A revocation that lands after the last check
-applies to the next request.
+body written, and nothing is asked of the store after that head. Both the confirmation's answer and that last read
+must be back before the session's deadline: the gate does not wait for the read past it (a read held by a row lock
+or a lost reply is the generic 503 at the deadline, with the session closed again as below), and the PostgreSQL store
+bounds that read by the time left: checkout, every statement and its one transaction; a read past it is cancelled
+and its connection destroyed, so it holds no connection. With PostgreSQL the session is also sealed until then:
+confirmed or not, no other request on any node can use it, and it ends by itself at the deadline. The gate unseals
+it once the last read has passed, right before the head, and never for a request it refuses; so a refused sign-in
+leaves no usable session, whether or not its close reached the database. If the store does not answer the unseal,
+the response is sent anyway; a session that stayed sealed ends at its deadline and the next request opens a new
+one. A revocation that lands after the last check applies to the next request.
 
 If the confirmation fails, does not answer in time or answers anything but `true` or `false`, or if the last check
 refuses, the answer is the refusal itself (401 or 503), whole, with no cookie and no data, written after the
@@ -251,7 +259,9 @@ export const identityPrincipal = defineIdentityPrincipal((claims) => {
   Without these, every sign-in fails closed, or a revocation may miss a session opened while it runs. A store
   without `confirm` cannot serve this mode: luxel-host refuses to start with it. The PostgreSQL store does this
   with a `<table>_revocation` table and a `<table>_rseq` sequence, created at start; its tombstones are rows of
-  the session table, and a provisional session is a row with `pending_until`.
+  the session table, and a provisional session is a row with `pending_until`. 0.2.0-beta.1: a session opened for
+  a request is also sealed (column `sealed_until`, added in place at start) until the response that delivers it
+  is decided (`unseal`).
 - luxel-host chooses each new session's id before it asks the store to open it, so an open whose answer is
   lost can still be closed. A delegated backend opens under the key it is sent, as before.
 

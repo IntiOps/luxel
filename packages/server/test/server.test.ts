@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { StaticManifest } from '@luxel-framework/protocol';
-import { type CollectionLeaf, createAdapterFactory, createMemoryEventStore, defineEvent, defineLoad, eventRef, intlFormatters, type MoneyLeaf, type OptionsLeaf, type TextLeaf, viewRef } from '../src/index.js';
+import { type CollectionLeaf, createAdapterFactory, createMemoryEventStore, defineEvent, defineLoad, eventRef, type EventStore, intlFormatters, type MoneyLeaf, type OptionsLeaf, type TextLeaf, viewRef } from '../src/index.js';
 
 // Sprint 7: the wallet's version is its own resource version (a column of the "row"), read with
 // the state in one go and locked by the events that change it.
@@ -75,6 +75,7 @@ const manifest: StaticManifest = {
 const rows = { texts: [{ field: 'amount', format: 'money' as const }], values: ['product', 'qty'], numbers: [], enums: [{ field: 'state', values: ['ok', 'low'] }], options: 'cart.products' };
 const contract = {
   wallet: {
+    lockScope: 'user' as const,
     zones: {
       balance: { kind: 'money', bind: 'account.balance' },
       items: { kind: 'collection', bind: 'panel.items', itemKey: 'id', itemText: 'label' },
@@ -93,10 +94,17 @@ const contract = {
   },
 };
 
-function setup(options: { authorize?: () => boolean; policy?: object | null } = {}) {
-  const store = createMemoryEventStore();
+function setup(options: { authorize?: () => boolean; policy?: object | null; manifestOf?: () => StaticManifest | undefined } = {}) {
   let balance = 10_000;
   let version = 7;
+  const store = createMemoryEventStore({ snapshot: () => {
+    const previousBalance = balance;
+    const previousVersion = version;
+    return () => {
+      balance = previousBalance;
+      version = previousVersion;
+    };
+  } });
   let runs = 0;
   const definitions = [
     defineLoad(views.wallet, async (ctx) =>
@@ -115,7 +123,10 @@ function setup(options: { authorize?: () => boolean; policy?: object | null } = 
       },
       { ...(options.authorize ? { authorize: options.authorize } : {}), lock: async () => version },
     ),
-    defineEvent(events.pick, async (_input, ctx) => ctx.item('panel.items', ctx.param, { label: ctx.message('paid', ctx.param, 'x') })),
+    defineEvent(events.pick, async (_input, ctx) => {
+      version += 1;
+      return ctx.item('panel.items', ctx.param, { label: ctx.message('paid', ctx.param, 'x') });
+    }),
     defineEvent(events.change, async ({ lines }, ctx) =>
       ctx.item('cart.lines', ctx.param, { product: lines[0]?.product ?? '', qty: lines[0]?.qty ?? '', amount: 250 * Number(lines[0]?.qty ?? 0), state: 'low' }).success('paid', ctx.plural('lines', lines.length, String(lines.length)).message, 'x'),
     ),
@@ -125,7 +136,7 @@ function setup(options: { authorize?: () => boolean; policy?: object | null } = 
     contract: withPolicy as typeof contract,
     definitions,
     store,
-    manifest: () => manifest,
+    manifest: options.manifestOf ?? (() => manifest),
     formatMoney: (c) => `$${(c / 100).toFixed(2)}`,
     scopes: { item: async (_tx, _s, ids) => ids.filter((id) => id === 'a1'), product: async (_tx, _s, ids) => ids.filter((id) => id.startsWith('p')) },
     // Sprint 10: the framework's default refusals follow the view's language; this contract is the
@@ -159,6 +170,16 @@ test('defineEvent: changes by path → zone ops; the answer carries the locked r
     { op: 'set', zoneId: 'balance', state: { text: '$98.00' } },
     { op: 'set', zoneId: 'result', state: { status: 'success', text: [0, '2', 'Ana'] } },
   ]);
+});
+
+test('createAdapterFactory: an event resolves a manifest made available after adapter construction', async () => {
+  let available: StaticManifest | undefined;
+  const { adapter } = setup({ manifestOf: () => available });
+  available = manifest;
+
+  const result = await adapter.handleEvent(SESSION, pay('event-0000000000000001', 7, '2'));
+  assert.ok(result.ok);
+  assert.equal(result.stateVersion, 8);
 });
 
 test('defineEvent: idempotency — a duplicate event id gets the stored answer and runs nothing again; another request with it is a mismatch', async () => {
@@ -216,7 +237,7 @@ test('object authorization: an id outside the session\'s scope is refused with t
     { op: 'item', zoneId: 'items', key: 'a1', state: { text: [0, 'a1', 'x'] } },
     { op: 'clear', zoneId: 'result' },
   ]);
-  const other = await adapter.handleEvent(SESSION, { event: 'wallet.pick', eventId: 'event-0000000000000015', stateVersion: 7, payload: {}, param: 'b9' });
+  const other = await adapter.handleEvent(SESSION, { event: 'wallet.pick', eventId: 'event-0000000000000015', stateVersion: ok.stateVersion, payload: {}, param: 'b9' });
   assert.ok(!other.ok && other.code === 'VALIDATION' && other.message === 'Revisa los datos ingresados.');
   const row = await adapter.handleEvent(SESSION, { event: 'cart.change', eventId: 'event-0000000000000016', stateVersion: 7, payload: { lines: [['l1', 'x9', '2']] }, param: 'l1' });
   assert.ok(!row.ok && row.code === 'VALIDATION', 'a select column of a row is scoped too');
@@ -344,6 +365,7 @@ test('S1 review round 4: with noSignIn (gateway identity), a handler that writes
   const written: string[] = [];
   const store = {
     ...inner,
+    rollsBackOnThrow: true,
     read: inner.read.bind(inner),
     async write(scope: Parameters<typeof inner.write>[0], work: Parameters<typeof inner.write>[1]) {
       const pending: string[] = [];
@@ -362,7 +384,10 @@ test('S1 review round 4: with noSignIn (gateway identity), a handler that writes
   const factory = createAdapterFactory({
     contract,
     definitions: [
-      defineLoad(views.wallet, async (ctx) => ctx.snapshot(7, { 'account.balance': balance, 'panel.items': [], 'cart.lines': [] }, { 'cart.products': [] })),
+      defineLoad(views.wallet, async (ctx) => {
+        const pending = (ctx.tx as { pending: string[] } | null)?.pending;
+        return ctx.snapshot(pending?.length || written.length ? 8 : 7, { 'account.balance': balance, 'panel.items': [], 'cart.lines': [] }, { 'cart.products': [] });
+      }),
       defineEvent(
         events.pay,
         async (_input, ctx) => {
@@ -442,7 +467,8 @@ test("Sprint 13.5 (ADR-065, the pilot's needs): a handler's session carries the 
 
 test('S1m (ADR-065 §18): an event result holding the request token is not stored (the transaction rolls back) and fails; control: a result without it is stored and replayed', async () => {
   const token = 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJrYy1hZGEiLCJleHAiOjQwMDAwMDAwMDB9.c2lnbmF0dXJlLW9mLXRoZS1nYXRld2F5LXRva2Vu';
-  const inner = createMemoryEventStore();
+  // These handlers leave application state unchanged.
+  const inner = createMemoryEventStore({ snapshot: () => () => {} });
   const outcomes: string[] = [];
   const store = {
     ...inner,
@@ -490,7 +516,8 @@ test('S1m (ADR-065 §18): an event result holding the request token is not store
 test('S1m (ADR-065 §18): a stored result holding anything JWT-shaped is not given back on replay (a renewed token shares nothing with it); control: a clean stored result is', async () => {
   const stored = { ok: false as const, code: 'VALIDATION', message: 'kept: eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJvbGQifQ.b2xkLXNpZ25hdHVyZQ' };
   let answer: typeof stored | { ok: false; code: string; message: string } = stored;
-  const inner = createMemoryEventStore();
+  // The store only replays results, so application state stays unchanged.
+  const inner = createMemoryEventStore({ snapshot: () => () => {} });
   const store = { ...inner, read: inner.read.bind(inner), write: async () => ({ kind: 'done', result: answer, replayed: true }) as unknown as Awaited<ReturnType<typeof inner.write>> };
   const factory = createAdapterFactory({
     contract,
@@ -517,6 +544,8 @@ test('S1m (ADR-065 §18): a stored result holding anything JWT-shaped is not giv
 
 test('S1n (ADR-065 §19): without gateway identity an event showing a sample JWT is unchanged: answered, stored and replayed; a stored JWT-shaped result is given back; control: with identity it is refused', async () => {
   const sample = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzYW1wbGUifQ.c2FtcGxlLXNpZ25hdHVyZS1mb3ItZG9jcw';
+  // These handlers leave application state unchanged.
+  const memory = () => createMemoryEventStore({ snapshot: () => () => {} });
   const build = (store: Parameters<typeof createAdapterFactory>[0]['store']) =>
     createAdapterFactory({
       contract,
@@ -533,14 +562,14 @@ test('S1n (ADR-065 §19): without gateway identity an event showing a sample JWT
       scopes: { item: async (_tx, _s, ids) => ids, product: async (_tx, _s, ids) => ids },
       defaultLang: 'es-PE',
     }).adapters[0] as ReturnType<typeof createAdapterFactory>['adapters'][number];
-  const adapter = build(createMemoryEventStore());
+  const adapter = build(memory());
   const plain = { ...SESSION };
   const first = await adapter.handleEvent(plain, pay('event-0000000000000091', 7, '1'));
   assert.ok(!first.ok && first.message === `example: ${sample}`, 'answered unchanged');
   const again = await adapter.handleEvent(plain, pay('event-0000000000000091', 7, '1'));
   assert.ok(!again.ok && again.message === `example: ${sample}`, 'replayed unchanged');
   // A stored result holding a JWT-shaped text, replayed without gateway identity: given back.
-  const inner = createMemoryEventStore();
+  const inner = memory();
   const storedResult = { ok: false as const, code: 'VALIDATION', message: `example: ${sample}` };
   const replaying = build({ ...inner, read: inner.read.bind(inner), write: async () => ({ kind: 'done', result: storedResult, replayed: true }) as unknown as Awaited<ReturnType<typeof inner.write>> });
   const back = await replaying.handleEvent(plain, pay('event-0000000000000092', 7, '1'));
@@ -548,25 +577,36 @@ test('S1n (ADR-065 §19): without gateway identity an event showing a sample JWT
   // Control: the same app with gateway identity refuses it (S1m).
   const withIdentity = { ...SESSION };
   Object.defineProperty(withIdentity, 'identity', { value: Object.freeze({ subject: 'kc-ada', token: 'eyJraWQiOiJyc2EtMyJ9.eyJzdWIiOiJhZGEifQ.YWRhLXNpZ25hdHVyZS0wMTIzNDU2Nzg5YWI', claims: Object.freeze({}) }), enumerable: false });
-  await assert.rejects(build(createMemoryEventStore()).handleEvent(withIdentity, pay('event-0000000000000093', 7, '1')), /held a credential/);
+  await assert.rejects(build(memory()).handleEvent(withIdentity, pay('event-0000000000000093', 7, '1')), /held a credential/);
 });
 
 // Sprint 13.5, S1 blind review S1q (ADR-067): a store that declares `callsBeforeCommit` gets the last session check as
 // `options.beforeCommit`, which it calls after its own writes (the stored result) and immediately before COMMIT; a
 // store that does not declare it keeps the check as the work's last step. A read event's check is told `readOnly`.
+type SteppedTx = { version: number };
 function steppedStore(mode: 'calls' | 'declares-only' | 'plain') {
   const steps: string[] = [];
   const claims = new Map<string, unknown>();
-  const store = {
+  let version = 7;
+  const store: EventStore<SteppedTx> = {
     ...(mode === 'plain' ? {} : { callsBeforeCommit: true }),
-    read: async <T>(_scope: unknown, work: (tx: null) => Promise<T>) => work(null),
-    async write(scope: { eventId: string }, work: (tx: null) => Promise<unknown>, options?: { beforeCommit?: (tx: null) => Promise<void> }) {
+    rollsBackOnThrow: true,
+    // P4 fix (ADR-068, fail closed): a write without lock needs the scope lock; a no-op here, as each test sends one
+    // write at a time.
+    lockScopes: ['view', 'user'] as const,
+    lockScope: async () => {},
+    discardEffects: (tx, work) => work({ ...tx }),
+    appliedVersion: async () => undefined,
+    read: (_scope, work) => work({ version }),
+    async write(scope, work, options) {
+      const tx = { version };
       steps.push('begin');
       try {
-        const result = await work(null);
+        const result = await work(tx);
         steps.push('stored');
-        if (mode === 'calls' && options?.beforeCommit) await options.beforeCommit(null);
+        if (mode === 'calls' && options?.beforeCommit) await options.beforeCommit(tx);
         steps.push('commit');
+        version = tx.version;
         claims.set(scope.eventId, result);
         return { kind: 'done' as const, result, replayed: false };
       } catch (error) {
@@ -577,16 +617,19 @@ function steppedStore(mode: 'calls' | 'declares-only' | 'plain') {
   };
   return { steps, claims, store };
 }
-function steppedAdapter(store: unknown) {
+function steppedAdapter(store: EventStore<SteppedTx>) {
   const factory = createAdapterFactory({
     contract,
     definitions: [
-      defineLoad(views.wallet, async (ctx) => ctx.snapshot(7, { 'account.balance': 100, 'panel.items': [], 'cart.lines': [{ id: 'l1', product: 'p1', qty: '2', amount: 500, state: 'ok' }] }, { 'cart.products': [] })),
-      defineEvent(events.pay, async (_input, ctx) => ctx.set('account.balance', 90), { lock: async () => 7 }),
+      defineLoad<Wallet, SteppedTx>(views.wallet, async (ctx) => ctx.snapshot(ctx.tx.version, { 'account.balance': 100, 'panel.items': [], 'cart.lines': [{ id: 'l1', product: 'p1', qty: '2', amount: 500, state: 'ok' }] }, { 'cart.products': [] })),
+      defineEvent<Wallet, 'wallet.pay', SteppedTx>(events.pay, async (_input, ctx) => {
+        ctx.tx.version += 1;
+        return ctx.set('account.balance', 90);
+      }, { lock: async ({ tx }) => tx.version }),
       defineEvent(events.pick, async (_input, ctx) => ctx.item('panel.items', ctx.param, { label: ctx.message('done') })),
       defineEvent(events.change, async (_input, ctx) => ctx.item('cart.lines', ctx.param, { product: 'p1', qty: '3', amount: 750, state: 'ok' })),
     ],
-    store: store as Parameters<typeof createAdapterFactory>[0]['store'],
+    store,
     manifest: () => manifest,
     formatMoney: String,
     scopes: { item: async (_tx, _s, ids) => ids, product: async (_tx, _s, ids) => ids },
@@ -613,7 +656,7 @@ test('S1q (ADR-067): with a store that calls beforeCommit, the last session chec
     steps.push('check');
     return calls === 1; // live before the handler, revoked by the commit
   };
-  const refused = await adapter.handleEvent(SESSION, { ...pay('event-0000000000000092', 7, '1'), sessionLive: revokedAtCommit });
+  const refused = await adapter.handleEvent(SESSION, { ...pay('event-0000000000000092', ok.stateVersion, '1'), sessionLive: revokedAtCommit });
   assert.ok(!refused.ok && refused.code === 'UNAUTHENTICATED', JSON.stringify(refused));
   assert.deepEqual(steps, ['begin', 'check', 'stored', 'check', 'rollback']);
   assert.equal(claims.has('event-0000000000000092'), false, 'nothing committed');

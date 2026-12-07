@@ -1,6 +1,7 @@
 import { allow, collection, defineContract, status, text } from '@luxel-framework/compiler/config';
 
 const view = {
+  lockScope: 'user' as const,
   load: allow(['user']),
   state: { list: { rows: collection({ key: 'id', fields: { label: text(), url: text(), css: text(), name: text(), state: status(['on', 'off']) } }) } },
   events: { 'row.open': allow(['user'], { refs: { param: 'row' } }) },

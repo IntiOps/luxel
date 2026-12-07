@@ -283,6 +283,7 @@ const adv = () => ((globalThis as any).__adv ??= {}) as any;
 const tokenOf = (ctx: any) => ctx.session.identity?.token ?? 'no-identity';
 export default s.define({
   route: { loginView: login },
+  lockScope: 'user',
   load: s.load(allow(['user']), async (ctx: any) => {
     const a = adv();
     if (a.load) await a.load(ctx);
@@ -373,6 +374,7 @@ const s = screen({ state: {} });
 const adv = () => ((globalThis as any).__adv ??= {}) as any;
 export default s.define({
   load: s.staticLoad(),
+  lockScope: 'view',
   events: {
     sign: s.event({ policy: anyone({ effect: 'write' }), inputs: { name: input({ maxLength: 40, required: true }) } }, async ({ name }: any, ctx: any) => {
       const a = adv();
@@ -576,11 +578,14 @@ function probeEvent(origin, s, st, event, text, { t = s.token, eventId = randomU
 async function formToken(origin) {
   const r = await send(origin, '/_luxel/view/guestbook', { headers: api(origin) });
   assert.equal(r.status, 200, `guestbook form token: ${r.status} ${r.text.slice(0, 160)}`);
+  // P4 (ADR-068): the form sends the version read with its token.
+  formVersion = JSON.parse(r.text).stateVersion;
   return JSON.parse(r.text).viewToken;
 }
+let formVersion = 0;
 let formAddress = 0;
 function signGuestbook(origin, avt, name, headers = {}, { eventId = randomUUID(), onHeaders } = {}) {
-  const body = encodeEventRequest(LAB.manifests.guestbook, { event: 'sign', eventId, stateVersion: 0, payload: { name } });
+  const body = encodeEventRequest(LAB.manifests.guestbook, { event: 'sign', eventId, stateVersion: formVersion, payload: { name } });
   return send(origin, '/_luxel/event', { method: 'POST', body, onHeaders, headers: { ...api(origin), 'Content-Type': 'application/json', Avt: avt, 'X-Forwarded-For': `198.51.100.${(formAddress++ % 250) + 1}`, ...headers } });
 }
 function signOutRoute(origin, s, st, { t = s.token, onHeaders } = {}) {

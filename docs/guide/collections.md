@@ -188,13 +188,13 @@ What this does and does not guarantee:
 **Answer every change you make to a list (or use `ctx.sync`), because the page applies only what the
 answer says.**
 
-An adapter written by hand has no transaction the framework knows. After an answer of that kind the
-gateway calls the adapter's `load` and applies the same two checks to its state (always: the gateway
-skips this only for the adapters `@luxel-framework/server` built itself, which it knows by a registry of its own,
-`countsInsertsItself(adapter)`; nothing an adapter object says about itself changes that); a refused
-answer is HTTP 500 with the log line, but what the adapter wrote stays written, as with any other
-invalid answer it gives: every later load is refused until the data is corrected. The adapter's author
-keeps a list within its bound before writing.
+For every adapter exported through `bindings.views`, an insert into a collection of unknown size
+triggers a `load` after the adapter returns, including when the adapter returns a saved answer on
+replay. The gateway checks the resulting collection's keys and bound. A refused answer returns
+HTTP 500 and the gateway logs the error. Any committed write stays in place, and later loads of an
+over-bound collection are refused until the data is corrected. A hand-written adapter should
+enforce the bound before it commits. Adapters the host builds directly from event and load
+definitions use the in-transaction check described above.
 
 The functions are exported by `@luxel-framework/server` for an adapter written by hand that wants to check
 before it writes: `rowsHeld` (the rows an event carried), `stepsWithinBounds`, `answerMatchesState`
@@ -404,6 +404,8 @@ guide. Each input of a row is a `value()` field of the item, named like the inpu
 ```ts
 // contract
 guide: {
+  // guide.submit is a write: the view declares its lock scope (the guide is the operator's own).
+  lockScope: 'user',
   state: {
     guide: {
       products: options({ max: 30 }),

@@ -17,6 +17,7 @@ const anon = { id: 's-n', userId: null, csrfToken: 'c' };
 function factory(events, { scopes, store = createMemoryEventStore(), isPublic, isStatic, load } = {}) {
   const contract = {
     v: {
+      lockScope: 'user',
       zones: { out: { bind: 'v.out', kind: 'text' }, status: { kind: 'status' } },
       events: Object.fromEntries(Object.entries(events).map(([name, e]) => [name, { fields: e.fields ?? [], ...(e.param ? { param: { collection: 'items' } } : {}), policy: e.policy }])),
       messages: {},
@@ -24,12 +25,13 @@ function factory(events, { scopes, store = createMemoryEventStore(), isPublic, i
   };
   const runs = [];
   const definitions = [
-    defineLoad(viewRef('v'), load ?? (async (ctx) => ctx.snapshot(1, { 'v.out': 'loaded' }))),
+    defineLoad(viewRef('v'), load ?? (async (ctx) => ctx.snapshot(version, { 'v.out': 'loaded' }))),
     ...Object.entries(events).map(([name, e]) =>
       defineEvent(
         eventRef('v', name),
         async (input, ctx) => {
           runs.push({ name, input, ctx });
+          version += 1;
           return e.handler ? e.handler(input, ctx) : ctx.set('v.out', 'ok').version(2);
         },
         e.options ?? {},
@@ -41,7 +43,15 @@ function factory(events, { scopes, store = createMemoryEventStore(), isPublic, i
 }
 let counter = 0;
 /** Each call its own event id unless one is given (a write's id is claimed once per user). */
-const send = (a, session, event, payload = {}, extra = {}) => a.handleEvent(session, { event, eventId: extra.eventId ?? `evt-${String(++counter).padStart(16, '0')}`, stateVersion: 1, payload, ...extra });
+// P4 (ADR-068 decision 19): the fixture's version is raised by every handler that runs; a retry of an event id repeats its request.
+let version = 1;
+const pages = new WeakMap();
+const send = (a, session, event, payload = {}, extra = {}) => {
+  const sent = pages.get(a) ?? pages.set(a, new Map()).get(a);
+  const id = `${session.userId}|${extra.eventId}`;
+  if (!extra.eventId || !sent.has(id)) sent.set(id, version);
+  return a.handleEvent(session, { event, eventId: extra.eventId ?? `evt-${String(++counter).padStart(16, '0')}`, stateVersion: sent.get(id), payload, ...extra });
+};
 
 test('deny by default: no policy, no roles, the wrong role, no user', async () => {
   const { adapter, runs } = factory({ 'v.none': { policy: null }, 'v.empty': { policy: {} }, 'v.admin': { policy: { roles: ['admin'] } }, 'v.user': { policy: { roles: ['user'] } }, 'v.open': { policy: { public: true } } });
@@ -254,7 +264,10 @@ test('refusals are exact (code, generic message, recovery) and integer bounds ar
       'v.pay': { policy: { roles: ['user'] }, fields: [{ name: 'a' }] },
       'v.lock': { policy: { roles: ['user'] }, options: { lock: async () => current }, handler: (_i, ctx) => ctx.set('v.out', 'x') },
     },
-    { scopes },
+    { scopes, store: createMemoryEventStore({ snapshot: () => {
+      const before = version;
+      return () => { version = before; };
+    } }) },
   );
   assert.deepEqual(await send(adapter, alice, 'v.ghost'), refused('VALIDATION', 'unsupported'));
   assert.deepEqual(await send(adapter, anon, 'v.user', { n: '1' }), refused('UNAUTHENTICATED', 'forbidden'));
@@ -279,7 +292,7 @@ test('refusals are exact (code, generic message, recovery) and integer bounds ar
   assert.equal((await send(adapter, alice, 'v.rows', { lines: [['r1', 'mine'], ['r2', 'mine']] })).ok, true);
   await send(adapter, alice, 'v.pay', { a: '1' }, { eventId: EID });
   assert.deepEqual(await send(adapter, alice, 'v.pay', { a: '2' }, { eventId: EID }), refused('IDEMPOTENCY_MISMATCH', 'mismatch'));
-  current = 3;
-  assert.deepEqual(await send(adapter, alice, 'v.lock', {}, { stateVersion: 2 }), { ...refused('STATE_CONFLICT', 'conflict', 'refresh'), stateVersion: 3 });
-  assert.equal((await send(adapter, alice, 'v.lock', {}, { stateVersion: 3 })).ok, true);
+  current = version;
+  assert.deepEqual(await send(adapter, alice, 'v.lock', {}, { stateVersion: current - 1 }), { ...refused('STATE_CONFLICT', 'conflict', 'refresh'), stateVersion: current });
+  assert.equal((await send(adapter, alice, 'v.lock', {}, { stateVersion: current })).ok, true);
 });

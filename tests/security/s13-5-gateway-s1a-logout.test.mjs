@@ -73,6 +73,7 @@ const s = screen({ state: { line: text() } });
 const lab = () => (globalThis as any)[Symbol.for('luxel.test.s1a-logout')];
 export default s.define({
   route: { loginView: login },
+  lockScope: 'user',
   load: s.load(allow(['user']), async (ctx: any) => ctx.snapshot(1, { line: 'secret-' + ctx.session.userId })),
   events: {
     leave: s.event({ policy: allow(['user']), inputs: { reason: input({ maxLength: 60, required: true }) } }, async ({ reason }: any, ctx: any) => {

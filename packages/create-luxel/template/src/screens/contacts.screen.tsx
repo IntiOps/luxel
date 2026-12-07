@@ -46,6 +46,9 @@ function contactPage(message: typeof s.types.messages, userId: string, page: num
 export default s.define({
   // The home page, at "/". A visitor without a session is sent to the sign-in screen.
   route: { path: '/', loginView: login },
+  // Every write (add, remove) is compared with the version the page holds, under this lock: each user has their own
+  // contact book, so one user's writes run one after another ('view' would serialize every user's). Required.
+  lockScope: 'user',
   load: s.load(allow(USER), async (ctx) => {
     const p = contactPage(ctx.message, ctx.session.userId, 1);
     return ctx.snapshot(p.version, p.values);

@@ -83,8 +83,8 @@ export default function GuideSupportMatrix() {
         </Stack>
         <Stack as="ul" className="list">
           <Text id="t-40" as="li">{"luxel build, as a LUXEL-E024 configuration diagnostic whose message carries LUXEL-M001 (nothing is written; a composite page's stream is never dropped to serve it buffered);"}</Text>
-          <Text id="t-41" as="li">{"luxel-host --check and luxel-host at start (and luxel dev, which starts the same host), before anything of the build is loaded: luxel-host: not starting: invalid configuration: LUXEL-M001: …;"}</Text>
-          <Text id="t-42" as="li">{"luxel-host again after the bindings are loaded and once more just before it listens, so a LUXEL_STREAM=1 that the bindings set (an environment loader, say) stops the start: luxel-host: not starting: LUXEL-M001: …;"}</Text>
+          <Text id="t-41" as="li">{"luxel-host --check and luxel-host at start (and luxel dev, which starts the same host), before anything of the build is loaded: luxel-host: not starting: LUXEL-M001 (streamed-pages-need-stage-S1-B); …;"}</Text>
+          <Text id="t-42" as="li">{"luxel-host again after the bindings are loaded and once more just before it listens, so a LUXEL_STREAM=1 that the bindings set (an environment loader, say) stops the start the same way;"}</Text>
           <Stack as="li">
             <Text id="t-43" as="span">{"a running luxel-host whose LUXEL_STREAM becomes 1 after the start: every request is answered 503 (unsupported configuration (LUXEL-M001), /healthz included so a balancer takes the node out) before any work, and one luxel.matrix.refused line "}</Text>
             <Text id="t-44" as="span">{"is logged. Nothing is served buffered in its place;"}</Text>
@@ -103,71 +103,72 @@ export default function GuideSupportMatrix() {
         <Text id="t-51" as="h2" className="h3">{"LUXEL-M002: gateway identity with a delegated or third-party session backend (stage S1-C)"}</Text>
         <Stack as="p">
           <Text id="t-52" as="span">{"Raised by luxel-host (and luxel dev) at start, after the bindings are loaded and before the host listens, when identity is set and bindings.sessionStore is not a store that createMemorySessionStore or createPgSessionStore made (directly, or "}</Text>
-          <Text id="t-53" as="span">{"under watchSessionStore layers): luxel-host: not starting: LUXEL-M002: …. The host establishes this from the store object itself: each factory records the stores it made and their properties as made, and the host asks it (for PostgreSQL, "}</Text>
-          <Text id="t-54" as="span">{"isPgSessionStore of the @luxel-framework/postgres the bindings resolve). The store's kind only names it in the message. A delegated or third-party store that says \"memory\" or \"postgres\", a copy ({ ...store }), proxy or relabelled object of "}</Text>
-          <Text id="t-55" as="span">{"a bundled store, and a bundled store whose methods were replaced, added or removed after it was made, are refused. luxel-host --check does not load the bindings, so it cannot raise this one."}</Text>
+          <Text id="t-53" as="span">{"under watchSessionStore layers): luxel-host: not starting: LUXEL-M002 (session-backend-needs-stage-S1-C) store=…. The host establishes this from the store object itself: each factory records the stores it made and their properties as made, "}</Text>
+          <Text id="t-54" as="span">{"and the host asks it (for PostgreSQL, isPgSessionStore of the @luxel-framework/postgres the bindings resolve). The store's kind only names it (store: a bundled kind, else custom). A delegated or third-party store that says \"memory\" or "}</Text>
+          <Text id="t-55" as="span">{"\"postgres\", a copy ({ ...store }), proxy or relabelled object of a bundled store, and a bundled store whose methods were replaced, added or removed after it was made, are refused. luxel-host --check does not load the bindings, so it cannot "}</Text>
+          <Text id="t-56" as="span">{"raise this one."}</Text>
         </Stack>
-        <Text id="t-56" as="p">{"What is judged is what runs:"}</Text>
+        <Text id="t-57" as="p">{"What is judged is what runs:"}</Text>
         <Stack as="ul" className="list">
           <Stack as="li">
-            <Text id="t-57" as="span">{"a watchSessionStore layer records the functions it took from the store when it was made, and the host compares them (and the layer's kind, shared and set of properties) with the store beneath it, layer by layer. A store that was altered "}</Text>
-            <Text id="t-58" as="span">{"while it was wrapped and put back afterwards is refused;"}</Text>
+            <Text id="t-58" as="span">{"a watchSessionStore layer records the functions it took from the store when it was made, and the host compares them (and the layer's kind, shared and set of properties) with the store beneath it, layer by layer. A store that was altered "}</Text>
+            <Text id="t-59" as="span">{"while it was wrapped and put back afterwards is refused;"}</Text>
           </Stack>
-          <Text id="t-59" as="li">{"the store that was judged is frozen in the same turn (a layer is frozen when made), so no method can be replaced, added or redefined while the host runs;"}</Text>
-          <Text id="t-60" as="li">{"the bindings are read once: assigning the sessionStore export again later changes nothing."}</Text>
+          <Text id="t-60" as="li">{"the store that was judged is frozen in the same turn (a layer is frozen when made), so no method can be replaced, added or redefined while the host runs;"}</Text>
+          <Text id="t-61" as="li">{"the bindings are read once: assigning the sessionStore export again later changes nothing."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-61" as="span">{"The boundary: the matrix judges the code that implements the session contract (the factory's own methods). What a bundled factory was given (its pool, its options) is the operator's storage and is not judged, and neither is code that alters "}</Text>
-          <Text id="t-62" as="span">{"the JavaScript runtime itself or the installed @luxel-framework packages. The bindings run with the host's authority: the matrix refuses unsupported configurations, it is not a sandbox."}</Text>
+          <Text id="t-62" as="span">{"The boundary: the matrix judges the code that implements the session contract (the factory's own methods). What a bundled factory was given (its pool, its options) is the operator's storage and is not judged, and neither is code that alters "}</Text>
+          <Text id="t-63" as="span">{"the JavaScript runtime itself or the installed @luxel-framework packages. The bindings run with the host's authority: the matrix refuses unsupported configurations, it is not a sandbox."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-63" as="span">{"Why: a delegated or third-party backend decides confirmation and revocation in code Luxel does not ship. Stage S1-C (its own ADR) brings a strict confirm schema (an acknowledgement with the session id and the revocation epoch), an "}</Text>
-          <Text id="t-64" as="span">{"idempotent confirm, revocation checked when an event commits, and a conformance kit a third-party backend must pass."}</Text>
+          <Text id="t-64" as="span">{"Why: a delegated or third-party backend decides confirmation and revocation in code Luxel does not ship. Stage S1-C (its own ADR) brings a strict confirm schema (an acknowledgement with the session id and the revocation epoch), an "}</Text>
+          <Text id="t-65" as="span">{"idempotent confirm, revocation checked when an event commits, and a conformance kit a third-party backend must pass."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-65" as="span">{"What to do now: export createMemorySessionStore() (one node) or createPgSessionStore({ pool }) (several nodes; with your event store on the same database, also sessionsInEventTransaction = true). To observe a bundled store (metrics, fault "}</Text>
-          <Text id="t-66" as="span">{"injection in tests), wrap it with watchSessionStore(store, { before, after, failed }) from @luxel-framework/gateway: the watcher sees each call (a copy of its arguments and answer) and may delay or fail it, never change it, so the store "}</Text>
-          <Text id="t-67" as="span">{"keeps every guarantee. Any other wrapper is a third-party store."}</Text>
+          <Text id="t-66" as="span">{"What to do now: export createMemorySessionStore() (one node) or createPgSessionStore({ pool }) (several nodes; with your event store on the same database, also sessionsInEventTransaction = true). To observe a bundled store (metrics, fault "}</Text>
+          <Text id="t-67" as="span">{"injection in tests), wrap it with watchSessionStore(store, { before, after, failed }) from @luxel-framework/gateway: the watcher sees each call (a copy of its arguments and answer) and may delay or fail it, never change it, so the store "}</Text>
+          <Text id="t-68" as="span">{"keeps every guarantee. Any other wrapper is a third-party store."}</Text>
         </Stack>
-        <Text id="t-68" as="h2" className="h2">{"Reading the codes"}</Text>
+        <Text id="t-69" as="h2" className="h2">{"Reading the codes"}</Text>
         <Stack as="p">
-          <Text id="t-69" as="span">{"Both codes are stable: they never change meaning, and a later stage that supports a combination stops raising its code. In code they are SUPPORT_MATRIX_CODES of @luxel-framework/check. A refusal at start is a HostStartError whose code is "}</Text>
-          <Text id="t-70" as="span">{"the matrix code, and whose message names the combination, the stage that brings it and this page. The message never holds a configuration value other than a view or page id or a store's kind."}</Text>
+          <Text id="t-70" as="span">{"Both codes are stable: they never change meaning, and a later stage that supports a combination stops raising its code. In code they are SUPPORT_MATRIX_CODES of @luxel-framework/check. A refusal at start is a HostStartError whose code is "}</Text>
+          <Text id="t-71" as="span">{"the matrix code; since 0.2.0-beta.1 its message is the coded text of the start-up codes, which holds no view or page id and no configuration value."}</Text>
         </Stack>
-        <Text id="t-71" as="h2" className="h2">{"What stage S1-A keeps from the earlier rounds"}</Text>
+        <Text id="t-72" as="h2" className="h2">{"What stage S1-A keeps from the earlier rounds"}</Text>
         <Stack as="p">
-          <Text id="t-72" as="span">{"The seventh set applies in full to the supported combinations: confirm and the check after it come before any byte of the response; no store call follows the head; a confirm that fails, times out or answers ambiguously, or a last check that "}</Text>
-          <Text id="t-73" as="span">{"refuses, is a 401 or 503 with no cookie and a session closed with retries; a HEAD never opens a session; a prior session whose revocation fails clears the cookie; an undelivered session id is never logged; a confirmed orphan is a recorded "}</Text>
-          <Text id="t-74" as="span">{"gap (GAPS.md)."}</Text>
+          <Text id="t-73" as="span">{"The seventh set applies in full to the supported combinations: confirm and the check after it come before any byte of the response; no store call follows the head; a confirm that fails, times out or answers ambiguously, or a last check that "}</Text>
+          <Text id="t-74" as="span">{"refuses, is a 401 or 503 with no cookie and a session closed with retries; a HEAD never opens a session; a prior session whose revocation fails clears the cookie; an undelivered session id is never logged; a confirmed orphan is a recorded "}</Text>
+          <Text id="t-75" as="span">{"gap (GAPS.md)."}</Text>
         </Stack>
-        <Text id="t-75" as="p">{"The S1v review findings that only the refused combinations could reach are out of S1-A's scope, and the tests that prove them stay in the repository, set aside for their stage:"}</Text>
+        <Text id="t-76" as="p">{"The S1v review findings that only the refused combinations could reach are out of S1-A's scope, and the tests that prove them stay in the repository, set aside for their stage:"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-76" as="th">{"Finding (review S1v)"}</Text>
-              <Text id="t-77" as="th">{"Combination"}</Text>
-              <Text id="t-78" as="th">{"Refused by"}</Text>
-              <Text id="t-79" as="th">{"Stage"}</Text>
+              <Text id="t-77" as="th">{"Finding (review S1v)"}</Text>
+              <Text id="t-78" as="th">{"Combination"}</Text>
+              <Text id="t-79" as="th">{"Refused by"}</Text>
+              <Text id="t-80" as="th">{"Stage"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-80" as="td">{"A streamed page of an existing session reads the store after the head"}</Text>
-              <Text id="t-81" as="td">{"gateway-jwt + streamed pages"}</Text>
-              <Text id="t-82" as="td">{"LUXEL-M001"}</Text>
-              <Text id="t-83" as="td">{"S1-B"}</Text>
+              <Text id="t-81" as="td">{"A streamed page of an existing session reads the store after the head"}</Text>
+              <Text id="t-82" as="td">{"gateway-jwt + streamed pages"}</Text>
+              <Text id="t-83" as="td">{"LUXEL-M001"}</Text>
+              <Text id="t-84" as="td">{"S1-B"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-84" as="td">{"An ambiguous confirm followed by true is accepted"}</Text>
-              <Text id="t-85" as="td">{"gateway-jwt + delegated backend"}</Text>
-              <Text id="t-86" as="td">{"LUXEL-M002"}</Text>
-              <Text id="t-87" as="td">{"S1-C"}</Text>
+              <Text id="t-85" as="td">{"An ambiguous confirm followed by true is accepted"}</Text>
+              <Text id="t-86" as="td">{"gateway-jwt + delegated backend"}</Text>
+              <Text id="t-87" as="td">{"LUXEL-M002"}</Text>
+              <Text id="t-88" as="td">{"S1-C"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-88" as="td">{"A delegated revocation lands after the commit hook's validate read"}</Text>
-              <Text id="t-89" as="td">{"gateway-jwt + delegated backend"}</Text>
-              <Text id="t-90" as="td">{"LUXEL-M002"}</Text>
-              <Text id="t-91" as="td">{"S1-C"}</Text>
+              <Text id="t-89" as="td">{"A delegated revocation lands after the commit hook's validate read"}</Text>
+              <Text id="t-90" as="td">{"gateway-jwt + delegated backend"}</Text>
+              <Text id="t-91" as="td">{"LUXEL-M002"}</Text>
+              <Text id="t-92" as="td">{"S1-C"}</Text>
             </Stack>
           </Stack>
         </Stack>

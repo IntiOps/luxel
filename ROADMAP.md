@@ -1,16 +1,24 @@
 # Roadmap
 
-The first public release is a beta, `0.1.0-beta.1`, with the scope of [criteria note 2](docs/criteria-12.3-notes.md) as changed by note 5 (the authoring API of Phase 1 and the release preparation; the deploy and doctor commands pulled forward from Phase 4 did not clear review and were moved). The remaining v0.1 items below follow in later betas or in 0.2. In this file "v0.1" names the whole plan of the frozen criteria, not a release. Every item follows the model's rules. The browser computes and decides nothing, receives no app code (ASEF = 0), and requires no hydration. The server is the only authority. Each item gets frozen criteria and a measurement before Luxel makes a claim about it.
+The first public release is a beta, `0.1.0-beta.1`, with the scope of [criteria note 2](docs/criteria-12.3-notes.md) as changed by note 5 (the authoring API of Phase 1 and the release preparation; the deploy and doctor commands pulled forward from Phase 4 did not clear review and were moved). The 0.1.x line is frozen: `0.1.0-beta.1` and `0.1.0-beta.2` stay in the table below as released, and there will be no `0.1.0-beta.3` and no `0.1.0` stable, so from now on there is one release line, `0.2.0`. `0.2.0-beta.1` is published (2026-12-06) on the `beta` dist-tag; `latest` stays `0.1.0-beta.1` and `alpha` stays `0.2.0-alpha.1`. The remaining items below follow in later `0.2.0` betas or in `0.2.0` stable. Every item follows the model's rules. The browser computes and decides nothing, receives no app code (ASEF = 0), and requires no hydration. The server is the only authority. Each item gets frozen criteria and a measurement before Luxel makes a claim about it.
 
 | Beta | What it carries |
 |---|---|
 | `0.1.0-beta.1` (published, 2026-12-03) | The first public release (criteria notes 2 and 5). |
-| `0.1.0-beta.2` (the current release) | The packages of beta.1 with a new version number and no change of behaviour, and fixes outside them: the rate-limit end-to-end test made independent of timing (K7), the lab's device-panel card anchored to the top (K8, [ADR-062](docs/adr/ADR-062-device-panel-top-anchored.md)), the development repository's CI and texts. No framework row changes state (criteria note 6). |
-| `0.1.0-beta.3` (planned) | `luxel deploy init` and `luxel doctor` (D8) and the diagnostics D5 + D6 (limits explained at the point of failure, the position of an error in a template), each when it clears blind review (criteria note 6). Until then, deployment is by hand with the [production guide](docs/guide/production.md). |
+| `0.1.0-beta.2` | The packages of beta.1 with a new version number and no change of behaviour, and fixes outside them: the rate-limit end-to-end test made independent of timing (K7), the lab's device-panel card anchored to the top (K8, [ADR-062](docs/adr/ADR-062-device-panel-top-anchored.md)), the development repository's CI and texts. No framework row changes state (criteria note 6). |
+| `0.2.0-beta.1` (published, 2026-12-06) | `0.2.0-alpha.1` plus B4, the PostgreSQL provisional-session sweep that waits for the opener's delivery cutoff plus twice its clock margin; B1 core, a failed start prints a stable code with parameters from closed sets and never a diagnostic's text, a configured value or a file path; B3 (security), with gateway identity and the PostgreSQL session store every session is opened sealed until its delivery is decided, so the final read is bounded by the delivery cutoff; C9, design tokens and themes: the CSS keeps the custom properties a page reads, with light and dark themes; C10, opt-in CSS-only cross-document View Transitions; the exposure check (security), `luxel build` and `luxel check` read each public output as written and with the escapes of its format decoded and judge every state path of the contract; and P4 (breaking, security), framework-enforced refusal of stale write events with an explicit lock scope per view. [Release notes](docs/release/notes-0.2.0-beta.1.md) |
+| `0.2.1` (planned) | Fixes to shipped code. |
+| `0.3.0` (planned) | Codes for app and adapter refusals (B2), so refusals never print request-specific identifiers. Finer start-up codes and parameters (B1). The diagnostics D5 + D6 (limits explained at the point of failure, the position of an error in a template), each when it clears blind review (criteria note 6). State value checks. The request-body limit plan. Exposure-gap triage and its follow-up. The event store follow-ups. |
 
-## Before v0.1
+Known limitations of `0.2.0-beta.1`, with their impact and mitigation: app and adapter refusals (B2) carry free-text messages that can reveal request-specific identifiers, so use fixed refusal messages without request data; B3 limits: the pool must destroy a connection released with an error (node-postgres does; use it), if a driver drops a queued ROLLBACK on timeout and the pool ignores release(error) a connection that held an uncommitted unseal could be reused, a refusal by the last credential check after a successful unseal relies on the bounded abandon, and stores without `unseal` and `0.2.0-alpha.1` hosts do not seal. P4 limits: the per-scope applied-version rows are never swept and grow with sessions on `user`-scope views; with `lock`, a write that does not move its locked row is not detected; the framework cannot verify a custom store's contract. Framework-built adapters exported through `bindings.views` are checked like hand-written ones, which costs one extra load per event (no security impact). B1 limits: a successful start still prints view-key ids and the port. C9 limits: animations inside nested CSS rules can lose their `@keyframes` and the tokens those keyframes read, an animation name supplied through a custom property can lose its keyframes, and unread custom properties can survive inside nested rules (a few extra bytes); declare animations and their keyframes at the top level with literal names. C10 limits: no pending feedback is compiled, and browser acceptance is NOT TESTED. Exposure check limits: some encodings (for example base64), values split across several parts of a file, some character references, decoding steps applied in an order a reader would not use, and names the host writes from its configuration at request time are not covered; keep server-only names and secrets out of stylesheets, templates and asset names, and review public output. Follow-up in 0.3.0.
 
-The [frozen v0.1 criteria](docs/criteria-12.3.md) define six phases. Each phase closes with measurements. Published claims affected by a change are measured again or withdrawn with a reason. A regression in a published figure stops work for the owner's review.
+`luxel deploy init` and `luxel doctor` (D8) are deferred, with no target release. Until then, deployment is by hand with the [production guide](docs/guide/production.md).
+
+Betas ship in small, frequent releases. Each beta includes its documentation and an updated roadmap.
+
+## Before 0.2.0 stable
+
+The [frozen 0.2.0 criteria](docs/criteria-12.3.md) define six phases. Each phase closes with measurements. Published claims affected by a change are measured again or withdrawn with a reason. A regression in a published figure stops work for the owner's review.
 
 | Phase | Planned work and close |
 |---|---|
@@ -34,7 +42,7 @@ The [frozen v0.1 criteria](docs/criteria-12.3.md) define six phases. Each phase 
 - In the exit study, at least one outside developer uses the documentation to create, modify, test, and deploy a screen without the owner's help. The target is three to five participants. [Outside-developer study protocol](docs/dx-external/)
 - Every inventory row is fixed, mitigated with a measured result, documented as a design limit with its reason, mitigation and diagnostic, or deferred by the owner. The README and claims report the new results, including where Luxel falls short. [Inventory](docs/sprints/12.3-falencias.md) · [README](README.md) · [Claims](docs/claims.md)
 
-## Deferred after v0.1
+## Deferred after 0.2.0 stable
 
 The deferred items retain their frozen criteria. [Deferral table](docs/criteria-12.3.md)
 
@@ -45,15 +53,15 @@ The deferred items retain their frozen criteria. [Deferral table](docs/criteria-
 | **Compact updates (P10)** | A one-slot response body of at most 50 bytes on the wire, tied to dictionary transport. It stays deferred with it. |
 | **Dictionary transport (the earlier P12 mechanism)** | Compression Dictionary Transport using public, hashed compiled templates. Replaced as P12's mechanism by navigation with a cached template and values (criteria note 4). |
 | **More charts (C12)** | Line, area, and sparkline charts. The server computes the points and scale, and values are available as text. |
-| **Coding-agent comparison (D12)** | Compare first-try coding-task success against Next.js and HTMX. Development tools are in the v0.1 plan. |
+| **Coding-agent comparison (D12)** | Compare first-try coding-task success against Next.js and HTMX. Development tools are in the 0.2.0 plan. |
 | **Delegated sessions (O8)** | A verification kit for the five delegated session endpoints. |
 | **HTMX baseline (O9)** | Change the two-statement read to use one snapshot when the baseline is measured again. |
 
-The owner also queued end-to-end theming after v0.1, with a guide and example covering shared tokens, light and dark themes, and restyling through class props. A generated stylesheet will be tried and the result reported. The CSS extractor fix and theming guide are already in the v0.1 criteria under C9. The owner's theming and chart work gets separately frozen criteria before measurement. [Owner's additions](docs/sprints/sprint-13-14-progress.md)
+The owner also queued end-to-end theming after 0.2.0 stable, with a guide and example covering shared tokens, light and dark themes, and restyling through class props. A generated stylesheet will be tried and the result reported. The CSS extractor fix and theming guide are already in the 0.2.0 criteria under C9. The owner's theming and chart work gets separately frozen criteria before measurement. [Owner's additions](docs/sprints/sprint-13-14-progress.md)
 
 ## v0.2 and v0.3
 
-Both releases have frozen criteria and are paused until v0.1. [Frozen v0.2 and v0.3 criteria](docs/criteria-phase3a.md)
+Both releases have frozen criteria and are paused until 0.2.0 stable. [Frozen v0.2 and v0.3 criteria](docs/criteria-phase3a.md)
 
 | Release | Planned work | What it must not do |
 |---|---|---|
@@ -62,10 +70,10 @@ Both releases have frozen criteria and are paused until v0.1. [Frozen v0.2 and v
 
 Also written for these releases, not done (owner, 2026-12-03, criteria note 4, F):
 
-- A Redis adapter for sessions, limits, tokens and signals, on the store interface fixed by an ADR in v0.1 (O10).
+- A Redis adapter for sessions, limits, tokens and signals, on the store interface fixed by an ADR in 0.2.0 (O10).
 - Fill at the CDN edge: a worker joins the cached template with the values from the origin. The worker runs on the server side; the origin stays the authority; filled responses stay private (`no-store`, `Vary: Cookie`).
 
-The items of criteria note 4 (owner, 2026-12-03) are not in the betas `0.1.0-beta.1` and `0.1.0-beta.2`. They are rows of the v0.1 criteria, open and moved by the owner after it:
+The items of criteria note 4 (owner, 2026-12-03) are not in the betas `0.1.0-beta.1` and `0.1.0-beta.2`. They are rows of the 0.2.0 criteria, open and moved by the owner after it:
 
 | Item | Planned behavior | What it must not do |
 |---|---|---|

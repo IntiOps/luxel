@@ -29,6 +29,7 @@ let sealed = 0;
 
 export default s.define({
   route: { loginView: login },
+  lockScope: 'view',
   load: s.load(allow(['user', 'admin']), async (ctx) => ctx.snapshot(1 + sealed, { note: sealed ? 'Sealed.' : 'Open.' })),
   events: {
     seal: s.event({ policy: allow(['admin']), inputs: { reason: input({ maxLength: 40, required: true }) } }, async ({ reason }, ctx) => {
