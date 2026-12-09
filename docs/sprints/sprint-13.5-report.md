@@ -251,3 +251,18 @@ old-head run is not retried when publishing this independent unit repair.
 
 Measurements: NOT MEASURED. No sprint verdict or release decision changes. Remaining risk: the PostgreSQL
 check is unresolved; passing local unit tests do not establish a passing security check.
+
+## CI maintenance — 2026-12-09
+
+PR #8 CI run `48204142735` passed `test:e2e`, but `test:browsers` failed three Firefox tests:
+`sudo -E` kept the runner-owned HOME while Firefox ran as root. The workflow now sets HOME to
+`/root`, clears `XDG_RUNTIME_DIR` and keeps Playwright's browser cache in the runner's HOME for
+the root browser and security suites. The latter also runs Firefox; its differential markup test
+failed in the same CI run, whose security job was subsequently cancelled.
+
+Local validation (Node 24.22.1, Ubuntu 24.04): CI build passed. An initial browser-suite run
+with HOME fixed but the runner-owned `XDG_RUNTIME_DIR` retained failed the same three Firefox
+launches. With both environment fixes, `test:browsers` passed 13 tests with 2 existing skips;
+`mxss.test.mjs` and `markup-structural.test.mjs` passed 14 tests, and `markup-diff.test.mjs`
+passed its differential test. Full E2E and security suites on the revised workflow: NOT TESTED.
+New-head GitHub Actions validation is pending. Measurements: NOT MEASURED. No sprint verdict changes.

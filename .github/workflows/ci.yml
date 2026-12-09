@@ -102,7 +102,8 @@ jobs:
         run: npm run db:up
       # The provenance harness (tests/security/provenance-fixture.mjs) runs as root to start the host as a non-root
       # service user under /var/lib, as in production; the runner's passwordless sudo gives it root.
-      - run: sudo -E env "PATH=$PATH" npm run test:security
+      # Firefox needs a root-owned HOME and no runner-owned XDG runtime; use the runner's browser cache.
+      - run: sudo -E env -u XDG_RUNTIME_DIR "PATH=$PATH" HOME=/root "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" npm run test:security
       - run: sudo -E env "PATH=$PATH" npm run test:sessions # after a root step: same user for its files
       - run: sudo -E env "PATH=$PATH" npm run test:consistency # after a root step: same user for its files
 
@@ -131,7 +132,8 @@ jobs:
       # The provenance harness (tests/security/provenance-fixture.mjs) runs as root to start the host as a non-root
       # service user under /var/lib, as in production; the runner's passwordless sudo gives it root.
       - run: sudo -E env "PATH=$PATH" npm run test:e2e
-      - run: sudo -E env "PATH=$PATH" npm run test:browsers # after a root step: same user for its files
+      # Firefox needs a root-owned HOME and no runner-owned XDG runtime; use the runner's browser cache.
+      - run: sudo -E env -u XDG_RUNTIME_DIR "PATH=$PATH" HOME=/root "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" npm run test:browsers
       - name: Playwright reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
