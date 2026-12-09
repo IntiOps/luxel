@@ -27,7 +27,7 @@ test('P4 (PostgreSQL): two concurrent writes without `lock` at one version: one 
      CREATE TABLE ${schema}.luxel_event_idempotency (user_id text NOT NULL, idempotency_key text NOT NULL, request_hash text NOT NULL, result jsonb, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (user_id, idempotency_key))`,
   );
   const store = createPgEventStore({ connectionString: DATABASE_URL, schema, poolSize: 6, views: { counter: { idempotencyTable: 'luxel_event_idempotency' } } });
-  const contract = { counter: { zones: {}, lockScope: 'user', events: { 'counter.bump': { fields: [], policy: { roles: ['user'] } } } } };
+  const contract = { counter: { subject: 'none', zones: {}, lockScope: 'user', events: { 'counter.bump': { fields: [], policy: { target: 'own', roles: ['user'] } } } } };
   const factory = createAdapterFactory({
     contract,
     store,

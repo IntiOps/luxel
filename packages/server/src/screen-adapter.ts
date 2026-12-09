@@ -6,7 +6,7 @@
 //
 // The generated server entry (.luxel/events.mjs) calls screenDefinitions({ <id>: <screen>, … }) and
 // exports the result; luxel-host picks the definitions up like any others.
-import { type Changes, defineEvent, defineLoad, type Definition, type EventOptions, eventRef, type Rejection, type RequestIdentity, type Snapshot, type ViewSpec, viewRef, withRequestIdentity } from './index.js';
+import { type Changes, defineEvent, defineLoad, defineSubject, type Definition, type EventDefinition, type EventOptions, eventRef, type Rejection, type RequestIdentity, type Snapshot, type ViewSpec, viewRef, withRequestIdentity } from './index.js';
 import { BIND, isScreen, type Message, type MessagesDecl, SCREEN, type ScreenDeclaration, type StateLeaf, type StateTree } from './screen.js';
 
 type AnyContext = {
@@ -145,12 +145,23 @@ function accessorsOf(tree: StateTree, prefix: string): Record<string, unknown> {
   return Object.freeze(out);
 }
 
+type ScreenHandler = (input: unknown, context: unknown) => Promise<unknown>;
+const screenHandlers = new WeakMap<EventDefinition['handler'], ScreenHandler>();
+
+/** The original handler captured by a framework screen wrapper, for the host's surface proof. */
+export function screenEventHandler(wrapper: EventDefinition['handler']): ScreenHandler | undefined {
+  return screenHandlers.get(wrapper);
+}
+
 /** The definitions of one screen. `id` is the view id (the file's name). */
 function definitionsOf(id: string, screen: ScreenDeclaration): Definition[] {
   screen.id = id;
   const messages = messageFns(screen.messages);
   const state = accessorsOf(screen.state, '');
   const definitions: Definition[] = [];
+  if (screen.subject && screen.subject !== 'none') {
+    definitions.push(defineSubject(viewRef<ViewSpec>(id), screen.subject.kind, screen.subject.resolve));
+  }
 
   const load = screen.load.handler as ((ctx: unknown) => Promise<unknown>) | undefined;
   if (typeof load === 'function') {
@@ -178,28 +189,28 @@ function definitionsOf(id: string, screen: ScreenDeclaration): Definition[] {
   }
 
   for (const [name, decl] of Object.entries(screen.events)) {
-    const handler = decl.handler as (input: unknown, ctx: unknown) => Promise<unknown>;
+    const handler = decl.handler as ScreenHandler;
     if (typeof handler !== 'function') throw new TypeError(`Event "${name}" of screen "${id}" has no handler`);
-    definitions.push(
-      defineEvent(
-        eventRef<ViewSpec, string>(id, screen.wire[name] ?? name),
-        async (input, inner) => {
-          const ctx = inner as unknown as AnyContext & AnyChanges & { seen: number; throttled?: boolean; param?: string; eventId?: string; reject(code: string, message: unknown): Rejection };
-          const context: Record<string | symbol, unknown> = {
-            ...wrapChanges(ctx, screen, ctx),
-            message: messages,
-            state,
-            reject: (code: string, message: unknown): Wrapped => ({ [RESULT]: ctx.reject(code, wire(ctx, message)), [KIND]: 'event' }),
-          };
-          // `eventId` included: a read's context throws when it is read (ADR-050).
-          passThrough(context, ctx, ['tx', 'lang', 'seen', 'throttled', 'eventId', ...(decl.param ? ['param'] : [])]);
-          // The session a screen handler sees always has its roles (none: an empty list).
-          Object.defineProperty(context, 'session', { enumerable: true, get: () => withRequestIdentity({ id: ctx.session.id, userId: ctx.session.userId, roles: ctx.session.roles ?? [], ...(ctx.session.displayName ? { displayName: ctx.session.displayName } : {}) }, ctx.session.identity) });
-          return unwrap(await handler(input, context), 'event', `Event "${name}" of screen "${id}"`) as AnyChanges | Rejection;
-        },
-        (decl.options ?? {}) as EventOptions<unknown>,
-      ),
+    const definition = defineEvent(
+      eventRef<ViewSpec, string>(id, screen.wire[name] ?? name),
+      async (input, inner) => {
+        const ctx = inner as unknown as AnyContext & AnyChanges & { seen: number; throttled?: boolean; param?: string; eventId?: string; reject(code: string, message: unknown): Rejection };
+        const context: Record<string | symbol, unknown> = {
+          ...wrapChanges(ctx, screen, ctx),
+          message: messages,
+          state,
+          reject: (code: string, message: unknown): Wrapped => ({ [RESULT]: ctx.reject(code, wire(ctx, message)), [KIND]: 'event' }),
+        };
+        // `eventId` included: a read's context throws when it is read (ADR-050).
+        passThrough(context, ctx, ['tx', 'lang', 'seen', 'throttled', 'eventId', ...(decl.param ? ['param', 'target'] : [])]);
+        // The session a screen handler sees always has its roles (none: an empty list).
+        Object.defineProperty(context, 'session', { enumerable: true, get: () => withRequestIdentity({ id: ctx.session.id, userId: ctx.session.userId, roles: ctx.session.roles ?? [], ...(ctx.session.displayName ? { displayName: ctx.session.displayName } : {}) }, ctx.session.identity) });
+        return unwrap(await handler(input, context), 'event', `Event "${name}" of screen "${id}"`) as AnyChanges | Rejection;
+      },
+      (decl.options ?? {}) as EventOptions<unknown>,
     );
+    screenHandlers.set(definition.handler, handler);
+    definitions.push(definition);
   }
   return definitions;
 }

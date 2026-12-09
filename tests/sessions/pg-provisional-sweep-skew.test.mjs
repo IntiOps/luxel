@@ -269,7 +269,7 @@ test('B4 (PostgreSQL, two hosts within the margin, through luxel-host): the fast
   const origin = `http://127.0.0.1:${host.port}`;
   const health = await fetch(`${origin}/healthz`);
   assert.equal(health.status, 200, 'host S: ready (its clock proven within the margin)');
-  assert.equal(await health.text(), 'ok');
+  assert.equal((await health.json()).status, 'ok'); // /healthz answers JSON (owner-approved 2026-12-07)
 
   const dbNow = await storeS.now();
   assert.ok(Math.abs(fClock() - dbNow) <= MARGIN_MS - 500, `host F: within the margin of the database clock (${fClock() - dbNow} ms)`);

@@ -5,9 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "luxel dev",
-    "build": "luxel build && luxel check",
-    "sign": "luxel sign",
-    "start": "luxel-host luxel.config.json",
+    "build": "luxel build && luxel check && luxel sign --prepare",
+    "start": "node scripts/start.mjs",
     "test": "luxel build && luxel test",
     "test:e2e": "playwright test",
     "typecheck": "tsc -p tsconfig.json"

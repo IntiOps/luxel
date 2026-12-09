@@ -379,7 +379,7 @@ const leak = (ctx: { session: { identity?: { token: string } } }) => {
   const t = ctx.session.identity?.token ?? 'no-identity';
   return new Error('upstream refused Authorization: Bearer ' + t + ' (signature ' + String(t.split('.')[2]) + ')');
 };
-export default s.define({
+export default s.define({ subject: 'none',
   route: { loginView: login },
   lockScope: 'user',
   load: s.load(allow(['user']), async (ctx) => {
@@ -387,7 +387,7 @@ export default s.define({
     return ctx.snapshot(1, { line: 'ok' });
   }),
   events: {
-    go: s.event({ policy: allow(['user']), inputs: { note: input({ maxLength: 40, required: true }) } }, async (_input, ctx) => {
+    go: s.event({ target: 'own', policy: allow(['user']), inputs: { note: input({ maxLength: 40, required: true }) } }, async (_input, ctx) => {
       throw leak(ctx);
     }),
   },

@@ -46,5 +46,5 @@ export default defineConfig({
 //   LUXEL_PROVENANCE_KEYS=k1:<public key>  production serves only a build signed with `npm run sign`
 //                                          (LUXEL_SIGNING_KEY stays in your pipeline; `npx luxel keygen`)
 // and, for more than one node (LUXEL_NODES=3), shared stores in server/bindings.mjs: sessions,
-// rate limits, the replay guard and the revocation list in PostgreSQL (@luxel-framework/postgres). Put TLS in front (the session
+// rate limits, the replay guard, the revocation list and the event store in PostgreSQL (@luxel-framework/postgres). Put TLS in front (the session
 // cookie is __Host-…; Secure) and run `npm run build` in your deploy pipeline.

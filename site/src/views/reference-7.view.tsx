@@ -29,184 +29,186 @@ export default function Reference7() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"checkBuildFiles"}</Text>
-              <Text id="t-6" as="td">{"function"}</Text>
+              <Text id="t-5" as="td">{"WriteTarget"}</Text>
+              <Text id="t-6" as="td">{"type"}</Text>
+              <Text id="t-7" as="td">{"—"}</Text>
+            </Stack>
+          </Stack>
+        </Stack>
+        <Text id="t-8" as="h2" className="h2">{"@luxel-framework/gateway"}</Text>
+        <Text id="t-9" as="p">{"luxel-host, sessions, rate limits (what bindings use)."}</Text>
+        <Stack as="table" className="table">
+          <Stack as="thead">
+            <Stack as="tr">
+              <Text id="t-10" as="th">{"Export"}</Text>
+              <Text id="t-11" as="th">{"Kind"}</Text>
+              <Text id="t-12" as="th">{"Description"}</Text>
+            </Stack>
+          </Stack>
+          <Stack as="tbody">
+            <Stack as="tr">
+              <Text id="t-13" as="td">{"ACCOUNT_DELAY_MAX_MS"}</Text>
+              <Text id="t-14" as="td">{"const"}</Text>
+              <Text id="t-15" as="td">{"Sprint 11 (ADR-049): the longest an attempt waits for its account's next slot (accountLimit \"delay\"). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-16" as="td">{"addCredential"}</Text>
+              <Text id="t-17" as="td">{"function"}</Text>
+              <Text id="t-18" as="td">{"Register the whole credential and the segments that should also be screened on their own. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-19" as="td">{"addressGroup"}</Text>
+              <Text id="t-20" as="td">{"function"}</Text>
+              <Text id="t-21" as="td">{"Group IPv6 by /64 and IPv4 (including embedded addresses) by address. Malformed addresses share one key. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-22" as="td">{"addSessionCookieCredential"}</Text>
+              <Text id="t-23" as="td">{"function"}</Text>
+              <Text id="t-24" as="td">{"Register the cookie before routing, including requests that never resolve a session. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-25" as="td">{"API_HEADERS"}</Text>
+              <Text id="t-26" as="td">{"const"}</Text>
               <Stack as="td">
-                <Text id="t-7" as="span">{"Step 1, before anything of the build is loaded or run: the signature, then every build file (changed, missing or added). Returns the problems and, when the signature verifies, the provenance and the build digest. Never names a key or a "}</Text>
-                <Text id="t-8" as="span">{"file's content. /"}</Text>
+                <Text id="t-27" as="span">{"API response header policy (ADR-006): the same minimal set as the lab's baselines (examples/shared/server/api-headers.mjs). Documents keep securityHeaders(); JSON answers are never rendered, so they carry only nosniff, no-store and "}</Text>
+                <Text id="t-28" as="span">{"same-origin CORP (they hold user data). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-9" as="td">{"checkDependencies"}</Text>
-              <Text id="t-10" as="td">{"function"}</Text>
-              <Text id="t-11" as="td">{"The installed dependencies against the signed provenance: missing, changed or added files. */"}</Text>
+              <Text id="t-29" as="td">{"attempt"}</Text>
+              <Text id="t-30" as="td">{"function"}</Text>
+              <Text id="t-31" as="td">{"run(), or (B1) the coded refusal of what it threw: code for anything but a HostStartError or a start code. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-12" as="td">{"checkProvenance"}</Text>
-              <Text id="t-13" as="td">{"function"}</Text>
-              <Text id="t-14" as="td">{"Both steps (luxel verify). */"}</Text>
+              <Text id="t-32" as="td">{"Bindings"}</Text>
+              <Text id="t-33" as="td">{"interface"}</Text>
+              <Text id="t-34" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-15" as="td">{"checkServed"}</Text>
-              <Text id="t-16" as="td">{"function"}</Text>
-              <Text id="t-17" as="td">{"Step 2, once the host has computed what it will serve: every URL and its bytes, exactly. */"}</Text>
+              <Text id="t-35" as="td">{"BodyResult"}</Text>
+              <Text id="t-36" as="td">{"type"}</Text>
+              <Text id="t-37" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-18" as="td">{"clearedSessionCookie"}</Text>
-              <Text id="t-19" as="td">{"const"}</Text>
-              <Text id="t-20" as="td">{"—"}</Text>
+              <Text id="t-38" as="td">{"boundedWait"}</Text>
+              <Text id="t-39" as="td">{"const"}</Text>
+              <Text id="t-40" as="td">{"Cover fix NB1: a wait a refusal may carry: an integer number of milliseconds from 0 to an hour. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-21" as="td">{"clientAddress"}</Text>
-              <Text id="t-22" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-23" as="span">{"The address a rate limit keys on. Behind a proxy every request comes from the proxy, so for a peer that LUXEL_TRUST_PROXY lists (Sprint 12.6, E1) the host reads X-Forwarded-For from the right: entries that are listed hops too are skipped, "}</Text>
-                <Text id="t-24" as="span">{"and the first one that is not is the client. A malformed entry stops the walk at the last listed hop reached. Any other peer is its socket address, whatever its X-Forwarded-For says. /"}</Text>
-              </Stack>
+              <Text id="t-41" as="td">{"BUILD_DIGEST"}</Text>
+              <Text id="t-42" as="td">{"const"}</Text>
+              <Text id="t-43" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-25" as="td">{"CompiledProjection"}</Text>
-              <Text id="t-26" as="td">{"interface"}</Text>
-              <Text id="t-27" as="td">{"—"}</Text>
+              <Text id="t-44" as="td">{"buildApp"}</Text>
+              <Text id="t-45" as="td">{"function"}</Text>
+              <Text id="t-46" as="td">{"Build artifacts, hashed and validated. Pure: reads files, starts nothing. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-28" as="td">{"compileProjection"}</Text>
-              <Text id="t-29" as="td">{"function"}</Text>
-              <Text id="t-30" as="td">{"Splits a template at its slots. Throws on anything a compiled template never contains. options.routes (Sprint 12.3, C5): the route table's paths a link of the template may name. /"}</Text>
+              <Text id="t-47" as="td">{"buildDigest"}</Text>
+              <Text id="t-48" as="td">{"function"}</Text>
+              <Text id="t-49" as="td">{"The build digest: sha256 of provenance.json (or of build.json for an unsigned build), hex. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-31" as="td">{"COMPRESS_MIN_BYTES"}</Text>
-              <Text id="t-32" as="td">{"const"}</Text>
-              <Text id="t-33" as="td">{"Dynamic JSON is compressed with the SAME rule as the lab's shared server (examples/shared/server/server.mjs, compressDynamic): only 200 responses of at least 1 KiB, Brotli quality 4 if accepted, else gzip level 6. Benchmark fairness. /"}</Text>
+              <Text id="t-50" as="td">{"BuiltApp"}</Text>
+              <Text id="t-51" as="td">{"interface"}</Text>
+              <Text id="t-52" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-34" as="td">{"createDelegatedSessionStore"}</Text>
-              <Text id="t-35" as="td">{"function"}</Text>
-              <Text id="t-36" as="td">{"—"}</Text>
+              <Text id="t-53" as="td">{"canonicalJson"}</Text>
+              <Text id="t-54" as="td">{"function"}</Text>
+              <Text id="t-55" as="td">{"JSON with sorted keys and no spaces: the bytes that are hashed and signed. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-37" as="td">{"createGateway"}</Text>
-              <Text id="t-38" as="td">{"function"}</Text>
-              <Text id="t-39" as="td">{"—"}</Text>
+              <Text id="t-56" as="td">{"checkBuildFiles"}</Text>
+              <Text id="t-57" as="td">{"function"}</Text>
+              <Text id="t-58" as="td">{"Signature and tree check, without any host start conditions. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-40" as="td">{"createGatewayIdentity"}</Text>
-              <Text id="t-41" as="td">{"function"}</Text>
-              <Text id="t-42" as="td">{"—"}</Text>
+              <Text id="t-59" as="td">{"checkDependencies"}</Text>
+              <Text id="t-60" as="td">{"function"}</Text>
+              <Text id="t-61" as="td">{"Compare the installed subtree by location, including unlisted and duplicate packages. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-43" as="td">{"createJwksCache"}</Text>
-              <Text id="t-44" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-45" as="span">{"The provider's key set, fetched from one URL and kept for maxAgeMs. Keys rotate by kid: a token naming a kid the set does not hold refreshes it (at most once per minRefreshMs, so tokens with made-up kids cannot make the host hammer the "}</Text>
-                <Text id="t-46" as="span">{"provider). Fail closed (the owner's rule, S1 review round 1): from the moment a fetch fails, every lookup answers unavailable, whatever set is held, until a fetch works again (retried at most once per minRefreshMs); the same with no set, or "}</Text>
-                <Text id="t-47" as="span">{"one older than maxAgeMs. /"}</Text>
-              </Stack>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-48" as="td">{"createJwtVerifier"}</Text>
-              <Text id="t-49" as="td">{"function"}</Text>
-              <Text id="t-50" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-51" as="td">{"createMemoryReplayGuard"}</Text>
-              <Text id="t-52" as="td">{"function"}</Text>
-              <Text id="t-53" as="td">{"One process: a map of spent keys, swept as they expire, bounded (oldest out). */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-54" as="td">{"createMemoryRevocationList"}</Text>
-              <Text id="t-55" as="td">{"function"}</Text>
-              <Text id="t-56" as="td">{"One process. initial: digests revoked before start-up (e.g. from LUXEL_REVOKED_BUILDS). */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-57" as="td">{"createMemorySessionStore"}</Text>
-              <Text id="t-58" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-59" as="span">{"One process. A restart ends every session; several nodes need a shared store (H-PROD-CONFIG). Development only (Sprint 12.3, D13): under luxel dev (LUXEL_DEV_SESSION_FILE with LUXEL_ENV=development; see dev-session-file.ts) a store created "}</Text>
-                <Text id="t-60" as="span">{"without map also keeps each session in a file: written when the session is opened, removed when it is signed out, revoked or expires, and looked at before every operation. So a session survives the new host process a server edit starts, and "}</Text>
-                <Text id="t-61" as="span">{"a sign-out in one process holds in the other. Outside development the variable makes the store refuse to be created. /"}</Text>
-              </Stack>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-62" as="td">{"createRateLimiter"}</Text>
+              <Text id="t-62" as="td">{"checkGit"}</Text>
               <Text id="t-63" as="td">{"function"}</Text>
-              <Text id="t-64" as="td">{"In-memory token buckets, one per key (session or client address). One process. */"}</Text>
+              <Text id="t-64" as="td">{"Check physical entry names without following links or reading file contents. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-65" as="td">{"CredentialAnswer"}</Text>
-              <Text id="t-66" as="td">{"type"}</Text>
-              <Text id="t-67" as="td">{"M-CRED's three answers. */"}</Text>
+              <Text id="t-65" as="td">{"checkProvenance"}</Text>
+              <Text id="t-66" as="td">{"function"}</Text>
+              <Text id="t-67" as="td">{"Check the signed tree and a caller-provided list of served hashes. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-68" as="td">{"csrfFor"}</Text>
-              <Text id="t-69" as="td">{"const"}</Text>
-              <Text id="t-70" as="td">{"The session's CSRF token: derived, so no store keeps it; changes with the id. */"}</Text>
+              <Text id="t-68" as="td">{"checkServed"}</Text>
+              <Text id="t-69" as="td">{"function"}</Text>
+              <Text id="t-70" as="td">{"Step 2, once the host has computed what it will serve: every URL and its bytes, exactly. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-71" as="td">{"csrfMatches"}</Text>
-              <Text id="t-72" as="td">{"function"}</Text>
+              <Text id="t-71" as="td">{"clearedSessionCookie"}</Text>
+              <Text id="t-72" as="td">{"const"}</Text>
               <Text id="t-73" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-74" as="td">{"DEFAULT_JWT_ALGORITHMS"}</Text>
-              <Text id="t-75" as="td">{"const"}</Text>
-              <Text id="t-76" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-77" as="td">{"DEFAULT_LIFETIMES"}</Text>
-              <Text id="t-78" as="td">{"const"}</Text>
-              <Text id="t-79" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-80" as="td">{"DEFAULT_LIMITER_KEYS"}</Text>
-              <Text id="t-81" as="td">{"const"}</Text>
-              <Text id="t-82" as="td">{"Sprint 13.5 (A8, review): the most buckets each of the gateway's default (memory) limiters keeps. A request without a session has a bucket per address group: past this, the least recently used goes. /"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-83" as="td">{"DEFAULT_MAX_EVENT_BYTES"}</Text>
-              <Text id="t-84" as="td">{"const"}</Text>
-              <Text id="t-85" as="td">{"The largest event body read when maxEventBytes is not given (luxel-host gives none). /"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-86" as="td">{"defineIdentityPrincipal"}</Text>
-              <Text id="t-87" as="td">{"const"}</Text>
-              <Text id="t-88" as="td">{"For a bindings module written in TypeScript: export const identityPrincipal = defineIdentityPrincipal((claims) => …). */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-89" as="td">{"DelegatedSessionStoreOptions"}</Text>
-              <Text id="t-90" as="td">{"interface"}</Text>
-              <Text id="t-91" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-92" as="td">{"dependencyHashes"}</Text>
-              <Text id="t-93" as="td">{"function"}</Text>
+              <Text id="t-74" as="td">{"clientAddress"}</Text>
+              <Text id="t-75" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-94" as="span">{"The closure of the production dependencies (and installed optionalDependencies) of the package.json nearest the build, resolved as Node resolves them (links followed), each package's files hashed. Keys do not depend on where node_modules "}</Text>
-                <Text id="t-95" as="span">{"is, so a build signed on one machine verifies on the one that runs it after npm ci. A required package that cannot be found is recorded as missing. /"}</Text>
+                <Text id="t-76" as="span">{"The address a rate limit keys on. For a peer listed in LUXEL_TRUST_PROXY, read X-Forwarded-For (or Forwarded when X-Forwarded-For is absent) from the right and stop at the first unlisted hop. A malformed entry uses the last trusted hop's "}</Text>
+                <Text id="t-77" as="span">{"separate unparseable bucket. Unlisted peers use their socket address. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-96" as="td">{"escapeText"}</Text>
-              <Text id="t-97" as="td">{"const"}</Text>
+              <Text id="t-78" as="td">{"clientAddressGroup"}</Text>
+              <Text id="t-79" as="td">{"function"}</Text>
+              <Text id="t-80" as="td">{"Rate-limit the resolved client, retaining the per-proxy key for malformed forwarding entries. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-81" as="td">{"CompiledProjection"}</Text>
+              <Text id="t-82" as="td">{"interface"}</Text>
+              <Text id="t-83" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-84" as="td">{"compileProjection"}</Text>
+              <Text id="t-85" as="td">{"function"}</Text>
+              <Text id="t-86" as="td">{"Splits a template at its slots. Throws on anything a compiled template never contains. options.routes (Sprint 12.3, C5): the route table's paths a link of the template may name. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-87" as="td">{"COMPRESS_MIN_BYTES"}</Text>
+              <Text id="t-88" as="td">{"const"}</Text>
+              <Text id="t-89" as="td">{"Dynamic JSON is compressed with the SAME rule as the lab's shared server (examples/shared/server/server.mjs, compressDynamic): only 200 responses of at least 1 KiB, Brotli quality 4 if accepted, else gzip level 6. Benchmark fairness. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-90" as="td">{"createDelegatedSessionStore"}</Text>
+              <Text id="t-91" as="td">{"function"}</Text>
+              <Text id="t-92" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-93" as="td">{"createGateway"}</Text>
+              <Text id="t-94" as="td">{"function"}</Text>
+              <Text id="t-95" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-96" as="td">{"createGatewayIdentity"}</Text>
+              <Text id="t-97" as="td">{"function"}</Text>
               <Text id="t-98" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-99" as="td">{"fetchMetadataAllows"}</Text>
+              <Text id="t-99" as="td">{"createJwksCache"}</Text>
               <Text id="t-100" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-101" as="span">{"Fetch Metadata (Sprint 7, SEC-S7), in addition to Origin and CSRF. When a browser sends these headers, an event must come from a same-origin script (Sec-Fetch-Site: same-origin, mode cors or same-origin, destination empty), and so must a "}</Text>
-                <Text id="t-102" as="span">{"state read. A request without them (a non-browser client, an old browser) is left to the Origin and CSRF checks. /"}</Text>
+                <Text id="t-101" as="span">{"The provider's key set, kept for maxAgeMs. Unknown kids can trigger a refresh of a healthy set once per minRefreshMs, preserving its expiry. After a failure, keys already held can still verify tokens until that expiry. A missing key is "}</Text>
+                <Text id="t-102" as="span">{"unavailable until a fetch succeeds again. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-103" as="td">{"Fill"}</Text>
-              <Text id="t-104" as="td">{"type"}</Text>
-              <Text id="t-105" as="td">{"What only the filled page shows (Sprint 7): the options every row select of a collection lists. */"}</Text>
+              <Text id="t-103" as="td">{"createJwtVerifier"}</Text>
+              <Text id="t-104" as="td">{"function"}</Text>
+              <Text id="t-105" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-106" as="td">{"FillData"}</Text>
-              <Text id="t-107" as="td">{"type"}</Text>
-              <Text id="t-108" as="td">{"Sprint 7: what only the filled page shows (e.g. the options every row select lists). */"}</Text>
+              <Text id="t-106" as="td">{"createMemoryReplayGuard"}</Text>
+              <Text id="t-107" as="td">{"function"}</Text>
+              <Text id="t-108" as="td">{"One process: a map of spent keys, swept as they expire, bounded (oldest out). */"}</Text>
             </Stack>
           </Stack>
         </Stack>

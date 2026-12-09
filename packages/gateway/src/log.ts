@@ -3,6 +3,7 @@
 // caller's, and anything else is dropped and counted. No path, query, message, stack or app-chosen name reaches a line.
 import { randomBytes } from 'node:crypto';
 import { ERROR_CODES } from '@luxel-framework/protocol';
+import { PROVENANCE_LEVEL_LABELS } from './cli.js';
 
 export type LogLevel = 'info' | 'warn' | 'error';
 
@@ -18,6 +19,7 @@ export const LOG_EVENTS = [
   'luxel.session.orphan', 'luxel.session.confirm', 'luxel.identity.session.undone', 'luxel.identity.session.undo',
   'luxel.identity.session.orphan', 'luxel.identity.session.confirm',
   'luxel.clock.measured', 'luxel.clock.skew', 'luxel.clock.unmeasured',
+  'luxel.text.replaced',
 ] as const;
 export type LogEvent = (typeof LOG_EVENTS)[number];
 
@@ -60,7 +62,10 @@ export const methodOf = (method: string | undefined): Method => ((METHODS as rea
 /** The family labels of untrusted identity headers (identity.ts UNTRUSTED, and the other token headers). */
 const HEADER_FAMILIES = ['x-user-*', 'x-actor', 'x-forwarded-user', 'x-auth-request-*', 'remote-user', 'x-principal', 'cf-access-authenticated-user-email', 'authorization', 'x-forwarded-access-token', 'cf-access-jwt-assertion'];
 /** The framework's own codes a failure may carry (any other `code` is "uncoded"). */
-export const LUXEL_CODES: readonly string[] = ['LUXEL-M001', 'LUXEL-M002', 'LUXEL-L001', 'LUXEL-E029', 'LUXEL-E055', 'LUXEL-E056', 'LUXEL-C001', 'LUXEL-C002', 'LUXEL-S047', 'LUXEL-S048', 'LUXEL-S049'];
+export const LUXEL_CODES: readonly string[] = [
+  'LUXEL-M001', 'LUXEL-M002', 'LUXEL-L001', 'LUXEL-E029', 'LUXEL-E055', 'LUXEL-E056', 'LUXEL-E070', 'LUXEL-E071',
+  'LUXEL-C001', 'LUXEL-C002', 'LUXEL-S047', 'LUXEL-S048', 'LUXEL-S049', 'LUXEL-W005',
+];
 const KINDS = ['memory', 'postgres', 'delegated', 'bindings', 'custom'];
 const ENVS = ['production', 'development', 'test', 'other'];
 
@@ -83,6 +88,7 @@ const FIELDS = {
   code: oneOf([...ERROR_CODES, ...LUXEL_CODES]),
   error: oneOf(['uncoded', ...LUXEL_CODES]),
   reason: oneOf(LOG_REASONS),
+  committed: oneOf(['possible']),
   where: oneOf(['body', 'headers', 'stream']),
   closure: oneOf(['acknowledged', 'expired', 'unacknowledged']),
   calls: count,
@@ -111,6 +117,7 @@ const FIELDS = {
   revocations: oneOf(KINDS),
   identity: oneOf(['gateway-jwt']),
   build: like(/^[0-9a-f]{12}$/),
+  provenance_level: oneOf(PROVENANCE_LEVEL_LABELS),
 } satisfies Record<string, Check>;
 
 export type LogRecord = { [K in keyof typeof FIELDS]?: string | number | boolean | undefined };

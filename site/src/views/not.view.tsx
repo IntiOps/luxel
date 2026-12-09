@@ -19,21 +19,18 @@ export default function Not() {
       <Stack as="main" className="content">
         <Text id="t-1" as="h1">{"What Luxel does not do"}</Text>
         <Stack as="ul" className="list">
+          <Text id="t-2" as="li">{"It does not protect data from whoever controls the browser. Authorization runs on the server. Experimental Luxel Visual (Canvas) provides no browser-side security boundary (H-TAMPER L2)."}</Text>
           <Stack as="li">
-            <Text id="t-2" as="span">{"It does not protect data from whoever controls the browser. Canvas, compiled templates, view tokens and the absence of app code raise the cost of generic scripts at most; an adapter that knows Luxel reads and sends everything the page can "}</Text>
-            <Text id="t-3" as="span">{"(H-TAMPER L2). Security is the server's."}</Text>
+            <Text id="t-3" as="span">{"It does not compute in the browser. Totals, pages, searches, chart scales, formats and versions are the server's (by design). The cost: every recalculation, page or search is a round trip (about 165 ms on the 4G profile, Sprint 7 ), and "}</Text>
+            <Text id="t-4" as="span">{"every read event carries its security context."}</Text>
           </Stack>
-          <Stack as="li">
-            <Text id="t-4" as="span">{"It does not compute in the browser. Totals, pages, searches, chart scales, formats and versions are the server's (by design). The cost: every recalculation, page or search is a round trip (about 165 ms on the 4G profile, Sprint 7), and "}</Text>
-            <Text id="t-5" as="span">{"every read event carries its security context."}</Text>
-          </Stack>
-          <Text id="t-6" as="li">{"Early send is off by default (ADR-041): with a slow data read the first paint waits for the data (+33 ms at 30 ms of latency, Sprint 9); a view can turn it on."}</Text>
-          <Text id="t-7" as="li">{"It has not been measured under concurrent load. The server-side CPU figures are single-user cold page views; requests per second, latency under load and the saturation point are NOT MEASURED (inventory row P17)."}</Text>
-          <Text id="t-8" as="li">{"It does not push. Data that changes on the server is polled (Scenario B); no SSE or WebSocket (GAPS.md)."}</Text>
-          <Text id="t-9" as="li">{"It does not keep data in browser storage (decision 9): no 304 revalidation from the browser cache for user data, unlike the baselines' dashboards (ADR-032)."}</Text>
-          <Text id="t-10" as="li">{"It does not hydrate, and does not run components per request (decision 14)."}</Text>
-          <Text id="t-11" as="li">{"It is not \"production ready\", WCAG or OWASP conformant: nothing here proves it (CLAUDE.md)."}</Text>
-          <Text id="t-12" as="li">{"Luxel Visual Accessible is paused (Gate 1); a screen-reader session with people was never run."}</Text>
+          <Text id="t-5" as="li">{"Early send is off by default (ADR-041): with a slow data read the first paint waits for the data (+33 ms at 30 ms of latency, Sprint 9; measured on pre-release Sprint 9 code, not re-measured on 0.2.0); a view can turn it on."}</Text>
+          <Text id="t-6" as="li">{"It has not been measured under concurrent load. The server-side CPU figures are single-user cold page views; requests per second, latency under load and the saturation point are NOT MEASURED (inventory row P17)."}</Text>
+          <Text id="t-7" as="li">{"It does not push. Data that changes on the server is polled (Scenario B); no SSE or WebSocket (GAPS.md)."}</Text>
+          <Text id="t-8" as="li">{"It does not keep data in browser storage (decision 9): no 304 revalidation from the browser cache for user data, unlike the baselines' dashboards (ADR-032)."}</Text>
+          <Text id="t-9" as="li">{"It does not hydrate, and does not run components per request (decision 14)."}</Text>
+          <Text id="t-10" as="li">{"It is not \"production ready\", WCAG or OWASP conformant: nothing here proves it (CLAUDE.md)."}</Text>
+          <Text id="t-11" as="li">{"The experimental Luxel Visual (Canvas) accessibility profile is paused (Gate 1). A screen-reader session with people was never run, and no automated screen-reader pass has run (NOT RUN)."}</Text>
         </Stack>
 
       </Stack>

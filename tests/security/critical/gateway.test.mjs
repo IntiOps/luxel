@@ -274,7 +274,8 @@ test('event endpoint: a write carries its id to the adapter, a read none; the an
   assert.equal(w.status, 200, w.text);
   assert.deepEqual(w.json, [4, [[2, { t: 'done' }]]]);
   assert.deepEqual(calls[0].event, { event: 'acct.pay', eventId: EID, stateVersion: 3, payload: { amount: '10' } });
-  assert.equal(calls[0].session, SESSIONS.alice);
+  // 2026-12-08 RT3B-1-R2: adapters get a copy
+  assert.deepEqual(calls[0].session, SESSIONS.alice);
   const r = await event(look);
   assert.equal(r.status, 200, r.text);
   assert.deepEqual(calls[1].event, { event: 'acct.look', stateVersion: 3, payload: { amount: '10' } });
@@ -362,7 +363,8 @@ test('static form: a token once; signs in through the framework with no session 
   const first = await staticLogin({ token, username: 'once' });
   assert.equal(first.status, 200, first.text);
   assert.deepEqual(first.headers.getSetCookie(), ['sid=new; Path=/; HttpOnly']);
-  assert.equal(calls[0].session, STATIC_SESSION, 'no cookie: the handler sees the static session');
+  // 2026-12-08 RT3B-1-R2: adapters get a copy
+  assert.deepEqual(calls[0].session, STATIC_SESSION, 'no cookie: the handler sees the static session');
   assert.deepEqual(calls[0].event, { event: 'session.login', stateVersion: 0, payload: { username: 'once', password: 'pw' } });
   assert.deepEqual(signedIn[0], { previous: null, principal: { userId: 'u-demo' } }, 'no session to drop');
   const again = await staticLogin({ token, username: 'twice' });
@@ -371,7 +373,8 @@ test('static form: a token once; signs in through the framework with no session 
   // A cookie the request carries is passed on, so that signing in drops it.
   const carried = await staticLogin({ headers: { Cookie: 'sid=alice' }, username: 'carried' });
   assert.equal(carried.status, 200);
-  assert.equal(calls.at(-1).session, SESSIONS.alice);
+  // 2026-12-08 RT3B-1-R2: adapters get a copy
+  assert.deepEqual(calls.at(-1).session, SESSIONS.alice);
 });
 
 test('static form: per-address and per-account limits; accountLimit handler and delay', async () => {

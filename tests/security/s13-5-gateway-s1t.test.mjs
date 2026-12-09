@@ -38,11 +38,13 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { createServer, request } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { createDelegatedSessionStore, createGateway, createMemoryReplayGuard, createMemorySessionStore, createRateLimiter, httpSessionDelegate, parseViewKeys, startHost, watchSessionStore } from '@luxel-framework/gateway';
+import { createDelegatedSessionStore, createGateway, createMemoryReplayGuard, createMemorySessionStore, createRateLimiter, httpSessionDelegate, parseViewKeys, watchSessionStore } from '@luxel-framework/gateway';
 import { PROTOCOL_VERSION } from '@luxel-framework/protocol';
 import { createPgSessionStore } from '../../packages/postgres/dist/src/index.js';
 import { jwk, makeKeys, sessionCookieOf, signJwt, startJwksServer, startSessionBackend, DEFERRED } from './hosts/identity-kit.mjs';
+import { hostsWithJwksClock, jwksCacheSeconds } from './hosts/jwks-clock.mjs';
 
+const timedHosts = hostsWithJwksClock();
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 /** Waits until `check()` is true (at most `ms`). */
 async function until(check, ms = 4_000) {
@@ -334,9 +336,9 @@ before(async () => {
     const pg = kind === 'postgres' ? fakePg() : null;
     const inner = kind === 'memory' ? createMemorySessionStore() : kind === 'delegated' ? createDelegatedSessionStore(httpSessionDelegate({ url: backend.url, secret: SECRET })) : createPgSessionStore({ pool: pg.pool });
     const { store, hooks, calls } = hookedStore(inner);
-    writeFileSync(join(dir, 'luxel.config.json'), JSON.stringify({ ...built, identity: { ...built.identity, jwksUrl: jwks.url, jwksMinRefreshSeconds: 1 } }));
+    writeFileSync(join(dir, 'luxel.config.json'), JSON.stringify({ ...built, identity: { ...built.identity, jwksUrl: jwks.url, jwksMinRefreshSeconds: 1, jwksCacheSeconds } }));
     handedOver.push(store);
-    const host = await startHost(join(dir, 'luxel.config.json'), 0);
+    const host = await timedHosts.start(join(dir, 'luxel.config.json'), 0);
     hosts.push(host);
     labs[kind] = { kind, origin: `http://127.0.0.1:${host.port}`, inner, hooks, calls, pg };
     assert.equal(inner.kind, kind, `the ${kind} host runs on the ${inner.kind} store`);
@@ -423,12 +425,13 @@ for (const kind of KINDS) {
       assert.equal(again.status, 200);
       assert.equal(sessionCookieOf(again), undefined, 'control: the session is reused (no new cookie)');
 
-      // The key set fails while the store confirms: a concurrent request with an unknown kid makes the refresh fail.
+      // The held keys expire while the store confirms, and a concurrent request observes the failed refresh.
       const sub = `${kind}-outage`;
       const mark = logs.length;
       let trigger;
       const first = await firstPage(lab, sub, async () => {
         jwks.state.fail = true;
+        timedHosts.expire(Number(new URL(lab.origin).port));
         trigger = await call(lab.origin, '/dom/contacts', { headers: auth(token('someone-else', { kid: 'kid-not-in-the-set' })) });
       });
       assert.equal(trigger?.status, 503, 'the concurrent request observed the outage');

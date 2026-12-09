@@ -48,7 +48,7 @@ async function setup(rows) {
 
 function counterAdapter(store, lockScope, row, pause = 0.3) {
   const factory = createAdapterFactory({
-    contract: { counter: { zones: {}, lockScope, events: { 'counter.bump': { fields: [], policy: { roles: ['user'] } } } } },
+    contract: { counter: { subject: 'none', zones: {}, lockScope, events: { 'counter.bump': { fields: [], policy: { target: 'own', roles: ['user'] } } } } },
     store,
     manifest: () => ({ viewId: 'counter', zones: [], events: [{ event: 'counter.bump', fields: [] }] }),
     formatMoney: String,
@@ -168,7 +168,7 @@ test('P4 (c, PostgreSQL) a connection that defaults to REPEATABLE READ: two user
   const db = await repeatableReadDb();
   try {
     const factory = createAdapterFactory({
-      contract: { log: { zones: {}, lockScope: 'view', events: { 'log.append': { fields: [], policy: { roles: ['user'] } } } } },
+      contract: { log: { subject: 'none', zones: {}, lockScope: 'view', events: { 'log.append': { fields: [], policy: { target: 'own', roles: ['user'] } } } } },
       store: db.store,
       manifest: () => ({ viewId: 'log', zones: [], events: [{ event: 'log.append', fields: [] }] }),
       formatMoney: String,
@@ -201,7 +201,7 @@ test('P4 (c, PostgreSQL) the check does not commit what the load wrote: a load t
   try {
     await db.admin.query(`CREATE TABLE ${db.schema}.audit (id serial PRIMARY KEY, at text NOT NULL)`);
     const factory = createAdapterFactory({
-      contract: { counter: { zones: {}, lockScope: 'view', events: { 'counter.bump': { fields: [], policy: { roles: ['user'] } } } } },
+      contract: { counter: { subject: 'none', zones: {}, lockScope: 'view', events: { 'counter.bump': { fields: [], policy: { target: 'own', roles: ['user'] } } } } },
       store: db.store,
       manifest: () => ({ viewId: 'counter', zones: [], events: [{ event: 'counter.bump', fields: [] }] }),
       formatMoney: String,

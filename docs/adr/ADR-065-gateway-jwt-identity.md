@@ -21,6 +21,27 @@ could not turn that identity into a session: sessions came only from a sign-in h
 and a server function cannot read request headers (by design: it must not). Keycloak access tokens often
 carry `aud: "account"`; the client the token was issued to is in `azp`.
 
+## Amendment 2026-12-07 (owner-approved): stale-if-error for cached keys
+
+When a JWKS fetch fails, already-cached keys can still verify tokens until the set's original
+expiry. At expiry those keys cease to verify tokens. An unknown `kid` during the failure gets 503
+and leaves any session it carries intact. With no usable set, every gated request gets 503 and no
+session is touched. While the cached set still holds, the usual credential and session checks apply.
+
+This keeps one failed fetch from denying every signed-in user. The security bound is the same as
+for a normal JWKS cache. A failed fetch cannot extend the deadline, which is at most
+`jwksCacheSeconds` after the last successful fetch. A key removed by a successful refresh is
+discarded immediately.
+
+Retries begin after one second and double up to the smaller of 30 seconds and
+`jwksMinRefreshSeconds`. Requests and health probes share one fetch in flight. A health probe
+reports the state already held and starts any due refresh in the background. `GET /healthz`
+reports `jwks` as `ok`, `stale` or `failing` in JSON in gateway-jwt mode. JWKS health is
+independent of the HTTP readiness status, which still reflects draining and the clock check.
+
+The earlier wording below is superseded wherever it treats a failed fetch alone as invalidating an
+unexpired set.
+
 ## Decision
 
 ### 1. Configuration
@@ -94,6 +115,8 @@ that would end a session). No session is touched. A failed fetch is retried at m
 `jwksMinRefreshSeconds`, triggered by the next request; the first fetch that works ends the denial. The
 same holds with no set held, or one older than `jwksCacheSeconds` that cannot be refreshed.
 
+*Superseded by the [2026-12-07 amendment](#amendment-2026-12-07-owner-approved-stale-if-error-for-cached-keys).*
+
 **During an outage nothing is judged (S1 review round 2).** A failed fetch makes every request that could
 end a session answer the same generic 503, and keep the session: before it reads a token, the verifier
 asks the key source whether it can serve keys (`KeySource.available()`; the JWKS cache tries one fetch
@@ -102,6 +125,8 @@ malformed `kid` answers `unavailable`, not the refusal that would end the sessio
 event re-check ask the same before refusing a header that holds no usable token (another scheme, the
 header sent twice) and before ending a signed-in session that arrives without a token. A request without
 a token and without a signed-in session (a visitor) is not affected.
+
+*Superseded by the [2026-12-07 amendment](#amendment-2026-12-07-owner-approved-stale-if-error-for-cached-keys).*
 
 *(S1 review round 1 replaced the earlier wording, which let cached tokens and known keys through while a
 fresh set was held and a refresh had failed.)*
@@ -113,6 +138,7 @@ pages, `/_luxel/view/*`, `/_luxel/event`, `/_luxel/logout`, the manifests of dyn
 gated (the token is not read): `/healthz`, the favicon, public immutable files, and a **static public
 view's page and state** (ADR-046: the same bytes for everyone, no session read or opened; a cookie must
 never be set on a page a shared cache may keep).
+The earlier `/healthz` response is superseded by the [2026-12-07 amendment](#amendment-2026-12-07-owner-approved-stale-if-error-for-cached-keys).
 
 **Admission first (S1 review round 1).** Before a token is verified or a session opened, the host applies
 the checks that cost nothing, and a request that fails them is answered **without a session** (its token
@@ -303,9 +329,11 @@ principal only.
 ### 11. Review round 8 (S1h)
 
 - **During a key set outage, everything through the gate is denied.** This is the owner's rule as written.
+  *Superseded by the [2026-12-07 amendment](#amendment-2026-12-07-owner-approved-stale-if-error-for-cached-keys).*
   - Every request that passes the gate (pages, states, events, sign-out, surface manifests) gets the generic 503,
     with or without a token. No session is opened, used or ended.
   - Public files, /healthz, the favicon and static public views do not pass the gate and are served as before.
+    The earlier `/healthz` response is superseded by the [2026-12-07 amendment](#amendment-2026-12-07-owner-approved-stale-if-error-for-cached-keys).
   - The gateway itself opens no visitor session while sessions are frozen, which covers an outage that starts
     after the gate (`sessionsFrozen`: 503 for a state, `{ unavailable }` and 503 for a page).
 - **Replacing a session: nothing follows the last credential check.**
@@ -472,6 +500,7 @@ Cookie header takes that token before the session lookup, so an address over its
 work. Under gateway-jwt the order is:
 
 1. Public files, `/healthz`, the favicon and static public views: as before (no gate).
+   The earlier `/healthz` response is superseded by the [2026-12-07 amendment](#amendment-2026-12-07-owner-approved-stale-if-error-for-cached-keys).
 2. The gate's own admission bucket (`id:a:<address>`), then the token's verification and the key set. This is CPU
    and the key set cache only: no session-store work. An outage still answers 503 here, a bad token 401: the gate
    runs first and fails closed, as before.
@@ -2099,7 +2128,7 @@ abandon and an open event transaction; the seal at the store; a lost reply of th
 | A stolen session cookie used with the thief's own valid token | The session is bound to the subject: another subject's token ends the session and is refused | SEC |
 | A stolen session cookie used without a token | No token closes a signed-in session | SEC, H-GATEWAY-ID |
 | A flood of tokens with unknown `kid`s (provider hammering) | One refresh per `jwksMinRefreshSeconds`; coalesced | `jwt.test.ts` |
-| A provider outage or a poisoned key set fetch | Fail closed: from a failed fetch until one works, every token is denied (503), cached ones included; https required in production; no redirects followed; the body bounded as it streams | SEC (unreachable; failed refresh with a cached token), `jwt.test.ts`, `identity-hardening.test.ts` |
+| A provider outage or a poisoned key set fetch | Fail closed: from a failed fetch until one works, every token is denied (503), cached ones included; https required in production; no redirects followed; the body bounded as it streams. The outage rule is superseded by the [2026-12-07 amendment](#amendment-2026-12-07-owner-approved-stale-if-error-for-cached-keys). | SEC (unreachable; failed refresh with a cached token), `jwt.test.ts`, `identity-hardening.test.ts` |
 | Session-creation flood by one authenticated subject | Per-subject limit on new sessions, its map bounded | `identity.test.ts`, `identity-hardening.test.ts` |
 | Verification and session opening as an amplifier (invalid tokens, unknown routes, cross-origin events) | Admission checks and the address bucket before verification; events never open sessions | SEC (review M6) |
 | An event in flight acting after its session ended or its token expired | The session re-checked after the body is read, before dispatch | SEC (review B1, concurrent) |

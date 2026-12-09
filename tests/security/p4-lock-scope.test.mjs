@@ -47,13 +47,13 @@ function recordingStore(lockScopes = ['view', 'user']) {
 function sharedCounter({ store = counterStore(), lockScope = 'view', isStatic, loadRoles } = {}) {
   const { data } = store;
   const contract = {
-    counter: {
+    counter: { subject: 'none',
       zones: {},
       ...(lockScope === null ? {} : { lockScope }),
       ...(loadRoles ? { load: { roles: loadRoles } } : {}),
       events: {
-        'counter.bump': { fields: [], policy: { roles: ['user', 'guest'] } },
-        'counter.locked': { fields: [], policy: { roles: ['user', 'guest'] } },
+        'counter.bump': { fields: [], policy: { target: 'own', roles: ['user', 'guest'] } },
+        'counter.locked': { fields: [], policy: { target: 'own', roles: ['user', 'guest'] } },
         'counter.look': { fields: [], policy: { roles: ['user'], effect: 'read' } },
       },
     },
@@ -225,7 +225,7 @@ test('P4 (c) per-user scope: two users do not hold each other back (one user\'s 
   ]);
   const runs = [];
   const factory = createAdapterFactory({
-    contract: { own: { zones: {}, lockScope: 'user', events: { 'own.bump': { fields: [], policy: { roles: ['user'] } } } } },
+    contract: { own: { subject: 'none', zones: {}, lockScope: 'user', events: { 'own.bump': { fields: [], policy: { target: 'own', roles: ['user'] } } } } },
     store,
     manifest: () => ({ viewId: 'own', zones: [], events: [{ event: 'own.bump', fields: [] }] }),
     formatMoney: String,

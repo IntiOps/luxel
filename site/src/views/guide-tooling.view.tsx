@@ -62,173 +62,175 @@ export default function GuideTooling() {
           <Text id="t-31" as="span">{"12.3 work and not frozen."}</Text>
         </Stack>
         <Text id="t-32" as="h2" className="h2">{"Build provenance: keygen, sign, verify, revoke"}</Text>
-        <Text id="t-33" as="p" className="code">{"luxel keygen [--kid ‹id>]\nluxel sign [--out ‹dir>]\nluxel verify [--out ‹dir>]\nluxel revoke ‹digest> [--out ‹dir>]"}</Text>
+        <Text id="t-33" as="p" className="code">{"luxel keygen [--kid ‹id>]\nluxel sign [--prepare] [--out ‹dir>]\nluxel verify [--out ‹dir>]\nluxel revoke ‹digest> [--out ‹dir>]"}</Text>
         <Text id="t-34" as="p">{"All of them also take --root ‹dir> (the project, default the current directory). --out is the build's directory: where luxel.config.json is (the project or dist/) when it is left out. See Production for the full flow."}</Text>
         <Stack as="ul" className="list">
           <Stack as="li">
             <Text id="t-35" as="span">{"luxel keygen prints a new ed25519 key pair as two NAME=value lines (with comment lines): LUXEL_SIGNING_KEY=‹kid>:‹seed> (keep it in a secret store, never in the repository) and LUXEL_PROVENANCE_KEYS=‹kid>:‹public key> (give it to every "}</Text>
             <Text id="t-36" as="span">{"host). --kid names the key: 1 to 16 characters of A-Z, a-z, 0-9, _ and - (default k1)."}</Text>
           </Stack>
-          <Text id="t-37" as="li">{"luxel sign signs the build with LUXEL_SIGNING_KEY, writes .luxel/provenance.json and .luxel/provenance.sig next to it, and prints the build digest."}</Text>
-          <Text id="t-38" as="li">{"luxel verify runs what a production host checks at start, with LUXEL_PROVENANCE_KEYS, without serving. It exits 1 and lists the problems when the build does not verify."}</Text>
-          <Text id="t-39" as="li">{"luxel revoke ‹digest> adds a build digest (64 hex characters, printed by luxel sign) to the revocation list that your bindings export as revocations. Without one, it fails: with one node, set LUXEL_REVOKED_BUILDS on the host and restart it."}</Text>
+          <Text id="t-37" as="li">{"luxel sign --prepare runs app code with LUXEL_SIGNING_KEY unset and writes unsigned .luxel/provenance.json."}</Text>
+          <Text id="t-38" as="li">{"luxel sign rechecks the prepared build and signs the assembled standalone app tree with LUXEL_SIGNING_KEY. It writes the provenance and its signature and prints the build digest."}</Text>
+          <Text id="t-39" as="li">{"luxel verify checks the tree and signature with LUXEL_PROVENANCE_KEYS without running app code. It exits 1 and lists the problems if verification fails."}</Text>
+          <Text id="t-40" as="li">{"luxel revoke ‹digest> adds a build digest (64 hex characters, printed by luxel sign) to the revocation list that your bindings export as revocations. Without one, it fails: with one node, set LUXEL_REVOKED_BUILDS on the host and restart it."}</Text>
         </Stack>
-        <Text id="t-40" as="h2" className="h2">{"luxel dev"}</Text>
-        <Text id="t-41" as="p" className="code">{"luxel dev [--port ‹n>] [--host ‹address>] [--root ‹dir>]"}</Text>
-        <Text id="t-42" as="p">{"Builds, serves on http://localhost:4321 (or --port, or PORT), rebuilds on save and reloads the page. It listens on the loopback address unless --host gives another one."}</Text>
+        <Text id="t-41" as="h2" className="h2">{"luxel dev"}</Text>
+        <Text id="t-42" as="p" className="code">{"luxel dev [--port ‹n>] [--host ‹address>] [--root ‹dir>]"}</Text>
+        <Text id="t-43" as="p">{"Builds, serves on http://localhost:4321 (or --port, or PORT), rebuilds on save and reloads the page. It listens on the loopback address unless --host gives another one."}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-43" as="li">{"Recompiles only what changed. A view whose inputs, config and contract are unchanged is reused. The handlers are bundled again only when their directory changed."}</Text>
-          <Text id="t-44" as="li">{"Reloads the page on save of a view, a handler or a CSS file, through one dev-only script that listens for a reload signal. There is no hot module replacement."}</Text>
-          <Text id="t-45" as="li">{"A view or CSS change reloads the host in place: in-memory sessions survive, you stay signed in."}</Text>
-          <Text id="t-46" as="li">{"A screen file (src/screens/*.screen.tsx) holds its handlers, so saving one is a server change whenever the server bundle comes out different (it does for a change to the view as well)."}</Text>
+          <Text id="t-44" as="li">{"Recompiles only what changed. A view whose inputs, config and contract are unchanged is reused. The handlers are bundled again only when their directory changed."}</Text>
+          <Text id="t-45" as="li">{"Reloads the page on save of a view, a handler or a CSS file, through one dev-only script that listens for a reload signal. There is no hot module replacement."}</Text>
+          <Text id="t-46" as="li">{"A view or CSS change reloads the host in place: in-memory sessions survive, you stay signed in."}</Text>
+          <Text id="t-47" as="li">{"A screen file (src/screens/*.screen.tsx) holds its handlers, so saving one is a server change whenever the server bundle comes out different (it does for a change to the view as well)."}</Text>
           <Stack as="li">
-            <Text id="t-47" as="span">{"A server change (bindings, handlers, contract, config) starts a new host process, the only way Node loads new code. With the memory session store you stay signed in: under luxel dev its sessions are also kept in files (below). Other "}</Text>
-            <Text id="t-48" as="span">{"in-memory data of your app (the template's contacts) is lost."}</Text>
+            <Text id="t-48" as="span">{"A server change (bindings, handlers, contract, config) starts a new host process, the only way Node loads new code. With the memory session store you stay signed in: under luxel dev its sessions are also kept in files (below). Other "}</Text>
+            <Text id="t-49" as="span">{"in-memory data of your app (the template's contacts) is lost."}</Text>
           </Stack>
-          <Text id="t-49" as="li">{"A failed build is shown on the page: every diagnostic, HTML-escaped, under its own CSP, until the next good build. It is printed in the terminal too."}</Text>
-          <Text id="t-50" as="li">{"Without LUXEL_VIEW_KEYS, it uses an ephemeral key for the session (and says so)."}</Text>
-          <Text id="t-51" as="li">{"It refuses to start with LUXEL_ENV=production: it generates a key, injects a script and shows source code, none of which belongs in production. Use luxel build and luxel-host there."}</Text>
+          <Text id="t-50" as="li">{"A failed build is shown on the page: every diagnostic, HTML-escaped, under its own CSP, until the next good build. It is printed in the terminal too."}</Text>
+          <Text id="t-51" as="li">{"Without LUXEL_VIEW_KEYS, it uses an ephemeral key for the session (and says so)."}</Text>
+          <Text id="t-52" as="li">{"It refuses to start with LUXEL_ENV=production: it generates a key, injects a script and shows source code, none of which belongs in production. Use luxel build and luxel-host there."}</Text>
         </Stack>
-        <Text id="t-52" as="h2" className="h3">{"The development session files"}</Text>
+        <Text id="t-53" as="h2" className="h3">{"The development session files"}</Text>
         <Stack as="p">
-          <Text id="t-53" as="span">{"Under luxel dev, and only there, the memory session store also keeps each session in a file under node_modules/.cache/luxel/dev-sessions-‹project>/, and a new host process starts from those files. A file is named by a hash of the session id "}</Text>
-          <Text id="t-54" as="span">{"and holds the user, the roles and the two times: never the id, never the CSRF token. It is written once, when the session is opened (mode 0600), and removed when the session is signed out, revoked or expires; every operation of the store "}</Text>
-          <Text id="t-55" as="span">{"looks at the directory first, so a sign-out holds across the old host process and the new one for every request that starts after it. One limit: a request already being answered when another host signs the session out may still be answered "}</Text>
-          <Text id="t-56" as="span">{"once. The same holds for a sign-in that one host had started before another host revoked the user's sessions: it completes, as a session opened after the revocation. The files are trusted like your source code: whoever can write there can "}</Text>
-          <Text id="t-57" as="span">{"sign in to your development server as any user. Do not copy them to another machine and do not commit them. Deleting the directory signs everyone out. The store's limits (maxSessions) are counted by each host process: while luxel dev "}</Text>
-          <Text id="t-58" as="span">{"replaces one host with another, the two together can briefly hold more sessions than the limit."}</Text>
+          <Text id="t-54" as="span">{"Under luxel dev, and only there, the memory session store also keeps each session in a file under node_modules/.cache/luxel/dev-sessions-‹project>/, and a new host process starts from those files. A file is named by a hash of the session id "}</Text>
+          <Text id="t-55" as="span">{"and holds the user, the roles and the two times: never the id, never the CSRF token. It is written once, when the session is opened (mode 0600), and removed when the session is signed out, revoked or expires; every operation of the store "}</Text>
+          <Text id="t-56" as="span">{"looks at the directory first, so a sign-out holds across the old host process and the new one for every request that starts after it. One limit: a request already being answered when another host signs the session out may still be answered "}</Text>
+          <Text id="t-57" as="span">{"once. The same holds for a sign-in that one host had started before another host revoked the user's sessions: it completes, as a session opened after the revocation. The files are trusted like your source code: whoever can write there can "}</Text>
+          <Text id="t-58" as="span">{"sign in to your development server as any user. Do not copy them to another machine and do not commit them. Deleting the directory signs everyone out. The store's limits (maxSessions) are counted by each host process: while luxel dev "}</Text>
+          <Text id="t-59" as="span">{"replaces one host with another, the two together can briefly hold more sessions than the limit."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-59" as="span">{"luxel-host never reads or writes these files: with LUXEL_DEV_SESSION_FILE set it does not start, and outside LUXEL_ENV=development the memory store refuses to be created with it. An app with several memory session stores names them "}</Text>
-          <Text id="t-60" as="span">{"(createMemorySessionStore({ name: 'admin' })): each keeps its own files, and under luxel dev a second store without a name is refused. An app with its own session store (PostgreSQL) is not affected."}</Text>
+          <Text id="t-60" as="span">{"luxel-host never reads or writes these files: with LUXEL_DEV_SESSION_FILE set it does not start, and outside LUXEL_ENV=development the memory store refuses to be created with it. An app with several memory session stores names them "}</Text>
+          <Text id="t-61" as="span">{"(createMemorySessionStore({ name: 'admin' })): each keeps its own files, and under luxel dev a second store without a name is refused. An app with its own session store (PostgreSQL) is not affected."}</Text>
         </Stack>
-        <Text id="t-61" as="p">{"Under the hood, luxel dev runs the real luxel-host in a child process, behind a small proxy that adds the reload script (and its hash to the page's CSP)."}</Text>
-        <Text id="t-62" as="h2" className="h2">{"luxel-host"}</Text>
-        <Text id="t-63" as="p" className="code">{"luxel-host ‹config.json> [--check]"}</Text>
-        <Text id="t-64" as="p">{"The server. It reads the build's luxel.config.json, loads your bindings and handlers, and serves the views, the runtime modules and the two gateway routes."}</Text>
+        <Text id="t-62" as="p">{"Under the hood, luxel dev runs the real luxel-host in a child process, behind a small proxy that adds the reload script (and its hash to the page's CSP)."}</Text>
+        <Text id="t-63" as="h2" className="h2">{"luxel-host"}</Text>
+        <Text id="t-64" as="p" className="code">{"luxel-host ‹config.json> [--check]"}</Text>
+        <Text id="t-65" as="p">{"The server. It reads the build's luxel.config.json, loads your bindings and handlers, and serves the views, the runtime modules and the two gateway routes."}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-65" as="li">{"--check validates the config, manifests, assets and runtime, renders every boot page, then exits without serving. No key is needed."}</Text>
-          <Text id="t-66" as="li">{"Without --check, it listens on PORT (default 8080) and needs LUXEL_VIEW_KEYS."}</Text>
-          <Text id="t-67" as="li">{"SIGTERM and SIGINT stop it gracefully."}</Text>
+          <Text id="t-66" as="li">{"--check validates the config, manifests, assets and runtime, renders every boot page, then exits without serving. Production mode and an explicitly supplied provenance key enable the same bootstrap checks as a serving start."}</Text>
+          <Text id="t-67" as="li">{"Without --check, it listens on PORT (default 8080) and needs LUXEL_VIEW_KEYS."}</Text>
+          <Text id="t-68" as="li">{"SIGTERM and SIGINT stop it gracefully."}</Text>
         </Stack>
-        <Text id="t-68" as="p">{"Routes it serves:"}</Text>
+        <Text id="t-69" as="p">{"Routes it serves:"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-69" as="th">{"Route"}</Text>
-              <Text id="t-70" as="th">{"What"}</Text>
+              <Text id="t-70" as="th">{"Route"}</Text>
+              <Text id="t-71" as="th">{"What"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-71" as="td">{"GET /‹variant>/‹view>"}</Text>
-              <Text id="t-72" as="td">{"A filled page (or the static page of a static view); a redirect to the view's path when it declares one"}</Text>
+              <Text id="t-72" as="td">{"GET /‹variant>/‹view>"}</Text>
+              <Text id="t-73" as="td">{"A filled page (or the static page of a static view); a redirect to the view's path when it declares one"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-73" as="td">{"GET ‹path>"}</Text>
-              <Text id="t-74" as="td">{"The page of the view that declares that path (Routes)"}</Text>
+              <Text id="t-74" as="td">{"GET ‹path>"}</Text>
+              <Text id="t-75" as="td">{"The page of the view that declares that path (Routes)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-75" as="td">{"GET /"}</Text>
-              <Text id="t-76" as="td">{"The view whose path is /, or a redirect to home from luxel.config.ts"}</Text>
+              <Text id="t-76" as="td">{"GET /"}</Text>
+              <Text id="t-77" as="td">{"The view whose path is /, or a redirect to home from luxel.config.ts"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-77" as="td">{"any other page address"}</Text>
-              <Text id="t-78" as="td">{"404: pages are answered from the route table only"}</Text>
+              <Text id="t-78" as="td">{"any other page address"}</Text>
+              <Text id="t-79" as="td">{"404: pages are answered from the route table only"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-79" as="td">{"GET /_luxel/view/‹view>"}</Text>
-              <Text id="t-80" as="td">{"The view's state for the session (no-store); a form token for a static view"}</Text>
+              <Text id="t-80" as="td">{"GET /_luxel/view/‹view>"}</Text>
+              <Text id="t-81" as="td">{"The view's state for the session (no-store); a form token for a static view"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-81" as="td">{"POST /_luxel/event"}</Text>
-              <Text id="t-82" as="td">{"The single endpoint for business events"}</Text>
+              <Text id="t-82" as="td">{"POST /_luxel/event"}</Text>
+              <Text id="t-83" as="td">{"The single endpoint for business events"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-83" as="td">{"POST /_luxel/logout"}</Text>
-              <Text id="t-84" as="td">{"Ends the session and clears the cookie: 204 to a script (CSRF header), 303 to the form of ‹Logout>"}</Text>
+              <Text id="t-84" as="td">{"POST /_luxel/logout"}</Text>
+              <Text id="t-85" as="td">{"Ends the session and clears the cookie: 204 to a script (CSRF header), 303 to the form of ‹Logout>"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-85" as="td">{"GET /healthz"}</Text>
-              <Text id="t-86" as="td">{"Health check; 503 while draining"}</Text>
+              <Text id="t-86" as="td">{"GET /healthz"}</Text>
+              <Text id="t-87" as="td">{"JSON health check with status and, in gateway-jwt mode, jwks. HTTP 503 while draining or when the clock check keeps the node out of rotation, HTTP 200 otherwise."}</Text>
             </Stack>
           </Stack>
         </Stack>
         <Stack as="p">
-          <Text id="t-87" as="span">{"Environment variables are listed in Production. Since 0.2.0-beta.1 a start failure prints a stable code and a few parameters (for example LUXEL-S011 (config-invalid)), never a diagnostic's text, a configured value or a file path: see "}</Text>
-          <Text id="t-88" as="span">{"Start-up codes."}</Text>
+          <Text id="t-88" as="span">{"Environment variables are listed in Production. Since 0.2.0-beta.1 a start failure prints a stable code and a few parameters (for example LUXEL-S011 (config-invalid)), never a diagnostic's text, a configured value or a file path: see "}</Text>
+          <Text id="t-89" as="span">{"Start-up codes."}</Text>
         </Stack>
-        <Text id="t-89" as="h2" className="h2">{"npm run pack:local"}</Text>
-        <Text id="t-90" as="p">{"In the Luxel repository:"}</Text>
-        <Text id="t-91" as="p" className="code">{"npm run build\nnpm run pack:local [-- --out ‹dir>]"}</Text>
+        <Text id="t-90" as="h2" className="h2">{"npm run pack:local"}</Text>
+        <Text id="t-91" as="p">{"In the Luxel repository:"}</Text>
+        <Text id="t-92" as="p" className="code">{"npm run build\nnpm run pack:local [-- --out ‹dir>]"}</Text>
         <Stack as="p">
-          <Text id="t-92" as="span">{"Packs every framework package, and create-luxel, into tarballs in .packs/ (or --out), without publishing anything. Each package's file: dependencies on its siblings are rewritten to their exact version. Run npm run build first: the tarballs "}</Text>
-          <Text id="t-93" as="span">{"carry the built dist/. (npm run build also builds the lab in examples/; npx tsc -b && npm run bundle -w @luxel-framework/runtime builds only the framework.)"}</Text>
+          <Text id="t-93" as="span">{"Packs every framework package, and create-luxel, into tarballs in .packs/ (or --out), without publishing anything. Each package's file: dependencies on its siblings are rewritten to their exact version. Run npm run build first: the tarballs "}</Text>
+          <Text id="t-94" as="span">{"carry the built dist/. (npm run build also builds the lab in examples/; npx tsc -b && npm run bundle -w @luxel-framework/runtime builds only the framework.)"}</Text>
         </Stack>
-        <Text id="t-94" as="p">{"Use it to install a build of your own checkout. The published packages are on npm (see Getting started)."}</Text>
-        <Text id="t-95" as="h2" className="h2">{"create-luxel"}</Text>
+        <Text id="t-95" as="p">{"Use it to install a build of your own checkout. The published packages are on npm (see Getting started)."}</Text>
+        <Text id="t-96" as="h2" className="h2">{"create-luxel"}</Text>
         <Stack as="p" className="code">
-          <Text id="t-96" as="span">{"npm create luxel@beta ‹directory> [--name ‹package name>]\nnode ‹path-to-luxel>/packages/create-luxel/bin.mjs ‹directory> --packages ‹dir> [--name ‹package name>]\n"}</Text>
-          <Text id="t-97" as="span">{"npx --yes --package=‹path-to-luxel>/.packs/create-luxel-‹version>.tgz create-luxel ‹directory> --packages ‹dir> [--name ‹package name>]"}</Text>
+          <Text id="t-97" as="span">{"npm create luxel@beta ‹directory> [--name ‹package name>]\nnode ‹path-to-luxel>/packages/create-luxel/bin.mjs ‹directory> --packages ‹dir> [--name ‹package name>]\n"}</Text>
+          <Text id="t-98" as="span">{"npx --yes --package=‹path-to-luxel>/.packs/create-luxel-‹version>.tgz create-luxel ‹directory> --packages ‹dir> [--name ‹package name>]"}</Text>
         </Stack>
-        <Text id="t-98" as="p">{"Without --packages, the @luxel-framework packages come from the npm registry, at exactly the version of create-luxel. With it, they come from local tarballs and nothing of @luxel-framework is downloaded."}</Text>
+        <Text id="t-99" as="p">{"Without --packages, the @luxel-framework packages come from the npm registry, at exactly the version of create-luxel. With it, they come from local tarballs and nothing of @luxel-framework is downloaded."}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-99" as="th">{"Option"}</Text>
-              <Text id="t-100" as="th">{"Meaning"}</Text>
+              <Text id="t-100" as="th">{"Option"}</Text>
+              <Text id="t-101" as="th">{"Meaning"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-101" as="td">{"‹directory>"}</Text>
-              <Text id="t-102" as="td">{"Where to create the app; it must not exist or must be empty"}</Text>
+              <Text id="t-102" as="td">{"‹directory>"}</Text>
+              <Text id="t-103" as="td">{"Where to create the app; it must not exist or must be empty"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-103" as="td">{"--packages ‹dir>"}</Text>
-              <Text id="t-104" as="td">{"The directory with the tarballs of npm run pack:local (or the LUXEL_PACKAGES environment variable). Optional: without it the packages come from the npm registry"}</Text>
+              <Text id="t-104" as="td">{"--packages ‹dir>"}</Text>
+              <Text id="t-105" as="td">{"The directory with the tarballs of npm run pack:local (or the LUXEL_PACKAGES environment variable). Optional: without it the packages come from the npm registry"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-105" as="td">{"--name ‹name>"}</Text>
-              <Text id="t-106" as="td">{"The package name (default: from the directory name)"}</Text>
+              <Text id="t-106" as="td">{"--name ‹name>"}</Text>
+              <Text id="t-107" as="td">{"The package name (default: from the directory name)"}</Text>
             </Stack>
           </Stack>
         </Stack>
         <Stack as="p">
-          <Text id="t-107" as="span">{"It copies the template, writes package.json with file: dependencies on the tarballs of @luxel-framework/check, cli, compiler, gateway, protocol, runtime, server and ui, and overrides so every @luxel-framework/* package resolves to the same "}</Text>
-          <Text id="t-108" as="span">{"tarball. @luxel-framework/postgres is not added; install it from its tarball when you need it (Sessions)."}</Text>
+          <Text id="t-108" as="span">{"It copies the template, writes package.json with file: dependencies on the tarballs of @luxel-framework/check, cli, compiler, gateway, protocol, runtime, server and ui, and overrides so every @luxel-framework/* package resolves to the same "}</Text>
+          <Text id="t-109" as="span">{"tarball. @luxel-framework/postgres is not added; install it from its tarball when you need it (Sessions)."}</Text>
         </Stack>
-        <Text id="t-109" as="p">{"The generated app's scripts:"}</Text>
+        <Text id="t-110" as="p">{"The generated app's scripts:"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-110" as="th">{"Script"}</Text>
-              <Text id="t-111" as="th">{"What it does"}</Text>
+              <Text id="t-111" as="th">{"Script"}</Text>
+              <Text id="t-112" as="th">{"What it does"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-112" as="td">{"npm run dev"}</Text>
-              <Text id="t-113" as="td">{"luxel dev"}</Text>
+              <Text id="t-113" as="td">{"npm run dev"}</Text>
+              <Text id="t-114" as="td">{"luxel dev for local development"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-114" as="td">{"npm run build"}</Text>
-              <Text id="t-115" as="td">{"luxel build && luxel check"}</Text>
+              <Text id="t-115" as="td">{"npm run build"}</Text>
+              <Text id="t-116" as="td">{"luxel build && luxel check && luxel sign --prepare (no signing key)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-116" as="td">{"npm start"}</Text>
-              <Text id="t-117" as="td">{"luxel-host luxel.config.json"}</Text>
+              <Text id="t-117" as="td">{"npm start"}</Text>
+              <Text id="t-118" as="td">{"Launches the signed build. Use the direct Node command in production."}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-118" as="td">{"npm run test:e2e"}</Text>
-              <Text id="t-119" as="td">{"Playwright, against luxel-host on the build with a fresh key (port E2E_PORT, default 4410)"}</Text>
+              <Text id="t-119" as="td">{"npm run test:e2e"}</Text>
+              <Text id="t-120" as="td">{"Playwright, against luxel-host on the build with a fresh key (port E2E_PORT, default 4410)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-120" as="td">{"npm run typecheck"}</Text>
-              <Text id="t-121" as="td">{"tsc -p tsconfig.json"}</Text>
+              <Text id="t-121" as="td">{"npm run typecheck"}</Text>
+              <Text id="t-122" as="td">{"tsc -p tsconfig.json"}</Text>
             </Stack>
           </Stack>
         </Stack>
+        <Text id="t-123" as="p">{"Set LUXEL_HOSTS, LUXEL_PROVENANCE_KEYS and LUXEL_VIEW_KEYS on the production host before running npm start. See Production for key setup and deployment."}</Text>
 
       </Stack>
       <Stack as="footer" className="site-footer">

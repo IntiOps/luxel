@@ -134,12 +134,12 @@ test('SEC-READ: at run time a write through a read connection fails and changes 
     return ctx.success ? ctx : ctx;
   };
   const contract = {
-    v: {
+    v: { subject: 'none',
       zones: {},
       lockScope: 'user',
       events: {
         'v.look': { fields: [], policy: { roles: ['user'], effect: 'read' } },
-        'v.save': { fields: [], policy: { roles: ['user'] } },
+        'v.save': { fields: [], policy: { target: 'own', roles: ['user'] } },
       },
     },
   };

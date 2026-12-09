@@ -1,6 +1,6 @@
 {
   "name": "@luxel-framework/cli",
-  "version": "0.2.0-beta.2",
+  "version": "0.2.0",
   "description": "The luxel command: luxel build [--json], luxel dev (rebuild on save, reload the page), luxel check (policies, dynamic surfaces) and luxel test (screen tests without a browser). Part of Luxel, a framework for CWP (Compiled Web Projection).",
   "keywords": [
     "luxel",

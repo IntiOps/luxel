@@ -15,7 +15,7 @@ const alice = { id: 's-a', userId: 'u-a', csrfToken: 'c', roles: ['user'] };
 const manifest = { viewId: 'v', zones: [{ zoneId: 'out', kind: 'text' }], events: [] };
 
 function adapterWith(events) {
-  const contract = { v: { lockScope: 'user', zones: { out: { bind: 'v.out', kind: 'text' } }, events: Object.fromEntries(Object.entries(events).map(([n, e]) => [n, { fields: [], policy: e.policy }])), messages: {} } };
+  const contract = { v: { subject: 'none', lockScope: 'user', zones: { out: { bind: 'v.out', kind: 'text' } }, events: Object.fromEntries(Object.entries(events).map(([n, e]) => [n, { fields: [], policy: e.policy && { ...e.policy, ...(e.policy.effect === 'read' ? {} : { target: 'own' }) } }])), messages: {} } };
   const definitions = [defineLoad(viewRef('v'), async (ctx) => ctx.snapshot(1, { 'v.out': 'x' })), ...Object.entries(events).map(([n, e]) => defineEvent(eventRef('v', n), e.handler))];
   return createAdapterFactory({ contract, definitions, store: createMemoryEventStore(), formatMoney: String, manifest: () => manifest, isPublic: () => false }).adapters[0];
 }
@@ -300,19 +300,18 @@ test('loads need a policy at run time: roles are checked before the load, by the
   assert.equal(loads, 2, 'only the admin\'s loads ran (adapter, then the state endpoint)');
 });
 
-test('provenance: the installed production dependencies are signed file by file; luxel-host refuses a changed, added or removed one', async () => {
-  const { spawnSync } = await import('node:child_process');
-  const { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } = await import('node:fs');
-  const { CLI, ROOT } = await import('../helpers/template-app.mjs');
-  const copy = classicApp({ build: false });
+test('provenance: the installed production dependencies are signed file by file; luxel-host refuses a changed, added or removed one', async (t) => {
+  const { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } = await import('node:fs');
+  const { CLASSIC, ROOT } = await import('../helpers/template-app.mjs');
+  const { CLI_PATH, command, installFixture, launchService, protect, serviceFixture, viewEnv } = await import('./provenance-fixture.mjs');
+  const parent = serviceFixture(t);
+  const copy = { dir: join(parent, 'app') };
+  const tools = join(parent, 'tools');
+  cpSync(CLASSIC, copy.dir, { recursive: true });
+  await installFixture(tools, ['@luxel-framework/cli', '@luxel-framework/ui']);
+  cpSync(join(tools, 'node_modules'), join(copy.dir, 'node_modules'), { recursive: true, dereference: true });
   try {
-    // A real node_modules: links to the repository's packages, plus one small package of the app's own.
     const nm = join(copy.dir, 'node_modules');
-    unlinkSync(nm);
-    mkdirSync(join(nm, '@luxel-framework'), { recursive: true });
-    for (const entry of readdirSync(join(ROOT, 'node_modules'))) if (entry !== '@luxel-framework' && entry !== '.bin') symlinkSync(join(ROOT, 'node_modules', entry), join(nm, entry));
-    for (const pkg of readdirSync(join(ROOT, 'node_modules', '@luxel-framework'))) symlinkSync(join(ROOT, 'node_modules', '@luxel-framework', pkg), join(nm, '@luxel-framework', pkg));
-    symlinkSync(join(ROOT, 'node_modules', '.bin'), join(nm, '.bin'));
     mkdirSync(join(nm, 'fake-dep'));
     writeFileSync(join(nm, 'fake-dep', 'package.json'), JSON.stringify({ name: 'fake-dep', version: '1.0.0', main: 'index.js' }));
     writeFileSync(join(nm, 'fake-dep', 'index.js'), 'module.exports = 1;\n');
@@ -321,21 +320,25 @@ test('provenance: the installed production dependencies are signed file by file;
     pkg.dependencies = { '@luxel-framework/gateway': '0.1.0-beta.1', '@luxel-framework/server': '0.1.0-beta.1', '@luxel-framework/runtime': '0.1.0-beta.1', 'fake-dep': '1.0.0' };
     writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
     copyFileSync(join(ROOT, 'package-lock.json'), join(copy.dir, 'package-lock.json'));
-    const run = (args, env = {}) => spawnSync(process.execPath, [CLI, ...args], { cwd: copy.dir, encoding: 'utf8', env: { ...process.env, ...env } });
+    const run = (args, env = {}) => command([join(tools, CLI_PATH), ...args], copy.dir, env);
     assert.equal(run(['build']).status, 0);
     const keys = run(['keygen', '--kid', 's12']).stdout;
     const signing = /LUXEL_SIGNING_KEY=(\S+)/.exec(keys)[1];
     const provenanceKeys = /LUXEL_PROVENANCE_KEYS=(\S+)/.exec(keys)[1];
+    const prepared = run(['sign', '--prepare']);
+    assert.equal(prepared.status, 0, prepared.stderr);
     assert.equal(run(['sign'], { LUXEL_SIGNING_KEY: signing }).status, 0);
     const signed = JSON.parse(readFileSync(join(copy.dir, '.luxel', 'provenance.json'), 'utf8'));
     const deps = Object.keys(signed.dependencies);
     assert.ok(deps.includes('fake-dep@1.0.0/index.js'));
     assert.ok(deps.some((k) => k.startsWith('@luxel-framework/gateway@') && k.endsWith('/package.json')), 'luxel-host itself is listed');
-    const start = () => {
-      const r = spawnSync(process.execPath, [join(nm, '@luxel-framework', 'gateway', 'dist', 'src', 'cli.js'), 'luxel.config.json'], { cwd: copy.dir, encoding: 'utf8', timeout: 8000, env: { ...process.env, PORT: '0', LUXEL_ENV: 'production', LUXEL_HOSTS: 'localhost', LUXEL_VIEW_KEYS: process.env.LUXEL_VIEW_KEYS, LUXEL_PROVENANCE_KEYS: provenanceKeys, LUXEL_GATEWAY_LOG: '0' } });
-      return `${r.stdout}${r.stderr}`;
+    protect(copy.dir);
+    const start = async (development = false) => {
+      const env = development ? { LUXEL_ENV: 'development' } : { LUXEL_ENV: 'production', LUXEL_PROVENANCE_KEYS: provenanceKeys };
+      const { stdout, stderr } = await launchService({ dir: copy.dir, env: { ...viewEnv, ...env } });
+      return stdout + stderr;
     };
-    assert.match(start(), /luxel-host: serving/, 'the signed build starts');
+    assert.match(await start(), /luxel-host: serving/, 'the signed build starts');
     assert.equal(run(['verify'], { LUXEL_PROVENANCE_KEYS: provenanceKeys }).status, 0, 'luxel verify agrees');
     writeFileSync(join(nm, 'fake-dep', 'index.js'), 'module.exports = 2; // tampered\n');
     // B1: the host prints the code and a count; luxel verify names the file.
@@ -344,17 +347,20 @@ test('provenance: the installed production dependencies are signed file by file;
       assert.equal(result.status, 1, result.stderr);
       return result.stderr;
     };
-    assert.match(start(), /not starting: LUXEL-S062 \(provenance-dependencies\) count=1; see /);
-    assert.match(verified(), /dependency file changed: fake-dep@1\.0\.0\/index\.js/);
+    assert.match(await start(true), /luxel-host: serving/);
+    assert.match(await start(), /not starting: LUXEL-S062 \(provenance-dependencies\) count=1; see /);
+    assert.match(verified(), /dependency file changed: node_modules\/fake-dep\/index\.js/);
     writeFileSync(join(nm, 'fake-dep', 'index.js'), 'module.exports = 1;\n');
     writeFileSync(join(nm, 'fake-dep', 'extra.js'), 'require("child_process");\n');
-    assert.match(start(), /not starting: LUXEL-S062 \(provenance-dependencies\) count=1; see /);
-    assert.match(verified(), /dependency file added: fake-dep@1\.0\.0\/extra\.js/);
+    assert.match(await start(true), /luxel-host: serving/);
+    assert.match(await start(), /not starting: LUXEL-S062 \(provenance-dependencies\) count=1; see /);
+    assert.match(verified(), /dependency file added: node_modules\/fake-dep\/extra\.js/);
     rmSync(join(nm, 'fake-dep', 'extra.js'));
     rmSync(join(nm, 'fake-dep', 'index.js'));
-    assert.match(start(), /not starting: LUXEL-S062 \(provenance-dependencies\) count=1; see /);
-    assert.match(verified(), /dependency file missing: fake-dep@1\.0\.0\/index\.js/);
+    assert.match(await start(true), /luxel-host: serving/);
+    assert.match(await start(), /not starting: LUXEL-S062 \(provenance-dependencies\) count=1; see /);
+    assert.match(verified(), /dependency file missing: node_modules\/fake-dep\/index\.js/);
   } finally {
-    copy.remove();
+    rmSync(copy.dir, { recursive: true, force: true });
   }
 });

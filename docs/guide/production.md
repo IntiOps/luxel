@@ -8,41 +8,262 @@ Nothing here claims that Luxel is production ready. It lists what luxel-host nee
 
 ## Build and verify
 
-In your deploy pipeline:
+Build with `LUXEL_SIGNING_KEY` unset. The starter's build script compiles the app, checks policies,
+and runs `luxel sign --prepare`. Preparation runs app code to fill static pages and writes unsigned
+metadata with their hashes. A custom build script should call it after building and checking.
 
 ```sh
-npm run build                          # luxel build && luxel check
-npx luxel-host luxel.config.json --check   # validates config, manifests, assets and runtime, then exits
-LUXEL_SIGNING_KEY=… npm run sign       # luxel sign: the signed provenance of this build
+npm run build
+npx luxel-host luxel.config.json --check
 ```
 
-Production serves only a **signed** build (Sprint 11). Make a key pair once with `npx luxel keygen`.
-Keep `LUXEL_SIGNING_KEY` in your pipeline's secret store and never on the hosts. Give every host the
-public key in `LUXEL_PROVENANCE_KEYS`. `luxel sign` writes `.luxel/provenance.json` and its
-signature next to the build. It records every file and every byte the host will serve, including
-the static pages, plus your dependencies from `package-lock.json` and, since Sprint 12, every file of
-the production dependencies installed next to the app (luxel-host's own included), so sign after
-`npm ci` on the image you deploy. It prints the **build digest**,
-the name of this build in logs and revocations. `npx luxel verify` runs the host's check without
-serving.
+Assemble a standalone deploy directory whose root holds `luxel.config.json`. Include the prepared
+build, its local lockfile, server modules and installed production dependencies. For an independent
+npm package, install into the assembled directory with `npm ci --omit=dev --install-links` using a
+lockfile created with the same install flags. For a workspace build, put shared app code inside a
+standalone package before building and prepare against the production dependencies for that package.
+You can copy a prepared staging tree with its production install already in place.
 
-Build outputs (manifests, slot maps, templates) come from the build. Never edit them by hand, and never
-commit them (the template's `.gitignore` excludes them).
+```sh
+release=/srv/luxel/releases/2026-12-07
+mkdir -p "$release"
+rsync -aL --exclude=.git /path/to/prepared-staging/ "$release/"
+```
+
+The staging directory should contain only deployable files. Keep credentials, runtime data and
+logs outside the tree. The copy dereferences symlinks. An ancestor of the resolved release
+directory may contain neither `package.json` nor a `node_modules` directory. Workspace members and
+Yarn Plug'n'Play deployments are refused. A release symlink such as `/srv/luxel/current` can point
+at a standalone release. The host checks the release's real path.
+
+Transfer the assembled directory to a **clean, separate signing job, container or user account**.
+Use a trusted Luxel CLI installation outside the app, either from a pinned signing image or from
+`npm ci --ignore-scripts` in a separate signing package with a trusted lockfile. Pin the Luxel and
+runtime versions used for preparation. Make the signing key pair with that CLI's `keygen` command.
+
+Unset `NODE_OPTIONS`, `NODE_PATH` and `ESBUILD_BINARY_PATH` before starting Node and avoid preload or
+loader flags. Preloads can run before the CLI can refuse. In GitHub Actions, use a fresh signing job
+and keep build-provided values and the key out of its `$GITHUB_ENV`. Inject `LUXEL_SIGNING_KEY` only
+for signing. Run Node directly in the signing environment.
+
+```sh
+node /path/to/signing-tools/node_modules/@luxel-framework/cli/dist/src/cli.js sign --root "$release"
+# Unset LUXEL_SIGNING_KEY and provide LUXEL_PROVENANCE_KEYS before verification.
+node /path/to/signing-tools/node_modules/@luxel-framework/cli/dist/src/cli.js verify --root "$release"
+```
+
+Signing rechecks the prepared metadata, records the whole assembled tree by path and writes
+`.luxel/provenance.json` and `.luxel/provenance.sig`. These are the only entries omitted from the
+tree inventory. Files under `node_modules/.cache` are signed. Internal symlinks are recorded and
+their targets must stay inside the tree and outside the signature paths. A `.git` entry, an
+external link, an unsupported file type or a name that does not round trip through UTF-8 stops
+signing and verification.
+
+Use verification from the trusted CLI as the deploy gate. It checks the signature and tree
+without assessing the signing machine's environment and permissions. `luxel verify` loads no app
+code, so served bytes that depend on the start environment (such as static pages filled at start)
+are checked only by the host at start (`LUXEL-S063`). The digest printed by signing identifies
+the build in logs and revocations. Successful verification prints `ok (level strict)` and the
+build digest. Re-prepare and re-sign older builds when upgrading.
+
+## Provenance levels
+
+| `LUXEL_PROVENANCE_LEVEL` | Behavior | Where it is allowed |
+| --- | --- | --- |
+| `strict` (default) | Verify the signed tree and start environment when `LUXEL_ENV=production` or `LUXEL_PROVENANCE_KEYS` is set. | Every environment. |
+| `off` | Skip signature, tree and start-environment verification. | Development. If `NODE_ENV=production` or `LUXEL_ENV=production`, start requires `LUXEL_PROVENANCE_FORCE_OFF=1`. |
+
+An unset level selects `strict`. Any other value, including an empty string, refuses start with
+`LUXEL-S065 reason=provenance-level`. The `workspace` level is unavailable in 0.2.0.
+
+The start-up line displays `provenance: strict`, `provenance: off` or `provenance: off (forced)`.
+`/healthz` carries the same level label in `provenance`, and the `luxel.start` event carries it in
+`provenance_level`. The `strict` label describes the selected level. The verification triggers are
+listed in the table. `luxel verify` always applies the strict tree checks.
+
+Any `.git` entry anywhere in a deployed app tree, including a directory or a worktree pointer file,
+refuses start with `LUXEL-S061 reason=git` at every level, including `off (forced)`. The bootstrap
+treats an app as deployed when `NODE_ENV=production`, `LUXEL_ENV=production` or
+`LUXEL_PROVENANCE_KEYS` is set. With all three triggers absent, a development checkout can start.
 
 ## Run
 
+The production provenance guarantee is supported on Linux. macOS and Windows are untested.
+Set `LUXEL_ENV=production`, `LUXEL_HOSTS` to the public hostnames, `LUXEL_PROVENANCE_KEYS` to the
+public key from `luxel keygen` and `LUXEL_VIEW_KEYS` to the view keys from your secret store. Use the
+same view keys on every node. The host refuses the signing key.
+
+From the release directory, start Node directly.
+
 ```sh
-LUXEL_ENV=production LUXEL_VIEW_KEYS=k1:$(head -c 32 /dev/urandom | base64) LUXEL_PROVENANCE_KEYS=k1:<public key> npm start
+node --disable-sigusr1 node_modules/@luxel-framework/gateway/dist/src/cli.js luxel.config.json
 ```
 
-`npm start` runs `luxel-host luxel.config.json`. Put TLS in front: the session cookie is
-`__Host-…; Secure`. HTTP/2 is recommended. luxel-host answers only the host names in `LUXEL_HOSTS`
-(required in production): any other `Host` gets 421 before anything runs, which stops DNS rebinding and
-cache poisoning through `Host`. `/healthz` answers whatever the `Host`, so a balancer can probe a node
-by its IP. A proxy in front should still answer only your names.
+Use `--disable-sigusr1` on Node releases that support it. The starter's `npm start` is a convenience launcher. Use the direct command in production and `npm run dev` for local development.
 
-In a real deploy the key comes from your secret store, not from the command line, and it is the same
-on every node.
+Keep the real release directory, every entry in it, its ancestors and the service's `HOME`
+unwritable by the service process. Luxel tests writability with `access(W_OK)`, which accounts for ACLs. A root process needs a read-only filesystem for checked
+paths. A typical deployment uses root-owned directories and files, a non-root service account
+and `HOME=/nonexistent`. Keep mutable state outside the release and its module resolution paths.
+
+For a container, place the signed tree at `/opt/luxel` with no package or install above it. Set
+`WORKDIR /opt/luxel`, `USER 65534:65534`, and `ENV LUXEL_ENV=production HOME=/nonexistent` in the
+image. Set the container's root filesystem read-only and supply service secrets at launch.
+
+```dockerfile
+CMD ["node", "--disable-sigusr1", "node_modules/@luxel-framework/gateway/dist/src/cli.js", "luxel.config.json"]
+```
+
+For systemd, deploy root-owned releases below `/srv/luxel/releases` and point `current` at the
+active release. Keep the service's environment file outside the release.
+
+```ini
+[Service]
+User=luxel
+Group=luxel
+WorkingDirectory=/srv/luxel/current
+Environment=LUXEL_ENV=production HOME=/nonexistent
+EnvironmentFile=/etc/luxel/host.env
+ExecStart=/usr/bin/node --disable-sigusr1 /srv/luxel/current/node_modules/@luxel-framework/gateway/dist/src/cli.js luxel.config.json
+ProtectSystem=strict
+```
+
+The trusted base includes the host bootstrap, Node and the OS, the verification key, and the
+operator's environment and command line. The bootstrap checks the environment and signed tree
+before it imports the gateway. Known preload and resolution settings trigger a refusal to serve.
+Preloads can run earlier and can hide themselves. Deploy-time verification checks the release
+at that point in time. Read-only deployment is required to keep that check valid afterwards.
+
+Signed app code runs with the service account's privileges. The check covers files in the release
+tree. It does not restrict files reached by explicit paths outside it, native addons' system
+libraries, or the binaries and environments of child processes. A process with the service
+user's tracing privileges or root with remount privileges can alter a running process. Node's
+single-executable applications and the OS, including its OpenSSL configuration, are outside the
+guarantee.
+
+Put TLS in front because the session cookie is `__Host-…; Secure`. HTTP/2 is recommended.
+`luxel-host` answers only the host names in `LUXEL_HOSTS` in production. Other `Host` values get
+421. `/healthz` accepts any `Host` so a balancer can probe a node by its IP.
+
+## Request-body limits
+
+luxel-host refuses an event body above the host's event-body limit (`maxEventBytes` in the gateway,
+fixed at 16 KiB in luxel-host). An oversized upload is not always drained or closed cleanly by the host, so a
+reverse proxy in front of it can report `502` for that request.
+
+Set the reverse proxy's request-body limit at or below the host's event-body limit
+(`maxEventBytes`, 16 KiB). The proxy then cuts first: it refuses an oversized body itself
+with a clean `413`, before the host reads it. Never set the proxy limit above the host limit. Apply
+the same proxy limit to every route of the app: routes other than events (logout, auxiliary routes)
+do not refuse an oversized declared body early. luxel-host's limit is fixed at 16 KiB in this release:
+per-route configuration of the host limit is planned for a later 0.2.x release; until then, never set the
+proxy above 16 KiB.
+
+In Caddy, inside the site block (Caddy's `KB` is 1000 bytes, so 16 KB is 16 000 bytes, below the
+host's 16 384):
+
+```caddy
+app.example.com {
+    request_body {
+        max_size 16KB
+    }
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+In nginx, in the `server` block (`16k` is 16 384 bytes, equal to the host limit):
+
+```nginx
+client_max_body_size 16k;
+```
+
+Measured on `0.2.0-beta.2` behind Caddy without a proxy body limit: 12 of 60 oversized uploads
+(2 MB and 8 MB) got a `502`. Measured on the `0.2.0` release branch behind Caddy with a 16 KB proxy
+limit (2026-12-07): 160 oversized requests (bodies of 20 KiB, 60 KiB, 2 MB and 8 MB, to
+`/_luxel/event` and `/_luxel/logout`, with `Content-Length` and chunked) got 157 × `413` from the
+proxy and 3 early answers from the host (2 × `401`, 1 × `429`); 0 of 160 got a `502`. nginx with
+`client_max_body_size` is NOT MEASURED. A clean host-side `413` is planned for a later 0.2.x
+release. See the [known limitations](#known-limitations).
+
+## Read-route rate limits
+
+The framework limits anonymous page loads and view state reads per client address: each address
+gets a burst of 30, then 10 per second (the `a:` key of `rateLimiter`, or
+`loadRateLimiter` when you set one). Signed-in page loads and state reads are limited per session.
+In gateway-jwt mode, the identity gate also charges a per-address budget before checking the token,
+including for signed-in requests. Above the limit the host answers `429`. Set `LUXEL_TRUST_PROXY`
+so the host sees the client's address. Address-based limits use one bucket per IPv4 address and
+one per native IPv6 `/64`.
+IPv4-mapped, IPv4-compatible, SIIT, Teredo, and 6to4 addresses use their embedded IPv4 address.
+NAT64 uses the embedded IPv4 address for `64:ff9b::/96` and `64:ff9b:1::/96`. Other addresses within
+the local-use `64:ff9b:1::/48` prefix use IPv6 `/64` buckets. Network-specific NAT64 prefixes such as
+`2001:db8:64::/96` also use IPv6 `/64` buckets.
+
+A trusted proxy must overwrite or strip both client-supplied `X-Forwarded-For` and `Forwarded` headers.
+The host reads `Forwarded` only when `X-Forwarded-For` is absent. A proxy that writes only `Forwarded`
+and passes through the client's `X-Forwarded-For` lets the client choose its address.
+The host reads the selected header from right to left, skips listed hops, and uses the first
+unlisted address. It accepts bare IPs, IPv4 with a port, and bracketed IPv6 with or without a
+port, including quoted `for=` values in `Forwarded`. A malformed entry stops the walk and spends
+from a separate unparseable bucket for the last trusted hop. An absent or blank selected header
+uses the socket peer. For an unlisted peer the host always uses the socket address. See
+[Behind a gateway](behind-a-gateway.md#the-client-address) for proxy setup.
+
+The framework does not limit:
+
+- compiled manifests (`/_luxel/m/…`) and other build files, which are public and cacheable;
+- requests that end in `404`;
+- `/healthz`;
+- the favicon.
+
+Measured on `0.2.0-beta.2` (the starter template on luxel-host, one client address, 150 rapid
+anonymous requests to each route):
+
+| Route | Result |
+|---|---|
+| `GET /` | 39 × `302`, then `429` |
+| `GET /sign-in` | 38 × `200`, then `429` |
+| `GET /_luxel/view/<id>` | 38 × `200`, then `429` |
+| `GET /_luxel/m/…` (compiled manifest) | 150 × `200`, not limited |
+
+Also set a per-client-address limit in the reverse proxy for page fills and view state reads. It
+stops floods before they reach the host and covers the routes the framework does not limit. If
+another trusted proxy is in front, configure nginx to recover the client address from that proxy
+before applying the limit.
+
+In nginx, declare the zone in the `http` block and add the locations to your existing TLS server.
+The rate and burst below are example settings.
+
+```nginx
+limit_req_zone $binary_remote_addr zone=luxel_reads:10m rate=10r/s;
+
+server {
+    limit_req_status 429;
+    client_max_body_size 16k;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header Forwarded "";
+
+    location / {
+        limit_req zone=luxel_reads burst=20 nodelay;
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    location ^~ /_luxel/view/ {
+        limit_req zone=luxel_reads burst=20 nodelay;
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    location /_luxel/ {
+        proxy_pass http://127.0.0.1:8080;
+    }
+}
+```
+
+Measured on `0.2.0-beta.2` behind nginx with `limit_req` at 10r/s and a burst of 20 (one address,
+rapid requests): 29 requests passed, then `429`.
+
+Caddy's standard distribution has no rate limiter. Use a third-party module to apply this limit.
 
 ## Caching
 
@@ -64,7 +285,9 @@ shared caches when upgrading.
 | `LUXEL_ENV` | `production`, `development` or `test`. With `production` the host refuses to start with an unsafe setup |
 | `LUXEL_VIEW_KEYS` | `kid:base64secret[,kid:base64secret…]`, 32 random bytes or more each. Required to serve; never generated by luxel-host |
 | `LUXEL_HOSTS` | The host names this app answers to, separated by commas (no scheme, port or wildcard), e.g. `app.example.com,www.example.com`. Required in production; elsewhere checked only when set (Sprint 12) |
-| `LUXEL_PROVENANCE_KEYS` | `kid:<base64url public key>[,…]` (from `luxel keygen`). Required in production: the build must be signed by one of them |
+| `LUXEL_PROVENANCE_KEYS` | `kid:<base64url public key>[,…]` (from `luxel keygen`). Required with `LUXEL_ENV=production` at level `strict`. The build must be signed by one of them |
+| `LUXEL_PROVENANCE_LEVEL` | `strict` (default) or `off`. See [Provenance levels](#provenance-levels) |
+| `LUXEL_PROVENANCE_FORCE_OFF` | `1` permits level `off` when `NODE_ENV=production` or `LUXEL_ENV=production` and labels it `off (forced)` |
 | `LUXEL_REVOCATION_POLL_MS` | How often a node reads the revocation list (default 5000) |
 | `LUXEL_REVOKED_BUILDS` | One node without a shared list: build digests that must not start |
 | `LUXEL_OPEN_DELIVERY_MS` | Under `identity.mode: "gateway-jwt"`: how long a session opened for a request lives without the confirmation that its cookie was delivered (default 30000; 100 to 300000). It is also the delivery cutoff: the confirmation and the final read of the session must both answer before it, or the request gets the generic 503 (the PostgreSQL store cancels a read still waiting then). See [Behind a gateway](behind-a-gateway.md) |
@@ -72,12 +295,12 @@ shared caches when upgrading.
 | `LUXEL_OPEN_CONFIRM_MS` | Under `identity.mode: "gateway-jwt"`: how long the response that delivers a new session waits for the store's confirmation of that session; after it the request is refused (503, no cookie) and the session is closed (default 5000; 50 to 60000) |
 | `PORT` | Listening port (default 8080) |
 | `LUXEL_NODES` | How many nodes run. Above 1, production requires shared stores ([Sessions](sessions.md#several-nodes)) |
-| `LUXEL_TRUST_PROXY` | The proxies in front of the host, as addresses or CIDRs separated by commas (`10.0.4.17`, `10.0.4.0/24,2001:db8::/48`). For a request from a listed peer the client address is the first `X-Forwarded-For` entry, from the right, that is not listed; any other peer is its socket address. Unset or `0`: nothing is trusted. There is no trust-all value: `1`, a CIDR wider than /8 (IPv4) or /16 (IPv6), entries that together cover more than a /6 (IPv4) or /14 (IPv6), an IPv4-mapped IPv6 entry or a malformed list refuses to start. See [Behind a gateway](behind-a-gateway.md#the-client-address) |
+| `LUXEL_TRUST_PROXY` | The proxies in front of the host, as comma-separated addresses or CIDRs (`10.0.4.17`, `10.0.4.0/24,2001:db8::/48`). IPv4-mapped addresses count as IPv4, and mapped CIDRs `/104` through `/128` count as IPv4 `/8` through `/32`. The host refuses entries with IPv6 zone identifiers at start-up and treats hops with a zone identifier as untrusted. Unset or `0` trusts nothing. The host refuses `1`, malformed lists, CIDRs wider than `/8` (IPv4) or `/16` (IPv6), native IPv6 CIDRs covering the IPv4-mapped range, and lists whose union exceeds a `/6` (IPv4) or `/14` (IPv6). See [Read-route rate limits](#read-route-rate-limits) for header selection. |
 | `LUXEL_VIEW_TOKEN_TTL_MS` | View token lifetime (default 15 minutes) |
 | `LUXEL_SHUTDOWN_DELAY_MS` | On SIGTERM, how long `/healthz` answers 503 before the listener closes (default: no delay; a positive whole number of milliseconds when set); longer than your balancer needs to see the node as down |
 | `LUXEL_SHUTDOWN_GRACE_MS` | How long requests in flight may finish (default 10 s) |
 | `LUXEL_GATEWAY_LOG` | `0` silences the per-request log lines |
-| `LUXEL_ACCESS_LOG` | `1` prints one line per request (which node served what); `0` or unset: none. Meant for cluster tests |
+| `LUXEL_ACCESS_LOG` | `1` prints one line per request that reaches the router (early refusals write none) (which node served what); `0` or unset: none. Meant for cluster tests |
 | `LUXEL_CSS` | `inline`, `link` or `auto`: overrides `css.mode` of luxel.config, the mode of the per-view CSS of filled pages (measurements; see [Views](views.md)). |
 | `LUXEL_BOOT_PRELOAD` | `0` or `1`: overrides `preload` of luxel.config, for pages the runtime renders (filled pages never preload at high priority). |
 | `DATABASE_URL` | Not read by luxel-host itself; your bindings read it (for example for `@luxel-framework/postgres`) |
@@ -91,19 +314,34 @@ With `LUXEL_ENV=production`, luxel-host exits with `luxel-host: not starting: <c
 [start-up code](reference/start-up-codes.md) that never contains a value, when:
 
 - `LUXEL_VIEW_KEYS` is missing, or a key is malformed or shorter than 32 bytes;
-- `LUXEL_PROVENANCE_KEYS` is missing, the build is not signed by one of them, or any build file or
-  served byte differs from the signed provenance (changed, missing or added; a static page that
-  fills differently; the bindings or one of the app's own server modules, Sprint 11 RT-8; a file of an
-  installed production dependency, Sprint 12); or the build is revoked;
+- At level `strict`, `LUXEL_PROVENANCE_KEYS` is missing in production, or the bootstrap finds an
+  invalid signature, a changed app or install tree, an unsafe start environment or writable
+  resolution paths. The host checks signed served bytes and refuses revoked builds. See
+  `LUXEL-S060` through `LUXEL-S065` in the start-up reference. `luxel-host --check` applies the
+  same bootstrap checks for the selected level;
 - `LUXEL_HOSTS` is missing (Sprint 12);
-- `LUXEL_NODES` is above 1 and the session store or rate limiter is not shared, or, with a static view,
-  the replay guard or sign-in rate limiter is not shared, or the revocation list is not shared;
+- `LUXEL_NODES` is above 1 and a binding fails the [shared-store requirements](sessions.md#several-nodes),
+  or a bound `eventStore` lacks a `shared: true` declaration (`LUXEL-S004 binding=eventStore`);
 - the configuration is invalid (unknown field, bad JSON, a bad value of an `LUXEL_*` setting);
 - `LUXEL_STREAM` or `LUXEL_SERVER_TIMING` is set (both are measurement switches).
 
 In every environment, with `identity.mode: "gateway-jwt"`, it also refuses the combinations stage S1-A does not
 support, each with a stable code: streamed pages (`LUXEL-M001`, stage S1-B) and a delegated or third-party
 session store (`LUXEL-M002`, stage S1-C). See the [support matrix](support-matrix.md).
+
+## Operator responsibilities
+
+- [ ] **Application authentication and authorization.** Provide sign-in and account recovery, and
+  define the roles and scopes that govern loads and events. At build time, `LUXEL-E058` refuses a
+  protected load declaration without a valid role policy. Public loads require an explicit
+  `publicLoad()` declaration. See [load policies](server.md#policies-who-may-load-a-view-sprint-12).
+- [ ] **Compromised host.** Secure the hosts and plan how to detect and recover from a compromise of
+  the running process or host.
+- [ ] **Volumetric DoS.** Provide flood protection at the network edge or load balancer.
+- [ ] **TLS termination.** Terminate TLS in front of luxel-host and restrict direct access to the host.
+
+See the threat model's [trust boundaries](../security/threat-model.md#4-trust-boundaries) and
+[what Luxel does not protect](../security/threat-model.md#6-what-luxel-does-not-protect).
 
 ## When something is compromised
 
@@ -112,12 +350,62 @@ build stops serving within seconds) or rotate the signing key: `docs/security/in
 
 ## Health and shutdown
 
-- `GET /healthz` answers a word and a status, no data; 503 while draining (`draining`), and, with a session store
-  that offers a reference clock, 503 until the clock check proved the skew within the clock margin (`clock-skew`
-  beyond it, `clock-unmeasured` not yet decided; below).
+- `GET /healthz` returns JSON with `status` and `provenance` (`{status, provenance}`).
+  HTTP status codes are unchanged. A ready host returns HTTP 200 with status `ok`.
+  It returns HTTP 503 with status `draining` during shutdown, or `clock-skew` or
+  `clock-unmeasured` when a reference clock check prevents readiness (see [Clock margin](#clock-margin)).
+  The `provenance` field contains only the [level label](#provenance-levels). Fields may be added.
+  Whole-host refusals such as build revocation still return their existing plain-text 503 response,
+  including on `/healthz`.
+- In gateway-jwt mode the JSON also includes `jwks` with `ok`, `stale` or `failing`. A provider failure
+  on a ready node leaves the health response at HTTP 200, even when signed-in requests get 503.
 - On SIGTERM or SIGINT the node turns `/healthz` to 503 and answers with `Connection: close` for
   `LUXEL_SHUTDOWN_DELAY_MS`, then stops accepting connections and lets requests in flight finish.
 - Restart one node at a time.
+
+### Alerting on the identity provider
+
+Make `/healthz` reachable only from the balancer and monitoring systems. Probe each gateway-jwt node
+directly so the balancer cannot hide a node's key-set state. Raise a **warning** when any node reports
+`jwks: "stale"` and **page** when any node reports `jwks: "failing"`. Use the HTTP code for readiness.
+Health probes report the state already held and can start a due refresh in the background.
+
+For a generic HTTP check, parse the response as JSON for each node. Match the JSON field `$.jwks`
+against the exact string `stale` for the warning and against `failing` for the page. Evaluate this
+field on HTTP 200 and 503 responses so the check also works while a node is draining.
+
+For a Prometheus-style blackbox probe, use the following HTTP modules. Accepting 503 lets the
+probe read the JWKS field during a clock failure or drain.
+
+```yaml
+modules:
+  luxel_health_reachable:
+    prober: http
+    http:
+      valid_status_codes: [200, 503]
+  luxel_jwks_stale:
+    prober: http
+    http:
+      valid_status_codes: [200, 503]
+      fail_if_body_matches_regexp: ['"jwks"[[:space:]]*:[[:space:]]*"stale"']
+  luxel_jwks_failing:
+    prober: http
+    http:
+      valid_status_codes: [200, 503]
+      fail_if_body_matches_regexp: ['"jwks"[[:space:]]*:[[:space:]]*"failing"']
+```
+
+Scrape one job per module, using the module name as the job name and the same node address as the
+`instance` label in all three jobs. Warn on the first expression and page on the second. The reachability
+probe keeps connection failures in the separate availability check.
+
+```promql
+probe_success{job="luxel_jwks_stale"} == 0
+  and on (instance) probe_success{job="luxel_health_reachable"} == 1
+
+probe_success{job="luxel_jwks_failing"} == 0
+  and on (instance) probe_success{job="luxel_health_reachable"} == 1
+```
 
 ## Clock margin
 
@@ -133,7 +421,7 @@ an interval as wide as its round trip, measured on the monotonic clock; if the h
 the interval widens to cover both readings. Nothing is rounded before it is compared. Up to three calls are made in a
 round, each judged on its own (never combined: the host's clock may step between two calls). The start waits up to 3 s for the first round; the host then serves either way.
 
-| Result | Log line | `/healthz` |
+| Result | Log line | `/healthz` HTTP code and JSON `status` |
 |---|---|---|
 | The whole interval is within the margin | none (`luxel.clock.measured`, info, after an unmeasured round) | 200 `ok`; the check is done |
 | The whole interval is beyond the margin | `luxel.clock.skew` (warn), code `LUXEL-C001`, with `skewMs` (the middle of the interval), `skewLowMs`, `skewHighMs`, `marginMs`, `roundTripMs` | 503 `clock-skew` for as long as the host runs, so a balancer keeps it out. Synchronize the clocks and restart it |
@@ -158,34 +446,60 @@ See [Upgrading to 0.2.0-beta.1](upgrading-0.2.0-beta.1.md).
 
 ## Known limitations
 
-These limitations apply to 0.2.0-beta.2. Follow-ups are planned for later 0.2.0 betas.
+These limitations apply to 0.2.0, which ships the code of 0.2.0-beta.2. Follow-ups are planned for later 0.2.x
+releases.
 
 - App or adapter refusals can expose another request's short custom session ID. Use fixed refusal messages that
-  omit request data and identifiers (refusal codes are planned for a later 0.2.0 beta).
+  omit request data and identifiers (refusal codes are planned for a later 0.2.x release).
 - With gateway identity and PostgreSQL, if a database driver drops a queued `ROLLBACK` on timeout and the pool ignores
   `release(error)`, a connection that held an uncommitted unseal could be reused. Use node-postgres with its default
   pool, which destroys a connection released with an error.
 - The exposure check (`LUXEL-E027`, `luxel check`) does not cover every encoding or a value split across a file.
   Keep server-only names and secrets out of stylesheets, templates and asset names, and review public output.
-- Until host-enforced policies land (planned for a later 0.2.0 beta), per-event authorization, idempotency and
+- Until host-enforced policies land (planned for a later 0.2.x release), per-event authorization, idempotency and
   parameter-key validation depend on the app's bindings when the bindings are hand-written; adapters built by
   the framework enforce them.
-
-- Read routes (page fills, view state reads) are not rate limited by the framework. Put a per-address rate limit on
-  them in the reverse proxy (planned for a later 0.2.0 beta).
-- Events keep the 16 KiB body limit, but other POST routes do not refuse an oversized declared body early, and an
-  oversized upload is not drained or closed in a proxy-friendly way in every case. Set a request-body limit (for
-  example 64 KiB) in the reverse proxy. A full fix is planned for a later 0.2.0 beta.
+- The framework limits anonymous page loads and view state reads per client address (a burst of 30, then 10 per
+  second) and signed-in loads per session. It does not limit compiled manifests and other build files, `404`
+  answers, `/healthz` or the favicon. Add a per-address limit in the reverse proxy as well
+  ([read-route rate limits](#read-route-rate-limits)).
+- The host refuses event bodies above 16 KiB (`maxEventBytes`), but an oversized upload is not always drained or
+  closed cleanly, so a proxy in front can report `502`. Routes other than events (logout, auxiliary routes) do not
+  refuse an oversized declared body early. Set the proxy's body limit at or below the host limit, on every route
+  ([request-body limits](#request-body-limits)), so the proxy cuts first with a clean `413`. A clean host-side `413` is planned for a later 0.2.x release.
 - A few valid conditional requests for surface manifests are answered in full instead of `304` (performance only).
+<!-- OWNER-CONFIRM manifest-signing START -->
+- Manifest delivery is not signed end to end. Compiled manifests are hashed into the build's list of served files,
+  which is signed (ed25519 provenance) and verified when the host starts in production (a mismatch stops the start
+  with `LUXEL-S063`), and the page loads them with subresource integrity hashes. No signature is delivered to the
+  browser with a manifest, and surface manifests, which are generated at run time, are not covered by the build
+  signature. Mitigation: production verifies the build provenance at start, pages load compiled manifests with
+  subresource integrity, and manifests are served with `Cache-Control: private, no-cache`
+  ([caching](#caching)); serve the app only over TLS.
+<!-- OWNER-CONFIRM manifest-signing END -->
 
-See the [release notes](../release/notes-0.2.0-beta.2.md#known-limitations).
+See the [release notes](../release/notes-0.2.0.md#known-limitations).
+
+| 0.2.0 known limitation | Severity | Follow-up |
+|---|---|---|
+| In both identity modes, same-site sibling origins, browsers without Fetch Metadata, attacker-driven top-level navigations and other clients sharing an address can still spend the same address-based budget. Proxies that strip `Sec-Fetch-*` disable cross-site embed detection. Prefetch detection needs the `Sec-Purpose` or `Purpose` header to reach the host (a proxy that strips it disables the check), and older vendor-specific prefetch markers are not recognised. Servers calling `gateway.handle()` directly keep the original check order, without the host's early cross-site or prefetch refusal. | Low | a later release |
+
+See [Fetch Metadata](security.md#cross-site-embedded-requests).
 
 ## Before more than one node
 
-- Shared `sessionStore`, `rateLimiter`, and (with static views) `replayGuard` and `publicRateLimiter`:
-  see [Sessions](sessions.md#several-nodes).
-- A shared `eventStore` over your database, so idempotency and versions hold across nodes: see
-  [Server](server.md#the-eventstore-contract).
+With `LUXEL_ENV=production` and `LUXEL_NODES` above 1, each required binding must declare
+`shared: true` and use the same backend across nodes. A missing or process-local binding fails startup
+with `LUXEL-S004`, which names the binding. [Start-up codes](reference/start-up-codes.md#a measurement container)
+
+- Share `sessionStore`, `rateLimiter`, and `revocations`. Share `loadRateLimiter` if you supply it.
+- Share `publicRateLimiter` for static views or public sign-in views that name an `identity`.
+  Static views also need a shared `replayGuard`.
+- Share `anonymousRateLimiter` and `sessionStartLimiter` for public non-static views, including
+  public dynamic surfaces, or when supplying either binding. [Sessions](sessions.md#several-nodes)
+- Share `surfaceStore` for apps with dynamic surfaces or an explicit surface store. Every node must be
+  able to load the projected surface and check its session ownership.
+- Share a bound `eventStore` so idempotency and versions hold across nodes. [Server](server.md#the-eventstore-contract)
 - The same `LUXEL_VIEW_KEYS` on every node.
 
 Then go through the [full checklist](../production.md).

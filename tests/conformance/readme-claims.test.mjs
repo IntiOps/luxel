@@ -94,6 +94,18 @@ test("every README table number appears in a cited claim", () => {
   assert.equal(problems.length, 0, `Missing README numbers:\n${problems.join("\n")}`);
 });
 
+test("the published core filename and sizes match the runtime build", () => {
+  const { modules: { core: { file, bytes, brotli } } } = JSON.parse(
+    readFileSync(join(root, "packages/runtime/dist/runtime-manifest.json"), "utf8"),
+  );
+  assert.deepEqual({ file, bytes, brotli }, { file: "luxel-core.c8fc979f4925.js", bytes: 23066, brotli: 8144 });
+  const grouped = (value) => value.toLocaleString("en-US").replaceAll(",", " ");
+  const measurement = `${file}, ${grouped(bytes)} B raw and ${grouped(brotli)} B Brotli`;
+  for (const path of ["README.md", "docs/claims.md", "site/src/views/claims.view.tsx"]) {
+    assert.ok(readFileSync(join(root, path), "utf8").replaceAll("`", "").includes(measurement), path);
+  }
+});
+
 test("README and launch files have no Sprint 12 placeholders", () => {
   const launch = join(root, "docs/launch");
   const files = [join(root, "README.md")];

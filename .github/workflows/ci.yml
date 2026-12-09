@@ -80,7 +80,7 @@ jobs:
   security:
     name: security
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -100,9 +100,25 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: PostgreSQL (docker compose, 127.0.0.1:54329)
         run: npm run db:up
-      - run: npm run test:security
-      - run: npm run test:sessions
-      - run: npm run test:consistency
+      # Every security file except tests/security/provenance*.test.mjs. Root (some files use the provenance harness);
+      # Firefox needs a root-owned HOME and no runner-owned XDG runtime; use the runner's browser cache.
+      - name: security (all but the provenance files)
+        timeout-minutes: 35
+        run: |
+          files=$(find tests/security -name '*.test.mjs' ! -name 'provenance*.test.mjs' | LC_ALL=C sort)
+          sudo -E env -u XDG_RUNTIME_DIR "PATH=$PATH" HOME=/root "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" node --test --test-concurrency=1 $files
+      # The provenance files: the harness (tests/security/provenance-fixture.mjs) runs as root to start the host as a
+      # non-root service user under /var/lib, as in production. They need the runner's environment kept (with
+      # HOME=/root the host saw NODE_ENV as development; run 48255527259), and launch no browser.
+      - name: security (provenance files)
+        timeout-minutes: 15
+        run: |
+          files=$(find tests/security -name 'provenance*.test.mjs' | LC_ALL=C sort)
+          sudo -E env "PATH=$PATH" node --test --test-concurrency=1 $files
+      - run: sudo -E env "PATH=$PATH" npm run test:sessions # after a root step: same user for its files
+        timeout-minutes: 10
+      - run: sudo -E env "PATH=$PATH" npm run test:consistency # after a root step: same user for its files
+        timeout-minutes: 10
 
   e2e:
     name: e2e
@@ -126,8 +142,13 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: PostgreSQL (docker compose, 127.0.0.1:54329)
         run: npm run db:up
-      - run: npm run test:e2e
-      - run: npm run test:browsers
+      # The provenance harness (tests/security/provenance-fixture.mjs) runs as root to start the host as a non-root
+      # service user under /var/lib, as in production; the runner's passwordless sudo gives it root.
+      - run: sudo -E env "PATH=$PATH" npm run test:e2e
+        timeout-minutes: 30
+      # Firefox needs a root-owned HOME and no runner-owned XDG runtime; use the runner's browser cache.
+      - run: sudo -E env -u XDG_RUNTIME_DIR "PATH=$PATH" HOME=/root "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" npm run test:browsers
+        timeout-minutes: 15
       - name: Playwright reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

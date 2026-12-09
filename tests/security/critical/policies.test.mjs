@@ -17,9 +17,10 @@ const anon = { id: 's-n', userId: null, csrfToken: 'c' };
 function factory(events, { scopes, store = createMemoryEventStore(), isPublic, isStatic, load } = {}) {
   const contract = {
     v: {
+      subject: 'none',
       lockScope: 'user',
       zones: { out: { bind: 'v.out', kind: 'text' }, status: { kind: 'status' } },
-      events: Object.fromEntries(Object.entries(events).map(([name, e]) => [name, { fields: e.fields ?? [], ...(e.param ? { param: { collection: 'items' } } : {}), policy: e.policy }])),
+      events: Object.fromEntries(Object.entries(events).map(([name, e]) => [name, { fields: e.fields ?? [], ...(e.param ? { param: { collection: 'items' } } : {}), policy: e.policy && { ...e.policy, ...(e.policy.effect === 'read' ? {} : { target: 'own' }) } }])),
       messages: {},
     },
   };

@@ -59,7 +59,8 @@ function devicePanelState(text) {
       summary: { text },
       selected: { text },
       devices: { items: [{ key: 'd01', text }, { key: 'd02', text: 'ok', disabled: true }] },
-      restart: { disabled: false, status: 'idle' },
+      // 2026-12-08 P0.2 approach A: restart is the selected device's keyed action.
+      restart: { items: [{ key: 'd01', text: 'Reiniciar dispositivo' }] },
       result: { status: 'error', text },
     },
   };
@@ -114,7 +115,7 @@ test('SEC-SLOTS: attributes come only from the closed list; hostile keys are ref
   }
   // A truthy non-boolean never becomes an attribute (only `=== true`).
   const truthy = devicePanelState(BENIGN);
-  truthy.zones.restart.disabled = 'disabled" onfocus="x';
+  truthy.zones.restart.items[0].disabled = 'disabled" onfocus="x';
   assert.doesNotMatch(fillProjection(p, truthy, CSRF, 'luxel-resume'), /onfocus/);
 });
 

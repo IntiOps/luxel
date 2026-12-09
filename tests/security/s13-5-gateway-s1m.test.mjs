@@ -13,6 +13,7 @@ import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { startHost } from '@luxel-framework/gateway';
 import { encodeEventRequest } from '@luxel-framework/protocol';
 import { createGateway } from '../../packages/gateway/dist/src/gateway.js';
@@ -295,11 +296,15 @@ const BINDINGS = `
 import { createRateLimiter } from '@luxel-framework/gateway';
 import { createMemoryEventStore } from '@luxel-framework/server';
 import { contactOps } from './contacts.mjs';
+import { sharedNote } from './shared-note.mjs';
 // Stage S1-A: the bundled memory store (identity-kit, startMemorySessionBackend); a delegated one is refused (LUXEL-M002).
 export const sessionStore = globalThis[Symbol.for('luxel.test.kit.stores')].get(process.env.LUXEL_TEST_SESSION_BACKEND);
 export const identityPrincipal = (claims) => ({ userId: 'kc-' + claims.sub, roles: ['user'], displayName: 'User' });
 export const rateLimiter = createRateLimiter({ capacity: 100000, refillPerSecond: 100000 });
-export const eventStore = createMemoryEventStore();
+export const eventStore = createMemoryEventStore({ snapshot: () => {
+  const before = { ...sharedNote };
+  return () => Object.assign(sharedNote, before);
+} });
 export const formatMoney = (cents) => String(cents);
 export const scopes = { contact: async (_tx, session, ids) => contactOps.owned(session.userId, ids) };
 `;
@@ -308,12 +313,12 @@ import { Action, Field, Stack, Status, Text, View } from '@luxel-framework/ui';
 import login from './login.screen.js';
 const s = screen({ state: { line: text() } });
 const tokenOf = (ctx: { session: { identity?: { token: string } } }) => ctx.session.identity?.token ?? 'no-identity';
-export default s.define({
+export default s.define({ subject: 'none',
   route: { loginView: login },
   lockScope: 'user',
   load: s.load(allow(['user']), async (ctx) => ctx.snapshot(1, { line: ctx.session.userId.startsWith('kc-echo') ? 'token ' + tokenOf(ctx) : 'plain' })),
   events: {
-    go: s.event({ policy: allow(['user']), inputs: { note: input({ maxLength: 40, required: true }) } }, async (_input, ctx) => ctx.reject('VALIDATION', 'your token is ' + tokenOf(ctx))),
+    go: s.event({ target: 'own', policy: allow(['user']), inputs: { note: input({ maxLength: 40, required: true }) } }, async (_input, ctx) => ctx.reject('VALIDATION', 'your token is ' + tokenOf(ctx))),
   },
   view: ({ state, events }) => (
     <View title="Echo" dataClass="internal">
@@ -321,6 +326,46 @@ export default s.define({
       <Stack as="form">
         <Field for={events.go.inputs.note} label="Note" />
         <Action id="go" event={events.go} status="result">Go</Action>
+        <Status id="result" />
+      </Stack>
+    </View>
+  ),
+});
+`;
+
+const SHARED = `import { allow, input, screen, text } from '@luxel-framework/server/screen';
+import { Action, Field, Stack, Status, Text, View } from '@luxel-framework/ui';
+import { sharedNote } from '../../server/shared-note.mjs';
+import login from './login.screen.js';
+const s = screen({ state: { line: text() } });
+export default s.define({ subject: 'none',
+  route: { loginView: login },
+  lockScope: 'view',
+  load: s.load(allow(['user']), async (ctx) => {
+    const identity = ctx.session.identity;
+    const line = identity?.subject === 'h1-read-token' ? identity.token
+      : identity?.subject === 'h1-read-signature' ? identity.token.split('.')[2] ?? ''
+      : sharedNote.line;
+    return ctx.snapshot(sharedNote.version, { line });
+  }),
+  events: {
+    save: s.event({ target: 'own', policy: allow(['user']), inputs: { part: input({ maxLength: 16, required: true }) } }, async ({ part }, ctx) => {
+      const token = ctx.session.identity?.token ?? '';
+      const [header, payload, signature] = token.split('.');
+      const values: Record<string, string | undefined> = { header, payload, signature, token, plain: 'plain note' };
+      const line = Object.hasOwn(values, part) ? values[part] : undefined;
+      if (!line) return ctx.reject('VALIDATION', 'Unknown part');
+      sharedNote.line = line;
+      sharedNote.version += 1;
+      return ctx.update({ line });
+    }),
+  },
+  view: ({ state, events }) => (
+    <View title="Shared note" dataClass="internal">
+      <Text id="line" bind={state.line} />
+      <Stack as="form">
+        <Field for={events.save.inputs.part} label="Part" />
+        <Action id="save" event={events.save} status="result">Save</Action>
         <Status id="result" />
       </Stack>
     </View>
@@ -343,6 +388,8 @@ let baseConfig;
 let jwks;
 let backend;
 let echoManifest;
+let sharedManifest;
+let sharedNote;
 let origin;
 const env = {};
 const hosts = [];
@@ -365,7 +412,10 @@ before(async () => {
   const identityTs = `identity: { mode: 'gateway-jwt', issuer: '${ISS}', audience: 'account', authorizedParty: 'luxel-pilot', jwksUrl: 'http://127.0.0.1:9/jwks' },`;
   writeFileSync(configTs, readFileSync(configTs, 'utf8').replace("  home: '/dom/contacts',", `  home: '/dom/contacts',\n  ${identityTs}`));
   writeFileSync(join(app, 'server', 'bindings.mjs'), BINDINGS);
+  const sharedFile = join(app, 'server', 'shared-note.mjs');
+  writeFileSync(sharedFile, "export const sharedNote = { line: 'initial note', version: 1 };\n");
   writeFileSync(join(app, 'src', 'screens', 'echo.screen.tsx'), ECHO);
+  writeFileSync(join(app, 'src', 'screens', 'shared.screen.tsx'), SHARED);
   const run = spawnSync(process.execPath, [CLI, 'build'], { cwd: app, encoding: 'utf8' });
   if (run.status !== 0) {
     buildFailure = `${run.stdout}\n${run.stderr}`;
@@ -373,6 +423,8 @@ before(async () => {
   }
   baseConfig = JSON.parse(readFileSync(join(app, 'luxel.config.json'), 'utf8'));
   echoManifest = JSON.parse(readFileSync(join(app, baseConfig.views.echo.manifest), 'utf8'));
+  sharedManifest = JSON.parse(readFileSync(join(app, baseConfig.views.shared.manifest), 'utf8'));
+  ({ sharedNote } = await import(pathToFileURL(sharedFile).href));
   process.stdout.write = capture('out');
   process.stderr.write = capture('err');
   const file = join(app, 'luxel.config.main.json');
@@ -442,4 +494,88 @@ test('S1m blocker 1 (host): an event result holding the token is not stored, so 
   // Control: the session is still served with the renewed token (the plain page).
   const after2 = await send(origin, '/_luxel/view/echo', { headers: { ...api(origin), Authorization: `Bearer ${renewed}`, Cookie: cookie } });
   assert.equal(after2.status, 200, 'control: the renewed token keeps the session');
+});
+
+async function noteSession(sub) {
+  assert.equal(buildFailure, null, buildFailure ?? '');
+  const jwt = token(sub);
+  const auth = { Authorization: `Bearer ${jwt}` };
+  const page = await send(origin, '/dom/echo', { headers: { ...nav, ...auth } });
+  assert.equal(page.status, 200, 'control: an ordinary page opens the session');
+  const cookie = sessionCookieOf(page);
+  assert.ok(cookie);
+  return { jwt, headers: { ...auth, Cookie: cookie } };
+}
+
+const noteState = ({ headers }) => send(origin, '/_luxel/view/shared', { headers: { ...api(origin), ...headers } });
+const notePage = ({ headers }) => send(origin, '/dom/shared', { headers: { ...nav, ...headers } });
+
+async function saveNote(session, part) {
+  const state = await noteState(session);
+  assert.equal(state.status, 200);
+  const { stateVersion, viewToken } = JSON.parse(state.text);
+  const body = encodeEventRequest(sharedManifest, { event: 'save', eventId: randomUUID(), stateVersion, payload: { part } });
+  return send(origin, '/_luxel/event', {
+    method: 'POST',
+    body,
+    headers: { ...api(origin), ...session.headers, 'Content-Type': 'application/json', 'X-CSRF-Token': state.headers['x-luxel-csrf'], Avt: viewToken },
+  });
+}
+
+test('H1 (host): public JWT segments commit through events and appear in another subject’s state and page', async (t) => {
+  const alice = await noteSession('h1-alice');
+  const bob = await noteSession('h1-bob');
+  const [header, payload] = alice.jwt.split('.');
+  const [bobHeader, bobPayload] = bob.jwt.split('.');
+  assert.equal(header, bobHeader);
+  assert.notEqual(payload, bobPayload);
+
+  const control = await saveNote(alice, 'plain');
+  assert.equal(control.status, 200, 'control: a plain write succeeds');
+  assert.equal(sharedNote.line, 'plain note');
+  for (const [part, expected] of [['header', header], ['payload', payload]]) {
+    await t.test(part, async () => {
+      const answer = await saveNote(alice, part);
+      assert.equal(answer.status, 200, answer.text);
+      assert.ok(answer.text.includes(expected), 'the event result contains the stored segment');
+      assert.equal(sharedNote.line, expected, 'the write committed');
+      for (const read of [noteState, notePage]) {
+        const response = await read(bob);
+        assert.equal(response.status, 200, read.name);
+        assert.ok(response.text.includes(expected), `${read.name} shows the shared value`);
+      }
+    });
+  }
+});
+
+test('H1 (host): events returning the requester’s token or signature answer 500 and roll back the shared write', async (t) => {
+  const alice = await noteSession('h1-writer');
+  assert.equal((await saveNote(alice, 'plain')).status, 200, 'control: a plain write succeeds');
+  assert.equal(sharedNote.line, 'plain note');
+  for (const part of ['token', 'signature']) {
+    await t.test(part, async () => {
+      const before = { ...sharedNote };
+      const answer = await saveNote(alice, part);
+      assert.equal(answer.status, 500);
+      assertNoToken(part, answer.text);
+      assert.deepEqual(sharedNote, before, 'no new value or version in the store');
+    });
+  }
+});
+
+test('H1 (host): state and page refuse the requester’s own token and signature', async (t) => {
+  const plain = await noteSession('h1-plain');
+  for (const read of [noteState, notePage]) {
+    assert.equal((await read(plain)).status, 200, `control: ${read.name} serves ordinary data`);
+  }
+  for (const part of ['token', 'signature']) {
+    await t.test(part, async () => {
+      const reader = await noteSession(`h1-read-${part}`);
+      for (const read of [noteState, notePage]) {
+        const response = await read(reader);
+        assert.equal(response.status, 500, read.name);
+        assertNoToken(read.name, response.text);
+      }
+    });
+  }
 });

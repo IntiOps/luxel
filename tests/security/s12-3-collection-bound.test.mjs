@@ -356,12 +356,12 @@ const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', '
 const extra: string[] = [];
 const months = () => [...extra.map((id) => ({ id, month: 'Extra', total: '0.00' })), ...NAMES.slice(0, Number(process.env['YEAR_SCREEN_MONTHS'] ?? 12)).map((month, i) => ({ id: \`m\${i}\`, month, total: '0.00' }))];
 const s = screen({ state: { months: collection({ key: 'id', fields: { month: text(), total: text() }, page: false, maxItems: 12 }) } });
-export default s.define({
+export default s.define({ subject: 'none',
   lockScope: 'view',
   load: s.load(anyone(), async (ctx) => ctx.snapshot(1, { months: months() })),
   events: {
     refresh: s.event({ policy: anyone({ effect: 'read' }) }, async (_input, ctx) => ctx.update({ months: months() })),
-    add: s.event({ policy: anyone() }, async (_input, ctx) => {
+    add: s.event({ target: 'own', policy: anyone() }, async (_input, ctx) => {
       const id = \`x\${extra.length}\`;
       extra.push(id);
       return ctx.insert(ctx.state.months, id, { month: 'Extra', total: '0.00' }, '');

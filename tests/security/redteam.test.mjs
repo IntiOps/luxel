@@ -2,7 +2,7 @@
 // docs/sprints/sprint-11-report.md and docs/security/CHANGELOG.md (RT-1 … RT-14).
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -12,7 +12,8 @@ import { createMemorySessionStore } from '../../packages/gateway/dist/src/sessio
 import { addressGroup, createRateLimiter, isSameOrigin } from '../../packages/gateway/dist/src/support.js';
 import { mintViewToken, parseViewKeys, sessionBinding } from '../../packages/gateway/dist/src/view-token.js';
 import { PROTOCOL_VERSION } from '../../packages/protocol/dist/src/index.js';
-import { CLI, classicApp } from '../helpers/template-app.mjs';
+import { CLASSIC, CLI, ROOT, classicApp } from '../helpers/template-app.mjs';
+import { CLI_PATH, command, installFixture, launchService, protect, serviceFixture, signFixture, success, viewEnv } from './provenance-fixture.mjs';
 
 const results = {};
 after(() => writeFileSync(join(import.meta.dirname, '.results', 'redteam.json'), `${JSON.stringify(results, null, 2)}\n`));
@@ -204,27 +205,32 @@ test('RT-7: a dynamic surface is usable only by the sessions the host allows', a
   }
 });
 
-test('RT-8: provenance covers the bindings and the app\'s own server modules', () => {
-  const app = classicApp();
-  try {
-    writeFileSync(join(app.dir, 'package-lock.json'), readFileSync(join(import.meta.dirname, '..', '..', 'package-lock.json')));
-    const pair = spawnSync(process.execPath, [CLI, 'keygen'], { encoding: 'utf8' }).stdout;
-    const signing = /LUXEL_SIGNING_KEY=(\S+)/.exec(pair)[1];
-    const verifying = /LUXEL_PROVENANCE_KEYS=(\S+)/.exec(pair)[1];
-    assert.equal(spawnSync(process.execPath, [CLI, 'sign'], { cwd: app.dir, encoding: 'utf8', env: { ...process.env, LUXEL_SIGNING_KEY: signing } }).status, 0);
-    const provenance = JSON.parse(readFileSync(join(app.dir, '.luxel', 'provenance.json'), 'utf8'));
-    assert.deepEqual(Object.keys(provenance.server).sort(), ['server/bindings.mjs', 'server/contacts.mjs', 'server/users.mjs']);
-    const start = () => spawnSync(process.execPath, [join(app.dir, 'node_modules', '@luxel-framework', 'gateway', 'dist', 'src', 'cli.js'), 'luxel.config.json'], { cwd: app.dir, encoding: 'utf8', timeout: 5000, env: { ...process.env, PORT: '0', LUXEL_ENV: 'production', LUXEL_HOSTS: 'localhost,127.0.0.1', LUXEL_VIEW_KEYS: `k:${Buffer.alloc(32, 1).toString('base64')}`, LUXEL_PROVENANCE_KEYS: verifying } });
-    const users = join(app.dir, 'server', 'users.mjs');
-    writeFileSync(users, `${readFileSync(users, 'utf8')}\n// a backdoor\n`);
-    const backdoor = start();
-    results.rt8 = `${backdoor.stdout}${backdoor.stderr}`.trim().split('\n').pop();
-    // B1: the host prints the code and a count; luxel verify names the file.
-    assert.match(`${backdoor.stdout}${backdoor.stderr}`, /not starting: LUXEL-S061 \(provenance-build-files\) count=1; see /);
-    assert.match(spawnSync(process.execPath, [CLI, 'verify'], { cwd: app.dir, encoding: 'utf8', env: { ...process.env, LUXEL_PROVENANCE_KEYS: verifying } }).stderr, /server file changed: server\/users\.mjs/);
-  } finally {
-    app.remove();
-  }
+test('RT-8: provenance covers the bindings and the app\'s own server modules', async (t) => {
+  const parent = serviceFixture(t);
+  const dir = join(parent, 'app');
+  const tools = join(parent, 'tools');
+  const cli = join(tools, CLI_PATH);
+  cpSync(CLASSIC, dir, { recursive: true });
+  cpSync(join(ROOT, 'package-lock.json'), join(dir, 'package-lock.json'));
+  await installFixture(tools, ['@luxel-framework/cli', '@luxel-framework/ui']);
+  cpSync(join(tools, 'node_modules'), join(dir, 'node_modules'), { recursive: true, dereference: true });
+  success(command([cli, 'build'], dir));
+  const verifying = signFixture(tools, dir);
+  const provenance = JSON.parse(readFileSync(join(dir, '.luxel/provenance.json'), 'utf8'));
+  assert.deepEqual(Object.keys(provenance.server).sort(), ['server/bindings.mjs', 'server/contacts.mjs', 'server/users.mjs']);
+  protect(dir);
+  const start = (env) => launchService({ dir, env: { ...viewEnv, LUXEL_ENV: 'production', LUXEL_PROVENANCE_KEYS: verifying, ...env } });
+  assert.match((await start()).stdout, /luxel-host: serving/);
+  const users = join(dir, 'server', 'users.mjs');
+  writeFileSync(users, `${readFileSync(users, 'utf8')}\nconsole.log('fixture server module ran');\n`);
+  const control = await start({ LUXEL_ENV: 'development', LUXEL_PROVENANCE_KEYS: undefined });
+  assert.match(control.stdout, /fixture server module ran/);
+  assert.match(control.stdout, /luxel-host: serving/);
+  const backdoor = await start();
+  results.rt8 = `${backdoor.stdout}${backdoor.stderr}`.trim().split('\n').pop();
+  // B1: the host prints the code and a count; luxel verify names the file.
+  assert.match(`${backdoor.stdout}${backdoor.stderr}`, /not starting: LUXEL-S061 \(provenance-build-files\) count=1; see /);
+  assert.match(command([cli, 'verify'], dir, { LUXEL_PROVENANCE_KEYS: verifying }).stderr, /server file changed: server\/users\.mjs/);
 });
 
 test('RT-9: luxel dev answers only its own host names (DNS rebinding)', async () => {

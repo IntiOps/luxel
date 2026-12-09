@@ -5,10 +5,10 @@ its view.
 
 ## Install
 
-Use the npm `beta` dist-tag to create an app with the current prerelease, `0.2.0-beta.2`.
+Create an app with the current release, `0.2.0`.
 
 ```sh
-npm create luxel@beta my-app
+npm create luxel@latest my-app
 cd my-app
 npm install
 npm run dev

@@ -28,24 +28,28 @@ export default function GuideSessions2() {
         <Text id="t-6" as="p" className="code">{"import { createPgReplayGuard } from '@luxel-framework/postgres';\nexport const replayGuard = createPgReplayGuard({ pool });"}</Text>
         <Text id="t-7" as="p">{"It keeps one row per nonce hash until the token expires, claimed with one atomic statement."}</Text>
         <Text id="t-8" as="h2" className="h2">{"Several nodes"}</Text>
-        <Text id="t-9" as="p">{"With LUXEL_ENV=production and LUXEL_NODES above 1, the host refuses to start unless:"}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-10" as="li">{"sessionStore is shared (PostgreSQL or delegated);"}</Text>
-          <Text id="t-11" as="li">{"rateLimiter is shared;"}</Text>
-          <Text id="t-12" as="li">{"with a static view: replayGuard and publicRateLimiter are shared too."}</Text>
-        </Stack>
-        <Text id="t-13" as="p">{"The template's bindings carry the multi-node setup as comments:"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-14" as="span">{"import pg from 'pg';\nimport { createPgRateLimiter, createPgReplayGuard, createPgSessionStore } from '@luxel-framework/postgres';\nconst pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });\n"}</Text>
-          <Text id="t-15" as="span">{"export const sessionStore = createPgSessionStore({ pool });\nexport const rateLimiter = createPgRateLimiter({ pool, capacity: 30, refillPerSecond: 10 });\n"}</Text>
-          <Text id="t-16" as="span">{"export const publicRateLimiter = createPgRateLimiter({ pool, capacity: 10, refillPerSecond: 1 / 6, table: 'luxel_login_bucket' });\nexport const replayGuard = createPgReplayGuard({ pool });"}</Text>
-        </Stack>
-        <Text id="t-17" as="p">{"No sticky sessions are needed with a shared store: any node serves any request. Your eventStore must be shared too (your database), so idempotency holds across nodes. See Production."}</Text>
-        <Text id="t-18" as="h2" className="h3">{"Normalized inputs (Sprint 12)"}</Text>
         <Stack as="p">
-          <Text id="t-19" as="span">{"views.‹id>.normalize maps input names to \"NFKC\", \"NFC\" or \"none\". The gateway removes zero-width characters (U+200B–U+200D, U+2060, U+FEFF) and control characters other than tab and line breaks, then applies the Unicode normal form, before "}</Text>
-          <Text id="t-20" as="span">{"the sign-in limits and before your handler sees the value. NFKC also folds compatibility forms (full-width letters and other look-alikes), so ｖｉｃｔｉｍ and vic\\u200Btim are the account victim. A view's identity input is NFKC by default; write "}</Text>
-          <Text id="t-21" as="span">{"normalize: { username: \"none\" } to keep it as typed. Use it for names people compare by eye (a payee, a reference); a free-text note is better left as written."}</Text>
+          <Text id="t-9" as="span">{"With LUXEL_ENV=production and LUXEL_NODES above 1, required bindings must declare shared: true. Share sessionStore, rateLimiter and revocations, plus loadRateLimiter if you supply it. Static views use a shared replayGuard. Static views and "}</Text>
+          <Text id="t-10" as="span">{"public sign-in views that name an identity use a shared publicRateLimiter. Use shared anonymousRateLimiter and sessionStartLimiter for public non-static views and public dynamic surfaces, or when supplying either binding. Production"}</Text>
+        </Stack>
+        <Text id="t-11" as="p">{"The template's bindings carry the multi-node setup as comments:"}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-12" as="span">{"import pg from 'pg';\nimport { createPgRateLimiter, createPgReplayGuard, createPgRevocationList, createPgSessionStore } from '@luxel-framework/postgres';\nconst pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });\n"}</Text>
+          <Text id="t-13" as="span">{"export const sessionStore = createPgSessionStore({ pool });\nexport const rateLimiter = createPgRateLimiter({ pool, capacity: 30, refillPerSecond: 10 });\n"}</Text>
+          <Text id="t-14" as="span">{"export const publicRateLimiter = createPgRateLimiter({ pool, capacity: 10, refillPerSecond: 1 / 6, table: 'luxel_login_bucket' });\n"}</Text>
+          <Text id="t-15" as="span">{"export const anonymousRateLimiter = createPgRateLimiter({ pool, capacity: 30, refillPerSecond: 1, table: 'luxel_anonymous_bucket' });\n"}</Text>
+          <Text id="t-16" as="span">{"export const sessionStartLimiter = createPgRateLimiter({ pool, capacity: 600, refillPerSecond: 10, table: 'luxel_session_start_bucket' });\nexport const replayGuard = createPgReplayGuard({ pool });\n"}</Text>
+          <Text id="t-17" as="span">{"export const revocations = createPgRevocationList({ pool });"}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-18" as="span">{"Any node can serve a session through the shared session store. Use a shared surface store if your app serves dynamic surfaces. Replace the starter's in-memory event store with one backed by the same database on every node so idempotency "}</Text>
+          <Text id="t-19" as="span">{"holds across nodes. The event store contract"}</Text>
+        </Stack>
+        <Text id="t-20" as="h2" className="h3">{"Normalized inputs (Sprint 12)"}</Text>
+        <Stack as="p">
+          <Text id="t-21" as="span">{"views.‹id>.normalize maps input names to \"NFKC\", \"NFC\" or \"none\". The gateway removes zero-width characters (U+200B–U+200D, U+2060, U+FEFF) and control characters other than tab and line breaks, then applies the Unicode normal form, before "}</Text>
+          <Text id="t-22" as="span">{"the sign-in limits and before your handler sees the value. NFKC also folds compatibility forms (full-width letters and other look-alikes), so ｖｉｃｔｉｍ and vic\\u200Btim are the account victim. A view's identity input is NFKC by default; write "}</Text>
+          <Text id="t-23" as="span">{"normalize: { username: \"none\" } to keep it as typed. Use it for names people compare by eye (a payee, a reference); a free-text note is better left as written."}</Text>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-sessions" className="nav-link">{"Previous: Sessions"}</Link>

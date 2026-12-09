@@ -37,12 +37,14 @@ export async function waitHealthy(origin, { tries = 200, init } = {}) {
  * `onLine`: each line the node prints (its access log when LUXEL_ACCESS_LOG=1).
  */
 /** `config`: the host configuration to serve, relative to examples/ (default: the lab's). */
-export function startNode({ port, env, cpus, onLine, config }) {
-  const host = config ? [HOST_ARGS[0], config] : HOST_ARGS;
+export function startNode({ port, env, cpus, onLine, config, deployment }) {
+  const host = deployment?.args ?? (config ? [HOST_ARGS[0], config] : HOST_ARGS);
   const args = hasTaskset && cpus ? ['-c', cpus, process.execPath, ...host] : host;
   const child = spawn(hasTaskset && cpus ? 'taskset' : process.execPath, args, {
-    cwd: EXAMPLES,
-    env: { ...process.env, ...env, PORT: String(port) },
+    cwd: deployment?.dir ?? EXAMPLES,
+    uid: deployment?.uid,
+    gid: deployment?.gid,
+    env: { ...(deployment?.env ?? process.env), ...env, PORT: String(port) },
     stdio: ['ignore', onLine ? 'pipe' : 'ignore', 'inherit'],
   });
   if (onLine) {
@@ -114,7 +116,7 @@ export function startCaddy({ listen, nodePorts, tls = false, protocols = 'h1 h2'
  * Returns { origin, nodes: [{ port, child, requests }], restart(i, env), kill(i), stop() }.
  * `requests` counts the requests each node served (its access log), to show the spread.
  */
-export async function startCluster({ listen, env, nodes = 3, tls = false, nodePortBase = listen + 10_000, cpuSets = ['0-15', '16-31', '32-47'], config }) {
+export async function startCluster({ listen, env, nodes = 3, tls = false, nodePortBase = listen + 10_000, cpuSets = ['0-15', '16-31', '32-47'], config, deployment }) {
   // Sprint 9: the rate limit is shared too (ADR-040), and the nodes are declared (production checks).
   // A graceful stop keeps serving 1 s with /healthz at 503: Caddy's health check (every 250 ms) takes
   // the node out first (Sprint 9, H-RESTART).
@@ -122,7 +124,7 @@ export async function startCluster({ listen, env, nodes = 3, tls = false, nodePo
   const list = [];
   const launch = (i, extra = {}) => {
     const node = list[i] ?? { port: nodePortBase + i * 1000, requests: 0 };
-    node.child = startNode({ port: node.port, config, env: { ...clusterEnv, ...extra }, cpus: cpuSets[i % cpuSets.length], onLine: (line) => {
+    node.child = startNode({ port: node.port, config, deployment, env: { ...clusterEnv, ...extra }, cpus: cpuSets[i % cpuSets.length], onLine: (line) => {
         if (line.includes('"msg":"luxel.access"')) node.requests += 1;
       },
     });

@@ -169,7 +169,7 @@ export default function GuideSessions() {
               <Text id="t-90" as="span">{"Its load has no session (Sprint 11). A static view's defineLoad gets a context without session: no user, no roles, no scopes. Reading them fails the build (LUXEL-E056, also in luxel check), and at run time ctx.session throws, so the host "}</Text>
               <Text id="t-91" as="span">{"does not start. Show only what is the same for everyone."}</Text>
             </Stack>
-            <Text id="t-92" as="li">{"A static page is part of the build. luxel sign fills it and records its hash. If its load returns something else at start-up (the time, a database row, an edited module), a production host refuses to start."}</Text>
+            <Text id="t-92" as="li">{"A static page is part of the build. luxel sign --prepare fills it and records its hash. If its load returns something else at start-up (the time, a database row, an edited module), a production host refuses to start."}</Text>
           </Stack>
           <Text id="t-93" as="h2" className="h3">{"Browsers"}</Text>
           <Stack as="p">
@@ -260,7 +260,7 @@ export default function GuideSessions() {
               </Stack>
               <Stack as="tr">
                 <Text id="t-140" as="td">{"publicRateLimiter"}</Text>
-                <Text id="t-141" as="td">{"Sign-in through public views, per address and per account"}</Text>
+                <Text id="t-141" as="td">{"Static events per address and sign-in attempts per account on static and non-static public views"}</Text>
                 <Text id="t-142" as="td">{"Memory: 10 attempts, then one every 6 s"}</Text>
               </Stack>
               <Stack as="tr">
@@ -280,36 +280,41 @@ export default function GuideSessions() {
               </Stack>
             </Stack>
           </Stack>
-          <Text id="t-152" as="p">{"The memory session store keeps anonymous sessions under their own cap (maxAnonymousSessions, half of maxSessions by default); they only evict each other, never a signed-in session (RT-2)."}</Text>
-          <Text id="t-153" as="p">{"With several nodes, an in-memory limiter multiplies the limit by the number of nodes. Use the shared PostgreSQL limiter, which takes each token with one atomic statement:"}</Text>
+          <Stack as="p">
+            <Text id="t-152" as="span">{"Warning: static views do not have a per-view limit yet (row C23, moved after 0.2.0 stable by criteria note 9). publicRateLimiter is shared by sign-in and static views' events, so loosening it for a busy static view also loosens sign-in "}</Text>
+            <Text id="t-153" as="span">{"throttling for every account. Keep its sign-in settings and put a separate limit for the busy view in the reverse proxy instead."}</Text>
+          </Stack>
+          <Text id="t-154" as="p">{"The memory session store keeps anonymous sessions under their own cap (maxAnonymousSessions, half of maxSessions by default); they only evict each other, never a signed-in session (RT-2)."}</Text>
+          <Text id="t-155" as="p">{"With several nodes, an in-memory limiter multiplies the limit by the number of nodes. Use the shared PostgreSQL limiter, which takes each token with one atomic statement:"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-154" as="span">{"import { createPgRateLimiter } from '@luxel-framework/postgres';\n\nexport const rateLimiter = createPgRateLimiter({ pool, capacity: 30, refillPerSecond: 10 });\n"}</Text>
-            <Text id="t-155" as="span">{"export const publicRateLimiter = createPgRateLimiter({ pool, capacity: 10, refillPerSecond: 1 / 6, table: 'luxel_login_bucket' });"}</Text>
+            <Text id="t-156" as="span">{"import { createPgRateLimiter } from '@luxel-framework/postgres';\n\nexport const rateLimiter = createPgRateLimiter({ pool, capacity: 30, refillPerSecond: 10 });\n"}</Text>
+            <Text id="t-157" as="span">{"export const publicRateLimiter = createPgRateLimiter({ pool, capacity: 10, refillPerSecond: 1 / 6, table: 'luxel_login_bucket' });"}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-156" as="span">{"A request without a session (none, expired or invalid) spends one token of its client address's rateLimiter bucket, a:‹address>, before it gets any answer on these routes: the state load (/_luxel/view/…), the event and sign-out routes, any "}</Text>
-            <Text id="t-157" as="span">{"other /_luxel/ address, pages (the redirect to the sign-in page included), a page address with another method (405), and a dynamic surface's page and both manifest routes (in memory and from the shared store). These share that one budget, "}</Text>
-            <Text id="t-158" as="span">{"so a burst from one address gets 429 with Retry-After whatever it asks for (Sprint 13.5, A8)."}</Text>
+            <Text id="t-158" as="span">{"A request without a session (none, expired or invalid) spends one token of its client address's rateLimiter bucket, a:‹address>, before it gets any answer on these routes: the state load (/_luxel/view/…), the event and sign-out routes, any "}</Text>
+            <Text id="t-159" as="span">{"other /_luxel/ address, pages (the redirect to the sign-in page included), a page address with another method (405), and a dynamic surface's page and both manifest routes (in memory and from the shared store). These share that one budget, "}</Text>
+            <Text id="t-160" as="span">{"so a burst from one address gets 429 with Retry-After whatever it asks for (Sprint 13.5, A8)."}</Text>
           </Stack>
           <Stack as="ul" className="list">
-            <Text id="t-159" as="li">{"A route redirect (an id address's 302, a trailing slash's 308) spends from a bucket of its own per address, r:‹address> (the same size), not from a:‹address>."}</Text>
-            <Text id="t-160" as="li">{"An address that is no route (404) is not limited."}</Text>
+            <Text id="t-161" as="li">{"A route redirect (an id address's 302, a trailing slash's 308) spends from a bucket of its own per address, r:‹address> (the same size), not from a:‹address>."}</Text>
+            <Text id="t-162" as="li">{"An address that is no route (404) is not limited."}</Text>
             <Stack as="li">
-              <Text id="t-161" as="span">{"A request that carries no Cookie header takes its address token before the session lookup, so once the budget is spent it causes no lookup at all. A request with a cookie is looked up first (its bucket is its session's); when no session "}</Text>
-              <Text id="t-162" as="span">{"matches, it then spends the address token: a cookie that matches no session still costs one lookup per request."}</Text>
+              <Text id="t-163" as="span">{"A request that carries no Cookie header takes its address token before the session lookup, so once the budget is spent it causes no lookup at all. A request with a cookie is looked up first (its bucket is its session's); when no session "}</Text>
+              <Text id="t-164" as="span">{"matches, it then spends the address token: a cookie that matches no session still costs one lookup per request."}</Text>
             </Stack>
-            <Text id="t-163" as="li">{"A malformed event (another method, a query string) or a sign-out with another method is refused without a lookup."}</Text>
-            <Text id="t-164" as="li">{"A limiter or session resolver that fails (it throws or rejects) gets 500."}</Text>
+            <Text id="t-165" as="li">{"A malformed event (another method, a query string) or a sign-out with another method is refused without a lookup."}</Text>
+            <Text id="t-166" as="li">{"A limiter or session resolver that fails (it throws or rejects) gets 500."}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-165" as="span">{"Not limited: public files (hashed, immutable), /healthz, /favicon.ico, an address that is no route (404), and the 421 / 503 a host answers for a name it does not serve or a revoked build. The default memory limiters keep at most "}</Text>
-            <Text id="t-166" as="span">{"DEFAULT_LIMITER_KEYS (100 000) buckets each (the least recently used goes first); the PostgreSQL limiter removes idle rows but has no such bound."}</Text>
+            <Text id="t-167" as="span">{"The host refuses cross-site embeds and marked prefetches before charging any rate limit. The built-in /favicon.ico fallback goes through this check and uses no rate-limit budget. Public files (hashed, immutable), /healthz, an address that "}</Text>
+            <Text id="t-168" as="span">{"is no route (404), and the 421 / 503 a host answers for a name it does not serve or a revoked build also use no rate-limit budget. The default memory limiters keep at most DEFAULT_LIMITER_KEYS (100 000) buckets each (the least recently used "}</Text>
+            <Text id="t-169" as="span">{"goes first). The PostgreSQL limiter removes idle rows but has no such bound."}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-167" as="span">{"Behind a proxy, every request comes from the proxy's address, so every client shares one address bucket: every client without a session then shares one budget (30, then 10 a second by default), and a burst from one of them gets 429 for all "}</Text>
-            <Text id="t-168" as="span">{"of them. Set LUXEL_TRUST_PROXY to your proxy's address or CIDR (several, separated by commas, behind several proxies). For a request from a listed peer the host reads X-Forwarded-For from the right, skips the listed proxies and takes the "}</Text>
-            <Text id="t-169" as="span">{"first address that is not one. A request from any other peer keeps its socket address: a client that reaches the host directly cannot choose its address with a forged header. There is no trust-all value: 1, a CIDR wider than /8 (IPv4) or "}</Text>
-            <Text id="t-170" as="span">{"/16 (IPv6) or entries that together cover more than a /6 (IPv4) or /14 (IPv6) refuses to start."}</Text>
+            <Text id="t-170" as="span">{"Behind a proxy, every request comes from the proxy's address, so every client shares one address bucket: every client without a session then shares one budget (30, then 10 a second by default), and a burst from one of them gets 429 for all "}</Text>
+            <Text id="t-171" as="span">{"of them. Set LUXEL_TRUST_PROXY to your proxy's address or CIDR (several, separated by commas, behind several proxies). For a request from a listed peer the host reads X-Forwarded-For from the right, skips the listed proxies and takes the "}</Text>
+            <Text id="t-172" as="span">{"first address that is not one. A request from any other peer keeps its socket address: a client that reaches the host directly cannot choose its address with a forged header. There is no trust-all value: 1, a CIDR wider than /8 (IPv4) or "}</Text>
+            <Text id="t-173" as="span">{"/16 (IPv6) or entries that together cover more than a /6 (IPv4) or /14 (IPv6) refuses to start."}</Text>
           </Stack>
         </Stack>
         <Stack as="div" className="part-links">

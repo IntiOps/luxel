@@ -306,6 +306,7 @@ export interface EventResponse {
 
 export type ErrorCode =
   | 'STATE_CONFLICT'
+  | 'STALE_VIEW'
   | 'TOKEN_EXPIRED'
   | 'TOKEN_INVALID'
   | 'INCOMPATIBLE'

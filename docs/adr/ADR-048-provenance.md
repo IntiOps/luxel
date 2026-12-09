@@ -68,3 +68,12 @@ built is what is delivered" in this sprint.
   every own module they import, found through the bundler's metafile) in the manifest's `server`
   field, and luxel-host refuses to start when one differs, is missing or was added. Dependencies in
   `node_modules` are covered by the SBOM, not by file hashes.
+
+## 2026-12-07 — Whole-tree startup benchmark
+
+`examples/bench/provenance-cost.mjs` now signs a standalone copy of the Luxel lab with its installed
+production dependencies. It times startup through the serving announcement with and without the
+v3 checks. The in-process timings cover the signed tree and served bytes, and `build.files` counts
+all hashed files in the release.
+
+**Effect on the other implementations** — None. The benchmark measures Luxel only.

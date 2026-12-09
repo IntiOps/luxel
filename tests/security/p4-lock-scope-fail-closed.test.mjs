@@ -43,11 +43,11 @@ function concurrentStore() {
 function counterFactory(store, { locked = false, isStatic } = {}) {
   const data = { n: 0, version: 5, runs: 0 };
   const contract = {
-    counter: {
+    counter: { subject: 'none',
       zones: {},
       lockScope: 'user',
       events: {
-        'counter.bump': { fields: [], policy: { roles: ['user'] } },
+        'counter.bump': { fields: [], policy: { target: 'own', roles: ['user'] } },
         'counter.look': { fields: [], policy: { roles: ['user'], effect: 'read' } },
       },
     },

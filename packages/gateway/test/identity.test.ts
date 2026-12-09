@@ -3,12 +3,12 @@
 // over a memory session store, with tokens signed here and a key set served by a fake fetch.
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, type KeyObject, sign } from 'node:crypto';
-import type { IncomingMessage } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { test } from 'node:test';
 import { createGatewayIdentity, identityKey, parseIdentityConfig, readIdentityToken, untrustedIdentityHeaders } from '../src/identity.js';
 import type { SessionOpen } from '../src/session-open.js';
 import { createMemorySessionStore, type ResolveOptions, type SessionPrincipal, type SessionStore, SESSION_COOKIE } from '../src/session-store.js';
-import { createRateLimiter } from '../src/support.js';
+import { createRateLimiter, holdsProtected, holdsRequestSecret, sendDynamic, withLogSecrets, withRequest } from '../src/support.js';
 
 const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const ec = generateKeyPairSync('ec', { namedCurve: 'P-256' });
@@ -159,6 +159,60 @@ test('gate: a valid token opens a session bound to its subject; the same subject
   assert.deepEqual(g.mapped, ['alice'], 'the mapping ran once, when the session was opened');
 });
 
+test('H1: verified JWTs screen dynamic responses for the token and signature while every segment remains protected', async (t) => {
+  const g = gateSetup();
+  const token = g.token('alice');
+  const [header, payload, signature] = token.split('.');
+  assert.ok(header && payload && signature);
+  const request = g.request({ authorization: `Bearer ${token}` });
+
+  // The gate also registers log protection for callers that manage their own request scope.
+  await withRequest(async () => {
+    assert.ok((await g.identity.gate(request, { establish: false })).ok, 'the JWT verified');
+    for (const [name, contentType] of [['state', 'application/json'], ['page', 'text/html']] as const) {
+      const send = (value: string, status: number) => {
+        const body = contentType === 'application/json' ? JSON.stringify({ value }) : `<p>${value}</p>`;
+        let written = 0;
+        let output = '';
+        const response = {
+          req: request,
+          writeHead(code: number) {
+            written = code;
+            return this;
+          },
+          end(data: Buffer) {
+            output = data.toString();
+          },
+        } as unknown as ServerResponse;
+        sendDynamic(response, 200, Buffer.from(body), contentType);
+        assert.equal(written, status);
+        if (status === 200) assert.equal(output, body);
+        else assert.ok(!output.includes(value), 'the refusal has no credential');
+      };
+      send('plain response', 200);
+      send(token, 500);
+      send(signature, 500);
+      for (const [segment, part] of [['header', header], ['payload', payload]] as const) {
+        await t.test(`${name}: ${segment} is allowed`, () => send(part, 200));
+      }
+    }
+    for (const part of [token, header, payload, signature]) assert.equal(holdsProtected(part), true);
+  });
+});
+
+test('H1: caller-supplied credentials retain default segment screening', () => {
+  const first = 'first-long-segment.second-long-segment';
+  const nested = 'another-long-segment';
+  withRequest(() => {
+    assert.equal(holdsRequestSecret('plain response'), false);
+    for (const part of first.split('.')) assert.equal(holdsRequestSecret(part), true);
+    withLogSecrets([`${nested}.short`], () => {
+      assert.equal(holdsRequestSecret(nested), true);
+      assert.equal(holdsRequestSecret('short'), false);
+    });
+  }, { credentials: [first] });
+});
+
 test('gate: no token closes a signed-in session (the request goes on without one); an anonymous session is kept', async () => {
   const g = gateSetup();
   const opened = await g.delivered(await g.identity.gate(g.request({ authorization: `Bearer ${g.token('alice')}` })));
@@ -303,7 +357,7 @@ test('review round 2: recheck reads the store after the token — a session clos
   assert.equal(await g.identity.live(g.request({ authorization: `Bearer ${g.token('alice')}` }), session), false, 'live() sees the closed session');
 });
 
-test('review round 4: live() verifies again against the key set held now — false once the token expires, after a failed fetch, once its key is retired, or for a visitor or a static form during an outage', async () => {
+test('review round 4: live() verifies again against the key set held now — false once the token expires, once its key is retired, or when no usable key set is held', async () => {
   const g = gateSetup();
   const token = g.token('bea');
   const req = g.request({ authorization: `Bearer ${token}` });
@@ -330,9 +384,9 @@ test('review round 4: live() verifies again against the key set held now — fal
   await r.identity.gate(r.request({ authorization: `Bearer ${unknownKid}` })); // a fetch that works: the new set
   assert.equal(await r.identity.live(rReq, rOpened.session), false, 'the signing key is retired: not live');
 
-  // A failed fetch: nothing is live, a visitor's session and a static form (no session) included.
+  // A failed refresh of an expired set: nothing is live, a visitor's session and a static form (no session) included.
   const h = gateSetup();
-  const hReq = h.request({ authorization: `Bearer ${h.token('dee')}` });
+  const hReq = h.request({ authorization: `Bearer ${h.token('dee', { exp: h.clock.now / 1000 + 900 })}` });
   const hOpened = await h.delivered(await h.identity.gate(hReq));
   assert.ok(hOpened.ok && hOpened.session);
   const visitor = await h.store.createAnonymous();
@@ -341,7 +395,7 @@ test('review round 4: live() verifies again against the key set held now — fal
   assert.equal(await h.identity.live(h.request({}), null), true, 'control: a static form without a token');
   assert.equal(await h.identity.live(hReq, null), true, 'control: a static form with a valid token');
   h.jwks.fail = true;
-  h.clock.now += 31_000;
+  h.clock.now += 600_001;
   const nobody = signJwt({ alg: 'RS256', kid: 'nobody' }, { iss: ISS, sub: 'dee', aud: 'account', azp: 'luxel-app', exp: h.clock.now / 1000 + 300 }, rsa.privateKey);
   assert.equal((await h.identity.gate(h.request({ authorization: `Bearer ${nobody}` }))).ok, false, 'a fetch fails');
   assert.equal(await h.identity.live(hReq, hOpened.session), false, 'signed in');
@@ -455,7 +509,7 @@ test('review round 5: a signing key retired by a successful refresh while the st
   }
 });
 
-test('review round 5: a fetch that fails while a refusal waits for the store: 503, and the session is not ended', async () => {
+test('review round 5: an expired set cannot be refreshed while a refusal waits for the store: 503, and the session is not ended', async () => {
   const g = gateSetup();
   const opened = await g.identity.gate(g.request({ authorization: `Bearer ${g.token('ivy')}` }));
   assert.ok(opened.ok && opened.session);
@@ -469,7 +523,7 @@ test('review round 5: a fetch that fails while a refusal waits for the store: 50
   const pending = g.identity.gate(g.request({ authorization: `Bearer ${badSignature}`, cookie }));
   await entered;
   g.jwks.fail = true;
-  g.clock.now += 31_000;
+  g.clock.now += 600_001;
   await g.identity.gate(g.request({ authorization: `Bearer ${signJwt({ alg: 'RS256', kid: 'rsa-9' }, { iss: ISS, sub: 'x', aud: 'account', azp: 'luxel-app', exp: g.clock.now / 1000 + 300 }, rsa.privateKey)}` }));
   held.release();
   assert.deepEqual(await pending, { ok: false, status: 503 });

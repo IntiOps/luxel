@@ -5,23 +5,31 @@
 //   - a revoked build stops accepting its view and form tokens on every node (shared list), and a
 //     node of another build refuses them too.
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { appendFileSync, copyFileSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { PROTOCOL_VERSION } from '@luxel-framework/protocol';
-import pg from '../../examples/node_modules/pg/lib/index.js';
 import { freePorts } from '../helpers/free-port.mjs';
-import { CLI, ROOT, classicApp } from '../helpers/template-app.mjs';
+import { CLASSIC, ROOT } from '../helpers/template-app.mjs';
+import { CLI_PATH, HOST_PATH, SIGUSR1, cleanEnv, command, copyDependencies, installFixture, launchService, protect, serviceFixture, spawnService } from './provenance-fixture.mjs';
 
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://luxel:luxel_local_dev@127.0.0.1:54329/luxel';
 const VIEW_KEYS = `p11:${Buffer.alloc(32, 11).toString('base64')}`;
 const PG = join(ROOT, 'examples', 'node_modules', 'pg', 'lib', 'index.js');
 const results = { cases: {} };
+const toolPackages = ['@luxel-framework/cli', '@luxel-framework/ui'];
 
-const cli = (dir, args, env = {}) => spawnSync(process.execPath, [CLI, ...args], { cwd: dir, encoding: 'utf8', env: { ...process.env, ...env } });
-const hostCli = (dir) => join(dir, 'node_modules', '@luxel-framework', 'gateway', 'dist', 'src', 'cli.js');
+let tools;
+const cli = (dir, args, env = {}) => command([join(tools, CLI_PATH), ...args], dir, env);
+const hostArgs = [...SIGUSR1, HOST_PATH, 'luxel.config.json'];
+const hostEnv = { ...cleanEnv, PORT: '0', LUXEL_ENV: 'production', LUXEL_HOSTS: 'localhost,127.0.0.1', LUXEL_VIEW_KEYS: VIEW_KEYS, LUXEL_GATEWAY_LOG: '0' };
+
+function prepare(dir, env) {
+  const prepared = cli(dir, ['sign', '--prepare'], env);
+  assert.equal(prepared.status, 0, prepared.stderr);
+}
 
 function keys() {
   const out = cli(ROOT, ['keygen', '--kid', `t${randomBytes(2).toString('hex')}`]).stdout;
@@ -29,14 +37,9 @@ function keys() {
 }
 
 /** Starts luxel-host in production and reports whether it started (it is stopped at once). */
-function startsInProduction(dir, env) {
-  const run = spawnSync(process.execPath, [hostCli(dir), 'luxel.config.json'], {
-    cwd: dir,
-    encoding: 'utf8',
-    timeout: 6_000,
-    env: { ...process.env, PORT: '0', LUXEL_ENV: 'production', LUXEL_HOSTS: 'localhost,127.0.0.1', LUXEL_VIEW_KEYS: VIEW_KEYS, LUXEL_GATEWAY_LOG: '0', ...env },
-  });
-  const out = `${run.stdout}${run.stderr}`;
+async function startsInProduction(dir, env) {
+  const { stdout, stderr } = await launchService({ dir, env: { ...hostEnv, ...env } });
+  const out = stdout + stderr;
   return { started: /luxel-host: serving/.test(out), out };
 }
 
@@ -45,9 +48,19 @@ function startsInProduction(dir, env) {
  * the events bundle does not inline (server/notice.mjs). Editing that module after signing changes
  * the static page and no build file.
  */
-function noticeApp({ shared = false } = {}) {
-  const app = classicApp({ build: false });
-  // The app's node_modules is the repository's: so is its lockfile (the SBOM is read from it).
+function noticeApp(t, { shared = false, starts = true } = {}) {
+  const dir = starts ? serviceFixture(t) : mkdtempSync(join(tmpdir(), 'luxel-provenance-signing-'));
+  const app = { dir, remove: () => rmSync(dir, { recursive: true, force: true }) };
+  t.after(app.remove);
+  cpSync(CLASSIC, dir, { recursive: true });
+  if (shared) {
+    const sources = [join(ROOT, 'examples/node_modules'), join(ROOT, 'node_modules')];
+    copyDependencies(dir, [...toolPackages, '@luxel-framework/postgres', 'pg'], sources);
+    const runtime = 'node_modules/@luxel-framework/runtime/dist';
+    cpSync(join(tools, runtime), join(dir, runtime), { recursive: true });
+  } else {
+    cpSync(join(tools, 'node_modules'), join(dir, 'node_modules'), { recursive: true, dereference: true });
+  }
   copyFileSync(join(ROOT, 'package-lock.json'), join(app.dir, 'package-lock.json'));
   const edit = (file, from, to) => {
     const path = join(app.dir, file);
@@ -65,9 +78,12 @@ function noticeApp({ shared = false } = {}) {
     const schema = `prov_${randomBytes(3).toString('hex')}`;
     appendFileSync(
       join(app.dir, 'server', 'bindings.mjs'),
-      `\nimport pg from ${JSON.stringify(PG)};\nimport { createPgRateLimiter, createPgReplayGuard, createPgRevocationList, createPgSessionStore as pgSessions } from '@luxel-framework/postgres';\nconst pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 4, options: '-c search_path=${schema}' });\nawait pool.query('CREATE SCHEMA IF NOT EXISTS ${schema}');\nexport const sharedSessionStore = pgSessions({ pool });\nexport const rateLimiter = createPgRateLimiter({ pool, capacity: 1000, refillPerSecond: 100 });\nexport const publicRateLimiter = createPgRateLimiter({ pool, capacity: 1000, refillPerSecond: 100, table: 'luxel_login_bucket' });\nexport const replayGuard = createPgReplayGuard({ pool });\nexport const revocations = createPgRevocationList({ pool });\n`,
+      `\nimport pg from 'pg';\nimport { createPgRateLimiter, createPgReplayGuard, createPgRevocationList, createPgSessionStore as pgSessions } from '@luxel-framework/postgres';\nconst pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 4, options: '-c search_path=${schema}' });\nawait pool.query('CREATE SCHEMA IF NOT EXISTS ${schema}');\nexport const sharedSessionStore = pgSessions({ pool });\nexport const rateLimiter = createPgRateLimiter({ pool, capacity: 1000, refillPerSecond: 100 });\nexport const publicRateLimiter = createPgRateLimiter({ pool, capacity: 1000, refillPerSecond: 100, table: 'luxel_login_bucket' });\nexport const replayGuard = createPgReplayGuard({ pool });\nexport const revocations = createPgRevocationList({ pool });\n`,
     );
     edit('server/bindings.mjs', 'export const sessionStore = createMemorySessionStore();', 'const memorySessions = createMemorySessionStore();\nexport { sharedSessionStore as sessionStore };');
+    // Test-only: this test sends only read events (the login read and contacts.page), so per-node claims cannot
+    // matter. A real deployment binds a PostgreSQL event store (ADR-070); without the flag the nodes refuse (S004).
+    edit('server/bindings.mjs', 'export const eventStore = createMemoryEventStore();', 'export const eventStore = { ...createMemoryEventStore(), shared: true };');
     // The production nodes below need the development user (the template has none in production).
     edit('server/users.mjs', "process.env.LUXEL_ENV === 'production' ? []", 'false ? []');
     app.schema = schema;
@@ -77,36 +93,35 @@ function noticeApp({ shared = false } = {}) {
   return app;
 }
 
-let signedApp;
 let pair;
-
-before(() => {
+before(async () => {
+  tools = mkdtempSync(join(tmpdir(), 'luxel-provenance-tools-'));
+  await installFixture(tools, toolPackages);
   pair = keys();
-  signedApp = noticeApp();
-  const signed = cli(signedApp.dir, ['sign'], { LUXEL_SIGNING_KEY: pair.signing });
-  assert.equal(signed.status, 0, signed.stderr);
-  signedApp.digest = /build digest ([0-9a-f]{64})/.exec(signed.stdout)[1];
 });
 
 after(() => {
-  signedApp?.remove();
+  if (tools) rmSync(tools, { recursive: true, force: true });
+  mkdirSync(join(import.meta.dirname, '.results'), { recursive: true });
   writeFileSync(join(import.meta.dirname, '.results', 'provenance.json'), `${JSON.stringify(results, null, 2)}\n`);
 });
 
-test('H-PROVENANCE: a signed build starts in production, and serves exactly the bytes its provenance names', async () => {
+test('H-PROVENANCE: a signed build starts in production, and serves exactly the bytes its provenance names', async (t) => {
+  const signedApp = noticeApp(t);
+  prepare(signedApp.dir);
+  const signed = cli(signedApp.dir, ['sign'], { LUXEL_SIGNING_KEY: pair.signing });
+  assert.equal(signed.status, 0, signed.stderr);
+  signedApp.digest = /build digest ([0-9a-f]{64})/.exec(signed.stdout)[1];
+  protect(signedApp.dir);
   const verified = cli(signedApp.dir, ['verify'], { LUXEL_PROVENANCE_KEYS: pair.provenance });
   assert.equal(verified.status, 0, verified.stderr);
   const provenance = JSON.parse(readFileSync(join(signedApp.dir, '.luxel', 'provenance.json'), 'utf8'));
-  assert.equal(provenance.format, 'luxel-provenance/1');
+  assert.equal(provenance.format, 'luxel-provenance/2');
   assert.ok(Object.keys(provenance.served).some((u) => u.startsWith('static:')), 'the static page is in the provenance');
   assert.ok(provenance.sbom.components.length > 0, 'the SBOM lists the dependencies');
   // A running host: every public file it serves hashes to the provenance's entry.
   const [port] = await freePorts(1);
-  const child = spawn(process.execPath, [hostCli(signedApp.dir), 'luxel.config.json'], {
-    cwd: signedApp.dir,
-    env: { ...process.env, PORT: String(port), LUXEL_ENV: 'production', LUXEL_HOSTS: 'localhost,127.0.0.1', LUXEL_VIEW_KEYS: VIEW_KEYS, LUXEL_PROVENANCE_KEYS: pair.provenance, LUXEL_GATEWAY_LOG: '0' },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
+  const child = spawnService(hostArgs, signedApp.dir, { ...hostEnv, PORT: String(port), LUXEL_PROVENANCE_KEYS: pair.provenance });
   try {
     const origin = `http://127.0.0.1:${port}`;
     for (let i = 0; i < 100; i += 1) {
@@ -131,7 +146,7 @@ test('H-PROVENANCE: a signed build starts in production, and serves exactly the 
   }
 });
 
-test('H-PROVENANCE: the host does not start with a changed, removed or added build file', () => {
+test('H-PROVENANCE: the host does not start with a changed, removed or added build file', async (t) => {
   const cases = {
     'an asset changed': (dir) => appendFileSync(join(dir, 'assets', readdirSync(join(dir, 'assets')).find((f) => f.endsWith('.css'))), '\n/* x */'),
     'a manifest removed': (dir) => rmSync(join(dir, 'manifests', readdirSync(join(dir, 'manifests'))[0])),
@@ -145,12 +160,14 @@ test('H-PROVENANCE: the host does not start with a changed, removed or added bui
     },
   };
   for (const [name, tamper] of Object.entries(cases)) {
-    const app = noticeApp();
+    const app = noticeApp(t);
     try {
+      prepare(app.dir);
       assert.equal(cli(app.dir, ['sign'], { LUXEL_SIGNING_KEY: pair.signing }).status, 0);
-      assert.equal(startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance }).started, true, `${name}: the untouched build starts`);
+      protect(app.dir);
+      assert.equal((await startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance })).started, true, `${name}: the untouched build starts`);
       tamper(app.dir);
-      const run = startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance });
+      const run = await startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance });
       results.cases[name] = run.out.trim().split('\n').pop();
       assert.equal(run.started, false, name);
       assert.match(run.out, /not starting: LUXEL-S061 \(provenance-build-files\) count=1; see /, name);
@@ -160,46 +177,51 @@ test('H-PROVENANCE: the host does not start with a changed, removed or added bui
   }
 });
 
-test('H-PROVENANCE: a static page that fills differently at start-up stops the host (no build file changed)', () => {
-  const app = noticeApp();
+test('H-PROVENANCE: a static page that fills differently at start-up stops the host (no build file changed)', async (t) => {
+  const app = noticeApp(t);
   try {
+    prepare(app.dir);
     assert.equal(cli(app.dir, ['sign'], { LUXEL_SIGNING_KEY: pair.signing }).status, 0);
-    const run = startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance, LUXEL_TEST_NOTICE: 'Changed after signing.' });
+    protect(app.dir);
+    const run = await startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance, LUXEL_TEST_NOTICE: 'Changed after signing.' });
     results.cases['static page changed'] = run.out.trim().split('\n').pop();
     assert.equal(run.started, false);
     assert.match(run.out, /not starting: LUXEL-S063 \(provenance-served-files\) count=1; see /);
-    assert.match(cli(app.dir, ['verify'], { LUXEL_PROVENANCE_KEYS: pair.provenance, LUXEL_TEST_NOTICE: 'Changed after signing.' }).stderr, /served file changed: static:dom\/login/);
+    assert.equal(cli(app.dir, ['verify'], { LUXEL_PROVENANCE_KEYS: pair.provenance, LUXEL_TEST_NOTICE: 'Changed after signing.' }).status, 0);
     assert.doesNotMatch(run.out, /build file/);
   } finally {
     app.remove();
   }
 });
 
-test('H-PROVENANCE: another key, an edited provenance, no provenance or no key → the host does not start', () => {
-  const app = noticeApp();
+test('H-PROVENANCE: another key, an edited provenance, no provenance or no key → the host does not start', async (t) => {
+  const app = noticeApp(t);
   try {
     // B1: the host prints LUXEL-S060; luxel verify names the reason.
     const S060 = /not starting: LUXEL-S060 \(provenance-signature\); see /;
     const verified = (keys) => cli(app.dir, ['verify'], { LUXEL_PROVENANCE_KEYS: keys }).stderr;
-    assert.match(startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance }).out, S060, 'unsigned');
+    protect(app.dir);
+    assert.match((await startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance })).out, S060, 'unsigned');
     assert.equal(verified(pair.provenance).includes('has no signed provenance'), true, 'unsigned');
+    prepare(app.dir);
     assert.equal(cli(app.dir, ['sign'], { LUXEL_SIGNING_KEY: pair.signing }).status, 0);
+    protect(app.dir);
     const other = keys();
-    const wrongKey = startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: other.provenance });
+    const wrongKey = await startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: other.provenance });
     assert.equal(wrongKey.started, false);
     assert.match(wrongKey.out, S060);
     assert.match(verified(other.provenance), /not in LUXEL_PROVENANCE_KEYS/);
-    const noKey = startsInProduction(app.dir, {});
+    const noKey = await startsInProduction(app.dir, {});
     assert.equal(noKey.started, false);
     assert.match(noKey.out, /LUXEL-S002 \(env-required-in-production\) var=LUXEL_PROVENANCE_KEYS/);
     // Same key id, another key: the signature does not verify.
     const sameKid = `${pair.provenance.split(':')[0]}:${other.provenance.split(':')[1]}`;
-    assert.match(startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: sameKid }).out, S060);
+    assert.match((await startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: sameKid })).out, S060);
     assert.match(verified(sameKid), /signature does not verify/);
     // An edited provenance (a file's hash replaced to match a tampered file) fails the signature.
     const path = join(app.dir, '.luxel', 'provenance.json');
-    writeFileSync(path, readFileSync(path, 'utf8').replace('"format":"luxel-provenance/1"', '"format":"luxel-provenance/1" '));
-    const edited = startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance });
+    writeFileSync(path, readFileSync(path, 'utf8').replace('"format":"luxel-provenance/2"', '"format":"luxel-provenance/2" '));
+    const edited = await startsInProduction(app.dir, { LUXEL_PROVENANCE_KEYS: pair.provenance });
     assert.equal(edited.started, false);
     assert.match(edited.out, S060);
     assert.match(verified(pair.provenance), /signature does not verify/);
@@ -209,9 +231,10 @@ test('H-PROVENANCE: another key, an edited provenance, no provenance or no key �
   }
 });
 
-test('H-PROVENANCE: signing refuses a build changed since luxel build', () => {
-  const app = noticeApp();
+test('H-PROVENANCE: signing refuses a build changed since luxel build', (t) => {
+  const app = noticeApp(t, { starts: false });
   try {
+    prepare(app.dir);
     writeFileSync(join(app.dir, 'assets', 'x.svg'), '<svg/>');
     const signed = cli(app.dir, ['sign'], { LUXEL_SIGNING_KEY: pair.signing });
     assert.equal(signed.status, 1);
@@ -222,13 +245,15 @@ test('H-PROVENANCE: signing refuses a build changed since luxel build', () => {
 });
 
 /** Three nodes of one build on PostgreSQL, and a fourth of another build. */
-test('H-PROVENANCE: a revoked build stops accepting its view and form tokens on every node; another build refuses them', async () => {
-  const app = noticeApp({ shared: true });
-  const other = noticeApp({ shared: true });
+test('H-PROVENANCE: a revoked build stops accepting its view and form tokens on every node; another build refuses them', async (t) => {
+  const app = noticeApp(t, { shared: true });
+  const other = noticeApp(t, { shared: true });
+  const { default: pg } = await import(PG);
   const children = [];
   const admin = new pg.Client({ connectionString: DATABASE_URL });
   await admin.connect();
   try {
+    prepare(app.dir, { DATABASE_URL });
     const signedShared = cli(app.dir, ['sign'], { LUXEL_SIGNING_KEY: pair.signing, DATABASE_URL });
     assert.equal(signedShared.status, 0, signedShared.stderr);
     const digest = /build digest ([0-9a-f]{64})/.exec(cli(app.dir, ['verify'], { LUXEL_PROVENANCE_KEYS: pair.provenance, DATABASE_URL }).stdout)[1];
@@ -236,11 +261,14 @@ test('H-PROVENANCE: a revoked build stops accepting its view and form tokens on 
     writeFileSync(join(other.dir, 'server', 'bindings.mjs'), readFileSync(join(app.dir, 'server', 'bindings.mjs'), 'utf8'));
     writeFileSync(join(other.dir, 'src', 'views', 'login.view.tsx'), readFileSync(join(other.dir, 'src', 'views', 'login.view.tsx'), 'utf8').replace('Sign in</Text>', 'Log in</Text>'));
     assert.equal(cli(other.dir, ['build']).status, 0);
+    prepare(other.dir, { DATABASE_URL });
     assert.equal(cli(other.dir, ['sign'], { LUXEL_SIGNING_KEY: pair.signing, DATABASE_URL }).status, 0);
+    protect(app.dir);
+    protect(other.dir);
     const ports = await freePorts(4);
-    const env = { ...process.env, DATABASE_URL, LUXEL_ENV: 'production', LUXEL_HOSTS: 'localhost,127.0.0.1', LUXEL_NODES: '3', LUXEL_VIEW_KEYS: VIEW_KEYS, LUXEL_PROVENANCE_KEYS: pair.provenance, LUXEL_GATEWAY_LOG: '0', LUXEL_REVOCATION_POLL_MS: '200', LUXEL_TRUST_PROXY: '127.0.0.1,::1' };
+    const env = { ...hostEnv, DATABASE_URL, LUXEL_NODES: '3', LUXEL_PROVENANCE_KEYS: pair.provenance, LUXEL_REVOCATION_POLL_MS: '200', LUXEL_TRUST_PROXY: '127.0.0.1,::1' };
     const start = (dir, port) => {
-      const child = spawn(process.execPath, [hostCli(dir), 'luxel.config.json'], { cwd: dir, env: { ...env, PORT: String(port) }, stdio: ['ignore', 'ignore', 'pipe'] });
+      const child = spawnService(hostArgs, dir, { ...env, PORT: String(port) }, ['ignore', 'ignore', 'pipe']);
       let err = '';
       child.stderr.on('data', (d) => {
         err += d;
@@ -319,7 +347,7 @@ test('H-PROVENANCE: a revoked build stops accepting its view and form tokens on 
     // The other build keeps working, and it was never revoked.
     assert.equal((await fetch(`${otherNode}/healthz`)).status, 200);
     // A revoked build does not start again.
-    const again = startsInProduction(app.dir, { DATABASE_URL, LUXEL_NODES: '3', LUXEL_PROVENANCE_KEYS: pair.provenance });
+    const again = await startsInProduction(app.dir, { DATABASE_URL, LUXEL_NODES: '3', LUXEL_PROVENANCE_KEYS: pair.provenance });
     assert.equal(again.started, false);
     assert.match(again.out, /not starting: LUXEL-S064 \(build-revoked\); see /);
   } finally {

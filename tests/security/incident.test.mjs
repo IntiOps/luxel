@@ -6,14 +6,14 @@
 //      dropped from LUXEL_PROVENANCE_KEYS does not start either (rotation of the signing key).
 // The live revocation of a running build on every node is in provenance.test.mjs.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { copyFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { after, before, test } from 'node:test';
 import { startHost } from '@luxel-framework/gateway';
 import { PROTOCOL_VERSION } from '@luxel-framework/protocol';
-import { CLI, ROOT, classicApp } from '../helpers/template-app.mjs';
+import { CLASSIC, ROOT, classicApp } from '../helpers/template-app.mjs';
+import { CLI_PATH, command, installFixture, launchService, protect, serviceFixture, success, viewEnv } from './provenance-fixture.mjs';
 
 const K1 = `k1:${Buffer.alloc(32, 21).toString('base64')}`;
 const K2 = `k2:${Buffer.alloc(32, 22).toString('base64')}`;
@@ -120,35 +120,44 @@ test('incident 2: revoking a user ends their sessions; the next request is anony
   });
 });
 
-test('incident 3: a revoked build, or one signed with a dropped key, does not start', () => {
+test('incident 3: a revoked build, or one signed with a dropped key, does not start', async (t) => {
+  const parent = serviceFixture(t);
+  const dir = join(parent, 'app');
+  const tools = join(parent, 'tools');
+  const cli = join(tools, CLI_PATH);
+  cpSync(CLASSIC, dir, { recursive: true });
+  copyFileSync(join(ROOT, 'package-lock.json'), join(dir, 'package-lock.json'));
+  await installFixture(tools, ['@luxel-framework/cli', '@luxel-framework/ui']);
+  cpSync(join(tools, 'node_modules'), join(dir, 'node_modules'), { recursive: true, dereference: true });
+  success(command([cli, 'build'], dir));
   const pair = (kid) => {
-    const out = spawnSync(process.execPath, [CLI, 'keygen', '--kid', kid], { encoding: 'utf8' }).stdout;
+    const out = success(command([cli, 'keygen', '--kid', kid], dir));
     return { signing: /LUXEL_SIGNING_KEY=(\S+)/.exec(out)[1], provenance: /LUXEL_PROVENANCE_KEYS=(\S+)/.exec(out)[1] };
   };
   const oldKey = pair('old');
   const newKey = pair('new');
-  const sign = (k) => spawnSync(process.execPath, [CLI, 'sign'], { cwd: app.dir, encoding: 'utf8', env: { ...process.env, LUXEL_SIGNING_KEY: k.signing } });
-  const verify = (keys) => spawnSync(process.execPath, [CLI, 'verify'], { cwd: app.dir, encoding: 'utf8', env: { ...process.env, LUXEL_PROVENANCE_KEYS: keys } });
-  const start = (env) =>
-    spawnSync(process.execPath, [join(app.dir, 'node_modules', '@luxel-framework', 'gateway', 'dist', 'src', 'cli.js'), 'luxel.config.json'], {
-      cwd: app.dir,
-      encoding: 'utf8',
-      timeout: 5_000,
-      env: { ...process.env, PORT: '0', LUXEL_ENV: 'production', LUXEL_HOSTS: 'localhost,127.0.0.1', LUXEL_VIEW_KEYS: K1, ...env },
-    });
+  const sign = (k) => command([cli, 'sign'], dir, { LUXEL_SIGNING_KEY: k.signing });
+  const verify = (keys) => command([cli, 'verify'], dir, { LUXEL_PROVENANCE_KEYS: keys });
+  const start = (env) => launchService({ dir, env: { ...viewEnv, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, ...env } });
+  const prepared = command([cli, 'sign', '--prepare'], dir);
+  assert.equal(prepared.status, 0, prepared.stderr);
   assert.equal(sign(oldKey).status, 0);
+  protect(dir);
+  assert.match((await start({ LUXEL_PROVENANCE_KEYS: oldKey.provenance })).stdout, /luxel-host: serving/);
   const digest = /build digest ([0-9a-f]{64})/.exec(verify(oldKey.provenance).stdout)[1];
-  const revoked = start({ LUXEL_PROVENANCE_KEYS: oldKey.provenance, LUXEL_REVOKED_BUILDS: digest });
+  const revoked = await start({ LUXEL_PROVENANCE_KEYS: oldKey.provenance, LUXEL_REVOKED_BUILDS: digest });
   assert.match(`${revoked.stdout}${revoked.stderr}`, /not starting: LUXEL-S064 \(build-revoked\); see /);
   // Rotation of the signing key: during it, hosts accept both; the build is signed again with the
   // new key; once the old key is dropped, a build still signed with it does not start.
   assert.equal(verify(`${newKey.provenance},${oldKey.provenance}`).status, 0, 'both keys accepted during the rotation');
-  const dropped = start({ LUXEL_PROVENANCE_KEYS: newKey.provenance });
+  const dropped = await start({ LUXEL_PROVENANCE_KEYS: newKey.provenance });
   // B1: the host prints the code; luxel verify names the key.
   assert.match(`${dropped.stdout}${dropped.stderr}`, /not starting: LUXEL-S060 \(provenance-signature\); see /);
   assert.match(verify(newKey.provenance).stderr, /signed by key "old", which is not in LUXEL_PROVENANCE_KEYS/);
+  assert.match((await start({ LUXEL_ENV: 'development' })).stdout, /luxel-host: serving/);
   assert.equal(sign(newKey).status, 0);
-  const resigned = start({ LUXEL_PROVENANCE_KEYS: newKey.provenance });
+  protect(dir);
+  const resigned = await start({ LUXEL_PROVENANCE_KEYS: newKey.provenance });
   assert.match(`${resigned.stdout}${resigned.stderr}`, /luxel-host: serving/);
   results.builds = { revokedDigest: digest.slice(0, 12), revokedRefused: true, droppedKeyRefused: true, resignedStarts: true };
 });

@@ -34,7 +34,7 @@ export default function Claims4() {
               <Text id="t-7" as="td">{"Only with Astro's default configuration (H-BOOT v3, S6–S7: 0.56–0.60 × Astro as it ships)"}</Text>
               <Stack as="td">
                 <Text id="t-8" as="span">{"With the same CSS treatment the HTMX control painted first (H-BOOT-ARCH REFUTED, S7). Sprint 8: with the same CSS treatment, security headers and early flush, Luxel ties the best baseline: H-STREAM REFUTED (277.4 vs 276.5 ms at 100 ms of "}</Text>
-                <Text id="t-9" as="span">{"data latency; 207 vs 203 ms at 0). \"Paints first\" is not a claim"}</Text>
+                <Text id="t-9" as="span">{"data latency; 207 vs 203 ms at 0). \"Paints first\" is not a claim. Times: measured on pre-release Sprint 6 to Sprint 8 code, not re-measured on 0.2.0"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
@@ -45,83 +45,79 @@ export default function Claims4() {
             <Stack as="tr">
               <Text id="t-13" as="td">{"\"Filling slots costs a fraction of an SSR\""}</Text>
               <Text id="t-14" as="td">{"Limited to \"about half of Astro's SSR time\""}</Text>
-              <Text id="t-15" as="td">{"H-SLOT-COST REFUTED (S5, ×0.507 against ×0.25)"}</Text>
+              <Text id="t-15" as="td">{"H-SLOT-COST REFUTED (S5, ×0.507 against ×0.25). Times: measured on pre-release Sprint 5 code, not re-measured on 0.2.0"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-16" as="td">{"\"Luxel Visual Accessible is accessible\" / \"resists tampering\""}</Text>
-              <Text id="t-17" as="td">{"Withdrawn; profile paused"}</Text>
-              <Text id="t-18" as="td">{"H-CANVAS-A11Y and H-TAMPER L1 REFUTED for Accessible (P0)"}</Text>
+              <Text id="t-16" as="td">{"Accessibility and tamper protection for experimental Luxel Visual (Canvas)"}</Text>
+              <Text id="t-17" as="td">{"Withdrawn"}</Text>
+              <Text id="t-18" as="td">{"H-CANVAS-A11Y and H-TAMPER L1 were refuted for the lab's paused accessible profile (P0). H-TAMPER L2 limits the findings for the pure profile (P0)."}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-19" as="td">{"\"Luxel Visual Pure resists tampering\""}</Text>
-              <Text id="t-20" as="td">{"Limited to generic L1 scripts"}</Text>
-              <Text id="t-21" as="td">{"H-TAMPER L2: a Luxel-aware adapter reads and writes everything (P0)"}</Text>
+              <Text id="t-19" as="td">{"\"Sending the compiled template early makes Luxel paint first\""}</Text>
+              <Text id="t-20" as="td">{"Withdrawn"}</Text>
+              <Text id="t-21" as="td">{"H-STREAM REFUTED (S8). The template cannot go out before the data without moving the page; what goes out early, a baseline's flush also sends"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-22" as="td">{"\"Sending the compiled template early makes Luxel paint first\""}</Text>
-              <Text id="t-23" as="td">{"Withdrawn"}</Text>
-              <Text id="t-24" as="td">{"H-STREAM REFUTED (S8). The template cannot go out before the data without moving the page; what goes out early, a baseline's flush also sends"}</Text>
+              <Text id="t-22" as="td">{"\"Every operation costs fewer bytes than the baselines\""}</Text>
+              <Text id="t-23" as="td">{"Limited to updates of a shown page (A, D-mini, B)"}</Text>
+              <Text id="t-24" as="td">{"H-TRANSACTIONS REFUTED (S8): a search or a sort on /transactions costs 7 % more than the SPA's GET (the read event's security context)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-25" as="td">{"\"Every operation costs fewer bytes than the baselines\""}</Text>
-              <Text id="t-26" as="td">{"Limited to updates of a shown page (A, D-mini, B)"}</Text>
-              <Text id="t-27" as="td">{"H-TRANSACTIONS REFUTED (S8): a search or a sort on /transactions costs 7 % more than the SPA's GET (the read event's security context)"}</Text>
+              <Text id="t-25" as="td">{"\"A warm update in Scenario A costs no more than the JSON baselines\" (claim 5)"}</Text>
+              <Text id="t-26" as="td">{"Restored in Sprint 10 (H-WIRE-A v2: 1 173.8 vs 1 176.9 B on HTTP/1.1)"}</Text>
+              <Text id="t-27" as="td">{"Limited in Sprint 9 (1 183 vs 1 177 B); the shorter header name (Avt, ADR-046) paid for it"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-28" as="td">{"\"A warm update in Scenario A costs no more than the JSON baselines\" (claim 5)"}</Text>
-              <Text id="t-29" as="td">{"Restored in Sprint 10 (H-WIRE-A v2: 1 173.8 vs 1 176.9 B on HTTP/1.1)"}</Text>
-              <Text id="t-30" as="td">{"Limited in Sprint 9 (1 183 vs 1 177 B); the shorter header name (Avt, ADR-046) paid for it"}</Text>
+              <Text id="t-28" as="td">{"\"With the context in headers, reads behind HTTP/2 cost no more than the best alternative\""}</Text>
+              <Text id="t-29" as="td">{"Limited to search and page change (×0.93, ×0.92 from the second request, Sprint 11)"}</Text>
+              <Text id="t-30" as="td">{"H-READ-H2 REFUTED (S9): a sort costs ×1.03; the event id (24 B) stays in the body. Sprint 11 removed it from reads (VSA 0.9): H-READ-H2 v2 REFUTED, the sort still costs ×1.03 (1 294 vs 1 256 B)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-31" as="td">{"\"With the context in headers, reads behind HTTP/2 cost no more than the best alternative\""}</Text>
-              <Text id="t-32" as="td">{"Limited to search and page change (×0.93, ×0.92 from the second request, Sprint 11)"}</Text>
-              <Text id="t-33" as="td">{"H-READ-H2 REFUTED (S9): a sort costs ×1.03; the event id (24 B) stays in the body. Sprint 11 removed it from reads (VSA 0.9): H-READ-H2 v2 REFUTED, the sort still costs ×1.03 (1 294 vs 1 256 B)"}</Text>
+              <Text id="t-31" as="td">{"\"the pilot application on Luxel beats the pilot application on Next.js on every common screen\""}</Text>
+              <Text id="t-32" as="td">{"Claimed since Sprint 10 (claim 28)"}</Text>
+              <Text id="t-33" as="td">{"H-PILOT REFUTED (S9) by the login's CPU (4.8 vs 1.8 ms); with the login as a static public view, 1.2 vs 1.5 ms (H-PILOT v2 VERIFIED, S10). CPU times: measured on pre-release Sprint 9 and Sprint 10 code, not re-measured on 0.2.0"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-34" as="td">{"\"the pilot application on Luxel beats the pilot application on Next.js on every common screen\""}</Text>
-              <Text id="t-35" as="td">{"Claimed since Sprint 10 (claim 28)"}</Text>
-              <Text id="t-36" as="td">{"H-PILOT REFUTED (S9) by the login's CPU (4.8 vs 1.8 ms); with the login as a static public view, 1.2 vs 1.5 ms (H-PILOT v2 VERIFIED, S10)"}</Text>
+              <Text id="t-34" as="td">{"\"Luxel is interactive before every alternative as it ships\" (claim 21)"}</Text>
+              <Text id="t-35" as="td">{"Limited: ties vanilla"}</Text>
+              <Text id="t-36" as="td">{"Sprint 10 regression: 275.0 vs 270.8 ms against vanilla's deferred script (×1.016)."}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-37" as="td">{"\"Luxel is interactive before every alternative as it ships\" (claim 21)"}</Text>
-              <Text id="t-38" as="td">{"Limited: ties vanilla"}</Text>
-              <Text id="t-39" as="td">{"Sprint 10 regression: 275.0 vs 270.8 ms against vanilla's deferred script (×1.016)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-40" as="td">{"\"Luxel paints first against a well-built Next.js app\""}</Text>
-              <Text id="t-41" as="td">{"Not claimed"}</Text>
+              <Text id="t-37" as="td">{"\"Luxel paints first against a well-built Next.js app\""}</Text>
+              <Text id="t-38" as="td">{"Not claimed"}</Text>
               <Stack as="td">
-                <Text id="t-42" as="span">{"H-NEXT-RSC REFUTED (S12): the optimized RSC baseline painted the agencies list at 348 vs 516 ms and an agency at 304 vs 436 ms (LCP) when the pilot's data views linked a stylesheet above the 4 096 B limit. With Sprint 12.1's default limit "}</Text>
-                <Text id="t-43" as="span">{"(8 KiB Brotli) the two screens tie: 336 vs 340 ms and 292 vs 300 ms (H-NEXT-RSC-LCP, tie ±3 %). A tie, so still not \"first\". The login ties (296 vs 304 ms)"}</Text>
+                <Text id="t-39" as="span">{"H-NEXT-RSC REFUTED (S12): the optimized RSC baseline painted the agencies list at 348 vs 516 ms and an agency at 304 vs 436 ms (LCP) when the pilot's data views linked a stylesheet above the 4 096 B limit. With Sprint 12.1's default limit "}</Text>
+                <Text id="t-40" as="span">{"(8 KiB Brotli) the two screens tie: 336 vs 340 ms and 292 vs 300 ms (H-NEXT-RSC-LCP, tie ±3 %). A tie, so still not \"first\". The login ties (296 vs 304 ms). Times: measured on pre-release Sprint 12 and Sprint 12.1 code, not re-measured on "}</Text>
+                <Text id="t-41" as="span">{"0.2.0"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-44" as="td">{"\"On the pilot, Luxel paints in half the time of Next.js on every screen\""}</Text>
-              <Text id="t-45" as="td">{"Limited to the 9 data screens (×0.27–0.32, claim 40)"}</Text>
-              <Text id="t-46" as="td">{"H-PAINT-REAL REFUTED (S12) by the login: 296 vs 420 ms (×0.705)"}</Text>
+              <Text id="t-42" as="td">{"\"On the pilot, Luxel paints in half the time of Next.js on every screen\""}</Text>
+              <Text id="t-43" as="td">{"Limited to the 9 data screens (×0.27–0.32, claim 40)"}</Text>
+              <Text id="t-44" as="td">{"H-PAINT-REAL REFUTED (S12) by the login: 296 vs 420 ms (×0.705). Times: measured on pre-release Sprint 12 code, not re-measured on 0.2.0"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-47" as="td">{"\"Every task finishes at least as fast as the best alternative\""}</Text>
-              <Text id="t-48" as="td">{"Not claimed; a transfer ties (×1.030), a search on /transactions takes ×1.124 of vanilla with its CSS inlined"}</Text>
-              <Text id="t-49" as="td">{"H-TASK REFUTED (S12): the page accepts its first input about 70 ms later (it loads its runtime first) and the answer arrives 16 ms later"}</Text>
+              <Text id="t-45" as="td">{"\"Every task finishes at least as fast as the best alternative\""}</Text>
+              <Text id="t-46" as="td">{"Not claimed; a transfer ties (×1.030), a search on /transactions takes ×1.124 of vanilla with its CSS inlined"}</Text>
+              <Text id="t-47" as="td">{"H-TASK REFUTED (S12): the page accepts its first input about 70 ms later (it loads its runtime first) and the answer arrives 16 ms later."}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-50" as="td">{"\"Every runtime module is at most 2 KiB\""}</Text>
-              <Text id="t-51" as="td">{"Not claimed"}</Text>
+              <Text id="t-48" as="td">{"\"Every runtime module is at most 2 KiB\""}</Text>
+              <Text id="t-49" as="td">{"Not claimed"}</Text>
               <Stack as="td">
-                <Text id="t-52" as="span">{"H-MODULE-BUDGETS v5 read literally is REFUTED by canvas (6 643 B, Luxel Visual, ADR-017); the core is 8 106 B (≤ 8 144) and every module new or grown is ≤ 2 KiB (Sprint 12). Since ‹Logout> and the scope rename (2026-12-03) the core is 8 113 "}</Text>
-                <Text id="t-53" as="span">{"B Brotli, still ≤ 8 144 (claim 20)"}</Text>
+                <Text id="t-50" as="span">{"H-MODULE-BUDGETS v5 read literally is REFUTED by the experimental Canvas module (6 641 B in 0.2.0, Luxel Visual, ADR-017); the core is 8 106 B (≤ 8 144) and every module new or grown is ≤ 2 KiB (Sprint 12). The 0.2.0 core is 8 144 B Brotli "}</Text>
+                <Text id="t-51" as="span">{"(claim 20)"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-54" as="td">{"\"An external review found Luxel secure\""}</Text>
-              <Text id="t-55" as="td">{"Not claimed (H-EXTERNAL-REVIEW PENDING)"}</Text>
-              <Text id="t-56" as="td">{"The review pack is ready (docs/security/review-pack/); the owner commissions the review. The betas 0.1.0-beta.1 and 0.1.0-beta.2 ship with no external security review (release gate 1 is not done)"}</Text>
+              <Text id="t-52" as="td">{"\"An external review found Luxel secure\""}</Text>
+              <Text id="t-53" as="td">{"Not claimed (H-EXTERNAL-REVIEW PENDING)"}</Text>
+              <Text id="t-54" as="td">{"The review pack is ready (docs/security/review-pack/). 0.2.0 ships with no external security review; the owner moved the review after 0.2.0 stable (criteria note 9)."}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-57" as="td">{"\"A React developer can build a Luxel view alone with the documentation\""}</Text>
-              <Text id="t-58" as="td">{"Not claimed (H-DX-EXTERNAL PENDING)"}</Text>
-              <Text id="t-59" as="td">{"Only an agent proxy so far (H-DX-AGENT VERIFIED, S10). No session with a developer outside the project has run; the betas 0.1.0-beta.1 and 0.1.0-beta.2 ship with the authoring API's ADR-061 as a DRAFT"}</Text>
+              <Text id="t-55" as="td">{"\"A React developer can build a Luxel view alone with the documentation\""}</Text>
+              <Text id="t-56" as="td">{"Not claimed (H-DX-EXTERNAL PENDING)"}</Text>
+              <Text id="t-57" as="td">{"Only an agent proxy so far (H-DX-AGENT VERIFIED, S10). No session with a developer outside the project has run; the owner moved the study after 0.2.0 stable (criteria note 9). The authoring API's ADR-061 remains a DRAFT in 0.2.0."}</Text>
             </Stack>
           </Stack>
         </Stack>

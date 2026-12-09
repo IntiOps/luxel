@@ -316,7 +316,7 @@ test('4. signed in: the view\'s own load policy still decides (403 for a role it
 
 test('4. the framework\'s own addresses are not pages: /_luxel/ and the assets answer as before', async () => {
   const config = JSON.parse(readFileSync(join(app.dir, 'luxel.config.json'), 'utf8'));
-  assert.equal((await rawGet(host.port, '/healthz')).body, 'ok');
+  assert.equal(JSON.parse((await rawGet(host.port, '/healthz')).body).status, 'ok');
   assert.equal((await rawGet(host.port, '/_luxel/nowhere')).status, 404);
   assert.equal((await rawGet(host.port, '/_luxel')).status, 404);
   // A build file is not an address: the server-only directory, the configuration, a template by its file name.

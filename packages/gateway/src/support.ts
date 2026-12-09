@@ -4,10 +4,11 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { BlockList, isIP } from 'node:net';
 import { brotliCompressSync, gzipSync, constants as zlib } from 'node:zlib';
+import { encodeErrorResponse } from '@luxel-framework/protocol';
 import { jsonLogger, newRequestId, routeLabel } from './log.js';
 
 export { jsonLogger, type Logger } from './log.js';
-import { hashSessionId } from './session-store.js';
+import { hashSessionId, readSessionCookie } from './session-store.js';
 import { timing } from './timing.js';
 
 /* ------------------------------------------------------------------ */
@@ -236,10 +237,23 @@ export function createMemoryReplayGuard(options: { max?: number } = {}): ReplayG
   };
 }
 
-/** The family of an address as written in X-Forwarded-For or a socket (no zone, no port), or 0. */
+/** The family of a bare IP address, or 0. */
 function ipFamily(address: string): 0 | 4 | 6 {
   return /^[0-9A-Fa-f:.]{2,45}$/.test(address) ? (isIP(address) as 0 | 4 | 6) : 0;
 }
+
+const IPV4_MAPPED_PREFIX = 0xffffn;
+const IPV4_MASK = 0xffff_ffffn;
+
+function ipv4Address(n: bigint): string {
+  return [24n, 16n, 8n, 0n].map((shift) => ((n >> shift) & 0xffn).toString()).join('.');
+}
+
+function withoutZone(address: string): string {
+  const zone = address.indexOf('%');
+  return zone !== -1 && isIP(address) === 6 ? address.slice(0, zone) : address;
+}
+
 /**
  * An IPv4-mapped IPv6 address (a dual-stack socket's peer, or a proxy's X-Forwarded-For entry) is its IPv4 address.
  * Sprint 13.5 (E1 review r1, finding 3): every spelling of the mapped range (dotted `::ffff:1.2.3.4`, hexadecimal
@@ -249,23 +263,36 @@ function ipFamily(address: string): 0 | 4 | 6 {
 export function unmapped(address: string): string {
   if (ipFamily(address) !== 6) return address;
   const n = addressNumber(address, 6);
-  return n >> 32n === 0xffffn ? [24n, 16n, 8n, 0n].map((shift) => ((n >> shift) & 0xffn).toString()).join('.') : address;
+  return n >> 32n === IPV4_MAPPED_PREFIX ? ipv4Address(n) : address;
 }
 
-/** The IPv4-mapped IPv6 range: a BlockList matches every IPv4 address against an IPv6 entry in it. */
-const IPV4_MAPPED = new BlockList();
-IPV4_MAPPED.addSubnet('::ffff:0:0', 96, 'ipv6');
+function canonicalAddress(address: string): string {
+  return unmapped(withoutZone(address));
+}
 
-/** An address (already valid for its family, no zone) as a number. */
-function addressNumber(address: string, family: 4 | 6): bigint {
-  if (family === 4) return address.split('.').reduce((n, part) => (n << 8n) | BigInt(part), 0n);
-  const v4 = /(\d+\.\d+\.\d+\.\d+)$/.exec(address)?.[1];
-  const text = v4 ? `${address.slice(0, -v4.length)}${(addressNumber(v4, 4) >> 16n).toString(16)}:${(addressNumber(v4, 4) & 0xffffn).toString(16)}` : address;
+function ipv4Number(address: string): bigint {
+  return address.split('.').reduce((n, part) => (n << 8n) | BigInt(part), 0n);
+}
+
+/** Expand a dotted IPv4 suffix before counting the hextets omitted by `::`. */
+function ipv6Hextets(address: string): string[] {
+  let text = address;
+  const suffixStart = address.lastIndexOf(':') + 1;
+  const suffix = address.slice(suffixStart);
+  if (suffix.includes('.') && isIP(suffix) === 4) {
+    const v4 = ipv4Number(suffix);
+    text = `${address.slice(0, suffixStart)}${(v4 >> 16n).toString(16)}:${(v4 & 0xffffn).toString(16)}`;
+  }
   const [head = '', rest] = text.split('::');
   const left = head === '' ? [] : head.split(':');
   const right = rest === undefined || rest === '' ? [] : rest.split(':');
-  const groups = rest === undefined ? left : [...left, ...Array<string>(8 - left.length - right.length).fill('0'), ...right];
-  return groups.reduce((n, group) => (n << 16n) | BigInt(`0x${group}`), 0n);
+  return rest === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+}
+
+/** An address (already valid for its family, no zone) as a number. */
+function addressNumber(address: string, family: 4 | 6): bigint {
+  if (family === 4) return ipv4Number(address);
+  return ipv6Hextets(address).reduce((n, group) => (n << 16n) | BigInt(`0x${group}`), 0n);
 }
 
 /** The most addresses the union of one family's entries may cover: four of the widest entries (a /6, a /14). */
@@ -273,10 +300,11 @@ const UNION_LIMIT = { 4: 1n << 26n, 6: 1n << 114n } as const;
 
 /**
  * Sprint 12.6 (E1): the hops `LUXEL_TRUST_PROXY` lists, addresses or CIDRs separated by commas. Unset, empty
- * or `0` trusts nothing. There is no "trust all": `1`, a CIDR wider than /8 (IPv4) or /16 (IPv6), an IPv6
- * entry in or over the IPv4-mapped range (write the IPv4 form), and a list whose entries of one family together
- * cover more addresses than four of the widest entries would (a /6 for IPv4, a /14 for IPv6; overlaps counted
- * once), so that no list adds up to everything, are errors, as is anything that is not an address or a CIDR.
+ * or `0` trusts nothing. Mapped addresses and subnets count as IPv4. Zone identifiers are refused. There is no
+ * "trust all": `1`, a CIDR wider than /8 (IPv4) or /16 (IPv6), an IPv6 subnet covering the mapped range, and a
+ * list whose entries of one family together cover more addresses than four of the widest entries would (a /6
+ * for IPv4, a /14 for IPv6; overlaps counted once), so that no list adds up to everything, are errors, as is
+ * anything that is not an address or a CIDR.
  * Throws, without the value in the message.
  */
 export function parseTrustedProxies(value: string | undefined): BlockList | null {
@@ -288,16 +316,23 @@ export function parseTrustedProxies(value: string | undefined): BlockList | null
     throw new Error('LUXEL_TRUST_PROXY must list the trusted proxies (addresses, or CIDRs no wider than /8 for IPv4 or /16 for IPv6 and together no more than a /6 or a /14, separated by commas) or be 0; no value trusts every peer');
   };
   for (const entry of text.split(',')) {
-    const [address = '', prefix, extra] = entry.trim().split('/');
+    const [input = '', prefix, extra] = entry.trim().split('/');
+    const address = unmapped(input);
     const family = ipFamily(address);
-    const bits = prefix === undefined ? undefined : /^[0-9]{1,3}$/.test(prefix) ? Number(prefix) : -1;
-    const one = new BlockList();
-    const valid = family !== 0 && extra === undefined && (bits === undefined || (bits >= (family === 4 ? 8 : 16) && bits <= (family === 4 ? 32 : 128)));
-    if (valid && bits === undefined) one.addAddress(address, `ipv${family}`);
-    else if (valid && bits !== undefined) one.addSubnet(address, bits, `ipv${family}`);
-    if (!valid || (family === 6 && (IPV4_MAPPED.check(address, 'ipv6') || one.check('::ffff:0.0.0.0', 'ipv6')))) refuse();
-    const host = BigInt((family === 4 ? 32 : 128) - (bits ?? (family === 4 ? 32 : 128)));
-    ranges[family].push([(addressNumber(address, family) >> host) << host, 1n << host]);
+    if (family === 0 || extra !== undefined) refuse();
+    const width = family === 4 ? 32 : 128;
+    const mapped = family === 4 && input.includes(':');
+    let bits: number | undefined;
+    if (prefix !== undefined) {
+      if (!/^[0-9]{1,3}$/.test(prefix)) refuse();
+      bits = Number(prefix) - (mapped ? 96 : 0);
+      if (bits < (family === 4 ? 8 : 16) || bits > width) refuse();
+    }
+    const host = BigInt(width - (bits ?? width));
+    const network = addressNumber(address, family) >> host;
+    // Node's BlockList also matches IPv4 against a native IPv6 subnet covering the mapped prefix.
+    if (family === 6 && network === ((IPV4_MAPPED_PREFIX << 32n) >> host)) refuse();
+    ranges[family].push([network << host, 1n << host]);
     if (bits === undefined) list.addAddress(address, `ipv${family}`);
     else list.addSubnet(address, bits, `ipv${family}`);
   }
@@ -329,45 +364,125 @@ function trustedProxies(value: string): BlockList | null {
   return trustedCache.list;
 }
 
-/**
- * The address a rate limit keys on. Behind a proxy every request comes from the proxy, so for a peer that
- * `LUXEL_TRUST_PROXY` lists (Sprint 12.6, E1) the host reads X-Forwarded-For from the right: entries that are
- * listed hops too are skipped, and the first one that is not is the client. A malformed entry stops the walk
- * at the last listed hop reached. Any other peer is its socket address, whatever its X-Forwarded-For says.
- */
-export function clientAddress(req: IncomingMessage, trusted: string | undefined = process.env['LUXEL_TRUST_PROXY']): string {
-  const peer = req.socket.remoteAddress ?? 'unknown';
-  const list = typeof trusted === 'string' ? trustedProxies(trusted) : null;
-  const listed = (address: string): boolean => {
-    const plain = unmapped(address);
-    const family = ipFamily(plain);
-    return list !== null && family !== 0 && list.check(plain, `ipv${family}`);
-  };
-  if (!listed(peer)) return unmapped(peer);
-  const forwarded = req.headers['x-forwarded-for'];
-  const entries = (Array.isArray(forwarded) ? forwarded.join(',') : (forwarded ?? '')).split(',');
-  let hop = peer;
-  for (let i = entries.length - 1; i >= 0; i -= 1) {
-    const entry = (entries[i] as string).trim();
-    if (!ipFamily(entry)) break;
-    hop = entry;
-    if (!listed(entry)) break;
+/** Accept bare IPs, IPv4 with a port, and bracketed IPv6 with or without a port. Keep the zone for trust matching. */
+function forwardedAddress(entry: string): string | undefined {
+  if (ipFamily(withoutZone(entry))) return entry;
+  const bracketed = /^\[([^\]]+)\](?::([0-9]{1,5}))?$/.exec(entry);
+  const parts = bracketed ?? /^([0-9.]+):([0-9]{1,5})$/.exec(entry);
+  if (!parts?.[1] || (parts[2] !== undefined && Number(parts[2]) > 65535)) return undefined;
+  const address = withoutZone(parts[1]);
+  return ipFamily(address) === (bracketed ? 6 : 4) ? parts[1] : undefined;
+}
+
+/** Read RFC 7239 delimiters from the right, leaving delimiters inside quoted strings alone. */
+function* forwardedParts(value: string, separator: ',' | ';'): Generator<string> {
+  let end = value.length;
+  let quoted = false;
+  for (let i = end - 1; i >= 0; i -= 1) {
+    if (value[i] === '"') {
+      let start = i;
+      while (value[start - 1] === '\\') start -= 1;
+      if ((i - start) % 2 === 0) quoted = !quoted;
+      i = start;
+    } else if (!quoted && value[i] === separator) {
+      yield value.slice(i + 1, end).trim();
+      end = i;
+    }
   }
-  return unmapped(hop);
+  yield value.slice(0, end).trim();
+}
+
+const FORWARDED_PAIR = /^([!#$%&'*+.^_`|~0-9A-Za-z-]+)\s*=\s*(.*)$/;
+const FORWARDED_QUOTED = /^"(?:[^"\\]|\\.)*"$/;
+
+function forwardedFor(entry: string): string | undefined {
+  let address: string | undefined;
+  for (const part of forwardedParts(entry, ';')) {
+    if (part === '') continue;
+    const match = FORWARDED_PAIR.exec(part);
+    if (!match?.[1] || match[2] === undefined) return undefined;
+    if (match[1].toLowerCase() !== 'for') continue;
+    if (address !== undefined) return undefined;
+    const value = match[2];
+    const quoted = FORWARDED_QUOTED.test(value);
+    address = forwardedAddress(quoted ? value.slice(1, -1).replace(/\\(.)/g, '$1') : value);
+    if (address === undefined) return undefined;
+  }
+  return address;
 }
 
 /**
- * Sprint 11 (red team RT-5): the key of an address for rate limits. An IPv6 client usually holds a
- * whole /64, so its buckets are per /64; an IPv4-mapped IPv6 address is its IPv4 address.
+ * The address a rate limit keys on. For a peer listed in `LUXEL_TRUST_PROXY`, read X-Forwarded-For (or
+ * Forwarded when X-Forwarded-For is absent) from the right and stop at the first unlisted hop. A malformed
+ * entry uses the last trusted hop's separate unparseable bucket. Unlisted peers use their socket address.
+ */
+export function clientAddress(req: IncomingMessage, trusted: string | undefined = process.env['LUXEL_TRUST_PROXY']): string {
+  const address = resolveClientAddress(req, trusted);
+  return typeof address === 'string' ? canonicalAddress(address) : address.unparseable;
+}
+
+function resolveClientAddress(req: IncomingMessage, trusted: string | undefined): string | { unparseable: string } {
+  const peer = req.socket.remoteAddress ?? 'unknown';
+  const list = typeof trusted === 'string' ? trustedProxies(trusted) : null;
+  const trustedHop = (address: string): string | undefined => {
+    if (list === null) return undefined;
+    // unmapped preserves zones, which ipFamily rejects for trust matching.
+    const plain = unmapped(address);
+    const family = ipFamily(plain);
+    return family !== 0 && list.check(plain, `ipv${family}`) ? plain : undefined;
+  };
+  let hop = trustedHop(peer);
+  if (hop === undefined) return peer;
+  const xff = req.headers['x-forwarded-for'];
+  const forwarded = xff ?? req.headers.forwarded;
+  const value = Array.isArray(forwarded) ? forwarded.join(',') : (forwarded ?? '');
+  if (value.trim() === '') return hop;
+  const entries = xff === undefined ? forwardedParts(value, ',') : value.split(',').reverse();
+  const parse = xff === undefined ? forwardedFor : forwardedAddress;
+  for (const entry of entries) {
+    const address = parse(entry.trim());
+    if (address === undefined) {
+      const key = ipFamily(hop) === 6 ? addressNumber(hop, 6).toString(16).padStart(32, '0') : hop;
+      return { unparseable: `unparseable@${key}` };
+    }
+    const next = trustedHop(address);
+    if (next === undefined) return address;
+    hop = next;
+  }
+  return hop;
+}
+
+/** Extract IPv4 from the embedded forms recognised for rate limiting. */
+function embeddedIPv4(n: bigint): bigint | undefined {
+  const prefix = n >> 32n;
+  // Mapped, SIIT, NAT64 well-known and local-use /96, and IPv4-compatible (excluding :: and ::1).
+  if (prefix === IPV4_MAPPED_PREFIX || prefix === 0xffff_0000n || prefix === 0x0064_ff9b_0000_0000_0000_0000n
+    || prefix === 0x0064_ff9b_0001_0000_0000_0000n || (prefix === 0n && n > 1n)) {
+    return n & IPV4_MASK;
+  }
+  if (n >> 96n === 0x2001_0000n) return ~n & IPV4_MASK; // Teredo's obfuscated client address.
+  if (n >> 112n === 0x2002n) return (n >> 80n) & IPV4_MASK; // 6to4's IPv4 precedes the subnet ID.
+  return undefined;
+}
+
+/**
+ * Group IPv6 by /64 and IPv4 (including embedded addresses) by address. Malformed addresses share one key.
  */
 export function addressGroup(input: string): string {
-  const address = unmapped(input);
-  if (!address.includes(':')) return address;
-  const [head = '', tail = ''] = address.split('::');
-  const left = head ? head.split(':') : [];
-  const right = tail ? tail.split(':') : [];
-  const full = address.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
-  return `${full.slice(0, 4).map((h) => (h || '0').toLowerCase().replace(/^0+(?=.)/, '')).join(':')}::/64`;
+  const address = withoutZone(input);
+  const family = ipFamily(address);
+  if (family === 0) return '0:0:0:0::/64';
+  if (family === 4) return address;
+  const n = addressNumber(address, 6);
+  const v4 = embeddedIPv4(n);
+  if (v4 !== undefined) return ipv4Address(v4);
+  return `${[112n, 96n, 80n, 64n].map((shift) => ((n >> shift) & 0xffffn).toString(16)).join(':')}::/64`;
+}
+
+/** Rate-limit the resolved client, retaining the per-proxy key for malformed forwarding entries. */
+export function clientAddressGroup(req: IncomingMessage, trusted: string | undefined = process.env['LUXEL_TRUST_PROXY']): string {
+  const address = resolveClientAddress(req, trusted);
+  return typeof address === 'string' ? addressGroup(address) : address.unparseable;
 }
 
 /* ------------------------------------------------------------------ */
@@ -375,8 +490,9 @@ export function addressGroup(input: string): string {
 /* ------------------------------------------------------------------ */
 
 /**
- * Owner decision (a) of 2026-12-05. `credentials`: the token the identity gate VERIFIED (S1l: no dynamic body holds
- * it). `protected`: what no error envelope may echo: the request's cookie and bearer values, and every session id it
+ * `credentials`: the verified identity token and its signature, the incoming session cookie and the active session ID,
+ * screened in dynamic answers.
+ * `protected`: what no error envelope may echo: the request's cookie and bearer values, and every session id it
  * resolved, opened, rotated or closed, with their store keys (registered before routing and before any store call).
  */
 interface RequestScope {
@@ -449,18 +565,25 @@ export function protectIncoming(req: IncomingMessage): void {
   }
 }
 
-/** S1o (ADR-065 §20): the token the identity gate VERIFIED for the current request. */
-export function addCredential(secret: string): void {
+/** Register the whole credential and the segments that should also be screened on their own. */
+export function addCredential(secret: string, segments?: readonly string[]): void {
   const store = scope.getStore();
   if (!store || secret.length < 16) return;
-  for (const part of [secret, ...secret.split('.')]) if (part.length >= 16 && !store.credentials.includes(part)) store.credentials.push(part);
-  protect(secret, ...secret.split('.'));
+  const allSegments = secret.split('.');
+  for (const part of [secret, ...(segments ?? allSegments)]) if (part.length >= 16 && !store.credentials.includes(part)) store.credentials.push(part);
+  protect(secret, ...allSegments);
+}
+
+/** Register the cookie before routing, including requests that never resolve a session. */
+export function addSessionCookieCredential(header: string | undefined): void {
+  const id = readSessionCookie(header);
+  if (id !== null) addCredential(id, []);
 }
 
 const textOf = (body: string | Uint8Array): string => (typeof body === 'string' ? body : Buffer.from(body.buffer, body.byteOffset, body.byteLength).toString('utf8'));
 
 /**
- * S1l (ADR-065 §17): whether a response body holds the current request's verified credential. Every dynamic body
+ * S1l (ADR-065 §17): whether a response body holds the current request's credential. Every dynamic body
  * luxel-host writes is checked before it is compressed or sent: a hit refuses the response.
  */
 export function holdsRequestSecret(body: string | Uint8Array): boolean {
@@ -516,7 +639,12 @@ export function responseHoldsRequestSecret(payload: string | Uint8Array, appHead
   return holdsRequestSecret(payload) || Object.values(appHeaders).some((value) => [value].flat().some((one) => holdsRequestSecret(String(one))));
 }
 
-/** Any per-request body (JSON, filled pages): no-store by default, compressed with the rule above. */
+export const EVENT_REFRESH_ENVELOPE = encodeErrorResponse({ code: 'INTERNAL', message: 'The change may have been saved. Reload the page.', recovery: 'refresh' });
+
+/**
+ * Any per-request body (JSON, filled pages): no-store by default, compressed with the rule above.
+ * An adapter's event answer can reach this final screen after a commit, so a hit asks for refresh.
+ */
 export function sendDynamic(
   res: ServerResponse,
   status: number,
@@ -524,6 +652,7 @@ export function sendDynamic(
   contentType: string,
   frameworkHeaders: Record<string, string | string[]> = {},
   appHeaders: Record<string, string | string[]> = {},
+  eventAnswer = false,
 ): void {
   // S1l (ADR-065 §17): before anything is compressed or written, the response must not hold the request's credential.
   // S1n (ADR-065 §19): the body AND every header value app code supplied (an adapter's Set-Cookie, a Location, any
@@ -532,9 +661,9 @@ export function sendDynamic(
   const leaking = Object.entries(appHeaders).filter(([, value]) => [value].flat().some((one) => holdsRequestSecret(String(one))));
   const headers = mergeHeaders(frameworkHeaders, appHeaders);
   if (holdsRequestSecret(payload) || leaking.length > 0) {
-    jsonLogger('error', 'luxel.response.refused', { reason: 'credential-in-body', where: leaking.length ? 'headers' : 'body', count: leaking.length, reqId: requestScope()?.id });
+    jsonLogger('error', 'luxel.response.refused', { reason: 'credential-in-body', where: leaking.length ? 'headers' : 'body', count: leaking.length, reqId: requestScope()?.id, ...(eventAnswer ? { committed: 'possible' } : {}) });
     const json = contentType.startsWith('application/json');
-    const body = Buffer.from(json ? '{"e":"INTERNAL","m":"Error interno.","r":"retry"}' : 'Internal Server Error');
+    const body = Buffer.from(eventAnswer ? EVENT_REFRESH_ENVELOPE : json ? '{"e":"INTERNAL","m":"Error interno.","r":"retry"}' : 'Internal Server Error');
     // S1m (ADR-065 §18): the security policy the caller gave (CSP, Trusted Types, framing, referrer…) is kept, and so
     // is a session cookie (the request was admitted; only its body is refused). What described the refused body, or
     // a cache validator for it, is dropped.

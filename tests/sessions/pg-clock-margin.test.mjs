@@ -118,7 +118,7 @@ async function startWith(store) {
   hosts.push(host);
   const origin = `http://127.0.0.1:${host.port}`;
   const health = await fetch(`${origin}/healthz`);
-  return { host, origin, health: { status: health.status, text: await health.text() }, clock: lines.filter((l) => typeof l.msg === 'string' && l.msg.startsWith('luxel.clock.')) };
+  return { host, origin, health: { status: health.status, state: (await health.json()).status }, clock: lines.filter((l) => typeof l.msg === 'string' && l.msg.startsWith('luxel.clock.')) };
 }
 
 /** The pool, except that the store's read of the database clock answers `shiftMs` later (a database clock that is off). */
@@ -147,7 +147,7 @@ test('E4 (PostgreSQL, gateway-jwt, stage S1-A): a database clock within the marg
   const { origin, health, clock } = await startWith(watchSessionStore(createPgSessionStore({ pool, table: TABLE }), { before: ({ method }) => void seen.push(method) }));
   assert.ok(seen.includes('now'), `the host read the reference clock (${seen.join(', ')})`);
   assert.equal(health.status, 200);
-  assert.equal(health.text, 'ok');
+  assert.equal(health.state, 'ok');
   assert.deepEqual(clock, []);
   const page = await send(origin, '/dom/contacts', { headers: { ...NAV, Authorization: `Bearer ${token('pg-clock-ok')}` } });
   assert.equal(page.status, 200, page.text.slice(0, 120));
@@ -157,7 +157,7 @@ test('E4 (PostgreSQL, gateway-jwt, stage S1-A): a database clock within the marg
 test('E4 (PostgreSQL, gateway-jwt, stage S1-A): a database clock 60 s ahead: the host starts, logs LUXEL-C001 and fails readiness (/healthz 503 "clock-skew")', async () => {
   const { health, clock } = await startWith(createPgSessionStore({ pool: shiftedPool(60_000), table: TABLE }));
   assert.equal(health.status, 503);
-  assert.equal(health.text, 'clock-skew');
+  assert.equal(health.state, 'clock-skew');
   const warning = clock.find((l) => l.msg === 'luxel.clock.skew');
   assert.equal(warning?.code, 'LUXEL-C001', JSON.stringify(clock));
   assert.equal(warning.store, 'postgres');
@@ -177,14 +177,14 @@ test('E4 (PostgreSQL, round 1, finding 2): a database clock 60 s behind whose re
   };
   const { origin, health } = await startWith(createPgSessionStore({ pool: slow, table: TABLE }));
   assert.equal(health.status, 503, 'not ready while the database clock has not answered');
-  assert.equal(health.text, 'clock-unmeasured');
+  assert.equal(health.state, 'clock-unmeasured');
   const until = Date.now() + 8_000;
   let last;
   do {
     await new Promise((done) => setTimeout(done, 100));
     const answer = await fetch(`${origin}/healthz`);
-    last = { status: answer.status, text: await answer.text() };
+    last = { status: answer.status, state: (await answer.json()).status };
     assert.notEqual(last.status, 200, 'never ready');
-  } while (last.text !== 'clock-skew' && Date.now() < until);
-  assert.equal(last.text, 'clock-skew');
+  } while (last.state !== 'clock-skew' && Date.now() < until);
+  assert.equal(last.state, 'clock-skew');
 });

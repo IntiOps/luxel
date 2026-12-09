@@ -2,7 +2,7 @@
 // rebuild on save, reload event, last good build kept on a failed rebuild).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, cpSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -21,6 +21,72 @@ function copyApp(): string {
 }
 
 const run = (args: string[], cwd: string) => spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8' });
+
+test('signing key guard refuses build, check and dev before dispatch and still allows keygen', async (t) => {
+  const dir = copyApp();
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const env = { ...process.env };
+  delete env['LUXEL_SIGNING_KEY'];
+  const run = (args: string[], signingKey?: string) => {
+    const stdout = join(dir, 'stdout');
+    const stderr = join(dir, 'stderr');
+    const out = openSync(stdout, 'w');
+    const err = openSync(stderr, 'w');
+    try {
+      const child = spawnSync(process.execPath, [CLI, ...args], {
+        cwd: dir, timeout: 30_000, stdio: ['ignore', out, err],
+        env: { ...env, LUXEL_ENV: 'development', ...(signingKey === undefined ? {} : { LUXEL_SIGNING_KEY: signingKey }) },
+      });
+      assert.ifError(child.error);
+      return { status: child.status, stdout: readFileSync(stdout, 'utf8'), stderr: readFileSync(stderr, 'utf8') };
+    } finally {
+      closeSync(out);
+      closeSync(err);
+    }
+  };
+  const key = 'test-signing-key';
+  const refusal = (command: string, stderr: string) => {
+    assert.match(stderr, new RegExp(`luxel ${command}: refused: LUXEL_SIGNING_KEY is set`));
+    assert.ok(!stderr.includes(key));
+  };
+  await t.test('build', () => {
+    const refused = run(['build'], key);
+    assert.equal(refused.status, 1, refused.stderr);
+    refusal('build', refused.stderr);
+    assert.throws(() => readFileSync(join(dir, 'out', '.luxel', 'build.json')), { code: 'ENOENT' });
+  });
+  const built = run(['build']);
+  assert.equal(built.status, 0, built.stderr);
+  assert.match(built.stdout, /luxel build: 1 views/);
+  await t.test('check', () => {
+    const checked = run(['check', '--out', 'out']);
+    assert.equal(checked.status, 0, checked.stderr);
+    assert.match(checked.stdout, /luxel check: ok/);
+    const refused = run(['check', '--out', 'out'], '');
+    assert.equal(refused.status, 1, refused.stderr);
+    refusal('check', refused.stderr);
+  });
+  await t.test('dev', () => {
+    // Stop the fixture after the dev build evaluates its config, before starting a listener.
+    const marker = join(dir, 'dev-config-ran');
+    appendFileSync(join(dir, 'luxel.config.ts'), `\nimport { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(marker)}, 'evaluated');\nprocess.exit(0);\n`);
+    const control = run(['dev']);
+    assert.equal(control.status, 0, control.stderr);
+    assert.equal(readFileSync(marker, 'utf8'), 'evaluated');
+    rmSync(marker);
+    const refused = run(['dev'], key);
+    assert.equal(refused.status, 1, refused.stderr);
+    refusal('dev', refused.stderr);
+    assert.equal(existsSync(marker), false);
+  });
+  await t.test('keygen', () => {
+    for (const signingKey of [undefined, key]) {
+      const generated = run(['keygen'], signingKey);
+      assert.equal(generated.status, 0, generated.stderr);
+      assert.match(generated.stdout, /LUXEL_SIGNING_KEY=k1:[A-Za-z0-9_-]{43}/);
+    }
+  });
+});
 
 test('luxel build: exit 0, files written; --json lists the outputs and their hashes', () => {
   const dir = copyApp();

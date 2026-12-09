@@ -134,13 +134,13 @@ function counterApp({ store, delay = 0, setsVersion = true } = {}) {
     return () => Object.assign(data, before);
   } });
   const contract = {
-    counter: {
+    counter: { subject: 'none',
       zones: {},
       lockScope: 'user',
       events: {
-        'counter.bump': { fields: [], policy: { roles: ['user'] } },
+        'counter.bump': { fields: [], policy: { target: 'own', roles: ['user'] } },
         'counter.look': { fields: [], policy: { roles: ['user'], effect: 'read' } },
-        'counter.locked': { fields: [], policy: { roles: ['user'] } },
+        'counter.locked': { fields: [], policy: { target: 'own', roles: ['user'] } },
       },
     },
   };

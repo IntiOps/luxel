@@ -496,12 +496,12 @@ import { Action, Field, Stack, Status, Text, View } from '@luxel-framework/ui';
 import login from './login.screen.js';
 const s = screen({ state: { line: text() } });
 const tokenOf = (ctx: { session: { identity?: { token: string } } }) => ctx.session.identity?.token ?? 'no-identity';
-export default s.define({
+export default s.define({ subject: 'none',
   route: { loginView: login },
   lockScope: 'user',
   load: s.load(allow(['user']), async (ctx) => ctx.snapshot(1, { line: ctx.session.userId.startsWith('kc-echo') ? 'token ' + tokenOf(ctx) : 'plain' })),
   events: {
-    go: s.event({ policy: allow(['user']), inputs: { note: input({ maxLength: 40, required: true }) } }, async (_input, ctx) => ctx.reject('VALIDATION', 'your token is ' + tokenOf(ctx))),
+    go: s.event({ target: 'own', policy: allow(['user']), inputs: { note: input({ maxLength: 40, required: true }) } }, async (_input, ctx) => ctx.reject('VALIDATION', 'your token is ' + tokenOf(ctx))),
   },
   view: ({ state, events }) => (
     <View title="Echo" dataClass="internal">
@@ -521,9 +521,10 @@ import { Action, Field, Stack, Status, View } from '@luxel-framework/ui';
 const s = screen({ state: {} });
 export default s.define({
   load: s.staticLoad(),
+  subject: 'none', // 2026-12-08 P0.2 D1(b): the guestbook keeps no selection; sign appends a new entry.
   lockScope: 'view',
   events: {
-    sign: s.event({ policy: anyone({ effect: 'write' }), inputs: { name: input({ maxLength: 40, required: true }) } }, async ({ name }, ctx) => {
+    sign: s.event({ policy: anyone({ effect: 'write' }), target: 'own', inputs: { name: input({ maxLength: 40, required: true }) } }, async ({ name }, ctx) => {
       const book = ((globalThis as unknown as { __s1lGuestbook?: string[] }).__s1lGuestbook ??= []);
       book.push(name);
       return ctx.update({});

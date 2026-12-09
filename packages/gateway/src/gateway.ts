@@ -25,12 +25,11 @@
 // range, a token of another template or of another version is refused. Item and row keys are
 // re-checked by the framework against the session's scope (object authorization).
 import { createHash, randomBytes } from 'node:crypto';
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { EventRequest, TextValue, WireView } from '@luxel-framework/protocol';
-import { isGatewaySignOutPath } from '@luxel-framework/check';
+import { type IncomingMessage, type ServerResponse, validateHeaderValue } from 'node:http';
+import type { DynamicState, EventRequest, TextValue, WireView } from '@luxel-framework/protocol';
+import { checkTargetDispatches, isGatewaySignOutPath } from '@luxel-framework/check';
 import {
   checkEventAnswer,
-  composeMessage,
   decodeEventRequest,
   type ErrorCode,
   encodeErrorResponse,
@@ -39,24 +38,31 @@ import {
   type PayloadValue,
   PROTOCOL_VERSION,
   parseJson,
+  plainTextProblem,
   protocolCompatible,
   type Recovery,
   readRequestHead,
+  type RequestHead,
+  type Result,
   type SourceOp,
+  LIMITS,
   type StaticManifest,
   validateDynamicState,
   type ZoneState,
 } from '@luxel-framework/protocol';
-import { answerMatchesState, countsInsertsItself, rowsHeld, stateWithinBounds, stepsOfOps, stepsWithinBounds, withoutEventId } from '@luxel-framework/server';
+import { answerMatchesState, checksSubjectWrites, countsInsertsItself, inputTextProblem, isResponseRefused, ownEventValue, rowsHeld, screenServedMessage, snapshotEventArray, snapshotEventData, stateWithinBounds, stepsOfOps, stepsWithinBounds, withoutEventId } from '@luxel-framework/server';
 import { createSessionOpener, type SessionOpen } from './session-open.js';
-import { newSessionId, type SessionPrincipal } from './session-store.js';
+import { newSessionId, SESSION_COOKIE, type SessionPrincipal } from './session-store.js';
 import {
   API_HEADERS,
+  addCredential,
+  addSessionCookieCredential,
   addressGroup,
-  clientAddress,
+  clientAddressGroup as addressKey,
   createMemoryReplayGuard,
   createRateLimiter,
   DEFAULT_LIMITER_KEYS,
+  EVENT_REFRESH_ENVELOPE,
   holdsProtected,
   isSameOrigin,
   jsonLogger,
@@ -71,6 +77,7 @@ import {
   type RateLimitResult,
   type ReplayGuard,
   readBody,
+  responseHoldsRequestSecret,
   sendDynamic,
   sendJson,
   type TextNormalization,
@@ -100,6 +107,7 @@ export interface GatewaySession {
   csrfToken: string;
   /** Sprint 7: the roles the session holds (the contract's event policies name them). */
   roles?: readonly string[];
+  displayName?: string;
   /**
    * Sprint 13.5 (ADR-065, `identity.mode: "gateway-jwt"`): the verified token of THIS request, set by the identity
    * gate (not enumerable). Absent without a valid token. Never kept in the session store, never logged.
@@ -158,6 +166,8 @@ export interface ViewEvent {
    * hand-written adapter that does not ask leaves a window between the gateway's recheck and its handler).
    */
   sessionLive?: (tx?: unknown, options?: { readOnly?: boolean }) => Promise<boolean>;
+  /** Refuses invalid or protected answers by throwing or returning true. Ask inside the transaction, before committing. */
+  screen?: (result: ViewEventResult) => boolean;
   /**
    * S1 review round 4: the host gives no sign-in (gateway identity). An adapter refuses a handler's sign-in
    * inside its transaction, so nothing the handler wrote is committed.
@@ -182,6 +192,91 @@ async function fixedFailure<T>(work: () => Promise<T>, message: string): Promise
   }
 }
 
+/** Give adapters a separate request session from the one used to rotate or end it. */
+function adapterSession(session: GatewaySession): GatewaySession {
+  const { roles, identity } = session;
+  return Object.defineProperty({ ...session, ...(roles === undefined ? {} : { roles: [...roles] }) }, 'identity', { value: identity, enumerable: false });
+}
+
+const cookieName = (name: string): string => name.trim().toLowerCase().replace(/^__(?:host-http|host|secure|http)-/, '');
+
+function answerPrincipal(value: unknown): SessionPrincipal {
+  const userId = ownEventValue(value, 'userId');
+  const displayName = ownEventValue(value, 'displayName');
+  const identityKey = ownEventValue(value, 'identityKey');
+  const roles = ownEventValue(value, 'roles');
+  if (typeof userId !== 'string' || !userId || (displayName !== undefined && typeof displayName !== 'string') || (identityKey !== undefined && typeof identityKey !== 'string')) {
+    throw new Error('invalid sign-in principal');
+  }
+  const roleList = roles === undefined ? undefined : snapshotEventArray(roles, 4096, (role) => {
+    if (typeof role !== 'string') throw new Error('invalid sign-in role');
+    return role;
+  });
+  // Keep the callback's ordinary record shape, with absent fields shadowing inherited properties.
+  return Object.defineProperties({ userId }, {
+    roles: { value: roleList, enumerable: roleList !== undefined },
+    displayName: { value: displayName, enumerable: displayName !== undefined },
+    identityKey: { value: identityKey, enumerable: identityKey !== undefined },
+  });
+}
+
+function ownAnswer(result: ViewEventResult, reservedCookies: ReadonlySet<string>, noSignIn: boolean, isStatic: boolean): ViewEventResult {
+  const own = (key: string) => ownEventValue(result, key);
+  const ok = own('ok');
+  const stateVersion = own('stateVersion');
+  if (ok === false) {
+    return {
+      __proto__: null,
+      ok, stateVersion,
+      code: own('code'),
+      message: snapshotEventData(own('message')),
+      recovery: own('recovery'),
+    } as ViewEventResult;
+  }
+  const signIn = own('signIn') ?? undefined;
+  const logout = own('endSession');
+  const endSession = logout === false ? undefined : logout;
+  if (signIn !== undefined && noSignIn) throw new Error('this event cannot sign in');
+  if (endSession !== undefined && (endSession !== true || isStatic || signIn !== undefined)) {
+    throw new Error('invalid end-session action');
+  }
+  const replayed = own('replayed');
+  const navigate = own('navigate');
+  if (ok !== true || typeof stateVersion !== 'number' || !Number.isSafeInteger(stateVersion) || stateVersion < 0 ||
+      typeof replayed !== 'boolean' || (navigate !== undefined && typeof navigate !== 'string')) {
+    throw new Error('invalid event answer');
+  }
+  const cookies = own('setCookies');
+  const setCookies = cookies === undefined ? undefined : snapshotEventArray(cookies, 256, (cookie) => {
+    if (typeof cookie !== 'string') throw new Error('invalid event cookie');
+    validateHeaderValue('Set-Cookie', cookie);
+    const equals = cookie.indexOf('=');
+    const name = cookie.slice(0, equals).trim();
+    if (equals <= 0 || !/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name)) throw new Error('invalid event cookie name');
+    if (noSignIn) {
+      // Screen the first name and any additional cookie names in a folded header.
+      for (const [, candidate] of cookie.matchAll(/(?:^|,)\s*([!#$%&'*+.^_`|~0-9A-Za-z-]+)\s*=/g)) {
+        if (candidate && reservedCookies.has(cookieName(candidate))) throw new Error('an adapter cannot set the framework session cookie');
+      }
+    }
+    return cookie;
+  });
+  const ops = snapshotEventData(own('ops'));
+  if (!Array.isArray(ops) || ops.length > LIMITS.maxOps) throw new Error('invalid event operations');
+  for (const op of ops) {
+    const kind = ownEventValue(op, 'op');
+    if (kind !== 'set' && kind !== 'clear' && kind !== 'item' && kind !== 'insert' && kind !== 'remove' && kind !== 'move') {
+      throw new Error('invalid event operation');
+    }
+  }
+  return {
+    __proto__: null,
+    ok, stateVersion, replayed, navigate, setCookies, ops: ops as SourceOp[],
+    endSession,
+    signIn: signIn === undefined ? undefined : answerPrincipal(signIn),
+  } as ViewEventResult;
+}
+
 function adapterEvent(message: EventRequest, throttled: boolean): ViewEvent {
   const event: ViewEvent = {
     event: message.event,
@@ -204,7 +299,7 @@ export type ViewEventResult =
       replayed: boolean;
       /** Ask the client to load another view (a viewId). */
       navigate?: string;
-      /** Cookies the adapter must set (e.g. a rotated session after login). */
+      /** Application cookies. Only routes that allow sign-in may set the framework session cookie. */
       setCookies?: string[];
       /**
        * Sprint 9 (logout): end this session in the session store (every node) and clear its cookie,
@@ -239,10 +334,14 @@ export interface ViewAdapter {
    * of @luxel-framework/server always ask.)
    */
   checksSessionInTransaction?: true;
+  /** Checked writes declared by a hand-written adapter. Such adapters are refused at registration. */
+  subjectWrites?: readonly string[];
 }
 
 export interface GatewayOptions {
   views: readonly ViewAdapter[];
+  /** Checked event names from trusted server metadata, indexed by the compiled view or alias. */
+  subjectWrites?: (viewId: string) => { scopeView: string; events: readonly string[] } | undefined;
   /**
    * 0.6: the manifest of each view (event and field indices, the address table, message
    * templates). The host passes the validated manifests; views registered at run time (dynamic
@@ -322,6 +421,10 @@ export interface GatewayOptions {
   credentialCarried?: (req: IncomingMessage) => boolean;
   /** S1 review round 4: given to the adapter as `ViewEvent.noSignIn`. */
   noSignIn?: boolean;
+  /** Compiled views whose events cannot sign in, including configured surface contracts. */
+  noSignInViews?: readonly string[];
+  /** Custom name used by the session resolver and store, if configured. Reserved alongside Luxel's default. */
+  sessionCookie?: string;
   /**
    * S1 review round 6: while true (a key set outage under gateway identity), no session is ended: a sign-out
    * answers the generic 503, and so does an event's sign-out (its answer is stored: a retry ends it).
@@ -454,13 +557,12 @@ export const DEFAULT_MAX_EVENT_BYTES = 16 * 1024;
 export const STATIC_SESSION: GatewaySession = Object.freeze({ id: '', userId: null, csrfToken: '' });
 const shortHash = (label: string, value: string) => createHash('sha256').update(`${label}:${value}`).digest('base64url').slice(0, 22);
 const VIEW_PATH = /^\/_luxel\/view\/([a-z][a-z0-9-]{0,62})$/;
-/** A refusal's message as checked: a text, or a compiled message's arguments and what they compose (null: neither). */
-function refusalText(message: unknown, texts?: readonly string[]): string | null {
-  if (typeof message === 'string') return message;
-  const args = Array.isArray(message) ? message.slice(1) : [0];
-  if (!args.every((arg) => typeof arg === 'string')) return null;
-  const composed = composeMessage(texts, message);
-  return composed.ok ? `${args.join('\n')}\n${composed.value}` : texts ? null : args.join('');
+/** Check the text that will be sent and keep the original arguments in the credential screen. */
+function screenRefusalText(message: TextValue, texts?: readonly string[], onTextReplaced?: () => void): { wire: TextValue; said: string } | null {
+  if (typeof message === 'string') return plainTextProblem(message, 512) ? null : { wire: message, said: message };
+  const { wire, composed } = screenServedMessage(texts, message, onTextReplaced);
+  if (!composed.ok || plainTextProblem(composed.value, 512)) return null;
+  return { wire, said: `${message.slice(1).join('\n')}\n${composed.value}` };
 }
 /** The recoveries of the protocol (VSA-0001 §7): a refusal names one of these, nothing else. */
 const RECOVERIES: readonly unknown[] = ['none', 'retry', 'refresh', 'full-sync'];
@@ -477,6 +579,15 @@ interface CheckedRefusal {
   stateVersion?: number;
   retryAfterMs?: number;
 }
+const REFUSAL_STATUS = {
+  STATE_CONFLICT: 409, STALE_VIEW: 409, INSUFFICIENT_FUNDS: 422, IDEMPOTENCY_MISMATCH: 409,
+  VALIDATION: 400, FORBIDDEN: 403, UNAUTHENTICATED: 401, NOT_FOUND: 404,
+} as const;
+
+function refusalStatus(code: unknown): number {
+  return typeof code === 'string' && Object.hasOwn(REFUSAL_STATUS, code) ? REFUSAL_STATUS[code as keyof typeof REFUSAL_STATUS] : 400;
+}
+
 /**
  * Cover fix NB1: a refusal rebuilt from checked primitives, the only record an error envelope is serialized from: a
  * code of the protocol's closed grammar (the protocol's codes, or an app's code of 1-32 capitals and underscores: no
@@ -508,6 +619,50 @@ function checkedRefusal(code: unknown, message: unknown, recovery: unknown, extr
   }
 }
 const INTERNAL_ENVELOPE = encodeErrorResponse({ code: 'INTERNAL', message: 'Error interno.', recovery: 'retry', retryAfterMs: 1000 });
+const INVALID_EVENT_ENVELOPE = encodeErrorResponse({ code: 'INTERNAL', message: 'Error interno.', recovery: 'none' });
+const eventCookieHeaders = (cookies: string[] = []): Record<string, string[]> => cookies.length ? { 'Set-Cookie': cookies } : {};
+
+function encodeAnswer(result: Extract<ViewEventResult, { ok: true }>, manifest: { addresses?: readonly string[] }, viewToken?: string): string {
+  return encodeEventResponse({
+    stateVersion: result.stateVersion,
+    ops: result.ops,
+    replayed: result.replayed,
+    ...(result.navigate === undefined ? {} : { navigate: result.navigate }),
+    ...(viewToken === undefined ? {} : { viewToken }),
+  }, manifest.addresses);
+}
+
+const checkAnswer = (manifest: StaticManifest, answer: string, eventId = '') =>
+  checkEventAnswer(wireView(manifest), JSON.parse(answer), eventId);
+
+function refusalHoldsSecret(message: TextValue, said: string): boolean {
+  const sent = JSON.stringify(message);
+  return holdsProtected(sent) || holdsProtected(said) || credentialShaped(sent) || credentialShaped(said);
+}
+
+class InvalidEventAnswer extends Error {
+  readonly invalidEventOutput = true;
+}
+
+function checkedViewState(body: DynamicState): DynamicState {
+  const checked = validateDynamicState(body);
+  if (checked.ok) return checked.value;
+  const failure = new Error(`adapter ${body.viewId} produced an invalid DynamicState: ${JSON.stringify(checked.errors)}`);
+  if (checked.errors.some(({ path }) => /^\$\.zones\.[a-z][a-z0-9-]*\.items\[\d+\]\.key$/.test(path))) {
+    throw Object.assign(failure, { code: 'LUXEL-E071' });
+  }
+  throw failure;
+}
+
+/** The server adapter or gateway can refuse event output without exposing its contents. */
+function eventFailureFlag(failure: unknown, key: 'mayHaveWritten' | 'invalidEventOutput'): boolean {
+  try {
+    return failure !== null && typeof failure === 'object' && Object.getOwnPropertyDescriptor(failure, key)?.value === true;
+  } catch {
+    return false;
+  }
+}
+
 /** A sign-in's new session cookie is protected for the rest of the request. */
 async function signIn(sign: NonNullable<GatewayOptions['signIn']>, previous: GatewaySession | null, principal: SessionPrincipal): Promise<string> {
   const setCookie = await sign(previous, principal);
@@ -536,10 +691,29 @@ export function createGateway(options: GatewayOptions) {
   if (options.logoutRedirect !== undefined && !logoutRedirectTarget(options.logoutRedirect)) throw new Error('createGateway: "logoutRedirect" must be "/<variant>/<view>", a path of this origin (no scheme, host, query or fragment)');
   // Sprint 12.6 E5: so does the gateway's sign-out path.
   if (options.gatewaySignOut !== undefined && !isGatewaySignOutPath(options.gatewaySignOut)) throw new Error('createGateway: "gatewaySignOut" must be one absolute path of this origin (no scheme, host, query, fragment, encoding, empty or dot segment, nor a path under /_luxel/)');
-  const views = new Map(options.views.map((view) => [view.viewId, view]));
+  const noSignIn = options.noSignIn === true;
+  const noSignInViews = new Set(options.noSignInViews);
+  const reservedCookies = new Set([cookieName(SESSION_COOKIE)]);
+  if (options.sessionCookie !== undefined) reservedCookies.add(cookieName(options.sessionCookie));
+  const requireCheckedWrites = (adapter: ViewAdapter, contractView = adapter.viewId, manifest?: StaticManifest) => {
+    const declarations = [options.subjectWrites?.(contractView)];
+    if (contractView !== adapter.viewId) declarations.push(options.subjectWrites?.(adapter.viewId));
+    if (adapter.subjectWrites?.length || declarations.some((decl) => decl?.events.length && !checksSubjectWrites(adapter, decl.scopeView, decl.events))) {
+      throw new Error(`view "${adapter.viewId}": subject writes require the framework adapter`);
+    }
+    if (manifest) {
+      const policies = Object.fromEntries(declarations.flatMap((decl) => (decl?.events ?? []).map((event) => [event, { target: 'subject' }])));
+      const [problem] = checkTargetDispatches(adapter.viewId, { file: '<surface>', line: 1, column: 1 }, manifest, '', policies);
+      if (problem) throw new Error(`${problem.code}: ${problem.message}`);
+    }
+  };
+  const views = new Map(options.views.map((view) => {
+    requireCheckedWrites(view);
+    return [view.viewId, view];
+  }));
   /** Views registered at run time (dynamic surfaces, ADR-017) and their manifests. */
-  const dynamic = new Map<string, StaticManifest>();
-  const manifestOf = (viewId: string) => dynamic.get(viewId) ?? options.manifests(viewId);
+  const dynamic = new Map<string, { manifest: StaticManifest; contractView?: string }>();
+  const manifestOf = (viewId: string) => dynamic.get(viewId)?.manifest ?? options.manifests(viewId);
   /**
    * Sprint 12.3 (C14): every state an adapter gives passes here before it is sent or fills a page,
    * whoever wrote the adapter: a collection over the bound its view's manifest declares (maxItems) is
@@ -562,16 +736,21 @@ export function createGateway(options: GatewayOptions) {
   // Allowlist logging (ADR-065): every line, through any logger, carries allowlisted fields only.
   const log: Logger = safeLogger(options.logger ?? jsonLogger);
   // Decision (a): every session id resolved or opened is protected (no error envelope holds it or its store key).
+  const protectActiveSession = (session: GatewaySession | null): void => {
+    if (!session) return;
+    protectSession(session.id);
+    addCredential(session.id, []);
+  };
   const resolveSession = async (cookieHeader: string | undefined, req?: IncomingMessage): Promise<GatewaySession | null> => {
     const session = await options.resolveSession(cookieHeader, req);
-    protectSession(session?.id);
+    protectActiveSession(session);
     return session;
   };
   const startSession: SessionStarter | undefined = options.startSession
     ? async (startOptions) => {
         protectSession(startOptions?.id);
         const started = await (options.startSession as SessionStarter)(startOptions);
-        protectSession(started.session.id);
+        protectActiveSession(started.session);
         return started;
       }
     : undefined;
@@ -583,7 +762,6 @@ export function createGateway(options: GatewayOptions) {
   const formTtl = options.formTokenTtlMs ?? 120_000;
   const anonymousLimiter: RateLimiter = options.anonymousRateLimiter ?? createRateLimiter(bounded({ capacity: 30, refillPerSecond: 1 }));
   const sessionStarts: RateLimiter = options.sessionStartLimiter ?? createRateLimiter(bounded({ capacity: 600, refillPerSecond: 10 }));
-  const addressKey = (req: IncomingMessage) => addressGroup(clientAddress(req));
   /**
    * Sprint 13.5 (A8, SEC-ANON-LIMIT): the bucket of a request that has no session, before any answer:
    * its address's, on the event limiter, with the event path's key (`a:<address>`). One address shares
@@ -635,7 +813,7 @@ export function createGateway(options: GatewayOptions) {
     res: ServerResponse,
     status: number,
     body: unknown,
-    context: { reqId: string; started: number; route: string; session?: GatewaySession | null; eventId?: string; token?: string; code?: string; texts?: readonly string[] },
+    context: { reqId: string; started: number; route: string; session?: GatewaySession | null; eventId?: string; token?: string; code?: string; texts?: readonly string[]; eventAnswer?: true },
     extra: Record<string, string | string[]> = {},
   ): void {
     sendJson(res, status, body, { ...API_HEADERS, ...extra });
@@ -660,16 +838,17 @@ export function createGateway(options: GatewayOptions) {
     // Decision (a): a refusal's own data (its text, or its arguments and the message they compose; its version) that is
     // malformed, holds a protected value of this request or looks like one of any request is replaced by the generic
     // 500, which keeps the framework's clearing cookie. Its code and recovery are enums of closed sets.
-    const said = record ? refusalText(record.message, context.texts) : null;
-    const sent = record && said !== null ? JSON.stringify(record.message) : null;
-    if (record === null || said === null || sent === null || holdsProtected(sent) || holdsProtected(said) || credentialShaped(sent) || credentialShaped(said)) {
-      log('error', 'luxel.response.refused', { reason: 'protected-value', where: 'body', reqId: context.reqId, route: context.route, code: record?.code });
+    const text = record && screenRefusalText(record.message, context.texts, () => {
+      log('warn', 'luxel.text.replaced', { code: 'LUXEL-W005', reqId: context.reqId });
+    });
+    if (record === null || text === null || refusalHoldsSecret(record.message, text.said)) {
+      log('error', 'luxel.response.refused', { reason: 'protected-value', where: 'body', reqId: context.reqId, route: context.route, code: record?.code, ...(context.eventAnswer ? { committed: 'possible' } : {}) });
       const cookie = headersExtra['Set-Cookie'];
-      sendDynamic(res, 500, Buffer.from(INTERNAL_ENVELOPE), 'application/json; charset=utf-8', cookie ? { ...API_HEADERS, 'Set-Cookie': cookie } : API_HEADERS);
+      sendDynamic(res, 500, Buffer.from(context.eventAnswer ? EVENT_REFRESH_ENVELOPE : INTERNAL_ENVELOPE), 'application/json; charset=utf-8', cookie ? { ...API_HEADERS, 'Set-Cookie': cookie } : API_HEADERS);
       log('error', 'luxel.request', { reqId: context.reqId, route: context.route, status: 500, ms: now() - context.started, code: 'INTERNAL' });
       return;
     }
-    sendDynamic(res, status, Buffer.from(encodeErrorResponse(record)), 'application/json; charset=utf-8', { ...API_HEADERS, ...headersExtra });
+    sendDynamic(res, status, Buffer.from(encodeErrorResponse({ ...record, message: text.wire })), 'application/json; charset=utf-8', { ...API_HEADERS, ...headersExtra }, {}, context.eventAnswer);
     log(status >= 500 ? 'error' : 'warn', 'luxel.request', { reqId: context.reqId, route: context.route, status, ms: now() - context.started, code: record.code });
   }
 
@@ -734,10 +913,8 @@ export function createGateway(options: GatewayOptions) {
     if (known.mayLoad && !(await known.mayLoad(session))) return error(res, 403, 'FORBIDDEN', 'Vista no permitida.', 'none', { ...context, session });
     if (!(await held(req, res, { ...context, session }))) return;
     const { stateVersion, zones } = await known.load(session);
-    const body = { vsa: PROTOCOL_VERSION, type: 'DynamicState', viewId, stateVersion, viewToken: mint(session, viewId), zones };
-    const checked = validateDynamicState(body);
-    if (!checked.ok) throw new Error(`adapter ${viewId} produced an invalid DynamicState: ${JSON.stringify(checked.errors)}`);
-    withinBounds(viewId, checked.value.zones);
+    const body: DynamicState = { vsa: PROTOCOL_VERSION, type: 'DynamicState', viewId, stateVersion, viewToken: mint(session, viewId), zones };
+    withinBounds(viewId, checkedViewState(body).zones);
     // The CSRF token travels in a header of this same-origin, no-store response, so no
     // public resource (boot page, manifest) ever has to carry it. Sprint 8 (SEC-CACHE, S8-1): the
     // answer varies by session, like a filled page: `Vary: Cookie`, so a shared cache that ignores
@@ -821,13 +998,14 @@ export function createGateway(options: GatewayOptions) {
     }
     if (!views.has(head.value.viewId) && options.resolveView && /^[a-z][a-z0-9-]{0,62}$/.test(head.value.viewId)) await options.resolveView(head.value.viewId, session);
     const view = views.get(head.value.viewId);
-    const manifest = manifestOf(head.value.viewId);
+    const surface = dynamic.get(head.value.viewId);
+    const manifest = surface?.manifest ?? options.manifests(head.value.viewId);
     if (!view || !manifest || !(await usable(head.value.viewId, session))) return error(res, 404, 'NOT_FOUND', 'Vista no encontrada.', 'none', { ...context, session });
     // 0.8 (Sprint 9, ADR-042): the view token is a request header, never the body or the URL.
     // 0.8.1 (Sprint 10, ADR-046): its name is `Avt`; the 0.8.0 name is refused (checked above).
-    const decoded = decodeEventRequest(head.value, manifest, req.headers['avt']);
+    const decoded = decodeEventInput(head.value, manifest, req.headers['avt'], surface?.contractView);
     if (!decoded.ok) return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', { ...context, session });
-    const message = normalized(decoded.value);
+    const message = decoded.value;
     const ctx = { ...context, session, ...(message.eventId ? { eventId: message.eventId } : {}), token: message.viewToken };
     if (!view.public && !session.userId) return error(res, 401, 'UNAUTHENTICATED', 'Sesión no válida.', 'none', ctx);
 
@@ -859,15 +1037,16 @@ export function createGateway(options: GatewayOptions) {
       const again = await fixedFailure(() => recheck(req, session), 'the session recheck failed');
       if (!again.ok) return refuseRecheck(res, again, ctx);
     }
-    const event = liveEvent(adapterEvent(message, throttled), req, session);
-    const result = await view.handleEvent(session, event);
+    const forbidden = noSignIn || surface !== undefined || noSignInViews.has(message.viewId);
+    const { event, readAnswer } = liveEvent(adapterEvent(message, throttled), req, session, manifest, forbidden);
+    const result = readAnswer(await view.handleEvent(adapterSession(session), event));
     askedAsDeclared(view, event, result);
     if (!result.ok) {
       // Sprint 7: the framework's authorization refusals keep their HTTP meaning.
-      const status = { STATE_CONFLICT: 409, INSUFFICIENT_FUNDS: 422, IDEMPOTENCY_MISMATCH: 409, VALIDATION: 400, FORBIDDEN: 403, UNAUTHENTICATED: 401, NOT_FOUND: 404 }[result.code as string] ?? 400;
-      return error(res, status, result.code, result.message, result.recovery, { ...ctx, texts: manifest.texts ?? [] }, result.stateVersion === undefined ? {} : { stateVersion: result.stateVersion });
+      const status = refusalStatus(result.code);
+      return error(res, status, result.code, result.message, result.recovery, { ...ctx, texts: manifest.texts ?? [], eventAnswer: true }, result.stateVersion === undefined ? {} : { stateVersion: result.stateVersion });
     }
-    if (!Number.isSafeInteger(result.stateVersion) || result.stateVersion < 0) throw new Error(`adapter ${message.viewId}: a state version is a non-negative safe integer`);
+    const { signIn: principal, endSession: ends } = result;
     // Sprint 12.3 (C14): the same bound on the answer's ops, for every adapter (a hand-written one too).
     // An insert into a list the answer did not give whole is counted on the view's state after the
     // event: an adapter the factory built did it inside the handler's transaction (`countsInsertsItself`,
@@ -875,31 +1054,24 @@ export function createGateway(options: GatewayOptions) {
     // other adapter the gateway loads the state here, after the adapter returned (what it wrote stays).
     // A list the event carried as its rows input is counted exactly, without a load.
     const pending = stepsWithinBounds(manifest, stepsOfOps(result.ops), { held: rowsHeld(manifest, message.event, message.payload) });
-    if (pending.size && !countsInsertsItself(view)) answerMatchesState(manifest, pending, (await view.load(session)).zones);
+    if (pending.size && !countsInsertsItself(view)) answerMatchesState(manifest, pending, (await view.load(adapterSession(session))).zones);
     // Encoding resolves every zone to its address and fails on a zone the view does not have;
     // the result is decoded and checked like the runtime does before it is sent.
-    const answer = encodeEventResponse(
-      {
-        stateVersion: result.stateVersion,
-        ops: result.ops,
-        // Re-issued only in the last third of its lifetime: otherwise the client keeps its token.
-        ...(verified.expiresAt - now() < ttl / 3 ? { viewToken: mint(session, message.viewId) } : {}),
-        ...(result.navigate === undefined ? {} : { navigate: result.navigate }),
-        replayed: result.replayed,
-      },
-      manifest.addresses,
-    );
-    const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? '');
+    // Re-issued only in the last third of its lifetime: otherwise the client keeps its token.
+    const answer = encodeAnswer(result, manifest, verified.expiresAt - now() < ttl / 3 ? mint(session, message.viewId) : undefined);
+    const self = checkAnswer(manifest, answer, message.eventId);
     if (!self.ok) throw new Error(`adapter ${message.viewId} produced an invalid answer: ${JSON.stringify(self.errors)}`);
     // S1o (ADR-065 §20): the adapter's cookies are app-supplied (examined for the request's credential before they
     // leave); the framework's own (a sign-in, a sign-out) are not.
-    const appCookies = [...(result.setCookies ?? [])];
+    const appHeaders = eventCookieHeaders(result.setCookies);
+    const payload = Buffer.from(answer);
     const cookies: string[] = [];
-    if (result.signIn) {
+    // The send-time screen can refuse a replay or a hand-written adapter's answer. Avoid opening a session for it.
+    if (principal && !responseHoldsRequestSecret(payload, appHeaders)) {
       if (!options.signIn) throw new Error(`adapter ${message.viewId}: signIn needs a session store`);
-      cookies.push(await signIn(options.signIn, session, result.signIn));
+      cookies.push(await signIn(options.signIn, session, principal));
     }
-    if (result.endSession) {
+    if (ends === true) {
       if (!options.endSession) throw new Error(`adapter ${message.viewId}: endSession needs a session store`);
       // S1 review round 9: as for the sign-out route, the request's credential right before the session ends.
       if (!(await mayEnd(req, res, ctx, session))) return;
@@ -910,7 +1082,7 @@ export function createGateway(options: GatewayOptions) {
       // credential; if that fails, the answer is the refusal carrying ONLY the clearing cookie.
       endedOwn(req, [cleared]);
     }
-    sendDynamic(res, 200, Buffer.from(answer), 'application/json; charset=utf-8', { ...API_HEADERS, ...(cookies.length ? { 'Set-Cookie': cookies } : {}) }, appCookies.length ? { 'Set-Cookie': appCookies } : {});
+    sendDynamic(res, 200, payload, 'application/json; charset=utf-8', { ...API_HEADERS, ...eventCookieHeaders(cookies) }, appHeaders, true);
     log('info', 'luxel.request', { reqId: ctx.reqId, route: ctx.route, status: 200, ms: now() - ctx.started });
   }
 
@@ -927,7 +1099,37 @@ export function createGateway(options: GatewayOptions) {
   // token, if any, valid.
   /** S1o (ADR-065 §20): the events whose adapter asked `sessionLive`. */
   const asked = new WeakSet<ViewEvent>();
-  const liveEvent = (event: ViewEvent, req: IncomingMessage, session: GatewaySession): ViewEvent => {
+  const liveEvent = (event: ViewEvent, req: IncomingMessage, session: GatewaySession, manifest: StaticManifest, forbidden: boolean, isStatic = false) => {
+    const id = Object.hasOwn(event, 'eventId') ? event.eventId : undefined;
+    const snapshots = new WeakMap<ViewEventResult, ViewEventResult>();
+    const readAnswer = (source: ViewEventResult): ViewEventResult => {
+      const saved = snapshots.get(source);
+      if (saved) return saved;
+      const result = ownAnswer(source, reservedCookies, forbidden, isStatic);
+      snapshots.set(source, result);
+      return result;
+    };
+    Object.defineProperty(event, 'screen', {
+      value: (source: ViewEventResult) => {
+        let result: ViewEventResult;
+        try {
+          result = readAnswer(source);
+        } catch {
+          throw new InvalidEventAnswer('the event answer was invalid');
+        }
+        if (result.ok) {
+          const answer = encodeAnswer(result, manifest);
+          if (!checkAnswer(manifest, answer, id).ok) throw new InvalidEventAnswer('the event answer was invalid');
+          return responseHoldsRequestSecret(answer, eventCookieHeaders(result.setCookies));
+        }
+        const record = checkedRefusal(result.code, result.message, result.recovery, { stateVersion: result.stateVersion });
+        if (!record || errorRecoveryProblem(record.code, record.recovery, false)) throw new InvalidEventAnswer('the event refusal was invalid');
+        const text = screenRefusalText(record.message, manifest.texts);
+        if (text === null) throw new InvalidEventAnswer('the event refusal message was invalid');
+        return refusalHoldsSecret(record.message, text.said);
+      },
+      enumerable: false, // like the identity token: adapters read it, deep comparisons and logs do not see it
+    });
     const live = options.sessionLive;
     if (live)
       Object.defineProperty(event, 'sessionLive', {
@@ -941,8 +1143,8 @@ export function createGateway(options: GatewayOptions) {
         },
         enumerable: true,
       });
-    if (options.noSignIn) Object.defineProperty(event, 'noSignIn', { value: true, enumerable: true });
-    return event;
+    if (forbidden) Object.defineProperty(event, 'noSignIn', { value: true, enumerable: true });
+    return { event, readAnswer };
   };
   /** S1o: an adapter that declares the in-transaction check and accepted an event without asking breaks its contract. */
   const askedAsDeclared = (view: ViewAdapter, event: ViewEvent, result: ViewEventResult) => {
@@ -954,16 +1156,56 @@ export function createGateway(options: GatewayOptions) {
   const usable = async (viewId: string, session: GatewaySession) => !dynamic.has(viewId) || !options.mayUse || (await options.mayUse(viewId, session));
   const signInSpec = (viewId: string) => isStatic(viewId) ?? options.signInViews?.(viewId);
   /** Sprint 12 (RT-13): the event's text inputs, normalized as the view says (identity: NFKC by default). */
-  function normalized<T extends { viewId: string; payload: Record<string, PayloadValue> }>(message: T): T {
-    const modes: Record<string, TextNormalization> = { ...options.normalizeInputs?.(message.viewId) };
-    const identity = signInSpec(message.viewId)?.identity;
+  /** RT3B-1: a surface's text policy is its contract view's (identity stays the event view's). */
+  function inputNormalizer(viewId: string, contractView = viewId): (name: string, value: string) => string {
+    const modes: Record<string, TextNormalization> = { ...options.normalizeInputs?.(contractView) };
+    const identity = signInSpec(viewId)?.identity;
     if (identity && modes[identity] === undefined) modes[identity] = 'NFKC';
-    const names = Object.keys(modes).filter((name) => modes[name] !== 'none' && typeof message.payload[name] === 'string');
-    if (names.length === 0) return message;
-    const payload = { ...message.payload };
-    for (const name of names) payload[name] = normalizeText(payload[name] as string, modes[name] as TextNormalization);
-    return { ...message, payload };
+    return (name, value) => normalizeText(value, Object.hasOwn(modes, name) ? modes[name] ?? 'none' : 'none');
   }
+
+  /** Apply the server's text policy to decoded events before either dispatch path can use their inputs. */
+  function decodeEventInput(head: RequestHead, manifest: StaticManifest, token: unknown, contractView?: string): Result<EventRequest> {
+    const decoded = decodeEventRequest(head, manifest, token);
+    if (!decoded.ok) return decoded;
+    const message = decoded.value;
+    // Decoding verified the index and the type and order of every input. Check by position so a
+    // repeated field name can't hide an earlier value when the decoder collects them by name.
+    const event = manifest.events[head.body[2] as number];
+    if (!event) throw new Error('decoded event has no declaration');
+    const inputIndex = event.read ? 4 : 5;
+    const inputs = head.body[inputIndex] as (string | string[][])[];
+    const normalize = inputNormalizer(message.viewId, contractView);
+    const invalid = (path: string, problem: string): Result<EventRequest> => ({ ok: false, errors: [{ path, message: problem }] });
+    for (const [i, field] of event.fields.entries()) {
+      const value = inputs[i] as string | string[][];
+      const zone = manifest.zones.find((z) => z.zoneId === field.name);
+      const path = `$[${inputIndex}][${i}]`;
+      if (typeof value === 'string') {
+        const maxLength = zone?.input?.maxLength;
+        const rawProblem = inputTextProblem(value, maxLength);
+        if (rawProblem) return invalid(path, rawProblem);
+        const normalized = normalize(field.name, value);
+        if (normalized !== value) {
+          const problem = inputTextProblem(normalized, maxLength);
+          if (problem) return invalid(path, problem);
+        }
+        message.payload[field.name] = normalized;
+      } else {
+        const columns = zone?.collection?.row?.inputs;
+        for (const [r, row] of value.entries()) {
+          for (const [c, cell] of row.slice(1).entries()) {
+            const problem = inputTextProblem(cell, columns?.[c]?.maxLength);
+            if (problem) return invalid(`${path}[${r}][${c + 1}]`, problem);
+          }
+        }
+        message.payload[field.name] = value;
+      }
+    }
+    // The wire decoder's item-key grammar already excludes markup and bounds parameters to 32 characters.
+    return decoded;
+  }
+
   /**
    * The sign-in limits (static forms, and non-static sign-in views from anonymous sessions): the
    * address bucket (on `addressLimiter`) always refuses; the account bucket (the `identity` input,
@@ -986,7 +1228,7 @@ export function createGateway(options: GatewayOptions) {
     }
     return { refused: account.retryAfterMs, throttled: false };
   }
-  async function handleStaticEvent(req: IncomingMessage, res: ServerResponse, context: Parameters<typeof respond>[3], head: { vsa: string; viewId: string; body: unknown[] }, spec: { identity?: string; accountLimit?: 'refuse' | 'delay' | 'handler' }, cookieSession: GatewaySession | null) {
+  async function handleStaticEvent(req: IncomingMessage, res: ServerResponse, context: Parameters<typeof respond>[3], head: RequestHead, spec: { identity?: string; accountLimit?: 'refuse' | 'delay' | 'handler' }, cookieSession: GatewaySession | null) {
     // Sprint 11 (ADR-049): a browser that sends no Fetch Metadata (before Chrome/Edge 76/79, Firefox 90,
     // Safari 16.4) cannot use a static form; it is told so (the same 403, a message that says why).
     if (req.headers['sec-fetch-site'] === undefined) return error(res, 403, 'FORBIDDEN', 'Este formulario necesita un navegador actual (Fetch Metadata). Actualízalo o usa otro navegador.', 'none', context);
@@ -999,9 +1241,9 @@ export function createGateway(options: GatewayOptions) {
     const view = views.get(head.viewId);
     const manifest = manifestOf(head.viewId);
     if (!view || !manifest) return error(res, 404, 'NOT_FOUND', 'Vista no encontrada.', 'none', context);
-    const decoded = decodeEventRequest(head as Parameters<typeof decodeEventRequest>[0], manifest, req.headers['avt']);
+    const decoded = decodeEventInput(head, manifest, req.headers['avt']);
     if (!decoded.ok) return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', context);
-    const message = normalized(decoded.value);
+    const message = decoded.value;
     const ctx = { ...context, ...(message.eventId ? { eventId: message.eventId } : {}) };
     const verified = verifyFormToken(options.viewKeys, message.viewToken, { viewId: message.viewId, buildId: buildOf(message.viewId), now: now() });
     if (!verified.ok) {
@@ -1038,14 +1280,14 @@ export function createGateway(options: GatewayOptions) {
       if (!again.ok) return refuseRecheck(res, again, ctx);
     }
     const session = cookieSession ?? STATIC_SESSION;
-    const event = liveEvent(adapterEvent(message, throttled), req, session);
-    const result = await view.handleEvent(session, event);
+    const forbidden = noSignIn || noSignInViews.has(message.viewId);
+    const { event, readAnswer } = liveEvent(adapterEvent(message, throttled), req, session, manifest, forbidden, true);
+    const result = readAnswer(await view.handleEvent(adapterSession(session), event));
     askedAsDeclared(view, event, result);
     if (!result.ok) {
-      const status = { STATE_CONFLICT: 409, INSUFFICIENT_FUNDS: 422, IDEMPOTENCY_MISMATCH: 409, VALIDATION: 400, FORBIDDEN: 403, UNAUTHENTICATED: 401, NOT_FOUND: 404 }[result.code as string] ?? 400;
-      return error(res, status, result.code, result.message, result.recovery, { ...ctx, texts: manifest.texts ?? [] }, result.stateVersion === undefined ? {} : { stateVersion: result.stateVersion });
+      const status = refusalStatus(result.code);
+      return error(res, status, result.code, result.message, result.recovery, { ...ctx, texts: manifest.texts ?? [], eventAnswer: true }, result.stateVersion === undefined ? {} : { stateVersion: result.stateVersion });
     }
-    if (!Number.isSafeInteger(result.stateVersion) || result.stateVersion < 0) throw new Error(`adapter ${message.viewId}: a state version is a non-negative safe integer`);
     // Sprint 12.3 (C14): the same bound on the answer's ops, for every adapter (a hand-written one too).
     // An insert into a list the answer did not give whole is counted on the view's state after the
     // event: an adapter the factory built did it inside the handler's transaction (`countsInsertsItself`,
@@ -1053,19 +1295,20 @@ export function createGateway(options: GatewayOptions) {
     // other adapter the gateway loads the state here, after the adapter returned (what it wrote stays).
     // A list the event carried as its rows input is counted exactly, without a load.
     const pending = stepsWithinBounds(manifest, stepsOfOps(result.ops), { held: rowsHeld(manifest, message.event, message.payload) });
-    if (pending.size && !countsInsertsItself(view)) answerMatchesState(manifest, pending, (await view.load(session)).zones);
+    if (pending.size && !countsInsertsItself(view)) answerMatchesState(manifest, pending, (await view.load(adapterSession(session))).zones);
     // No token is re-issued: the page asks for a new form token before its next send.
-    const answer = encodeEventResponse({ stateVersion: result.stateVersion, ops: result.ops, ...(result.navigate === undefined ? {} : { navigate: result.navigate }), replayed: result.replayed }, manifest.addresses);
-    const self = checkEventAnswer(wireView(manifest), JSON.parse(answer), message.eventId ?? '');
+    const answer = encodeAnswer(result, manifest);
+    const self = checkAnswer(manifest, answer, message.eventId);
     if (!self.ok) throw new Error(`adapter ${message.viewId} produced an invalid answer: ${JSON.stringify(self.errors)}`);
-    const appCookies = [...(result.setCookies ?? [])];
+    const appHeaders = eventCookieHeaders(result.setCookies);
+    const body = Buffer.from(answer);
     const cookies: string[] = [];
-    if (result.signIn) {
+    const { signIn: principal } = result;
+    if (principal && !responseHoldsRequestSecret(body, appHeaders)) {
       if (!options.signIn) throw new Error(`adapter ${message.viewId}: signIn needs a session store`);
-      cookies.push(await signIn(options.signIn, cookieSession, result.signIn));
+      cookies.push(await signIn(options.signIn, cookieSession, principal));
     }
-    if (result.endSession) throw new Error(`adapter ${message.viewId}: a static view has no session to end`);
-    sendDynamic(res, 200, Buffer.from(answer), 'application/json; charset=utf-8', { ...API_HEADERS, ...(cookies.length ? { 'Set-Cookie': cookies } : {}) }, appCookies.length ? { 'Set-Cookie': appCookies } : {});
+    sendDynamic(res, 200, body, 'application/json; charset=utf-8', { ...API_HEADERS, ...eventCookieHeaders(cookies) }, appHeaders, true);
     log('info', 'luxel.request', { reqId: ctx.reqId, route: ctx.route, status: 200, ms: now() - ctx.started });
   }
 
@@ -1767,11 +2010,13 @@ export function createGateway(options: GatewayOptions) {
 
   const gateway = {
     /** A view generated at run time (a dynamic surface, checked by luxel check before this). */
-    register(adapter: ViewAdapter, manifest: StaticManifest): void {
+    register(adapter: ViewAdapter, manifest: StaticManifest, contractView?: string): void {
       if (adapter.viewId !== manifest.viewId) throw new Error('register: adapter and manifest of different views');
       if (views.has(adapter.viewId) && !dynamic.has(adapter.viewId)) throw new Error(`register: "${adapter.viewId}" is a compiled view`);
+      if (signInSpec(adapter.viewId) || (contractView !== undefined && signInSpec(contractView))) throw new Error('register: a dynamic surface cannot use a static or sign-in view');
+      requireCheckedWrites(adapter, contractView, manifest);
       views.set(adapter.viewId, adapter);
-      dynamic.set(adapter.viewId, manifest);
+      dynamic.set(adapter.viewId, { manifest, ...(contractView === undefined ? {} : { contractView }) });
     },
     unregister(viewId: string): void {
       if (!dynamic.has(viewId)) return;
@@ -1807,13 +2052,20 @@ export function createGateway(options: GatewayOptions) {
     },
     // Sprint 13.5 (S1, owner's boundary): `req` lets a visitor open ask the request's identity again after the
     // store call (`sessionLive`); `{ unauthenticated }` is that check's refusal (the opened session closed again).
-    async pageSession(cookieHeader: string | undefined, viewIds: readonly string[], resolved?: GatewaySession | null, address?: string, req?: IncomingMessage): Promise<{ session: GatewaySession; setCookie?: string; open?: SessionOpen; undo?: () => Promise<unknown> } | { limited: number } | { forbidden: true } | { unavailable: true } | { unauthenticated: true } | { headOnly: true } | null> {
+    async pageSession(
+      cookieHeader: string | undefined,
+      viewIds: readonly string[],
+      resolved?: GatewaySession | null,
+      address?: string | IncomingMessage,
+      req = typeof address === 'object' ? address : undefined,
+    ): Promise<{ session: GatewaySession; setCookie?: string; open?: SessionOpen; undo?: () => Promise<unknown> } | { limited: number } | { forbidden: true } | { unavailable: true } | { unauthenticated: true } | { headOnly: true } | null> {
       const pageViews = viewIds.map((id) => views.get(id));
       if (pageViews.some((v) => !v)) return null;
       // Sprint 8: a caller that already resolved the session passes it (one lookup per page).
       protectCookies(cookieHeader);
+      addSessionCookieCredential(cookieHeader);
       const session = resolved === undefined ? await resolveSession(cookieHeader) : resolved;
-      protectSession(session?.id);
+      if (resolved !== undefined) protectActiveSession(resolved);
       if (session) {
         if (!pageViews.every((v) => v?.public || session.userId)) return null;
         // Sprint 12 (SEC-S12): every mounted view's load policy (roles), before any load runs.
@@ -1826,7 +2078,8 @@ export function createGateway(options: GatewayOptions) {
       if (gated && req?.method === 'HEAD') return { headOnly: true };
       // Sprint 11 (RT-2): anonymous sessions started per address are limited.
       if (address !== undefined) {
-        const start = await sessionStarts.take(`n:${addressGroup(address)}`);
+        const group = typeof address === 'string' ? addressGroup(address) : addressKey(address);
+        const start = await sessionStarts.take(`n:${group}`);
         if (!start.ok) return { limited: start.retryAfterMs };
       }
       const opened = await openVisitor(req ?? null);
@@ -1843,12 +2096,11 @@ export function createGateway(options: GatewayOptions) {
     async viewState(session: GatewaySession, viewId: string) {
       const view = views.get(viewId);
       if (!view || (!view.public && !session.userId) || (view.mayLoad && !(await view.mayLoad(session)))) throw new Error(`view ${viewId} is not available to this session`);
-      const { stateVersion, zones, fill } = await view.load(session);
+      const { stateVersion, zones, fill } = await view.load(adapterSession(session));
       const body = { vsa: PROTOCOL_VERSION, type: 'DynamicState' as const, viewId, stateVersion, viewToken: mint(session, viewId), zones };
-      const checked = validateDynamicState(body);
-      if (!checked.ok) throw new Error(`adapter ${viewId} produced an invalid DynamicState: ${JSON.stringify(checked.errors)}`);
-      withinBounds(viewId, checked.value.zones);
-      return Object.assign(checked.value, fill ? { fill } : {}) as typeof checked.value & { fill?: FillData };
+      const state = checkedViewState(body);
+      withinBounds(viewId, state.zones);
+      return Object.assign(state, fill ? { fill } : {}) as DynamicState & { fill?: FillData };
     },
 
     /**
@@ -1887,6 +2139,7 @@ export function createGateway(options: GatewayOptions) {
       if (!path.startsWith(PREFIX)) return false;
       // Without luxel-host around it, a request gets its own scope here (decision (a)).
       if (!requestScope()) return withRequest(() => gateway.handle(req, res), { req });
+      addSessionCookieCredential(req.headers.cookie);
       // S1q (finding 6): watched before any store call that may open a session for this request.
       watchResponse(req, res);
       const route = gatewayRoute(path);
@@ -1907,7 +2160,13 @@ export function createGateway(options: GatewayOptions) {
       work.catch((failure: unknown) => {
         log('error', 'luxel.failure', { reqId: context.reqId, route: context.route, method: methodOf(req.method), ...failureFields(failure) });
         if (!res.headersSent) {
-          sendDynamic(res, 500, Buffer.from(INTERNAL_ENVELOPE), 'application/json; charset=utf-8', API_HEADERS);
+          const committed = path === '/_luxel/event' && eventFailureFlag(failure, 'mayHaveWritten');
+          if (committed || isResponseRefused(failure)) {
+            log('error', 'luxel.response.refused', { ...(committed ? { committed: 'possible' } : {}), reqId: context.reqId, route: context.route });
+          }
+          const invalid = path === '/_luxel/event' && eventFailureFlag(failure, 'invalidEventOutput');
+          const envelope = committed ? EVENT_REFRESH_ENVELOPE : invalid ? INVALID_EVENT_ENVELOPE : INTERNAL_ENVELOPE;
+          sendDynamic(res, 500, Buffer.from(envelope), 'application/json; charset=utf-8', API_HEADERS);
         } else {
           res.end();
         }

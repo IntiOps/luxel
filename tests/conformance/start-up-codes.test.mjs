@@ -65,7 +65,9 @@ test('B1: every HostStartError is built from a code; the start path of the host 
   assert.ok(start > 0 && end > start, 'control: the start path was found');
   const body = HOST.slice(start, end);
   assert.ok(!/throw new (?!HostStartError\()[A-Za-z]*\(/.test(body), 'the start path throws something other than a HostStartError');
-  assert.match(HOST, /export function startHost\([^\n]*\{\n {2}\/\/ B1: [^\n]*\n {2}try \{\n {4}return runHost\(configPath, port, listenHost\)\.catch\(\(error: unknown\) => Promise\.reject\(coded\(error\)\)\);/, 'startHost codes whatever runHost throws');
+  // 2026-12-07 (RT3B-3 integration): startHost delegates to startHostWithJwksClock (same B1 wrapper, plus a test clock).
+  assert.match(HOST, /export function startHost\([^\n]*\{\n {2}return startHostWithJwksClock\(configPath, port, listenHost\);\n\}/, 'startHost delegates to the coded start');
+  assert.match(HOST, /export function startHostWithJwksClock\([^\n]*\{\n {2}\/\/ B1: [^\n]*\n {2}try \{\n {4}return runHost\(configPath, port, listenHost, jwksNow\)\.catch\(\(error: unknown\) => Promise\.reject\(coded\(error\)\)\);/, 'startHost codes whatever runHost throws');
 });
 
 test('B1: every parameter a refusal may print is a closed set or a count, documented on the page', () => {
@@ -78,4 +80,37 @@ test('B1: every parameter a refusal may print is a closed set or a count, docume
     assert.ok(closed, `${name}: ${check}`);
     assert.ok(PAGE.includes(`| \`${name}\` |`), `${name} is documented in the parameter table`);
   }
+});
+
+test('A9: production documents the standalone release and bootstrap refusals', () => {
+  const production = readFileSync(join(ROOT, 'docs', 'guide', 'production.md'), 'utf8');
+  assert.match(production, /node --disable-sigusr1 node_modules\/@luxel-framework\/gateway\/dist\/src\/cli\.js luxel\.config\.json/);
+  assert.match(production, /standalone deploy directory/);
+  assert.match(production, /access\(W_OK\)/);
+  assert.match(production, /ProtectSystem=strict/);
+  assert.match(production, /USER 65534:65534/);
+  assert.match(production, /LUXEL-S060.*through.*LUXEL-S065/);
+  assert.match(PAGE, /LUXEL-S065 \(provenance-start-environment\)/);
+  for (const reason of ['ancestor', 'writable-tree', 'writable-resolution-path', 'global-resolution', 'sigusr1', 'npmrc']) {
+    assert.ok(PAGE.includes(`| \`${reason}\` |`), reason);
+  }
+});
+
+test('A10: operator docs describe provenance levels, the .git rule, and the health contract', () => {
+  const guide = readFileSync(join(ROOT, 'docs/guide/production.md'), 'utf8');
+  const upgrade = readFileSync(join(ROOT, 'docs/guide/upgrading-0.2.0.md'), 'utf8');
+  const changelog = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8');
+  const security = changelog.split('## [0.2.0]')[1].split('### Security fixes')[1].split(/^### /m)[0];
+  assert.match(guide, /\| `strict` \(default\) \|/);
+  assert.match(guide, /\| `off` \|.*`LUXEL_PROVENANCE_FORCE_OFF=1`/);
+  assert.match(guide, /`workspace` level.*0\.2\.0/);
+  for (const field of ['provenance: strict', 'provenance: off', 'provenance: off (forced)', 'provenance_level', 'ok (level strict)']) {
+    assert.ok(guide.includes(`\`${field}\``), field);
+  }
+  assert.match(guide, /`GET \/healthz` returns JSON with `status` and `provenance`/);
+  assert.match(PAGE, /\| `git` \|/);
+  assert.match(PAGE, /\| `provenance-level` \|/);
+  assert.match(upgrade, /`\.git`[\s\S]*including `off \(forced\)`/);
+  assert.match(upgrade, /`\/healthz`.*JSON/);
+  assert.match(security, /provenance levels/);
 });

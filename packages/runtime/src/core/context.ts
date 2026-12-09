@@ -77,12 +77,12 @@ export class Context {
   /** Local status messages (network errors, gateway errors) shown until the next submit. */
   readonly #local = new Map<string, ZoneState>();
   #busy = false;
-  #pending: { eventId: string; fingerprint: string } | null = null;
+  #pending: { eventId: string; fingerprint: string; stateVersion?: number } | null = null;
   /**
    * Intents of a person who acted before the view was mounted, or (Sprint 7) changed a row while an
    * event was in flight. Sent one by one, in order, each with the values of the moment it is sent.
    */
-  readonly #queue: Parameters<Context['submit']>[] = [];
+  #queue: Parameters<Context['submit']>[] = [];
 
   readonly #deps: ContextDeps;
 
@@ -108,11 +108,6 @@ export class Context {
     for (const listener of this.#listeners.get(name) ?? []) listener(detail);
   }
 
-  /** Read through a method: unmount() can change the phase while an await is pending. */
-  #current(): ContextPhase {
-    return this.phase;
-  }
-
   #setPhase(phase: ContextPhase): void {
     this.phase = phase;
     this.#emit('phase', phase);
@@ -124,26 +119,33 @@ export class Context {
     if (this.phase !== 'created') throw new Error(`already ${this.phase}`);
     this.#setPhase('loading');
     try {
+      const { host, manifestUrl, manifestIntegrity, viewId } = this.spec;
       const signal = this.#abort.signal;
-      const block = readResume(this.spec.host);
-      if (block) {
-        // Slot projection: no state request, no render. The renderer reads the slots back and the
-        // block brings what no slot shows; together they are the DynamicState, validated as one.
-        // It listens before the manifest arrives: early intents are queued, then replayed.
-        const actions = {
-          input: (zoneId: string, value: string) => this.input(zoneId, value),
-          submit: (...args: Parameters<Context['submit']>) => void this.submit(...args),
-        };
-        const module = this.#deps.renderers.find((r) => r.capability.name === this.spec.renderer && r.available());
-        const early = module?.create();
-        early?.listen?.(this.spec.host, actions);
-        const manifest = await this.#deps.transport.fetchManifest(this.spec.manifestUrl, this.spec.manifestIntegrity, signal);
-        if (manifest.viewId !== this.spec.viewId) throw new Error('manifest');
-        await this.#attach(manifest, module, early);
+      const block = readResume(host);
+      const actions = {
+        input: (zoneId: string, value: string) => this.input(zoneId, value),
+        submit: (...args: Parameters<Context['submit']>) => void this.submit(...args),
+      };
+      // Slot projection listens on the painted page before its manifest arrives.
+      const module = block ? this.#deps.renderers.find((r) => r.capability.name === this.spec.renderer && r.available()) : undefined;
+      const early = module?.create();
+      early?.listen?.(host, actions);
+      const [manifest, initial] = await Promise.all([
+        this.#deps.transport.fetchManifest(manifestUrl, manifestIntegrity, signal),
+        block ?? this.#deps.transport.fetchState(viewId, signal),
+      ]);
+      this.#attach(manifest, module, early);
+      if ('state' in initial) {
+        this.#view.replace(initial.state);
+        this.#csrfToken = initial.csrfToken;
+        await this.#renderer?.mount(host, this.#renderView(), actions);
+      } else {
+        // The renderer reads the slots back and the block brings what no slot shows.
+        // Together they are the DynamicState, validated as one.
         const renderer = this.#renderer as Renderer;
         if (!renderer.resume) throw new Error('resume');
-        const zones = await renderer.resume(this.spec.host, this.#renderView(), actions);
-        for (const [zoneId, rest] of Object.entries(block.z ?? {})) {
+        const zones = await renderer.resume(host, this.#renderView(), actions);
+        for (const [zoneId, rest] of Object.entries(initial.z ?? {})) {
           zones[zoneId] ??= {};
           const zone = zones[zoneId];
           const { items, ...other } = rest;
@@ -153,31 +155,19 @@ export class Context {
         }
         // A slot that shows nothing (an idle status) gives an empty zone: VSA has no empty states.
         for (const zoneId of Object.keys(zones)) if (Object.keys(zones[zoneId] as object).length === 0) delete zones[zoneId];
-        const state = checkDynamicState({ vsa: PROTOCOL_VERSION, type: 'DynamicState', viewId: this.spec.viewId, stateVersion: block.v, viewToken: block.t, zones });
+        const state = checkDynamicState({ vsa: PROTOCOL_VERSION, type: 'DynamicState', viewId, stateVersion: initial.v, viewToken: initial.t, zones });
         if (!state.ok) throw new Error(`resume ${state.errors[0]?.path}`);
         this.#view.replace(state.value as DynamicState);
-        this.#csrfToken = block.c;
-        if (this.#current() !== 'loading') return;
-        this.#setPhase('mounted');
-        this.#next();
-        return;
+        this.#csrfToken = initial.c;
       }
-      const [manifest, { state, csrfToken }] = await Promise.all([
-        this.#deps.transport.fetchManifest(this.spec.manifestUrl, this.spec.manifestIntegrity, signal),
-        this.#deps.transport.fetchState(this.spec.viewId, signal),
-      ]);
-      if (manifest.viewId !== this.spec.viewId) throw new Error('manifest');
-      await this.#attach(manifest);
-      this.#view.replace(state);
-      this.#csrfToken = csrfToken;
-      await this.#renderer?.mount(this.spec.host, this.#renderView(), {
-        input: (zoneId, value) => this.input(zoneId, value),
-        submit: (...args) => void this.submit(...args),
-      });
-      if (this.#current() !== 'loading') return; // unmounted meanwhile
+      if ((this.phase as ContextPhase) !== 'loading') return; // unmounted meanwhile
+      // Different controls can name the same event. Its fields all read from this view's current
+      // inputs, so coalesce matching event/parameter pairs before any answer can change them.
+      this.#queue = [...new Map(this.#queue.map((args) => [this.#intentKey(args), args])).values()];
       this.#setPhase('mounted');
+      this.#next();
     } catch (error) {
-      if (this.#current() === 'unmounted') return;
+      if ((this.phase as ContextPhase) === 'unmounted') return;
       this.failure = error instanceof Error ? error.message : String(error);
       this.#setPhase('failed');
       this.#emit('error', this.failure);
@@ -186,7 +176,8 @@ export class Context {
     }
   }
 
-  async #attach(manifest: StaticManifest, module?: RendererModule, early?: Renderer): Promise<void> {
+  #attach(manifest: StaticManifest, module?: RendererModule, early?: Renderer): void {
+    if (manifest.viewId !== this.spec.viewId) throw new Error('manifest');
     const chosen = selectRenderer(manifest, this.spec.renderer, this.#deps.renderers);
     if (!chosen.ok) {
       early?.unmount();
@@ -254,19 +245,33 @@ export class Context {
 
   /* ── events ──────────────────────────────────────────────────────── */
 
-  #interactiveZones(): string[] {
-    return [...this.#decls.values()].filter((z) => z.kind === 'action' || z.kind === 'input').map((z) => z.zoneId);
-  }
-
-  #setBusy(busy: boolean, extra: string[] = []): void {
+  #setBusy(busy: boolean, extra: string[]): void {
     this.#busy = busy;
-    this.#renderer?.update([...this.#interactiveZones(), ...extra]);
+    this.#renderer?.update([...this.#decls.values()]
+      .flatMap((zone) => zone.kind === 'action' || zone.kind === 'input' ? [zone.zoneId] : [])
+      .concat(extra));
   }
 
-  #showMessage(statusZone: string | undefined, status: 'error' | 'success', text: string): string[] {
-    if (!statusZone) return [];
-    this.#local.set(statusZone, { status, text });
-    return [statusZone];
+  #eventError(statusZones: string[], text: string, eventId: string, outcome: string): void {
+    const [statusZone] = statusZones;
+    if (statusZone) this.#local.set(statusZone, { status: 'error', text });
+    this.#setBusy(false, statusZones);
+    this.#emit('event:settled', { eventId, outcome });
+  }
+
+  #actionFor(zoneId: string, act?: string) {
+    const decl = this.#decls.get(zoneId);
+    // The validated manifest declares at most one of a zone action or a collection.
+    const collection = decl?.collection;
+    const row = collection?.row;
+    return row ? (act === 'c' ? row.change : act === undefined ? undefined : row.actions[act as unknown as number]) : decl?.action ?? collection?.action;
+  }
+
+  #intentKey(args: Parameters<Context['submit']>): string {
+    const [zone, key, act] = args;
+    const event = this.#actionFor(zone, act)?.event;
+    // Before the manifest arrives, only the control and its arguments are known.
+    return JSON.stringify(event ? [event, key] : args);
   }
 
   /** Sends the next queued intent, if any (after mounting, and after each answer). */
@@ -280,25 +285,26 @@ export class Context {
    * the row's actions (its index), or "c" for the row's change event.
    */
   async submit(actionZoneId: string, key?: string, act?: string): Promise<void> {
-    // Before mounting, every intent waits. While an event is in flight only a row's change waits
-    // (its values are read when it is sent); any other action is dropped, so a double click never
-    // sends a second event.
-    if (this.phase === 'loading' || (this.#busy && act === 'c')) return void this.#queue.push([actionZoneId, key, act]);
+    // While busy only row changes wait. Their values are read when they are sent.
+    if (this.phase === 'loading' || (this.#busy && act === 'c')) {
+      const args: Parameters<Context['submit']> = [actionZoneId, key, act];
+      const intent = this.#intentKey(args);
+      if (this.phase !== 'loading' || !this.#queue.some((other) => this.#intentKey(other) === intent)) this.#queue.push(args);
+      return;
+    }
     if (this.#busy) return;
-    const decl = this.#decls.get(actionZoneId);
     const manifest = this.manifest;
-    if (this.phase !== 'mounted' || !manifest || !decl) return;
+    if (this.phase !== 'mounted' || !manifest) return;
     // An action zone sends its own event; an item of a collection sends the collection's event
     // with the item's key as the parameter (0.4), a row one of its actions or its change event
     // (0.7). The key must be one the server sent us.
-    const row = decl.collection?.row;
-    const action = decl.kind === 'action' ? decl.action : row ? (act === 'c' ? row.change : act === undefined ? undefined : row.actions[act as unknown as number]) : decl.collection?.action;
+    const action = this.#actionFor(actionZoneId, act);
     if (!action) return;
-    const eventDecl = manifest.events.find((e) => e.event === action.event);
+    const { event, statusZone } = action;
+    const eventDecl = manifest.events.find((e) => e.event === event);
     if (!eventDecl) return;
     if (eventDecl.param) {
-      const items = this.#view.zones.get(actionZoneId)?.items ?? [];
-      const item = items.find((i) => i.key === key);
+      const item = this.#view.zones.get(actionZoneId)?.items?.find((i) => i.key === key);
       if (!key || !item || item.disabled) return;
     } else if (key !== undefined) {
       return;
@@ -307,58 +313,63 @@ export class Context {
     const payload: Record<string, string | string[][]> = {};
     // 0.7: a rows field is read from the row collection's inputs, as the person left them.
     for (const field of eventDecl.fields) payload[field.name] = field.type === 'rows' ? (this.#renderer?.rows?.(field.name) ?? []) : (this.#values.get(field.name) ?? this.#view.zones.get(field.name)?.value ?? '');
-    const fingerprint = JSON.stringify([action.event, payload, key ?? null]);
-    // One eventId per user intent: kept after a network failure (the retry is
-    // idempotent), replaced when the payload changes or an answer arrives.
-    if (!this.#pending || this.#pending.fingerprint !== fingerprint) this.#pending = { eventId: this.#deps.randomId(), fingerprint };
-    const { eventId } = this.#pending;
+    // Only writes own a retry ID. Reads have a local correlation ID for the context's listeners.
+    // biome-ignore lint/suspicious/noImplicitAnyLet: inferred from #pending; a type annotation changes the minified core (measured).
+    let pending;
+    if (!eventDecl.read) {
+      const fingerprint = JSON.stringify([event, payload, key]);
+      const previous = this.#pending;
+      pending = previous?.fingerprint === fingerprint ? previous : { eventId: this.#deps.randomId(), fingerprint };
+      this.#pending = pending;
+    }
+    const eventId = pending?.eventId ?? this.#deps.randomId();
 
+    const statusZones = statusZone ? [statusZone] : [];
     // F6: while the event is in flight its status zone shows nothing of an earlier event.
     // A local "processing" state hides the last server-side message (no renderer paints a
     // message for it) until this event's own answer arrives.
-    if (action.statusZone) this.#local.set(action.statusZone, { status: 'processing' });
-    this.#setBusy(true, action.statusZone ? [action.statusZone] : []);
-    this.#emit('event:sent', { eventId, event: action.event });
+    if (statusZone) this.#local.set(statusZone, { status: 'processing' });
+    this.#setBusy(true, statusZones);
+    this.#emit('event:sent', { eventId, event });
 
     let response: EventResponse | ErrorResponse;
     try {
       // Sprint 10 (ADR-046): a static public page has no session and no CSRF token; before each
       // event it asks the gateway for a fresh, single-use form token (GET the view's state).
       this.#csrfToken || (await this.resync());
+      // The adapter hashes the write's version. Use the current token with the original version.
+      let stateVersion = this.#view.stateVersion;
+      if (pending) stateVersion = pending.stateVersion ??= stateVersion;
       response = await this.#deps.transport.sendEvent(
         manifest,
-        { event: action.event, eventId, stateVersion: this.#view.stateVersion, viewToken: this.#view.viewToken, payload, ...(eventDecl.param && key ? { param: key } : {}) },
+        { event, eventId, stateVersion, viewToken: this.#view.viewToken, payload, ...(key ? { param: key } : {}) },
         this.#csrfToken,
         this.#abort.signal,
       );
     } catch (error) {
-      if (this.#current() === 'unmounted') return;
+      if ((this.phase as ContextPhase) === 'unmounted') return;
       const network = error instanceof TransportError && error.kind === 'network';
-      if (!network) this.#pending = null;
+      // Without a decoded answer, the server may already have committed the write.
       const text = network
         ? (manifest.messages?.network ?? DEFAULT_NETWORK_MESSAGE)
         : (manifest.messages?.unexpected ?? DEFAULT_UNEXPECTED_MESSAGE);
-      this.#setBusy(false, this.#showMessage(action.statusZone, 'error', text));
-      this.#emit('event:settled', { eventId, outcome: network ? 'network-error' : 'protocol-error' });
+      this.#eventError(statusZones, text, eventId, network ? 'network-error' : 'protocol-error');
       return this.#next();
     }
-    if (this.#current() === 'unmounted') return;
+    if ((this.phase as ContextPhase) === 'unmounted') return;
 
+    // A retryable refusal asks for the same write request later.
+    if (pending && (response.type !== 'ErrorResponse' || response.recovery !== 'retry')) this.#pending = null;
     if (response.type === 'ErrorResponse') {
-      // RATE_LIMITED asks for the same request later: keep the eventId.
-      if (response.recovery !== 'retry') this.#pending = null;
-      const changed = this.#showMessage(action.statusZone, 'error', response.message);
-      this.#setBusy(false, changed);
-      this.#emit('event:settled', { eventId, outcome: response.code });
+      this.#eventError(statusZones, response.message, eventId, response.code);
       if (response.recovery === 'refresh') await this.resync();
       if (response.recovery === 'full-sync') this.fullSync();
       return this.#next();
     }
 
-    this.#pending = null;
     // The answer is here: the server's state of the status zone is authoritative again.
     // (0.6: HTTP pairs the answer with its request; the eventId no longer travels back.)
-    if (action.statusZone) this.#local.delete(action.statusZone);
+    if (statusZone) this.#local.delete(statusZone);
     const known = new Set(this.#decls.keys());
     const result = this.#view.apply(response.delta, known);
     // 0.4: the token is re-issued only near its expiry; otherwise the current one stays valid.
@@ -378,10 +389,10 @@ export class Context {
         this.#values.set(zoneId, '');
         cleared.push(zoneId);
       }
-      this.#setBusy(false, [...result.zoneIds, ...cleared, ...(action.statusZone ? [action.statusZone] : [])]);
+      this.#setBusy(false, [...result.zoneIds, ...cleared, ...statusZones]);
       if (onSuccess?.focus) this.#renderer?.focus?.(onSuccess.focus);
     } else {
-      this.#setBusy(false, action.statusZone ? [action.statusZone] : []);
+      this.#setBusy(false, statusZones);
       await this.resync();
     }
     this.#emit('event:settled', { eventId, outcome: result.kind, replayed: response.replayed });

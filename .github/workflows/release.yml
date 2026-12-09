@@ -125,23 +125,37 @@ jobs:
           (cd "$dir" && for name in $names; do sha256sum -- "$name"; done) | LC_ALL=C sort > "$tmp/computed"
           if ! cmp -s "$tmp/listed" "$tmp/computed"; then echo "::error::the tarballs are not the scanned tarballs"; exit 1; fi
           echo "the ten tarballs are the scanned tarballs"
-      - name: the template app, built and signed from the tarballs
+      - name: install the signing tools from the scanned tarballs
+        run: |
+          unset NODE_OPTIONS NODE_PATH ESBUILD_BINARY_PATH
+          packs="$GITHUB_WORKSPACE/dist-release/packs"
+          tools="$RUNNER_TEMP/luxel-signing-tools"
+          mkdir "$tools"
+          cd "$tools"
+          npm install --ignore-scripts --no-audit --no-fund "$packs"/luxel-framework-*.tgz
+      - name: prepare the template app from the tarballs
         run: |
           app="$RUNNER_TEMP/luxel-template"
           node packages/create-luxel/bin.mjs "$app" --packages "$PWD/dist-release/packs"
           cd "$app"
           npm install --no-audit --no-fund
           npm run build
-          # An ephemeral ed25519 key for luxel's own signature of the manifest; the public trust
-          # comes from the keyless Sigstore signature of the same file (job "sign").
+      - name: sign and verify the prepared template app
+        run: |
+          unset NODE_OPTIONS NODE_PATH ESBUILD_BINARY_PATH
+          app="$RUNNER_TEMP/luxel-template"
+          cd "$RUNNER_TEMP/luxel-signing-tools"
+          cli="$PWD/node_modules/@luxel-framework/cli/dist/src/cli.js"
+          # This smoke test uses an ephemeral ed25519 key. Deployment keys belong in a separate
+          # job, container or user account. The release attestation comes from job "sign".
           # (a key id is 1–16 characters of A–Z, a–z, 0–9, _ and -: no dots)
-          pair=$(npx luxel keygen --kid release)
+          pair=$(node "$cli" keygen --kid release)
           key=$(printf '%s\n' "$pair" | sed -n 's/^LUXEL_SIGNING_KEY=//p')
           public=$(printf '%s\n' "$pair" | sed -n 's/^LUXEL_PROVENANCE_KEYS=//p')
           echo "::add-mask::$key"
-          LUXEL_SIGNING_KEY="$key" npm run sign
-          LUXEL_PROVENANCE_KEYS="$public" npx luxel verify
-          cp .luxel/provenance.json "$GITHUB_WORKSPACE/dist-release/luxel-template-provenance.json"
+          LUXEL_SIGNING_KEY="$key" node "$cli" sign --root "$app"
+          LUXEL_PROVENANCE_KEYS="$public" node "$cli" verify --root "$app"
+          cp "$app/.luxel/provenance.json" "$GITHUB_WORKSPACE/dist-release/luxel-template-provenance.json"
       - name: before the upload, the tarballs are still the scanned tarballs
         run: |
           # The canonical check (the same text in every job that handles the tarballs; review A3): the folder

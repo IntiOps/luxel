@@ -14,6 +14,7 @@ export const START_CODES = Object.freeze({
   'LUXEL-S004': 'nodes-need-shared-binding',
   'LUXEL-S005': 'view-keys-invalid',
   'LUXEL-S006': 'dev-session-file-set',
+  'LUXEL-S007': 'signing-key-in-host-env',
   // The configuration file (luxel.config.json).
   'LUXEL-S010': 'config-unreadable',
   'LUXEL-S011': 'config-invalid',
@@ -46,12 +47,15 @@ export const START_CODES = Object.freeze({
   'LUXEL-S053': 'identity-adapter-unchecked',
   'LUXEL-S054': 'identity-store-operation-missing',
   'LUXEL-S055': 'identity-setup-failed',
+  'LUXEL-S056': 'surface-contract-sign-in',
+  'LUXEL-S057': 'identity-event-store-no-rollback',
   // Provenance and revocation (ADR-048).
   'LUXEL-S060': 'provenance-signature',
   'LUXEL-S061': 'provenance-build-files',
   'LUXEL-S062': 'provenance-dependencies',
   'LUXEL-S063': 'provenance-served-files',
   'LUXEL-S064': 'build-revoked',
+  'LUXEL-S065': 'provenance-start-environment',
   // Anything else.
   'LUXEL-S070': 'listen-failed',
   'LUXEL-S099': 'start-failed',
@@ -68,7 +72,10 @@ export const START_VARIABLES = Object.freeze([
   'LUXEL_SHUTDOWN_GRACE_MS', 'LUXEL_SHUTDOWN_DELAY_MS', 'LUXEL_REVOCATION_POLL_MS', 'LUXEL_REVOKED_BUILDS', 'LUXEL_PROVENANCE_KEYS', 'LUXEL_TRUST_PROXY',
   'LUXEL_HOSTS', 'LUXEL_VIEW_KEYS', 'LUXEL_SERVER_TIMING', 'LUXEL_OPEN_DELIVERY_MS', 'LUXEL_OPEN_CLOCK_MARGIN_MS', 'LUXEL_OPEN_CONFIRM_MS',
 ]);
-const BINDINGS = ['sessionStore', 'rateLimiter', 'loadRateLimiter', 'publicRateLimiter', 'replayGuard', 'revocations', 'identityPrincipal', 'resolveSession', 'startSession', 'views'];
+const BINDINGS = [
+  'sessionStore', 'rateLimiter', 'loadRateLimiter', 'publicRateLimiter', 'anonymousRateLimiter', 'sessionStartLimiter',
+  'surfaceStore', 'replayGuard', 'revocations', 'eventStore', 'identityPrincipal', 'resolveSession', 'startSession', 'views',
+];
 
 /** Every parameter a refusal may print, and the closed set (or count) its value must belong to. */
 const PARAMS = {
@@ -78,7 +85,7 @@ const PARAMS = {
   module: oneOf(RUNTIME_MODULES),
   store: oneOf(['memory', 'postgres', 'delegated', 'bindings', 'custom']),
   operation: oneOf(['resolveLocked']),
-  reason: oneOf(['unreadable', 'not-json', 'address-in-use', 'access', 'bad-port', 'other']),
+  reason: oneOf(['unreadable', 'not-json', 'address-in-use', 'access', 'bad-port', 'other', 'ancestor', 'entry-type', 'git', 'symlink', 'filename', 'pnp', 'writable-tree', 'writable-resolution-path', 'global-resolution', 'exec-argv', 'node-options', 'node-environment', 'npmrc', 'npm-node-options', 'provenance-level', 'sigusr1']),
   // Where gateway-jwt streaming is asked for (LUXEL-M001): the app, a view, LUXEL_STREAM=1, joined by dashes.
   source: oneOf(['app', 'view', 'env', 'app-view', 'app-env', 'view-env', 'app-view-env']),
   kind: oneOf(['shape', 'parameter', 'path', 'reserved', 'collision', 'unknown-view', 'variants', 'home']),

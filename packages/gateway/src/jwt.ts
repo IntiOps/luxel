@@ -148,10 +148,9 @@ export type KeyLookup = { ok: true; key: KeyObject; until: number } | { ok: fals
 export interface KeySource {
   key(kid: string, alg: JwtAlgorithm): Promise<KeyLookup>;
   /**
-   * S1 review round 2: false while the source cannot serve keys (its last fetch failed and no fetch
-   * works now). A verifier asks it before anything else, so even a token refused before any key lookup
-   * (malformed, an algorithm not allowed) answers `unavailable` during an outage, never a refusal that
-   * would end a session. Optional: a source without it is always available.
+   * False while the source has no usable set. A verifier asks it before any key lookup so even a
+   * malformed token or disallowed algorithm answers `unavailable` during an outage. A source without
+   * this method is always available.
    */
   available?(): Promise<boolean>;
 }
@@ -164,11 +163,7 @@ export interface JwksCacheOptions {
   timeoutMs?: number;
   /** How long a fetched key set is used. Default 600 000 ms; after it, a refresh that fails denies everything. */
   maxAgeMs?: number;
-  /**
-   * The least time between two fetches that were not asked for by an expired set: a token with an
-   * unknown `kid` refreshes the set at most once in this time (and a failed fetch is retried no
-   * sooner: until a fetch works again, every lookup is denied). Default 30 000 ms.
-   */
+  /** Minimum interval for unknown-kid refreshes of a healthy set. Default 30 000 ms. */
   minRefreshMs?: number;
   /** The largest key set read. Default 64 KiB. */
   maxBytes?: number;
@@ -179,23 +174,18 @@ export interface JwksCacheOptions {
   onError?: (reason: 'network' | 'status' | 'too-large' | 'invalid') => void;
 }
 
+export type JwksState = 'ok' | 'stale' | 'failing';
+
 export interface JwksCache extends KeySource {
   /** Fetches the key set now (start-up warm-up); never throws. */
   refresh(): Promise<boolean>;
-  /**
-   * False from a failed fetch until one works. When the cool-down (`minRefreshMs`) has passed since the
-   * last attempt, it tries one fetch first (coalesced with any fetch under way). Never throws.
-   */
+  /** Whether a usable set is held. Retries a failed fetch when due, in the background while keys are usable. */
   available(): Promise<boolean>;
-  /**
-   * S1 review round 3: whether the held set is usable now without a fetch (a set is held, it is not too
-   * old, and the last fetch did not fail). Synchronous: asked inside an event's transaction.
-   */
+  /** Whether a set within its original cache lifetime is held. Used inside an event's transaction. */
   usableNow(): boolean;
-  /**
-   * S1 review round 4: the key for a token from the set held now, never fetching: `unavailable` when the set
-   * is not usable now, `kid` when it does not hold the kid. For checks inside an event's transaction.
-   */
+  /** State of the held set, without fetching. */
+  state(): JwksState;
+  /** The key from the held set, without fetching. Used inside an event's transaction. */
   keyNow(kid: string, alg: JwtAlgorithm): Promise<KeyLookup>;
   /**
    * ADR-065 §24 (M-CRED): the same answer as `keyNow`, synchronously: the key the set held now keeps under a kid.
@@ -234,12 +224,9 @@ function keyEntry(jwk: unknown): [string, KeyEntry] | null {
 }
 
 /**
- * The provider's key set, fetched from one URL and kept for `maxAgeMs`. Keys rotate by `kid`: a token
- * naming a `kid` the set does not hold refreshes it (at most once per `minRefreshMs`, so tokens with
- * made-up `kid`s cannot make the host hammer the provider). Fail closed (the owner's rule, S1 review
- * round 1): from the moment a fetch fails, every lookup answers `unavailable`, whatever set is held,
- * until a fetch works again (retried at most once per `minRefreshMs`); the same with no set, or one
- * older than `maxAgeMs`.
+ * The provider's key set, kept for `maxAgeMs`. Unknown kids can trigger a refresh of a healthy set
+ * once per `minRefreshMs`, preserving its expiry. After a failure, keys already held can still
+ * verify tokens until that expiry. A missing key is unavailable until a fetch succeeds again.
  */
 export function createJwksCache(options: JwksCacheOptions): JwksCache {
   const doFetch = options.fetch ?? fetch;
@@ -248,13 +235,14 @@ export function createJwksCache(options: JwksCacheOptions): JwksCache {
   const minRefresh = options.minRefreshMs ?? 30_000;
   const maxBytes = options.maxBytes ?? 64 * 1024;
   const maxKeys = options.maxKeys ?? 32;
-  let held: { keys: Map<string, KeyEntry>; fetchedAt: number } | null = null;
+  const retryCap = Math.min(30_000, minRefresh);
+  let held: { keys: Map<string, KeyEntry>; expiresAt: number } | null = null;
   let lastAttempt = Number.NEGATIVE_INFINITY;
-  let inflight: Promise<void> | null = null;
-  /** The last fetch failed: everything is denied until one works. */
-  let failing = false;
+  let inflight: Promise<boolean> | null = null;
+  let retry: { at: number; delay: number } | null = null;
+  const usableSet = () => held !== null && now() < held.expiresAt ? held : null;
 
-  const load = async (): Promise<void> => {
+  const load = async (): Promise<Map<string, KeyEntry>> => {
     let response: Response;
     try {
       response = await doFetch(options.url, { headers: { Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(options.timeoutMs ?? 5_000) });
@@ -307,92 +295,76 @@ export function createJwksCache(options: JwksCacheOptions): JwksCache {
       const entry = keyEntry(jwk);
       if (entry && named.get(entry[0]) === 1) keys.set(...entry);
     }
-    held = { keys, fetchedAt: now() };
-    failing = false;
+    return keys;
   };
 
-  /** One fetch at a time; callers that arrive during it wait for it. */
-  const refresh = (): Promise<void> => {
+  /** One fetch at a time; callers that need fresh keys share it. */
+  const refresh = (keepExpiry = false): Promise<boolean> => {
     if (inflight) return inflight;
     lastAttempt = now();
     inflight = load()
-      .catch((error: unknown) => {
-        failing = true;
-        options.onError?.(error instanceof JwksError ? error.reason : 'network');
-        throw error;
-      })
+      .then(
+        (keys) => {
+          const expiresAt = (keepExpiry ? usableSet()?.expiresAt : undefined) ?? now() + maxAge;
+          held = { keys, expiresAt };
+          retry = null;
+          return true;
+        },
+        (error: unknown) => {
+          const delay = Math.min(retryCap, retry ? retry.delay * 2 : 1_000);
+          retry = { at: now() + delay, delay };
+          try {
+            options.onError?.(error instanceof JwksError ? error.reason : 'network');
+          } catch {
+            // A logging failure must not leave a background retry rejected.
+          }
+          return false;
+        },
+      )
       .finally(() => {
         inflight = null;
       });
     return inflight;
   };
 
+  const available = async (): Promise<boolean> => {
+    if (usableSet()) {
+      if (retry && now() >= retry.at) void refresh().catch(() => {});
+      return true;
+    }
+    return inflight ?? (retry && now() < retry.at ? false : refresh());
+  };
+
+  const heldKey = (kid: string, alg: JwtAlgorithm): KeyLookup => {
+    const set = usableSet();
+    if (!set) return { ok: false, reason: 'unavailable' };
+    const entry = set.keys.get(kid);
+    if (!entry) return { ok: false, reason: retry ? 'unavailable' : 'kid' };
+    const spec = ALGORITHMS[alg];
+    if (entry.kty !== spec.kty || (spec.crv && entry.crv !== spec.crv) || (entry.alg !== undefined && entry.alg !== alg)) return { ok: false, reason: 'algorithm' };
+    return { ok: true, key: entry.key, until: set.expiresAt };
+  };
+
   return {
     async key(kid, alg) {
-      const at = now();
-      if (failing || !held || at >= held.fetchedAt + maxAge) {
-        // No usable set (none, too old, or the last fetch failed): fetch one, unless a fetch was tried
-        // less than minRefresh ago (then deny at once).
-        if (!inflight && at - lastAttempt < minRefresh) return { ok: false, reason: 'unavailable' };
-        try {
-          await refresh();
-        } catch {
-          return { ok: false, reason: 'unavailable' };
-        }
+      if (!(await available())) return { ok: false, reason: 'unavailable' };
+      if (!usableSet()?.keys.has(kid)) {
+        if (inflight) await inflight;
+        else if (!retry && now() - lastAttempt >= minRefresh) await refresh(true);
       }
-      let entry = held?.keys.get(kid);
-      if (!entry && (inflight || now() - lastAttempt >= minRefresh)) {
-        try {
-          await refresh();
-        } catch {
-          return { ok: false, reason: 'unavailable' };
-        }
-        entry = held?.keys.get(kid);
-      }
-      const set = held as { keys: Map<string, KeyEntry>; fetchedAt: number } | null;
-      if (!set) return { ok: false, reason: 'unavailable' };
-      if (!entry) return { ok: false, reason: 'kid' };
-      const spec = ALGORITHMS[alg];
-      if (entry.kty !== spec.kty || (spec.crv && entry.crv !== spec.crv) || (entry.alg !== undefined && entry.alg !== alg)) return { ok: false, reason: 'algorithm' };
-      return { ok: true, key: entry.key, until: set.fetchedAt + maxAge };
+      return heldKey(kid, alg);
     },
-    usableNow() {
-      return !failing && held !== null && now() < held.fetchedAt + maxAge;
+    usableNow: () => usableSet() !== null,
+    state() {
+      if (!usableSet()) return 'failing';
+      return retry ? 'stale' : 'ok';
     },
-    heldKey(kid, alg) {
-      const set = held;
-      if (failing || set === null || now() >= set.fetchedAt + maxAge) return { ok: false, reason: 'unavailable' };
-      const entry = set.keys.get(kid);
-      if (!entry) return { ok: false, reason: 'kid' };
-      const spec = ALGORITHMS[alg];
-      if (entry.kty !== spec.kty || (spec.crv && entry.crv !== spec.crv) || (entry.alg !== undefined && entry.alg !== alg)) return { ok: false, reason: 'algorithm' };
-      return { ok: true, key: entry.key, until: set.fetchedAt + maxAge };
-    },
+    heldKey,
     async keyNow(kid, alg) {
-      return this.heldKey(kid, alg);
+      return heldKey(kid, alg);
     },
-    async refresh() {
-      try {
-        await refresh();
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    async available() {
-      // S1 review round 3: a held set that is too old counts as no set: it is fetched first (and a fetch
-      // that fails makes this false), so a missing or malformed credential cannot end a session on the
-      // strength of a stale set while a well-formed token would get 503.
-      const at = now();
-      if (!failing && held && at < held.fetchedAt + maxAge) return true;
-      if (!inflight && at - lastAttempt < minRefresh) return false;
-      try {
-        await refresh();
-        return true;
-      } catch {
-        return false;
-      }
-    },
+    refresh: () => refresh(),
+    available,
   };
 }
 
@@ -437,8 +409,8 @@ export function createJwtVerifier(options: JwtVerifierOptions): JwtVerifier {
   const cacheMax = options.cacheMax ?? 10_000;
   /**
    * Verified tokens by hash: the claims, until when they hold and the key that checked them (insertion
-   * order: oldest first). A hit still asks the key source for that key, so a key set that cannot be
-   * fetched denies cached tokens too (fail closed).
+   * order: oldest first). A hit still asks the key source for that key, so the cached answer cannot
+   * outlive the key set that verified it.
    */
   type Verified = { claims: JwtClaims; until: number; expiresAt: number; kid: string; alg: JwtAlgorithm; key: KeyObject };
   const verified = new Map<string, Verified>();

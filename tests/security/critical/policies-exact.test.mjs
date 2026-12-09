@@ -7,11 +7,13 @@
 // that returns neither changes nor a rejection, the version an answer carries, and every result
 // compared whole, so no stray key slips through.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { createAdapterFactory, createMemoryEventStore, defineEvent, defineLoad, eventRef, viewRef } from '../../../packages/server/dist/src/index.js';
 
 const manifest = { viewId: 'v', zones: [{ zoneId: 'out', kind: 'text' }, { zoneId: 'status', kind: 'status' }, { zoneId: 'items', kind: 'collection' }, { zoneId: 'go', kind: 'action', action: { event: 'v.none', statusZone: 'status' } }], events: [] };
 const alice = { id: 's-a', userId: 'u-a', csrfToken: 'c', roles: ['user'] };
+const aliceOpaqueId = createHash('sha256').update(`luxel.session-id.v1\0${alice.id}`).digest('base64url');
 const anon = { id: 's-n', userId: null, csrfToken: 'c' };
 const EN = { unsupported: 'This view does not handle that event.', forbidden: 'Action not allowed.', invalid: 'Check the data you entered.', mismatch: 'This event id was already used for another request.', conflict: 'The view changed. Reload its state.' };
 const refused = (code, text) => ({ ok: false, code, message: EN[text], recovery: 'none' });
@@ -20,9 +22,10 @@ const refused = (code, text) => ({ ok: false, code, message: EN[text], recovery:
 function factory(events, { scopes, store = createMemoryEventStore(), isPublic = () => false, isStatic, load, zones, omitIsPublic = false } = {}) {
   const contract = {
     v: {
+      subject: 'none',
       lockScope: 'user',
       zones: zones ?? { out: { bind: 'v.out', kind: 'text' }, status: { kind: 'status' } },
-      events: Object.fromEntries(Object.entries(events).map(([name, e]) => [name, { fields: e.fields ?? [], ...(e.param ? { param: { collection: 'items' } } : {}), policy: e.policy }])),
+      events: Object.fromEntries(Object.entries(events).map(([name, e]) => [name, { fields: e.fields ?? [], ...(e.param ? { param: { collection: 'items' } } : {}), policy: e.policy && { ...e.policy, ...(e.policy.effect === 'read' ? {} : { target: 'own' }) } }])),
       messages: {},
     },
   };
@@ -78,7 +81,7 @@ test('version lock "not-newer": equal to the current or to the highest issued is
   assert.equal((await at('v.num', 3)).ok, true);
   assert.equal((await at('v.num', 4)).code, 'STATE_CONFLICT', 'a number lock has no later versions');
   // What the lock receives.
-  assert.deepEqual({ ...locks[0], tx: typeof locks[0].tx }, { session: { id: 's-a', userId: 'u-a' }, tx: 'object', param: undefined, input: {}, seen: 3 });
+  assert.deepEqual({ ...locks[0], tx: typeof locks[0].tx }, { session: { id: aliceOpaqueId, userId: 'u-a' }, tx: 'object', param: undefined, input: {}, seen: 3 });
 });
 
 test('the version an answer carries: the last one the handler set; else the re-locked one after a write; a read keeps the seen one', async () => {
@@ -142,7 +145,7 @@ test('scopes: the scope function gets the session; empty and local ids are not a
     { scopes },
   );
   assert.equal((await send(adapter, alice, 'v.pick', { doc: 'mine', note: 'free text' })).ok, true);
-  assert.deepEqual(asked, [{ session: { id: 's-a', userId: 'u-a', roles: ['user'] }, ids: ['mine'] }], 'the session, and only the doc id');
+  assert.deepEqual(asked, [{ session: { id: aliceOpaqueId, userId: 'u-a', roles: ['user'] }, ids: ['mine'] }], 'the session, and only the doc id');
   asked.length = 0;
   assert.equal((await send(adapter, alice, 'v.pick', { doc: '', note: 'x' })).ok, true, 'no selection: nothing to check');
   assert.deepEqual(asked, []);
@@ -151,7 +154,7 @@ test('scopes: the scope function gets the session; empty and local ids are not a
   const roleless = { ...alice, roles: undefined };
   const { adapter: open } = factory({ 'v.pick': { policy: { public: true, refs: { doc: 'doc', note: 'local' } }, fields: [{ name: 'doc', input: 'select' }, { name: 'note' }] } }, { scopes });
   await send(open, roleless, 'v.pick', { doc: 'mine', note: 'x' });
-  assert.deepEqual(asked, [{ session: { id: 's-a', userId: 'u-a' }, ids: ['mine'] }], 'no roles key when the session has none');
+  assert.deepEqual(asked, [{ session: { id: aliceOpaqueId, userId: 'u-a' }, ids: ['mine'] }], 'no roles key when the session has none');
 });
 
 test('refusals, rejections and answers are whole: no stray keys', async () => {

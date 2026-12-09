@@ -104,12 +104,12 @@ test('NB1: an adapter refusal is serialized from checked primitives only (closed
   ]) {
     const r = await refuse(make);
     assert.equal(r.status, 500, `${name}: ${r.text}`);
-    assert.deepEqual(JSON.parse(r.text), { e: 'INTERNAL', m: 'Error interno.', r: 'retry', w: 1000 }, name);
+    assert.deepEqual(JSON.parse(r.text), { e: 'INTERNAL', m: 'The change may have been saved. Reload the page.', r: 'refresh' }, name);
     for (const value of [sid, other, hashSessionId(sid), 'appKey', 'hint-for-the-app', 'app-defined']) assert.ok(!r.text.includes(value), `${name}: ${r.text}`);
   }
 
   // A message array whose serialization differs from what was checked: a toJSON of the array, an element getter
-  // that answers differently on a second read, an extra property. The envelope carries the elements as first read.
+  // that answers differently on a second read, an extra property.
   const withToJson = Object.assign([1, 'a', 'b'], { toJSON: () => [1, other.slice(0, 21), other.slice(21)] });
   const r1 = await refuse(() => ({ ok: false, code: 'VALIDATION', recovery: 'none', message: withToJson }));
   assert.equal(r1.status, 400, r1.text);
@@ -117,10 +117,12 @@ test('NB1: an adapter refusal is serialized from checked primitives only (closed
   let reads = 0;
   const shifting = [1, 'a', 'b'];
   Object.defineProperty(shifting, 2, { enumerable: true, get: () => (reads++ === 0 ? 'b' : other) });
+  // 2026-12-09 P0.2: RT3B-1-R2 refuses array elements defined by accessors.
   const r2 = await refuse(() => ({ ok: false, code: 'VALIDATION', recovery: 'none', message: shifting }));
   assert.ok(!r2.text.includes(other.slice(0, 12)), r2.text);
-  assert.equal(r2.status, 400, r2.text);
-  assert.deepEqual(JSON.parse(r2.text).m, [1, 'a', 'b'], 'each element is read once');
+  assert.equal(r2.status, 500, r2.text);
+  assert.deepEqual(JSON.parse(r2.text), { e: 'INTERNAL', m: 'Error interno.', r: 'retry', w: 1000 });
+  assert.ok(reads <= 1, `expected at most one getter read, got ${reads}`);
   const r3 = await refuse(() => ({ ok: false, code: 'VALIDATION', recovery: 'none', message: Object.assign([1, 'a', 'b'], { appKey: other }) }));
   assert.equal(r3.status, 400, r3.text);
   assert.ok(!r3.text.includes('appKey') && !r3.text.includes(other.slice(0, 12)), r3.text);

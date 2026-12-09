@@ -25,7 +25,8 @@ import {
   SEMVER_RANGE,
   TOKEN,
 } from './grammar.js';
-import { ERROR_CODES, errorRecoveryProblem, parseJson, placeholderCount } from './codes.js';
+import { parseJson, placeholderCount } from './codes.js';
+import { ERROR_CODES, errorRecoveryProblem } from './error-codes.js';
 import type { Delta, DynamicState, ErrorResponse, StaticManifest, VsaMessage } from './messages.js';
 import { type DecodedAnswer, decodeEventAnswer, type WireView } from './wire.js';
 import {

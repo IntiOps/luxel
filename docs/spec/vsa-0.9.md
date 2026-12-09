@@ -244,6 +244,7 @@ recovery = "none" / "retry" / "refresh" / "full-sync";   retry-ms = 0–3 600 00
 | Code | Recovery it demands |
 |---|---|
 | `STATE_CONFLICT`, `TOKEN_EXPIRED` | `refresh` |
+| `STALE_VIEW` (Luxel 0.2.0) | `none` |
 | `INCOMPATIBLE` | `full-sync` |
 | `RATE_LIMITED` | `retry`, with `w` |
 | `TOKEN_INVALID`, `VALIDATION`, `UNAUTHENTICATED`, `FORBIDDEN`, `PAYLOAD_TOO_LARGE`, `INSUFFICIENT_FUNDS`, `IDEMPOTENCY_MISMATCH`, `NOT_FOUND`, `INTERNAL` | any of the four (the gateway sends `none` or `refresh`) |

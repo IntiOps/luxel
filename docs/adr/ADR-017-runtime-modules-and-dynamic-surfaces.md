@@ -102,3 +102,19 @@ capabilities its manifest declares. The brief also asks for:
   its handlers' authorization.
 - Nothing here protects data from whoever controls the browser (decision 4); SRI and CSP protect
   the page from a modified or injected script, not from its own user.
+
+## Amendment 2026-12-07 (0.2.0, red team finding RT3B-1): a surface is bound to its configured contract
+
+- luxel-host refuses a surface proposal whose contract view differs from the one its `surfaces.<id>` entry names
+  (logged 422 refusal). Static and sign-in views can never be a surface contract: `luxel check` (LUXEL-E068) and host
+  start (LUXEL-S056). Events under a surface view id keep the configured view's authorization, rate limits,
+  normalization and validation.
+- **Change in `examples/shared/` (lab):** `server/surface-store-pg.mjs` stores the configured surface id with each
+  projection and the checked proposal it was built from (new nullable columns `surface_id` and `proposal`, added with
+  `ADD COLUMN IF NOT EXISTS`), and an upsert keeps the previous owners only when the stored projection is identical; a
+  host rebuilds a stored projection from its proposal against its own configured contract and refuses it when the
+  rebuilt manifest or zones differ, or when `surface_id` or `proposal` is missing (rows written before the upgrade).
+- Static and sign-in views include any view with a handler that can sign in (or whose sign-in cannot be determined
+  statically), even without `identity`.
+- **Effect on the other implementations:** none. Only 03-luxel uses the surface store; 01, 02, 04, 05 and the bench
+  do not read `luxel_surfaces`.

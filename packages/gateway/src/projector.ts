@@ -209,15 +209,15 @@ function finite(value: unknown, where: string): string {
   return String(value);
 }
 
-function key(value: string, where: string): string {
+function key(value: string, where: string, code: 'LUXEL-E070' | 'LUXEL-E071'): string {
   // Keys are grammar-checked by the protocol; checked again here, where they become markup.
   // A string, first: RegExp.test turns undefined into "undefined" and 12 into "12" (Sprint 11).
-  if (typeof value !== 'string' || !ITEM_KEY.test(value)) throw new Error(`${where}: invalid item key`);
+  if (typeof value !== 'string' || !ITEM_KEY.test(value)) throw Object.assign(new Error(`${where}: invalid item key`), { code });
   return value;
 }
 
 const options = (list: { key: string; text: string }[], chosen: string | undefined, where: string) =>
-  list.map((o) => `<option value="${key(o.key, where)}"${o.key === chosen ? ' selected' : ''}>${escapeText(o.text)}</option>`).join('');
+  list.map((o) => `<option value="${key(o.key, where, 'LUXEL-E070')}"${o.key === chosen ? ' selected' : ''}>${escapeText(o.text)}</option>`).join('');
 
 /** One item from the compiled parts; `item` null writes the inert template (empty holes). */
 function item(slot: CollectionSlot, state: ItemState | null, fill: Fill | undefined): string {
@@ -231,7 +231,7 @@ function item(slot: CollectionSlot, state: ItemState | null, fill: Fill | undefi
     }
     switch (part.h) {
       case 'key':
-        out += state ? key(state.key, where) : '';
+        out += state ? key(state.key, where, 'LUXEL-E071') : '';
         break;
       case 'text':
         out += escapeText(texts?.[part.i] ?? '');

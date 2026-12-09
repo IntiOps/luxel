@@ -30,7 +30,7 @@ const safe = (text) => text.replace(/<(?=[a-zA-Z!/?])/g, STAND_IN);
 const guideTopics = readdirSync(GUIDE)
   .filter((f) => f.endsWith('.md') && !['README.md', 'getting-started.md', 'getting-started.es.md'].includes(f))
   .sort()
-  .map((f) => ({ id: `guide-${basename(f, '.md')}`, source: join(GUIDE, f) }));
+  .map((f) => ({ id: `guide-${basename(f, '.md').replace(/\./g, '-')}`, source: join(GUIDE, f) }));
 
 /** The "What Luxel does NOT do" section of claims.md, as its own page. */
 const claimsText = readFileSync(join(ROOT, 'docs', 'claims.md'), 'utf8');
@@ -104,7 +104,8 @@ function inline(text) {
 
 /** Blocks of a Markdown document: heading, paragraph, list, code, table, quote. */
 function blocks(markdown) {
-  const lines = markdown.replace(/\r\n/g, '\n').split('\n');
+  // HTML comments are editors' markers, not content: they are not published.
+  const lines = markdown.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->[ \t]*\n?/g, '').split('\n');
   const out = [];
   let i = 0;
   while (i < lines.length) {

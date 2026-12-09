@@ -96,6 +96,8 @@ const actions = async () => {
   return rows[0].n;
 };
 
+const STALE = { e: 'STALE_VIEW', r: 'none', m: 'This page is out of date. Reload the page.' };
+
 test('device-panel: the authorized action rejects direct attacks and runs exactly once', async () => {
   const alice = await login('demo');
   const bob = await login('demo2');
@@ -106,28 +108,35 @@ test('device-panel: the authorized action rejects direct attacks and runs exactl
   const anonymous = await fetch(`${ORIGIN}/_luxel/view/device-panel`);
   assert.equal(anonymous.status, 401);
   assert.doesNotMatch(await anonymous.text(), /DEV-\d\d/);
-  assert.equal((await send(null, { event: 'device.restart', state, csrf: 'x'.repeat(43) })).status, 401);
+  assert.equal((await send(null, { event: 'device.restart', param: 'd07', state, csrf: 'x'.repeat(43) })).status, 401);
 
   // CSRF and Origin.
-  assert.equal((await send(alice, { event: 'device.restart', state, csrf: null })).status, 403);
-  assert.equal((await send(alice, { event: 'device.restart', state, csrf: bob.csrfToken })).status, 403);
-  assert.equal((await send(alice, { event: 'device.restart', state, origin: 'https://evil.example' })).status, 403);
+  assert.equal((await send(alice, { event: 'device.restart', param: 'd07', state, csrf: null })).status, 403);
+  assert.equal((await send(alice, { event: 'device.restart', param: 'd07', state, csrf: bob.csrfToken })).status, 403);
+  assert.equal((await send(alice, { event: 'device.restart', param: 'd07', state, origin: 'https://evil.example' })).status, 403);
 
   // Another user's view token.
   const bobState = await view(bob);
-  assert.equal((await send(alice, { event: 'device.restart', state: bobState })).status, 403);
+  assert.equal((await send(alice, { event: 'device.restart', param: 'd07', state: bobState })).status, 403);
 
-  // Closed contract (0.4): unknown device key, missing param, param on a plain action, unknown
-  // event, extra payload field.
+  // Closed contract (0.4): unknown key, missing param, unknown event, extra payload field.
+  // 2026-12-08 P0.2 approach A: restart now requires exactly one key; the old unkeyed shape is invalid.
   assert.equal((await send(alice, { event: 'device.select', state, param: 'd31' })).status, 400);
   assert.equal((await send(alice, { event: 'device.select', state })).status, 400);
-  assert.equal((await send(alice, { event: 'device.restart', state, param: 'd07' })).status, 400);
+  const unkeyed = await send(alice, { event: 'device.restart', state });
+  assert.equal(unkeyed.status, 400);
+  assert.equal((await unkeyed.json()).e, 'VALIDATION');
   assert.equal((await send(alice, { event: 'device.delete', state })).status, 400);
-  assert.equal((await send(alice, { event: 'device.restart', state, payload: { deviceId: 'd07' } })).status, 400);
+  assert.equal((await send(alice, { event: 'device.restart', param: 'd07', state, payload: { deviceId: 'd07' } })).status, 400);
 
-  // Restart with nothing selected: refused by the rule, no action.
-  assert.equal((await send(alice, { event: 'device.restart', state })).status, 400);
+  // 2026-12-08 P0.2 approach A: restart carries its target; no selection = stale target
+  const absent = await send(alice, { event: 'device.restart', param: 'd07', state });
+  assert.equal(absent.status, 409);
+  assert.deepEqual(await absent.json(), STALE);
   assert.equal(await actions(), before);
+  const unchanged = await view(alice);
+  assert.equal(unchanged.stateVersion, state.stateVersion);
+  assert.deepEqual(unchanged.zones, state.zones);
 
   // Select an offline device, then restart it twice with the SAME eventId (concurrently): one action.
   const selected = await send(alice, { event: 'device.select', state, param: 'd07' });
@@ -135,23 +144,32 @@ test('device-panel: the authorized action rejects direct attacks and runs exactl
   // 0.4: the answer re-issues the viewToken only near expiry; the client keeps its own.
   // 0.6: a success answer is [stateVersion, ops, extras?]; extras.r = 1 marks a replay.
   state = { stateVersion: (await selected.json())[0], viewToken: state.viewToken };
+  const wrongTarget = await send(alice, { event: 'device.restart', param: 'd14', state });
+  assert.equal(wrongTarget.status, 409);
+  assert.deepEqual(await wrongTarget.json(), STALE);
+  assert.equal(await actions(), before);
+
   const eventId = randomBytes(16).toString('base64url');
-  const twins = await Promise.all(Array.from({ length: 10 }, () => send(alice, { event: 'device.restart', state, eventId })));
+  const twins = await Promise.all(Array.from({ length: 10 }, () => send(alice, { event: 'device.restart', param: 'd07', state, eventId })));
   assert.deepEqual([...new Set(twins.map((r) => r.status))], [200]);
   const bodies = await Promise.all(twins.map((r) => r.json()));
   assert.equal(bodies.filter((b) => b[2]?.r !== 1).length, 1);
   assert.equal(await actions(), before + 1);
 
   // Stale stateVersion with a new eventId: 409, no action. Same eventId, other event: mismatch.
-  assert.equal((await send(alice, { event: 'device.restart', state })).status, 409);
+  const staleVersion = await send(alice, { event: 'device.restart', param: 'd07', state });
+  assert.equal(staleVersion.status, 409);
+  assert.equal((await staleVersion.json()).e, 'STATE_CONFLICT');
   assert.equal((await send(alice, { event: 'device.select', state: { stateVersion: bodies[0][0], viewToken: state.viewToken }, eventId, param: 'd01' })).status, 409);
   assert.equal(await actions(), before + 1);
 
   // The device is online now: a second restart is refused by the rule.
   const fresh = await view(alice);
-  const again = await send(alice, { event: 'device.restart', state: fresh });
+  const again = await send(alice, { event: 'device.restart', param: 'd07', state: fresh });
   assert.equal(again.status, 400);
-  assert.match((await again.json()).m, /en línea/);
+  const online = await again.json();
+  assert.equal(online.e, 'VALIDATION');
+  assert.match(online.m, /en línea/);
   assert.equal(await actions(), before + 1);
 
   // Bob's panel is untouched by Alice's action.

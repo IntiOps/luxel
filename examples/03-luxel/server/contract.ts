@@ -17,6 +17,7 @@ const ANY_USER = ['customer', 'operator', 'reader'];
 
 // Sprint 7 views (inspired by the pilot application): one source of truth for the cobranza view in both languages.
 const cobranza = {
+  subject: 'none', // Period changes only read the report.
   load: allow(ANY_USER),
   state: {
     cobranza: {
@@ -50,35 +51,39 @@ const cobranza = {
 
 export default defineContract({
   login: {
+    subject: 'none', // Sign-in checks credentials and opens a session.
     // P4 (ADR-068): a sign-in is per (anonymous) session.
     lockScope: 'user',
     load: publicLoad(),
     state: {},
-    events: { 'session.login': publicEvent() },
+    events: { 'session.login': publicEvent({ target: 'own' }) },
   },
   'secure-transfer': {
+    subject: 'none', // Transfers debit the authenticated account and use the submitted recipient.
     lockScope: 'user',
     load: allow(ANY_USER),
     state: { account: { balance: money() } },
-    events: { 'transfer.submit': allow(CUSTOMER) },
+    events: { 'transfer.submit': allow(CUSTOMER, { target: 'own' }) },
     messages: {
       paymentAuthorized: 'Pago de {0} a {1} autorizado. Nuevo saldo: {2}. Referencia {3}',
     },
   },
   'device-panel': {
+    subject: { kind: 'device' }, // Restart acts on the panel selection; select names a new destination.
     lockScope: 'user',
     load: allow(ANY_USER),
     state: {
       panel: {
         summary: text(),
         selected: text(),
+        restart: collection({ key: 'id', fields: { label: text() } }),
         devices: collection({ key: 'id', fields: { label: text() } }),
       },
     },
     events: {
       // The device id is re-checked against the session's panel (object authorization).
-      'device.select': allow(CUSTOMER, { refs: { param: 'device' } }),
-      'device.restart': allow(CUSTOMER),
+      'device.select': allow(CUSTOMER, { target: 'select', refs: { param: 'device' } }),
+      'device.restart': allow(CUSTOMER, { target: 'subject', refs: { param: 'device' } }),
     },
     // One source with 05-htmx (examples/shared/device-panel/text.mjs).
     messages: TEMPLATES,
@@ -87,6 +92,7 @@ export default defineContract({
   // 1–50 lines with a product select and a quantity, the total computed by the server, and an
   // idempotent submit of every line.
   guide: {
+    subject: 'none', // Submit creates a guide from its submitted fields and scoped rows.
     lockScope: 'user',
     load: allow(ANY_USER),
     state: {
@@ -103,7 +109,7 @@ export default defineContract({
       'guide.line-add': allow(OPERATOR, { effect: 'read', refs: { 'lines.product': 'product' } }),
       'guide.line-remove': allow(OPERATOR, { effect: 'read', refs: { param: LOCAL, 'lines.product': 'product' } }),
       'guide.line-change': allow(OPERATOR, { effect: 'read', refs: { param: LOCAL, 'lines.product': 'product' } }),
-      'guide.submit': allow(OPERATOR, { refs: { agency: 'agency', 'lines.product': 'product' } }),
+      'guide.submit': allow(OPERATOR, { target: 'own', refs: { agency: 'agency', 'lines.product': 'product' } }),
     },
     messages: {
       submitted: 'Guía {0} registrada para {1}: {2}.',
@@ -116,6 +122,7 @@ export default defineContract({
   },
   // "Agencias": a table paginated and searched on the server, three actions per row.
   agencies: {
+    subject: 'none', // Writes name the agency in the clicked row.
     // P4 (ADR-068): the agencies are shared by every user of the view.
     lockScope: 'view',
     load: allow(ANY_USER),
@@ -134,8 +141,8 @@ export default defineContract({
       'agencies.search': allow(READERS, { effect: 'read' }),
       'agencies.page': allow(READERS, { effect: 'read', refs: { param: LOCAL } }),
       'agency.show': allow(READERS, { effect: 'read', refs: { param: 'agency' } }),
-      'agency.toggle': allow(OPERATOR, { refs: { param: 'agency' } }),
-      'agency.flag': allow(OPERATOR, { refs: { param: 'agency' } }),
+      'agency.toggle': allow(OPERATOR, { target: 'own', refs: { param: 'agency' } }),
+      'agency.flag': allow(OPERATOR, { target: 'own', refs: { param: 'agency' } }),
     },
     messages: {
       'found.zero': 'Ninguna agencia coincide con «{0}».',
@@ -151,6 +158,7 @@ export default defineContract({
   // changes on the server; `dashboard.refresh` (the view's polling action) answers with the zones
   // whose version is newer than the page's (examples/shared/ledger/SPEC.md).
   dashboard: {
+    subject: 'none', // Refresh reads the account data.
     load: allow(ANY_USER),
     state: {
       dashboard: {
@@ -173,6 +181,7 @@ export default defineContract({
   // Sprint 8, Scenario C: 10 000 movements, paginated (50), searched, filtered and sorted on the
   // server; the category and the sort are values of closed lists (the selects' options).
   transactions: {
+    subject: 'none', // Filters and pages are read-only.
     load: allow(ANY_USER),
     state: {
       transactions: {
@@ -196,6 +205,7 @@ export default defineContract({
   // brings the list from what the page showed at its version to what it is now (removals, inserts),
   // whatever other tabs or the server changed meanwhile. A movement of another user is refused.
   corrections: {
+    subject: 'none', // Writes operate on the scoped movement key.
     lockScope: 'user',
     load: allow(ANY_USER),
     state: {
@@ -205,8 +215,8 @@ export default defineContract({
       },
     },
     events: {
-      'movement.void': allow(CUSTOMER, { refs: { param: 'movement' } }),
-      'movement.correct': allow(CUSTOMER, { refs: { param: 'movement' } }),
+      'movement.void': allow(CUSTOMER, { target: 'own', refs: { param: 'movement' } }),
+      'movement.correct': allow(CUSTOMER, { target: 'own', refs: { param: 'movement' } }),
     },
     messages: {
       voided: 'Movimiento anulado: {0} ({1}).',

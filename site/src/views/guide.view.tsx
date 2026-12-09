@@ -35,12 +35,15 @@ export default function Guide() {
           <Link id="topic-server" to="guide-server" className="topic">{"Server"}</Link>
           <Link id="topic-sessions" to="guide-sessions" className="topic">{"Sessions"}</Link>
           <Link id="topic-support-matrix" to="guide-support-matrix" className="topic">{"Support matrix: gateway identity (stage S1-A)"}</Link>
+          <Link id="topic-surfaces" to="guide-surfaces" className="topic">{"Dynamic surfaces"}</Link>
           <Link id="topic-testing-screens" to="guide-testing-screens" className="topic">{"Testing screens (preview)"}</Link>
           <Link id="topic-tooling" to="guide-tooling" className="topic">{"Tooling"}</Link>
-          <Link id="topic-upgrading-0.2.0-alpha.1" to="guide-upgrading-0.2.0-alpha.1" className="topic">{"Upgrading from 0.1.0-beta.2 to 0.2.0-alpha.1"}</Link>
-          <Link id="topic-upgrading-0.2.0-beta.1" to="guide-upgrading-0.2.0-beta.1" className="topic">{"Upgrading from 0.2.0-alpha.1 to 0.2.0-beta.1"}</Link>
-          <Link id="topic-upgrading-0.2.0-beta.2" to="guide-upgrading-0.2.0-beta.2" className="topic">{"Upgrading from 0.2.0-beta.1 to 0.2.0-beta.2"}</Link>
+          <Link id="topic-upgrading-0-2-0-alpha-1" to="guide-upgrading-0-2-0-alpha-1" className="topic">{"Upgrading from 0.1.0-beta.2 to 0.2.0-alpha.1"}</Link>
+          <Link id="topic-upgrading-0-2-0-beta-1" to="guide-upgrading-0-2-0-beta-1" className="topic">{"Upgrading from 0.2.0-alpha.1 to 0.2.0-beta.1"}</Link>
+          <Link id="topic-upgrading-0-2-0-beta-2" to="guide-upgrading-0-2-0-beta-2" className="topic">{"Upgrading from 0.2.0-beta.1 to 0.2.0-beta.2"}</Link>
+          <Link id="topic-upgrading-0-2-0" to="guide-upgrading-0-2-0" className="topic">{"Upgrading to 0.2.0"}</Link>
           <Link id="topic-views" to="guide-views" className="topic">{"Views"}</Link>
+          <Link id="topic-when-not-to-use" to="guide-when-not-to-use" className="topic">{"When not to use Luxel"}</Link>
         </Stack>
       </Stack>
       <Stack as="footer" className="site-footer">

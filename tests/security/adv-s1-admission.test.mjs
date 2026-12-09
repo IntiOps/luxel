@@ -24,7 +24,7 @@ import { createServer, request as httpRequest } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { createRateLimiter, hashSessionId, startHost } from '@luxel-framework/gateway';
-import { encodeEventRequest } from '@luxel-framework/protocol';
+import { encodeErrorResponse, encodeEventRequest } from '@luxel-framework/protocol';
 import { startMemorySessionBackend } from './hosts/identity-kit.mjs';
 
 /* ═══ The adversarial harness (the same block in every adv-s1-*.test.mjs file; public interfaces only) ═════════════
@@ -285,7 +285,7 @@ const s = screen({ state: { line: text(), claims: text(), pins: collection({ key
 const pinsOf = (userId: string) => (((globalThis as any).__adv ??= {}).pinsBy ??= {})[userId] ??= [];
 const adv = () => ((globalThis as any).__adv ??= {}) as any;
 const tokenOf = (ctx: any) => ctx.session.identity?.token ?? 'no-identity';
-export default s.define({
+export default s.define({ subject: 'none',
   route: { loginView: login },
   lockScope: 'user',
   load: s.load(allow(['user']), async (ctx: any) => {
@@ -296,7 +296,7 @@ export default s.define({
     return ctx.snapshot(1, { line: 'secret-' + ctx.session.userId + (a.echo ? ' token ' + tokenOf(ctx) : ''), claims: 'groups=' + JSON.stringify(groups ?? null), pins: pinsOf(ctx.session.userId).map((p: any) => ({ id: p.id, label: p.label })) });
   }),
   events: {
-    note: s.event({ policy: allow(['user']), inputs: { memo: input({ maxLength: 60, required: true }) } }, async ({ memo: text }: any, ctx: any) => {
+    note: s.event({ target: 'own', policy: allow(['user']), inputs: { memo: input({ maxLength: 60, required: true }) } }, async ({ memo: text }: any, ctx: any) => {
       const a = adv();
       (a.writes ??= []).push(text);
       if (a.event) await a.event('note', ctx);
@@ -305,7 +305,7 @@ export default s.define({
       if (a.sample) return ctx.update({ line: 'sample ' + a.sample });
       return ctx.update({ line: 'noted-secret-' + text });
     }),
-    leave: s.event({ policy: allow(['user']), inputs: { reason: input({ maxLength: 60, required: true }) } }, async ({ reason: text }: any, ctx: any) => {
+    leave: s.event({ target: 'own', policy: allow(['user']), inputs: { reason: input({ maxLength: 60, required: true }) } }, async ({ reason: text }: any, ctx: any) => {
       const a = adv();
       (a.writes ??= []).push('leave:' + text);
       if (a.event) await a.event('leave', ctx);
@@ -313,7 +313,7 @@ export default s.define({
     }),
     // Sprint 12.3 (C14): an insert into a list the answer does not give whole makes the framework run the view's
     // load again inside the event's transaction (the probe's load hook runs there too).
-    pin: s.event({ policy: allow(['user']), inputs: { tag: input({ maxLength: 20, required: true }) } }, async ({ tag }: any, ctx: any) => {
+    pin: s.event({ target: 'own', policy: allow(['user']), inputs: { tag: input({ maxLength: 20, required: true }) } }, async ({ tag }: any, ctx: any) => {
       const a = adv();
       (a.writes ??= []).push('pin:' + tag);
       const list = pinsOf(ctx.session.userId);
@@ -321,7 +321,7 @@ export default s.define({
       list.unshift({ id, label: 'pin-secret-' + tag });
       return ctx.insert(ctx.state.pins, id, { label: 'pin-secret-' + tag }, '');
     }),
-    promote: s.event({ policy: allow(['user']), inputs: { level: input({ maxLength: 60, required: true }) } }, async ({ level: text }: any, ctx: any) => {
+    promote: s.event({ target: 'own', policy: allow(['user']), inputs: { level: input({ maxLength: 60, required: true }) } }, async ({ level: text }: any, ctx: any) => {
       const a = adv();
       (a.writes ??= []).push('promote:' + text);
       return ctx.update({ line: 'promoted-secret' }).signIn({ userId: 'kc-root', roles: ['user'] });
@@ -378,9 +378,10 @@ const s = screen({ state: {} });
 const adv = () => ((globalThis as any).__adv ??= {}) as any;
 export default s.define({
   load: s.staticLoad(),
+  subject: 'none', // 2026-12-08 P0.2 D1(b): the guestbook keeps no selection; sign appends a new entry.
   lockScope: 'view',
   events: {
-    sign: s.event({ policy: anyone({ effect: 'write' }), inputs: { name: input({ maxLength: 40, required: true }) } }, async ({ name }: any, ctx: any) => {
+    sign: s.event({ policy: anyone({ effect: 'write' }), target: 'own', inputs: { name: input({ maxLength: 40, required: true }) } }, async ({ name }: any, ctx: any) => {
       const a = adv();
       (a.book ??= []).push(name);
       if (a.form) await a.form(ctx);
@@ -692,20 +693,20 @@ test('[S1-A] requests the host refuses from their route and headers alone verify
     ['an unknown /_luxel/ address', '/_luxel/nothing-here', 'GET', api(ORIGIN)],
     ['a malformed manifest address', '/_luxel/m/x.json', 'GET', api(ORIGIN)],
     ['a state address of no view', '/_luxel/view/UPPER', 'GET', api(ORIGIN)],
-    ['a state read cross-site', '/_luxel/view/probe', 'GET', cross],
+    ['a state read cross-site', '/_luxel/view/probe', 'GET', cross, undefined, true],
     ['a state read with POST', '/_luxel/view/probe', 'POST', api(ORIGIN)],
     ['an event with GET', '/_luxel/event', 'GET', api(ORIGIN)],
     ['an event with a query', '/_luxel/event?x=1', 'POST', { ...api(ORIGIN), 'Content-Type': 'application/json', 'X-CSRF-Token': st.csrf, Avt: st.viewToken }, evBody],
-    ['an event cross-site', '/_luxel/event', 'POST', { ...cross, 'Content-Type': 'application/json', 'X-CSRF-Token': st.csrf, Avt: st.viewToken }, evBody],
+    ['an event cross-site', '/_luxel/event', 'POST', { ...cross, 'Content-Type': 'application/json', 'X-CSRF-Token': st.csrf, Avt: st.viewToken }, evBody, true],
     ['an event without Origin', '/_luxel/event', 'POST', { 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty', 'Content-Type': 'application/json', 'X-CSRF-Token': st.csrf, Avt: st.viewToken }, evBody],
     ['an event of the wrong content type', '/_luxel/event', 'POST', { ...api(ORIGIN), 'Content-Type': 'text/plain', 'X-CSRF-Token': st.csrf, Avt: st.viewToken }, evBody],
     ['an event without a view token', '/_luxel/event', 'POST', { ...api(ORIGIN), 'Content-Type': 'application/json', 'X-CSRF-Token': st.csrf }, evBody],
     ['an event declaring an oversize body', '/_luxel/event', 'POST', { ...api(ORIGIN), 'Content-Type': 'application/json', 'X-CSRF-Token': st.csrf, Avt: st.viewToken, 'Content-Length': String(64 * 1024 * 1024) }, null],
     ['a sign-out with GET', '/_luxel/logout', 'GET', api(ORIGIN)],
-    ['a sign-out cross-site', '/_luxel/logout', 'POST', { ...cross, 'X-CSRF-Token': st.csrf }],
+    ['a sign-out cross-site', '/_luxel/logout', 'POST', { ...cross, 'X-CSRF-Token': st.csrf }, undefined, true],
     ['a sign-out form from another site', '/_luxel/logout', 'POST', { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document', Origin: 'https://evil.example.test' }],
   ];
-  for (const [name, path, method, headers, body] of cases) {
+  for (const [name, path, method, headers, body, hostRefusal] of cases) {
     await waitUntil(LAB.jwks.state.lastFetchAt + 1_100);
     const fetches = LAB.jwks.state.fetches;
     const mark = LAB.backend.mark();
@@ -725,6 +726,10 @@ test('[S1-A] requests the host refuses from their route and headers alone verify
       });
     } else r = await send(ORIGIN, path, body === undefined ? options : { ...options, body });
     assert.notEqual(r.status, 200, `${name}: served (${r.status})`);
+    if (hostRefusal) {
+      assert.equal(r.status, 403, name);
+      assert.equal(r.text, encodeErrorResponse({ code: 'FORBIDDEN', message: 'Not allowed.', recovery: 'none' }), name);
+    }
     assert.equal(LAB.jwks.state.fetches, fetches, `${name}: the token was verified (the key set was fetched)`);
     assert.deepEqual(LAB.backend.since(mark).map((o) => o.op), [], `${name}: store work for a request refused from its route and headers`);
   }

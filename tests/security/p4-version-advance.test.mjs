@@ -16,7 +16,7 @@ const session = (userId) => ({ id: `s-${userId}`, userId, csrfToken: 'c'.repeat(
 function counter(store, load, handler, { lockScope = 'view', ...extra } = {}, lock) {
   const names = ['counter.bump', ...(lock ? ['counter.set'] : [])];
   const { adapters } = createAdapterFactory({
-    contract: { counter: { zones: {}, lockScope, events: Object.fromEntries(names.map((name) => [name, { fields: [], policy: { roles: ['user'] } }])) } },
+    contract: { counter: { subject: 'none', zones: {}, lockScope, events: Object.fromEntries(names.map((name) => [name, { fields: [], policy: { target: 'own', roles: ['user'] } }])) } },
     store,
     manifest: () => ({ viewId: 'counter', zones: [], events: names.map((event) => ({ event, fields: [] })) }),
     formatMoney: String,

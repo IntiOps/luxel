@@ -15,9 +15,13 @@ export default function DevicePanel() {
           )}
         </Collection>
         <Text bind="panel.selected" as="p" className="devices__selected" />
-        <Action id="restart" event="device.restart" status="result" busyLabel="Reiniciando…" className="button" busyClassName="spinner">
-          Reiniciar dispositivo
-        </Action>
+        <Collection bind="panel.restart" itemKey="id" label="Reiniciar dispositivo" maxItems={1} className="devices__restart">
+          {(device) => (
+            <Action event="device.restart" param={device.id} status="result" busyLabel="Reiniciando…" className="button">
+              {device.label}
+            </Action>
+          )}
+        </Collection>
         <Notice id="result" />
       </Stack>
     </View>

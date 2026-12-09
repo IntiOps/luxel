@@ -2,6 +2,7 @@
 import { allow, collection, defineContract, LOCAL, money, number, status, text } from '@luxel-framework/compiler/config';
 
 const view = {
+  subject: 'none' as const,
   lockScope: 'user' as const,
   load: allow(['user']),
   state: {
@@ -12,8 +13,8 @@ const view = {
     },
   },
   events: {
-    'cart.add': allow(['user']),
-    'item.remove': allow(['user'], { refs: { param: LOCAL } }),
+    'cart.add': allow(['user'], { target: 'own' }),
+    'item.remove': allow(['user'], { target: 'own', refs: { param: LOCAL } }),
   },
 };
 

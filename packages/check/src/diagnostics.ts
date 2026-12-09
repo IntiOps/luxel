@@ -97,6 +97,11 @@ export const CODES = {
   'LUXEL-E066': ['logout', 'error'],
   // 0.2.0-beta.1 (PENTEST-1 P4, ADR-068): a view with a write event declares no lock scope ('view' or 'user').
   'LUXEL-E067': ['write-without-lock-scope', 'error'],
+  'LUXEL-E068': ['surface-contract-sign-in', 'error'],
+  'LUXEL-E074': ['checked-action-without-status', 'error'],
+  'LUXEL-E075': ['invalid-write-target', 'error'],
+  'LUXEL-E076': ['invalid-subject-declaration', 'error'],
+  'LUXEL-E077': ['overlapping-canvas-activation-areas', 'error'],
   'LUXEL-E069': ['view-transition-name', 'error'],
   'LUXEL-E045': ['id-without-scope', 'error'],
   'LUXEL-E046': ['rows-over-limit', 'error'],

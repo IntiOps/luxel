@@ -33,6 +33,14 @@ update only). Tooling as above.
 - `examples/package-lock.json` is unchanged: it does not record `@luxel-framework/check`'s dependencies (the lab
   resolves the framework's packages from the root `node_modules`).
 
+## RT3B-1-R2 update
+
+- **Added:** `acorn` **8.17.0** (MIT, pinned exactly in `packages/check/package.json`, no dependencies).
+  It resolves to `registry.npmjs.org` with sha512 integrity. `@luxel-framework/check` uses it to parse
+  bundled handler code for the dynamic surface proof.
+- **Where it runs:** Node.js during `luxel check` and luxel-host start-up, outside request handling and browser execution.
+- The regenerated SBOM includes `acorn@8.17.0`. The npm audit results below are historical.
+
 ## Commands
 
 ```sh
@@ -70,8 +78,8 @@ Exit 0, no missing or invalid packages. The tree contains the ten workspace pack
 `create-luxel`), linked to `./packages/*`, and exactly **one third-party production dependency**:
 `esbuild@0.28.2`, required by `@luxel-framework/compiler` (build time), with its platform binary
 `@esbuild/darwin-arm64@0.28.2` installed and the 25 other platform binaries listed as
-`UNMET OPTIONAL DEPENDENCY` (expected: optional, per platform). (Sprint 12: plus `parse5` and
-`entities`, required by `@luxel-framework/check`; see the Sprint 12 update above.)
+`UNMET OPTIONAL DEPENDENCY` (expected: optional, per platform). Later additions to
+`@luxel-framework/check` are `parse5` and `entities` (Sprint 12), and `acorn` (RT3B-1-R2).
 
 Declared `dependencies` per package (from each `packages/*/package.json`; none declares
 `peerDependencies` or `optionalDependencies`):
@@ -82,7 +90,7 @@ Declared `dependencies` per package (from each `packages/*/package.json`; none d
 | `@luxel-framework/runtime` | `@luxel-framework/protocol` | — |
 | `@luxel-framework/server` | `@luxel-framework/protocol` | — |
 | `@luxel-framework/ui` | — | — |
-| `@luxel-framework/check` | `@luxel-framework/protocol` | `parse5 8.1.1` (Sprint 12, exact) |
+| `@luxel-framework/check` | `@luxel-framework/protocol` | `parse5 8.1.1` (Sprint 12, exact), `acorn 8.17.0` (RT3B-1-R2, exact) |
 | `@luxel-framework/gateway` | `@luxel-framework/protocol`, `@luxel-framework/server`, `@luxel-framework/check` | — |
 | `@luxel-framework/postgres` | `@luxel-framework/gateway` | — |
 | `@luxel-framework/compiler` | `@luxel-framework/protocol`, `@luxel-framework/ui`, `@luxel-framework/check` | `esbuild ^0.28.2` |
@@ -121,7 +129,7 @@ no package resolves to a git URL, tarball URL or other registry.
 | Layer | Third-party code | Advisories (high/critical) |
 |---|---|---|
 | Runtime shipped to browsers (`@luxel-framework/runtime` bundle) | none | none possible from dependencies |
-| Framework packages (server side and build) | `esbuild` (compiler, build time); `parse5`, `entities` (check: build, `luxel check`, luxel-host start-up; Sprint 12) | 0 |
+| Framework packages (server side and build) | `esbuild` (compiler, build time); `parse5`, `entities` (check: build, `luxel check`, luxel-host start-up; Sprint 12); `acorn` (`luxel check`, luxel-host start-up; RT3B-1-R2) | 0 (historical audit, before `acorn` was added) |
 | Framework dev tooling (root devDependencies: biome, Playwright, TypeScript, esbuild, @types/node) | yes | 0 |
 | Lab (`examples/`: React, Astro, htmx baselines, `pg`, purgecss, …) | yes (428 packages) | 0 |
 
@@ -141,12 +149,12 @@ with its version, integrity hash and scope. What each published package needs at
 |---|---|---|
 | `@luxel-framework/runtime` (the browser) | **none** | Universal modules with no dependency, bundled at build time; its only package dependency is `@luxel-framework/protocol`, part of the framework |
 | `@luxel-framework/protocol` | none | The grammar and codecs |
-| `@luxel-framework/gateway` (`luxel-host`) | `parse5` 8.1.1 and `entities` 9.0.0, through `@luxel-framework/check` (Sprint 12) | Node's `http`, `crypto`, `zlib`; framework packages `@luxel-framework/protocol`, `@luxel-framework/server`, `@luxel-framework/check`; the parser runs once at start-up (the structural markup check of each compiled template, ADR-054), never per request |
-| `@luxel-framework/check` | `parse5` 8.1.1 (pinned), `entities` 9.0.0 (Sprint 12) | The structural markup check: an HTML5 parser instead of regular expressions (ADR-054) |
+| `@luxel-framework/gateway` (`luxel-host`) | `parse5` 8.1.1 and `entities` 9.0.0 (Sprint 12), `acorn` 8.17.0 (RT3B-1-R2), through `@luxel-framework/check` | Node's `http`, `crypto`, `zlib`; framework packages `@luxel-framework/protocol`, `@luxel-framework/server`, `@luxel-framework/check`. The parsers run at start-up for structural markup (ADR-054) and the surface handler proof. |
+| `@luxel-framework/check` | `parse5` 8.1.1 (pinned), `entities` 9.0.0 (Sprint 12), `acorn` 8.17.0 (pinned, RT3B-1-R2) | `parse5` parses HTML5 for the structural markup check (ADR-054). `acorn` parses JavaScript for the surface handler proof. |
 | `@luxel-framework/server`, `@luxel-framework/ui` | none | — |
 | `@luxel-framework/postgres` | none | The app passes its own `pg` pool (`PgPoolLike`); the framework does not pin a driver |
-| `@luxel-framework/compiler` (build time only) | `esbuild` 0.28.2 (and its platform binary); `parse5` through `@luxel-framework/check` (Sprint 12) | Bundling views and handlers at build time; never shipped to a browser or loaded by `luxel-host` |
-| `@luxel-framework/cli` | none beyond the framework (`parse5` through `@luxel-framework/check`) | — |
+| `@luxel-framework/compiler` (build time only) | `esbuild` 0.28.2 (and its platform binary); `parse5` and `acorn` through `@luxel-framework/check` | `esbuild` bundles views and handlers at build time. `parse5` checks compiled markup. |
+| `@luxel-framework/cli` | none beyond the framework (`parse5` and `acorn` through `@luxel-framework/check`) | `luxel check` checks compiled markup and surface handlers. |
 
 Development only (scope `optional`): Biome, Playwright, TypeScript, `@types/node`, esbuild for the
 runtime bundle. The comparison lab (`examples/`) has its own lockfile and is not published.

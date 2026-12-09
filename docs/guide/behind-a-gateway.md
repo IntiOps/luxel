@@ -43,7 +43,8 @@ On every request that uses a session (pages, state, events, sign-out), luxel-hos
 | A valid token of **another** subject with a session's cookie | Ends that session, answers 401 |
 | No token | Ends a signed-in session; the request goes on as a visitor's (public views still work) |
 | An invalid, expired or not-yet-valid token | Ends the session, answers 401 |
-| The JWKS cannot be fetched | Answers 503 to every request that passes the identity gate, from the failed fetch (or a set past its age that cannot be refreshed) until a fetch works (fails closed): pages, states, events, sign-out and surface manifests, with or without a token, visitors included. No session is opened, used or ended. Public files, `/healthz`, the favicon and static public views do not pass the gate and are served as usual |
+| The JWKS cannot be fetched, and a cached set is still within its lifetime | Continues verifying tokens with cached keys. A token whose `kid` is missing answers 503 and leaves any session it carries alone |
+| No set is cached within its lifetime, and the JWKS cannot be fetched | Answers 503 to every request that passes the identity gate, including visitors. No session is opened, used or ended. Public files, the favicon and static public views remain available |
 
 An event's session is checked once more after its body is read, before dispatch: if the session ended
 meanwhile (another request closed it) or the token expired, the event is refused and does not run. The
@@ -61,6 +62,17 @@ row locked (`FOR SHARE`), so a close or a revocation cannot commit between that 
 An event store you write yourself must declare `callsBeforeCommit: true` and call `write`'s
 `options.beforeCommit(tx)` as its last statement before COMMIT (ADR-067): the framework makes its last session check
 there. Under gateway-jwt luxel-host refuses to start with an event store that does not declare it. A read event's check reads the session without a lock (its transaction may be READ ONLY).
+
+**The event store must roll back.** That last check can fail after your handler wrote: the session was signed out
+in another tab, the token expired, or the key set could not be fetched. The store must then undo the handler's
+writes and the event ID claim, so declare `rollsBackOnThrow: true` only on a store that does (a PostgreSQL
+transaction, or `createMemoryEventStore({ snapshot })` in tests). In production under gateway-jwt, luxel-host
+refuses to start with a bound event store that does not declare it (`LUXEL-S057`), and `luxel check` warns
+(`LUXEL-W002`) when the bindings file shows such a store or does not let it tell. With a store that cannot roll
+back, a failed final check can keep the write and lose its event ID claim: the event answers `UNAUTHENTICATED` or
+the generic 503, and a retry of the same event ID writes again. Outside production (development, tests) the host
+still starts with such a store, so this can still happen there: use `createMemoryEventStore({ snapshot })` or another
+store that rolls back.
 
 **One rule for every response:** no byte that carries a session's data or a session cookie is written
 unless the full check (the token valid by the clock and against the key set, no outage, the session —
@@ -119,16 +131,18 @@ page is buffered, checked, then sent whole, and no store call follows its head. 
 ([support matrix](support-matrix.md)). A sign-out's answer is checked too: if the token stopped
 holding after the session ended, the answer is a refusal that carries only the clearing cookie. A client that leaves while its session is being
 opened gets that open undone, and nothing is admitted. A request that carries the gateway's token is checked
-before every write even when it has no Luxel session (a public form, a redirect). A response that would hold the
-request's token is refused with a 500 before any session cookie is added. Only a token the gate verified counts as the
-request's credential: the body and the headers app code supplies are checked for it before they leave,
-while the framework's own security headers (CSP, Trusted Types…) are never examined.
+before every write even when it has no Luxel session (a public form, a redirect). The host screens the body and
+app-supplied headers for the request's session cookie and, when the gate verifies a token, for the whole token
+and its signature. A match causes a 500 before a new session cookie is added.
 
 Static public views (`static: true`) and public files are the same for everyone, so luxel-host does not
 read the token for them.
 
-Your handlers see `ctx.session.userId`, `roles` and `displayName` as usual. **A server function never
-reads a request header**: the principal comes from your mapping of the verified claims.
+Your handlers see `ctx.session.userId`, `roles` and `displayName` as usual. They receive the principal
+from your mapping of the verified claims through `ctx.session`. Handlers receive an opaque
+`ctx.session.id` in every identity mode, including for visitors without a token. Hand-written view
+adapters under `bindings.views` and session bindings and hooks receive the raw session ID.
+Treat it as a secret. Never store it in application data or render it.
 
 On a request that carried a valid token, `ctx.session.identity` also gives the token of **that request**:
 `subject` (`sub`), `email` (when the token has a string `email` claim), `token` (the raw access token, to
@@ -183,11 +197,21 @@ to start on any problem. Both messages name the field and the rule, never a valu
 | `requiredClaims` | claim names every token must carry | none |
 | `tokenHeader` | where the gateway puts the token (`IDENTITY_TOKEN_HEADERS`) | `'authorization'` (`Bearer`), `'x-forwarded-access-token'`, `'cf-access-jwt-assertion'` |
 | `jwksCacheSeconds` | how long a fetched key set is used | 600; 60–86 400 |
-| `jwksMinRefreshSeconds` | least time between two fetches for an unknown `kid` | 30; 1–3 600 |
+| `jwksMinRefreshSeconds` | minimum interval for an unknown `kid` to refresh a healthy set | 30; 1–3 600, at most `jwksCacheSeconds` |
 | `jwksHttpInCluster` | `jwksUrl` is a Kubernetes service address fetched over plain http inside the cluster | false; only for an http `jwksUrl` whose host ends in `.svc` or `.svc.cluster.local`; required for such a URL in production |
 
 `parseIdentityConfig` (from `@luxel-framework/gateway`) is the check luxel-host runs, and the one `luxel
 build` runs (with `production: false`); a deploy script can call it too.
+
+A large `jwksMinRefreshSeconds` can delay recognition of a newly published key while the saved set is
+healthy. With both settings at 3,600, a new key can take up to an hour to be recognized. Publish new
+keys ahead of signing with them, with enough overlap for the refresh interval. A healthy refresh
+triggered by an unfamiliar `kid` applies the provider's current keys within the original cache
+lifetime. At expiry, a refresh can proceed even during the healthy unknown-key interval.
+
+After a failed fetch, retries start after one second and double up to the smaller of 30 seconds and
+`jwksMinRefreshSeconds`. Requests and health probes trigger retries when they are due. Each node
+shares one fetch in flight. A failed refresh leaves the cached keys and their expiration time in place.
 
 Why `audience` or `authorizedParty` is required: without one, a token the same provider issued to
 **another** client would be accepted. With Keycloak, the access token's `aud` is often `account` (the
@@ -340,11 +364,12 @@ Points to check:
   answers 401 to it, and a static public form refuses it (401) before anything is counted or its form
   token spent. Static public pages are served as usual. When `tokenHeader` is another header,
   `Authorization` counts as such a header too.
-- **The token never reaches a page.** Handlers can read `session.identity.token` (to call your APIs). Every
-  dynamic answer luxel-host writes (a page, a streamed page's data, a view's state, an event's answer, an
-  error) is checked for the request's credential before it is compressed or sent: one that holds it is not
-  sent (500, or the view's error state for a streamed page) and is logged as `luxel.response.refused`
-  without the value. Log lines are scrubbed of it too.
+- **The request's credentials are screened before its answer leaves.** Handlers can read
+  `session.identity.token` to call your APIs. Before compressing or sending a dynamic answer, luxel-host checks
+  for the request's session cookie, verified token and token signature. A match returns 500 and is logged as
+  `luxel.response.refused` without the value. A framework-built event adapter that detects a credential in its
+  result refuses the answer before committing the write. The check covers the current request. If you store
+  the token, any part of it, or the raw session ID in your application data, other users could receive it.
 - **Who the user is never reaches a log line.** An error your handler or your `identityPrincipal` throws may
   quote the subject, an email or a name. In the log lines of a request, luxel-host replaces by `[redacted]` every
   string value of the claims of the token it verified (not `iss`, `aud`, `azp`, `typ`) and the request's session
@@ -363,16 +388,19 @@ address, so list Envoy, and only Envoy, in `LUXEL_TRUST_PROXY`:
 LUXEL_TRUST_PROXY=10.42.7.0/24
 ```
 
-Envoy appends the address it received the request from to `X-Forwarded-For` when its listener has
-`use_remote_address: true` and `skip_xff_append` is left `false`, its default (set it in a hand-written
-bootstrap; check your Envoy Gateway version's `ClientTrafficPolicy` reference for its listeners). With
-`skip_xff_append: true` the last entry is whatever the client sent. For a request from a listed peer
-luxel-host reads that header from the right, skips the addresses that are listed too, and keys on the
-first one that is not. A request from any other peer (a pod that reaches luxel-host without Envoy) keeps
-its socket address: a forged `X-Forwarded-For` does not change the bucket it spends from. If a cloud load
-balancer sits in front of Envoy, list its addresses as well, or every client keys on the balancer's
-address. Unset or `0` trusts nothing; there is no trust-all value (`1`, a CIDR wider than /8 (IPv4) or /16 (IPv6),
-or entries that together cover more than a /6 (IPv4) or /14 (IPv6), refuses to start).
+A trusted proxy must overwrite or strip both client-supplied `X-Forwarded-For` and `Forwarded` headers.
+luxel-host reads `Forwarded` only when `X-Forwarded-For` is absent. A proxy that writes only `Forwarded`
+and passes through the client's `X-Forwarded-For` lets the client choose its address.
+
+After the client-supplied headers have been cleared at ingress, Envoy can build the trusted chain
+by appending the address it received the request from to `X-Forwarded-For`. Set `use_remote_address: true`
+and leave `skip_xff_append` at its default of `false` in a hand-written bootstrap. For Envoy Gateway,
+check your version's `ClientTrafficPolicy` reference. For requests from a listed peer, luxel-host reads
+the selected header from the right, skips listed addresses, and keys on the first unlisted address. If a
+cloud load balancer sits in front of Envoy, list its addresses as well so luxel-host walks past that hop.
+Unlisted peers always use their socket addresses. A malformed entry stops the walk and uses a separate
+bucket for the last trusted hop. See the
+[production guide](production.md#read-route-rate-limits) for accepted address forms and trust-list limits.
 
 ## oauth2-proxy
 
@@ -456,20 +484,22 @@ to an address on another host needs **declared external destinations**, which co
 
 | Case | Answer | Log line (no value, no token) |
 |---|---|---|
-| Invalid, expired, wrong `iss`/`aud`/`azp`, unknown `kid`, `alg` not allowed | 401 (`UNAUTHENTICATED` on `/_luxel/*`) | `luxel.identity.refused` with a reason code |
+| Fetch Metadata marks a cross-site embedded request, or `Sec-Purpose` or `Purpose` marks a prefetch (including prerender) | 403 before the address limiter or identity gate | None |
+| Invalid, expired, wrong `iss`/`aud`/`azp`, unknown `kid` with a healthy set, `alg` not allowed | 401 (`UNAUTHENTICATED` on `/_luxel/*`) | `luxel.identity.refused` with a reason code |
 | Another subject's token with a session's cookie | 401; that session ends | `luxel.identity.refused` `another-subject` |
 | The store does not acknowledge the close of the session a refused request carries (another subject's token, no token, an invalid token): 3 calls, then one `abandon` | 503, no data, nothing opened. When the abandon is not acknowledged either, the answer clears the cookie, and the session stays in the store until it expires, its user is revoked or a later close succeeds (GAPS.md) | `luxel.identity.session.close` (error), `luxel.identity.refused` `close-failed` |
 | `identityPrincipal` returns null | 403 | `luxel.identity.refused` `principal` |
 | Too many requests from one address (the bindings' `rateLimiter`, a bucket of its own) | 429, before the token is verified | none |
 | Too many new sessions for one subject (30, then one every 2 s) | 429 | `luxel.identity.refused` `rate-limited` |
-| The last JWKS fetch failed (unreachable, an error status, a body over 64 KiB, more than 32 keys, not a valid set), or the set is too old and cannot be refreshed | 503, for every request that passes the identity gate (with or without a token, visitors included); nothing is opened, used or ended | `luxel.identity.jwks`, `luxel.identity.refused` `unavailable` |
+| The last JWKS fetch failed (unreachable, an error status, a body over 64 KiB, more than 32 keys, or an invalid set), and an unexpired set is cached | Usual verification for cached keys. Tokens naming a missing key get 503, with any session left as it was | `luxel.identity.jwks`, `luxel.identity.refused` `unavailable` for a missing key |
+| The JWKS is unavailable and no unexpired set is cached | 503 for every gated request, including visitors. No session is opened, used or ended | `luxel.identity.jwks`, `luxel.identity.refused` `unavailable` |
 | The session ended, or the token expired, while an event's body was read | 401; the event does not run | `luxel.identity.refused` |
 | `identityPrincipal`, the session store or the rate limiter throws | 500; neither the error message nor the path is logged (they may quote values) | `luxel.identity.failure` with a fixed reason |
 | The session closed between the host's check and your handler (adapters of `@luxel-framework/server`) | `UNAUTHENTICATED`; the transaction rolls back | none |
 | The store does not give `identityKey` back | 503 | `luxel.identity.store` |
-| The token expired, the key set failed or the user was revoked while a session was being opened (a page, a view's state, a visitor's session) | 401 (503 for the key set); the session just opened is closed again before the answer, no cookie is set | `luxel.identity.session.undone`, `luxel.session.undone`; `revoked-at-open` |
+| The token expired, the key set became unusable or the user was revoked while a session was being opened (a page, a view's state, a visitor's session) | 401 (503 for the key set); the session just opened is closed again before the answer, no cookie is set | `luxel.identity.session.undone`, `luxel.session.undone`; `revoked-at-open` |
 | A store call fails after a session was opened | 500; the session just opened is closed again first | `luxel.identity.failure` (the gate) or `luxel.failure` (a visitor open) |
-| The token expired, the key set failed, the user was revoked or the store failed while the store was confirming a new session (nothing of the response had been written) | 401 (503 for the key set or the store), whole, with no cookie and no data, after the session was closed again in the store | `luxel.session.check` (warn: "a session whose confirmation was asked is closed again"), `luxel.session.undone` or `luxel.identity.session.undone`; `luxel.session.undo` or `luxel.identity.session.undo` (error) while the store does not acknowledge the close |
+| The token expired, the key set became unusable, the user was revoked or the store failed while the store was confirming a new session (nothing of the response had been written) | 401 (503 for the key set or the store), whole, with no cookie and no data, after the session was closed again in the store | `luxel.session.check` (warn: "a session whose confirmation was asked is closed again"), `luxel.session.undone` or `luxel.identity.session.undone`; `luxel.session.undo` or `luxel.identity.session.undo` (error) while the store does not acknowledge the close |
 | The store's confirmation of a new session failed, did not answer within `LUXEL_OPEN_CONFIRM_MS` or answered ambiguously | 503, with no cookie, after the session was closed again | `luxel.identity.session.confirm` or `luxel.session.confirm` (error) |
 | The store never acknowledged the close of a new session that it may have confirmed, within the session's deadline plus the clock margin | The same refusal, sent then; the session may stay in the store (its id was sent to nobody): when the request was refused before the check after the confirmation, until the store's sweep removes it `unusedMs` (30 minutes) after its delivery deadline; otherwise until it expires | `luxel.identity.session.orphan` or `luxel.session.orphan` (error) |
 | The client left while the store was confirming a new session (nothing had been written) | That session is closed again in the store | `luxel.session.check` (warn: "the client left before the response that would have delivered a session was written") |
@@ -480,6 +510,20 @@ to an address on another host needs **declared external destinations**, which co
 No token, claim value, subject or session id is ever logged by the framework, and no token is written into a
 page. A sign-out (the route or an event that signs out) whose user is revoked while its session is being ended
 answers 401 with the clearing cookie and nothing the handler produced.
+
+### Monitor key-set health
+
+Probe `/healthz` on each luxel-host node and read the `jwks` field from its JSON response in gateway-jwt mode.
+
+| JSON `jwks` value | Key-set status | HTTP status when other readiness checks pass |
+|---|---|---|
+| `ok` | An unexpired set is available and the last fetch succeeded | 200 |
+| `stale` | The last fetch failed and the cached set remains usable | 200 |
+| `failing` | No usable set is available. Signed-in requests get 503 until a fetch succeeds | 200 |
+
+Warn on `stale` and page on `failing`. Check the `luxel.identity.jwks` logs for fetch errors. Probes
+return the current state immediately and can trigger a due retry in the background.
+See [Alerting on the identity provider](production.md#alerting-on-the-identity-provider).
 
 ## In production
 

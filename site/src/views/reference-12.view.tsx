@@ -29,159 +29,202 @@ export default function Reference12() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"verifySignature"}</Text>
+              <Text id="t-5" as="td">{"readStartConfig"}</Text>
               <Text id="t-6" as="td">{"function"}</Text>
-              <Text id="t-7" as="td">{"—"}</Text>
+              <Text id="t-7" as="td">{"B1, the configuration as luxel-host reads it (a start and --check): an unreadable file or invalid JSON is LUXEL-S010, anything else readHostConfig refuses LUXEL-S011 (or its own code: routes, the support matrix). /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-8" as="td">{"verifyViewToken"}</Text>
+              <Text id="t-8" as="td">{"registerRoutes"}</Text>
               <Text id="t-9" as="td">{"function"}</Text>
-              <Text id="t-10" as="td">{"—"}</Text>
+              <Text id="t-10" as="td">{"The keys of an app's route table (configuration): a route is logged only when it IS a known key, never a path. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-11" as="td">{"ViewAdapter"}</Text>
-              <Text id="t-12" as="td">{"interface"}</Text>
-              <Text id="t-13" as="td">{"—"}</Text>
+              <Text id="t-11" as="td">{"renderBootPage"}</Text>
+              <Text id="t-12" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-13" as="span">{"Fills a page shell's placeholders: {{luxel:styles}} (head), {{luxel:context}} (content), {{luxel:runtime}} (end of body). filled (slot projection): each mounted view's filled template and resume block, written inside its context element; "}</Text>
+                <Text id="t-14" as="span">{"then the page carries what the first paint needs (content, per-view CSS) before anything else. /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-14" as="td">{"ViewEvent"}</Text>
-              <Text id="t-15" as="td">{"interface"}</Text>
-              <Text id="t-16" as="td">{"—"}</Text>
+              <Text id="t-15" as="td">{"RenderedPage"}</Text>
+              <Text id="t-16" as="td">{"interface"}</Text>
+              <Text id="t-17" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-17" as="td">{"ViewEventResult"}</Text>
-              <Text id="t-18" as="td">{"type"}</Text>
-              <Text id="t-19" as="td">{"—"}</Text>
+              <Text id="t-18" as="td">{"renderSurfacePage"}</Text>
+              <Text id="t-19" as="td">{"function"}</Text>
+              <Text id="t-20" as="td">{"The page of a dynamic surface: one context, a page the server did not fill (the dynamic module projects it from the manifest), the app's global stylesheets. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-20" as="td">{"ViewKey"}</Text>
-              <Text id="t-21" as="td">{"interface"}</Text>
-              <Text id="t-22" as="td">{"—"}</Text>
+              <Text id="t-21" as="td">{"ReplayGuard"}</Text>
+              <Text id="t-22" as="td">{"interface"}</Text>
+              <Stack as="td">
+                <Text id="t-23" as="span">{"Spends a single-use value once. The static views' form tokens are stored nowhere when they are issued; when one is USED its nonce is claimed here until the token would expire, so the same token is refused a second time. shared is true when "}</Text>
+                <Text id="t-24" as="span">{"every node claims in the same place (several nodes need it; @luxel-framework/postgres has one). Keys are hashes, never the token. /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-23" as="td">{"ViewTokenClaims"}</Text>
-              <Text id="t-24" as="td">{"interface"}</Text>
-              <Text id="t-25" as="td">{"—"}</Text>
+              <Text id="t-25" as="td">{"RequestIdentity"}</Text>
+              <Text id="t-26" as="td">{"interface"}</Text>
+              <Stack as="td">
+                <Text id="t-27" as="span">{"Sprint 13.5 (ADR-065): what a handler reads about the gateway's identity for the request it serves: the token's subject, its email claim when it is a string, the raw token as the gateway forwarded it (so the app can call its own backends "}</Text>
+                <Text id="t-28" as="span">{"with it) and every verified claim (locale, groups… are given, never enforced by Luxel). It comes from the token of each request, so it is always the token the gateway forwards now (a renewed one included), and it is never stored. The app "}</Text>
+                <Text id="t-29" as="span">{"must never put the token in a zone, a page, a URL or a log. /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-26" as="td">{"wireView"}</Text>
-              <Text id="t-27" as="td">{"const"}</Text>
-              <Text id="t-28" as="td">{"What the decoder needs from a manifest. */"}</Text>
+              <Text id="t-30" as="td">{"requestScope"}</Text>
+              <Text id="t-31" as="td">{"const"}</Text>
+              <Text id="t-32" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-29" as="td">{"withLogSecrets"}</Text>
-              <Text id="t-30" as="td">{"function"}</Text>
-              <Text id="t-31" as="td">{"Runs fn with these values (tokens) never written to a log line; nested calls add to the outer values. */"}</Text>
+              <Text id="t-33" as="td">{"ResolvedIdentityConfig"}</Text>
+              <Text id="t-34" as="td">{"interface"}</Text>
+              <Text id="t-35" as="td">{"The configuration with its defaults applied and every list normalized. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-36" as="td">{"ResolveOptions"}</Text>
+              <Text id="t-37" as="td">{"interface"}</Text>
+              <Text id="t-38" as="td">{"How a session is read (SessionStore.resolve). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-39" as="td">{"responseHoldsRequestSecret"}</Text>
+              <Text id="t-40" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-41" as="span">{"S1r (ADR-065 §23): the scan sendDynamic makes, on its own: whether a response's body or an app-supplied header holds the request's credential. Callers that admit a held open run it FIRST (scan, then the credential check, then the admission "}</Text>
+                <Text id="t-42" as="span">{"and its cookie, then the write): a response refused by the scan never admits. /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-43" as="td">{"ResumeBlock"}</Text>
+              <Text id="t-44" as="td">{"interface"}</Text>
+              <Text id="t-45" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-46" as="td">{"RevocationList"}</Text>
+              <Text id="t-47" as="td">{"interface"}</Text>
+              <Stack as="td">
+                <Text id="t-48" as="span">{"Sprint 11 (H-PROVENANCE, ADR-048): builds an operator has revoked, by build digest (sha256 of the signed provenance, hex). A host whose own build is listed stops serving (503 on every request, /healthz included) within one poll; shared is "}</Text>
+                <Text id="t-49" as="span">{"true when every node reads the same list (several nodes need it in production; @luxel-framework/postgres has one). /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-50" as="td">{"routeLabel"}</Text>
+              <Text id="t-51" as="td">{"const"}</Text>
+              <Text id="t-52" as="td">{"The route label a line carries: a known route (ROUTES), else \"unmatched\" (never a path, never a credential-shaped key). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-53" as="td">{"RunningHost"}</Text>
+              <Text id="t-54" as="td">{"interface"}</Text>
+              <Text id="t-55" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-56" as="td">{"safeEvent"}</Text>
+              <Text id="t-57" as="td">{"const"}</Text>
+              <Text id="t-58" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-59" as="td">{"safeLogger"}</Text>
+              <Text id="t-60" as="td">{"const"}</Text>
+              <Text id="t-61" as="td">{"A logger an app supplied, given only what the allowlist lets through. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-62" as="td">{"safeRecord"}</Text>
+              <Text id="t-63" as="td">{"function"}</Text>
+              <Text id="t-64" as="td">{"The one filter: the keys come from FIELDS, never from fields; a value not of its field's kind is dropped (counted). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-65" as="td">{"SafeRecord"}</Text>
+              <Text id="t-66" as="td">{"type"}</Text>
+              <Text id="t-67" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-68" as="td">{"SbomComponent"}</Text>
+              <Text id="t-69" as="td">{"interface"}</Text>
+              <Text id="t-70" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-71" as="td">{"sbomFromLock"}</Text>
+              <Text id="t-72" as="td">{"function"}</Text>
+              <Text id="t-73" as="td">{"The app's dependencies from its package-lock.json (name, version, integrity), sorted. */"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-32" as="h2" className="h2">{"@luxel-framework/postgres"}</Text>
-        <Text id="t-33" as="p">{"Shared stores for several nodes."}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-34" as="th">{"Export"}</Text>
-              <Text id="t-35" as="th">{"Kind"}</Text>
-              <Text id="t-36" as="th">{"Description"}</Text>
+              <Text id="t-74" as="th">{"Export"}</Text>
+              <Text id="t-75" as="th">{"Kind"}</Text>
+              <Text id="t-76" as="th">{"Description"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-37" as="td">{"createPgRateLimiter"}</Text>
-              <Text id="t-38" as="td">{"function"}</Text>
+              <Text id="t-77" as="td">{"scriptJson"}</Text>
+              <Text id="t-78" as="td">{"function"}</Text>
+              <Text id="t-79" as="td">{"JSON for a ‹script type=\"application/json\"> data block: nothing in it can close the element. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-80" as="td">{"securityHeaders"}</Text>
+              <Text id="t-81" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-39" as="span">{"Token buckets shared by every node. One statement per take: the bucket is refilled for the time elapsed, capped at the capacity, and a token is taken only if one is there; the row lock of the upsert serialises concurrent takes of one key "}</Text>
-                <Text id="t-40" as="span">{"across nodes. /"}</Text>
+                <Text id="t-82" as="span">{"Full set, for documents (pages) and static files. CLAUDE.md decision 13, as amended by decision 15: script-src lists only the hashes of the runtime modules (and the import map) the page may run; style-src adds the hash of the page's inline "}</Text>
+                <Text id="t-83" as="span">{"per-view CSS when there is one. Trusted Types are required and no policy may be created. Everything else is closed. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-41" as="td">{"createPgReplayGuard"}</Text>
-              <Text id="t-42" as="td">{"function"}</Text>
+              <Text id="t-84" as="td">{"sendDynamic"}</Text>
+              <Text id="t-85" as="td">{"function"}</Text>
+              <Text id="t-86" as="td">{"Any per-request body (JSON, filled pages): no-store by default, compressed with the rule above. An adapter's event answer can reach this final screen after a commit, so a hit asks for refresh. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-87" as="td">{"sendJson"}</Text>
+              <Text id="t-88" as="td">{"function"}</Text>
+              <Text id="t-89" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-90" as="td">{"servedHashes"}</Text>
+              <Text id="t-91" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-43" as="span">{"Sprint 10 (ADR-046): spends a key once across every node. One statement per claim: the insert wins, or the existing row is replaced only when it has expired. Expired rows are swept now and then. The key is a hash of the token's nonce, never "}</Text>
-                <Text id="t-44" as="span">{"the token. /"}</Text>
+                <Text id="t-92" as="span">{"Sprint 11 (ADR-048): the sha256 of every file the host serves from the build: runtime modules, assets (templates, slot maps, stylesheets), manifests as served, and the static pages (static:‹variant>/‹view>). Filled private pages are not "}</Text>
+                <Text id="t-93" as="span">{"artifacts (their template is). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-45" as="td">{"createPgRevocationList"}</Text>
-              <Text id="t-46" as="td">{"function"}</Text>
-              <Text id="t-47" as="td">{"Sprint 11 (H-PROVENANCE, ADR-048): revoked builds, shared by every node. A row per digest; rows are never removed by the framework (a revoked build stays revoked). /"}</Text>
+              <Text id="t-94" as="td">{"SESSION_CLOSE_ATTEMPTS"}</Text>
+              <Text id="t-95" as="td">{"const"}</Text>
+              <Text id="t-96" as="td">{"How often the store is asked to close an existing session before the request fails closed (ADR-065 §13). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-48" as="td">{"createPgSessionStore"}</Text>
-              <Text id="t-49" as="td">{"function"}</Text>
-              <Text id="t-50" as="td">{"—"}</Text>
+              <Text id="t-97" as="td">{"SESSION_COOKIE"}</Text>
+              <Text id="t-98" as="td">{"const"}</Text>
+              <Text id="t-99" as="td">{"__Host-: Secure, Path=/, no Domain — the browser enforces all three. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-51" as="td">{"PgPoolLike"}</Text>
-              <Text id="t-52" as="td">{"interface"}</Text>
-              <Text id="t-53" as="td">{"—"}</Text>
+              <Text id="t-100" as="td">{"sessionBinding"}</Text>
+              <Text id="t-101" as="td">{"function"}</Text>
+              <Text id="t-102" as="td">{"Binds a token to a session without putting the session id in it. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-54" as="td">{"PgQueryable"}</Text>
-              <Text id="t-55" as="td">{"interface"}</Text>
-              <Text id="t-56" as="td">{"—"}</Text>
+              <Text id="t-103" as="td">{"SessionDelegate"}</Text>
+              <Text id="t-104" as="td">{"interface"}</Text>
+              <Stack as="td">
+                <Text id="t-105" as="span">{"What the app's backend implements. Every call names the session by hashSessionId(id): the backend never sees the id (nor the cookie), and luxel-host keeps nothing. The backend decides whether a session is valid (its own expiry, revocation, "}</Text>
+                <Text id="t-106" as="span">{"the user still active…) and may keep its own credentials for it (the pilot application: the JWT FastAPI issued, which never leaves the server). validate returns the principal as open received it, every field included (Sprint 13.5: under "}</Text>
+                <Text id="t-107" as="span">{"identity.mode: \"gateway-jwt\" the principal carries identityKey, which binds the session). /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-57" as="td">{"PgRateLimiterOptions"}</Text>
-              <Text id="t-58" as="td">{"interface"}</Text>
-              <Text id="t-59" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-60" as="td">{"PgReplayGuardOptions"}</Text>
-              <Text id="t-61" as="td">{"interface"}</Text>
-              <Text id="t-62" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-63" as="td">{"PgRevocationListOptions"}</Text>
-              <Text id="t-64" as="td">{"interface"}</Text>
-              <Text id="t-65" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-66" as="td">{"PgSessionStoreOptions"}</Text>
-              <Text id="t-67" as="td">{"interface"}</Text>
-              <Text id="t-68" as="td">{"—"}</Text>
+              <Text id="t-108" as="td">{"SessionLifetimes"}</Text>
+              <Text id="t-109" as="td">{"interface"}</Text>
+              <Text id="t-110" as="td">{"—"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-69" as="h2" className="h2">{"Example: Envoy Gateway (OIDC) with Keycloak, identity.mode: \"gateway-jwt\""}</Text>
-        <Stack as="p">
-          <Text id="t-70" as="span">{"The token's iss is Keycloak's public address; luxel-host, inside the cluster, fetches the key set from Keycloak's service address over http. Keycloak access tokens carry aud: \"account\", so only azp (the client) is checked. Envoy Gateway "}</Text>
-          <Text id="t-71" as="span">{"forwards the access token as Authorization: Bearer … (forwardAccessToken). The guide Luxel behind a gateway explains each field."}</Text>
-        </Stack>
-        <Stack as="p">
-          <Text id="t-72" as="span">{"The host names, the realm (development), the client (app-frontend-dev) and the service (keycloak.oauth) are placeholders: write your own issuer, realm, client and service in their place. What matters is the shape: authorizedParty and no "}</Text>
-          <Text id="t-73" as="span">{"audience; the issuer (a public https address) and the key set (an http address on a cluster service name, with jwksHttpInCluster: true) on different hosts; the token in Authorization. luxel build applies to these values the rules luxel-host "}</Text>
-          <Text id="t-74" as="span">{"applies at start, so a value the host would refuse is never written to luxel.config.json. This shape runs through a real Envoy (OAuth2 filter) and a real Keycloak in tests/identity/envoy.test.mjs, with the service name resolved by a test "}</Text>
-          <Text id="t-75" as="span">{"stub: not in a cluster."}</Text>
-        </Stack>
-        <Text id="t-76" as="p">{"luxel.config.ts:"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-77" as="span">{"import { defineConfig } from '@luxel-framework/compiler/config';\n\nexport default defineConfig({\n  // … server, variants, views, home …\n  identity: {\n    mode: 'gateway-jwt',\n    issuer: 'https://idp.example.net/realms/development',\n"}</Text>
-          <Text id="t-78" as="span">{"    authorizedParty: 'app-frontend-dev',\n    jwksUrl: 'http://keycloak.oauth.svc.cluster.local:8080/realms/development/protocol/openid-connect/certs',\n"}</Text>
-          <Text id="t-79" as="span">{"    jwksHttpInCluster: true, // an http jwksUrl in production: only a cluster service name\n    tokenHeader: 'authorization', // the default; Envoy's forwardAccessToken\n"}</Text>
-          <Text id="t-80" as="span">{"    signOutPath: '/oauth2/logout', // ‹Logout> ends the Luxel session, then goes to Envoy's logoutPath\n  },\n});"}</Text>
-        </Stack>
-        <Text id="t-81" as="p">{"Envoy Gateway:"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-82" as="span">{"apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: SecurityPolicy\nmetadata:\n  name: app-oidc\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: HTTPRoute\n      name: app\n  oidc:\n    provider:\n"}</Text>
-          <Text id="t-83" as="span">{"      issuer: https://idp.example.net/realms/development\n    clientID: app-frontend-dev\n    clientSecret:\n      name: app-oidc-client-secret\n    redirectURL: https://app.example.net/oauth2/callback\n    logoutPath: /oauth2/logout\n"}</Text>
-          <Text id="t-84" as="span">{"    forwardAccessToken: true\n    refreshToken: true"}</Text>
-        </Stack>
-        <Text id="t-85" as="p">{"refreshToken: true: Envoy renews an expired access token itself (Envoy Gateway's default is false). The callback (redirectURL's path) and logoutPath must be matched by an HTTPRoute this policy covers (here app, with a / prefix match)."}</Text>
-        <Text id="t-86" as="p">{"server/bindings.mjs (the session store and the mapping of the verified claims):"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-87" as="span">{"import { createDelegatedSessionStore, defineIdentityPrincipal, httpSessionDelegate } from '@luxel-framework/gateway';\n\nconst { SESSION_BACKEND_URL: url, SESSION_BACKEND_SECRET: secret } = process.env;\n"}</Text>
-          <Text id="t-88" as="span">{"export const sessionStore = createDelegatedSessionStore(httpSessionDelegate({ url, secret }));\nexport const identityPrincipal = defineIdentityPrincipal((claims) => ({ userId: String(claims.sub), roles: ['user'], displayName: "}</Text>
-          <Text id="t-89" as="span">{"String(claims.email ?? '') }));"}</Text>
-        </Stack>
-        <Text id="t-90" as="p">{"In a handler, the request's verified token (Session.identity; never put the token in state, a page, a URL or a log):"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-91" as="span">{"export const home = defineLoad(views.home, async (ctx) => {\n  const { subject, email, token, claims } = ctx.session.identity ?? {};\n"}</Text>
-          <Text id="t-92" as="span">{"  // call your own backend with an Authorization: Bearer header holding `token`; claims.locale, claims.groups are given, not enforced\n  …\n});"}</Text>
-        </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="reference-11" className="nav-link">{"Previous: API reference (part 11)"}</Link>
+          <Link id="part-next" to="reference-13" className="nav-link">{"Next: API reference (part 13)"}</Link>
         </Stack>
       </Stack>
       <Stack as="footer" className="site-footer">

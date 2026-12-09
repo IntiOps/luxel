@@ -35,81 +35,88 @@ export default function GuideCollections2() {
         <Stack as="ul" className="list">
           <Text id="t-11" as="li">{"changeEvent is sent when a field of a row is left or a select changes, never per keystroke. It carries the rows of the collection and the key of the row that changed (ctx.param)."}</Text>
           <Text id="t-12" as="li">{"The rows as an input. Any action can send the rows with fields={['‹collection id>']} (the id is the last segment of bind, here lines). The handler gets them typed: ReadonlyArray<{ key: string; product: string; qty: string }>."}</Text>
-          <Text id="t-13" as="li">{"Ids inside rows. A select column carries ids: name its kind in refs as '‹rows>.‹column>', here 'lines.product': 'product'. Every row's value is re-checked by the scope function."}</Text>
-          <Text id="t-14" as="li">{"Row select options are fixed for the page. They come from the third argument of ctx.snapshot (the \"fill\"), and answers do not change them:"}</Text>
+          <Stack as="li">
+            <Text id="t-13" as="span">{"Saving stored prefills. In 0.2.0, an invalid text prefill is displayed as U+FFFD (�). Each rows event sends every row, including unchanged cells. Saving all submitted values can overwrite the original stored cell with U+FFFD. Skip unchanged "}</Text>
+            <Text id="t-14" as="span">{"rows or treat U+FFFD as unchanged. Version 0.2.1 will mark replaced cells. A handler for rows with a text note column can save each note conditionally."}</Text>
+          </Stack>
+        </Stack>
+        <Text id="t-15" as="p" className="code">{"for (const row of rows) {\n  if (row.note !== '\\uFFFD') await saveNote(ctx.tx, row.key, row.note);\n}"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-16" as="li">{"Ids inside rows. A select column carries ids: name its kind in refs as '‹rows>.‹column>', here 'lines.product': 'product'. Every row's value is re-checked by the scope function."}</Text>
+          <Text id="t-17" as="li">{"Row select options are fixed for the page. They come from the third argument of ctx.snapshot (the \"fill\"), and answers do not change them:"}</Text>
         </Stack>
         <Stack as="p" className="code">
-          <Text id="t-15" as="span">{"export const guideLoad = defineLoad(views.guide, async (ctx) => {\n  const products = await productOps.list(ctx.tx as Db);\n  return ctx.snapshot(\n    0, // a new form shows no versioned resource\n"}</Text>
-          <Text id="t-16" as="span">{"    { 'guide.lines': [{ id: 'l1', product: '', qty: '', amount: 0 }], 'guide.total': 0 },\n    { 'guide.products': products.map((p) => ({ key: p.id, label: p.name })) },\n  );\n});"}</Text>
+          <Text id="t-18" as="span">{"export const guideLoad = defineLoad(views.guide, async (ctx) => {\n  const products = await productOps.list(ctx.tx as Db);\n  return ctx.snapshot(\n    0, // a new form shows no versioned resource\n"}</Text>
+          <Text id="t-19" as="span">{"    { 'guide.lines': [{ id: 'l1', product: '', qty: '', amount: 0 }], 'guide.total': 0 },\n    { 'guide.products': products.map((p) => ({ key: p.id, label: p.name })) },\n  );\n});"}</Text>
         </Stack>
         <Stack as="ul" className="list">
-          <Text id="t-17" as="li">{"Every recalculation is a round trip. The line amount and the total come back from the server:"}</Text>
+          <Text id="t-20" as="li">{"Every recalculation is a round trip. The line amount and the total come back from the server:"}</Text>
         </Stack>
         <Stack as="p" className="code">
-          <Text id="t-18" as="span">{"export const guideLineChange = defineEvent(events.guideLineChange, async ({ lines }, ctx) => {\n  const { amounts, total } = await guideOps.price(ctx.tx as Db, lines);\n"}</Text>
-          <Text id="t-19" as="span">{"  return ctx.item('guide.lines', ctx.param, { amount: amounts.get(ctx.param) ?? 0 }).set('guide.total', total);\n});"}</Text>
+          <Text id="t-21" as="span">{"export const guideLineChange = defineEvent(events.guideLineChange, async ({ lines }, ctx) => {\n  const { amounts, total } = await guideOps.price(ctx.tx as Db, lines);\n"}</Text>
+          <Text id="t-22" as="span">{"  return ctx.item('guide.lines', ctx.param, { amount: amounts.get(ctx.param) ?? 0 }).set('guide.total', total);\n});"}</Text>
         </Stack>
         <Stack as="ul" className="list">
-          <Text id="t-20" as="li">{"policies.maxRows bounds a row collection with inputs (LUXEL-E046)."}</Text>
+          <Text id="t-23" as="li">{"policies.maxRows bounds a row collection with inputs (LUXEL-E046)."}</Text>
         </Stack>
-        <Text id="t-21" as="h2" className="h2">{"Changing a list from a handler"}</Text>
+        <Text id="t-24" as="h2" className="h2">{"Changing a list from a handler"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-22" as="th">{"Call"}</Text>
-              <Text id="t-23" as="th">{"Effect"}</Text>
+              <Text id="t-25" as="th">{"Call"}</Text>
+              <Text id="t-26" as="th">{"Effect"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-24" as="td">{"ctx.set(path, items)"}</Text>
-              <Text id="t-25" as="td">{"Replaces the whole list"}</Text>
+              <Text id="t-27" as="td">{"ctx.set(path, items)"}</Text>
+              <Text id="t-28" as="td">{"Replaces the whole list"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-26" as="td">{"ctx.item(path, key, fields)"}</Text>
-              <Text id="t-27" as="td">{"Changes one item: only the fields given"}</Text>
+              <Text id="t-29" as="td">{"ctx.item(path, key, fields)"}</Text>
+              <Text id="t-30" as="td">{"Changes one item: only the fields given"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-28" as="td">{"ctx.insert(path, key, fields, after)"}</Text>
-              <Text id="t-29" as="td">{"Adds an item right after the item after ('' = first)"}</Text>
+              <Text id="t-31" as="td">{"ctx.insert(path, key, fields, after)"}</Text>
+              <Text id="t-32" as="td">{"Adds an item right after the item after ('' = first)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-30" as="td">{"ctx.remove(path, key)"}</Text>
-              <Text id="t-31" as="td">{"Removes one item"}</Text>
+              <Text id="t-33" as="td">{"ctx.remove(path, key)"}</Text>
+              <Text id="t-34" as="td">{"Removes one item"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-32" as="td">{"ctx.move(path, key, after)"}</Text>
-              <Text id="t-33" as="td">{"Moves one item right after after ('' = first)"}</Text>
+              <Text id="t-35" as="td">{"ctx.move(path, key, after)"}</Text>
+              <Text id="t-36" as="td">{"Moves one item right after after ('' = first)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-34" as="td">{"ctx.sync(path, before, now, seen)"}</Text>
-              <Text id="t-35" as="td">{"Brings a versioned list from what the page showed to what it is now (below)"}</Text>
+              <Text id="t-37" as="td">{"ctx.sync(path, before, now, seen)"}</Text>
+              <Text id="t-38" as="td">{"Brings a versioned list from what the page showed to what it is now (below)"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-36" as="p" className="code">{"return ctx\n  .insert('guide.lines', key, { product: '', qty: '', amount: 0 }, lines.at(-1)?.key ?? '')\n  .set('guide.total', total);"}</Text>
+        <Text id="t-39" as="p" className="code">{"return ctx\n  .insert('guide.lines', key, { product: '', qty: '', amount: 0 }, lines.at(-1)?.key ?? '')\n  .set('guide.total', total);"}</Text>
         <Stack as="p">
-          <Text id="t-37" as="span">{"In a row, fields are written by kind: texts (text, money, date, quantity), input values, numbers and states. When a handler changes one field of a kind, it must give every field of that kind for that item, or the server throws. ctx.set on a "}</Text>
-          <Text id="t-38" as="span">{"list needs every field of every item. In the example above, amount is the row's only text field, so ctx.item(..., { amount }) is complete."}</Text>
+          <Text id="t-40" as="span">{"In a row, fields are written by kind: texts (text, money, date, quantity), input values, numbers and states. When a handler changes one field of a kind, it must give every field of that kind for that item, or the server throws. ctx.set on a "}</Text>
+          <Text id="t-41" as="span">{"list needs every field of every item. In the example above, amount is the row's only text field, so ctx.item(..., { amount }) is complete."}</Text>
         </Stack>
-        <Text id="t-39" as="h2" className="h2">{"Versioned lists: ctx.sync"}</Text>
-        <Text id="t-40" as="p">{"A list that other people change (annulments, corrections, new rows) can drift from what a page showed. ctx.sync brings it back exactly, whatever version the page holds:"}</Text>
-        <Text id="t-41" as="p" className="code">{"ctx.sync('corrections.rows', before, now, ctx.seen)"}</Text>
+        <Text id="t-42" as="h2" className="h2">{"Versioned lists: ctx.sync"}</Text>
+        <Text id="t-43" as="p">{"A list that other people change (annulments, corrections, new rows) can drift from what a page showed. ctx.sync brings it back exactly, whatever version the page holds:"}</Text>
+        <Text id="t-44" as="p" className="code">{"ctx.sync('corrections.rows', before, now, ctx.seen)"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-42" as="li">{"before: the keys, in order, that the page showed at its version ctx.seen. The server computes them (for example, rows created up to that version and not annulled by then)."}</Text>
-          <Text id="t-43" as="li">{"now: the list as it is now, each item as { key, version, fields }, where version is the row's version."}</Text>
-          <Text id="t-44" as="li">{"A key gone is removed; a key kept whose version is above seen is replaced whole (a correction); a new key is inserted where it goes; a key whose place changed is moved."}</Text>
+          <Text id="t-45" as="li">{"before: the keys, in order, that the page showed at its version ctx.seen. The server computes them (for example, rows created up to that version and not annulled by then)."}</Text>
+          <Text id="t-46" as="li">{"now: the list as it is now, each item as { key, version, fields }, where version is the row's version."}</Text>
+          <Text id="t-47" as="li">{"A key gone is removed; a key kept whose version is above seen is replaced whole (a correction); a new key is inserted where it goes; a key whose place changed is moved."}</Text>
         </Stack>
         <Stack as="p" className="code">
-          <Text id="t-45" as="span">{"export const movementVoid = defineEvent(\n  events.movementVoid,\n  async (_input, ctx) => {\n    const userId = ctx.session.userId as string;\n    const done = await ledgerOps.void(ctx.tx as Db, userId, ctx.param);\n"}</Text>
-          <Text id="t-46" as="span">{"    if (!done) return ctx.reject('VALIDATION', 'The movement is no longer available.');\n    // What the page showed at its version → what is there now (this annulment and anything else).\n"}</Text>
-          <Text id="t-47" as="span">{"    const l = await ledgerOps.latest(ctx.tx as Db, userId, { seen: ctx.seen });\n    return ctx\n      .sync('corrections.rows', l.before, l.rows.map((m) => ({ key: m.id, version: m.version, fields: correctionItem(m) })), ctx.seen)\n"}</Text>
-          <Text id="t-48" as="span">{"      .version(l.version);\n  },\n  { lock: (ctx) => ledgerOps.lock(ctx.tx as Db, ctx.session.userId as string, ctx.param as string), compare: 'not-newer' },\n);"}</Text>
+          <Text id="t-48" as="span">{"export const movementVoid = defineEvent(\n  events.movementVoid,\n  async (_input, ctx) => {\n    const userId = ctx.session.userId as string;\n    const done = await ledgerOps.void(ctx.tx as Db, userId, ctx.param);\n"}</Text>
+          <Text id="t-49" as="span">{"    if (!done) return ctx.reject('VALIDATION', 'The movement is no longer available.');\n    // What the page showed at its version → what is there now (this annulment and anything else).\n"}</Text>
+          <Text id="t-50" as="span">{"    const l = await ledgerOps.latest(ctx.tx as Db, userId, { seen: ctx.seen });\n    return ctx\n      .sync('corrections.rows', l.before, l.rows.map((m) => ({ key: m.id, version: m.version, fields: correctionItem(m) })), ctx.seen)\n"}</Text>
+          <Text id="t-51" as="span">{"      .version(l.version);\n  },\n  { lock: (ctx) => ledgerOps.lock(ctx.tx as Db, ctx.session.userId as string, ctx.param as string), compare: 'not-newer' },\n);"}</Text>
         </Stack>
-        <Text id="t-49" as="p">{"ledgerOps, correctionItem and Db are the lab's own (examples/03-luxel/server/events.ts)."}</Text>
+        <Text id="t-52" as="p">{"ledgerOps, correctionItem and Db are the lab's own (examples/03-luxel/server/events.ts)."}</Text>
         <Stack as="p">
-          <Text id="t-50" as="span">{"The browser applies remove, item, insert and move operations and computes nothing. For before to be exact, one scope's writes must commit in version order; the lab takes a per-user transaction lock before each write (ADR-043). See Server "}</Text>
-          <Text id="t-51" as="span">{"for lock and compare."}</Text>
+          <Text id="t-53" as="span">{"The browser applies remove, item, insert and move operations and computes nothing. For before to be exact, one scope's writes must commit in version order; the lab takes a per-user transaction lock before each write (ADR-043). See Server "}</Text>
+          <Text id="t-54" as="span">{"for lock and compare."}</Text>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-collections" className="nav-link">{"Previous: Collections"}</Link>

@@ -83,6 +83,9 @@ in a link: `to="/pricing"` does not build (`LUXEL-E011`).
 - A link cannot go to another site, and cannot carry a query or a parameter. To open one record, use an
   `<Action event="…" param={item.id}>` whose handler stores the selection and returns
   `ctx.navigate('detail')`.
+- The event that opens a record uses `target: 'select'` and carries the chosen key. An action on the
+  current selection uses `target: 'subject'` and carries that record's key from a one-item
+  collection. See [Two tabs and one session](#two-tabs-and-one-session).
 - Links are not allowed in a collection's item template (`LUXEL-E015`); a raw `<a>` is `LUXEL-E004`.
 - `id` is the link's zone id (default `link-<to>`); give one when a view links twice to the same view.
 
@@ -306,3 +309,78 @@ messages: {
 ```
 
 `<View messages={{ … }}>` overrides them for one view.
+
+## Two tabs and one session
+
+Tabs share the session's selection. If tab 1 shows Alpha and tab 2 selects Bravo, a checked
+write in tab 1 still carries Alpha's key. The server compares that key to the locked selection
+inside the event transaction. A mismatch returns HTTP 409 with `STALE_VIEW`, recovery `none`,
+and “This page is out of date. Reload the page.” The handler never runs and neither record changes.
+
+Declare the subject on each session view with writes, including public views that use a
+session. Use `subject: { kind, resolve }` for a shared selection or `subject: 'none'` for a view
+whose writes have no selection dependency. Classify each write by how it chooses its target.
+
+| Target | Use |
+|---|---|
+| `'subject'` | Acts on the current selection. Use `ref(kind)` of the declared resource kind, a keyed collection item action or row change, and a status zone with a slot in every projection built for the view. |
+| `'select'` | Sets the selection to the absolute destination named by a scoped `ref(kind)`. The ordinary version check still applies. |
+| `'own'` | Creates a record or changes an explicit scoped row. Its target must be independent of the selection. |
+
+Ordinary form buttons and Enter submit without an item key. Use a keyed action or row change
+for a selected-record edit. Row changes use `changeEvent` and `changeStatus`. Polls are reads and
+can repaint the key a later action sends. Standalone sign-out uses the request session. In an
+event-based mixed view, classify sign-out as `'own'`. A static form can receive an existing session,
+so a write on that path must declare `subject: 'none'` and `target: 'own'`. Static sign-in can use
+a read event when it only checks credentials and asks the framework to open the session.
+
+```tsx
+// detail.screen.tsx (excerpt)
+export default s.define({
+  subject: {
+    kind: 'contact',
+    resolve: async ({ tx, session }) => lockSelectedContactKey(tx, session.userId),
+  },
+  lockScope: 'user',
+  // Include the selected record's stable key in the view's collection load.
+  load: detailLoad,
+  events: {
+    mark: s.event({ policy: allow(USER), target: 'subject', param: ref('contact') }, async (_input, ctx) => {
+      const contact = await markContact(ctx.tx, ctx.session.userId, ctx.target);
+      return ctx.update({ rec: [{ id: contact.id, name: contact.name }] });
+    }),
+  },
+  view: ({ state, events }) => (
+    <View title="Contact" dataClass="internal">
+      <Collection bind={state.rec} maxItems={1} label="Contact">
+        {(c) => <Action event={events.mark} param={c.id} status="result">{c.name}</Action>}
+      </Collection>
+      <Status id="result" />
+    </View>
+  ),
+});
+```
+
+The resolver reads the selected key, or returns `null` when nothing is selected. Use the supplied
+transaction and take a lock that selection writers share, such as `SELECT … FOR UPDATE` on the
+selection row in PostgreSQL. Hold it until commit and leave all data changes to the handler.
+A thrown error rolls back the event. Luxel checks authorization and object scope first, checks the
+target under lock before checking the version, and checks the selection again just before commit.
+If the selection moved, Luxel rolls the transaction back. A matching target with a stale version
+returns `STATE_CONFLICT` under the usual version rules.
+
+Use `ctx.target` and the same transaction for the mutation. Luxel guarantees the comparison
+and the rollback, and supplies the checked target. The application is responsible for using
+that key in its queries and for sharing the selection lock across all writers. A multi-record
+or cross-kind operation that depends on the selection needs a `'subject'` event anchored to the
+declared subject kind, plus explicit scoped references for its other records. Hand-written
+gateway adapters cannot serve `'subject'` writes in 0.2.0.
+
+An exact retry of a committed write returns its stored acknowledgement and does not run the
+handler again. A stored stale refusal repeats the same 409, while a rolled-back attempt is checked
+again. A queued intent keeps its original key. If that key has already left the collection, the
+runtime drops the intent locally, so there is no server refusal to display.
+
+DOM and Luxel Visual's experimental Canvas renderer can both have a scheduled frame between a
+state update and its visible paint. Canvas resolves activation against the current zone state
+during that interval. The server compares the key sent by the activation against the current selection.

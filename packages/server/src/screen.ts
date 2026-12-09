@@ -13,6 +13,8 @@
 // (to read the declaration and run the view function) and the host loads it on the server (to
 // register the handlers). It never calls a handler. Nothing of it reaches the browser.
 
+import type { SubjectResolver, WriteTarget } from './index.js';
+
 /* ------------------------------------------------------------------ */
 /* State leaves (the same shapes as @luxel-framework/compiler/config)            */
 /* ------------------------------------------------------------------ */
@@ -291,6 +293,7 @@ export interface SignInPrincipal {
 
 /** The session a handler sees. Under a role policy the gateway has already refused anonymous sessions. */
 export interface ScreenSession<P> {
+  /** An opaque identifier derived from the session in every identity mode. */
   readonly id: string;
   readonly userId: P extends RolePolicy ? string : string | null;
   readonly roles: readonly string[];
@@ -364,7 +367,7 @@ interface EventContextBase<S extends StateTree, M extends MessagesDecl, P> exten
 }
 /** The context of an event handler: `param` exists only when the event declares one; `eventId` only in a write. */
 export type EventContext<S extends StateTree, M extends MessagesDecl, P, HasParam, Effect> = EventContextBase<S, M, P> &
-  (HasParam extends ParamSpec ? { readonly param: string } : unknown) &
+  (HasParam extends ParamSpec ? { readonly param: string; readonly target: string } : unknown) &
   (Effect extends 'read' ? unknown : { readonly eventId: string });
 
 /** What a handler receives for the declared inputs: one string each. */
@@ -387,6 +390,7 @@ export interface EventSpec<P extends Policy, I extends InputsDecl, R extends Par
   readonly policy: P;
   readonly inputs?: I;
   readonly param?: R;
+  readonly target?: WriteTarget;
 }
 
 /** An event as declared: its policy, inputs and parameter, with its handler kept opaque (never called at build). */
@@ -394,6 +398,7 @@ export interface EventDecl<I extends InputsDecl = InputsDecl> {
   readonly policy: Policy;
   readonly inputs: I;
   readonly param: ParamSpec | undefined;
+  readonly target?: WriteTarget;
   readonly handler: unknown;
   readonly options: unknown;
 }
@@ -431,7 +436,10 @@ export interface ViewHelpers<S, E extends Readonly<Record<string, EventDecl>>> {
 }
 
 /** A screen as the compiler and the host read it. The id is the file's name, set when it is registered. */
+type ScreenSubject = 'none' | { readonly kind: string; readonly resolve: SubjectResolver };
+
 export interface ScreenDeclaration {
+  readonly subject?: ScreenSubject;
   readonly [SCREEN]: true;
   readonly state: StateTree;
   readonly messages: MessagesDecl;
@@ -464,7 +472,7 @@ export interface ScreenBuilder<S extends StateTree, M extends MessagesDecl> {
     options?: EventOptions<I>,
   ): EventDecl<I>;
   /** The screen: its route, load, events and view. `export default` it from `<id>.screen.tsx`. */
-  define<const E extends Readonly<Record<string, EventDecl>>>(parts: { route?: RouteSpec; load: LoadDecl; lockScope?: 'view' | 'user'; events?: E; view: (helpers: ViewHelpers<S, E>) => unknown }): ScreenDeclaration;
+  define<const E extends Readonly<Record<string, EventDecl>>>(parts: { route?: RouteSpec; load: LoadDecl; subject?: ScreenSubject; lockScope?: 'view' | 'user'; events?: E; view: (helpers: ViewHelpers<S, E>) => unknown }): ScreenDeclaration;
 }
 
 /** Declares a screen's schema: its state and its messages. Data only; handlers and the view come with `define`. */
@@ -476,7 +484,7 @@ export function screen<const S extends StateTree, const M extends MessagesDecl =
     types: undefined as never,
     load: (policy, handler) => Object.freeze({ policy, static: false, handler }),
     staticLoad: (handler) => Object.freeze({ policy: { public: true as const }, static: true, handler }),
-    event: (spec, handler, options) => Object.freeze({ policy: spec.policy, inputs: (spec.inputs ?? {}) as never, param: spec.param, handler, options }),
+    event: (spec, handler, options) => Object.freeze({ policy: spec.policy, inputs: (spec.inputs ?? {}) as never, param: spec.param, ...(spec.target !== undefined ? { target: spec.target } : {}), handler, options }),
     define: (parts) => {
       const events = (parts.events ?? {}) as Readonly<Record<string, EventDecl>>;
       const eventAccessors: Record<string, unknown> = {};
@@ -495,6 +503,7 @@ export function screen<const S extends StateTree, const M extends MessagesDecl =
         messages,
         route: parts.route ?? {},
         load: parts.load,
+        ...(parts.subject !== undefined ? { subject: parts.subject } : {}),
         ...(parts.lockScope !== undefined ? { lockScope: parts.lockScope } : {}),
         events,
         view: () => parts.view(helpers as never),

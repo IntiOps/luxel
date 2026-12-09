@@ -306,3 +306,29 @@ test('0.9 request (Sprint 11, ADR-050): a read carries no event id; a write must
   assert.equal(encodeEventRequest(read, { event: 'transfer.preview', eventId: EID, stateVersion: 3, payload: { recipient: 'Ana', amount: '1.00' } }), JSON.stringify([PROTOCOL_VERSION, 'transfer', 2, 3, ['Ana', '1.00']]));
   assert.equal(encodeEventRequest(read, { event: 'transfer.submit', eventId: EID, stateVersion: 3, payload: { recipient: 'Ana', amount: '1.00' } }), JSON.stringify([PROTOCOL_VERSION, 'transfer', 0, EID, 3, ['Ana', '1.00']]));
 });
+
+test('the VSA event decoder preserves a trailing < in text fields and row cells', () => {
+  const withRows = {
+    ...manifest,
+    zones: [...manifest.zones, {
+      zoneId: 'rows', kind: 'collection' as const, collection: {
+        itemKind: 'row' as const, maxItems: 1, row: {
+          texts: 0, inputs: [{ inputType: 'text' as const, maxLength: 8, required: true }], numbers: [], enums: [], actions: [],
+        },
+      },
+    }],
+    events: [...manifest.events, { event: 'rows.save', fields: [{ name: 'rows', type: 'rows' as const }] }],
+  };
+  const requests: { event: string; payload: Record<string, string | string[][]> }[] = [
+    { event: 'transfer.submit', payload: { recipient: 'Eve<', amount: '1.00' } },
+    { event: 'rows.save', payload: { rows: [['r1', 'Eve<']] } },
+  ];
+  for (const { event, payload } of requests) {
+    const raw = encodeEventRequest(withRows, { event, eventId: EID, stateVersion: 3, payload });
+    const head = readRequestHead(JSON.parse(raw));
+    assert.ok(head.ok);
+    const decoded = decodeEventRequest(head.value, withRows, TOKEN);
+    assert.ok(decoded.ok, JSON.stringify(decoded));
+    assert.deepEqual(decoded.value.payload, payload);
+  }
+});

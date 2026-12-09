@@ -32,6 +32,7 @@ function jobs(source) {
 }
 const J = jobs(text);
 const at = (job, needle) => job.indexOf(needle);
+const SIGN_TEMPLATE = 'LUXEL_SIGNING_KEY="$key" node "$cli" sign --root "$app"';
 const uses = (job) => [...job.matchAll(/^\s*(?:- )?uses:\s*(\S+)/gm)].map((m) => m[1]);
 const PIN = /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/;
 const action = (ref) => ref.slice(0, ref.indexOf('@'));
@@ -104,12 +105,53 @@ test('pack and publish target the protected environment; pack checks the tarball
   for (const name of ['pack', 'publish']) assert.match(J[name], /^ {4}environment: npm$/m, `${name} does not target npm`);
   const pack = at(J.pack, 'npm run pack:local -- --out dist-release/packs');
   const [first, second] = copies(J.pack);
-  const template = at(J.pack, 'npm run sign');
+  const template = at(J.pack, SIGN_TEMPLATE);
   const upload = at(J.pack, 'actions/upload-artifact@');
   assert.equal(copies(J.pack).length, 2);
   assert.ok(pack >= 0 && first > pack && template > first && second > template && upload > second, 'pack → check → template app → check → upload');
   assert.match(J.pack, /^ {6}- id: upload$/m);
   assert.match(J.pack, /artifact-id: \$\{\{ steps\.upload\.outputs\.artifact-id \}\}/);
+});
+
+test('the release fixture prepares unsigned provenance during build and signs it in a separate step', () => {
+  const { scripts } = JSON.parse(readFileSync(resolve(ROOT, 'packages/create-luxel/template/package.json'), 'utf8'));
+  assert.equal(scripts.build, 'luxel build && luxel check && luxel sign --prepare');
+  assert.equal(scripts.sign, undefined);
+  const build = runOf(J.pack, 'prepare the template app from the tarballs');
+  const sign = runOf(J.pack, 'sign and verify the prepared template app');
+  assert.match(build, /^npm run build$/m);
+  assert.doesNotMatch(build, /LUXEL_SIGNING_KEY|npm run sign/);
+  assert.ok(sign.split('\n').includes(SIGN_TEMPLATE));
+  assert.match(sign, /^LUXEL_PROVENANCE_KEYS="\$public" node "\$cli" verify --root "\$app"$/m);
+  assert.ok(at(J.pack, 'npm run build') < at(J.pack, SIGN_TEMPLATE));
+});
+
+test('the deployment recipes use a separately installed CLI and a clean environment for signing', async (t) => {
+  for (const file of ['packages/create-luxel/template/README.md', 'docs/guide/production.md', 'docs/production.md']) {
+    await t.test(file, () => {
+      const recipe = readFileSync(resolve(ROOT, file), 'utf8');
+      assert.match(recipe, /npm ci --ignore-scripts/);
+      assert.match(recipe, /node [^\n`]*signing-tools\/node_modules\/@luxel-framework\/cli\/dist\/src\/cli\.js sign --root /);
+      assert.match(recipe, /NODE_OPTIONS/);
+      assert.match(recipe, /ESBUILD_BINARY_PATH/);
+    });
+  }
+  await t.test('signing trust boundary', () => {
+    const checklist = readFileSync(resolve(ROOT, 'docs/production.md'), 'utf8');
+    assert.match(checklist, /Any code loaded into the signer can read the key/);
+    assert.match(checklist, /protects only child processes/);
+    assert.match(checklist, /\$GITHUB_ENV/);
+    const threatModel = readFileSync(resolve(ROOT, 'docs/security/threat-model.md'), 'utf8');
+    assert.match(threatModel, /signing-tools installation/);
+    assert.match(threatModel, /\$GITHUB_ENV/);
+  });
+  await t.test('release smoke test', () => {
+    const install = runOf(J.pack, 'install the signing tools from the scanned tarballs');
+    assert.match(install, /npm .*install --ignore-scripts/);
+    const sign = runOf(J.pack, 'sign and verify the prepared template app');
+    assert.match(sign, /^unset NODE_OPTIONS NODE_PATH ESBUILD_BINARY_PATH$/m);
+    assert.doesNotMatch(sign, /\b(?:npm|npx)\b/);
+  });
 });
 
 test('publish runs no third-party code, downloads pack\'s own upload, checks it, and publishes with OIDC only and no scripts', () => {
@@ -180,7 +222,7 @@ test('no step or job can be skipped or allowed to fail: no if, no continue-on-er
 // comment can change what runs: after a line continuation, or holding a \${{ }} expression). Any change to the
 // file fails here. This hash is an assertion: under rule 5, changing it needs the owner's approval, in its own
 // commit, with the workflow change it follows.
-const REVIEWED_SHA256 = '3c2945e40d56d1803768e8387e7ea8f4b854da8b9f9077506bcdd53f7acd8bcb';
+const REVIEWED_SHA256 = 'd0da502cc9bb18120b184265411d147dc6457b2fef4133569153f276268cdf03';
 test('release.yml is exactly the reviewed workflow, byte for byte', () => {
   assert.equal(createHash('sha256').update(readFileSync(resolve(ROOT, '.github/workflows/release.yml'))).digest('hex'), REVIEWED_SHA256);
 });

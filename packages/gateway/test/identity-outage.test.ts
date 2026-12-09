@@ -1,5 +1,5 @@
-// Sprint 13.5, S1 review round 2, major 4 (ADR-065): once a key set fetch has failed, no request may end
-// a session until a fetch works again (the owner's fail-closed rule). Tokens that are refused before the
+// Sprint 13.5, S1 review round 2, major 4 (ADR-065): with no usable key set, no request may end
+// a session until a fetch works again. Tokens that are refused before the
 // key set is consulted (malformed, the header sent twice or holding no token, an algorithm not allowed)
 // and requests without a token get the generic 503 and leave the session as it is. Controls: the same
 // requests once the provider is back are refused (401) and end the session, as before.
@@ -45,8 +45,8 @@ function setup() {
   return { clock, state, store, identity, token, req };
 }
 
-/** A session signed in through the gate, then a failed key set fetch (an unknown kid after the cool-down). */
-async function signedInThenOutage(s: ReturnType<typeof setup>) {
+/** A session signed in through the gate, then a failed fetch after advancing the clock. */
+async function signedInThenOutage(s: ReturnType<typeof setup>, elapsed = 600_001) {
   const opened = await s.identity.gate(s.req({ authorization: `Bearer ${s.token()}` }));
   assert.ok(opened.ok && opened.session && opened.setCookie);
   // S1u (ADR-065 §24): the session was delivered before the outage: confirmed, as the response gate does before it
@@ -54,7 +54,7 @@ async function signedInThenOutage(s: ReturnType<typeof setup>) {
   assert.equal(await opened.open?.confirm(), 'confirmed');
   const cookie = `${SESSION_COOKIE}=${opened.session.id}`;
   s.state.fail = true;
-  s.clock.now += 1_001;
+  s.clock.now += elapsed;
   const trigger = await s.identity.gate(s.req({ authorization: `Bearer ${s.token({ kid: 'rotated' })}` }));
   assert.ok(!trigger.ok && trigger.status === 503, 'the failing fetch');
   return { session: opened.session, cookie };
@@ -71,7 +71,7 @@ const beforeKeyLookup = (s: ReturnType<typeof setup>, cookie: string): [string, 
   ['no token', s.req({ cookie })],
 ];
 
-test('review S1b major 4: after a failed key set fetch, requests refused before the key lookup (and without a token) get 503 and the session is kept; once the provider is back they end it (401)', async () => {
+test('review S1b major 4: when an expired key set cannot be refreshed, requests refused before the key lookup (and without a token) get 503 and the session is kept; once the provider is back they end it (401)', async () => {
   const s = setup();
   const { session, cookie } = await signedInThenOutage(s);
   for (const [name, request] of beforeKeyLookup(s, cookie)) {
@@ -114,6 +114,22 @@ test('review S1b major 4: the event re-check after a failed fetch answers 503 an
   assert.equal(await s.store.resolve(session.id), null);
 });
 
+for (const [name, headers] of [
+  ['a malformed token', { authorization: 'Bearer not-a-token' }],
+  ['no token', {}],
+] as const) {
+  test(`RT3B-3: the event re-check ends a signed-in session with ${name} while cached keys still hold`, async () => {
+    const s = setup();
+    const { session } = await signedInThenOutage(s, 1_000);
+    assert.ok(await s.store.resolve(session.id), 'session is live before the re-check');
+    const outcome = await s.identity.recheck(s.req(headers), session);
+    assert.ok(!outcome.ok);
+    assert.equal(outcome.status, 401);
+    assert.match(outcome.setCookie ?? '', /^__Host-luxel_session=;/);
+    assert.equal(await s.store.resolve(session.id), null, 'session ended');
+  });
+}
+
 test('review S1b major 4: the verifier itself answers "unavailable" for a malformed token or a disallowed algorithm while the key set cannot be fetched', async () => {
   const clock = { now: NOW };
   const state = { fail: false };
@@ -129,7 +145,7 @@ test('review S1b major 4: the verifier itself answers "unavailable" for a malfor
   const verifier = createJwtVerifier({ issuer: ISS, audience: ['account'], algorithms: ['RS256'], clockSkewSeconds: 0, keys: jwks, now: () => clock.now });
   assert.equal(await jwks.refresh(), true);
   state.fail = true;
-  clock.now += 1_001;
+  clock.now += 600_001;
   assert.equal(await jwks.refresh(), false, 'the fetch fails');
   const none = signed({ alg: 'none', kid: 'rsa-1' }, { iss: ISS, sub: 's', aud: 'account', exp: clock.now / 1000 + 60 }, null);
   for (const t of ['garbage', none]) assert.deepEqual(await verifier.verify(t), { ok: false, reason: 'unavailable' });

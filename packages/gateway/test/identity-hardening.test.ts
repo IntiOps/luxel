@@ -89,17 +89,17 @@ test('review M1: a key set without Content-Length is read only up to the bound (
 
 /* ── major: when the key set cannot be fetched, everything is denied ─────────────────────────────── */
 
-test('review M2: once a key set fetch fails, every token is denied (unavailable): a cached one, a known kid, an unknown kid during the cool-down; it recovers when a fetch works', async () => {
+test('review M2: when an expired set cannot be refreshed, every token is denied until a fetch works', async () => {
   const state = { fail: false };
   const flaky = (async () => {
     if (state.fail) throw new TypeError('fetch failed');
     return new Response(JSON.stringify({ keys: KEYS }), { status: 200 });
   }) as typeof globalThis.fetch;
   const { clock, verifier } = verifierWith({ fetch: flaky, minRefreshMs: 1_000 });
-  const cached = signJwt(claims());
+  const cached = signJwt(claims({ exp: NOW / 1000 + 900 }));
   assert.ok((await verifier.verify(cached)).ok, 'control: verified and cached');
   state.fail = true;
-  clock.now += 1_001;
+  clock.now += 600_001;
   assert.deepEqual(await verifier.verify(signJwt(claims(), 'rotated-kid')), { ok: false, reason: 'unavailable' }, 'an unknown kid triggers a fetch, which fails');
   assert.deepEqual(await verifier.verify(cached), { ok: false, reason: 'unavailable' }, 'a cached token is denied too');
   assert.deepEqual(await verifier.verify(signJwt(claims({ jti: 'new' }))), { ok: false, reason: 'unavailable' }, 'a new token with a known kid is denied');

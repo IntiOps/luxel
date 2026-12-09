@@ -4,6 +4,17 @@
 import { randomBytes } from 'node:crypto';
 
 const books = new Map();
+// The event store calls this before each write (and before each version load in a write) so a refused write rolls
+// back. It copies every user's book: fine for this demo's in-memory data, but its cost grows with all the data and
+// blocks the process while it runs. A real database rolls back in its own transaction instead.
+export function snapshotContacts() {
+  const snapshot = structuredClone(books);
+  return () => {
+    books.clear();
+    for (const [userId, book] of snapshot) books.set(userId, book);
+  };
+}
+
 const bookOf = (userId) => {
   let book = books.get(userId);
   if (!book) {

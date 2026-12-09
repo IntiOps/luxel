@@ -124,7 +124,14 @@ test('blocker 2: luxel-host --check and the `luxel dev` host report a failure by
 });
 
 test('security major 3: every direct write to stdout or stderr in the framework\'s runtime sources is inventoried (a new one fails here)', () => {
-  const inventory = { 'gateway/src/cli.ts': 5, 'gateway/src/log.ts': 2, 'cli/src/dev.ts': 1 };
+  // 2026-12-07, provenance v3.1 design §1 and §1b: the Node-only bootstrap shares the coded
+  // refusal sink with the host CLI, and the successful check and serving lines include the level.
+  const inventory = {
+    'gateway/src/cli.ts': 2, // Usage and the shared coded startup refusal.
+    'gateway/src/host-cli.ts': 3, // Check success, serving announcement, and graceful shutdown signal.
+    'gateway/src/log.ts': 2, // Allowlisted JSON log to stdout (info) and stderr (other levels).
+    'cli/src/dev.ts': 1, // Default sink for development status lines.
+  };
   const found = {};
   for (const pkg of ['gateway', 'cli']) {
     for (const file of readdirSync(join(ROOT, 'packages', pkg, 'src'), { recursive: true })) {

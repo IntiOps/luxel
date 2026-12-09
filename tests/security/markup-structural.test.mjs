@@ -404,7 +404,8 @@ function stateWith(map, v) {
       const count = (h) => Math.max(0, ...holes.filter((p) => p.h === h).map((p) => p.i + 1));
       const selects = new Set(holes.filter((p) => p.h === 'options').map((p) => p.i));
       const values = Math.max(count('value'), count('options'));
-      zone.items = ['a1', 'a2'].map((key) => ({ key, text: Array.from({ length: count('text') }, () => v), values: Array.from({ length: values }, (_, i) => (selects.has(i) ? 'k1' : v)), numbers: Array.from({ length: count('number') }, () => 3), enums: Array.from({ length: count('enum') }, () => 0), disabled: true }));
+      // 2026-12-09 P0.2: The restart collection permits only one item.
+      zone.items = ['a1', 'a2'].slice(0, Math.min(2, slot.maxItems)).map((key) => ({ key, text: Array.from({ length: count('text') }, () => v), values: Array.from({ length: values }, (_, i) => (selects.has(i) ? 'k1' : v)), numbers: Array.from({ length: count('number') }, () => 3), enums: Array.from({ length: count('enum') }, () => 0), disabled: true }));
       fill[slot.zone] = { options: [{ key: 'k1', text: v }, { key: 'k2', text: v }] };
     }
   }

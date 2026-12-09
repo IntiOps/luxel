@@ -28,10 +28,22 @@
 // user. A load reads the state and its version in one statement (`ctx.snapshot`), so the two always
 // belong together; an event's `lock` reads the current version of what it changes, under lock.
 import { createHash } from 'node:crypto';
-import { composeMessage, type ErrorCode, ITEM_KEY, type SourceItem, type SourceItemState, type SourceOp, type SourceState, type StaticManifest, type TextValue, type ZoneState } from '@luxel-framework/protocol';
+import { type ErrorCode, ITEM_KEY, plainTextProblem, type SourceItem, type SourceItemState, type SourceOp, type SourceState, type StaticManifest, type TextValue, type ZoneState } from '@luxel-framework/protocol';
+import { ownEventValue, snapshotEventArray, snapshotEventData } from './event-data.js';
+import { inputTextProblem } from './input-text.js';
+import { replaceServedText, screenServedMessage } from './served-text.js';
+
+export { ownEventValue, snapshotEventArray, snapshotEventData } from './event-data.js';
+export { inputTextProblem } from './input-text.js';
+export { screenServedMessage } from './served-text.js';
 
 /** Sprint 11 (red team observation): an anonymous session's scope names a hash, never the session id. */
 const anonymousScope = (sessionId: string): string => `anonymous:${createHash('sha256').update(`luxel-scope:${sessionId}`).digest('base64url').slice(0, 22)}`;
+
+/** The stable identifier handlers see in every identity mode. An empty id still means no session. */
+export function opaqueSessionId(id: string): string {
+  return id === '' ? '' : createHash('sha256').update('luxel.session-id.v1\0').update(id).digest('base64url');
+}
 
 /* ------------------------------------------------------------------ */
 /* Contract types (the compiler generates a ViewSpec per view)         */
@@ -169,6 +181,77 @@ export interface SignInPrincipal {
   displayName?: string;
 }
 
+function snapshotPrincipal(source: unknown): SignInPrincipal {
+  const userId = ownEventValue(source, 'userId');
+  const roles = ownEventValue(source, 'roles');
+  const displayName = ownEventValue(source, 'displayName');
+  if (typeof userId !== 'string' || !userId || (displayName !== undefined && typeof displayName !== 'string')) {
+    throw new Error('invalid event output: invalid sign-in principal');
+  }
+  const roleList = roles === undefined ? undefined : snapshotEventArray(roles, 4096, eventString);
+  return Object.defineProperties({ userId }, {
+    roles: { value: roleList, enumerable: roleList !== undefined },
+    displayName: { value: displayName, enumerable: displayName !== undefined },
+    toJSON: { value: undefined },
+  });
+}
+
+function eventString(value: unknown): string {
+  if (typeof value !== 'string') throw new Error('invalid event output: expected a string');
+  return value;
+}
+
+function eventVersion(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new Error('invalid event output: invalid state version');
+  return value;
+}
+
+function snapshotChanges(source: unknown, refuseSignIn: () => void): Change[] {
+  return snapshotEventArray(source, 16_384, (entry): Change => {
+    const own = (key: string) => ownEventValue(entry, key);
+    const kind = own('kind');
+    const path = () => eventString(own('path'));
+    const key = () => eventString(own('key'));
+    const fields = () => {
+      const value = snapshotEventData(own('fields'));
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('invalid event output: expected item fields');
+      return value as Record<string, unknown>;
+    };
+    switch (kind) {
+      case 'set': return { __proto__: null, kind, path: path(), value: snapshotEventData(own('value')) } as Change;
+      case 'item': return { __proto__: null, kind, path: path(), key: key(), fields: fields() } as Change;
+      case 'insert': return { __proto__: null, kind, path: path(), key: key(), fields: fields(), after: eventString(own('after')) } as Change;
+      case 'remove': return { __proto__: null, kind, path: path(), key: key() } as Change;
+      case 'move': return { __proto__: null, kind, path: path(), key: key(), after: eventString(own('after')) } as Change;
+      case 'size': return { __proto__: null, kind, path: path(), keys: snapshotEventArray(own('keys'), 16_384, eventString) } as Change;
+      case 'success': return { __proto__: null, kind, message: eventString(own('message')), args: snapshotEventArray(own('args'), 4096, eventString) } as Change;
+      case 'navigate': return { __proto__: null, kind, view: eventString(own('view')) } as Change;
+      case 'version': return { __proto__: null, kind, version: eventVersion(own('version')) } as Change;
+      case 'signIn':
+        refuseSignIn();
+        return { __proto__: null, kind, principal: snapshotPrincipal(own('principal')) } as Change;
+      case 'signOut': return { __proto__: null, kind } as Change;
+      default: throw new Error('invalid event output: unrecognized change kind');
+    }
+  });
+}
+
+function snapshotRefusal(source: unknown, stored = false): Extract<StoredResult, { ok: false }> {
+  const code = ownEventValue(source, 'code');
+  const version = ownEventValue(source, 'version');
+  if (code === 'STATE_CONFLICT') return { __proto__: null, ok: false, code, version: eventVersion(version) } as StoredResult & { ok: false };
+  if (stored && code === 'STALE_VIEW') return { __proto__: null, ok: false, code } as StoredResult & { ok: false };
+  if (code !== 'VALIDATION' && code !== 'INSUFFICIENT_FUNDS' && code !== 'FORBIDDEN' && code !== 'NOT_FOUND') {
+    throw new Error('invalid event output: unrecognized refusal code');
+  }
+  const message = ownEventValue(source, 'message');
+  const text = typeof message === 'string' ? message : snapshotEventArray(message, 4096, (value) => value) as unknown[];
+  if (Array.isArray(text) && (!text.length || typeof text[0] !== 'number' || !Number.isSafeInteger(text[0]) || text[0] < 0 || text.slice(1).some((value) => typeof value !== 'string'))) {
+    throw new Error('invalid event output: invalid refusal message');
+  }
+  return { __proto__: null, ok: false, code, message: text as TextValue, version: version === undefined ? undefined : eventVersion(version) } as StoredResult & { ok: false };
+}
+
 const CHANGES = Symbol('luxel.changes');
 const REJECTION = Symbol('luxel.rejection');
 const SNAPSHOT = Symbol('luxel.snapshot');
@@ -282,6 +365,7 @@ export interface Snapshot<V extends ViewSpec> {
 }
 
 export interface Session {
+  /** An opaque identifier derived from the session in every identity mode. */
   readonly id: string;
   readonly userId: string | null;
   /** Sprint 7: the roles the session holds (the policies of the contract's events name them). */
@@ -305,26 +389,42 @@ export interface RequestIdentity {
   readonly claims: Readonly<Record<string, unknown>>;
 }
 
-/** S1m (ADR-065 §18): anything shaped like a JWT (a base64url JSON header, two dots). */
+/** S1m (ADR-065 §18): the separate guard against storing or replaying a JWT-shaped result. */
 const JWT_SHAPE = /eyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]*/;
 
 /**
- * S1m (ADR-065 §18): whether a text holds a credential: the request's gateway token (whole, or any of its segments of
- * 16 characters or more) or anything JWT-shaped. An event's result is checked before the event store keeps it (a
- * stored answer is given back on replay, possibly to a request with a renewed token), and a replayed one again.
+ * Whether a text holds the requesting user's whole gateway JWT or its signature.
+ * Both packages select the signature locally to keep screening private to their respective implementations.
  */
-function holdsCredential(text: string, token?: string): boolean {
-  if (JWT_SHAPE.test(text)) return true;
-  if (!token) return false;
+function holdsCredential(text: string, token: string): boolean {
+  const [, , signature] = token.split('.');
   if (token.length >= 16 && text.includes(token)) return true;
-  return token.split('.').some((part) => part.length >= 16 && text.includes(part));
+  return signature !== undefined && signature.length >= 16 && text.includes(signature);
 }
 
-/** The result of an event held a credential: it is neither stored nor sent (the transaction rolls back). */
-class CredentialInResult extends Error {
-  constructor(where: 'result' | 'replay') {
-    super(where === 'result' ? 'the event result held a credential: it was not stored (the transaction rolled back) and is not sent' : 'a stored event result held a credential: it is not given back');
-    this.name = 'CredentialInResult';
+/** A screen refused the result. A replay or a write without a rollback guarantee may have saved app data. */
+class ResponseRefused extends Error {
+  constructor(readonly mayHaveWritten: boolean, message = 'the event response was refused') {
+    super(message);
+    this.name = 'ResponseRefused';
+  }
+}
+
+class InvalidOutputKey extends Error {
+  readonly invalidEventOutput = true;
+
+  constructor(readonly code: 'LUXEL-E070' | 'LUXEL-E071', message: string) {
+    super(message);
+  }
+}
+
+export function isResponseRefused(failure: unknown): boolean {
+  // `instanceof` reads the prototype chain, which throws for a revoked Proxy thrown by app code; a throw here would
+  // leave the request unanswered, so anything that cannot be inspected is not a refusal (the generic path answers it).
+  try {
+    return failure instanceof ResponseRefused;
+  } catch {
+    return false;
   }
 }
 
@@ -364,6 +464,8 @@ export interface EventContext<V extends ViewSpec, E extends keyof V['events'] & 
   readonly throttled?: boolean;
   /** The item key, for an event of a collection item. */
   readonly param: V['events'][E]['param'] extends true ? string : undefined;
+  /** The scoped parameter. For a 'subject' write it also matches the locked selection. */
+  readonly target: V['events'][E]['param'] extends true ? string : undefined;
   /** A refusal; the message may be a message of the view (keys and arguments, never a phrase: i18n). */
   reject(code: RejectCode, message: string | MessageRef<V>): Rejection;
 }
@@ -419,7 +521,20 @@ export interface LoadDefinition {
   readonly view: string;
   readonly load: (ctx: LoadContext<ViewSpec, unknown>) => Promise<LoadValues<ViewSpec> | Snapshot<ViewSpec>>;
 }
-export type Definition = EventDefinition | LoadDefinition;
+export type WriteTarget = 'subject' | 'select' | 'own';
+export type SubjectResolver<Tx = unknown> = (ctx: { readonly session: Session; readonly tx: Tx }) => string | null | Promise<string | null>;
+export interface SubjectDefinition {
+  readonly kind: 'subject';
+  readonly view: string;
+  readonly resource: string;
+  readonly resolve: SubjectResolver;
+}
+export type Definition = EventDefinition | LoadDefinition | SubjectDefinition;
+
+/** Server-only resolver for a .view.tsx contract's declared subject kind. */
+export function defineSubject<V extends ViewSpec, Tx = unknown>(view: ViewRef<V>, resource: string, resolve: SubjectResolver<Tx>): SubjectDefinition {
+  return { kind: 'subject', view: view.view, resource, resolve: resolve as SubjectResolver };
+}
 
 export interface EventOptions<Tx> {
   authorize?: (ctx: { session: Session; param: string | undefined }) => boolean | Promise<boolean>;
@@ -613,6 +728,13 @@ export function answerMatchesState(manifest: StaticManifest, pending: PendingKey
  * (a property on the object means nothing), so the gateway always counts for those.
  */
 const BUILT = new WeakSet<object>();
+const CHECKED_TARGETS = new WeakMap<object, { scopeView: string; events: ReadonlySet<string> }>();
+
+/** Verifies that the factory built this adapter to enforce the base contract's checked writes. */
+export function checksSubjectWrites(adapter: object, scopeView: string, events: readonly string[]): boolean {
+  const checked = CHECKED_TARGETS.get(adapter);
+  return checked?.scopeView === scopeView && events.every((event) => checked.events.has(event));
+}
 /** Whether `adapter` was built by `createAdapterFactory` (and so counts inserts inside its transaction). */
 export const countsInsertsItself = (adapter: object): boolean => BUILT.has(adapter);
 
@@ -647,7 +769,7 @@ function changes<V extends ViewSpec>(list: Change[]): Changes<V> {
       ]),
     success: (message, ...args) => changes<V>([...list, { kind: 'success', message, args: args as string[] }]),
     navigate: (view) => changes<V>([...list, { kind: 'navigate', view }]),
-    signIn: (principal) => changes<V>([...list, { kind: 'signIn', principal: { userId: principal.userId, ...(principal.roles ? { roles: [...principal.roles] } : {}), ...(principal.displayName ? { displayName: principal.displayName } : {}) } }]),
+    signIn: (principal) => changes<V>([...list, { kind: 'signIn', principal: snapshotPrincipal(principal) }]),
     signOut: () => changes<V>([...list, { kind: 'signOut' }]),
     version: (version) => changes<V>([...list, { kind: 'version', version }]),
     [CHANGES]: list,
@@ -668,7 +790,8 @@ export interface Scope {
 export type StoredResult =
   | { ok: true; changes: Change[]; version: number }
   | { ok: false; code: RejectCode; message: TextValue; version?: number }
-  | { ok: false; code: 'STATE_CONFLICT'; version: number };
+  | { ok: false; code: 'STATE_CONFLICT'; version: number }
+  | { ok: false; code: 'STALE_VIEW' };
 
 export type WriteOutcome = { kind: 'done'; result: StoredResult; replayed: boolean } | { kind: 'mismatch' };
 
@@ -699,6 +822,11 @@ export interface EventStore<Tx = unknown> {
   write(scope: Scope & { eventId: string; requestHash: string }, work: (tx: Tx) => Promise<StoredResult>, options?: { beforeCommit?: (tx: Tx) => Promise<void> }): Promise<WriteOutcome>;
   /** S1q (ADR-067): the store calls `write`'s `options.beforeCommit` as its last statement before COMMIT. */
   readonly callsBeforeCommit?: boolean;
+  /**
+   * Declares that every node using this store sees the same event claims, locks and applied versions.
+   * In production, luxel-host requires `true` when `LUXEL_NODES` is above 1.
+   */
+  readonly shared?: boolean;
   /** P4 (ADR-068): `write` rolls back application changes and the event ID claim if `work` throws. Required for mixed views. */
   readonly rollsBackOnThrow?: boolean;
   /** P4 (ADR-068): the lock scopes this store can hold (LUXEL-S047 for a view that declares another). */
@@ -825,15 +953,18 @@ export function createMemoryEventStore({ snapshot }: { snapshot?: () => () => vo
       if (known) return known.hash === scope.requestHash ? { kind: 'done', result: known.result, replayed: true } : { kind: 'mismatch' };
       return whole(async () => {
         const result = await work(null);
+        // Keep a separate data record, as a persistent store does when it writes the result.
+        const kept = structuredClone(result);
         // S1q (ADR-067): the last statement before the "commit" (the claim being kept).
         if (options?.beforeCommit) await options.beforeCommit(null);
-        claims.set(id, { hash: scope.requestHash, result });
+        claims.set(id, { hash: scope.requestHash, result: kept });
         return { kind: 'done', result, replayed: false };
       });
     });
   return {
     claims,
     callsBeforeCommit: true,
+    shared: false,
     rollsBackOnThrow: typeof snapshot === 'function',
     // P4 (ADR-068): one queue runs every read and write alone, holding both scopes.
     lockScopes: LOCK_SCOPES,
@@ -911,6 +1042,7 @@ export interface PolicyContract {
   public?: true;
   effect?: 'write' | 'read';
   refs?: Readonly<Record<string, string>>;
+  target?: WriteTarget;
 }
 
 /** The server-only contract the compiler writes (.luxel/events.json), per view. */
@@ -935,13 +1067,21 @@ export interface ServerViewContract {
   >;
   events: Record<string, { fields: ServerFieldContract[]; param?: { collection: string }; policy?: PolicyContract | null }>;
   messages?: Record<string, number>;
+  subject?: 'none' | { kind: string };
   /** Sprint 12 (SEC-S12): who may load the view. A contract without it (built by hand) keeps the Sprint 11 rule. */
   load?: PolicyContract | null;
   /** P4 (ADR-068): the lock scope of the view's writes; required when the view has a write event. */
   lockScope?: LockScopeKind;
 }
 
+const validResourceKind = (kind: unknown): kind is string => typeof kind === 'string' && kind !== 'local' && /^[a-z][a-z0-9-]{0,31}$/.test(kind);
+const staleView = () => ({ ok: false, code: 'STALE_VIEW', message: 'This page is out of date. Reload the page.', recovery: 'none' } as const);
+class SubjectMoved extends Error {}
+
 type AdapterSession = { id: string; userId: string | null; csrfToken: string; roles?: readonly string[]; displayName?: string; identity?: RequestIdentity };
+type AdapterEventResult =
+  | { ok: true; stateVersion: number; ops: SourceOp[]; replayed: boolean; navigate?: string; signIn?: SignInPrincipal; endSession?: true }
+  | { ok: false; code: ErrorCode; message: TextValue; recovery: 'none' | 'refresh'; stateVersion?: number };
 
 /** The gateway's ViewAdapter shape (kept structural: @luxel-framework/server does not depend on the gateway). */
 export interface ServerViewAdapter {
@@ -952,11 +1092,18 @@ export interface ServerViewAdapter {
   mayLoad?(session: AdapterSession): boolean;
   handleEvent(
     session: AdapterSession,
-    event: { event: string; eventId?: string; stateVersion: number; payload: Record<string, string | number | boolean | string[][]>; param?: string; throttled?: true; sessionLive?: (tx?: unknown, options?: { readOnly?: boolean }) => Promise<boolean>; noSignIn?: true },
-  ): Promise<
-    | { ok: true; stateVersion: number; ops: SourceOp[]; replayed: boolean; navigate?: string; signIn?: SignInPrincipal; endSession?: true }
-    | { ok: false; code: ErrorCode; message: TextValue; recovery: 'none' | 'refresh'; stateVersion?: number }
-  >;
+    event: {
+      event: string;
+      eventId?: string;
+      stateVersion: number;
+      payload: Record<string, string | number | boolean | string[][]>;
+      param?: string;
+      throttled?: true;
+      sessionLive?: (tx?: unknown, options?: { readOnly?: boolean }) => Promise<boolean>;
+      screen?: (result: AdapterEventResult) => boolean;
+      noSignIn?: true;
+    },
+  ): Promise<AdapterEventResult>;
 }
 
 /**
@@ -991,6 +1138,8 @@ export interface AdapterOptions<Tx> {
   isPublic?: (viewId: string) => boolean;
   /** Sprint 11 (ADR-049): static views: their load gets no session (reading ctx.session throws). */
   isStatic?: (viewId: string) => boolean;
+  /** Called when a served text is replaced. The callback receives no application data. */
+  onTextReplaced?: () => void;
   /**
    * Messages the framework itself answers with (the app owns every string). Sprint 7: generic, they
    * say what to do, never which rule refused (no business rule is revealed).
@@ -1028,6 +1177,7 @@ const validDate = (value: string) => {
 /** A value of one input, re-validated by its kind (Sprint 7). The browser never decides. */
 function inputProblem(spec: Partial<ServerColumnContract>, value: string): boolean {
   if (value === '') return spec.required === true;
+  if (inputTextProblem(value, spec.maxLength)) return true;
   switch (spec.input) {
     case 'integer': {
       if (!INTEGER.test(value)) return true;
@@ -1063,9 +1213,15 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
   const textsFor = (lang: string) => ({ ...(/^es\b/i.test(lang) ? DEFAULT_TEXTS : DEFAULT_TEXTS_EN), ...options.texts });
   type Defined = { events: Map<string, EventDefinition>; load?: LoadDefinition };
   const byView = new Map<string, Defined>();
+  const subjects = new Map<string, SubjectDefinition>();
   for (const definition of options.definitions) {
     const view: Defined = byView.get(definition.view) ?? { events: new Map() };
     if (!Object.hasOwn(options.contract, definition.view)) throw new Error(`defineEvent/defineLoad: view "${definition.view}" is not in the compiled contract`);
+    if (definition.kind === 'subject') {
+      if (subjects.has(definition.view)) throw new Error(`view "${definition.view}": duplicate subject resolver`);
+      subjects.set(definition.view, definition);
+      continue;
+    }
     if (definition.kind === 'load') {
       if (view.load) throw new Error(`defineLoad: view "${definition.view}" has two loads`);
       view.load = definition;
@@ -1090,7 +1246,33 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
     return (['discardEffects', 'appliedVersion'] as const).find((member) => typeof store[member] !== 'function');
   };
   for (const [viewId, view] of Object.entries(options.contract)) {
-    const write = Object.keys(view.events ?? {}).find((event) => view.events[event]?.policy?.effect !== 'read');
+    const isStatic = options.isStatic?.(viewId) === true;
+    const subject = view.subject;
+    const resolver = subjects.get(viewId);
+    if (subject !== undefined && subject !== 'none') {
+      if (isStatic || !subject || !validResourceKind(subject.kind) || resolver?.resource !== subject.kind || typeof resolver.resolve !== 'function') {
+        throw new Error(`LUXEL-E076: view "${viewId}" has no valid callable resolver for its declared subject kind`);
+      }
+    }
+    for (const [event, spec] of Object.entries(view.events)) {
+      const policy = spec.policy;
+      if (!policy) continue;
+      const target = policy.target;
+      if (policy.effect !== 'read' && subject === undefined) {
+        throw new Error(`LUXEL-E076: view "${viewId}" must declare its subject`);
+      }
+      if (policy.effect === 'read' ? target !== undefined :
+        (subject !== undefined && target === undefined) ||
+        (target !== undefined && target !== 'own' && (
+          !spec.param || isStatic || !validResourceKind(policy.refs?.['param']) ||
+          (target !== 'select' && (target !== 'subject' || subject === 'none' || subject?.kind !== policy.refs?.['param']))
+        ))) throw new Error(`LUXEL-E075: view "${viewId}", event "${event}" has an invalid write target`);
+    }
+    if (Object.values(view.events).some((spec) => spec.policy?.target === 'subject') &&
+        (options.store.callsBeforeCommit !== true || options.store.rollsBackOnThrow !== true)) {
+      throw new Error(`view "${viewId}": subject writes require an event store with beforeCommit and rollback on throw`);
+    }
+    const write = Object.keys(view.events).find((event) => view.events[event]?.policy?.effect !== 'read');
     if (write === undefined) continue;
     if (!isLockScope(view.lockScope)) throw new LockScopeError(viewId, write);
     const kind = options.isStatic?.(viewId) === true ? 'view' : view.lockScope;
@@ -1128,18 +1310,24 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
       if (index === undefined) throw new Error(`view ${viewId}: no message "${key}" in the compiled contract`);
       return index;
     };
-    /** A text value as the wire carries it: plain, or [index, ...args]. */
-    const wireText = (value: unknown): TextValue => {
+    const textValue = (value: unknown): TextValue => {
       if (typeof value === 'string') return value;
       if (isMessage(value)) return [messageIndex(value.message), ...value.args];
       throw new Error(`view ${viewId}: a text value must be a string or a message`);
     };
+    const replaceText = () => replaceServedText(options.onTextReplaced);
+    const servedText = (value: string, maxLength?: number): string => plainTextProblem(value, maxLength) ? replaceText() : value;
+    const servedMessage = (value: Exclude<TextValue, string>) => screenServedMessage(manifestOf()?.texts, value, options.onTextReplaced);
+    const servedTextValue = (value: TextValue, maxLength?: number): TextValue =>
+      typeof value === 'string' ? servedText(value, maxLength) : servedMessage(value).wire;
+    /** A text value as the wire carries it: plain, or [index, ...args]. */
+    const wireText = (value: unknown): TextValue => servedTextValue(textValue(value));
     /** A text value composed (pages and DynamicState carry plain text). */
     const plainText = (value: unknown): string => {
-      const wire = wireText(value);
-      if (typeof wire === 'string') return wire;
-      const composed = composeMessage(manifest().texts, wire);
-      if (!composed.ok) throw new Error(`view ${viewId}: message ${JSON.stringify(wire)}: ${composed.errors[0]?.message}`);
+      const ref = textValue(value);
+      if (typeof ref === 'string') return servedText(ref);
+      const { composed } = servedMessage(ref);
+      if (!composed.ok) throw new Error(`view ${viewId}: invalid message: ${composed.errors[0]?.message}`);
       return composed.value;
     };
     const formatted = (format: 'money' | 'date' | 'quantity' | undefined, value: unknown, text: (v: unknown) => TextValue, where: string): TextValue => {
@@ -1182,7 +1370,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
     };
     type ZoneSpec = ServerViewContract['zones'][string];
     /** One item, or the fields given of it, as the item's slots take them. */
-    const itemState = (zone: ZoneSpec, fields: Record<string, unknown>, text: (v: unknown) => TextValue, where: string, full: boolean): SourceItemState => {
+    const itemState = (zoneId: string, zone: ZoneSpec, fields: Record<string, unknown>, text: (v: unknown) => TextValue, where: string, full: boolean): SourceItemState => {
       // Sprint 8: an item may say its actions are unavailable (`disabled: true`, e.g. a pager's
       // "previous" on the first page). The server decides; the page only writes the attribute.
       const disabled = fields['disabled'];
@@ -1194,9 +1382,9 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
       }
       const row = zone.row;
       const out: SourceItemState = { ...off };
-      const pick = <T>(list: T[], f: (spec: T) => [string, unknown]): unknown[] | undefined => {
+      const pick = <T>(list: T[], f: (spec: T, index: number) => [string, unknown]): unknown[] | undefined => {
         if (list.length === 0) return undefined;
-        const values = list.map((spec) => f(spec));
+        const values = list.map(f);
         if (!full && values.every(([field]) => fields[field] === undefined)) return undefined;
         return values.map(([field, value]) => {
           if (value === undefined) throw new Error(`view ${viewId}: "${where}" needs every ${field === '' ? 'slot' : `field (${field})`} of a row when it changes one of a kind`);
@@ -1205,7 +1393,12 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
       };
       const t = pick(row.texts, (s) => [s.field, fields[s.field] === undefined ? undefined : formatted(s.format, fields[s.field], text, `${where}.${s.field}`)]);
       if (t) out.text = t as TextValue[];
-      const v = pick(row.values, (name) => [name, fields[name] === undefined ? undefined : String(fields[name])]);
+      const columns = manifestOf()?.zones.find((spec) => spec.zoneId === zoneId)?.collection?.row?.inputs;
+      const v = pick(row.values, (name, index) => {
+        if (fields[name] === undefined) return [name, undefined];
+        const value = String(fields[name]);
+        return [name, inputTextProblem(value, columns?.[index]?.maxLength) ? replaceText() : value];
+      });
       if (v) out.values = v as string[];
       const n = pick(row.numbers, (s) => [s.field, fields[s.field] === undefined ? undefined : bounded(fields[s.field], s.min, s.max, `${where}.${s.field}`)]);
       if (n) out.numbers = n as number[];
@@ -1244,8 +1437,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             {
               items: value.map((item: Record<string, unknown>) => {
                 const key = item[zone.itemKey as string];
-                if (typeof key !== 'string') throw new Error(`view ${viewId}: an item of "${path}" has no key "${zone.itemKey}"`);
-                return { key, ...itemState(zone, item, text, path, true) } as SourceItem;
+                if (typeof key !== 'string' || !ITEM_KEY.test(key)) throw new InvalidOutputKey('LUXEL-E071', `view ${viewId}: an item of "${path}" has an invalid key "${zone.itemKey}"`);
+                return { key, ...itemState(zoneId, zone, item, text, path, true) } as SourceItem;
               }),
             },
           ];
@@ -1253,7 +1446,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
         return [zoneId, { text: formatted(zone.format, value, text, path) }];
       });
     const optionKey = (key: unknown, where: string): string => {
-      if (typeof key !== 'string' || !ITEM_KEY.test(key)) throw new Error(`view ${viewId}: an option of "${where}" has an invalid key`);
+      if (typeof key !== 'string' || !ITEM_KEY.test(key)) throw new InvalidOutputKey('LUXEL-E070', `view ${viewId}: an option of "${where}" has an invalid key`);
       return key;
     };
     /** Status zones of the actions that send `event` (manifest). */
@@ -1266,7 +1459,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
       }
       return [...zones];
     };
-    const toOps = (event: string, list: Change[]): { ops: SourceOp[]; navigate?: string; signIn?: SignInPrincipal; signOut?: true } => {
+    const toOps = (event: string, list: Change[]): { ops: SourceOp[]; navigate: string | undefined; signIn: SignInPrincipal | undefined; signOut: true | undefined } => {
       const ops = new Map<string, SourceOp>();
       let success = false;
       let navigate: string | undefined;
@@ -1285,7 +1478,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           case 'item':
           case 'insert':
             for (const [zoneId, zone] of collectionZones(change.path)) {
-              const state = itemState(zone, change.fields, wireText, change.path, change.kind === 'insert');
+              const state = itemState(zoneId, zone, change.fields, wireText, change.path, change.kind === 'insert');
               if (change.kind === 'item' && Object.keys(state).length === 0) continue;
               ops.set(`${zoneId}#${change.key}`, change.kind === 'item' ? { op: 'item', zoneId, key: change.key, state } : { op: 'insert', zoneId, key: change.key, state, after: change.after });
             }
@@ -1298,8 +1491,11 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             break;
           case 'success': {
             success = true;
-            const text: TextValue = [messageIndex(change.message), ...change.args];
-            for (const zoneId of statusZones(event)) ops.set(zoneId, { op: 'set', zoneId, state: { status: 'success', text } });
+            const message = messageIndex(change.message);
+            const zones = statusZones(event);
+            if (zones.length === 0) break;
+            const { wire: text } = servedMessage([message, ...change.args]);
+            for (const zoneId of zones) ops.set(zoneId, { op: 'set', zoneId, state: { status: 'success', text } });
             break;
           }
           case 'signIn':
@@ -1317,7 +1513,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
       }
       // Each answer replaces what the action's status zone showed: no message, no stale message.
       if (!success) for (const zoneId of statusZones(event)) if (!ops.has(zoneId)) ops.set(zoneId, { op: 'clear', zoneId });
-      return { ops: [...ops.values()], ...(navigate ? { navigate } : {}), ...(signIn ? { signIn } : {}), ...(signOut ? { signOut: true as const } : {}) };
+      return { ops: [...ops.values()], navigate, signIn, signOut: signOut ? true : undefined };
     };
     const messageFn = (message: string, ...args: string[]) => ({ message, args });
     /**
@@ -1329,7 +1525,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
       const variant = `${key}.${plurals.select(count)}`;
       return { message: contract.messages && Object.hasOwn(contract.messages, variant) ? variant : `${key}.other`, args };
     };
-    const contextBase = (session: AdapterSession, tx: unknown) => ({ session: withRequestIdentity({ id: session.id, userId: session.userId, ...(session.roles ? { roles: session.roles } : {}), ...(session.displayName ? { displayName: session.displayName } : {}) }, session.identity), tx, lang, message: messageFn, plural: pluralFn });
+    const sessionWithRoles = (session: AdapterSession) => ({ id: opaqueSessionId(session.id), userId: session.userId, ...(session.roles ? { roles: session.roles } : {}) });
+    const contextBase = (session: AdapterSession, tx: unknown) => ({ session: withRequestIdentity({ ...sessionWithRoles(session), ...(session.displayName ? { displayName: session.displayName } : {}) }, session.identity), tx, lang, message: messageFn, plural: pluralFn });
     const allowedBy = (policy: PolicyContract | null | undefined, session: AdapterSession): boolean => {
       // Deny by default (Sprint 7): no policy, no roles, or none of the session's.
       if (!policy) return false;
@@ -1400,6 +1597,9 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
         return { stateVersion: version, zones, ...(Object.keys(filled).length ? { fill: filled } : {}) };
     };
 
+    const resolveSubject = subjects.get(scopeView)?.resolve;
+    const subjectWrites = Object.keys(contract.events).filter((event) => contract.events[event]?.policy?.target === 'subject');
+    const checkedWrites = new Set(subjectWrites);
     const adapter: ServerViewAdapter = {
       viewId,
       ...(options.isPublic?.(scopeView) ? { public: true } : {}),
@@ -1414,15 +1614,22 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
       },
 
       async handleEvent(session, event) {
+        const noSignIn = ownEventValue(event, 'noSignIn') === true;
+        const screen = ownEventValue(event, 'screen') as typeof event.screen;
+        const refuseSignIn = () => {
+          if (noSignIn) throw new Error(`defineEvent ${viewId}/${event.event}: ctx.signIn is not available for this event`);
+        };
         const definition = defined.events.get(event.event);
         const spec = contract.events[event.event];
         if (!definition || !spec) return { ok: false, code: 'VALIDATION', message: framework('unsupported'), recovery: 'none' };
         if (!session.userId && !options.isPublic?.(scopeView) && spec.policy?.public !== true) return { ok: false, code: 'UNAUTHENTICATED', message: framework('forbidden'), recovery: 'none' };
         if (!allowedBy(spec.policy, session)) return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: 'none' };
+        const param = event.param;
         const names = spec.fields.map((f) => f.name);
         // The gateway decoded the inputs by field index; check them against the contract again.
         if (Object.keys(event.payload).length !== names.length) return { ok: false, code: 'VALIDATION', message: framework('unsupported'), recovery: 'none' };
-        if ((spec.param !== undefined) !== (event.param !== undefined)) return { ok: false, code: 'VALIDATION', message: framework('unsupported'), recovery: 'none' };
+        if ((spec.param !== undefined) !== (param !== undefined)) return { ok: false, code: 'VALIDATION', message: framework('unsupported'), recovery: 'none' };
+        if (param !== undefined && (typeof param !== 'string' || !ITEM_KEY.test(param))) return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
         // Inputs by kind; rows as keyed objects (Sprint 7). Any problem: one generic answer.
         const input: Record<string, string | Record<string, string>[]> = {};
         for (const field of spec.fields) {
@@ -1440,8 +1647,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
               keys.add(cells[0]);
               const row: Record<string, string> = { key: cells[0] };
               for (const [c, column] of columns.entries()) {
-                const cell = cells[c + 1] as string;
-                if (inputProblem(column, cell)) return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
+                const cell: unknown = cells[c + 1];
+                if (typeof cell !== 'string' || inputProblem(column, cell)) return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
                 row[column.name] = cell;
               }
               rows.push(row);
@@ -1452,7 +1659,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             input[field.name] = value;
           }
         }
-        if (definition.authorize && !(await definition.authorize({ session: { id: session.id, userId: session.userId, ...(session.roles ? { roles: session.roles } : {}) }, param: event.param }))) {
+        if (definition.authorize && !(await definition.authorize({ session: sessionWithRoles(session), param }))) {
           return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: 'none' };
         }
         /** Object authorization: every id the event carries, against the session's scope. */
@@ -1465,14 +1672,14 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             byKind.set(kind, set);
           };
           const refs = spec.policy?.refs ?? {};
-          add(refs['param'], event.param);
+          add(refs['param'], param);
           for (const field of spec.fields) {
             if (field.type === 'rows') for (const row of input[field.name] as Record<string, string>[]) for (const column of field.columns ?? []) add(refs[`${field.name}.${column.name}`], row[column.name]);
             else add(refs[field.name], input[field.name] as string);
           }
           for (const [kind, ids] of byKind) {
             const fn = options.scopes?.[kind] as ScopeFn<unknown>;
-            const allowed = new Set(await fn(tx, { id: session.id, userId: session.userId, ...(session.roles ? { roles: session.roles } : {}) }, [...ids]));
+            const allowed = new Set(await fn(tx, sessionWithRoles(session), [...ids]));
             for (const id of ids) if (!allowed.has(id)) return false;
           }
           return true;
@@ -1492,11 +1699,22 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
         if (sessionLive && spec.policy?.effect !== 'read' && options.store.callsBeforeCommit !== true) {
           throw new Error('event store: gateway identity needs an event store that declares callsBeforeCommit (ADR-067)');
         }
+        const matchesSubject = checkedWrites.has(event.event) && resolveSubject
+          ? async (tx: unknown) => {
+              const selected = await resolveSubject({ tx, session: sessionWithRoles(session) });
+              if (selected !== null && (typeof selected !== 'string' || !ITEM_KEY.test(selected))) {
+                throw new Error(`view "${scopeView}": subject resolver must return a record key or null`);
+              }
+              return selected !== null && selected === param;
+            }
+          : undefined;
+        let handlerRan = false;
         let commitChecked = false;
         const commitCheck =
-          sessionLive && options.store.callsBeforeCommit
+          (matchesSubject || sessionLive) && options.store.callsBeforeCommit
             ? async (tx: unknown) => {
-                if (!(await sessionLive(tx))) throw new SessionClosed();
+                if (handlerRan && matchesSubject && !(await matchesSubject(tx))) throw new SubjectMoved();
+                if (sessionLive && !(await sessionLive(tx))) throw new SessionClosed();
                 commitChecked = true;
               }
             : undefined;
@@ -1522,8 +1740,9 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             if (lacks) throw new EventStoreCapabilityError(`view "${scopeView}"`, key.kind, lacks);
             await store.lockScope(tx as Tx, key);
           }
+          if (matchesSubject && !(await matchesSubject(tx))) return { __proto__: null, ok: false, code: 'STALE_VIEW' } as StoredResult;
           let checkedVersion: number | undefined;
-          const lockCtx = { session: { id: session.id, userId: session.userId }, tx, param: event.param, input, seen: event.stateVersion };
+          const lockCtx = { session: { id: opaqueSessionId(session.id), userId: session.userId }, tx, param, input, seen: event.stateVersion };
           if (write && definition.lock) {
             const locked = await definition.lock(lockCtx);
             const current = typeof locked === 'number' ? locked : locked.version;
@@ -1551,8 +1770,10 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             ...(write ? { eventId: event.eventId } : {}),
             ...(event.throttled ? { throttled: true } : {}),
             seen: event.stateVersion,
-            param: event.param,
-            reject: (code: RejectCode, message: string | { message: string; args: string[] }): Rejection => ({ [REJECTION]: { code, message: wireText(message) } }),
+            param,
+            target: param,
+            // Preserve the original for the stored-result credential check before replacing text in the answer.
+            reject: (code: RejectCode, message: string | { message: string; args: string[] }): Rejection => ({ [REJECTION]: { code, message: textValue(message) } }),
           };
           // Sprint 12 (LUXEL-E055 at run time): reading a read's event id fails loudly instead of giving undefined.
           const handlerCtx = write ? ctx : withoutEventId(ctx, `${viewId}/${event.event}`);
@@ -1560,15 +1781,16 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           // the transaction and right before the handler. Closed: the transaction rolls back (nothing is
           // stored under the event id) and the event is UNAUTHENTICATED.
           if (!(await liveIn(tx, write))) throw new SessionClosed();
-          const returned = await definition.handler(input, handlerCtx as unknown as EventContext<ViewSpec, string, unknown>);
-          if (REJECTION in returned) return { ok: false, ...returned[REJECTION] };
+          handlerRan = true;
+          const output = await definition.handler(input, handlerCtx as unknown as EventContext<ViewSpec, string, unknown>);
+          const returned = typeof output === 'object' && output !== null ? output : {};
+          const refusal = ownEventValue(returned, REJECTION);
+          if (refusal !== undefined) return snapshotRefusal(refusal);
+          const ownChanges = ownEventValue(returned, CHANGES);
+          if (ownChanges === undefined) throw new Error(`defineEvent ${viewId}/${event.event}: the handler must return ctx changes or ctx.reject()`);
+          const list = snapshotChanges(ownChanges, refuseSignIn);
           // Decision 19: in moved views, recording the used version makes loadIn return at least the next one.
           if (key && moved && checkedVersion !== undefined) await store.appliedVersion(tx as Tx, key, checkedVersion);
-          if (!(CHANGES in returned)) throw new Error(`defineEvent ${viewId}/${event.event}: the handler must return ctx changes or ctx.reject()`);
-          const list = returned[CHANGES];
-          // S1 review round 4: a sign-in the host does not give (gateway identity) fails here, inside the
-          // transaction, so nothing the handler wrote is committed (the event answers 500, as before).
-          if (event.noSignIn && list.some((c) => c.kind === 'signIn')) throw new Error(`defineEvent ${viewId}/${event.event}: ctx.signIn is not available with identity.mode "gateway-jwt" (the gateway's verified token is the identity)`);
           // Sprint 12.3 (C14): the bound on what the answer leaves. A list the answer gives whole, or
           // that this event carried as its rows input (form rows the browser holds), is counted exactly
           // from the request and the answer. For an insert into any other list, the server does not hold
@@ -1596,16 +1818,50 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           const chosen = list.findLast((c) => c.kind === 'version') as { version: number } | undefined;
           const relocked = !chosen && checkedVersion === undefined && write && definition.lock ? await definition.lock(lockCtx) : undefined;
           const version = reloaded ?? chosen?.version ?? (relocked === undefined ? event.stateVersion : typeof relocked === 'number' ? relocked : relocked.version);
-          return { ok: true, changes: list, version };
+          return { __proto__: null, ok: true, changes: list, version: eventVersion(version) } as StoredResult;
         };
         const scope = { viewId: scopeView, userId: session.userId ?? anonymousScope(session.id) };
-        // S1m (ADR-065 §18): the result is checked for a credential inside the transaction, before the store keeps it.
-        // S1n (ADR-065 §19): only for a session carrying a gateway identity (gateway-jwt on); without it the event is
-        // unchanged (an app may show a sample JWT).
-        const requestToken = (session as { identity?: RequestIdentity }).identity?.token;
+        const eventResult = (result: StoredResult, replayed: boolean): AdapterEventResult => {
+          if (!result.ok) {
+            if (result.code === 'STALE_VIEW') return staleView();
+            if (result.code === 'STATE_CONFLICT') return { ok: false, code: 'STATE_CONFLICT', message: framework('conflict'), recovery: 'refresh', stateVersion: result.version };
+            return { ok: false, code: result.code, message: servedTextValue(result.message, 512), recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
+          }
+          const { ops, navigate, signIn, signOut } = toOps(event.event, result.changes);
+          if (ops.length === 0) ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear' as const, zoneId })));
+          if (signIn !== undefined) {
+            refuseSignIn();
+            if (signOut === true) throw new Error('invalid event output: conflicting session actions');
+          }
+          // Sprint 10: a replayed answer never signs in again (the session was opened the first time).
+          return { ok: true, stateVersion: result.version, ops, replayed, ...(navigate ? { navigate } : {}), ...(signIn && !replayed ? { signIn } : {}), ...(signOut ? { endSession: true as const } : {}) };
+        };
+        // Check the stored result as well as the wire answer, inside the transaction.
+        const requestToken = session.identity?.token;
+        const cookieId = session.id.length >= 16 ? session.id : undefined;
+        const storedResultHoldsCredential = (value: StoredResult, replayed: boolean): boolean => {
+          if (requestToken === undefined && cookieId === undefined) return false;
+          const text = JSON.stringify(value);
+          return (cookieId !== undefined && text.includes(cookieId)) ||
+            (requestToken !== undefined && (JWT_SHAPE.test(text) || (!replayed && holdsCredential(text, requestToken))));
+        };
+        let screened: { value: StoredResult; answer: AdapterEventResult } | undefined;
         const checked = async (tx: Parameters<typeof run>[0], write: boolean) => {
           const value = await run(tx, write);
-          if (requestToken !== undefined && holdsCredential(JSON.stringify(value), requestToken)) throw new CredentialInResult('result');
+          const answer = eventResult(value, false);
+          const mayHaveWritten = write && options.store.rollsBackOnThrow !== true;
+          if (storedResultHoldsCredential(value, false)) throw new ResponseRefused(mayHaveWritten, 'the event result held a credential');
+          if (screen) {
+            let refused: boolean;
+            try {
+              refused = screen(answer);
+            } catch (failure) {
+              if (mayHaveWritten) throw new ResponseRefused(true);
+              throw failure;
+            }
+            if (refused) throw new ResponseRefused(mayHaveWritten);
+          }
+          screened = { value, answer };
           return value;
         };
         let result: StoredResult;
@@ -1621,7 +1877,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };
           } else {
             requireWriteRollback();
-            const requestHash = createHash('sha256').update(JSON.stringify([event.event, names.map((n) => event.payload[n]), event.param ?? null, event.stateVersion])).digest('base64url');
+            const requestHash = createHash('sha256').update(JSON.stringify([event.event, names.map((n) => event.payload[n]), param ?? null, event.stateVersion])).digest('base64url');
             const outcome = await options.store.write({ ...scope, eventId: event.eventId, requestHash }, (tx) => checked(tx, true), commitCheck ? { beforeCommit: commitCheck } : undefined);
             // S1q (ADR-067): a store that declares the hook and committed without calling it broke its contract; nothing
             // of this answer leaves (500). It cannot undo that commit.
@@ -1632,24 +1888,36 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             // S1 review round 8: a replay runs nothing in the transaction, so the session is asked here, before the
             // stored answer is given back.
             if (replayed && event.sessionLive && !(await event.sessionLive())) throw new SessionClosed();
-            // S1m: a stored result holding anything JWT-shaped (kept before this guard existed, or by another writer)
-            // is not given back, whatever the current request's token is.
-            if (replayed && requestToken !== undefined && holdsCredential(JSON.stringify(result))) throw new CredentialInResult('replay');
+            // Old claims can come from a different route or writer. Apply today's event policy before using them.
+            if (replayed || screened?.value !== result) {
+              const ok = ownEventValue(result, 'ok');
+              if (ok === true) {
+                result = {
+                  __proto__: null,
+                  ok: true,
+                  changes: snapshotChanges(ownEventValue(result, 'changes'), refuseSignIn),
+                  version: eventVersion(ownEventValue(result, 'version')),
+                } as StoredResult;
+              } else if (ok === false) result = snapshotRefusal(result, true);
+              else throw new Error('invalid event output: invalid stored result');
+              if (storedResultHoldsCredential(result, replayed)) throw new ResponseRefused(true, 'a stored event result held a credential: it is not given back');
+            }
           }
+          return !replayed && screened?.value === result ? screened.answer : eventResult(result, replayed);
         } catch (error) {
+          if (error instanceof SubjectMoved) return staleView();
           if (error instanceof SessionClosed) return { ok: false, code: 'UNAUTHENTICATED', message: framework('forbidden'), recovery: 'none' };
+          if (error instanceof InvalidOutputKey && spec.policy?.effect !== 'read' && (replayed || options.store.rollsBackOnThrow !== true)) {
+            throw Object.assign(new ResponseRefused(true), { code: error.code });
+          }
           throw error;
         }
-        if (!result.ok) {
-          if (result.code === 'STATE_CONFLICT') return { ok: false, code: 'STATE_CONFLICT', message: framework('conflict'), recovery: 'refresh', stateVersion: result.version };
-          return { ok: false, code: result.code, message: result.message, recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
-        }
-        const { ops, navigate, signIn, signOut } = toOps(event.event, result.changes);
-        if (ops.length === 0) ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear' as const, zoneId })));
-        // Sprint 10: a replayed answer never signs in again (the session was opened the first time).
-        return { ok: true, stateVersion: result.version, ops, replayed, ...(navigate ? { navigate } : {}), ...(signIn && !replayed ? { signIn } : {}), ...(signOut ? { endSession: true as const } : {}) };
       },
     };
+    if (checkedWrites.size) {
+      CHECKED_TARGETS.set(adapter, { scopeView, events: checkedWrites });
+      Object.freeze(adapter);
+    }
     BUILT.add(adapter);
     return adapter;
   };
@@ -1683,4 +1951,4 @@ export function withoutEventId<T extends object>(target: T, label: string): T {
 }
 
 /* Sprint 12.3 (ADR-061): the server half of screen files. */
-export { screenDefinitions } from './screen-adapter.js';
+export { screenDefinitions, screenEventHandler } from './screen-adapter.js';

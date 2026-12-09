@@ -21,9 +21,10 @@ import { Action, Field, Stack, Status, Text, View } from '@luxel-framework/ui';
 const s = screen({ state: { title: { type: 'text', maxLength: 40 } } });
 export default s.define({
   ${route}
+  subject: 'none',
   lockScope: 'user',
   load: ${load},
-  events: { go: s.event({ policy: ${policy}, inputs: { name: input({ maxLength: 40, required: true }) } }, ${handler}) },
+  events: { go: s.event({ policy: ${policy}, ${policy === READ ? '' : "target: 'own',"} inputs: { name: input({ maxLength: 40, required: true }) } }, ${handler}) },
   view: ({ state, events }) => (
     <View title="Probe" dataClass="public">
       <Text id="t" bind={state.title} />

@@ -30,248 +30,287 @@ export default function Security() {
           <Text id="t-10" as="li">{"Pages that hold user data are never cached by shared caches; public files are hashed and immutable."}</Text>
         </Stack>
         <Text id="t-11" as="h2" className="h2">{"The order of checks"}</Text>
-        <Text id="t-12" as="p">{"For POST /_luxel/event on a view with a session, cheapest and least revealing first:"}</Text>
+        <Text id="t-12" as="p">{"Luxel-host checks for cross-site embeds and prefetches before the gateway checks below."}</Text>
+        <Text id="t-13" as="p">{"For POST /_luxel/event on a view with a session, cheapest and least revealing first:"}</Text>
         <Stack as="ol" className="list">
           <Stack as="li">
-            <Text id="t-13" as="span">{"rate limit (per session, or per client address without one). Without a session the state load, event, sign-out and page routes take the address's token before any answer, a refusal included: one budget per address (route redirects have a "}</Text>
-            <Text id="t-14" as="span">{"bucket of their own) (Sessions lists what is not limited);"}</Text>
+            <Text id="t-14" as="span">{"rate limit (per session, or per client address without one). Without a session the state load, event, sign-out and page routes take the address's token before any answer, a refusal included: one budget per address (route redirects have a "}</Text>
+            <Text id="t-15" as="span">{"bucket of their own) (Sessions lists what is not limited);"}</Text>
           </Stack>
-          <Text id="t-15" as="li">{"Fetch Metadata: a cross-site request is refused;"}</Text>
-          <Text id="t-16" as="li">{"Origin: it must be exactly this host's origin, with the request's scheme (https; http only on loopback). Behind a TLS proxy on a loopback name, the proxy's X-Forwarded-Proto gives the scheme;"}</Text>
-          <Text id="t-17" as="li">{"Content-Type: application/json;"}</Text>
-          <Text id="t-18" as="li">{"size limit;"}</Text>
-          <Text id="t-19" as="li">{"session: from the __Host- cookie;"}</Text>
-          <Text id="t-20" as="li">{"CSRF: the X-CSRF-Token header must match the token derived from the session;"}</Text>
-          <Text id="t-21" as="li">{"grammar of the request (the closed VSA grammar);"}</Text>
-          <Text id="t-22" as="li">{"protocol version;"}</Text>
-          <Text id="t-23" as="li">{"view: the event names its view;"}</Text>
-          <Text id="t-24" as="li">{"view token: signature, view, build, session, expiry;"}</Text>
-          <Text id="t-25" as="li">{"then the framework: the event's policy and the object scope of every id, input kinds, idempotency, resource versions, and your business rules, in one transaction for a write."}</Text>
+          <Text id="t-16" as="li">{"Fetch Metadata: a cross-site request is refused;"}</Text>
+          <Text id="t-17" as="li">{"Origin: it must be exactly this host's origin, with the request's scheme (https; http only on loopback). Behind a TLS proxy on a loopback name, the proxy's X-Forwarded-Proto gives the scheme;"}</Text>
+          <Text id="t-18" as="li">{"Content-Type: application/json;"}</Text>
+          <Text id="t-19" as="li">{"size limit;"}</Text>
+          <Text id="t-20" as="li">{"session: from the __Host- cookie;"}</Text>
+          <Text id="t-21" as="li">{"CSRF: the X-CSRF-Token header must match the token derived from the session;"}</Text>
+          <Text id="t-22" as="li">{"grammar of the request (the closed VSA grammar);"}</Text>
+          <Text id="t-23" as="li">{"protocol version;"}</Text>
+          <Text id="t-24" as="li">{"view: the event names its view;"}</Text>
+          <Text id="t-25" as="li">{"view token: signature, view, build, session, expiry;"}</Text>
+          <Text id="t-26" as="li">{"then the framework: the event's policy and the object scope of every id, input kinds, idempotency, resource versions, and your business rules, in one transaction for a write."}</Text>
         </Stack>
-        <Text id="t-26" as="p">{"Static public views follow their own order, with Fetch Metadata and Origin both required and a single-use form token instead of a session (see Sessions)."}</Text>
-        <Text id="t-27" as="h2" className="h2">{"CSRF, Origin and Fetch Metadata"}</Text>
+        <Text id="t-27" as="p">{"Static public views follow their own order, with Fetch Metadata and Origin both required and a single-use form token instead of a session (see Sessions)."}</Text>
+        <Text id="t-28" as="h2" className="h2">{"Dynamic surface contracts"}</Text>
+        <Stack as="p">
+          <Text id="t-29" as="span">{"Luxel-host checks runtime proposals against the single view configured in surfaces.‹id>.contract. A proposal naming another view receives 422 before the host registers it. A shared projection can be restored only for its configured surface "}</Text>
+          <Text id="t-30" as="span">{"and contract."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-31" as="span">{"Static views and views with an identity field are ineligible as surface contracts in both cookie and gateway-jwt mode. Surface events use the ordinary session event path and the configured contract's authorization, rate limits and input "}</Text>
+          <Text id="t-32" as="span">{"validation. See Dynamic surfaces."}</Text>
+        </Stack>
+        <Text id="t-33" as="h2" className="h2">{"CSRF, Origin and Fetch Metadata"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-28" as="li">{"The CSRF token is derived from the session id: it changes with every sign-in and is never stored. The runtime sends it in a header on every event."}</Text>
-          <Text id="t-29" as="li">{"Origin is checked on every event and on POST /_luxel/logout."}</Text>
-          <Text id="t-30" as="li">{"The form of ‹Logout> has no CSRF header: see The sign-out form."}</Text>
-          <Text id="t-31" as="li">{"Fetch Metadata (Sec-Fetch-Site): a request marked cross-site is refused. On session views a request without Fetch Metadata is left to the Origin and CSRF checks; on static views it is refused."}</Text>
-          <Text id="t-32" as="li">{"The view token travels in the Avt header. It is not a CORS-safelisted header, so a cross-origin page cannot send it without a preflight, and the gateway never grants one (it sends no Access-Control-Allow-* header)."}</Text>
+          <Text id="t-34" as="li">{"The CSRF token is derived from the session id: it changes with every sign-in and is never stored. The runtime sends it in a header on every event."}</Text>
+          <Text id="t-35" as="li">{"Origin is checked on every event and on POST /_luxel/logout."}</Text>
+          <Text id="t-36" as="li">{"The form of ‹Logout> has no CSRF header: see The sign-out form."}</Text>
+          <Text id="t-37" as="li">{"Fetch Metadata (Sec-Fetch-Site): a request marked cross-site is refused. On session views a request without Fetch Metadata is left to the Origin and CSRF checks; on static views it is refused."}</Text>
+          <Text id="t-38" as="li">{"The view token travels in the Avt header. It is not a CORS-safelisted header, so a cross-origin page cannot send it without a preflight, and the gateway never grants one (it sends no Access-Control-Allow-* header)."}</Text>
         </Stack>
-        <Text id="t-33" as="h2" className="h3">{"Browsers without Fetch Metadata"}</Text>
+        <Text id="t-39" as="h2" className="h3">{"Cross-site embedded requests"}</Text>
         <Stack as="p">
-          <Text id="t-34" as="span">{"Session views fall back on Origin and the session's CSRF token when a browser sends no Fetch Metadata. Static forms (a sign-in without a session) do not: they require Sec-Fetch-Site: same-origin. Supported for static forms: Chrome/Edge "}</Text>
-          <Text id="t-35" as="span">{"76/79+, Firefox 90+, Safari 16.4+. Older browsers are told so (403). Use a non-static sign-in if you must support them (Sessions)."}</Text>
+          <Text id="t-40" as="span">{"In both cookie and gateway-jwt mode, luxel-host returns a fixed 403 when Sec-Fetch-Site: cross-site marks a request other than a top-level navigation (Sec-Fetch-Mode: navigate and Sec-Fetch-Dest: document). It also returns 403 when "}</Text>
+          <Text id="t-41" as="span">{"Sec-Purpose or Purpose contains the prefetch token, including for prerenders and requests that look like top-level navigations. The host refuses before using any rate-limit budget, reading credentials or contacting the session store. Health "}</Text>
+          <Text id="t-42" as="span">{"checks and build files are exempt."}</Text>
         </Stack>
-        <Text id="t-36" as="h2" className="h3">{"The sign-out form"}</Text>
+        <Stack as="table" className="table">
+          <Stack as="thead">
+            <Stack as="tr">
+              <Text id="t-43" as="th">{"0.2.0 known limitation"}</Text>
+              <Text id="t-44" as="th">{"Severity"}</Text>
+              <Text id="t-45" as="th">{"Follow-up"}</Text>
+            </Stack>
+          </Stack>
+          <Stack as="tbody">
+            <Stack as="tr">
+              <Stack as="td">
+                <Text id="t-46" as="span">{"Same-site sibling origins, browsers without Fetch Metadata, attacker-driven top-level navigations and other clients sharing an address can still spend the same address-based budget. Proxies that strip Sec-Fetch-* disable cross-site embed "}</Text>
+                <Text id="t-47" as="span">{"detection. Prefetch detection needs the Sec-Purpose or Purpose header to reach the host (a proxy that strips it disables the check), and older vendor-specific prefetch markers are not recognised. Servers calling gateway.handle() directly "}</Text>
+                <Text id="t-48" as="span">{"keep the original check order, without the host's early cross-site or prefetch refusal."}</Text>
+              </Stack>
+              <Text id="t-49" as="td">{"Low"}</Text>
+              <Text id="t-50" as="td">{"0.3.0"}</Text>
+            </Stack>
+          </Stack>
+        </Stack>
+        <Text id="t-51" as="h2" className="h3">{"Browsers without Fetch Metadata"}</Text>
         <Stack as="p">
-          <Text id="t-37" as="span">{"‹Logout> is a form the browser submits on its own, so its request cannot carry the CSRF header, and the form holds no token (the template is public). POST /_luxel/logout accepts a request that says it is a navigation (Sec-Fetch-Mode: "}</Text>
-          <Text id="t-38" as="span">{"navigate) only with all of this, and only when the app has a ‹Logout>:"}</Text>
+          <Text id="t-52" as="span">{"Session views fall back on Origin and the session's CSRF token when a browser sends no Fetch Metadata. Static forms (a sign-in without a session) do not: they require Sec-Fetch-Site: same-origin. Supported for static forms: Chrome/Edge "}</Text>
+          <Text id="t-53" as="span">{"76/79+, Firefox 90+, Safari 16.4+. Older browsers are told so (403). Use a non-static sign-in if you must support them (Sessions)."}</Text>
+        </Stack>
+        <Text id="t-54" as="h2" className="h3">{"The sign-out form"}</Text>
+        <Stack as="p">
+          <Text id="t-55" as="span">{"‹Logout> is a form the browser submits on its own, so its request cannot carry the CSRF header, and the form holds no token (the template is public). POST /_luxel/logout accepts a request that says it is a navigation (Sec-Fetch-Mode: "}</Text>
+          <Text id="t-56" as="span">{"navigate) only with all of this, and only when the app has a ‹Logout>:"}</Text>
         </Stack>
         <Stack as="ol" className="list">
           <Stack as="li">
-            <Text id="t-39" as="span">{"Sec-Fetch-Site: same-origin, present. A page of another site, of a sibling subdomain (same-site), a sandboxed frame or a data: document cannot make a browser send it, and a script cannot set it. A browser that sends no Fetch Metadata cannot "}</Text>
-            <Text id="t-40" as="span">{"use the form (the same browsers as a static form, above); nothing falls back to a weaker check."}</Text>
+            <Text id="t-57" as="span">{"Sec-Fetch-Site: same-origin, present. A page of another site, of a sibling subdomain (same-site), a sandboxed frame or a data: document cannot make a browser send it, and a script cannot set it. A browser that sends no Fetch Metadata cannot "}</Text>
+            <Text id="t-58" as="span">{"use the form (the same browsers as a static form, above); nothing falls back to a weaker check."}</Text>
           </Stack>
-          <Text id="t-41" as="li">{"Sec-Fetch-Dest: document: the page's own navigation, not a frame."}</Text>
+          <Text id="t-59" as="li">{"Sec-Fetch-Dest: document: the page's own navigation, not a frame."}</Text>
           <Stack as="li">
-            <Text id="t-42" as="span">{"Origin, present: this origin, or null. Pages are served with Referrer-Policy: no-referrer, and under that policy the Fetch standard has a browser write Origin: null in a form's navigation, so null is accepted beside Sec-Fetch-Site: "}</Text>
-            <Text id="t-43" as="span">{"same-origin; any other origin is refused whatever the rest says."}</Text>
+            <Text id="t-60" as="span">{"Origin, present: this origin, or null. Pages are served with Referrer-Policy: no-referrer, and under that policy the Fetch standard has a browser write Origin: null in a form's navigation, so null is accepted beside Sec-Fetch-Site: "}</Text>
+            <Text id="t-61" as="span">{"same-origin; any other origin is refused whatever the rest says."}</Text>
           </Stack>
         </Stack>
         <Stack as="p">
-          <Text id="t-44" as="span">{"The session cookie is SameSite=Strict besides: a cross-site navigation does not carry it. This is one proof less than an event has (no token): what such a request can do is end the session of the person who pressed the button, and nothing "}</Text>
-          <Text id="t-45" as="span">{"else. The answer is 303 to an address the build fixed; the query, the body and the headers of the request are never read to make it, so it cannot be turned into a redirect to another site. A request without a session gets the same 303 and "}</Text>
-          <Text id="t-46" as="span">{"changes nothing. Every other request to this route (a script's) keeps the checks of an event, CSRF header included."}</Text>
+          <Text id="t-62" as="span">{"The session cookie is SameSite=Strict besides: a cross-site navigation does not carry it. This is one proof less than an event has (no token): what such a request can do is end the session of the person who pressed the button, and nothing "}</Text>
+          <Text id="t-63" as="span">{"else. The answer is 303 to an address the build fixed; the query, the body and the headers of the request are never read to make it, so it cannot be turned into a redirect to another site. A request without a session gets the same 303 and "}</Text>
+          <Text id="t-64" as="span">{"changes nothing. Every other request to this route (a script's) keeps the checks of an event, CSRF header included."}</Text>
         </Stack>
-        <Text id="t-47" as="h2" className="h2">{"View tokens"}</Text>
-        <Text id="t-48" as="p">{"Each page carries a view token: an HMAC-SHA256 that binds the view, the session and the build of the view (the hash of its manifest). It is a token of the view's version, not an authentication token."}</Text>
+        <Text id="t-65" as="h2" className="h2">{"View tokens"}</Text>
+        <Text id="t-66" as="p">{"Each page carries a view token: an HMAC-SHA256 that binds the view, the session and the build of the view (the hash of its manifest). It is a token of the view's version, not an authentication token."}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-49" as="li">{"An event with a token of another view, another session or another build is refused. The gateway decodes the event's indices against the manifest of that build only."}</Text>
-          <Text id="t-50" as="li">{"Tokens expire (LUXEL_VIEW_TOKEN_TTL_MS, 15 minutes by default) and are re-issued with the state."}</Text>
-          <Text id="t-51" as="li">{"Keys come from LUXEL_VIEW_KEYS=kid:base64secret[,kid:base64secret…], at least 32 random bytes each, the same on every node. The first key signs; all verify, so keys rotate without signing anyone out (checklist)."}</Text>
+          <Text id="t-67" as="li">{"An event with a token of another view, another session or another build is refused. The gateway decodes the event's indices against the manifest of that build only."}</Text>
+          <Text id="t-68" as="li">{"Tokens expire (LUXEL_VIEW_TOKEN_TTL_MS, 15 minutes by default) and are re-issued with the state."}</Text>
+          <Text id="t-69" as="li">{"Keys come from LUXEL_VIEW_KEYS=kid:base64secret[,kid:base64secret…], at least 32 random bytes each, the same on every node. The first key signs; all verify, so keys rotate without signing anyone out (checklist)."}</Text>
         </Stack>
-        <Text id="t-52" as="h2" className="h2">{"Object authorization"}</Text>
+        <Text id="t-70" as="h2" className="h2">{"Object authorization"}</Text>
         <Stack as="p">
-          <Text id="t-53" as="span">{"Roles say which events a session may send. Scope functions say which objects. Every id an event carries (its param, a select value, a select column of a rows input) is re-checked by the app's scope function for its resource kind, inside the "}</Text>
-          <Text id="t-54" as="span">{"event's transaction, before the handler runs. An id outside the scope gets the same answer as an id that does not exist. See Server."}</Text>
+          <Text id="t-71" as="span">{"Roles say which events a session may send. Scope functions say which objects. Every id an event carries (its param, a select value, a select column of a rows input) is re-checked by the app's scope function for its resource kind, inside the "}</Text>
+          <Text id="t-72" as="span">{"event's transaction, before the handler runs. An id outside the scope gets the same answer as an id that does not exist. See Server."}</Text>
         </Stack>
-        <Text id="t-55" as="h2" className="h2">{"Idempotency and versions"}</Text>
+        <Text id="t-73" as="h2" className="h2">{"Idempotency and versions"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-56" as="li">{"A write claims its event id in the same transaction as its effect: a retried or duplicated event gets the stored answer, never a second effect."}</Text>
+          <Text id="t-74" as="li">{"A write claims its event id in the same transaction as its effect: a retried or duplicated event gets the stored answer, never a second effect."}</Text>
           <Stack as="li">
-            <Text id="t-57" as="span">{"Every write is compared with the current version in its transaction, under the lock scope its view declares (lockScope, required since 0.2.0-beta.1, ADR-068), and a write moves that version (unless every write has a lock, where the app's "}</Text>
-            <Text id="t-58" as="span">{"locked rows decide): a write sent at any other is refused with STATE_CONFLICT. A read is never refused for its version."}</Text>
+            <Text id="t-75" as="span">{"Every write is compared with the current version in its transaction, under the lock scope its view declares (lockScope, required since 0.2.0-beta.1, ADR-068), and a write moves that version (unless every write has a lock, where the app's "}</Text>
+            <Text id="t-76" as="span">{"locked rows decide): a write sent at any other is refused with STATE_CONFLICT. A read is never refused for its version."}</Text>
           </Stack>
         </Stack>
-        <Text id="t-59" as="h2" className="h2">{"A closed grammar: no HTML travels"}</Text>
+        <Text id="t-77" as="h2" className="h2">{"A closed grammar: no HTML travels"}</Text>
         <Stack as="ul" className="list">
           <Stack as="li">
-            <Text id="t-60" as="span">{"Views are compiled from a closed set of components. No HTML, no handler comes from a view, and no URL except a ‹Link>'s address: a view id of this app, fixed at build time, checked by the build (LUXEL-E059), by the structural check (an href "}</Text>
-            <Text id="t-61" as="span">{"must be a view id, so it holds no scheme, host, path or query) and by luxel-host at start-up (the view must be one it serves). A ‹Logout>'s form posts to one constant address, the framework's sign-out route (/_luxel/logout). The structural "}</Text>
-            <Text id="t-62" as="span">{"check accepts a form with an action in that exact shape only: method=\"post\", that address, and one submit button with a text; no field, no second button, no name or value, and no element anywhere may carry a form attribute. The runtime "}</Text>
-            <Text id="t-63" as="span">{"leaves only that form to the browser."}</Text>
+            <Text id="t-78" as="span">{"Views are compiled from a closed set of components. No HTML, no handler comes from a view, and no URL except a ‹Link>'s address: a view id of this app, fixed at build time, checked by the build (LUXEL-E059), by the structural check (an href "}</Text>
+            <Text id="t-79" as="span">{"must be a view id, so it holds no scheme, host, path or query) and by luxel-host at start-up (the view must be one it serves). A ‹Logout>'s form posts to one constant address, the framework's sign-out route (/_luxel/logout). The structural "}</Text>
+            <Text id="t-80" as="span">{"check accepts a form with an action in that exact shape only: method=\"post\", that address, and one submit button with a text; no field, no second button, no name or value, and no element anywhere may carry a form attribute. The runtime "}</Text>
+            <Text id="t-81" as="span">{"leaves only that form to the browser."}</Text>
           </Stack>
-          <Text id="t-64" as="li">{"Slots are text, enumerated attributes (state + stateClasses), numbers (Chart, Bar) and input values only. Data aimed at id, name, style, href, src, an event handler or any free attribute is LUXEL-E043."}</Text>
-          <Text id="t-65" as="li">{"The server fills slots with escaped text. Messages and texts are always painted as text, never as HTML. javascript: URLs are never accepted."}</Text>
+          <Text id="t-82" as="li">{"Slots are text, enumerated attributes (state + stateClasses), numbers (Chart, Bar) and input values only. Data aimed at id, name, style, href, src, an event handler or any free attribute is LUXEL-E043."}</Text>
+          <Text id="t-83" as="li">{"The server fills slots with escaped text. Messages and texts are always painted as text, never as HTML. javascript: URLs are never accepted."}</Text>
         </Stack>
-        <Text id="t-66" as="h2" className="h3">{"The structural markup check"}</Text>
+        <Text id="t-84" as="h2" className="h3">{"The structural markup check"}</Text>
         <Stack as="p">
-          <Text id="t-67" as="span">{"What a compiled template may contain is checked by parsing it, not by searching it for patterns (ADR-054). luxel build (before it writes a template), luxel check (on a build) and luxel-host (at start-up, before it serves a view) parse every "}</Text>
-          <Text id="t-68" as="span">{"template, every collection item template and every number-list child with a conformant HTML5 parser (parse5, pinned) and walk the tree the parser builds:"}</Text>
+          <Text id="t-85" as="span">{"What a compiled template may contain is checked by parsing it, not by searching it for patterns (ADR-054). luxel build (before it writes a template), luxel check (on a build) and luxel-host (at start-up, before it serves a view) parse every "}</Text>
+          <Text id="t-86" as="span">{"template, every collection item template and every number-list child with a conformant HTML5 parser (parse5, pinned) and walk the tree the parser builds:"}</Text>
         </Stack>
         <Stack as="ul" className="list">
           <Stack as="li">
-            <Text id="t-69" as="span">{"Allowlists. Only the elements the compiler writes (main, section, header, footer, figure, div, p, span, strong, h1, h2, output, label, form, input, select, button, ul, ol, li, table, thead, tbody, tr, td, th; in SVG, svg, g, rect), each "}</Text>
-            <Text id="t-70" as="span">{"with its own attributes and a rule for each value (type of an input is text, password or date; a class list is class tokens; SVG geometry is numbers). There is no URL-valued attribute, no style, no event attribute and no foreign element "}</Text>
-            <Text id="t-71" as="span">{"beyond those three SVG ones. ‹template>, ‹option> and role=\"alert\" are allowed only where the projector writes them."}</Text>
+            <Text id="t-87" as="span">{"Allowlists. Only the elements the compiler writes (main, section, header, footer, figure, div, p, span, strong, h1, h2, output, label, form, input, select, button, ul, ol, li, table, thead, tbody, tr, td, th; in SVG, svg, g, rect), each "}</Text>
+            <Text id="t-88" as="span">{"with its own attributes and a rule for each value (type of an input is text, password or date; a class list is class tokens; SVG geometry is numbers). There is no URL-valued attribute, no style, no event attribute and no foreign element "}</Text>
+            <Text id="t-89" as="span">{"beyond those three SVG ones. ‹template>, ‹option> and role=\"alert\" are allowed only where the projector writes them."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-72" as="span">{"Literal markup. No parse error, no comment, no CDATA, and the tree must be the markup as written: nothing implied (a ‹tbody> the parser inserts), ignored (a ‹td> outside a table), moved (foster parenting) or closed by the parser instead of "}</Text>
-            <Text id="t-73" as="span">{"by its own end tag. That is where parsers, and browsers, disagree; compiled markup never relies on it."}</Text>
+            <Text id="t-90" as="span">{"Literal markup. No parse error, no comment, no CDATA, and the tree must be the markup as written: nothing implied (a ‹tbody> the parser inserts), ignored (a ‹td> outside a table), moved (foster parenting) or closed by the parser instead of "}</Text>
+            <Text id="t-91" as="span">{"by its own end tag. That is where parsers, and browsers, disagree; compiled markup never relies on it."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-74" as="span">{"Character references are decoded by the tokenizer before any value is checked, so java&#x09;script: and &colon; are seen as what they are. Only unambiguous references are accepted (numeric ones, and &amp; &lt; &gt; &quot; &apos; &nbsp;, "}</Text>
-            <Text id="t-75" as="span">{"each with its ;)."}</Text>
+            <Text id="t-92" as="span">{"Character references are decoded by the tokenizer before any value is checked, so java&#x09;script: and &colon; are seen as what they are. Only unambiguous references are accepted (numeric ones, and &amp; &lt; &gt; &quot; &apos; &nbsp;, "}</Text>
+            <Text id="t-93" as="span">{"each with its ;)."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-76" as="span">{"Holes. Each item template is assembled with typed sample values and checked in the very element its items are written into; filled with escaped hostile data instead, its tree must keep exactly the same shape (a hole in an unquoted value or "}</Text>
-            <Text id="t-77" as="span">{"in an attribute name changes it). At start-up the host also checks that its split points are the parser's, and fills the whole page once with samples and once with hostile data: the same tree."}</Text>
+            <Text id="t-94" as="span">{"Holes. Each item template is assembled with typed sample values and checked in the very element its items are written into; filled with escaped hostile data instead, its tree must keep exactly the same shape (a hole in an unquoted value or "}</Text>
+            <Text id="t-95" as="span">{"in an attribute name changes it). At start-up the host also checks that its split points are the parser's, and fills the whole page once with samples and once with hostile data: the same tree."}</Text>
           </Stack>
         </Stack>
         <Stack as="p">
-          <Text id="t-78" as="span">{"A template that fails is refused: luxel build reports LUXEL-E022, luxel check reports LUXEL-E022 on the template file, and luxel-host does not start. The check costs nothing per request. A differential fuzzer compares the tree the check "}</Text>
-          <Text id="t-79" as="span">{"accepts with the tree Chromium, Firefox and WebKit build (tests/fuzz/markup-diff.mjs)."}</Text>
+          <Text id="t-96" as="span">{"A template that fails is refused: luxel build reports LUXEL-E022, luxel check reports LUXEL-E022 on the template file, and luxel-host does not start. The check costs nothing per request. A differential fuzzer compares the tree the check "}</Text>
+          <Text id="t-97" as="span">{"accepts with the tree Chromium, Firefox and WebKit build (tests/fuzz/markup-diff.mjs)."}</Text>
         </Stack>
-        <Text id="t-80" as="h2" className="h2">{"CSP, hashes and Trusted Types"}</Text>
-        <Text id="t-81" as="p">{"Every page is served with a strict Content-Security-Policy:"}</Text>
+        <Text id="t-98" as="h2" className="h2">{"CSP, hashes and Trusted Types"}</Text>
+        <Text id="t-99" as="p">{"Every page is served with a strict Content-Security-Policy:"}</Text>
         <Stack as="p" className="code">
-          <Text id="t-82" as="span">{"default-src 'none'; script-src '‹hash of each runtime module the page loads>';\nstyle-src 'self' '‹hash of the inline page CSS>'; img-src 'self'; font-src 'self';\n"}</Text>
-          <Text id="t-83" as="span">{"connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none';\nrequire-trusted-types-for 'script'; trusted-types 'none'"}</Text>
+          <Text id="t-100" as="span">{"default-src 'none'; script-src '‹hash of each runtime module the page loads>';\nstyle-src 'self' '‹hash of the inline page CSS>'; img-src 'self'; font-src 'self';\n"}</Text>
+          <Text id="t-101" as="span">{"connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none';\nrequire-trusted-types-for 'script'; trusted-types 'none'"}</Text>
         </Stack>
         <Stack as="ul" className="list">
-          <Text id="t-84" as="li">{"script-src lists only the hashes of the runtime modules this page's manifest needs. No inline script runs without its hash, and no app script exists to allow."}</Text>
-          <Text id="t-85" as="li">{"The inline CSS is allowed by its hash. Inline style attributes are not allowed, which is why style is not a prop."}</Text>
-          <Text id="t-86" as="li">{"Trusted Types are required and no policy may be created: no code on the page can assign strings to HTML sinks."}</Text>
+          <Text id="t-102" as="li">{"script-src lists only the hashes of the runtime modules this page's manifest needs. No inline script runs without its hash, and no app script exists to allow."}</Text>
+          <Text id="t-103" as="li">{"The inline CSS is allowed by its hash. Inline style attributes are not allowed, which is why style is not a prop."}</Text>
+          <Text id="t-104" as="li">{"Trusted Types are required and no policy may be created: no code on the page can assign strings to HTML sinks."}</Text>
         </Stack>
-        <Text id="t-87" as="h2" className="h2">{"The security headers Luxel sends"}</Text>
-        <Text id="t-88" as="p">{"On pages and static files:"}</Text>
+        <Text id="t-105" as="h2" className="h2">{"The security headers Luxel sends"}</Text>
+        <Text id="t-106" as="p">{"On pages and static files:"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-89" as="th">{"Header"}</Text>
-              <Text id="t-90" as="th">{"Value"}</Text>
+              <Text id="t-107" as="th">{"Header"}</Text>
+              <Text id="t-108" as="th">{"Value"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-91" as="td">{"Content-Security-Policy"}</Text>
-              <Text id="t-92" as="td">{"As above"}</Text>
+              <Text id="t-109" as="td">{"Content-Security-Policy"}</Text>
+              <Text id="t-110" as="td">{"As above"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-93" as="td">{"X-Content-Type-Options"}</Text>
-              <Text id="t-94" as="td">{"nosniff"}</Text>
+              <Text id="t-111" as="td">{"X-Content-Type-Options"}</Text>
+              <Text id="t-112" as="td">{"nosniff"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-95" as="td">{"Referrer-Policy"}</Text>
-              <Text id="t-96" as="td">{"no-referrer"}</Text>
+              <Text id="t-113" as="td">{"Referrer-Policy"}</Text>
+              <Text id="t-114" as="td">{"no-referrer"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-97" as="td">{"Permissions-Policy"}</Text>
-              <Text id="t-98" as="td">{"Camera, microphone, geolocation, payment, USB, serial, HID, Bluetooth, clipboard read and display capture all disabled"}</Text>
+              <Text id="t-115" as="td">{"Permissions-Policy"}</Text>
+              <Text id="t-116" as="td">{"Camera, microphone, geolocation, payment, USB, serial, HID, Bluetooth, clipboard read and display capture all disabled"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-99" as="td">{"X-Frame-Options"}</Text>
-              <Text id="t-100" as="td">{"DENY"}</Text>
+              <Text id="t-117" as="td">{"X-Frame-Options"}</Text>
+              <Text id="t-118" as="td">{"DENY"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-101" as="td">{"Cross-Origin-Opener-Policy"}</Text>
-              <Text id="t-102" as="td">{"same-origin"}</Text>
+              <Text id="t-119" as="td">{"Cross-Origin-Opener-Policy"}</Text>
+              <Text id="t-120" as="td">{"same-origin"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-103" as="td">{"Cross-Origin-Resource-Policy"}</Text>
-              <Text id="t-104" as="td">{"same-origin"}</Text>
+              <Text id="t-121" as="td">{"Cross-Origin-Resource-Policy"}</Text>
+              <Text id="t-122" as="td">{"same-origin"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-105" as="p">{"On state and event JSON answers: X-Content-Type-Options: nosniff, Cache-Control: no-store, Cross-Origin-Resource-Policy: same-origin."}</Text>
-        <Text id="t-106" as="p">{"The session cookie is HttpOnly, Secure, SameSite=Strict, with the __Host- prefix."}</Text>
+        <Text id="t-123" as="p">{"On state and event JSON answers: X-Content-Type-Options: nosniff, Cache-Control: no-store, Cross-Origin-Resource-Policy: same-origin."}</Text>
         <Stack as="p">
-          <Text id="t-107" as="span">{"Together these cover the 10 items of the common list the project measures against (CSP, Trusted Types, COOP, CORP, nosniff, frame-ancestors, Referrer-Policy, and the cookie's HttpOnly, Secure and SameSite). luxel-host does not send "}</Text>
-          <Text id="t-108" as="span">{"Strict-Transport-Security; set it at your TLS terminator."}</Text>
+          <Text id="t-124" as="span">{"The session cookie is HttpOnly, Secure, SameSite=Strict, with the __Host- prefix. Handlers receive an opaque session.id in every identity mode. Hand-written view adapters under bindings.views and session bindings and hooks receive the raw "}</Text>
+          <Text id="t-125" as="span">{"session ID, which is a secret. Never store it in application data or render it. The host screens dynamic answers for the requester's session cookie. A framework-built event adapter that detects the cookie in its result refuses the answer "}</Text>
+          <Text id="t-126" as="span">{"before committing the write."}</Text>
         </Stack>
-        <Text id="t-109" as="h2" className="h2">{"Caching"}</Text>
+        <Stack as="p">
+          <Text id="t-127" as="span">{"Together these cover the 10 items of the common list the project measures against (CSP, Trusted Types, COOP, CORP, nosniff, frame-ancestors, Referrer-Policy, and the cookie's HttpOnly, Secure and SameSite). luxel-host does not send "}</Text>
+          <Text id="t-128" as="span">{"Strict-Transport-Security; set it at your TLS terminator."}</Text>
+        </Stack>
+        <Text id="t-129" as="h2" className="h2">{"Caching"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-110" as="li">{"Filled pages and state answers are private: Cache-Control: no-store, Vary: Cookie."}</Text>
-          <Text id="t-111" as="li">{"Templates, slot maps, CSS and runtime modules are public, hashed and immutable."}</Text>
+          <Text id="t-130" as="li">{"Filled pages and state answers are private: Cache-Control: no-store, Vary: Cookie."}</Text>
+          <Text id="t-131" as="li">{"Templates, slot maps, CSS and runtime modules are public, hashed and immutable."}</Text>
           <Stack as="li">
-            <Text id="t-112" as="span">{"All manifests use Cache-Control: private, no-cache with an ETag. A browser must revalidate its copy before reuse. Session-owned surface manifests check ownership before revalidation. See manifest caching and the shared-cache purge on "}</Text>
-            <Text id="t-113" as="span">{"upgrade."}</Text>
+            <Text id="t-132" as="span">{"All manifests use Cache-Control: private, no-cache with an ETag. A browser must revalidate its copy before reuse. Session-owned surface manifests check ownership before revalidation. See manifest caching and the shared-cache purge on "}</Text>
+            <Text id="t-133" as="span">{"upgrade."}</Text>
           </Stack>
-          <Text id="t-114" as="li">{"A static public page holds no user data and uses Cache-Control: public, no-cache with an ETag."}</Text>
-          <Text id="t-115" as="li">{"No user data is kept in browser storage (localStorage, sessionStorage, IndexedDB, Cache Storage)."}</Text>
+          <Text id="t-134" as="li">{"A static public page holds no user data and uses Cache-Control: public, no-cache with an ETag."}</Text>
+          <Text id="t-135" as="li">{"No user data is kept in browser storage (localStorage, sessionStorage, IndexedDB, Cache Storage)."}</Text>
         </Stack>
-        <Text id="t-116" as="h2" className="h2">{"Logs"}</Text>
-        <Text id="t-117" as="p">{"One JSON line per request. Logs never carry a view token, a CSRF token, a session id, a cookie or a body. A session appears as a prefix of a hash of it."}</Text>
-        <Text id="t-118" as="h2" className="h2">{"Start-up refusals"}</Text>
+        <Text id="t-136" as="h2" className="h2">{"Logs"}</Text>
+        <Text id="t-137" as="p">{"Per-request logs omit cross-site embeds and prefetches refused by the host's early check. Logs never carry a view token, a CSRF token, a session id, a cookie or a body. A session appears as a prefix of a hash of it."}</Text>
+        <Text id="t-138" as="h2" className="h2">{"Start-up refusals"}</Text>
         <Stack as="p">
-          <Text id="t-119" as="span">{"With LUXEL_ENV=production, luxel-host refuses to start (exit 1, a reason that names no value) when LUXEL_VIEW_KEYS is missing or a key is malformed or shorter than 32 bytes, when LUXEL_NODES is above 1 without shared stores, when the "}</Text>
-          <Text id="t-120" as="span">{"configuration is invalid, or when LUXEL_STREAM is set. luxel dev refuses to run at all with LUXEL_ENV=production."}</Text>
+          <Text id="t-139" as="span">{"With LUXEL_ENV=production, luxel-host refuses to start (exit 1, a reason that names no value) when LUXEL_VIEW_KEYS is missing or a key is malformed or shorter than 32 bytes, when LUXEL_NODES is above 1 without shared stores, when the "}</Text>
+          <Text id="t-140" as="span">{"configuration is invalid, or when LUXEL_STREAM is set. luxel dev refuses to run at all with LUXEL_ENV=production."}</Text>
         </Stack>
-        <Text id="t-121" as="h2" className="h2">{"luxel check policies"}</Text>
-        <Text id="t-122" as="p">{"npm run build runs luxel check, which proves these from the build:"}</Text>
+        <Text id="t-141" as="h2" className="h2">{"luxel check policies"}</Text>
+        <Text id="t-142" as="p">{"npm run build runs luxel check, which proves these from the build:"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-123" as="th">{"Policy"}</Text>
-              <Text id="t-124" as="th">{"What it checks"}</Text>
-              <Text id="t-125" as="th">{"Code"}</Text>
+              <Text id="t-143" as="th">{"Policy"}</Text>
+              <Text id="t-144" as="th">{"What it checks"}</Text>
+              <Text id="t-145" as="th">{"Code"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-126" as="td">{"asef"}</Text>
-              <Text id="t-127" as="td">{"No app-specific executable code is published"}</Text>
-              <Text id="t-128" as="td">{"LUXEL-E031"}</Text>
+              <Text id="t-146" as="td">{"asef"}</Text>
+              <Text id="t-147" as="td">{"No app-specific executable code is published"}</Text>
+              <Text id="t-148" as="td">{"LUXEL-E031"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-129" as="td">{"jsBudgetKiB"}</Text>
-              <Text id="t-130" as="td">{"Executable JavaScript per page (Brotli)"}</Text>
-              <Text id="t-131" as="td">{"LUXEL-E030"}</Text>
+              <Text id="t-149" as="td">{"jsBudgetKiB"}</Text>
+              <Text id="t-150" as="td">{"Executable JavaScript per page (Brotli)"}</Text>
+              <Text id="t-151" as="td">{"LUXEL-E030"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-132" as="td">{"maxCollectionItems, pageSize, maxRows, maxOptions"}</Text>
-              <Text id="t-133" as="td">{"Bounds of lists, pages, rows, options. A collection declared page: false, maxItems: n in the contract is exempt from pageSize only, and the check lists it (Collections)"}</Text>
-              <Text id="t-134" as="td">{"E032, E048, E046, E047"}</Text>
+              <Text id="t-152" as="td">{"maxCollectionItems, pageSize, maxRows, maxOptions"}</Text>
+              <Text id="t-153" as="td">{"Bounds of lists, pages, rows, options. A collection declared page: false, maxItems: n in the contract is exempt from pageSize only, and the check lists it (Collections)"}</Text>
+              <Text id="t-154" as="td">{"E032, E048, E046, E047"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-135" as="td">{"maxPayloadBytes"}</Text>
-              <Text id="t-136" as="td">{"The largest event request a view can produce"}</Text>
-              <Text id="t-137" as="td">{"LUXEL-E033"}</Text>
+              <Text id="t-155" as="td">{"maxPayloadBytes"}</Text>
+              <Text id="t-156" as="td">{"The largest event request a view can produce"}</Text>
+              <Text id="t-157" as="td">{"LUXEL-E033"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-138" as="td">{"allowedEvents, allowedComponents"}</Text>
-              <Text id="t-139" as="td">{"What views may send and use (‹Logout> is Logout, a ‹Link> counts as Text)"}</Text>
-              <Text id="t-140" as="td">{"E034, E035"}</Text>
+              <Text id="t-158" as="td">{"allowedEvents, allowedComponents"}</Text>
+              <Text id="t-159" as="td">{"What views may send and use (‹Logout> is Logout, a ‹Link> counts as Text)"}</Text>
+              <Text id="t-160" as="td">{"E034, E035"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-141" as="td">{"exposure"}</Text>
-              <Text id="t-142" as="td">{"Secrets, internal host names, secret environment values, server-only names and state paths in public outputs"}</Text>
-              <Text id="t-143" as="td">{"E027, E036, E037, E038"}</Text>
+              <Text id="t-161" as="td">{"exposure"}</Text>
+              <Text id="t-162" as="td">{"Secrets, internal host names, secret environment values, server-only names and state paths in public outputs"}</Text>
+              <Text id="t-163" as="td">{"E027, E036, E037, E038"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-144" as="td">{"publicMaxDataClass"}</Text>
-              <Text id="t-145" as="td">{"The most sensitive data class a public view may show"}</Text>
-              <Text id="t-146" as="td">{"LUXEL-E039"}</Text>
+              <Text id="t-164" as="td">{"publicMaxDataClass"}</Text>
+              <Text id="t-165" as="td">{"The most sensitive data class a public view may show"}</Text>
+              <Text id="t-166" as="td">{"LUXEL-E039"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-147" as="p">{"initialTransferKiB and scalability need a measurement and are reported as NOT VERIFIABLE STATICALLY (LUXEL-W002)."}</Text>
-        <Text id="t-148" as="p">{"The exposure check finds the kinds of leak it knows. A clean report means \"no leaks of these kinds\", not \"no leaks\"."}</Text>
+        <Text id="t-167" as="p">{"initialTransferKiB and scalability need a measurement and are reported as NOT VERIFIABLE STATICALLY (LUXEL-W002)."}</Text>
+        <Text id="t-168" as="p">{"The exposure check finds the kinds of leak it knows. A clean report means \"no leaks of these kinds\", not \"no leaks\"."}</Text>
         <Stack as="p">
-          <Text id="t-149" as="span">{"Since 0.2.0-beta.1 the build (LUXEL-E027) and luxel check read each public output as written and with the escapes of its format decoded: CSS escapes and percent-encoding in a stylesheet (demo\\.heading is the name demo.heading), character "}</Text>
-          <Text id="t-150" as="span">{"references in a template or an SVG, JSON escapes in a manifest or a slot map. The build judges every state path of the contract, bound to a zone or not."}</Text>
+          <Text id="t-169" as="span">{"Since 0.2.0-beta.1 the build (LUXEL-E027) and luxel check read each public output as written and with the escapes of its format decoded: CSS escapes and percent-encoding in a stylesheet (demo\\.heading is the name demo.heading), character "}</Text>
+          <Text id="t-170" as="span">{"references in a template or an SVG, JSON escapes in a manifest or a slot map. The build judges every state path of the contract, bound to a zone or not."}</Text>
         </Stack>
-        <Text id="t-151" as="p">{"Not read (GAPS.md): a value in base64, a value split over several elements or tokens, a named character reference for a character outside ASCII, and the names the host writes into a page from luxel.config.json (asset file names, view ids)."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="security-2" className="nav-link">{"Next: Security (part 2)"}</Link>
         </Stack>

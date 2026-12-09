@@ -19,52 +19,106 @@ export default function GuideBehindAGateway3() {
       </Stack>
       <Stack as="main" className="content">
         <Text id="t-1" as="h1">{"Luxel behind a gateway (part 3)"}</Text>
-        <Text id="t-2" as="h2" className="h2">{"In production"}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-3" as="li">{"Route every request through the gateway. luxel-host trusts the provider's keys, so anyone who reaches it directly with a valid token for your client is that user. That includes the user's own token, taken from the gateway's session."}</Text>
-          <Text id="t-4" as="li">{"jwksUrl must be https (LUXEL_ENV=production refuses http): whoever can change the key set can sign in as anyone. The one exception is a cluster service address with jwksHttpInCluster: true."}</Text>
-          <Text id="t-5" as="li">{"Set LUXEL_TRUST_PROXY to the gateway's address or CIDR, so the address limit applies per client (The client address). Without it, every request comes from the gateway's address and shares one bucket."}</Text>
-          <Text id="t-6" as="li">{"With several nodes, the PostgreSQL store is shared. Each node keeps its own JWKS cache and its own limit on new sessions per subject (in memory, at most 10 000 subjects kept)."}</Text>
-          <Text id="t-7" as="li">{"Nothing here makes Luxel production ready or conformant with any standard. It has had no external security review."}</Text>
-        </Stack>
-        <Text id="t-8" as="h2" className="h2">{"Tested"}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-9" as="li">{"packages/gateway/test/jwt.test.ts, identity.test.ts, identity-hardening.test.ts and identity-outage.test.ts: the verifier, the key set cache and the identity gate, at unit level."}</Text>
-          <Text id="t-10" as="li">{"packages/server/test/server.test.ts: the in-transaction session check of the server adapters."}</Text>
-          <Stack as="li">
-            <Text id="t-11" as="span">{"tests/sessions/pg-identity-key.test.mjs: the PostgreSQL store keeps the binding, refuses an open that overlaps a revocation, refuses an abandoned id and bounds its counters (needs a PostgreSQL; run in the measurement container: see GAPS.md "}</Text>
-            <Text id="t-12" as="span">{"for which revision)."}</Text>
+        <Stack as="table" className="table">
+          <Stack as="thead">
+            <Stack as="tr">
+              <Text id="t-2" as="th">{"Case"}</Text>
+              <Text id="t-3" as="th">{"Answer"}</Text>
+              <Text id="t-4" as="th">{"Log line (no value, no token)"}</Text>
+            </Stack>
           </Stack>
-          <Text id="t-13" as="li">{"packages/compiler/test/identity-config.test.ts: luxel build refuses a key set URL with credentials, a query or a fragment, and any unknown field or wrong kind of value in identity."}</Text>
-          <Text id="t-14" as="li">{"tests/security/s13-5-gateway-id.test.mjs (SEC-GATEWAY-ID): the real host, each refusal with its control, each header through a forwarding proxy."}</Text>
-          <Stack as="li">
-            <Text id="t-15" as="span">{"tests/security/s13-5-gateway-matrix.test.mjs and tests/sessions/pg-identity-matrix.test.mjs: the support matrix: each refused combination stops the host with its code before anything is served, and the supported ones (memory, PostgreSQL) "}</Text>
-            <Text id="t-16" as="span">{"start and serve."}</Text>
-          </Stack>
-          <Text id="t-17" as="li">{"tests/security/s13-5-gateway-undo.test.mjs: a session opened for a request is closed again when a check after the store call refuses or a store call throws; a static form re-checked after its token is spent."}</Text>
-          <Stack as="li">
-            <Text id="t-18" as="span">{"tests/security/s13-5-gateway-s1k.test.mjs, -s1l.test.mjs, -s1m.test.mjs: revocations racing with an open, opens whose answer is lost, forged identity headers, the token kept out of logs, pages and stored event results. The PostgreSQL "}</Text>
-            <Text id="t-19" as="span">{"store's interleavings there run on a fake pool that models its statements (not on PostgreSQL)."}</Text>
-          </Stack>
-          <Text id="t-20" as="li">{"packages/gateway/test/identity-pilot.test.ts: an in-cluster http key set apart from a public issuer, azp without aud, and session.identity."}</Text>
-          <Stack as="li">
-            <Text id="t-21" as="span">{"npm run test:identity:keycloak (H-GATEWAY-ID): Keycloak in a container, a gateway stand-in running the OIDC code flow, each configurable header; and (npm run test:identity:envoy, also part of it) a real Envoy proxy (1.33.6, a hand-written "}</Text>
-            <Text id="t-22" as="span">{"static bootstrap with the envoy.filters.http.oauth2 filter, forward_bearer_token and use_refresh_token) in front of luxel-host: the sign-in, the forwarded token and the session it opens. The missing and the expired token go through a "}</Text>
-            <Text id="t-23" as="span">{"test-only pass-through route (the filter itself never forwards them). They need docker."}</Text>
+          <Stack as="tbody">
+            <Stack as="tr">
+              <Text id="t-5" as="td">{"A HEAD request that would open a session (a valid token and no session; a public page for a new visitor)"}</Text>
+              <Text id="t-6" as="td">{"No session is opened and no cookie is set: a private page answers as it does without a session, a public page answers its headers"}</Text>
+              <Text id="t-7" as="td">{"none"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-8" as="td">{"A static form whose identity stopped holding while its single-use token was being spent"}</Text>
+              <Text id="t-9" as="td">{"401 (503 for the key set); the form does not run and its token stays spent: the page asks for a fresh form token on its next send"}</Text>
+              <Text id="t-10" as="td">{"none"}</Text>
+            </Stack>
           </Stack>
         </Stack>
         <Stack as="p">
-          <Text id="t-24" as="span">{"Envoy Gateway (its Kubernetes control plane and SecurityPolicy), oauth2-proxy and Cloudflare Access themselves were not tested in this repository; the Envoy run uses a hand-written filter configuration. Their settings above follow each "}</Text>
-          <Text id="t-25" as="span">{"product's documentation. A browser's cookie handling and TLS termination in front of the host are not tested either."}</Text>
+          <Text id="t-11" as="span">{"No token, claim value, subject or session id is ever logged by the framework, and no token is written into a page. A sign-out (the route or an event that signs out) whose user is revoked while its session is being ended answers 401 with the "}</Text>
+          <Text id="t-12" as="span">{"clearing cookie and nothing the handler produced."}</Text>
         </Stack>
-        <Text id="t-26" as="h2" className="h2">{"Reference"}</Text>
-        <Text id="t-27" as="p">{"From @luxel-framework/gateway:"}</Text>
+        <Text id="t-13" as="h2" className="h3">{"Monitor key-set health"}</Text>
+        <Text id="t-14" as="p">{"Probe /healthz on each luxel-host node and read the jwks field from its JSON response in gateway-jwt mode."}</Text>
+        <Stack as="table" className="table">
+          <Stack as="thead">
+            <Stack as="tr">
+              <Text id="t-15" as="th">{"JSON jwks value"}</Text>
+              <Text id="t-16" as="th">{"Key-set status"}</Text>
+              <Text id="t-17" as="th">{"HTTP status when other readiness checks pass"}</Text>
+            </Stack>
+          </Stack>
+          <Stack as="tbody">
+            <Stack as="tr">
+              <Text id="t-18" as="td">{"ok"}</Text>
+              <Text id="t-19" as="td">{"An unexpired set is available and the last fetch succeeded"}</Text>
+              <Text id="t-20" as="td">{"200"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-21" as="td">{"stale"}</Text>
+              <Text id="t-22" as="td">{"The last fetch failed and the cached set remains usable"}</Text>
+              <Text id="t-23" as="td">{"200"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-24" as="td">{"failing"}</Text>
+              <Text id="t-25" as="td">{"No usable set is available. Signed-in requests get 503 until a fetch succeeds"}</Text>
+              <Text id="t-26" as="td">{"200"}</Text>
+            </Stack>
+          </Stack>
+        </Stack>
+        <Text id="t-27" as="p">{"Warn on stale and page on failing. Check the luxel.identity.jwks logs for fetch errors. Probes return the current state immediately and can trigger a due retry in the background. See Alerting on the identity provider."}</Text>
+        <Text id="t-28" as="h2" className="h2">{"In production"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-28" as="li">{"parseIdentityConfig(value, { production }): the configuration check (throws on a problem)."}</Text>
-          <Text id="t-29" as="li">{"defineIdentityPrincipal(fn): types your identityPrincipal in a TypeScript bindings module."}</Text>
-          <Text id="t-30" as="li">{"IDENTITY_TOKEN_HEADERS: the three header names tokenHeader accepts."}</Text>
-          <Text id="t-31" as="li">{"createJwtVerifier(options) and createJwksCache(options): the verifier and its key set cache. They know nothing about HTTP requests or sessions; the native OIDC sign-in of a later release reuses them."}</Text>
-          <Text id="t-32" as="li">{"JWT_ALGORITHMS, DEFAULT_JWT_ALGORITHMS: what can be allowed, and what is by default."}</Text>
+          <Text id="t-29" as="li">{"Route every request through the gateway. luxel-host trusts the provider's keys, so anyone who reaches it directly with a valid token for your client is that user. That includes the user's own token, taken from the gateway's session."}</Text>
+          <Text id="t-30" as="li">{"jwksUrl must be https (LUXEL_ENV=production refuses http): whoever can change the key set can sign in as anyone. The one exception is a cluster service address with jwksHttpInCluster: true."}</Text>
+          <Text id="t-31" as="li">{"Set LUXEL_TRUST_PROXY to the gateway's address or CIDR, so the address limit applies per client (The client address). Without it, every request comes from the gateway's address and shares one bucket."}</Text>
+          <Text id="t-32" as="li">{"With several nodes, the PostgreSQL store is shared. Each node keeps its own JWKS cache and its own limit on new sessions per subject (in memory, at most 10 000 subjects kept)."}</Text>
+          <Text id="t-33" as="li">{"Nothing here makes Luxel production ready or conformant with any standard. It has had no external security review."}</Text>
+        </Stack>
+        <Text id="t-34" as="h2" className="h2">{"Tested"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-35" as="li">{"packages/gateway/test/jwt.test.ts, identity.test.ts, identity-hardening.test.ts and identity-outage.test.ts: the verifier, the key set cache and the identity gate, at unit level."}</Text>
+          <Text id="t-36" as="li">{"packages/server/test/server.test.ts: the in-transaction session check of the server adapters."}</Text>
+          <Stack as="li">
+            <Text id="t-37" as="span">{"tests/sessions/pg-identity-key.test.mjs: the PostgreSQL store keeps the binding, refuses an open that overlaps a revocation, refuses an abandoned id and bounds its counters (needs a PostgreSQL; run in the measurement container: see GAPS.md "}</Text>
+            <Text id="t-38" as="span">{"for which revision)."}</Text>
+          </Stack>
+          <Text id="t-39" as="li">{"packages/compiler/test/identity-config.test.ts: luxel build refuses a key set URL with credentials, a query or a fragment, and any unknown field or wrong kind of value in identity."}</Text>
+          <Text id="t-40" as="li">{"tests/security/s13-5-gateway-id.test.mjs (SEC-GATEWAY-ID): the real host, each refusal with its control, each header through a forwarding proxy."}</Text>
+          <Stack as="li">
+            <Text id="t-41" as="span">{"tests/security/s13-5-gateway-matrix.test.mjs and tests/sessions/pg-identity-matrix.test.mjs: the support matrix: each refused combination stops the host with its code before anything is served, and the supported ones (memory, PostgreSQL) "}</Text>
+            <Text id="t-42" as="span">{"start and serve."}</Text>
+          </Stack>
+          <Text id="t-43" as="li">{"tests/security/s13-5-gateway-undo.test.mjs: a session opened for a request is closed again when a check after the store call refuses or a store call throws; a static form re-checked after its token is spent."}</Text>
+          <Stack as="li">
+            <Text id="t-44" as="span">{"tests/security/s13-5-gateway-s1k.test.mjs, -s1l.test.mjs, -s1m.test.mjs: revocations racing with an open, opens whose answer is lost, forged identity headers, the token kept out of logs, pages and stored event results. The PostgreSQL "}</Text>
+            <Text id="t-45" as="span">{"store's interleavings there run on a fake pool that models its statements (not on PostgreSQL)."}</Text>
+          </Stack>
+          <Text id="t-46" as="li">{"packages/gateway/test/identity-pilot.test.ts: an in-cluster http key set apart from a public issuer, azp without aud, and session.identity."}</Text>
+          <Stack as="li">
+            <Text id="t-47" as="span">{"npm run test:identity:keycloak (H-GATEWAY-ID): Keycloak in a container, a gateway stand-in running the OIDC code flow, each configurable header; and (npm run test:identity:envoy, also part of it) a real Envoy proxy (1.33.6, a hand-written "}</Text>
+            <Text id="t-48" as="span">{"static bootstrap with the envoy.filters.http.oauth2 filter, forward_bearer_token and use_refresh_token) in front of luxel-host: the sign-in, the forwarded token and the session it opens. The missing and the expired token go through a "}</Text>
+            <Text id="t-49" as="span">{"test-only pass-through route (the filter itself never forwards them). They need docker."}</Text>
+          </Stack>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-50" as="span">{"Envoy Gateway (its Kubernetes control plane and SecurityPolicy), oauth2-proxy and Cloudflare Access themselves were not tested in this repository; the Envoy run uses a hand-written filter configuration. Their settings above follow each "}</Text>
+          <Text id="t-51" as="span">{"product's documentation. A browser's cookie handling and TLS termination in front of the host are not tested either."}</Text>
+        </Stack>
+        <Text id="t-52" as="h2" className="h2">{"Reference"}</Text>
+        <Text id="t-53" as="p">{"From @luxel-framework/gateway:"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-54" as="li">{"parseIdentityConfig(value, { production }): the configuration check (throws on a problem)."}</Text>
+          <Text id="t-55" as="li">{"defineIdentityPrincipal(fn): types your identityPrincipal in a TypeScript bindings module."}</Text>
+          <Text id="t-56" as="li">{"IDENTITY_TOKEN_HEADERS: the three header names tokenHeader accepts."}</Text>
+          <Text id="t-57" as="li">{"createJwtVerifier(options) and createJwksCache(options): the verifier and its key set cache. They know nothing about HTTP requests or sessions; the native OIDC sign-in of a later release reuses them."}</Text>
+          <Text id="t-58" as="li">{"JWT_ALGORITHMS, DEFAULT_JWT_ALGORITHMS: what can be allowed, and what is by default."}</Text>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-behind-a-gateway-2" className="nav-link">{"Previous: Luxel behind a gateway (part 2)"}</Link>

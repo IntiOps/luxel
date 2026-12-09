@@ -2,16 +2,17 @@
 // global over 3 nodes) and H-RESTART (with a shared store and stable keys, restarting the nodes one
 // by one during traffic, and rotating the key, closes no session and fails no valid event).
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import pg from '../../examples/node_modules/pg/lib/index.js';
 import { loginLuxel } from '../../examples/bench/luxel-login.mjs';
+import { freePorts } from '../helpers/free-port.mjs';
 import { EXAMPLES, startCluster, waitHealthy } from './infra.mjs';
 import { eventRequest } from './wire.mjs';
+import { canonicalJson, parseSigningKey, signProvenance, snapshotTree } from '../../packages/gateway/dist/src/provenance.js';
+import { CLI_PATH, HOST_PATH, SERVICE, SIGUSR1, cleanEnv, command, copyDependencies, installFixture, protect, serviceFixture, spawnService, startupMedians, success } from '../security/provenance-fixture.mjs';
 
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://luxel:luxel_local_dev@127.0.0.1:54329/luxel';
 const SCHEMA = `prod_${randomBytes(3).toString('hex')}`;
@@ -19,39 +20,121 @@ const RESULTS = join(import.meta.dirname, '.results', 'production.json');
 const key = (kid) => `${kid}:${randomBytes(32).toString('base64')}`;
 const K1 = key('k1');
 const K2 = key('k2');
-// Sprint 11 (ADR-048): production serves only a signed build. The lab's build is signed here with
-// a key made for this run (luxel keygen), and every host below verifies it.
-const LUXEL = join(EXAMPLES, '..', 'packages', 'cli', 'dist', 'src', 'cli.js');
-const PAIR = spawnSync(process.execPath, [LUXEL, 'keygen', '--kid', 'prodtest'], { encoding: 'utf8' }).stdout;
-const SIGNED = spawnSync(process.execPath, [LUXEL, 'sign', '--root', join(EXAMPLES, '03-luxel')], { encoding: 'utf8', env: { ...process.env, DATABASE_URL, LUXEL_SIGNING_KEY: /LUXEL_SIGNING_KEY=(\S+)/.exec(PAIR)?.[1] } });
-if (SIGNED.status !== 0) throw new Error(`luxel sign failed on the lab: ${SIGNED.stderr}`);
-const BASE = { DATABASE_URL, LUXEL_HOSTS: 'localhost,127.0.0.1', LUXEL_PG_SCHEMA: SCHEMA, LUXEL_PG_POOL: '6', LOGIN_LATENCY_MS: '0', TRANSFER_LATENCY_MS: '0', LUXEL_PROVENANCE_KEYS: /LUXEL_PROVENANCE_KEYS=(\S+)/.exec(PAIR)?.[1] };
-const CLI = ['node_modules/@luxel-framework/gateway/dist/src/cli.js', '03-luxel/luxel.config.json'];
+const ROOT = join(EXAMPLES, '..');
+const LAB = join(EXAMPLES, '03-luxel');
+const CLI = [...SIGUSR1, HOST_PATH, 'luxel.config.json'];
+const toolPackages = ['@luxel-framework/cli', '@luxel-framework/ui'];
+const scratch = [];
 const results = {};
 let db;
+let tools;
+let release;
+let signingKey;
+let baseEnv;
+const deployment = () => ({ ...SERVICE, dir: release, args: CLI, env: cleanEnv });
+
+async function assemble(dir, env, { memory = false } = {}) {
+  const sourceOnly = (path) => !path.split('/').some((part) => part === 'node_modules' || part === '.git');
+  cpSync(LAB, dir, { recursive: true, dereference: true, filter: sourceOnly });
+  cpSync(join(EXAMPLES, 'shared'), join(dir, 'shared'), { recursive: true, dereference: true, filter: sourceOnly });
+  const pkgPath = join(dir, 'package.json');
+  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+  pkg.dependencies.pg = JSON.parse(readFileSync(join(EXAMPLES, 'package.json'))).dependencies.pg;
+  writeFileSync(pkgPath, JSON.stringify(pkg));
+  cpSync(join(EXAMPLES, 'package-lock.json'), join(dir, 'package-lock.json'));
+
+  // Put the lab's shared modules inside the signed tree before compiling.
+  for (const file of ['luxel.config.ts', 'server/lab.ts', 'server/contract.ts', 'server/events.ts']) {
+    const path = join(dir, file);
+    const from = file.startsWith('server/') ? '../../shared/' : '../shared/';
+    writeFileSync(path, readFileSync(path, 'utf8').replaceAll(from, file.startsWith('server/') ? '../shared/' : './shared/'));
+  }
+  if (memory) {
+    const config = join(dir, 'luxel.config.ts');
+    writeFileSync(config, readFileSync(config, 'utf8').replace('./shared/server/vsa/bindings.mjs', './f5-bindings.mjs'));
+    writeFileSync(join(dir, 'f5-bindings.mjs'), `
+export * from './shared/server/vsa/bindings.mjs';
+import { createMemoryEventStore } from '@luxel-framework/server';
+// 2026-12-09 P0.2: Fixture only. The three-node production case refuses a memory event store
+// at startup, before any write.
+export const eventStore = createMemoryEventStore({ snapshot: () => () => {} });
+`);
+  }
+
+  // Build with the compiler available, then assemble the dereferenced production install.
+  const sources = [join(LAB, 'node_modules'), join(EXAMPLES, 'node_modules'), join(ROOT, 'node_modules')];
+  const dependencies = Object.keys(pkg.dependencies);
+  const runtime = 'node_modules/@luxel-framework/runtime/dist';
+  copyDependencies(dir, [...toolPackages, ...dependencies], sources);
+  cpSync(join(tools, runtime), join(dir, runtime), { recursive: true });
+  const cli = join(tools, CLI_PATH);
+  success(command([cli, 'build'], dir, env));
+  rmSync(join(dir, 'node_modules'), { recursive: true });
+  copyDependencies(dir, dependencies, sources);
+  cpSync(join(tools, runtime), join(dir, runtime), { recursive: true });
+  success(command([cli, 'sign', '--prepare'], dir, env));
+  success(command([cli, 'sign'], dir, { ...env, LUXEL_SIGNING_KEY: signingKey }));
+  assert.match(success(command([cli, 'verify'], dir, env)), /luxel verify: ok \(level strict\)/);
+  protect(dir);
+}
 
 before(async () => {
+  const parent = serviceFixture({ after: (cleanup) => scratch.push(cleanup) });
+  tools = join(parent, 'tools');
+  release = join(parent, 'release');
+  await installFixture(tools, toolPackages);
+  const pair = success(command([join(tools, CLI_PATH), 'keygen', '--kid', 'prodtest'], parent));
+  signingKey = /LUXEL_SIGNING_KEY=(\S+)/.exec(pair)[1];
+  baseEnv = { ...cleanEnv, DATABASE_URL, LUXEL_HOSTS: 'localhost,127.0.0.1', LUXEL_PG_SCHEMA: SCHEMA, LUXEL_PG_POOL: '6', LOGIN_LATENCY_MS: '0', TRANSFER_LATENCY_MS: '0', LUXEL_PROVENANCE_KEYS: /LUXEL_PROVENANCE_KEYS=(\S+)/.exec(pair)[1] };
   db = new pg.Client({ connectionString: DATABASE_URL });
   await db.connect();
+  await assemble(release, baseEnv);
 });
 after(async () => {
-  await db?.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
-  await db?.end();
-  mkdirSync(join(import.meta.dirname, '.results'), { recursive: true });
-  writeFileSync(RESULTS, JSON.stringify(results, null, 2));
+  try {
+    await db?.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
+    await db?.end();
+    mkdirSync(join(import.meta.dirname, '.results'), { recursive: true });
+    writeFileSync(RESULTS, JSON.stringify(results, null, 2));
+  } finally {
+    for (const cleanup of scratch) cleanup();
+  }
 });
 
-/** Runs luxel-host until it exits or `ms` pass; returns its exit code and everything it printed. */
-function run(env, { ms = 8000, args = CLI } = {}) {
-  return new Promise((resolve) => {
-    const child = spawn(process.execPath, args, { cwd: EXAMPLES, env: { PATH: process.env.PATH, PORT: '0', ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+test('A5/A6: the standalone copy starts with PostgreSQL and the workspace member is refused', async (t) => {
+  const env = { ...baseEnv, PORT: '0', LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_SESSION_STORE: 'postgres', LUXEL_RATE_STORE: 'postgres' };
+  // The workspace refusal happens before touching the app or connecting to PostgreSQL.
+  const member = command([...SIGUSR1, join(ROOT, 'packages/gateway/dist/src/cli.js'), 'luxel.config.json'], LAB, env);
+  assert.equal(member.status, 1, member.stdout + member.stderr);
+  assert.match(member.stderr, /LUXEL-S061 \(provenance-build-files\) reason=ancestor;/);
+  const off = { ...env, LUXEL_ENV: 'development', LUXEL_PROVENANCE_KEYS: undefined };
+  const medians = await startupMedians(release, env, off);
+  results.startupMediansMs = medians;
+  t.diagnostic(JSON.stringify(medians));
+});
+
+/** Runs luxel-host until exit or timeout, probing /healthz during startup when given a port. */
+function run(env, { ms = 8000, dir = release, port } = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawnService(CLI, dir, { PORT: String(port ?? 0), ...env });
+    child.on('error', reject);
     let out = '';
     child.stdout.on('data', (c) => (out += c));
     child.stderr.on('data', (c) => (out += c));
     const timer = setTimeout(() => child.kill('SIGKILL'), ms);
-    child.on('exit', (code, signal) => {
+    let answered = false;
+    const probe = new AbortController();
+    const poll = port === undefined ? undefined : setInterval(() => {
+      fetch(`http://127.0.0.1:${port}/healthz`, { signal: probe.signal }).then((response) => {
+        answered = true;
+        return response.arrayBuffer();
+      }).catch(() => {});
+    }, 50);
+    child.on('close', (code, signal) => {
       clearTimeout(timer);
-      resolve({ code, signal, out });
+      clearInterval(poll);
+      probe.abort();
+      resolve({ code, signal, out, answered });
     });
   });
 }
@@ -67,42 +150,61 @@ const refresh = (origin, cookie, p) => {
   return fetch(`${origin}/_luxel/event`, { method: 'POST', headers, body });
 };
 
-test('H-PROD-CONFIG: production refuses to start unsafe, with a clear reason and no secret', async () => {
+test('H-PROD-CONFIG: production refuses to start unsafe, with a clear reason and no secret', async (t) => {
   const secretUrl = `postgres://luxel:${'S3cr3t'.repeat(4)}@127.0.0.1:54329/luxel`;
+  const sharedEnv = { ...baseEnv, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_NODES: '3', LUXEL_SESSION_STORE: 'postgres', LUXEL_RATE_STORE: 'postgres' };
+  // Build and sign a separate copy of the lab with just the event binding replaced.
+  const memoryApp = serviceFixture(t);
+  await assemble(memoryApp, sharedEnv, { memory: true });
+  const [port] = await freePorts(1);
   const cases = {
-    'no LUXEL_VIEW_KEYS': { env: { ...BASE, DATABASE_URL: secretUrl, LUXEL_ENV: 'production' }, reason: /LUXEL-S002 \(env-required-in-production\) var=LUXEL_VIEW_KEYS/ },
-    '3 nodes, sessions in memory': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_NODES: '3' }, reason: /LUXEL-S004 \(nodes-need-shared-binding\) binding=sessionStore store=memory/ },
-    '3 nodes, shared sessions, rate limit in memory': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_NODES: '3', LUXEL_SESSION_STORE: 'postgres' }, reason: /LUXEL-S004 \(nodes-need-shared-binding\) binding=rateLimiter/ },
-    'a view key too short': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: `k1:${Buffer.from('short-secret-value').toString('base64')}` }, reason: /LUXEL-S005 \(view-keys-invalid\)/ },
-    'an invalid setting': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_STREAM: '2' }, reason: /LUXEL-S001 \(env-invalid\) var=LUXEL_STREAM/ },
-    'a measurement override in production': { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_STREAM: '1' }, reason: /LUXEL-S003 \(env-not-for-production\) var=LUXEL_STREAM/ },
+    'no LUXEL_VIEW_KEYS': { env: { ...baseEnv, DATABASE_URL: secretUrl, LUXEL_ENV: 'production' }, reason: /LUXEL-S002 \(env-required-in-production\) var=LUXEL_VIEW_KEYS/ },
+    '3 nodes, sessions in memory': { env: { ...baseEnv, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_NODES: '3' }, reason: /LUXEL-S004 \(nodes-need-shared-binding\) binding=sessionStore store=memory/ },
+    '3 nodes, shared sessions, rate limit in memory': { env: { ...baseEnv, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_NODES: '3', LUXEL_SESSION_STORE: 'postgres' }, reason: /LUXEL-S004 \(nodes-need-shared-binding\) binding=rateLimiter/ },
+    '3 nodes, shared sessions and limiters, memory event store': {
+      env: sharedEnv,
+      reason: /luxel-host: not starting: LUXEL-S004 \(nodes-need-shared-binding\) binding=eventStore; see /,
+      dir: memoryApp,
+      port,
+    },
+    'a view key too short': { env: { ...baseEnv, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: `k1:${Buffer.from('short-secret-value').toString('base64')}` }, reason: /LUXEL-S005 \(view-keys-invalid\)/ },
+    'an invalid setting': { env: { ...baseEnv, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_STREAM: '2' }, reason: /LUXEL-S001 \(env-invalid\) var=LUXEL_STREAM/ },
+    'a measurement override in production': { env: { ...baseEnv, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_STREAM: '1' }, reason: /LUXEL-S003 \(env-not-for-production\) var=LUXEL_STREAM/ },
   };
   // An invalid config file (an unknown field), with a secret in another field.
-  const dir = mkdtempSync(join(tmpdir(), 'luxel-badconfig-'));
-  const config = JSON.parse(readFileSync(join(EXAMPLES, '03-luxel', 'luxel.config.json'), 'utf8'));
+  const dir = serviceFixture(t);
+  cpSync(release, dir, { recursive: true, dereference: true });
   const bad = join(dir, 'luxel.config.json');
-  writeFileSync(bad, JSON.stringify({ ...config, secretToken: 'TOPSECRET-value-123', bindings: join(EXAMPLES, '03-luxel', config.bindings) }));
-  cases['an unknown config field'] = { env: { ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1 }, reason: /LUXEL-S011 \(config-invalid\)/, args: [CLI[0], bad] };
+  const config = JSON.parse(readFileSync(bad, 'utf8'));
+  writeFileSync(bad, JSON.stringify({ ...config, secretToken: 'TOPSECRET-value-123' }));
+  // Give the invalid config a valid signature so the config reader is the check under test.
+  const path = join(dir, '.luxel/provenance.json');
+  const bytes = Buffer.from(canonicalJson({ ...JSON.parse(readFileSync(path)), tree: snapshotTree(dir) }));
+  writeFileSync(path, bytes);
+  writeFileSync(join(dir, '.luxel/provenance.sig'), signProvenance(bytes, parseSigningKey(signingKey)));
+  protect(dir);
+  cases['an unknown config field'] = { env: { ...baseEnv, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1 }, reason: /LUXEL-S011 \(config-invalid\)/, dir };
   const secrets = [K1.split(':')[1], 'S3cr3t', 'TOPSECRET-value-123', 'secretToken', 'short-secret-value', Buffer.from('short-secret-value').toString('base64')];
   results.refusals = {};
   for (const [name, c] of Object.entries(cases)) {
-    const r = await run(c.env, c.args ? { args: c.args } : {});
+    const r = await run(c.env, { dir: c.dir, port: c.port });
     assert.equal(r.code, 1, `${name}: exit code (output: ${r.out.slice(0, 300)})`);
     assert.match(r.out, /luxel-host: not starting: /, name);
     assert.match(r.out, c.reason, name);
     for (const s of secrets) assert.ok(!r.out.includes(s), `${name}: the output carries no secret`);
     assert.ok(!/serving/.test(r.out), `${name}: it never served`);
+    if (c.port !== undefined) assert.equal(r.answered, false, `${name}: /healthz never answered`);
     results.refusals[name] = r.out.trim().split('\n').at(-1);
   }
   // The same 3-node settings with every store shared do start.
-  const ok = await run({ ...BASE, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_NODES: '3', LUXEL_SESSION_STORE: 'postgres', LUXEL_RATE_STORE: 'postgres' }, { ms: 6000 });
+  const ok = await run(sharedEnv, { ms: 6000 });
   assert.match(ok.out, /luxel-host: serving/, ok.out.slice(0, 400));
   results.sharedStarts = true;
 });
 
 test('H-PROD-CONFIG: the logs of a session (login, page, events, logout) carry no token, cookie or body', async () => {
   const port = 12_811;
-  const child = spawn(process.execPath, CLI, { cwd: EXAMPLES, env: { ...process.env, ...BASE, PORT: String(port), LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_SESSION_STORE: 'postgres', LUXEL_RATE_STORE: 'postgres', LUXEL_ACCESS_LOG: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawnService(CLI, release, { ...baseEnv, PORT: String(port), LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_SESSION_STORE: 'postgres', LUXEL_RATE_STORE: 'postgres', LUXEL_ACCESS_LOG: '1' });
   let out = '';
   child.stdout.on('data', (c) => (out += c));
   child.stderr.on('data', (c) => (out += c));
@@ -132,7 +234,7 @@ test('H-PROD-CONFIG: the logs of a session (login, page, events, logout) carry n
 
 test('H-PROD-CONFIG: the rate limit is global over 3 nodes (and per node with the in-memory limiter)', async () => {
   const measure = async (store, listen) => {
-    const cluster = await startCluster({ listen, env: { ...BASE, LUXEL_PG_SCHEMA: `${SCHEMA}_${store}`, LUXEL_VIEW_KEYS: K1, LUXEL_GATEWAY_LOG: '0', LUXEL_RATE_STORE: store, LUXEL_RATE_CAPACITY: '6', LUXEL_RATE_REFILL: '0.01', ...(store === 'memory' ? { LUXEL_ENV: 'development' } : { LUXEL_ENV: 'production' }) } });
+    const cluster = await startCluster({ deployment: deployment(), listen, env: { ...baseEnv, LUXEL_PG_SCHEMA: `${SCHEMA}_${store}`, LUXEL_VIEW_KEYS: K1, LUXEL_GATEWAY_LOG: '0', LUXEL_RATE_STORE: store, LUXEL_RATE_CAPACITY: '6', LUXEL_RATE_REFILL: '0.01', ...(store === 'memory' ? { LUXEL_ENV: 'development', LUXEL_PROVENANCE_KEYS: undefined } : { LUXEL_ENV: 'production' }) } });
     try {
       const cookie = await loginLuxel(cluster.origin);
       const p = await page(cluster.origin, cookie, 'dashboard');
@@ -155,7 +257,7 @@ test('H-PROD-CONFIG: the rate limit is global over 3 nodes (and per node with th
 
 test('SEC-S12 (RT-6): page and state loads are limited, globally over 3 nodes with the shared limiter', async () => {
   const measure = async (store, listen) => {
-    const cluster = await startCluster({ listen, env: { ...BASE, LUXEL_PG_SCHEMA: `${SCHEMA}_load_${store}`, LUXEL_VIEW_KEYS: K1, LUXEL_GATEWAY_LOG: '0', LUXEL_RATE_STORE: store, LUXEL_RATE_CAPACITY: '6', LUXEL_RATE_REFILL: '0.01', ...(store === 'memory' ? { LUXEL_ENV: 'development' } : { LUXEL_ENV: 'production' }) } });
+    const cluster = await startCluster({ deployment: deployment(), listen, env: { ...baseEnv, LUXEL_PG_SCHEMA: `${SCHEMA}_load_${store}`, LUXEL_VIEW_KEYS: K1, LUXEL_GATEWAY_LOG: '0', LUXEL_RATE_STORE: store, LUXEL_RATE_CAPACITY: '6', LUXEL_RATE_REFILL: '0.01', ...(store === 'memory' ? { LUXEL_ENV: 'development', LUXEL_PROVENANCE_KEYS: undefined } : { LUXEL_ENV: 'production' }) } });
     try {
       const cookie = await loginLuxel(cluster.origin);
       const statuses = { state: [], page: [] };
@@ -183,8 +285,8 @@ test('SEC-S12 (RT-6): page and state loads are limited, globally over 3 nodes wi
 });
 
 test('H-RESTART: restarting every node one by one during traffic, then rotating the key, loses no session and fails no valid event', async () => {
-  const env = { ...BASE, LUXEL_VIEW_KEYS: K1, LUXEL_GATEWAY_LOG: '0', LUXEL_ENV: 'production' };
-  const cluster = await startCluster({ listen: 12_891, env });
+  const env = { ...baseEnv, LUXEL_VIEW_KEYS: K1, LUXEL_GATEWAY_LOG: '0', LUXEL_ENV: 'production' };
+  const cluster = await startCluster({ deployment: deployment(), listen: 12_891, env });
   const failures = [];
   let sent = 0;
   let running = true;

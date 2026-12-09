@@ -80,7 +80,7 @@ command is Sprint 12.3 work and not frozen.
 
 ```sh
 luxel keygen [--kid <id>]
-luxel sign [--out <dir>]
+luxel sign [--prepare] [--out <dir>]
 luxel verify [--out <dir>]
 luxel revoke <digest> [--out <dir>]
 ```
@@ -92,10 +92,11 @@ directory: where `luxel.config.json` is (the project or `dist/`) when it is left
 - `luxel keygen` prints a new ed25519 key pair as two `NAME=value` lines (with comment lines): `LUXEL_SIGNING_KEY=<kid>:<seed>` (keep it in a
   secret store, never in the repository) and `LUXEL_PROVENANCE_KEYS=<kid>:<public key>` (give it to every host).
   `--kid` names the key: 1 to 16 characters of `A-Z`, `a-z`, `0-9`, `_` and `-` (default `k1`).
-- `luxel sign` signs the build with `LUXEL_SIGNING_KEY`, writes `.luxel/provenance.json` and
-  `.luxel/provenance.sig` next to it, and prints the build digest.
-- `luxel verify` runs what a production host checks at start, with `LUXEL_PROVENANCE_KEYS`, without serving. It
-  exits 1 and lists the problems when the build does not verify.
+- `luxel sign --prepare` runs app code with `LUXEL_SIGNING_KEY` unset and writes unsigned `.luxel/provenance.json`.
+- `luxel sign` rechecks the prepared build and signs the assembled standalone app tree with
+  `LUXEL_SIGNING_KEY`. It writes the provenance and its signature and prints the build digest.
+- `luxel verify` checks the tree and signature with `LUXEL_PROVENANCE_KEYS` without running app code.
+  It exits 1 and lists the problems if verification fails.
 - `luxel revoke <digest>` adds a build digest (64 hex characters, printed by `luxel sign`) to the revocation list
   that your bindings export as `revocations`. Without one, it fails: with one node, set `LUXEL_REVOKED_BUILDS` on
   the host and restart it.
@@ -162,7 +163,8 @@ The server. It reads the build's `luxel.config.json`, loads your bindings and ha
 views, the runtime modules and the two gateway routes.
 
 - `--check` validates the config, manifests, assets and runtime, renders every boot page, then exits
-  without serving. No key is needed.
+  without serving. Production mode and an explicitly supplied provenance key enable the same
+  bootstrap checks as a serving start.
 - Without `--check`, it listens on `PORT` (default 8080) and needs `LUXEL_VIEW_KEYS`.
 - SIGTERM and SIGINT stop it gracefully.
 
@@ -177,7 +179,7 @@ Routes it serves:
 | `GET /_luxel/view/<view>` | The view's state for the session (`no-store`); a form token for a static view |
 | `POST /_luxel/event` | The single endpoint for business events |
 | `POST /_luxel/logout` | Ends the session and clears the cookie: 204 to a script (CSRF header), 303 to the form of `<Logout>` |
-| `GET /healthz` | Health check; 503 while draining |
+| `GET /healthz` | JSON health check with `status` and, in gateway-jwt mode, `jwks`. HTTP 503 while draining or when the clock check keeps the node out of rotation, HTTP 200 otherwise. |
 
 Environment variables are listed in [Production](production.md#environment-variables). Since 0.2.0-beta.1 a start failure prints a
 stable code and a few parameters (for example `LUXEL-S011 (config-invalid)`), never a diagnostic's text, a
@@ -225,8 +227,11 @@ The generated app's scripts:
 
 | Script | What it does |
 |---|---|
-| `npm run dev` | `luxel dev` |
-| `npm run build` | `luxel build && luxel check` |
-| `npm start` | `luxel-host luxel.config.json` |
+| `npm run dev` | `luxel dev` for local development |
+| `npm run build` | `luxel build && luxel check && luxel sign --prepare` (no signing key) |
+| `npm start` | Launches the signed build. Use the direct Node command in production. |
 | `npm run test:e2e` | Playwright, against `luxel-host` on the build with a fresh key (port `E2E_PORT`, default 4410) |
 | `npm run typecheck` | `tsc -p tsconfig.json` |
+
+Set `LUXEL_HOSTS`, `LUXEL_PROVENANCE_KEYS` and `LUXEL_VIEW_KEYS` on the production host before
+running `npm start`. See [Production](production.md) for key setup and deployment.

@@ -7,6 +7,7 @@ import type { EffectiveZone, RendererActions, RenderView } from '../../core/type
 import { gridCell, type Rect, toCss } from './geometry.js';
 
 export interface BridgeHooks {
+  activate?(id: string, box: Rect): void;
   hover(zoneId: string | null): void;
   focus(zoneId: string | null): void;
 }
@@ -21,8 +22,6 @@ export interface SemanticBridge {
 
 interface Item {
   zoneId: string;
-  /** Collection items (0.4): the item's key. */
-  key?: string;
   el: HTMLElement;
   box: Rect;
 }
@@ -60,20 +59,30 @@ function place(node: HTMLElement, rect: Rect, scale: number): void {
   s.fontSize = `${Math.max(1, 14 * scale)}px`;
 }
 
+function actionButton(layer: HTMLElement, id: string, submit: () => void, hooks: BridgeHooks): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.style.cursor = 'pointer';
+  button.style.pointerEvents = 'auto';
+  button.addEventListener('click', () => {
+    if (button.parentNode === layer && !button.disabled) submit();
+  });
+  button.addEventListener('pointerenter', () => hooks.hover(id));
+  button.addEventListener('pointerleave', () => hooks.hover(null));
+  button.addEventListener('focus', () => hooks.focus(id));
+  button.addEventListener('blur', () => hooks.focus(null));
+  return button;
+}
+
 export function createSemanticBridge(): SemanticBridge {
   let view: RenderView | null = null;
+  let scale: number | null = null;
   const items: Item[] = [];
+  const collections = new Map<string, { layer: HTMLElement; items: Map<string, Item>; sync(): void }>();
 
   const paint = (item: Item): void => {
     if (!view) return;
     const zone: EffectiveZone = view.zone(item.zoneId);
-    if (item.key !== undefined) {
-      const state = zone.state.items?.find((i) => i.key === item.key);
-      // Visual collections have plain items: one text each (rows are DOM only, Sprint 7).
-      item.el.textContent = typeof state?.text === 'string' ? state.text : '';
-      if (item.el instanceof HTMLButtonElement) item.el.disabled = zone.busy || state?.disabled === true;
-      return;
-    }
     switch (zone.decl.kind) {
       case 'text':
         item.el.textContent = zone.label;
@@ -109,51 +118,65 @@ export function createSemanticBridge(): SemanticBridge {
     mount(target, renderView, layout, actions, hooks) {
       view = renderView;
       const slots = layout.slots;
+      const submit = (zoneId: string, box: Rect, key?: string) => {
+        if (hooks.activate) hooks.activate(key === undefined ? zoneId : `${zoneId}#${key}`, box);
+        else actions.submit(zoneId, key);
+      };
 
       for (const zoneId of renderView.zoneIds) {
         const slot = slots[zoneId];
         const zone = renderView.zone(zoneId);
         if (!slot || zone.decl.kind === 'input') continue; // inputs are native already
         if (zone.decl.kind === 'collection') {
-          // One native element per item, on the same grid cell the canvas paints it in.
           const grid = slot.grid;
           if (!grid) continue;
+          const layer = document.createElement('div');
+          target.append(layer);
+          const keyed = new Map<string, Item>();
           const isAction = zone.decl.collection?.itemKind === 'action';
-          (zone.state.items ?? []).forEach((state, i) => {
-            const id = `${zoneId}#${state.key}`;
-            const el = document.createElement(isAction ? 'button' : 'p');
-            if (el instanceof HTMLButtonElement) {
-              el.type = 'button';
-              el.style.cursor = 'pointer';
-              el.addEventListener('click', () => actions.submit(zoneId, state.key));
-              el.addEventListener('pointerenter', () => hooks.hover(id));
-              el.addEventListener('pointerleave', () => hooks.hover(null));
-              el.addEventListener('focus', () => hooks.focus(id));
-              el.addEventListener('blur', () => hooks.focus(null));
-            } else {
-              el.style.pointerEvents = 'none';
+          const sync = () => {
+            const { state, busy } = renderView.zone(zoneId);
+            const current = state.items ?? [];
+            const keys = new Set(current.map((item) => item.key));
+            for (const [key, item] of keyed) {
+              if (keys.has(key)) continue;
+              item.el.remove();
+              keyed.delete(key);
             }
-            el.dataset['zone'] = zoneId;
-            el.dataset['key'] = state.key;
-            const item = { zoneId, key: state.key, el, box: gridCell(slot.box, grid, i) };
-            items.push(item);
-            hide(el);
-            target.append(el);
-            paint(item);
-          });
+            let before = layer.firstChild;
+            current.forEach(({ key, text, disabled }, i) => {
+              const box = gridCell(slot.box, grid, i);
+              let item = keyed.get(key);
+              if (!item) {
+                const el = isAction
+                  ? actionButton(layer, `${zoneId}#${key}`, () => {
+                    const current = keyed.get(key);
+                    if (current) submit(zoneId, current.box, key);
+                  }, hooks)
+                  : document.createElement('p');
+                if (!isAction) el.style.pointerEvents = 'none';
+                el.dataset['zone'] = zoneId;
+                el.dataset['key'] = key;
+                hide(el);
+                item = { zoneId, el, box };
+                keyed.set(key, item);
+              }
+              const { el } = item;
+              item.box = box;
+              el.textContent = typeof text === 'string' ? text : '';
+              if (el instanceof HTMLButtonElement) el.disabled = busy || disabled === true;
+              if (scale !== null) place(el, box, scale);
+              if (el !== before) layer.insertBefore(el, before);
+              before = el.nextSibling;
+            });
+          };
+          collections.set(zoneId, { layer, items: keyed, sync });
+          sync();
           continue;
         }
         let node: HTMLElement;
         if (zone.decl.kind === 'action') {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.style.cursor = 'pointer';
-          button.addEventListener('click', () => actions.submit(zoneId));
-          button.addEventListener('pointerenter', () => hooks.hover(zoneId));
-          button.addEventListener('pointerleave', () => hooks.hover(null));
-          button.addEventListener('focus', () => hooks.focus(zoneId));
-          button.addEventListener('blur', () => hooks.focus(null));
-          node = button;
+          node = actionButton(target, zoneId, () => submit(zoneId, slot.box), hooks);
         } else if (zone.decl.kind === 'status') {
           node = document.createElement('div');
           node.setAttribute('aria-live', 'polite');
@@ -171,16 +194,27 @@ export function createSemanticBridge(): SemanticBridge {
         paint(item);
       }
     },
-    layout(scale) {
+    layout(nextScale) {
+      scale = nextScale;
       for (const item of items) place(item.el, item.box, scale);
+      for (const collection of collections.values()) {
+        for (const item of collection.items.values()) place(item.el, item.box, scale);
+      }
     },
     update(zoneIds) {
       for (const item of items) if (zoneIds.includes(item.zoneId)) paint(item);
+      for (const zoneId of zoneIds) collections.get(zoneId)?.sync();
     },
     unmount() {
       for (const item of items) item.el.remove();
+      for (const { layer } of collections.values()) {
+        layer.replaceChildren();
+        layer.remove();
+      }
+      collections.clear();
       items.length = 0;
       view = null;
+      scale = null;
     },
   };
 }

@@ -10,10 +10,10 @@ You need Node.js 22.12 or later.
 
 ## 1. Create the app
 
-Use npm to create an app with the current Luxel beta, `0.2.0-beta.2`.
+Use npm to create an app with the current Luxel release, `0.2.0`.
 
 ```sh
-npm create luxel@beta my-app
+npm create luxel@0.2.0 my-app
 ```
 
 The framework's packages are installed from the npm registry in step 3.
@@ -23,7 +23,7 @@ name (the default comes from the directory name).
 
 ## 2. Or: create it from a source checkout
 
-Skip this step if you used `npm create luxel@beta`. When you work from a checkout of the Luxel
+Skip this step if you used `npm create luxel@0.2.0`. When you work from a checkout of the Luxel
 repository (to try a change of the framework, for example), you pack its packages into tarballs and
 the new app installs them from there. Nothing of Luxel is downloaded from the registry.
 
@@ -300,15 +300,26 @@ sign-out returns to the sign-in page.
 
 ## 9. Run it as production does
 
+Use `npm run dev` for local development. For deployment, `npm run build` compiles, checks and prepares the
+unsigned provenance (`luxel sign --prepare`) with no signing key. Sign in a separate, clean signing environment
+with a Luxel CLI installed outside the app, run directly with Node (never `npm run` or `npx` there), as the
+[production guide](production.md#build-and-verify) describes:
+
 ```sh
 npm run build
-LUXEL_ENV=production LUXEL_VIEW_KEYS=k1:$(head -c 32 /dev/urandom | base64) npm start
+# in the signing environment, with LUXEL_SIGNING_KEY from your secret store:
+node /path/to/signing-tools/node_modules/@luxel-framework/cli/dist/src/cli.js sign --root /path/to/prepared-build
 ```
 
-- `npm start` runs `luxel-host luxel.config.json`. It listens on `PORT` (default 8080).
-- `LUXEL_ENV=production` makes the host refuse to start with an unsafe setup, for example without
-  `LUXEL_VIEW_KEYS`. It never generates a key itself.
-- In production the key comes from your secret store, and it is the same on every node.
+Deploy the signed build. Set `LUXEL_HOSTS` to your public hostnames, `LUXEL_PROVENANCE_KEYS` to the
+public key entry from `luxel keygen` and `LUXEL_VIEW_KEYS` to a `kid:base64secret` entry with at
+least 32 random bytes. Use the same view keys from your secret store on every node.
+
+```sh
+npm start
+```
+
+- `npm start` runs `luxel-host luxel.config.json` in production mode. It listens on `PORT` (default 8080).
 - Put TLS in front: the session cookie is `__Host-…; Secure`.
 - There is no demo user in production. Replace `server/users.mjs` and `server/contacts.mjs` with
   your database.
