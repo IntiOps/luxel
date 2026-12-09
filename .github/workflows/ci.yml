@@ -100,9 +100,11 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: PostgreSQL (docker compose, 127.0.0.1:54329)
         run: npm run db:up
-      - run: npm run test:security
-      - run: npm run test:sessions
-      - run: npm run test:consistency
+      # The provenance harness (tests/security/provenance-fixture.mjs) runs as root to start the host as a non-root
+      # service user under /var/lib, as in production; the runner's passwordless sudo gives it root.
+      - run: sudo -E env "PATH=$PATH" npm run test:security
+      - run: sudo -E env "PATH=$PATH" npm run test:sessions # after a root step: same user for its files
+      - run: sudo -E env "PATH=$PATH" npm run test:consistency # after a root step: same user for its files
 
   e2e:
     name: e2e
@@ -126,8 +128,10 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: PostgreSQL (docker compose, 127.0.0.1:54329)
         run: npm run db:up
-      - run: npm run test:e2e
-      - run: npm run test:browsers
+      # The provenance harness (tests/security/provenance-fixture.mjs) runs as root to start the host as a non-root
+      # service user under /var/lib, as in production; the runner's passwordless sudo gives it root.
+      - run: sudo -E env "PATH=$PATH" npm run test:e2e
+      - run: sudo -E env "PATH=$PATH" npm run test:browsers # after a root step: same user for its files
       - name: Playwright reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
