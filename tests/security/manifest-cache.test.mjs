@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { request, Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Duplex } from 'node:stream';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { buildProject, formatText, writeBuild } from '@luxel-framework/compiler';
-import { sessionSetCookie, startHost } from '@luxel-framework/gateway';
+import { sessionSetCookie } from '@luxel-framework/gateway';
 import { bundleRuntime } from '../../packages/runtime/build.mjs';
+import { startInMemoryHost } from '../helpers/in-memory-host.mjs';
 import { classicApp } from '../helpers/template-app.mjs';
 
 const minimal = JSON.parse(readFileSync(new URL('../../specs/fixtures/valid/02-manifest-minimal.json', import.meta.url), 'utf8')).message;
@@ -23,42 +22,6 @@ const cases = [
   ['signed-in', 'public', {}],
   ['visitor-session', 'public', { public: true }],
 ];
-
-// Use Node's HTTP client and server over paired streams so the tests need no listener socket.
-async function startInMemoryHost(t, configPath) {
-  let server;
-  const listen = t.mock.method(Server.prototype, 'listen', function (_port, callback) {
-    server = this;
-    callback();
-    return this;
-  });
-  try {
-    const host = await startHost(configPath, 0);
-    t.after(() => host.close());
-  } finally {
-    listen.mock.restore();
-  }
-  return (path, { method = 'GET', headers = {} } = {}) => new Promise((resolve, reject) => {
-    const endpoint = (send) => new Duplex({
-      read() {},
-      write(chunk, _encoding, done) { send(chunk); done(); },
-      final(done) { send(null); done(); },
-    });
-    const client = endpoint((chunk) => peer.push(chunk));
-    const peer = endpoint((chunk) => client.push(chunk));
-    server.emit('connection', peer);
-    const req = request({ path, method, headers: { Connection: 'close', ...headers }, createConnection: () => client }, async (res) => {
-      try {
-        const chunks = [];
-        for await (const chunk of res) chunks.push(chunk);
-        resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') });
-      } catch (error) {
-        reject(error);
-      }
-    });
-    req.on('error', reject).end();
-  });
-}
 
 test('manifest responses are private and revalidated', async (t) => {
   const previousKeys = process.env.LUXEL_VIEW_KEYS;
@@ -134,12 +97,19 @@ test('manifest responses are private and revalidated', async (t) => {
     const app = classicApp({ build: false });
     appTest.after(app.remove);
     const sourceConfig = join(app.dir, 'luxel.config.ts');
-    writeFileSync(sourceConfig, readFileSync(sourceConfig, 'utf8').replace('  variants: {', `
+    writeFileSync(sourceConfig, readFileSync(sourceConfig, 'utf8').replace('  views: {', '  views: {\n    welcome: { public: true },').replace('  variants: {', `
       runtime: ${JSON.stringify(runtime)},
-      surfaces: { helper: { contract: 'login', title: 'Helper', loginView: 'login' } },
+      surfaces: { helper: { contract: 'welcome', title: 'Helper', loginView: 'login' } },
       pages: { board: { title: 'Board', contexts: ['login'], loginView: 'login', variants: ['dom'] } },
       variants: {
         client: { renderer: 'dom' },`));
+    writeFileSync(join(app.dir, 'src/views/welcome.view.tsx'), `
+      import { Text, View } from '@luxel-framework/ui';
+      export default () => <View title="Welcome" dataClass="public"><Text id="welcome">Welcome</Text></View>;
+    `);
+    const contract = join(app.dir, 'server/contract.ts');
+    writeFileSync(contract, readFileSync(contract, 'utf8').replace('  login: {', '  welcome: { state: {}, load: publicLoad(), events: {} },\n  login: {'));
+    appendFileSync(join(app.dir, 'server/events.ts'), '\nexport const welcome = defineLoad(views.welcome, async (ctx) => ctx.snapshot(0, {}));\n');
     const bindings = join(app.dir, 'server', 'bindings.mjs');
     appendFileSync(bindings, `
       import { storeSessions } from '@luxel-framework/gateway';
@@ -149,7 +119,7 @@ test('manifest responses are private and revalidated', async (t) => {
         sessionLookups.push(req.url);
         return sessions.resolveSession(cookie);
       }
-      export const surfaces = { helper: async () => ({ surface: 'helper', contract: 'login', title: 'Helper',
+      export const surfaces = { helper: async () => ({ surface: 'helper', contract: 'welcome', title: 'Helper',
         dataClass: 'public', components: Array.from({ length: 12 }, (_, index) => ({
           type: 'Text', id: 'intro-' + index, as: 'h1', text: 'Hello from the session-owned surface',
         })) }) };

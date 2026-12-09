@@ -84,137 +84,138 @@ export default function GuideConcepts() {
           </Stack>
           <Text id="t-40" as="h2" className="h2">{"Resume, not hydration"}</Text>
           <Stack as="p">
-            <Text id="t-41" as="span">{"In the browser, the runtime (one shared, hashed file) finds the slots by index, reads back the state they show, and listens for clicks and input by delegation. It creates no node for the static parts and re-renders nothing. If you click "}</Text>
-            <Text id="t-42" as="span">{"before it is ready, the action is queued, not lost."}</Text>
+            <Text id="t-41" as="span">{"In the browser, the runtime (one shared, hashed file) finds the slots by index, reads back the state they show, and listens for clicks and input by delegation. It creates no node for the static parts and re-renders nothing. Once the runtime "}</Text>
+            <Text id="t-42" as="span">{"file has run, an action taken while the view is still loading is queued and sent when it is ready. Before the file has run, a form submit is a plain browser POST to the page, which answers 405 and drops what was typed (a known limitation of "}</Text>
+            <Text id="t-43" as="span">{"0.2.0)."}</Text>
           </Stack>
-          <Text id="t-43" as="p">{"Without JavaScript, the page still reads complete. Actions need the runtime."}</Text>
+          <Text id="t-44" as="p">{"Without JavaScript, the page still reads complete. Actions need the runtime."}</Text>
           <Stack as="p">
-            <Text id="t-44" as="span">{"Compare with hydration: React re-runs your components in the browser to rebuild a virtual tree that matches the server's HTML, then attaches handlers. That needs your component code in the browser. In Luxel there is no component code in the "}</Text>
-            <Text id="t-45" as="span">{"browser to re-run."}</Text>
+            <Text id="t-45" as="span">{"Compare with hydration: React re-runs your components in the browser to rebuild a virtual tree that matches the server's HTML, then attaches handlers. That needs your component code in the browser. In Luxel there is no component code in the "}</Text>
+            <Text id="t-46" as="span">{"browser to re-run."}</Text>
           </Stack>
-          <Text id="t-46" as="h2" className="h2">{"Updates are deltas"}</Text>
-          <Text id="t-47" as="p">{"When an event succeeds, the server answers with the changes your handler returned, translated to slot indices. The runtime writes only those slots. Messages travel as compiled templates (an index plus arguments), not as phrases."}</Text>
-          <Text id="t-48" as="h2" className="h2">{"The server is the only authority"}</Text>
-          <Text id="t-49" as="p">{"Every value the page shows comes from the server: totals, page counts, search results, chart scales, formatted money and dates, the labels of buttons that change with state, which actions are available."}</Text>
-          <Text id="t-50" as="p">{"The browser:"}</Text>
+          <Text id="t-47" as="h2" className="h2">{"Updates are deltas"}</Text>
+          <Text id="t-48" as="p">{"When an event succeeds, the server answers with the changes your handler returned, translated to slot indices. The runtime writes only those slots. Messages travel as compiled templates (an index plus arguments), not as phrases."}</Text>
+          <Text id="t-49" as="h2" className="h2">{"The server is the only authority"}</Text>
+          <Text id="t-50" as="p">{"Every value the page shows comes from the server: totals, page counts, search results, chart scales, formatted money and dates, the labels of buttons that change with state, which actions are available."}</Text>
+          <Text id="t-51" as="p">{"The browser:"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-51" as="li">{"shows what the server filled;"}</Text>
-            <Text id="t-52" as="li">{"writes what you type into inputs;"}</Text>
-            <Text id="t-53" as="li">{"sends events with those inputs;"}</Text>
-            <Text id="t-54" as="li">{"applies the declared local transitions (onSuccess: { clear, focus }, a busy label)."}</Text>
+            <Text id="t-52" as="li">{"shows what the server filled;"}</Text>
+            <Text id="t-53" as="li">{"writes what you type into inputs;"}</Text>
+            <Text id="t-54" as="li">{"sends events with those inputs;"}</Text>
+            <Text id="t-55" as="li">{"applies the declared local transitions (onSuccess: { clear, focus }, a busy label)."}</Text>
           </Stack>
-          <Text id="t-55" as="p">{"It decides nothing about the business and computes nothing. The shipped DOM runtime modules contain no arithmetic operator; a conformance test checks it."}</Text>
-          <Text id="t-56" as="h2" className="h3">{"What it costs"}</Text>
-          <Text id="t-57" as="p">{"Not computing in the browser has a price, and you should know it before you choose Luxel:"}</Text>
-          <Stack as="ul" className="list">
-            <Stack as="li">
-              <Text id="t-58" as="span">{"Every recalculation is a round trip. A line total in an order form is recalculated when you leave the field, by the server. On a 4G profile that was about 165 ms per recalculation in the project's measurements. There is no instant "}</Text>
-              <Text id="t-59" as="span">{"client-side total."}</Text>
-            </Stack>
-            <Text id="t-60" as="li">{"Every page change, search and sort is an event (a POST with its security context: CSRF token, view token, event id), not a GET with a query string."}</Text>
-            <Text id="t-61" as="li">{"Data that changes on the server is polled, not pushed (see Polling)."}</Text>
-          </Stack>
-          <Text id="t-62" as="p">{"In exchange, the browser holds no business rule to bypass, and no app code to download or audit."}</Text>
-          <Text id="t-63" as="h2" className="h2">{"ASEF = 0"}</Text>
-          <Stack as="p">
-            <Text id="t-64" as="span">{"ASEF counts the app-specific executable bytes that reach the browser. In Luxel it is zero: the runtime modules are universal files, and each has the same hash in every app. luxel check fails the build (LUXEL-E031) if anything app-specific "}</Text>
-            <Text id="t-65" as="span">{"and executable would be published: a .js or .wasm asset, the .luxel/ outputs, or a runtime module that is not the shipped universal file."}</Text>
-          </Stack>
-          <Text id="t-66" as="p">{"ASEF = 0 does not mean the page is safe from whoever controls the browser. See Security."}</Text>
-          <Text id="t-67" as="h2" className="h2">{"Runtime modules"}</Text>
-          <Stack as="p">
-            <Text id="t-68" as="span">{"The runtime is a set of universal modules: the core (resume, transport, DOM renderer) and optional ones such as collection, forms, poll or styles. A page downloads only the modules its manifest declares. The Content-Security-Policy lists "}</Text>
-            <Text id="t-69" as="span">{"the hashes of exactly those modules."}</Text>
-          </Stack>
-          <Text id="t-70" as="h2" className="h2">{"View ids"}</Text>
-          <Text id="t-71" as="p">{"A view lives in src/views/‹id>.view.tsx. The file name is the view id: contacts.view.tsx is the view contacts. The id is used:"}</Text>
-          <Stack as="ul" className="list">
-            <Text id="t-72" as="li">{"in the URL: /‹variant>/‹id>, for example /dom/contacts, unless the view declares a path (see Routes);"}</Text>
-            <Text id="t-73" as="li">{"as the key of the contract (server/contract.ts) and of views in luxel.config.ts;"}</Text>
-            <Text id="t-74" as="li">{"in the generated handler types, in camelCase: views.contacts, views.secureTransfer for secure-transfer."}</Text>
-          </Stack>
-          <Text id="t-75" as="p">{"A view built in another language gets the id ‹id>-‹lang>, for example cobranza-en (see Internationalization)."}</Text>
-          <Text id="t-76" as="h2" className="h2">{"Variants"}</Text>
-          <Text id="t-77" as="p">{"A variant is a renderer the host serves a view with. A view without a path is served under /‹variant>/‹view> in each of its variants. You declare them in luxel.config.ts:"}</Text>
-          <Text id="t-78" as="p" className="code">{"variants: {\n  dom: { renderer: 'dom', projection: 'slots' },\n},"}</Text>
-          <Stack as="p">
-            <Text id="t-79" as="span">{"projection: 'slots' means the server fills the compiled template per request. The DOM renderer is the reference. Luxel Visual (a Canvas renderer, renderer: 'visual') exists in the project's lab with hand-written layouts; it is not covered "}</Text>
-            <Text id="t-80" as="span">{"by this guide. A view can be limited to some variants with views.‹id>.variants, for example ['dom']."}</Text>
-          </Stack>
-          <Text id="t-81" as="h2" className="h2">{"Routes"}</Text>
-          <Text id="t-82" as="p">{"Every address of an app is known when it is built: that list is its route table. The host answers a page only at an address of the table; any other address is a 404."}</Text>
-          <Text id="t-83" as="p">{"A view gets a clean address by declaring a path. In a screen file it is part of route; for a view file or a composite page it goes in luxel.config.ts:"}</Text>
-          <Text id="t-84" as="p" className="code">{"// src/screens/getting-started.screen.tsx\nexport default s.define({\n  route: { path: '/docs/getting-started' },\n  …\n});"}</Text>
-          <Text id="t-85" as="p" className="code">{"// luxel.config.ts\nviews: { about: { public: true, static: true, path: '/company/about' } },"}</Text>
+          <Text id="t-56" as="p">{"It decides nothing about the business and computes nothing. The shipped DOM runtime modules contain no arithmetic operator; a conformance test checks it."}</Text>
+          <Text id="t-57" as="h2" className="h3">{"What it costs"}</Text>
+          <Text id="t-58" as="p">{"Not computing in the browser has a price, and you should know it before you choose Luxel:"}</Text>
           <Stack as="ul" className="list">
             <Stack as="li">
-              <Text id="t-86" as="span">{"A path is static. It is /, or one to eight segments of lowercase letters, digits and dashes: /pricing, /docs/getting-started. No trailing slash, no upper case, no dot, no encoded character. A parameter segment (/contacts/:id, *, [id]) does "}</Text>
-              <Text id="t-87" as="span">{"not build: route parameters are not available yet (LUXEL-E064)."}</Text>
+              <Text id="t-59" as="span">{"Every recalculation is a round trip. A line total in an order form is recalculated when you leave the field, by the server. On a 4G profile that was about 165 ms per recalculation in the project's measurements. There is no instant "}</Text>
+              <Text id="t-60" as="span">{"client-side total."}</Text>
             </Stack>
-            <Text id="t-88" as="li">{"A view without a path keeps its id address, /‹variant>/‹view id>. An app that declares no path has exactly those addresses."}</Text>
-            <Text id="t-89" as="li">{"One view, one address. When a view has a path, its id address answers with a redirect to the path. That is where ctx.navigate('view') and the redirect to loginView end up, so handlers keep naming views by id."}</Text>
-            <Text id="t-90" as="li">{"A path belongs to one variant. A view with a path is served in exactly one variant. In an app with several variants, write variants: ['dom'] next to the path; the build tells you (LUXEL-E064)."}</Text>
-            <Stack as="li">
-              <Text id="t-91" as="span">{"Paths cannot collide. Two views with the same path do not build (LUXEL-E065, with the place of both declarations). A path cannot start with /_luxel, with a variant id (/dom/… is where id addresses live), or be /healthz or /favicon.ico. Two "}</Text>
-              <Text id="t-92" as="span">{"paths cannot differ only by case or by a trailing slash, because neither spelling is a valid path."}</Text>
-            </Stack>
-            <Text id="t-93" as="li">{"/ is the view that declares the path /. If none does, / redirects to home, which must be an address of the table. home is optional when a view declares /."}</Text>
+            <Text id="t-61" as="li">{"Every page change, search and sort is an event (a POST with its security context: CSRF token, view token, event id), not a GET with a query string."}</Text>
+            <Text id="t-62" as="li">{"Data that changes on the server is polled, not pushed (see Polling)."}</Text>
           </Stack>
-          <Text id="t-94" as="p">{"How the host reads a request's address:"}</Text>
+          <Text id="t-63" as="p">{"In exchange, the browser holds no business rule to bypass, and no app code to download or audit."}</Text>
+          <Text id="t-64" as="h2" className="h2">{"ASEF = 0"}</Text>
+          <Stack as="p">
+            <Text id="t-65" as="span">{"ASEF counts the app-specific executable bytes that reach the browser. In Luxel it is zero: the runtime modules are universal files, and each has the same hash in every app. luxel check fails the build (LUXEL-E031) if anything app-specific "}</Text>
+            <Text id="t-66" as="span">{"and executable would be published: a .js or .wasm asset, the .luxel/ outputs, or a runtime module that is not the shipped universal file."}</Text>
+          </Stack>
+          <Text id="t-67" as="p">{"ASEF = 0 does not mean the page is safe from whoever controls the browser. See Security."}</Text>
+          <Text id="t-68" as="h2" className="h2">{"Runtime modules"}</Text>
+          <Stack as="p">
+            <Text id="t-69" as="span">{"The runtime is a set of universal modules: the core (resume, transport, DOM renderer) and optional ones such as collection, forms, poll or styles. A page downloads only the modules its manifest declares. The Content-Security-Policy lists "}</Text>
+            <Text id="t-70" as="span">{"the hashes of exactly those modules."}</Text>
+          </Stack>
+          <Text id="t-71" as="h2" className="h2">{"View ids"}</Text>
+          <Text id="t-72" as="p">{"A view lives in src/views/‹id>.view.tsx. The file name is the view id: contacts.view.tsx is the view contacts. The id is used:"}</Text>
+          <Stack as="ul" className="list">
+            <Text id="t-73" as="li">{"in the URL: /‹variant>/‹id>, for example /dom/contacts, unless the view declares a path (see Routes);"}</Text>
+            <Text id="t-74" as="li">{"as the key of the contract (server/contract.ts) and of views in luxel.config.ts;"}</Text>
+            <Text id="t-75" as="li">{"in the generated handler types, in camelCase: views.contacts, views.secureTransfer for secure-transfer."}</Text>
+          </Stack>
+          <Text id="t-76" as="p">{"A view built in another language gets the id ‹id>-‹lang>, for example cobranza-en (see Internationalization)."}</Text>
+          <Text id="t-77" as="h2" className="h2">{"Variants"}</Text>
+          <Text id="t-78" as="p">{"A variant is a renderer the host serves a view with. A view without a path is served under /‹variant>/‹view> in each of its variants. You declare them in luxel.config.ts:"}</Text>
+          <Text id="t-79" as="p" className="code">{"variants: {\n  dom: { renderer: 'dom', projection: 'slots' },\n},"}</Text>
+          <Stack as="p">
+            <Text id="t-80" as="span">{"projection: 'slots' means the server fills the compiled template per request. The DOM renderer is the reference. The project's lab has hand-written layouts for Luxel Visual, an experimental Canvas renderer (renderer: 'visual'). A view can "}</Text>
+            <Text id="t-81" as="span">{"be limited to some variants with views.‹id>.variants, for example ['dom']."}</Text>
+          </Stack>
+          <Text id="t-82" as="h2" className="h2">{"Routes"}</Text>
+          <Text id="t-83" as="p">{"Every address of an app is known when it is built: that list is its route table. The host answers a page only at an address of the table; any other address is a 404."}</Text>
+          <Text id="t-84" as="p">{"A view gets a clean address by declaring a path. In a screen file it is part of route; for a view file or a composite page it goes in luxel.config.ts:"}</Text>
+          <Text id="t-85" as="p" className="code">{"// src/screens/getting-started.screen.tsx\nexport default s.define({\n  route: { path: '/docs/getting-started' },\n  …\n});"}</Text>
+          <Text id="t-86" as="p" className="code">{"// luxel.config.ts\nviews: { about: { public: true, static: true, path: '/company/about' } },"}</Text>
+          <Stack as="ul" className="list">
+            <Stack as="li">
+              <Text id="t-87" as="span">{"A path is static. It is /, or one to eight segments of lowercase letters, digits and dashes: /pricing, /docs/getting-started. No trailing slash, no upper case, no dot, no encoded character. A parameter segment (/contacts/:id, *, [id]) does "}</Text>
+              <Text id="t-88" as="span">{"not build: route parameters are not available yet (LUXEL-E064)."}</Text>
+            </Stack>
+            <Text id="t-89" as="li">{"A view without a path keeps its id address, /‹variant>/‹view id>. An app that declares no path has exactly those addresses."}</Text>
+            <Text id="t-90" as="li">{"One view, one address. When a view has a path, its id address answers with a redirect to the path. That is where ctx.navigate('view') and the redirect to loginView end up, so handlers keep naming views by id."}</Text>
+            <Text id="t-91" as="li">{"A path belongs to one variant. A view with a path is served in exactly one variant. In an app with several variants, write variants: ['dom'] next to the path; the build tells you (LUXEL-E064)."}</Text>
+            <Stack as="li">
+              <Text id="t-92" as="span">{"Paths cannot collide. Two views with the same path do not build (LUXEL-E065, with the place of both declarations). A path cannot start with /_luxel, with a variant id (/dom/… is where id addresses live), or be /healthz or /favicon.ico. Two "}</Text>
+              <Text id="t-93" as="span">{"paths cannot differ only by case or by a trailing slash, because neither spelling is a valid path."}</Text>
+            </Stack>
+            <Text id="t-94" as="li">{"/ is the view that declares the path /. If none does, / redirects to home, which must be an address of the table. home is optional when a view declares /."}</Text>
+          </Stack>
+          <Text id="t-95" as="p">{"How the host reads a request's address:"}</Text>
           <Stack as="table" className="table">
             <Stack as="thead">
               <Stack as="tr">
-                <Text id="t-95" as="th">{"The request's path"}</Text>
-                <Text id="t-96" as="th">{"Answer"}</Text>
+                <Text id="t-96" as="th">{"The request's path"}</Text>
+                <Text id="t-97" as="th">{"Answer"}</Text>
               </Stack>
             </Stack>
             <Stack as="tbody">
               <Stack as="tr">
-                <Text id="t-97" as="td">{"Exactly an address of the table"}</Text>
-                <Text id="t-98" as="td">{"The page (after sign-in and the view's load policy, as always)"}</Text>
+                <Text id="t-98" as="td">{"Exactly an address of the table"}</Text>
+                <Text id="t-99" as="td">{"The page (after sign-in and the view's load policy, as always)"}</Text>
               </Stack>
               <Stack as="tr">
-                <Text id="t-99" as="td">{"The id address of a view that has a path"}</Text>
-                <Text id="t-100" as="td">{"302 to the path"}</Text>
+                <Text id="t-100" as="td">{"The id address of a view that has a path"}</Text>
+                <Text id="t-101" as="td">{"302 to the path"}</Text>
               </Stack>
               <Stack as="tr">
-                <Text id="t-101" as="td">{"An address of the table followed by one /"}</Text>
-                <Text id="t-102" as="td">{"308 to the address"}</Text>
+                <Text id="t-102" as="td">{"An address of the table followed by one /"}</Text>
+                <Text id="t-103" as="td">{"308 to the address"}</Text>
               </Stack>
               <Stack as="tr">
-                <Text id="t-103" as="td">{"Anything else: another case, %2F, .., //, .html, a prefix of a path"}</Text>
-                <Text id="t-104" as="td">{"404"}</Text>
+                <Text id="t-104" as="td">{"Anything else: another case, %2F, .., //, .html, a prefix of a path"}</Text>
+                <Text id="t-105" as="td">{"404"}</Text>
               </Stack>
             </Stack>
           </Stack>
           <Stack as="p">
-            <Text id="t-105" as="span">{"Nothing is decoded, lowercased or collapsed before the comparison, so a page is never reachable under a second spelling. A redirect's Location is always an address of the table; no part of the request is copied into it. The query string is "}</Text>
-            <Text id="t-106" as="span">{"not part of the path: a page ignores it."}</Text>
+            <Text id="t-106" as="span">{"Nothing is decoded, lowercased or collapsed before the comparison, so a page is never reachable under a second spelling. A redirect's Location is always an address of the table; no part of the request is copied into it. The query string is "}</Text>
+            <Text id="t-107" as="span">{"not part of the path: a page ignores it."}</Text>
           </Stack>
-          <Text id="t-107" as="p">{"luxel build writes the declared paths to luxel.config.json (routes). luxel check and luxel-host compute the same table from it with the same code, so a build whose routes were edited afterwards is refused by both."}</Text>
+          <Text id="t-108" as="p">{"luxel build writes the declared paths to luxel.config.json (routes). luxel check and luxel-host compute the same table from it with the same code, so a build whose routes were edited afterwards is refused by both."}</Text>
           <Stack as="p">
-            <Text id="t-108" as="span">{"The table is fixed at build, whatever machine builds it: luxel.config.ts, the contract and the views cannot read process.env, the clock or the network while they are evaluated (LUXEL-E054, LUXEL-E026, LUXEL-E052), because what they declare "}</Text>
-            <Text id="t-109" as="span">{"is compiled into public files. A path is a literal you write, and it is public: never put anything secret in one."}</Text>
+            <Text id="t-109" as="span">{"The table is fixed at build, whatever machine builds it: luxel.config.ts, the contract and the views cannot read process.env, the clock or the network while they are evaluated (LUXEL-E054, LUXEL-E026, LUXEL-E052), because what they declare "}</Text>
+            <Text id="t-110" as="span">{"is compiled into public files. A path is a literal you write, and it is public: never put anything secret in one."}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-110" as="span">{"There is no luxel export yet. If you save a site's static pages as files (‹address>/index.html), give a path to every view that is linked: a link to a view with a path is an absolute address and works from /x and from /x/, while a link "}</Text>
-            <Text id="t-111" as="span">{"between two views without a path is relative to the id address and breaks when a static host adds the trailing slash."}</Text>
+            <Text id="t-111" as="span">{"There is no luxel export yet. If you save a site's static pages as files (‹address>/index.html), give a path to every view that is linked: a link to a view with a path is an absolute address and works from /x and from /x/, while a link "}</Text>
+            <Text id="t-112" as="span">{"between two views without a path is relative to the id address and breaks when a static host adds the trailing slash."}</Text>
           </Stack>
-          <Text id="t-112" as="h2" className="h2">{"The contract"}</Text>
-          <Text id="t-113" as="p">{"server/contract.ts is the one place where the server's side of each view is declared:"}</Text>
+          <Text id="t-113" as="h2" className="h2">{"The contract"}</Text>
+          <Text id="t-114" as="p">{"server/contract.ts is the one place where the server's side of each view is declared:"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-114" as="li">{"state: a tree of paths with typed leaves (text(), money(), collection(…)…);"}</Text>
-            <Text id="t-115" as="li">{"events: every event the view can send, each with its authorization policy;"}</Text>
-            <Text id="t-116" as="li">{"messages: the templates the server sends as compiled references, with {0}…{9}."}</Text>
+            <Text id="t-115" as="li">{"state: a tree of paths with typed leaves (text(), money(), collection(…)…);"}</Text>
+            <Text id="t-116" as="li">{"events: every event the view can send, each with its authorization policy;"}</Text>
+            <Text id="t-117" as="li">{"messages: the templates the server sends as compiled references, with {0}…{9}."}</Text>
           </Stack>
-          <Text id="t-117" as="p">{"The compiler checks every bind and every event of your views against it, and generates the handler types from it. Only the message templates are public text; paths and event handlers stay on the server."}</Text>
+          <Text id="t-118" as="p">{"The compiler checks every bind and every event of your views against it, and generates the handler types from it. Only the message templates are public text; paths and event handlers stay on the server."}</Text>
         </Stack>
         <Stack as="div" className="block">
-          <Text id="t-118" as="h2" className="h2">{"Where to go next"}</Text>
+          <Text id="t-119" as="h2" className="h2">{"Where to go next"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-119" as="li">{"Views for writing TSX views."}</Text>
-            <Text id="t-120" as="li">{"Server for the handler side."}</Text>
-            <Text id="t-121" as="li">{"Security for the model behind the gateway."}</Text>
+            <Text id="t-120" as="li">{"Views for writing TSX views."}</Text>
+            <Text id="t-121" as="li">{"Server for the handler side."}</Text>
+            <Text id="t-122" as="li">{"Security for the model behind the gateway."}</Text>
           </Stack>
         </Stack>
 

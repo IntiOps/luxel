@@ -23,6 +23,7 @@ export default defineContract({
   },
   contacts: {
     // Each user's own contacts: the lock scope of the view's writes (P4, ADR-068).
+    subject: 'none', // Contact creation and scoped row removal are independent of selection.
     lockScope: 'user',
     // Who may load the view (deny by default, like events).
     load: allow(USER),
@@ -34,11 +35,11 @@ export default defineContract({
       },
     },
     events: {
-      'contact.add': allow(USER),
+      'contact.add': allow(USER, { target: 'own' }),
       // A page key ("p2") names no record: LOCAL. A contact id is checked against the session's
       // own contacts by the scope function in server/bindings.mjs (object authorization).
       'contacts.page': allow(USER, { effect: 'read', refs: { param: LOCAL } }),
-      'contact.remove': allow(USER, { refs: { param: 'contact' } }),
+      'contact.remove': allow(USER, { target: 'own', refs: { param: 'contact' } }),
       'session.logout': allow(USER, { effect: 'read' }),
     },
     messages: {

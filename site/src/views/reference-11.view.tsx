@@ -29,180 +29,184 @@ export default function Reference11() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"securityHeaders"}</Text>
-              <Text id="t-6" as="td">{"function"}</Text>
+              <Text id="t-5" as="td">{"OpenOptions"}</Text>
+              <Text id="t-6" as="td">{"interface"}</Text>
               <Stack as="td">
-                <Text id="t-7" as="span">{"Full set, for documents (pages) and static files. CLAUDE.md decision 13, as amended by decision 15: script-src lists only the hashes of the runtime modules (and the import map) the page may run; style-src adds the hash of the page's inline "}</Text>
-                <Text id="t-8" as="span">{"per-view CSS when there is one. Trusted Types are required and no policy may be created. Everything else is closed. /"}</Text>
+                <Text id="t-7" as="span">{"Sprint 13.5 (S1 review S1k, ADR-065 §16): id, the id the new session must have, chosen by the caller before the call, so that an open whose answer is lost (the store recorded it, then the call failed) can still be closed. A store must use "}</Text>
+                <Text id="t-8" as="span">{"it as given (a valid session id) or refuse. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-9" as="td">{"sendDynamic"}</Text>
+              <Text id="t-9" as="td">{"ownedFiles"}</Text>
               <Text id="t-10" as="td">{"function"}</Text>
-              <Text id="t-11" as="td">{"Any per-request body (JSON, filled pages): no-store by default, compressed with the rule above. */"}</Text>
+              <Text id="t-11" as="td">{"Every file in the outputs the compiler owns, as outDir-relative POSIX paths. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-12" as="td">{"sendJson"}</Text>
+              <Text id="t-12" as="td">{"pageShape"}</Text>
               <Text id="t-13" as="td">{"function"}</Text>
               <Text id="t-14" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-15" as="td">{"servedHashes"}</Text>
-              <Text id="t-16" as="td">{"function"}</Text>
+              <Text id="t-15" as="td">{"PageShape"}</Text>
+              <Text id="t-16" as="td">{"interface"}</Text>
               <Stack as="td">
-                <Text id="t-17" as="span">{"Sprint 11 (ADR-048): the sha256 of every byte the host serves as a public file: runtime modules, assets (templates, slot maps, stylesheets), manifests as served, and the static pages (static:‹variant>/‹view>). Filled private pages are not "}</Text>
-                <Text id="t-18" as="span">{"artifacts (their template is). /"}</Text>
+                <Text id="t-17" as="span">{"Sprint 8 (early send, ADR-033): what of a filled page does not depend on the data, computed once per view and variant. early is the page up to its content (head, critical CSS, the empty context element); pieces are the page's static parts "}</Text>
+                <Text id="t-18" as="span">{"around each view's fill; sent is how much of the first view's fill already left with early; errorTail closes what is open at the cut and writes the view's compiled, generic error state (its \"unexpected\" message, in the view's error class) "}</Text>
+                <Text id="t-19" as="span">{"instead of the rest: no detail, no resume block, no runtime. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-19" as="td">{"SESSION_CLOSE_ATTEMPTS"}</Text>
-              <Text id="t-20" as="td">{"const"}</Text>
-              <Text id="t-21" as="td">{"How often the store is asked to close an existing session before the request fails closed (ADR-065 §13). */"}</Text>
+              <Text id="t-20" as="td">{"parseAllowedHosts"}</Text>
+              <Text id="t-21" as="td">{"function"}</Text>
+              <Text id="t-22" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-22" as="td">{"SESSION_COOKIE"}</Text>
-              <Text id="t-23" as="td">{"const"}</Text>
-              <Text id="t-24" as="td">{"__Host-: Secure, Path=/, no Domain — the browser enforces all three. */"}</Text>
+              <Text id="t-23" as="td">{"ParsedJwt"}</Text>
+              <Text id="t-24" as="td">{"interface"}</Text>
+              <Text id="t-25" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-25" as="td">{"sessionBinding"}</Text>
-              <Text id="t-26" as="td">{"function"}</Text>
-              <Text id="t-27" as="td">{"Binds a token to a session without putting the session id in it. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-28" as="td">{"SessionDelegate"}</Text>
-              <Text id="t-29" as="td">{"interface"}</Text>
+              <Text id="t-26" as="td">{"parseIdentityConfig"}</Text>
+              <Text id="t-27" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-30" as="span">{"What the app's backend implements. Every call names the session by hashSessionId(id): the backend never sees the id (nor the cookie), and luxel-host keeps nothing. The backend decides whether a session is valid (its own expiry, revocation, "}</Text>
-                <Text id="t-31" as="span">{"the user still active…) and may keep its own credentials for it (the pilot application: the JWT FastAPI issued, which never leaves the server). validate returns the principal as open received it, every field included (Sprint 13.5: under "}</Text>
-                <Text id="t-32" as="span">{"identity.mode: \"gateway-jwt\" the principal carries identityKey, which binds the session). /"}</Text>
+                <Text id="t-28" as="span">{"Reads identity from the host config. Throws an Error that names the field and the rule, never a value (so a start-up refusal prints nothing of the configuration). S1t (ADR-065 §24, class C): the rules are checkIdentityConfig of "}</Text>
+                <Text id="t-29" as="span">{"@luxel-framework/check, the very ones luxel build runs on the copy it writes into luxel.config.json: what this refuses at start, the build refused before anything was written. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-33" as="td">{"SessionLifetimes"}</Text>
-              <Text id="t-34" as="td">{"interface"}</Text>
-              <Text id="t-35" as="td">{"—"}</Text>
+              <Text id="t-30" as="td">{"parseJwt"}</Text>
+              <Text id="t-31" as="td">{"function"}</Text>
+              <Text id="t-32" as="td">{"The token's parts, or null when it is not a well-formed JWS compact serialization. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-36" as="td">{"SessionPrincipal"}</Text>
-              <Text id="t-37" as="td">{"interface"}</Text>
-              <Text id="t-38" as="td">{"—"}</Text>
+              <Text id="t-33" as="td">{"parseProvenanceKeys"}</Text>
+              <Text id="t-34" as="td">{"function"}</Text>
+              <Text id="t-35" as="td">{"LUXEL_PROVENANCE_KEYS: \"kid:‹base64url public key>[,…]\" (32-byte ed25519 public keys). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-39" as="td">{"sessionRecord"}</Text>
+              <Text id="t-36" as="td">{"parseSigningKey"}</Text>
+              <Text id="t-37" as="td">{"function"}</Text>
+              <Text id="t-38" as="td">{"LUXEL_SIGNING_KEY: \"kid:‹base64url 32-byte ed25519 seed>\" (kept out of the repository). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-39" as="td">{"parseTrustedProxies"}</Text>
               <Text id="t-40" as="td">{"function"}</Text>
-              <Text id="t-41" as="td">{"The record a store returns for an id and what it keeps about it. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-42" as="td">{"SessionRecord"}</Text>
-              <Text id="t-43" as="td">{"interface"}</Text>
-              <Text id="t-44" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-45" as="td">{"SessionResolver"}</Text>
-              <Text id="t-46" as="td">{"type"}</Text>
               <Stack as="td">
-                <Text id="t-47" as="span">{"Resolves the Cookie header to a live session (anonymous or authenticated), or null. Sprint 8: it may answer with a promise (sessions in PostgreSQL, for several nodes; ADR-035). Sprint 13.5: the request is passed too (luxel-host under "}</Text>
-                <Text id="t-48" as="span">{"identity.mode: \"gateway-jwt\" answers the session its identity gate resolved for that request; ADR-065). A resolver that needs only the cookie ignores it. /"}</Text>
+                <Text id="t-41" as="span">{"Sprint 12.6 (E1): the hops LUXEL_TRUST_PROXY lists, addresses or CIDRs separated by commas. Unset, empty or 0 trusts nothing. Mapped addresses and subnets count as IPv4. Zone identifiers are refused. There is no \"trust all\": 1, a CIDR wider "}</Text>
+                <Text id="t-42" as="span">{"than /8 (IPv4) or /16 (IPv6), an IPv6 subnet covering the mapped range, and a list whose entries of one family together cover more addresses than four of the widest entries would (a /6 for IPv4, a /14 for IPv6; overlaps counted once), so "}</Text>
+                <Text id="t-43" as="span">{"that no list adds up to everything, are errors, as is anything that is not an address or a CIDR. Throws, without the value in the message. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-49" as="td">{"SessionRevokedError"}</Text>
-              <Text id="t-50" as="td">{"class"}</Text>
-              <Text id="t-51" as="td">{"S1l (ADR-065 §17): the user was revoked between the read of the revocation counter and the open: nothing opened. */"}</Text>
+              <Text id="t-44" as="td">{"parseViewKeys"}</Text>
+              <Text id="t-45" as="td">{"function"}</Text>
+              <Text id="t-46" as="td">{"Parses LUXEL_VIEW_KEYS: \"kid:base64secret[,kid:base64secret...]\"; the first one signs. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-52" as="td">{"sessionSetCookie"}</Text>
-              <Text id="t-53" as="td">{"function"}</Text>
-              <Text id="t-54" as="td">{"—"}</Text>
+              <Text id="t-47" as="td">{"productionProblems"}</Text>
+              <Text id="t-48" as="td">{"function"}</Text>
+              <Text id="t-49" as="td">{"Everything that keeps a host from starting in production, without any value in the text. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-55" as="td">{"SessionStarter"}</Text>
-              <Text id="t-56" as="td">{"type"}</Text>
-              <Text id="t-57" as="td">{"options.id (S1k, ADR-065 §16): the id the new session must have (luxel-host's starter honours it). options.pendingUntil (ADR-065 §24, M-OPEN): the session is opened provisional, ending by itself at that time. /"}</Text>
+              <Text id="t-50" as="td">{"ProductionRefusal"}</Text>
+              <Text id="t-51" as="td">{"interface"}</Text>
+              <Text id="t-52" as="td">{"A problem of the environment: its coded refusal and its productionProblems text. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-58" as="td">{"SessionStore"}</Text>
-              <Text id="t-59" as="td">{"interface"}</Text>
-              <Text id="t-60" as="td">{"—"}</Text>
+              <Text id="t-53" as="td">{"productionRefusals"}</Text>
+              <Text id="t-54" as="td">{"function"}</Text>
+              <Text id="t-55" as="td">{"The same problems as coded refusals (B1): what a refused start prints. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-61" as="td">{"sha256"}</Text>
-              <Text id="t-62" as="td">{"const"}</Text>
-              <Text id="t-63" as="td">{"—"}</Text>
+              <Text id="t-56" as="td">{"protect"}</Text>
+              <Text id="t-57" as="td">{"function"}</Text>
+              <Text id="t-58" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-64" as="td">{"SIGNATURE_FILE"}</Text>
-              <Text id="t-65" as="td">{"const"}</Text>
-              <Text id="t-66" as="td">{"—"}</Text>
+              <Text id="t-59" as="td">{"protectCookies"}</Text>
+              <Text id="t-60" as="td">{"function"}</Text>
+              <Text id="t-61" as="td">{"Every cookie value (any name) and its store key. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-67" as="td">{"signProvenance"}</Text>
-              <Text id="t-68" as="td">{"function"}</Text>
-              <Text id="t-69" as="td">{"—"}</Text>
+              <Text id="t-62" as="td">{"protectIncoming"}</Text>
+              <Text id="t-63" as="td">{"function"}</Text>
+              <Text id="t-64" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-70" as="td">{"startHost"}</Text>
-              <Text id="t-71" as="td">{"function"}</Text>
-              <Text id="t-72" as="td">{"listenHost: the address to listen on (default: every interface, as a server behind a proxy needs). Sprint 11: luxel dev passes 127.0.0.1 (a development host is never reachable from the network). /"}</Text>
+              <Text id="t-65" as="td">{"protectSession"}</Text>
+              <Text id="t-66" as="td">{"function"}</Text>
+              <Text id="t-67" as="td">{"A session id, whatever its length, and its store key. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-73" as="td">{"STATIC_SESSION"}</Text>
-              <Text id="t-74" as="td">{"const"}</Text>
-              <Text id="t-75" as="td">{"Sprint 10 (ADR-046): what a static view's load and handlers see when the request has no session. No id, no user, no CSRF token: nothing to fix, steal or store. /"}</Text>
+              <Text id="t-68" as="td">{"Provenance"}</Text>
+              <Text id="t-69" as="td">{"interface"}</Text>
+              <Text id="t-70" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-76" as="td">{"StoredSurface"}</Text>
-              <Text id="t-77" as="td">{"interface"}</Text>
-              <Text id="t-78" as="td">{"A dynamic surface as one node projected it (luxel check passed there), for the other nodes. */"}</Text>
+              <Text id="t-71" as="td">{"PROVENANCE_FILE"}</Text>
+              <Text id="t-72" as="td">{"const"}</Text>
+              <Text id="t-73" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-79" as="td">{"storeSessions"}</Text>
-              <Text id="t-80" as="td">{"function"}</Text>
-              <Text id="t-81" as="td">{"resolveSession / startSession / login / logout over a SessionStore, with the __Host- cookie. */"}</Text>
+              <Text id="t-74" as="td">{"PROVENANCE_LEVEL_LABELS"}</Text>
+              <Text id="t-75" as="td">{"const"}</Text>
+              <Text id="t-76" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-82" as="td">{"StoreSessions"}</Text>
-              <Text id="t-83" as="td">{"interface"}</Text>
-              <Text id="t-84" as="td">{"—"}</Text>
+              <Text id="t-77" as="td">{"ProvenanceKey"}</Text>
+              <Text id="t-78" as="td">{"interface"}</Text>
+              <Text id="t-79" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-85" as="td">{"stringLeaves"}</Text>
-              <Text id="t-86" as="td">{"function"}</Text>
-              <Text id="t-87" as="td">{"Every string a value holds (itself, the items of a list, the values of an object), a few levels deep. */"}</Text>
+              <Text id="t-80" as="td">{"provenanceLevel"}</Text>
+              <Text id="t-81" as="td">{"function"}</Text>
+              <Text id="t-82" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-88" as="td">{"SurfaceStore"}</Text>
-              <Text id="t-89" as="td">{"interface"}</Text>
-              <Text id="t-90" as="td">{"—"}</Text>
+              <Text id="t-83" as="td">{"ProvenanceLevel"}</Text>
+              <Text id="t-84" as="td">{"type"}</Text>
+              <Text id="t-85" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-91" as="td">{"TextNormalization"}</Text>
-              <Text id="t-92" as="td">{"type"}</Text>
+              <Text id="t-86" as="td">{"RateLimiter"}</Text>
+              <Text id="t-87" as="td">{"interface"}</Text>
               <Stack as="td">
-                <Text id="t-93" as="span">{"Sprint 12 (red team RT-13): text normalization of an input. Zero-width characters (U+200B–U+200D, U+2060, U+FEFF) and control characters other than tab and line breaks are removed, then the text is put in Unicode normal form NFC or NFKC "}</Text>
-                <Text id="t-94" as="span">{"(NFKC also folds look-alike compatibility forms such as full-width letters). Applied by the gateway before the sign-in limits and before any adapter. /"}</Text>
+                <Text id="t-88" as="span">{"Sprint 9 (ADR-040): the rate-limit contract. shared is true when every node takes from the same buckets (the limit is global, not per node); @luxel-framework/postgres has one. Keys never carry a secret (the gateway passes a hash of the "}</Text>
+                <Text id="t-89" as="span">{"session). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-95" as="td">{"tokenHash"}</Text>
-              <Text id="t-96" as="td">{"const"}</Text>
-              <Text id="t-97" as="td">{"The key of a token in the verification cache (the token itself is never kept). */"}</Text>
+              <Text id="t-90" as="td">{"RateLimitOptions"}</Text>
+              <Text id="t-91" as="td">{"interface"}</Text>
+              <Text id="t-92" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-98" as="td">{"untrustedIdentityHeaders"}</Text>
-              <Text id="t-99" as="td">{"function"}</Text>
-              <Text id="t-100" as="td">{"The families of untrusted identity headers in the request (the other token headers included). */"}</Text>
+              <Text id="t-93" as="td">{"RateLimitResult"}</Text>
+              <Text id="t-94" as="td">{"type"}</Text>
+              <Text id="t-95" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-101" as="td">{"verifyFormToken"}</Text>
-              <Text id="t-102" as="td">{"function"}</Text>
-              <Text id="t-103" as="td">{"—"}</Text>
+              <Text id="t-96" as="td">{"readBody"}</Text>
+              <Text id="t-97" as="td">{"function"}</Text>
+              <Text id="t-98" as="td">{"Reads at most limit bytes; never buffers more than that. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-104" as="td">{"VerifyResult"}</Text>
-              <Text id="t-105" as="td">{"type"}</Text>
-              <Text id="t-106" as="td">{"—"}</Text>
+              <Text id="t-99" as="td">{"readHostConfig"}</Text>
+              <Text id="t-100" as="td">{"function"}</Text>
+              <Text id="t-101" as="td">{"Throws on anything unexpected: a host that cannot validate its app must not start. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-102" as="td">{"readIdentityToken"}</Text>
+              <Text id="t-103" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-104" as="span">{"The token in the configured header: absent (no header), or present. A present header that does not hold one well-formed token (another scheme, two values joined, empty, the field sent twice) gives token: null, which is refused like an "}</Text>
+                <Text id="t-105" as="span">{"invalid token: a gateway that sends the header always sends one token in it. Node keeps only the first of two Authorization fields, so the raw fields are counted. /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-106" as="td">{"readSessionCookie"}</Text>
+              <Text id="t-107" as="td">{"function"}</Text>
+              <Text id="t-108" as="td">{"The session id the Cookie header names, or null (only a well-formed id is returned). */"}</Text>
             </Stack>
           </Stack>
         </Stack>

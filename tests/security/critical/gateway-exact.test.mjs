@@ -438,7 +438,8 @@ test('static form: adapter refusals keep their status and version; a write carri
   assert.deepEqual(calls[0].event, { event: 'session.note', eventId: EID, stateVersion: 0, payload: { username: 'a', password: 'b' } });
   await staticSend(o, { body: [PROTOCOL_VERSION, 'login', 2, 0, ['a', 'b'], 'row-1'] });
   assert.deepEqual(calls[1].event, { event: 'session.pick', stateVersion: 0, payload: { username: 'a', password: 'b' }, param: 'row-1' });
-  assert.equal(calls[1].session, STATIC_SESSION);
+  // 2026-12-08 RT3B-1-R2: adapters get a copy
+  assert.deepEqual(calls[1].session, STATIC_SESSION);
 });
 
 test('what an adapter or a configuration gets wrong is a 500, logged as a failure with what went wrong', async () => {

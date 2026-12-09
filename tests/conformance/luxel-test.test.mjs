@@ -35,14 +35,14 @@ import login from './login.screen.js';
 const s = screen({ state: { current: text(), plans: options({ max: 4 }) }, messages: { chosen: 'Plan chosen: {0}.' } });
 let changes = 0;
 
-export default s.define({
+export default s.define({ subject: 'none',
   route: { loginView: login },
   lockScope: 'view',
   load: s.load(allow(['user']), async (ctx) =>
     ctx.snapshot(1 + changes, { current: 'No plan.', plans: [{ key: 'basic', label: 'Basic' }, { key: 'pro', label: 'Pro' }] }),
   ),
   events: {
-    choose: s.event({ policy: allow(['user']), inputs: { plan: choice('local', { required: true }) } }, async ({ plan }, ctx) => {
+    choose: s.event({ target: 'own', policy: allow(['user']), inputs: { plan: choice('local', { required: true }) } }, async ({ plan }, ctx) => {
       changes += 1;
       return ctx.update({ current: plan }).success(ctx.message.chosen(plan)).version(1 + changes);
     }),

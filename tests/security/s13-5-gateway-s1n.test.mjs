@@ -5,7 +5,7 @@
 //      supplies: Set-Cookie, Location, a custom header.
 import assert from 'node:assert/strict';
 import { createServer, request } from 'node:http';
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 import { createGateway } from '../../packages/gateway/dist/src/gateway.js';
 import { createDelegatedSessionStore, createMemorySessionStore, newSessionId } from '../../packages/gateway/dist/src/session-store.js';
 import { createRateLimiter, sendDynamic, withLogSecrets } from '../../packages/gateway/dist/src/support.js';
@@ -284,18 +284,7 @@ const gateway = createGateway({
   logger: () => {},
   now: () => T0,
 });
-let server;
-let origin;
-before(async () => {
-  server = createServer((req, res) => withLogSecrets([TOKEN], () => (gateway.handle(req, res) ? undefined : res.writeHead(599).end())));
-  await new Promise((done) => server.listen(0, '127.0.0.1', done));
-  origin = `http://127.0.0.1:${server.address().port}`;
-});
-after(() => {
-  server.closeAllConnections();
-  server.close();
-});
-function post(body) {
+function post(origin, body) {
   const avt = mintViewToken(keys, { viewId: 'acct', buildId: 'build-acct', sessionBinding: sessionBinding(ALICE.id), issuedAt: T0, expiresAt: T0 + 900_000 });
   const url = new URL(`${origin}/_luxel/event`);
   return new Promise((resolve, reject) => {
@@ -312,14 +301,24 @@ function post(body) {
   });
 }
 
-test('S1n blocker 2 (gateway): a hand-written adapter setting a cookie with the token gets a 500 and the cookie is not sent; control: a clean cookie is set', async () => {
+test('S1n blocker 2 (gateway): a hand-written adapter setting a cookie with the token gets a 500 and the cookie is not sent; control: a clean cookie is set', async (t) => {
+  const server = createServer((req, res) => withLogSecrets([TOKEN], () => (gateway.handle(req, res) ? undefined : res.writeHead(599).end())));
+  t.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  await new Promise((done, fail) => {
+    server.once('error', fail);
+    server.listen(0, '127.0.0.1', done);
+  });
+  const origin = `http://127.0.0.1:${server.address().port}`;
   cookies = [`leak=${TOKEN}; Path=/; HttpOnly`];
-  const leaked = await post([PROTOCOL_VERSION, 'acct', 0, EID, 3, ['10']]);
+  const leaked = await post(origin, [PROTOCOL_VERSION, 'acct', 0, EID, 3, ['10']]);
   assert.equal(leaked.status, 500, leaked.text);
   const all = `${JSON.stringify(leaked.headers)}\n${leaked.text}`;
   for (const part of [TOKEN, ...TOKEN.split('.')]) assert.ok(!all.includes(part), 'the credential left');
   cookies = ['pref=dark; Path=/; HttpOnly'];
-  const control = await post([PROTOCOL_VERSION, 'acct', 0, 'UYxlmyqh64e3Hycwz5NSjC', 3, ['10']]);
+  const control = await post(origin, [PROTOCOL_VERSION, 'acct', 0, 'UYxlmyqh64e3Hycwz5NSjC', 3, ['10']]);
   assert.equal(control.status, 200, control.text);
   assert.deepEqual(control.headers['set-cookie'], ['pref=dark; Path=/; HttpOnly'], 'control: set');
 });

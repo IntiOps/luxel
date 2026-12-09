@@ -120,16 +120,18 @@ defineLoad, defineEvent and the handler context.
 | `BoundStep` | type | One step of an answer, as far as a collection's size goes. */ |
 | `Change` | type | What a handler returns, recorded by path (serializable: stored for replays). */ |
 | `Changes` | interface | — |
+| `checksSubjectWrites` | function | Verifies that the factory built this adapter to enforce the base contract's checked writes. */ |
 | `CollectionAnswerError` | class | Sprint 12.3 (C14): an answer whose item operations disagree with the view's state after the event. The message names the collection and how many keys disagree, never a key or its data. / |
 | `CollectionBoundError` | class | Sprint 12.3 (C14): a collection with more items than its zone declares (the manifest's `maxItems`). The request is refused whole (a server error, never a shortened list: which rows to drop is a decision about data); luxel-host logs the message, which names the collection, the count, the bound and the fix. `path` is the state path, where the adapter knows it. / |
 | `CollectionLeaf` | interface | — |
 | `countsInsertsItself` | const | Whether `adapter` was built by `createAdapterFactory` (and so counts inserts inside its transaction). */ |
 | `createAdapterFactory` | function | The adapters of the defined views, and `surface()`: the adapter of a dynamic surface (ADR-017) bound to a contract view. A surface runs that view's handlers and store scope with its own zone bindings and manifest, so the framework's guarantees are the same for a compiled view and for a UI an agent generated. Sprint 7: `alias()`: a compiled view bound to another contract view (the same view in another language). / |
-| `createMemoryEventStore` | function | An in-memory EventStore with the same contract, for unit tests only (decision 12). */ |
+| `createMemoryEventStore` | function | An in-memory EventStore for unit tests (decision 12). `snapshot` captures the app's mutable state and returns a function that restores it before a failed write releases the queue. Without it the store cannot declare rollback for a view with writes with and without `lock`. / |
 | `createViewAdapters` | function | — |
 | `DateLeaf` | interface | Sprint 7: an ISO 8601 date (yyyy-mm-dd), formatted by the host. */ |
 | `defineEvent` | function | — |
 | `defineLoad` | function | — |
+| `defineSubject` | function | Server-only resolver for a .view.tsx contract's declared subject kind. */ |
 | `Definition` | type | — |
 | `EventContext` | interface | — |
 | `EventDefinition` | interface | — |
@@ -137,43 +139,50 @@ defineLoad, defineEvent and the handler context.
 | `eventRef` | const | — |
 | `EventRef` | interface | An event of view V, as the generated `events` object exposes it. */ |
 | `EventSpec` | interface | — |
-| `EventStore` | interface | The app's persistence of events (Sprint 7 contract): read runs `work` on a connection, without a transaction: a load reads its state and version in ONE statement (ctx.snapshot), so they come from one snapshot. `{ snapshot: true }` asks for a REPEATABLE READ transaction instead, for a load that cannot be one statement; write in ONE transaction: claims (user, eventId) with `requestHash` (a claimed key returns its stored result, or `mismatch` for another request); runs `work` (which locks, compares versions, and runs the handler); stores the result with the key; commits. Claimed keys may expire (the store decides when; a replay after that runs again). / |
-| `EventStoreCapabilityError` | class | P4 (ADR-068, fail closed), `code: 'LUXEL-S047'`: the event store cannot hold the lock scope a view declares; `capability` names what it lacks. / |
+| `EventStore` | interface | The app's persistence of events (Sprint 7 contract): read runs `work` on a connection, without a transaction: a load reads its state and version in ONE statement (ctx.snapshot), so they come from one snapshot. `{ snapshot: true }` asks for a REPEATABLE READ transaction instead, for a load that cannot be one statement; write in ONE transaction: claims (user, eventId) with `requestHash` (a claimed key returns its stored result, or `mismatch` for another request); runs `work` (which locks, compares versions, and runs the handler); stores the result with the key; commits. If `work` throws, rolls back its changes and the claim and propagates the error. Claimed keys may expire (the store decides when; a replay after that runs again). / |
+| `EventStoreCapabilityError` | class | P4 (ADR-068, fail closed): the event store lacks a capability required by a view's writes. */ |
 | `FieldType` | type | An item field's type: a text kind, a number, a row input's value, or the states of a status. */ |
 | `FieldValue` | type | What an item field takes. */ |
 | `FillValues` | type | Data only the page shows and nothing updates (Sprint 7): the options every row select lists. */ |
 | `Formatters` | interface | — |
 | `HandlerContext` | type | The handler's context: a ReadContext for a read, an EventContext for a write. */ |
 | `Inputs` | type | Inputs as a handler gets them: strings, and (Sprint 7) rows as keyed objects. */ |
+| `inputTextProblem` | function | A trailing '<' in event input could form markup when application code appends text. */ |
 | `intlFormatters` | function | Formatters for a language and currency (Intl, on the server). Money stays integer cents. */ |
+| `isResponseRefused` | function | — |
 | `keyedDelta` | function | The operations that turn the list `before` (keys, in order, as the page showed them at `seen`) into `now` (Sprint 9, ADR-043). Applied in order by the browser's collection module, they give exactly `now`: removals first, then each item of `now` in order is placed after its predecessor (inserted if new, moved if it was elsewhere, replaced if its version is above `seen`). / |
 | `KeyedOp` | type | — |
 | `Leaf` | type | — |
 | `LoadContext` | interface | — |
 | `LoadDefinition` | interface | — |
 | `LoadValues` | type | — |
+| `LOCK_SCOPES` | const | — |
 | `Locked` | type | What a lock reads: the current version, or (for "not-newer") the current version and `max`, the highest version ever issued (e.g. the shared sequence's last value): a version above it was never seen by anyone and is a conflict. / |
 | `LockFn` | type | The current version of what an event changes, read under lock in the event's transaction. */ |
-| `LOCK_SCOPES` | const | P4 (ADR-068): the lock scopes a view may declare. / |
-| `LockScopeError` | class | P4 (ADR-068, fail closed), `code: 'LUXEL-S048'`: a view has a write event and declares no valid `lockScope`. / |
-| `LockScopeKey` | type | The key the store's `lockScope` locks. / |
-| `LockScopeKind` | type | P4 (ADR-068): what a view's stateVersion represents: `'view'` (state its users share) or `'user'`. No default. / |
+| `LockScopeError` | class | P4 (ADR-068, fail closed): a view has a write event and declares no valid `lockScope` (the build refuses it first, LUXEL-E067). */ |
+| `LockScopeKey` | type | The scope a write is locked on: the key the store's `lockScope` locks. */ |
+| `LockScopeKind` | type | P4 (ADR-068): what a view's stateVersion represents, declared (`lockScope`) by every view with a write event: `'view'` (state its users share) or `'user'` (the signed-in user's, or the anonymous session's). No default. / |
 | `MessageRef` | interface | A compiled message of view V: its key and arguments (sent as [index, ...args] on the wire). */ |
 | `MoneyLeaf` | interface | — |
 | `NumberLeaf` | interface | Sprint 7: a raw finite number for a number slot. */ |
 | `NumbersLeaf` | interface | Sprint 7: a list of raw finite numbers for a number-list slot. */ |
+| `opaqueSessionId` | function | The stable identifier handlers see in every identity mode. An empty id still means no session. */ |
 | `OptionsLeaf` | interface | Sprint 7: the options of a select. */ |
+| `ownEventValue` | function | — |
 | `PendingKeys` | type | What an answer does to a collection it did not give whole: the keys it leaves inserted and removed. */ |
 | `PolicyContract` | interface | An event's authorization policy, as the compiler copies it from the contract (Sprint 7). */ |
 | `QuantityLeaf` | interface | Sprint 7: a number shown as text, formatted by the host. */ |
 | `ReadContext` | type | Sprint 11 (ADR-050): the context of a READ (`effect: 'read'`: a search, a page, a recalculation). No event id: a read has no effect to deduplicate. `tx` is the store's read-only connection (an EventStore that can, runs it in a READ ONLY transaction: a write fails and changes nothing). It can change what the page shows (`set`, `insert`…), never stored data. `luxel build` refuses a read handler that writes (LUXEL-E055). / |
 | `RejectCode` | type | Business refusals a handler may return; the protocol's other codes are the framework's. */ |
 | `Rejection` | interface | — |
+| `replaceServedText` | function | — |
 | `RequestIdentity` | interface | Sprint 13.5 (ADR-065): the verified token of the request (structural copy of @luxel-framework/gateway's type). */ |
 | `rowsHeld` | function | The rows an event carried, per collection zone: a `rows` input is named after its collection (the compiler's rule), so the compiled manifest alone says which collection an event holds whole. / |
 | `Scope` | interface | — |
 | `ScopeFn` | type | Object authorization (Sprint 7): for each resource kind the contract's `refs` name, the ids the session may use. Called with every id an event carries, inside its transaction (or connection, for a read); any id not returned refuses the event (VALIDATION with the generic message: the same answer for an id that does not exist and one of another scope). / |
 | `screenDefinitions` | function | Every definition of the app's screens: `{ <view id>: <the screen file's default export> }`. */ |
+| `screenEventHandler` | function | The original handler captured by a framework screen wrapper, for the host's surface proof. */ |
+| `screenServedMessage` | function | A stored message as it may be served (P0.3). Served text is never partially stripped: an argument that fails the input rule (markup, controls, length, or a trailing "<") becomes U+FFFD, and a composed text that fails the served-text rule (markup formed across the boundaries, or over the text limit) is replaced whole by U+FFFD. One `onTextReplaced` call per replaced string. A structural error (a missing or unused argument, an unknown message) is returned as it is, for the caller to refuse. / |
 | `ServerColumnContract` | interface | — |
 | `ServerFieldContract` | interface | — |
 | `ServerRowContract` | interface | — |
@@ -182,21 +191,26 @@ defineLoad, defineEvent and the handler context.
 | `Session` | interface | — |
 | `SignInPrincipal` | interface | Sprint 10: who signs in (the session store keeps it; the page never sees it). */ |
 | `Snapshot` | interface | A load's answer (Sprint 7): the state and the version it was read with, from one statement. */ |
+| `snapshotEventArray` | function | — |
+| `snapshotEventData` | function | Copy JSON-shaped data without invoking accessors, iterators, or serialization hooks. */ |
 | `stateWithinBounds` | function | THE rule (one place, every adapter): a state never leaves the server with a collection over its declared bound. The gateway calls it on every state it is about to send or fill a page with, whoever wrote the adapter (defineLoad, a screen, or a hand-written one in `bindings.views`). / |
 | `StaticLoadContext` | type | Sprint 11 (SEC-STATIC-REVIEW, ADR-049): the context of a STATIC view's load. It runs once, at start-up, and what it returns is shown to everyone: there is no session (no user, roles or scopes). Reading `ctx.session` throws; `luxel build` refuses a static load that reads it (LUXEL-E056). / |
 | `stepsOfOps` | function | The steps of an answer's ops (what the gateway is about to encode), for `stepsWithinBounds`. */ |
 | `stepsWithinBounds` | function | The same rule for an event's answer, step by step. Per collection, the keys the list holds as far as the server knows: all of them when the list is KNOWN, and then every insert and remove applies to that known list and the count is exact. A list is known when the answer gives it whole (`set`, `sync`), or when the event carried it (`held`: the rows of a row collection with inputs, sent by the browser as the event's rows input and already limited to maxItems by the decoder). For a list that is not known, only the inserted keys are counted (the least the page's list holds), and the function returns what the answer inserts into and removes from it: the caller settles those against the view's state after the event (`answerMatchesState`). / |
 | `StoredResult` | type | What is stored for a replay (JSON): the changes and the version, a refusal, or a conflict. */ |
+| `SubjectDefinition` | interface | — |
+| `SubjectResolver` | type | — |
 | `TextLeaf` | interface | — |
 | `ValueOf` | type | What a path takes. */ |
 | `VersionedItem` | interface | An item of a versioned collection: its key, the version of the row behind it, its fields. */ |
-| `VersionNotAdvancedError` | class | P4 (ADR-068 decisions 19, 23, fail closed), `code: 'LUXEL-S049'`: in a view with writes with and without `lock`, a write found the version not raised. / |
+| `VersionNotAdvancedError` | class | P4 (decisions 19, 23, fail closed): in a view with writes with and without `lock`, a write found the version not raised. */ |
 | `viewRef` | const | — |
 | `ViewRef` | interface | A view, as the generated `views` object exposes it. */ |
 | `ViewSpec` | interface | — |
 | `withoutEventId` | function | Sprint 12 (LUXEL-E055 at run time, ADR-050): a read has no event id. The build refuses a read handler whose own text reads it; code it calls (a helper, hand-written bindings) is caught here instead: reading `eventId` throws a clear error, while `'eventId' in x` stays false and spreads never see it. / |
 | `withRequestIdentity` | function | Sprint 13.5 (ADR-065): a session copy for a handler, with the request's identity when it has one (not enumerable). */ |
 | `WriteOutcome` | type | — |
+| `WriteTarget` | type | — |
 
 ## `@luxel-framework/gateway`
 
@@ -205,51 +219,62 @@ luxel-host, sessions, rate limits (what bindings use).
 | Export | Kind | Description |
 |---|---|---|
 | `ACCOUNT_DELAY_MAX_MS` | const | Sprint 11 (ADR-049): the longest an attempt waits for its account's next slot (accountLimit "delay"). */ |
-| `addLogIdentity` | function | ADR-065 §24 (class L): adds values that identify the current request's user or session (see `logIdentity`). Strings only, of 3 to 2048 characters; at most 256 a request. Outside a request's context it does nothing. / |
-| `addLogSecret` | function | S1o (ADR-065 §20): adds a credential to the current request's secrets, from the moment it is known to be one: luxel-host starts each request with none and the identity gate adds the token it VERIFIED for the request (and its segments of 16 characters or more). A value a client merely sent (an Authorization header that verified as nothing) is never treated as a credential, otherwise a client could name any text of a response (a CSP directive) and have it treated as its credential. Outside a request's context it does nothing. / |
-| `addressGroup` | function | Sprint 11 (red team RT-5): the key of an address for rate limits. An IPv6 client usually holds a whole /64, so its buckets are per /64; an IPv4-mapped IPv6 address is its IPv4 address. / |
+| `addCredential` | function | Register the whole credential and the segments that should also be screened on their own. */ |
+| `addressGroup` | function | Group IPv6 by /64 and IPv4 (including embedded addresses) by address. Malformed addresses share one key. / |
+| `addSessionCookieCredential` | function | Register the cookie before routing, including requests that never resolve a session. */ |
 | `API_HEADERS` | const | API response header policy (ADR-006): the same minimal set as the lab's baselines (examples/shared/server/api-headers.mjs). Documents keep securityHeaders(); JSON answers are never rendered, so they carry only nosniff, no-store and same-origin CORP (they hold user data). / |
+| `attempt` | function | `run()`, or (B1) the coded refusal of what it threw: `code` for anything but a HostStartError or a start code. */ |
 | `Bindings` | interface | — |
 | `BodyResult` | type | — |
+| `boundedWait` | const | Cover fix NB1: a wait a refusal may carry: an integer number of milliseconds from 0 to an hour. */ |
 | `BUILD_DIGEST` | const | — |
-| `buildApp` | function | Everything public, hashed and validated. Pure: reads files, starts nothing. */ |
+| `buildApp` | function | Build artifacts, hashed and validated. Pure: reads files, starts nothing. */ |
 | `buildDigest` | function | The build digest: sha256 of provenance.json (or of build.json for an unsigned build), hex. */ |
 | `BuiltApp` | interface | — |
 | `canonicalJson` | function | JSON with sorted keys and no spaces: the bytes that are hashed and signed. */ |
-| `checkBuildFiles` | function | Step 1, before anything of the build is loaded or run: the signature, then every build file (changed, missing or added). Returns the problems and, when the signature verifies, the provenance and the build digest. Never names a key or a file's content. / |
-| `checkDependencies` | function | The installed dependencies against the signed provenance: missing, changed or added files. */ |
-| `checkProvenance` | function | Both steps (luxel verify). */ |
+| `checkBuildFiles` | function | Signature and tree check, without any host start conditions. */ |
+| `checkDependencies` | function | Compare the installed subtree by location, including unlisted and duplicate packages. */ |
+| `checkGit` | function | Check physical entry names without following links or reading file contents. */ |
+| `checkProvenance` | function | Check the signed tree and a caller-provided list of served hashes. */ |
 | `checkServed` | function | Step 2, once the host has computed what it will serve: every URL and its bytes, exactly. */ |
 | `clearedSessionCookie` | const | — |
-| `clientAddress` | function | The address a rate limit keys on. Behind a proxy every request comes from the proxy, so for a peer that `LUXEL_TRUST_PROXY` lists (Sprint 12.6, E1) the host reads X-Forwarded-For from the right: entries that are listed hops too are skipped, and the first one that is not is the client. A malformed entry stops the walk at the last listed hop reached. Any other peer is its socket address, whatever its X-Forwarded-For says. / |
+| `clientAddress` | function | The address a rate limit keys on. For a peer listed in `LUXEL_TRUST_PROXY`, read X-Forwarded-For (or Forwarded when X-Forwarded-For is absent) from the right and stop at the first unlisted hop. A malformed entry uses the last trusted hop's separate unparseable bucket. Unlisted peers use their socket address. / |
+| `clientAddressGroup` | function | Rate-limit the resolved client, retaining the per-proxy key for malformed forwarding entries. */ |
 | `CompiledProjection` | interface | — |
 | `compileProjection` | function | Splits a template at its slots. Throws on anything a compiled template never contains. `options.routes` (Sprint 12.3, C5): the route table's paths a link of the template may name. / |
 | `COMPRESS_MIN_BYTES` | const | Dynamic JSON is compressed with the SAME rule as the lab's shared server (examples/shared/server/server.mjs, compressDynamic): only 200 responses of at least 1 KiB, Brotli quality 4 if accepted, else gzip level 6. Benchmark fairness. / |
 | `createDelegatedSessionStore` | function | — |
 | `createGateway` | function | — |
 | `createGatewayIdentity` | function | — |
-| `createJwksCache` | function | The provider's key set, fetched from one URL and kept for `maxAgeMs`. Keys rotate by `kid`: a token naming a `kid` the set does not hold refreshes it (at most once per `minRefreshMs`, so tokens with made-up `kid`s cannot make the host hammer the provider). Fail closed (the owner's rule, S1 review round 1): from the moment a fetch fails, every lookup answers `unavailable`, whatever set is held, until a fetch works again (retried at most once per `minRefreshMs`); the same with no set, or one older than `maxAgeMs`. / |
+| `createJwksCache` | function | The provider's key set, kept for `maxAgeMs`. Unknown kids can trigger a refresh of a healthy set once per `minRefreshMs`, preserving its expiry. After a failure, keys already held can still verify tokens until that expiry. A missing key is unavailable until a fetch succeeds again. / |
 | `createJwtVerifier` | function | — |
 | `createMemoryReplayGuard` | function | One process: a map of spent keys, swept as they expire, bounded (oldest out). */ |
 | `createMemoryRevocationList` | function | One process. `initial`: digests revoked before start-up (e.g. from LUXEL_REVOKED_BUILDS). */ |
 | `createMemorySessionStore` | function | One process. A restart ends every session; several nodes need a shared store (H-PROD-CONFIG). Development only (Sprint 12.3, D13): under `luxel dev` (LUXEL_DEV_SESSION_FILE with LUXEL_ENV=development; see dev-session-file.ts) a store created without `map` also keeps each session in a file: written when the session is opened, removed when it is signed out, revoked or expires, and looked at before every operation. So a session survives the new host process a server edit starts, and a sign-out in one process holds in the other. Outside development the variable makes the store refuse to be created. / |
 | `createRateLimiter` | function | In-memory token buckets, one per key (session or client address). One process. */ |
 | `CredentialAnswer` | type | M-CRED's three answers. */ |
+| `credentialShaped` | const | What may be a session id, a store key or a JWT segment of ANY request: a run of 43 or more base64url characters (the grammar of a bundled store's session id and of its store key, `[A-Za-z0-9_-]{43}`, whatever its letters: a random id can be all lowercase), or a run of 32 or more with 2 digits or 4 capitals. / |
 | `csrfFor` | const | The session's CSRF token: derived, so no store keeps it; changes with the id. */ |
 | `csrfMatches` | function | — |
 | `DEFAULT_JWT_ALGORITHMS` | const | — |
 | `DEFAULT_LIFETIMES` | const | — |
 | `DEFAULT_LIMITER_KEYS` | const | Sprint 13.5 (A8, review): the most buckets each of the gateway's default (memory) limiters keeps. A request without a session has a bucket per address group: past this, the least recently used goes. / |
 | `DEFAULT_MAX_EVENT_BYTES` | const | The largest event body read when `maxEventBytes` is not given (luxel-host gives none). / |
+| `DEFAULT_UNUSED_SESSION_MS` | const | Sprint 12.6, E6 (GAPS: the confirmed orphan session): how long after its delivery deadline (`pendingUntil`, gateway-jwt) the expiry sweep removes a session that was never read after its confirmation. luxel-host reads it once more after `confirm`, before the head of the response that delivers its cookie (the check after confirm): that read (or any later one) clears the mark, so only a session whose delivery never got that far is removed. / |
 | `defineIdentityPrincipal` | const | For a bindings module written in TypeScript: `export const identityPrincipal = defineIdentityPrincipal((claims) => …)`. */ |
 | `DelegatedSessionStoreOptions` | interface | — |
 | `dependencyHashes` | function | The closure of the production `dependencies` (and installed `optionalDependencies`) of the package.json nearest the build, resolved as Node resolves them (links followed), each package's files hashed. Keys do not depend on where node_modules is, so a build signed on one machine verifies on the one that runs it after `npm ci`. A required package that cannot be found is recorded as missing. / |
+| `deployedAtStart` | function | — |
+| `errorRef` | const | — |
 | `escapeText` | const | — |
+| `EVENT_REFRESH_ENVELOPE` | const | — |
+| `exitWithStartFailure` | function | Print only a refusal already formatted from framework codes and allowlisted fields. */ |
+| `failureFields` | function | What is logged of a failure: its own `code` (LUXEL-X000) or "uncoded", and a random reference; never its message. */ |
 | `fetchMetadataAllows` | function | Fetch Metadata (Sprint 7, SEC-S7), in addition to Origin and CSRF. When a browser sends these headers, an event must come from a same-origin script (`Sec-Fetch-Site: same-origin`, mode `cors` or `same-origin`, destination `empty`), and so must a state read. A request without them (a non-browser client, an old browser) is left to the Origin and CSRF checks. / |
 | `Fill` | type | What only the filled page shows (Sprint 7): the options every row select of a collection lists. */ |
 | `FillData` | type | Sprint 7: what only the filled page shows (e.g. the options every row select lists). */ |
 | `fillProjection` | function | Fills one view. Returns the view's HTML followed by its resume block. */ |
-| `fillStaticPages` | function | Sprint 10 (ADR-046): static views, filled once per slots variant with a state read without a session, a placeholder view token no gateway accepts and no CSRF token (the runtime then asks for a form token before each send). Sprint 11: exported, so `luxel sign` hashes the very pages the host will serve (ADR-048); a load that returns something else at start-up stops the host. / |
+| `fillStaticPages` | function | Sprint 10 (ADR-046): static views, filled once per slots variant with a state read without a session, a placeholder view token no gateway accepts and no CSRF token (the runtime then asks for a form token before each send). Sprint 11: exported, so `luxel sign --prepare` hashes the very pages the host will serve (ADR-048); a load that returns something else at start-up stops the host. / |
 | `FormTokenClaims` | interface | — |
 | `FormVerifyResult` | type | — |
 | `GatewayIdentity` | interface | — |
@@ -258,11 +283,12 @@ luxel-host, sessions, rate limits (what bindings use).
 | `GatewayOptions` | interface | — |
 | `GatewaySession` | interface | — |
 | `hashSessionId` | const | What a store keeps instead of the id (and the key of everything about it). */ |
-| `holdsRequestSecret` | function | S1l (ADR-065 §17): whether a response body holds one of the current request's credential values (the token, its Bearer form or a JWT segment). Every dynamic body luxel-host writes is checked before it is compressed or sent: a hit refuses the response (nothing of it is sent). A handler may put `session.identity.token` in its output; the token never reaches a page. / |
+| `holdsProtected` | function | Decision (a): whether serialized bytes hold a protected value of the current request (raw or JSON-escaped). */ |
+| `holdsRequestSecret` | function | S1l (ADR-065 §17): whether a response body holds the current request's credential. Every dynamic body luxel-host writes is checked before it is compressed or sent: a hit refuses the response. / |
 | `HostConfig` | interface | — |
 | `HostModule` | interface | A universal runtime module as the host serves it. */ |
 | `hostName` | function | The Host header's name without its port, lower-cased; '' when there is none or it is malformed. */ |
-| `HostStartError` | class | Sprint 9 (H-PROD-CONFIG, ADR-040): a host that cannot run safely refuses to start. The message names what is wrong and never a value (no secret, no URL, no key). / |
+| `HostStartError` | class | — |
 | `HostSurface` | interface | A dynamic surface (ADR-017): the bindings produce it per request; luxel check gates it. */ |
 | `HostVariant` | interface | — |
 | `HostView` | interface | — |
@@ -275,12 +301,15 @@ luxel-host, sessions, rate limits (what bindings use).
 | `IdentityOutcome` | type | — |
 | `IdentityPrincipalFn` | type | Exported by the app's bindings module as `identityPrincipal` (see `Bindings`): turns the verified claims into the session's principal (user id, roles, display name), or null to refuse this identity (the request answers 403 and no session is opened). Called once per new session, never per request. The function never reads a request header: it receives only what was verified. / |
 | `IdentityTokenHeader` | type | The request header the gateway forwards the token in. */ |
+| `inspectTree` | function | Verify before any gateway or application module is loaded. Diagnostics are only for the trusted CLI. */ |
 | `isJwtAlgorithm` | const | — |
+| `isMemorySessionStore` | function | True when `store` is one createMemorySessionStore made, unchanged (luxel-host's check; a watched store is unwrapped first). */ |
 | `isSameOrigin` | function | Origin must name this host: https always, http only on loopback (local runs). Sprint 11 (red team RT-11): it must be exactly a serialized origin (no path, no trailing slash) and its scheme must be the request's: https on a TLS connection; else the scheme the proxy forwards (the last `X-Forwarded-Proto` entry); else http on a loopback name (a direct local run) and https elsewhere (TLS terminated in front, as production requires). / |
 | `isSessionId` | const | — |
-| `jsonLogger` | const | One JSON line per entry on stdout/stderr. */ |
+| `jsonLogger` | const | One JSON line per entry: info on stdout, warn and error on stderr. */ |
 | `JwksCache` | interface | — |
 | `JwksCacheOptions` | interface | — |
+| `JwksState` | type | — |
 | `JWT_ALGORITHMS` | const | Every algorithm this module can verify. Asymmetric only: no `none`, no HS*. */ |
 | `JwtAlgorithm` | type | — |
 | `JwtClaims` | interface | The claims of a verified token. Only `iss`, `sub` and `exp` are certain to be there. */ |
@@ -289,19 +318,31 @@ luxel-host, sessions, rate limits (what bindings use).
 | `JwtVerifierOptions` | interface | — |
 | `JwtVerifyResult` | type | On success, also the key that verified the signature (S1 review round 5: a later check asks that it still holds). */ |
 | `KeyLookup` | type | — |
+| `keyPart` | const | — |
 | `KeySource` | interface | Where a verifier gets its keys. The JWKS cache below is one; a test may give another. */ |
-| `loadViews` | function | The views a host serves: the bindings' hand-written adapters plus, for handlers written with defineEvent/defineLoad (ADR-018), the adapters @luxel-framework/server builds with the framework's idempotency, transaction, version control and authorization. Shared with the security tests. / |
-| `LogFields` | type | — |
-| `loggedPath` | function | Sprint 13.5 (S1 review round 3): a request path as it may be logged. The path is whatever a client sent, and a bearer token (a JWT is at least ~100 characters with its signature) could be put in it: every segment longer than 48 characters is replaced by its length, and the whole is capped. No query is ever logged (callers pass the path without it). / |
+| `kindOf` | const | A store or limiter kind as logged: a bundled one by name, anything else "custom". */ |
+| `loadViews` | function | The views a host serves: the bindings' adapters plus, for handlers written with defineEvent/defineLoad (ADR-018), the adapters @luxel-framework/server builds with the framework's idempotency, transaction, version control and authorization. Shared with the security tests. / |
+| `LOG_EVENTS` | const | Every event a framework line may name. */ |
+| `LOG_REASONS` | const | Every `reason` a line may give: fixed words of the framework. */ |
+| `LogEvent` | type | — |
 | `Logger` | type | — |
+| `LogLevel` | type | — |
 | `logoutFormAllowed` | function | Sprint 12.3 (C15): the proof of origin of a sign-out form (`<Logout>`), which carries no token: the browser's own account of the request, every part required. - `Sec-Fetch-Site: same-origin`, present: the form is in a page of this origin. A page of another site, of a sibling subdomain (`same-site`), a sandboxed frame or a `data:` document cannot make a browser send it, and a script cannot set it. A browser that sends no Fetch Metadata cannot use the form (as with a static view's form, ADR-049); nothing falls back to a weaker check. - `Sec-Fetch-Mode: navigate` and `Sec-Fetch-Dest: document`: a form's top-level navigation. - `Origin`, present: this origin, or `null`. A browser writes `null` in a navigation that leaves a page with `Referrer-Policy: no-referrer`, which every page of luxel-host has; any other origin is refused, whatever the rest says. The body is never read (the form has no field). The session cookie is `SameSite=Strict` besides: a cross-site navigation does not carry it. / |
 | `logoutRedirectTarget` | function | Sprint 12.3 (C15): the grammar of the sign-out redirect, "/<variant>/<view>": an absolute path of this origin with exactly two segments of lowercase names. No scheme, no host ("//", "/\\"), no query, no fragment, no dots, no encoding. The one definition: `createGateway` refuses any other `logoutRedirect`, and luxel-host reads its config's `logout` with it. / |
+| `LogRecord` | type | — |
+| `LUXEL_CODES` | const | The framework's own codes a failure may carry (any other `code` is "uncoded"). */ |
 | `MAC_BYTES` | const | 128 bits: the floor ADR-007 sets for a truncated HMAC-SHA256. */ |
+| `markRoute` | function | — |
+| `MAX_RETRY_AFTER_MS` | const | The longest wait a refusal may name: the protocol's bound (an hour; the runtime's decoder refuses a longer one). */ |
 | `MAX_TOKEN_LENGTH` | const | The longest token read (a Keycloak access token with many roles is a few KiB). */ |
 | `MemoryRateLimiter` | interface | — |
 | `MemorySessionStoreOptions` | interface | — |
+| `Method` | type | — |
+| `methodOf` | const | — |
+| `METHODS` | const | — |
 | `mintFormToken` | function | — |
 | `mintViewToken` | function | — |
+| `newRequestId` | const | — |
 | `newSessionId` | const | — |
 | `normalizeText` | function | — |
 | `OpenOptions` | interface | Sprint 13.5 (S1 review S1k, ADR-065 §16): `id`, the id the new session must have, chosen by the caller before the call, so that an open whose answer is lost (the store recorded it, then the call failed) can still be closed. A store must use it as given (a valid session id) or refuse. / |
@@ -314,11 +355,21 @@ luxel-host, sessions, rate limits (what bindings use).
 | `parseJwt` | function | The token's parts, or null when it is not a well-formed JWS compact serialization. */ |
 | `parseProvenanceKeys` | function | LUXEL_PROVENANCE_KEYS: "kid:<base64url public key>[,…]" (32-byte ed25519 public keys). */ |
 | `parseSigningKey` | function | LUXEL_SIGNING_KEY: "kid:<base64url 32-byte ed25519 seed>" (kept out of the repository). */ |
+| `parseTrustedProxies` | function | Sprint 12.6 (E1): the hops `LUXEL_TRUST_PROXY` lists, addresses or CIDRs separated by commas. Unset, empty or `0` trusts nothing. Mapped addresses and subnets count as IPv4. Zone identifiers are refused. There is no "trust all": `1`, a CIDR wider than /8 (IPv4) or /16 (IPv6), an IPv6 subnet covering the mapped range, and a list whose entries of one family together cover more addresses than four of the widest entries would (a /6 for IPv4, a /14 for IPv6; overlaps counted once), so that no list adds up to everything, are errors, as is anything that is not an address or a CIDR. Throws, without the value in the message. / |
 | `parseViewKeys` | function | Parses LUXEL_VIEW_KEYS: "kid:base64secret[,kid:base64secret...]"; the first one signs. */ |
 | `productionProblems` | function | Everything that keeps a host from starting in production, without any value in the text. */ |
+| `ProductionRefusal` | interface | A problem of the environment: its coded refusal and its `productionProblems` text. */ |
+| `productionRefusals` | function | The same problems as coded refusals (B1): what a refused start prints. */ |
+| `protect` | function | — |
+| `protectCookies` | function | Every cookie value (any name) and its store key. */ |
+| `protectIncoming` | function | — |
+| `protectSession` | function | A session id, whatever its length, and its store key. */ |
 | `Provenance` | interface | — |
 | `PROVENANCE_FILE` | const | — |
+| `PROVENANCE_LEVEL_LABELS` | const | — |
 | `ProvenanceKey` | interface | — |
+| `provenanceLevel` | function | — |
+| `ProvenanceLevel` | type | — |
 | `RateLimiter` | interface | Sprint 9 (ADR-040): the rate-limit contract. `shared` is true when every node takes from the same buckets (the limit is global, not per node); @luxel-framework/postgres has one. Keys never carry a secret (the gateway passes a hash of the session). / |
 | `RateLimitOptions` | interface | — |
 | `RateLimitResult` | type | — |
@@ -326,27 +377,32 @@ luxel-host, sessions, rate limits (what bindings use).
 | `readHostConfig` | function | Throws on anything unexpected: a host that cannot validate its app must not start. */ |
 | `readIdentityToken` | function | The token in the configured header: absent (no header), or present. A present header that does not hold one well-formed token (another scheme, two values joined, empty, the field sent twice) gives `token: null`, which is refused like an invalid token: a gateway that sends the header always sends one token in it. Node keeps only the first of two Authorization fields, so the raw fields are counted. / |
 | `readSessionCookie` | function | The session id the Cookie header names, or null (only a well-formed id is returned). */ |
-| `redact` | function | — |
+| `readStartConfig` | function | B1, the configuration as luxel-host reads it (a start and --check): an unreadable file or invalid JSON is LUXEL-S010, anything else readHostConfig refuses LUXEL-S011 (or its own code: routes, the support matrix). / |
+| `registerRoutes` | function | The keys of an app's route table (configuration): a route is logged only when it IS a known key, never a path. */ |
 | `renderBootPage` | function | Fills a page shell's placeholders: {{luxel:styles}} (head), {{luxel:context}} (content), {{luxel:runtime}} (end of body). `filled` (slot projection): each mounted view's filled template and resume block, written inside its context element; then the page carries what the first paint needs (content, per-view CSS) before anything else. / |
 | `RenderedPage` | interface | — |
 | `renderSurfacePage` | function | The page of a dynamic surface: one context, a page the server did not fill (the dynamic module projects it from the manifest), the app's global stylesheets. / |
 | `ReplayGuard` | interface | Spends a single-use value once. The static views' form tokens are stored nowhere when they are issued; when one is USED its nonce is claimed here until the token would expire, so the same token is refused a second time. `shared` is true when every node claims in the same place (several nodes need it; @luxel-framework/postgres has one). Keys are hashes, never the token. / |
 | `RequestIdentity` | interface | Sprint 13.5 (ADR-065): what a handler reads about the gateway's identity for the request it serves: the token's subject, its `email` claim when it is a string, the raw token as the gateway forwarded it (so the app can call its own backends with it) and every verified claim (`locale`, `groups`… are given, never enforced by Luxel). It comes from the token of each request, so it is always the token the gateway forwards now (a renewed one included), and it is never stored. The app must never put the token in a zone, a page, a URL or a log. / |
+| `requestScope` | const | — |
 | `ResolvedIdentityConfig` | interface | The configuration with its defaults applied and every list normalized. */ |
 | `ResolveOptions` | interface | How a session is read (`SessionStore.resolve`). */ |
 | `responseHoldsRequestSecret` | function | S1r (ADR-065 §23): the scan `sendDynamic` makes, on its own: whether a response's body or an app-supplied header holds the request's credential. Callers that admit a held open run it FIRST (scan, then the credential check, then the admission and its cookie, then the write): a response refused by the scan never admits. / |
 | `ResumeBlock` | interface | — |
 | `RevocationList` | interface | Sprint 11 (H-PROVENANCE, ADR-048): builds an operator has revoked, by build digest (sha256 of the signed provenance, hex). A host whose own build is listed stops serving (503 on every request, /healthz included) within one poll; `shared` is true when every node reads the same list (several nodes need it in production; @luxel-framework/postgres has one). / |
+| `routeLabel` | const | The route label a line carries: a known route (ROUTES), else "unmatched" (never a path, never a credential-shaped key). */ |
 | `RunningHost` | interface | — |
+| `safeEvent` | const | — |
+| `safeLogger` | const | A logger an app supplied, given only what the allowlist lets through. */ |
+| `safeRecord` | function | The one filter: the keys come from FIELDS, never from `fields`; a value not of its field's kind is dropped (counted). */ |
+| `SafeRecord` | type | — |
 | `SbomComponent` | interface | — |
 | `sbomFromLock` | function | The app's dependencies from its package-lock.json (name, version, integrity), sorted. */ |
 | `scriptJson` | function | JSON for a `<script type="application/json">` data block: nothing in it can close the element. */ |
-| `scrubFields` | function | The fields of a log entry, scrubbed: the same keys in the same order (an undefined value kept as it is); only string values change, and only when they hold a secret. A logger receives the shape it would have received. / |
-| `scrubForLog` | function | A text as it may be logged: the current request's secrets and anything JWT-shaped replaced. */ |
 | `securityHeaders` | function | Full set, for documents (pages) and static files. CLAUDE.md decision 13, as amended by decision 15: script-src lists only the hashes of the runtime modules (and the import map) the page may run; style-src adds the hash of the page's inline per-view CSS when there is one. Trusted Types are required and no policy may be created. Everything else is closed. / |
-| `sendDynamic` | function | Any per-request body (JSON, filled pages): no-store by default, compressed with the rule above. */ |
+| `sendDynamic` | function | Any per-request body (JSON, filled pages): no-store by default, compressed with the rule above. An adapter's event answer can reach this final screen after a commit, so a hit asks for refresh. / |
 | `sendJson` | function | — |
-| `servedHashes` | function | Sprint 11 (ADR-048): the sha256 of every byte the host serves as a public file: runtime modules, assets (templates, slot maps, stylesheets), manifests as served, and the static pages (`static:<variant>/<view>`). Filled private pages are not artifacts (their template is). / |
+| `servedHashes` | function | Sprint 11 (ADR-048): the sha256 of every file the host serves from the build: runtime modules, assets (templates, slot maps, stylesheets), manifests as served, and the static pages (`static:<variant>/<view>`). Filled private pages are not artifacts (their template is). / |
 | `SESSION_CLOSE_ATTEMPTS` | const | How often the store is asked to close an existing session before the request fails closed (ADR-065 §13). */ |
 | `SESSION_COOKIE` | const | `__Host-`: Secure, Path=/, no Domain — the browser enforces all three. */ |
 | `sessionBinding` | function | Binds a token to a session without putting the session id in it. */ |
@@ -358,21 +414,29 @@ luxel-host, sessions, rate limits (what bindings use).
 | `SessionResolver` | type | Resolves the Cookie header to a live session (anonymous or authenticated), or null. Sprint 8: it may answer with a promise (sessions in PostgreSQL, for several nodes; ADR-035). Sprint 13.5: the request is passed too (luxel-host under `identity.mode: "gateway-jwt"` answers the session its identity gate resolved for that request; ADR-065). A resolver that needs only the cookie ignores it. / |
 | `SessionRevokedError` | class | S1l (ADR-065 §17): the user was revoked between the read of the revocation counter and the open: nothing opened. */ |
 | `sessionSetCookie` | function | — |
-| `SessionStarter` | type | `options.id` (S1k, ADR-065 §16): the id the new session must have (luxel-host's starter honours it). `options.pendingUntil` (ADR-065 §24, M-OPEN): the session is opened provisional, ending by itself at that time. / |
+| `SessionStarter` | type | `options.id` (S1k, ADR-065 §16): the id the new session must have (luxel-host's starter honours it). `options.pendingUntil` (ADR-065 §24, M-OPEN): the session is opened provisional, ending by itself at that time. `options.clockMarginMs`: the host's clock margin, for the store's unused mark (`OpenOptions.clockMarginMs`). `options.sealed` (B3, ADR-065 §26): the session is opened sealed (`OpenOptions.sealed`); given with `unsealSession`. / |
 | `SessionStore` | interface | — |
+| `SessionStoreCall` | interface | A call watchSessionStore shows its watcher: the method and a copy of its arguments (a value that cannot be copied is undefined). */ |
+| `SessionStoreWatch` | interface | What a watcher of a session store may do (watchSessionStore): see each call, delay it, or fail it. It never changes an argument or an answer: the store is called with the arguments it was given and its answer is returned as it is. / |
 | `sha256` | const | — |
 | `SIGNATURE_FILE` | const | — |
 | `signProvenance` | function | — |
+| `snapshotTree` | function | One physical walk, keyed by install path. Links record their spelling and resolved target. */ |
+| `startEnvironment` | function | — |
+| `startFailure` | const | What luxel-host and `luxel dev` print of a failed start: the codes and the code reference, never a message. */ |
 | `startHost` | function | `listenHost`: the address to listen on (default: every interface, as a server behind a proxy needs). Sprint 11: `luxel dev` passes 127.0.0.1 (a development host is never reachable from the network). / |
+| `startHostWithJwksClock` | function | Internal host entry point for tests that advance JWKS expiry independently of sessions and tokens. */ |
 | `STATIC_SESSION` | const | Sprint 10 (ADR-046): what a static view's load and handlers see when the request has no session. No id, no user, no CSRF token: nothing to fix, steal or store. / |
 | `StoredSurface` | interface | A dynamic surface as one node projected it (luxel check passed there), for the other nodes. */ |
 | `storeSessions` | function | resolveSession / startSession / login / logout over a SessionStore, with the `__Host-` cookie. */ |
 | `StoreSessions` | interface | — |
-| `stringLeaves` | function | Every string a value holds (itself, the items of a list, the values of an object), a few levels deep. */ |
 | `SurfaceStore` | interface | — |
+| `takeBootstrapCheck` | function | Pass the successful bootstrap check once, bound to the canonical config path. */ |
 | `TextNormalization` | type | Sprint 12 (red team RT-13): text normalization of an input. Zero-width characters (U+200B–U+200D, U+2060, U+FEFF) and control characters other than tab and line breaks are removed, then the text is put in Unicode normal form NFC or NFKC (NFKC also folds look-alike compatibility forms such as full-width letters). Applied by the gateway before the sign-in limits and before any adapter. / |
 | `tokenHash` | const | The key of a token in the verification cache (the token itself is never kept). */ |
+| `unmapped` | function | An IPv4-mapped IPv6 address (a dual-stack socket's peer, or a proxy's X-Forwarded-For entry) is its IPv4 address. Sprint 13.5 (E1 review r1, finding 3): every spelling of the mapped range (dotted `::ffff:1.2.3.4`, hexadecimal `::ffff:0102:0304`, expanded, any case) gives the same dotted IPv4 address, so the trusted-hop match and the rate-limit buckets see one client as one address. Anything else is returned unchanged. / |
 | `untrustedIdentityHeaders` | function | The families of untrusted identity headers in the request (the other token headers included). */ |
+| `verifiesAtStart` | function | — |
 | `verifyFormToken` | function | — |
 | `VerifyResult` | type | — |
 | `verifySignature` | function | — |
@@ -382,8 +446,11 @@ luxel-host, sessions, rate limits (what bindings use).
 | `ViewEventResult` | type | — |
 | `ViewKey` | interface | — |
 | `ViewTokenClaims` | interface | — |
+| `watchedSessionStore` | function | The store under every watchSessionStore layer of `store` (itself when it is not a watched store), or null when a layer does not stand for the store beneath it as that store is NOW: a method the layer took when it was made is not the one the store holds (replaced while the layer was made and put back since, or replaced since), or the layer's `kind`, `shared` or set of properties differ. So what is judged at the bottom (the factory's own methods) is what every layer above it calls. / |
+| `watchSessionStore` | function | Ninth owner set (stage S1-A, docs/guide/support-matrix.md): the one way to wrap a bundled session store that luxel-host still admits under gateway-jwt (instrumentation, fault injection in tests). The wrapper has the store's methods, each calling the store's own method with the arguments it was given and returning its answer unchanged; the watcher only sees, delays or fails calls. luxel-host judges the store it wraps: a watched delegated or third-party store is refused like the store itself. The functions the wrapper calls are the ones the store held when it was wrapped, and luxel-host compares them with the store as it is when judged (watchedSessionStore): a store altered while it was wrapped is refused, whatever it looks like afterwards. / |
 | `wireView` | const | What the decoder needs from a manifest. */ |
-| `withLogSecrets` | function | Runs `fn` with these values (tokens) never written to a log line; nested calls add to the outer values. */ |
+| `withLogSecrets` | function | S1k (ADR-065 §16), kept for callers that set the request's credentials themselves (tests, an embedding server). */ |
+| `withRequest` | function | Runs `fn` as one request (a nested call keeps the outer scope); `req` registers what it carries. */ |
 
 ## `@luxel-framework/postgres`
 
@@ -395,6 +462,7 @@ Shared stores for several nodes.
 | `createPgReplayGuard` | function | Sprint 10 (ADR-046): spends a key once across every node. One statement per claim: the insert wins, or the existing row is replaced only when it has expired. Expired rows are swept now and then. The key is a hash of the token's nonce, never the token. / |
 | `createPgRevocationList` | function | Sprint 11 (H-PROVENANCE, ADR-048): revoked builds, shared by every node. A row per digest; rows are never removed by the framework (a revoked build stays revoked). / |
 | `createPgSessionStore` | function | — |
+| `isPgSessionStore` | function | True when `store` is one createPgSessionStore made, unchanged: not a copy, a proxy or a relabelled object of one, nor one whose properties were replaced, added or removed since (its prototype included). / |
 | `PgPoolLike` | interface | — |
 | `PgQueryable` | interface | — |
 | `PgRateLimiterOptions` | interface | — |

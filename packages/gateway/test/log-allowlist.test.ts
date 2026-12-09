@@ -35,6 +35,13 @@ test('clock diagnostics keep only known store kinds and numeric measurements', (
   });
 });
 
+test('the start log accepts only the three provenance labels', () => {
+  assert.deepEqual(safeRecord({ provenance_level: CANARY }), { dropped: 1 });
+  for (const provenance_level of ['strict', 'off', 'off (forced)']) {
+    assert.deepEqual(safeRecord({ provenance_level }), { provenance_level });
+  }
+});
+
 test('a failure is logged by its code and a random reference: never its message, name or stack', () => {
   const plain = failureFields(new Error(`store said no to ${CANARY}`));
   assert.equal(plain.error, 'uncoded');

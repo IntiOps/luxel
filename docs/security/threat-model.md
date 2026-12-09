@@ -24,7 +24,7 @@ receives no code of the app (ASEF = 0).
 | Sessions | Session store (only the hash of the id; the CSRF token is derived) | Whoever holds a session acts as its user |
 | Idempotency claims, stored answers and applied versions | The app's event store | A replayed event must get the stored answer; a stale write must change nothing |
 | View keys (`LUXEL_VIEW_KEYS`) | Host environment | Mint view and form tokens |
-| Signing key (`LUXEL_SIGNING_KEY`) | Build pipeline only | A build signed with it is accepted by production hosts |
+| Signing key (`LUXEL_SIGNING_KEY`) | Separate signing environment only | A build signed with it is accepted by production hosts |
 | The build (templates, manifests, runtime, handlers bundle) | Host file system | What every visitor's browser runs and sees |
 | Availability of the host and its stores | — | Rate limits, bounded work per request |
 
@@ -159,8 +159,8 @@ make an honest page unsafe.
 
 | Threat | Mitigation | Test |
 |---|---|---|
-| A changed, added or removed file on a host | Production checks the signed provenance before loading anything of the build, then every served byte | `provenance.test.mjs`, `tests/e2e/provenance.spec.mjs` |
-| A changed file among the installed dependencies (luxel-host's own included) | The provenance hashes every file of the production dependencies; a changed, added or missing one stops the host (Sprint 12, S12-6) | `s12-debt.test.mjs` |
+| A changed, added or removed app or dependency file | A built-in-only bootstrap checks the signature and the full standalone tree by path before loading the gateway. The host then checks served bytes. | `provenance.test.mjs`, `provenance-tree.test.mjs`, `provenance-resolution.test.mjs` |
+| An unsafe start environment or writable module resolution paths | Production refuses known unsafe Node and loader settings and uses the service account's actual write permissions to check the release, ancestors and home. | `provenance-resolution.test.mjs` |
 | A build signed by an unknown or retired key | Only `LUXEL_PROVENANCE_KEYS` verify; dropping a key stops its builds from starting | `incident.test.mjs` |
 | A compromised build already deployed | `luxel revoke <digest>`: every node of it serves 503 within a poll; its tokens fail elsewhere | `provenance.test.mjs` |
 | Secrets in the public build | The exposure scan and `process.env` refused in views (E038, E054); the decoded exposure check (`LUXEL-E027`, §5.2) | H-EXPOSURE, `react-mistakes.test.ts`, `exposure-forms.test.ts` |
@@ -179,6 +179,7 @@ make an honest page unsafe.
 | Threat | Mitigation | Test |
 |---|---|---|
 | An agent's JSON that injects markup, events outside the contract, unbounded lists, lower data class | Closed grammar and policies before projection; untrusted text only in `data` of diagnostics | `sprint7.test.mjs`, the surface fuzz target |
+| A proposed or stored surface selects a contract other than the one named by its configured route | The host checks the binding before registration. Static forms and sign-in views are ineligible in cookie and gateway-jwt mode. Surface events keep the configured contract's authorization, rate limits and input rules. | `rt3b-1-surface-contract.test.mjs` |
 | A malformed surface that crashes the checker | Every field type-checked (a numeric `bind` crashed before Sprint 11) | `fuzz-regressions.test.mjs` |
 
 ### 5.7 Supply chain
@@ -204,8 +205,8 @@ that uses a session.
 | A token of another client of the same provider (Keycloak `aud: account`) | `azp` and/or `aud` required by the configuration | SEC-GATEWAY-ID |
 | An expired or not-yet-valid token | `exp`, `nbf`, `iat` with a bounded skew; the session closes | SEC-GATEWAY-ID, H-GATEWAY-ID |
 | A stolen session cookie, with the thief's own token or with none | The session is bound to the token's subject: another subject's token or no token ends it | SEC-GATEWAY-ID, H-GATEWAY-ID |
-| A provider outage or a tampered key set fetch | Fail closed: from a failed fetch until one works, every token is denied (503), cached ones included; https in production; redirects not followed; the body bounded as it streams; a bounded refresh on an unknown `kid` | SEC-GATEWAY-ID, `jwt.test.ts`, `identity-hardening.test.ts` |
-| A provider outage used to end sessions (a malformed token, an algorithm not allowed, two token fields, no token) | During an outage nothing is judged: the same generic 503, no session touched | `identity-outage.test.ts`, SEC-GATEWAY-ID |
+| A provider outage or a tampered key set fetch | Cached keys verify only until the original expiry after a failed fetch. Unknown `kid` returns 503 during a failure. A successful refresh removes retired keys immediately. Fetches use HTTPS in production (except the explicitly configured in-cluster HTTP URL), reject redirects and bound the streamed body. Retries use bounded backoff | SEC-GATEWAY-ID, `jwt.test.ts`, `identity-hardening.test.ts`, `rt3b-3-jwks-failure.test.mjs` |
+| A provider outage used to end sessions (a malformed token, an algorithm not allowed, two token fields, no token) | With no usable key set the gate returns the generic 503 and touches no session. While cached keys still hold, the usual refusals and session checks apply | `identity-outage.test.ts`, SEC-GATEWAY-ID |
 | A cached verification reused after a key rotation under the same `kid`; a key set read in part; a duplicated `kid`; malformed UTF-8 in a token | A cache hit needs the very key that verified; a set over 32 keys refused whole; a `kid` named twice trusted for no key; a fatal UTF-8 decoder | `jwt.test.ts` |
 | An event in flight acting after its session ended or its token expired | The session is checked again after the body is read, before dispatch, and inside the event's transaction right before the handler (adapters of `@luxel-framework/server`; a hand-written adapter that skips `sessionLive` keeps a window: GAPS) | SEC-GATEWAY-ID (concurrent), `identity.test.ts`, `server.test.ts` |
 | Verification or session opening driven by requests the host refuses anyway | Route (well-formed manifest addresses only), every header-only event refusal, Origin/CSRF header and address bucket before verification; events never open sessions; bounded caches evict in constant time | SEC-GATEWAY-ID |
@@ -252,17 +253,28 @@ Each one is listed with its mitigation in the
 - The exposure check does not cover every encoding or a value split across parts of a file: keep
   server-only names and secrets out of stylesheets, templates and asset names.
 - A successful start still prints view-key ids and the port.
-- Read routes (page fills, view state reads) are not rate limited by the framework: put a per-address rate limit
-  on them in the reverse proxy.
-- Events keep a 16 KiB body limit, but other POST routes do not refuse an oversized declared body early: set a
-  request-body limit in the reverse proxy.
+- Read routes: the framework limits anonymous page loads and view state reads per client address (a burst of 30,
+  then 10 per second) and signed-in loads per session; it does not limit compiled manifests and other build files,
+  `404` answers, `/healthz` or the favicon. Add a per-address rate limit in the reverse proxy as well.
+- Events keep a 16 KiB body limit, but other POST routes do not refuse an oversized declared body early, and an
+  oversized upload is not always closed cleanly (a proxy can report `502`): set the proxy's request-body limit at or
+  above the host limit, on every route.
 
 ## 7. Assumptions
 
 - TLS terminates in front of luxel-host, and the host is reachable only through it
   (`LUXEL_TRUST_PROXY` lists that proxy's addresses; a request from any other peer keeps its socket address).
 - The signing key never reaches a host. View keys are 32+ random bytes from a secret store.
-- The app's handlers, bindings and their own modules are trusted code, deployed with the build. The
-  handlers bundle, the bindings and the app's own server modules are covered by the provenance
-  (RT-8); since Sprint 12 the installed production dependencies are hashed file by file too (S12-6).
+- A clean signing job, container or user account runs Node directly from a separate, trusted
+  signing-tools installation. The prepared build and its dependencies are data inputs to signing.
+  Code in the signer has access to the key. The signing environment has no `NODE_OPTIONS`,
+  `NODE_PATH` or `ESBUILD_BINARY_PATH` from the build and inherits no build-provided `$GITHUB_ENV`
+  values. [Production signing checklist](../production.md#1-before-the-first-deploy)
+- The host bootstrap, Node, the OS, the verification key and operator-supplied start settings are
+  trusted. Verify the standalone release with an external trusted CLI before deploying it and
+  keep the real release tree immutable for the service account. Preloads run before the check can
+  refuse them. Code with tracing rights over the service or remount privileges can alter execution.
+- Signed app code has the privileges of the host. The tree check covers installed dependencies
+  by path. Explicit access outside the tree, system libraries used by native addons and child
+  process startup are outside the guarantee. The supported platform is Linux.
 - PostgreSQL and the other shared stores are reachable only by the hosts.

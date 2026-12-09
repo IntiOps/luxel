@@ -2,6 +2,7 @@
 import { allow, collection, defineContract, money, text } from '@luxel-framework/compiler/config';
 
 const view = {
+  subject: 'none' as const,
   lockScope: 'user' as const,
   load: allow(['customer']),
   state: {
@@ -9,7 +10,7 @@ const view = {
     panel: { summary: text(), devices: collection({ key: 'id', fields: { label: text(), state: text() } }) },
   },
   // Sprint 7: every event has a policy; the device id is scoped.
-  events: { 'transfer.submit': allow(['customer']), 'device.select': allow(['customer'], { refs: { param: 'device' } }), 'device.restart': allow(['customer']) },
+  events: { 'transfer.submit': allow(['customer'], { target: 'own' }), 'device.select': allow(['customer'], { target: 'own', refs: { param: 'device' } }), 'device.restart': allow(['customer'], { target: 'own' }) },
 };
 
 const NAMES = [

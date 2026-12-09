@@ -5,24 +5,17 @@
 //   <outDir>/.luxel/provenance.json   canonical JSON (sorted keys, no spaces), see `Provenance`
 //   <outDir>/.luxel/provenance.sig    {"alg":"ed25519","kid":"…","sig":"<base64url>"}
 //
-// The manifest names every build output (outDir-relative path → sha256), every byte the host
-// serves (URL → sha256: runtime modules, templates, slot maps, stylesheets, manifests as served,
-// and the static pages filled at start-up), the compiler, protocol and runtime versions, and the
-// app's dependencies (name, version, integrity) as a CycloneDX SBOM. It holds no data and no secret.
-//
-// luxel-host, with LUXEL_ENV=production, refuses to start unless the signature verifies with one of
-// LUXEL_PROVENANCE_KEYS and every file matches: a changed, missing or added build file, a runtime
-// module that differs, or a static page that fills differently all stop it. The build digest
-// (sha256 of provenance.json) also enters every view and form token's MAC, and is what a
-// revocation names (incident-response.md).
-import { createHash, createPrivateKey, createPublicKey, sign as edSign, verify as edVerify, type KeyObject } from 'node:crypto';
+// The signed manifest records each entry in the standalone release tree and every byte the host
+// serves, including static pages filled at start. It also carries compiler, protocol and runtime
+// versions and a CycloneDX SBOM. The bootstrap checks the signed tree before it loads the gateway.
+// The manifest's sha256 digest enters every view and form token's MAC and names the build for revocation.
+import { createHash, createPrivateKey, createPublicKey, sign as edSign, type KeyObject } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
+import { inspectTree, keyPart, PROVENANCE_FILE, type ProvenanceKey, sha256, snapshotTree } from './cli.js';
 
-export const PROVENANCE_FILE = '.luxel/provenance.json';
-export const SIGNATURE_FILE = '.luxel/provenance.sig';
-/** Build outputs that describe the build and are not themselves listed in it. */
-const SELF = new Set(['.luxel/build.json', PROVENANCE_FILE, SIGNATURE_FILE]);
+export { parseProvenanceKeys, PROVENANCE_FILE, sha256, SIGNATURE_FILE, snapshotTree, verifySignature } from './cli.js';
+
 /** The directories and files the compiler owns inside outDir (build.ts OWNED). */
 const OWNED_DIRS = ['manifests', 'pages', 'assets', '.luxel'];
 const OWNED_FILES = ['luxel.config.json'];
@@ -36,7 +29,9 @@ export interface SbomComponent {
 }
 
 export interface Provenance {
-  format: 'luxel-provenance/1';
+  format: 'luxel-provenance/2';
+  /** App-relative entry paths, including every installed copy, directory and link. */
+  tree: Record<string, string>;
   compiler: string;
   vsa: string;
   runtime: { version: string; modules: Record<string, string> };
@@ -50,21 +45,13 @@ export interface Provenance {
    */
   server: Record<string, string>;
   /**
-   * Sprint 12 (SEC-S12): every file of the installed production dependencies of the app and of
-   * luxel-host (one of them), `<name>@<version>/<path>` → sha256. Checked at host start in production.
+   * Prepared production dependency hashes retained for the F3 signing comparison.
+   * The signed tree is the authority at start-up.
    */
   dependencies?: Record<string, string>;
   /** CycloneDX 1.5 (no timestamp and no serial number: the same build gives the same bytes). */
   sbom: { bomFormat: 'CycloneDX'; specVersion: '1.5'; version: 1; components: SbomComponent[] };
 }
-
-export interface ProvenanceKey {
-  kid: string;
-  key: KeyObject;
-}
-
-const KID = /^[A-Za-z0-9_-]{1,16}$/;
-export const sha256 = (body: Buffer | string): string => `sha256-${createHash('sha256').update(body).digest('base64')}`;
 
 /** JSON with sorted keys and no spaces: the bytes that are hashed and signed. */
 export function canonicalJson(value: unknown): string {
@@ -75,26 +62,6 @@ export function canonicalJson(value: unknown): string {
     return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(',')}}`;
   }
   return JSON.stringify(value);
-}
-
-const keyPart = (spec: string, what: string): { kid: string; raw: Buffer } => {
-  const at = spec.indexOf(':');
-  const kid = spec.slice(0, at).trim();
-  if (at < 1 || !KID.test(kid)) throw new Error(`invalid ${what} key id`);
-  const raw = Buffer.from(spec.slice(at + 1).trim(), 'base64url');
-  if (raw.length !== 32) throw new Error(`${what} key "${kid}" must be 32 bytes (base64url)`);
-  return { kid, raw };
-};
-
-/** LUXEL_PROVENANCE_KEYS: "kid:<base64url public key>[,…]" (32-byte ed25519 public keys). */
-export function parseProvenanceKeys(spec: string | undefined): ProvenanceKey[] {
-  if (!spec) throw new Error('LUXEL_PROVENANCE_KEYS is not set');
-  const keys = spec.split(',').map((part) => {
-    const { kid, raw } = keyPart(part, 'provenance');
-    return { kid, key: createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: raw.toString('base64url') }, format: 'jwk' }) };
-  });
-  if (new Set(keys.map((k) => k.kid)).size !== keys.length) throw new Error('duplicate provenance key id');
-  return keys;
 }
 
 /** LUXEL_SIGNING_KEY: "kid:<base64url 32-byte ed25519 seed>" (kept out of the repository). */
@@ -113,20 +80,6 @@ export function signProvenance(bytes: Buffer, signing: { kid: string; key: KeyOb
   return Buffer.from(`${canonicalJson({ alg: 'ed25519', kid: signing.kid, sig })}\n`);
 }
 
-export function verifySignature(bytes: Buffer, signature: Buffer, keys: readonly ProvenanceKey[]): { ok: true; kid: string } | { ok: false; reason: string } {
-  let parsed: { alg?: unknown; kid?: unknown; sig?: unknown };
-  try {
-    parsed = JSON.parse(signature.toString('utf8'));
-  } catch {
-    return { ok: false, reason: 'the signature file is not valid JSON' };
-  }
-  if (parsed.alg !== 'ed25519' || typeof parsed.kid !== 'string' || typeof parsed.sig !== 'string') return { ok: false, reason: 'the signature file is malformed' };
-  const key = keys.find((k) => k.kid === parsed.kid);
-  if (!key) return { ok: false, reason: `the build is signed by key "${KID.test(parsed.kid) ? parsed.kid : '?'}", which is not in LUXEL_PROVENANCE_KEYS` };
-  const sig = Buffer.from(parsed.sig, 'base64url');
-  return sig.length === 64 && edVerify(null, bytes, key.key, sig) ? { ok: true, kid: key.kid } : { ok: false, reason: 'the provenance signature does not verify' };
-}
-
 /** The build digest: sha256 of provenance.json (or of build.json for an unsigned build), hex. */
 export function buildDigest(dir: string): string {
   const signed = join(dir, PROVENANCE_FILE);
@@ -134,13 +87,17 @@ export function buildDigest(dir: string): string {
   return existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : 'unbuilt';
 }
 
-function walk(dir: string, root: string, out: string[]): void {
+function walk(dir: string, root: string, out: string[], parents = new Set<string>()): void {
   if (!existsSync(dir)) return;
+  const real = realpathSync(dir);
+  if (parents.has(real)) return;
+  parents.add(real);
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
-    if (statSync(full).isDirectory()) walk(full, root, out);
+    if (statSync(full).isDirectory()) walk(full, root, out, parents);
     else out.push(relative(root, full).split(sep).join('/'));
   }
+  parents.delete(real);
 }
 
 /** Every file in the outputs the compiler owns, as outDir-relative POSIX paths. */
@@ -151,11 +108,20 @@ export function ownedFiles(dir: string): string[] {
   return out.sort();
 }
 
+function readJson<T>(file: string): T {
+  const text = readFileSync(file, 'utf8');
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(`${file} is not valid JSON`);
+  }
+}
+
 /** The app's dependencies from its package-lock.json (name, version, integrity), sorted. */
 export function sbomFromLock(lockPath: string): Provenance['sbom'] {
   const components: SbomComponent[] = [];
   if (existsSync(lockPath)) {
-    const lock = JSON.parse(readFileSync(lockPath, 'utf8')) as { packages?: Record<string, { version?: string; integrity?: string; link?: boolean; dev?: boolean }> };
+    const lock = readJson<{ packages?: Record<string, { version?: string; integrity?: string; link?: boolean; dev?: boolean }> }>(lockPath);
     for (const [path, info] of Object.entries(lock.packages ?? {})) {
       if (!path.startsWith('node_modules/') || info.link || !info.version) continue;
       const name = path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length);
@@ -170,42 +136,6 @@ export function sbomFromLock(lockPath: string): Provenance['sbom'] {
   return { bomFormat: 'CycloneDX', specVersion: '1.5', version: 1, components: unique };
 }
 
-/**
- * Step 1, before anything of the build is loaded or run: the signature, then every build file
- * (changed, missing or added). Returns the problems and, when the signature verifies, the
- * provenance and the build digest. Never names a key or a file's content.
- */
-export function checkBuildFiles(dir: string, keys: readonly ProvenanceKey[]): { problems: string[]; provenance?: Provenance; digest?: string } {
-  const problems: string[] = [];
-  const manifestPath = join(dir, PROVENANCE_FILE);
-  const sigPath = join(dir, SIGNATURE_FILE);
-  if (!existsSync(manifestPath) || !existsSync(sigPath)) return { problems: ['the build has no signed provenance (run `luxel sign`)'] };
-  const bytes = readFileSync(manifestPath);
-  const signature = verifySignature(bytes, readFileSync(sigPath), keys);
-  if (!signature.ok) return { problems: [signature.reason] };
-  let provenance: Provenance;
-  try {
-    provenance = JSON.parse(bytes.toString('utf8')) as Provenance;
-  } catch {
-    return { problems: ['the provenance is not valid JSON'] };
-  }
-  if (provenance.format !== 'luxel-provenance/1' || !provenance.files || !provenance.served || !provenance.server) return { problems: ['unknown provenance format'] };
-  const listed = new Set(Object.keys(provenance.files));
-  for (const [file, hash] of Object.entries(provenance.files)) {
-    const path = join(dir, file);
-    if (!existsSync(path)) problems.push(`build file missing: ${file}`);
-    else if (sha256(readFileSync(path)) !== hash) problems.push(`build file changed: ${file}`);
-  }
-  for (const file of ownedFiles(dir)) if (!listed.has(file) && !SELF.has(file)) problems.push(`build file added: ${file}`);
-  // Sprint 11 (red team RT-8): the app's server code, checked before the host imports any of it.
-  for (const [file, hash] of Object.entries(provenance.server)) {
-    const path = join(dir, file);
-    if (!existsSync(path)) problems.push(`server file missing: ${file}`);
-    else if (sha256(readFileSync(path)) !== hash) problems.push(`server file changed: ${file}`);
-  }
-  return { problems, provenance, digest: createHash('sha256').update(bytes).digest('hex') };
-}
-
 /** Step 2, once the host has computed what it will serve: every URL and its bytes, exactly. */
 export function checkServed(provenance: Provenance, served: Record<string, string>): string[] {
   const problems: string[] = [];
@@ -217,7 +147,13 @@ export function checkServed(provenance: Provenance, served: Record<string, strin
   return problems;
 }
 
-/** Both steps (luxel verify). */
+/** Signature and tree check, without any host start conditions. */
+export function checkBuildFiles(dir: string, keys: Parameters<typeof inspectTree>[1]): Omit<ReturnType<typeof inspectTree>, 'refusal'> {
+  const { problems, provenance, digest } = inspectTree(dir, keys);
+  return { problems, ...(provenance ? { provenance } : {}), ...(digest ? { digest } : {}) };
+}
+
+/** Check the signed tree and a caller-provided list of served hashes. */
 export function checkProvenance(dir: string, keys: readonly ProvenanceKey[], served: Record<string, string>): { problems: string[]; digest?: string } {
   const files = checkBuildFiles(dir, keys);
   if (!files.provenance) return { problems: files.problems };
@@ -251,14 +187,18 @@ function packageDir(from: string, name: string): string | undefined {
   }
 }
 /** A package's own files (its nested node_modules are packages of their own), POSIX paths. */
-function packageFiles(dir: string, root: string, out: string[]): void {
+function packageFiles(dir: string, root: string, out: string[], parents = new Set<string>()): void {
+  const real = realpathSync(dir);
+  if (parents.has(real)) return;
+  parents.add(real);
   for (const entry of readdirSync(dir)) {
     if (entry === 'node_modules' || entry === '.git') continue;
     const full = join(dir, entry);
     const stat = statSync(full);
-    if (stat.isDirectory()) packageFiles(full, root, out);
+    if (stat.isDirectory()) packageFiles(full, root, out, parents);
     else if (stat.isFile()) out.push(relative(root, full).split(sep).join('/'));
   }
+  parents.delete(real);
 }
 type PackageJson = { name?: string; version?: string; dependencies?: Record<string, string>; optionalDependencies?: Record<string, string> };
 
@@ -273,7 +213,7 @@ export function dependencyHashes(dir: string): Record<string, string> {
   if (!appPackage) return {};
   const out: Record<string, string> = {};
   const seen = new Set<string>();
-  const app = JSON.parse(readFileSync(appPackage, 'utf8')) as PackageJson;
+  const app = readJson<PackageJson>(appPackage);
   const queue: { name: string; from: string; optional: boolean }[] = [
     ...Object.keys(app.dependencies ?? {}).map((name) => ({ name, from: dirname(appPackage), optional: false })),
     ...Object.keys(app.optionalDependencies ?? {}).map((name) => ({ name, from: dirname(appPackage), optional: true })),
@@ -288,7 +228,7 @@ export function dependencyHashes(dir: string): Record<string, string> {
     const real = realpathSync(found);
     if (seen.has(real)) continue;
     seen.add(real);
-    const pkg = JSON.parse(readFileSync(join(real, 'package.json'), 'utf8')) as PackageJson;
+    const pkg = readJson<PackageJson>(join(real, 'package.json'));
     const files: string[] = [];
     packageFiles(real, real, files);
     for (const file of files) out[`${pkg.name ?? name}@${pkg.version ?? '?'}/${file}`] = sha256(readFileSync(join(real, file)));
@@ -298,16 +238,16 @@ export function dependencyHashes(dir: string): Record<string, string> {
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
-/** The installed dependencies against the signed provenance: missing, changed or added files. */
+/** Compare the installed subtree by location, including unlisted and duplicate packages. */
 export function checkDependencies(dir: string, provenance: Provenance): string[] {
-  if (!provenance.dependencies) return ['the provenance lists no dependency hashes (sign the build again with this version of luxel)'];
-  const now = dependencyHashes(dir);
+  const now = snapshotTree(dir);
   const problems: string[] = [];
-  for (const [file, hash] of Object.entries(provenance.dependencies)) {
-    if (!(file in now)) problems.push(`dependency file missing: ${file}`);
-    else if (now[file] !== hash) problems.push(`dependency file changed: ${file}`);
+  const installed = (path: string) => path.split('/').includes('node_modules');
+  for (const [file, value] of Object.entries(provenance.tree)) {
+    if (!installed(file)) continue;
+    if (!Object.hasOwn(now, file)) problems.push(`dependency file missing: ${file}`);
+    else if (now[file] !== value) problems.push(`dependency file changed: ${file}`);
   }
-  for (const file of Object.keys(now)) if (!(file in provenance.dependencies)) problems.push(`dependency file added: ${file}`);
+  for (const file of Object.keys(now)) if (installed(file) && !Object.hasOwn(provenance.tree, file)) problems.push(`dependency file added: ${file}`);
   return problems;
 }
-

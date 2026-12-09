@@ -26,6 +26,8 @@ paths = [
   '''(^|/)tests/security/pilot-gaps\.test\.mjs$''',
   '''(^|/)tests/security/pilot-gaps\.test\.mjs$''',
   '''(^|/)tests/security/wire-fuzz\.test\.mjs$''',
+  '''(^|/)tests/conformance/write-idempotency\.test\.mjs$''',
+  '''(^|/)tests/e2e/write-idempotency\.spec\.mjs$''',
 ]
 
 # 2. SHA-256 digests of build files in the reproducible-build results. The files they hash are named

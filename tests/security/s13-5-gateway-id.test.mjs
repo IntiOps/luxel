@@ -33,6 +33,7 @@ import { after, before, test } from 'node:test';
 import { readHostConfig, startHost } from '@luxel-framework/gateway';
 import { encodeEventRequest } from '@luxel-framework/protocol';
 import { b64, clearsSession, jwk, makeKeys, send, sessionCookieOf, signJwt, startJwksServer, startMemorySessionBackend, startTokenProxy } from './hosts/identity-kit.mjs';
+import { hostsWithJwksClock, jwksCacheSeconds } from './hosts/jwks-clock.mjs';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const CLI = join(ROOT, 'packages', 'cli', 'dist', 'src', 'cli.js');
@@ -99,14 +100,15 @@ let origin;
 let manifest;
 const env = {};
 const hosts = [];
+const timedHosts = hostsWithJwksClock();
 
 function writeConfig(name, identity, extra = {}) {
   const file = join(app, `luxel.config.${name}.json`);
-  writeFileSync(file, JSON.stringify({ ...baseConfig, ...extra, identity: { ...baseConfig.identity, jwksUrl: jwks.url, jwksMinRefreshSeconds: 1, ...identity } }));
+  writeFileSync(file, JSON.stringify({ ...baseConfig, ...extra, identity: { ...baseConfig.identity, jwksUrl: jwks.url, jwksMinRefreshSeconds: 1, jwksCacheSeconds, ...identity } }));
   return file;
 }
 async function hostWith(name, identity = {}, extra = {}) {
-  const started = await startHost(writeConfig(name, identity, extra), 0);
+  const started = await timedHosts.start(writeConfig(name, identity, extra), 0);
   hosts.push(started);
   return { host: started, origin: `http://127.0.0.1:${started.port}` };
 }
@@ -663,15 +665,15 @@ test('review M6: admission before identity: an unknown route, an event without a
   assert.equal(backend.opened().length, openedBefore, 'no session was opened for it');
 });
 
-test('review M2: after a failed key set fetch, a signed-in user with a cached token is denied (503) and the session is kept until the provider is back', async () => {
+test('review M2: after a failed refresh of an expired key set, a signed-in user with a cached token is denied (503) and the session is kept until the provider is back', async () => {
   const own = await startJwksServer([jwk(keys.rsa.publicKey, 'rsa-1')]);
   try {
     const flaky = await hostWith('flaky', { jwksUrl: own.url });
     const valid = token('kim');
     const kim = await signedIn(flaky.origin, valid);
     own.state.fail = true;
-    await sleep(1_100);
-    // A token naming a kid the set does not hold makes the host fetch the set, which fails.
+    timedHosts.expire(flaky.host.port);
+    // The expired set must be refreshed, and this request observes the failed fetch.
     assert.equal((await page(flaky.origin, auth(token('kim', { header: { kid: 'rotated' } })))).status, 503);
     const cached = await page(flaky.origin, { ...auth(valid), Cookie: kim.cookie });
     assert.equal(cached.status, 503, 'the cached token is denied too');
@@ -700,14 +702,14 @@ function rawGet(o, path, lines) {
   });
 }
 
-test('review S1b major 4: after a failed key set fetch, a malformed token, alg none, two Authorization fields or no token with a session cookie get 503 and the session is kept', async () => {
+test('review S1b major 4: after a failed refresh of an expired key set, a malformed token, alg none, two Authorization fields or no token with a session cookie get 503 and the session is kept', async () => {
   const own = await startJwksServer([jwk(keys.rsa.publicKey, 'rsa-1')]);
   try {
     const h = await hostWith('outage-r2', { jwksUrl: own.url });
     const valid = token('lia');
     const lia = await signedIn(h.origin, valid);
     own.state.fail = true;
-    await sleep(1_100);
+    timedHosts.expire(h.host.port);
     assert.equal((await page(h.origin, auth(token('lia', { header: { kid: 'rotated' } })))).status, 503, 'the failing fetch');
     const revokes = backend.ops.filter((o) => o.op === 'revoke').length;
     const none = signJwt({ alg: 'none', kid: 'rsa-1' }, { iss: ISS, sub: 'lia', aud: 'account', azp: 'luxel-pilot', exp: now() + 300 }, null);
@@ -829,7 +831,7 @@ test('review S1c blocker 2: an event without the CSRF header (a static form\'s s
     assert.equal(invalid.status, 401, 'an invalid token is refused by the gate');
     assert.ok(logs.slice(before).some((l) => l.includes('luxel.identity.refused') && l.includes('"reason":"signature"')), 'refused by the identity gate');
     own.state.fail = true;
-    await sleep(1_100);
+    timedHosts.expire(h.host.port);
     assert.equal((await page(h.origin, auth(token('sam', { header: { kid: 'rotated' } })))).status, 503, 'the failing fetch');
     for (const [name, headers] of [
       ['no token', formHeaders],
@@ -891,7 +893,7 @@ test('review S1h blocker: during a key set outage a request without a token open
     const visitorBefore = await page(h.origin, {}, '/dom/login');
     const visitorOpens = backend.openedAny().length - anyBefore;
     own.state.fail = true;
-    await sleep(1_100);
+    timedHosts.expire(h.host.port);
     assert.equal((await page(h.origin, auth(token('rex', { header: { kid: 'rotated' } })))).status, 503, 'the failing fetch');
     const opened = backend.openedAny().length;
     for (const [name, answer] of [

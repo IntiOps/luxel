@@ -441,6 +441,17 @@ guide: {
 - **The rows as an input.** Any action can send the rows with `fields={['<collection id>']}` (the id is
   the last segment of `bind`, here `lines`). The handler gets them typed:
   `ReadonlyArray<{ key: string; product: string; qty: string }>`.
+- **Saving stored prefills.** In 0.2.0, an invalid text prefill is displayed as U+FFFD (�). Each rows
+  event sends every row, including unchanged cells. Saving all submitted values can overwrite the
+  original stored cell with U+FFFD. Skip unchanged rows or treat U+FFFD as unchanged. Version 0.2.1
+  will mark replaced cells. A handler for rows with a text `note` column can save each note conditionally.
+
+  ```ts
+  for (const row of rows) {
+    if (row.note !== '\uFFFD') await saveNote(ctx.tx, row.key, row.note);
+  }
+  ```
+
 - **Ids inside rows.** A select column carries ids: name its kind in `refs` as `'<rows>.<column>'`, here
   `'lines.product': 'product'`. Every row's value is re-checked by the scope function.
 - **Row select options are fixed for the page.** They come from the third argument of `ctx.snapshot`

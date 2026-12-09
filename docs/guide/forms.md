@@ -119,8 +119,10 @@ The children are the label. In an item template the label can be an item field.
 send it. It replaces the `setState('')` and `ref.focus()` you would write after a successful submit
 in React.
 
-If you click before the runtime is ready, the click is queued. A second click while the event is in
-flight is dropped, like a double click.
+Once the runtime file has run, a click made while the view is still loading is queued and sent when
+the view is ready. A second click while the event is in flight is dropped, like a double click. Before
+the runtime file has run (or without JavaScript), a submit is a plain browser POST to the page, which
+answers `405 Method Not Allowed` and loses what was typed. This is a known limitation of 0.2.0.
 
 ## Status
 

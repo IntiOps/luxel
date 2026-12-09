@@ -23,13 +23,13 @@ export default function PrimerosPasos() {
           <Text id="t-3" as="p">{"Esta página te lleva de cero a una app de Luxel en marcha y luego por un cambio de cada tipo: una vista, una ruta de estado y un evento validado en el servidor. Al final compilas, pruebas y ejecutas la app como se ejecuta en producción."}</Text>
           <Text id="t-4" as="p">{"Necesitas Node.js 22.12 o posterior."}</Text>
           <Text id="t-5" as="h2" className="h2">{"1. Crea la app"}</Text>
-          <Text id="t-6" as="p">{"Usa npm para crear una aplicación con la beta actual de Luxel, 0.2.0-beta.2."}</Text>
-          <Text id="t-7" as="p" className="code">{"npm create luxel@beta my-app"}</Text>
+          <Text id="t-6" as="p">{"Usa npm para crear una aplicación con la versión actual de Luxel, 0.2.0."}</Text>
+          <Text id="t-7" as="p" className="code">{"npm create luxel@0.2.0 my-app"}</Text>
           <Text id="t-8" as="p">{"Los paquetes del framework se instalan desde el registro de npm en el paso 3."}</Text>
           <Text id="t-9" as="p">{"create-luxel rechaza un directorio de destino que existe y no está vacío. --name fija el nombre del paquete (por defecto sale del nombre del directorio)."}</Text>
           <Text id="t-10" as="h2" className="h2">{"2. O bien: créala desde una copia del código fuente"}</Text>
           <Stack as="p">
-            <Text id="t-11" as="span">{"Sáltate este paso si usaste npm create luxel@beta. Cuando trabajas desde una copia del repositorio de Luxel (para probar un cambio del framework, por ejemplo), empaquetas sus paquetes en tarballs y la app nueva los instala desde ahí. Nada "}</Text>
+            <Text id="t-11" as="span">{"Sáltate este paso si usaste npm create luxel@0.2.0. Cuando trabajas desde una copia del repositorio de Luxel (para probar un cambio del framework, por ejemplo), empaquetas sus paquetes en tarballs y la app nueva los instala desde ahí. Nada "}</Text>
             <Text id="t-12" as="span">{"de Luxel se descarga del registro."}</Text>
           </Stack>
           <Text id="t-13" as="p" className="code">{"cd ‹ruta-a-luxel>\nnpm install\nnpm run build          # los tarballs llevan el dist/ compilado\nnpm run pack:local     # escribe .packs/luxel-framework-*.tgz y .packs/create-luxel-‹versión>.tgz"}</Text>
@@ -146,22 +146,29 @@ export default function PrimerosPasos() {
             <Text id="t-95" as="span">{"una contraseña incorrecta y un correo inválido, se añaden y paginan contactos, y cerrar sesión vuelve a la página de inicio de sesión."}</Text>
           </Stack>
           <Text id="t-96" as="h2" className="h2">{"9. Ejecútala como en producción"}</Text>
-          <Text id="t-97" as="p" className="code">{"npm run build\nLUXEL_ENV=production LUXEL_VIEW_KEYS=k1:$(head -c 32 /dev/urandom | base64) npm start"}</Text>
-          <Stack as="ul" className="list">
-            <Text id="t-98" as="li">{"npm start ejecuta luxel-host luxel.config.json. Escucha en PORT (por defecto 8080)."}</Text>
-            <Text id="t-99" as="li">{"LUXEL_ENV=production hace que el host se niegue a arrancar con una configuración insegura, por ejemplo sin LUXEL_VIEW_KEYS. Nunca genera una clave por su cuenta."}</Text>
-            <Text id="t-100" as="li">{"En producción la clave sale de tu almacén de secretos y es la misma en todos los nodos."}</Text>
-            <Text id="t-101" as="li">{"Pon TLS delante: la cookie de sesión es __Host-…; Secure."}</Text>
-            <Text id="t-102" as="li">{"En producción no hay usuario de demostración. Sustituye server/users.mjs y server/contacts.mjs por tu base de datos."}</Text>
+          <Stack as="p">
+            <Text id="t-97" as="span">{"Usa npm run dev para el desarrollo local. Para el despliegue, npm run build compila, comprueba y prepara la procedencia sin firmar (luxel sign --prepare), sin clave de firma. Firma en un entorno de firma separado y limpio, con una CLI de "}</Text>
+            <Text id="t-98" as="span">{"Luxel instalada fuera de la app y ejecutada directamente con Node (nunca npm run ni npx allí), como describe la guía de producción:"}</Text>
           </Stack>
-          <Text id="t-103" as="p">{"Antes de desplegar más de un nodo, lee Production y Sessions."}</Text>
-          <Text id="t-104" as="p">{"Esta beta no tiene comando de despliegue: se despliega a mano, siguiendo Production. luxel deploy init (un Dockerfile, la lista de ajustes) y luxel doctor (un entorno de producción comprobado antes de arrancar) llegan en una beta posterior."}</Text>
-          <Text id="t-105" as="h2" className="h2">{"Siguiente"}</Text>
+          <Text id="t-99" as="p" className="code">{"npm run build\n# en el entorno de firma, con LUXEL_SIGNING_KEY desde tu almacén de secretos:\nnode /ruta/a/signing-tools/node_modules/@luxel-framework/cli/dist/src/cli.js sign --root /ruta/a/prepared-build"}</Text>
+          <Stack as="p">
+            <Text id="t-100" as="span">{"Despliega la compilación firmada. Configura LUXEL_HOSTS con los nombres de host públicos, LUXEL_PROVENANCE_KEYS con la entrada de clave pública que devuelve luxel keygen y LUXEL_VIEW_KEYS con una entrada kid:base64secret de al menos 32 "}</Text>
+            <Text id="t-101" as="span">{"bytes aleatorios. Usa las mismas claves de vista del almacén de secretos en todos los nodos."}</Text>
+          </Stack>
+          <Text id="t-102" as="p" className="code">{"npm start"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-106" as="li">{"Concepts explica qué pasó en cada paso."}</Text>
-            <Text id="t-107" as="li">{"Views, Forms y Collections cubren los componentes."}</Text>
-            <Text id="t-108" as="li">{"Screens cubre el archivo de pantalla: estado, mensajes, políticas, eventos y rutas."}</Text>
-            <Text id="t-109" as="li">{"Server cubre ctx, y la forma anterior con defineLoad y defineEvent."}</Text>
+            <Text id="t-103" as="li">{"npm start ejecuta luxel-host luxel.config.json en modo de producción. Escucha en PORT (8080 por defecto)."}</Text>
+            <Text id="t-104" as="li">{"Pon TLS delante: la cookie de sesión es __Host-…; Secure."}</Text>
+            <Text id="t-105" as="li">{"En producción no hay usuario de demostración. Sustituye server/users.mjs y server/contacts.mjs por tu base de datos."}</Text>
+          </Stack>
+          <Text id="t-106" as="p">{"Antes de desplegar más de un nodo, lee Production y Sessions."}</Text>
+          <Text id="t-107" as="p">{"Esta beta no tiene comando de despliegue: se despliega a mano, siguiendo Production. luxel deploy init (un Dockerfile, la lista de ajustes) y luxel doctor (un entorno de producción comprobado antes de arrancar) llegan en una beta posterior."}</Text>
+          <Text id="t-108" as="h2" className="h2">{"Siguiente"}</Text>
+          <Stack as="ul" className="list">
+            <Text id="t-109" as="li">{"Concepts explica qué pasó en cada paso."}</Text>
+            <Text id="t-110" as="li">{"Views, Forms y Collections cubren los componentes."}</Text>
+            <Text id="t-111" as="li">{"Screens cubre el archivo de pantalla: estado, mensajes, políticas, eventos y rutas."}</Text>
+            <Text id="t-112" as="li">{"Server cubre ctx, y la forma anterior con defineLoad y defineEvent."}</Text>
           </Stack>
         </Stack>
 

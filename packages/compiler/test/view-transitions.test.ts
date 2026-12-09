@@ -263,7 +263,7 @@ test('the transition stylesheet is the navigation opt-in and the compiled names,
 test('a view with two forms and a polling action compiles no pending-feedback rule', async (t) => {
   const app = project(t);
   app.configure((s) => s.replace('defineConfig({', 'defineConfig({ transitions: true,').replace("index: { path: '/', public: true }", "index: { path: '/', public: true, pollMs: 5000 }"));
-  app.contract((s) => s.replace("events: { 'form.submit': publicEvent() }", "events: { 'form.submit': publicEvent(), 'form.other': publicEvent(), 'form.poll': publicEvent({ effect: 'read' }) }"));
+  app.contract((s) => s.replace("events: { 'form.submit': publicEvent({ target: 'own' }) }", "events: { 'form.submit': publicEvent({ target: 'own' }), 'form.other': publicEvent({ target: 'own' }), 'form.poll': publicEvent({ effect: 'read' }) }"));
   app.index((s) => s.replace('<Link to=', `
       <Stack as="form" className="panel">
         <Field name="other" label="Other" />

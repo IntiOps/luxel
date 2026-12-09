@@ -11,7 +11,7 @@ const read = (path) => readFileSync(join(root, path), 'utf8');
 const readJson = (path) => JSON.parse(read(path));
 const packages = readdirSync(join(root, 'packages')).map((dir) => `packages/${dir}`);
 const manifests = new Map(packages.map((path) => [path, readJson(`${path}/package.json`)]));
-const version = '0.2.0-beta.2';
+const version = '0.2.0';
 
 test('published packages and the workspace lock entries match the release', () => {
   const lock = readJson('package-lock.json');
@@ -78,16 +78,19 @@ test('guide files pass the secret-exposure pattern', () => {
   }
 });
 
-test('the changelog dates beta.2 and carries the former Unreleased entries into it', () => {
+test('the changelog dates 0.2.0 as the beta.2 code with security fixes and keeps the beta.2 entries', () => {
   const changelog = read('CHANGELOG.md');
   assert.ok(changelog.includes(`## [Unreleased]\n\n## [${version}] - 2026-12-07\n`));
   const heading = `## [${version}] - 2026-12-07`;
   const release = changelog.split(heading)[1]?.split('\n## ')[0] ?? '';
-  assert.match(release, /^- View Transitions \(C10, opt-in\)/m);
-  assert.match(release, /^- Security: the build's exposure check/m);
+  assert.match(release.replace(/\s+/g, ' '), /adds security fixes found by an internal red-team exercise to the code of `0\.2\.0-beta\.2`/);
+  assert.doesNotMatch(release.replace(/\s+/g, ' '), /same code as `0\.2\.0-beta\.2`|no package changes except/);
+  const beta2 = changelog.split('## [0.2.0-beta.2] - 2026-12-07')[1]?.split('\n## ')[0] ?? '';
+  assert.match(beta2, /^- View Transitions \(C10, opt-in\)/m);
+  assert.match(beta2, /^- Security: the build's exposure check/m);
 });
 
-test('beta.2 release notes and upgrade guide are discoverable and document the beta tag', () => {
+test('0.2.0 release notes and upgrade guide are discoverable and document the dist-tags', () => {
   const notesPath = `../release/notes-${version}.md`;
   const upgradePath = `upgrading-${version}.md`;
   const index = read('docs/guide/README.md');
@@ -95,10 +98,11 @@ test('beta.2 release notes and upgrade guide are discoverable and document the b
   assert.ok(index.includes(`(${upgradePath})`), upgradePath);
 
   const notes = read(`docs/release/notes-${version}.md`);
-  assert.ok(notes.includes('| `latest` | `0.1.0-beta.1` | `0.1.0-beta.1` |'));
-  assert.ok(notes.includes(`| \`beta\` | \`0.2.0-beta.1\` | \`${version}\` |`));
-  assert.ok(notes.includes('`npm create luxel@beta`'));
+  assert.ok(notes.includes(`| \`latest\` | \`0.1.0-beta.1\` | \`${version}\` |`));
+  assert.ok(notes.includes('| `beta` | `0.2.0-beta.2` | `0.2.0-beta.2` |'));
+  assert.ok(notes.includes(`\`npm create luxel@${version}\``));
   assert.ok(notes.includes('(../guide/upgrading-0.2.0-beta.1.md)'));
+  assert.ok(notes.includes('(../guide/upgrading-0.2.0-beta.2.md)'));
   const upgrade = read(`docs/guide/${upgradePath}`);
   assert.ok(upgrade.includes(`to \`${version}\``));
   assert.ok(upgrade.includes('(upgrading-0.2.0-beta.1.md)'));
@@ -106,12 +110,12 @@ test('beta.2 release notes and upgrade guide are discoverable and document the b
   for (const path of ['README.md', 'docs/guide/getting-started.md', 'docs/guide/getting-started.es.md', 'packages/create-luxel/README.md']) {
     const install = read(path);
     assert.ok(install.includes(version), path);
-    assert.ok(install.includes('npm create luxel@beta'), path);
+    assert.match(install, /npm create luxel@(?:0\.2\.0|latest)(?![\w.-])/, path);
   }
 });
 
-test('beta.2 documents the hand-written bindings limit and its mitigation', () => {
-  const limit = /Until host-enforced policies land \(planned for a later 0\.2\.0 beta\), per-event authorization, idempotency and parameter-key validation depend on the app's bindings when the bindings are hand-written; adapters built by the framework enforce them\./;
+test('0.2.0 documents the hand-written bindings limit and its mitigation', () => {
+  const limit = /Until host-enforced policies land \(planned for a later 0\.2\.x release\), per-event authorization, idempotency and parameter-key validation depend on the app's bindings when the bindings are hand-written; adapters built by the framework enforce them\./;
   for (const path of [`docs/release/notes-${version}.md`, 'docs/guide/production.md']) {
     const limitations = read(path).split('## Known limitations')[1]?.split('\n## ')[0] ?? '';
     assert.match(limitations.replace(/\s+/g, ' '), limit, path);

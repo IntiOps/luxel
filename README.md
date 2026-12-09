@@ -12,10 +12,13 @@ resumes the page that is already painted, writes the values the server sends and
 back. **The browser computes nothing and decides nothing, and it receives no code of your app**
 (ASEF = 0: zero app-specific executable bytes).
 
-> **Status: beta (0.2.0-beta.2), no external security review.** Luxel has been designed, attacked
-> and measured by one small team. No independent security review and no study with outside
-> developers have been done yet. It is not "production ready", and it does not claim WCAG or OWASP
-> conformance. [What this beta is, and is not](#what-this-beta-is-and-is-not).
+> **Status: 0.2.0, the first stable release of the 0.2.0 line, with no external security review.**
+> It adds security fixes found by an internal red-team exercise to the code of `0.2.0-beta.2`; see
+> Security fixes in the [CHANGELOG](CHANGELOG.md). Luxel has been
+> designed, attacked and measured by one small team. No independent security review, no study with
+> outside developers and no screen-reader session with people have been done yet. It is not
+> "production ready", and it does not claim WCAG or OWASP conformance.
+> [What 0.2.0 is, and is not](#what-020-is-and-is-not).
 
 ## What CWP is
 
@@ -56,6 +59,9 @@ State Atlas).
 - Anyone who needs protection against whoever controls the browser. Nothing in the browser is a
   security boundary; security is the server's authority.
 
+See [When not to use Luxel](docs/guide/when-not-to-use.md) for alternatives when you need offline
+work or browser-side execution.
+
 ## Why "the browser decides nothing"
 
 Every total, page, search result, chart scale, date format and version comes from the server. The
@@ -63,13 +69,13 @@ reasons are coherence (one implementation of each rule, no drift between client 
 simplicity (no client state to synchronize, no hydration) and ASEF = 0 (the browser receives the
 same audited runtime files for every app). It is **not** a security measure: the server's
 authority, its checks and its tokens are the security. The cost is honest: every recalculation, page
-change or search is a round trip (about 165 ms on the 4G profile, Sprint 7). The long version:
+change or search is a round trip (about 165 ms on the 4G profile, Sprint 7) <!-- W1-A: round-trip -->. The long version:
 [Why the browser should not compute or decide anything](docs/launch/why-the-browser-should-not-decide.md).
 
 ## Start
 
 ```sh
-npm create luxel@beta my-app
+npm create luxel@0.2.0 my-app
 cd my-app
 npm install
 npm run dev          # http://localhost:4321  (development user: demo / demo-password)
@@ -80,8 +86,8 @@ a table paginated on the server, an end-to-end test, and `luxel check` in its bu
 [guide](docs/guide/README.md), starting with [getting started](docs/guide/getting-started.md)
 ([en español](docs/guide/getting-started.es.md)).
 
-Until the packages are on npm, pack them from this repository: `npm ci && npm run build && npm run
-pack:local`, then `node packages/create-luxel/bin.mjs ../my-app --packages "$PWD/.packs"`.
+To create a starter from local tarballs, run `npm ci && npm run build && npm run pack:local`, then
+`node packages/create-luxel/bin.mjs ../my-app --packages "$PWD/.packs"`.
 
 ## Numbers, with their conditions
 
@@ -93,68 +99,91 @@ network profile with the CPU slowed ×4; numbers from different machines are nev
 |---|---|---|---|
 | App code in the browser | **0 bytes** (ASEF = 0); every runtime module has the same hash in every app | Compiled views; the runtime build reads no app input | [2](docs/claims.md) |
 | Hydration | **None**: the runtime creates, removes and rewrites no node of the server's page at mount | Filled pages (slot projection) | [3](docs/claims.md) |
-| Interactive after a cold load, vs Astro | 276 vs 864 ms (Sprint 8); ×0.42 and ×0.46 of the Astro control on the dashboard and /transactions | 4G + CPU ×4, cold. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured | [4](docs/claims.md) |
-| As each framework ships (Scenario A) | first paint ×0.17–0.58 of the four alternatives; interactive ×0.963 of vanilla's (claimed as a tie), far ahead of Astro and the React SPA; 10/10 items of a common security list (7 headers, 3 cookie flags) vs 7–8/10 | 4G + CPU ×4, cold; originals as they ship; Sprint 11 (the security list: Sprint 10). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured | [21](docs/claims.md) |
+| Interactive after a cold load, vs Astro | 276 vs 864 ms (Sprint 8); ×0.42 and ×0.46 of the Astro control on the dashboard and /transactions | 4G + CPU ×4, cold. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured <!-- W1-A: interactive-vs-astro --> | [4](docs/claims.md) |
+| As each framework ships (Scenario A) | first paint ×0.17–0.58 of the four alternatives; interactive ×0.963 of vanilla's (claimed as a tie), far ahead of Astro and the React SPA; 10/10 items of a common security list (7 headers, 3 cookie flags) vs 7–8/10 | 4G + CPU ×4, cold; originals as they ship; Sprint 11 (the security list: Sprint 10). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured <!-- W1-A: scenario-a-defaults --> | [21](docs/claims.md) |
 | A warm update on the wire | 1 173.8 vs 1 176.9 B against the JSON baselines | HTTP/1.1; behind HTTP/2 it costs ×1.07 (361 vs 337 B) | [5](docs/claims.md) |
-| Core runtime | 8 113 B Brotli, within the 8 144 B budget (8 106 B before 2026-12-03) | After VSA 0.9, no check removed. Sprint 12.3: +5 B Brotli, +61 B raw for `<Logout>`, then +2 B Brotli when the npm scope rename changed the minified identifier letters (same raw size) | [20](docs/claims.md) |
-| A real business application (internal pilot) vs its Next.js 16 version | interactive at 0.29–0.35 ×, first paint at 0.22–0.26 ×, 0.06–0.07 × the JavaScript, 0.02–0.07 × the frontend CPU per view | The 9 data screens both have; same backend, database and seed; 4G + CPU ×4, cold (Sprint 12; Sprint 11 gave the same ratios, CPU 0.03–0.10 ×). The CPU figure is a single-user cold page view: it covers no interaction and no concurrent users (not measured, inventory row P17). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured; the JavaScript figures were not re-measured: the core grew by 5 B Brotli (61 B raw), so each sum that includes it grows by that much (arithmetic, not a bench result) | [28](docs/claims.md) |
+| Core runtime | 8 144 B Brotli, meeting the 8 144 B budget | Measured on the 0.2.0 build with Brotli quality 11 | [20](docs/claims.md) |
+| A real business application (internal pilot) vs its Next.js 16 version | interactive at 0.29–0.35 ×, first paint at 0.22–0.26 ×, 0.06–0.07 × the JavaScript, 0.02–0.07 × the frontend CPU per view | The 9 data screens both have; same backend, database and seed; 4G + CPU ×4, cold (Sprint 12; Sprint 11 gave the same ratios, CPU 0.03–0.10 ×). The CPU figure is a single-user cold page view: it covers no interaction and no concurrent users (not measured, inventory row P17). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured; the JavaScript figures were not re-measured: the core grew by 5 B Brotli (61 B raw), so each sum that includes it grows by that much (arithmetic, not a bench result). The times: measured on pre-release Sprint 12 code, not re-measured on 0.2.0 | [28](docs/claims.md) |
 | Attack matrix without the runtime | refused with no effect | Requests sent directly, no client | [8](docs/claims.md) |
 | Fuzzing and mutation | 12 000 000 differential inputs, 0 discrepancies; 23.3 CPU-hours of guided fuzzing, 0 crashes; 96 % of the critical modules' mutants killed | Sprint 11 | [34](docs/claims.md), [35](docs/claims.md) |
-| First and largest contentful paint vs the baselines | Lab: first contentful paint 264 vs 260 ms against the fastest alternative configured the same way (a tie); internal pilot: largest contentful paint 0.27–0.32 × its Next.js 16 version on the 9 data screens, 0.705 × on the login | Chromium's FCP/LCP, 4G + CPU ×4, cold, 20 runs per target (Sprint 12). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured | [40](docs/claims.md) |
-| Task times, and server-side CPU of one page view | Internal pilot vs its Next.js 16 version: log in to the first screen 0.71 ×, search 0.48 ×; server-side CPU per view (frontend, backend and database) 5–19 % on the data screens, 78 % on the login. Lab: a transfer ties the fastest alternative; a search takes 1.124 × | From navigation start to the frame showing the result; cgroup CPU per container (Sprint 12). The CPU figure is a single-user cold page view: it covers no interaction and no concurrent users (not measured, inventory row P17). Task times: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured (rule 7) | [41](docs/claims.md), [42](docs/claims.md) |
-| Against an optimized Next.js baseline | Luxel downloads 0.07–0.08 × the JavaScript, finishes both tasks in 0.76–0.78 × the time and uses 0.16–0.50 × the server CPU per view; **its largest contentful paint ties** on the two data screens (336 vs 340 ms and 292 vs 300 ms) | Three of the pilot's screens; Next.js 16 with Server Components, no client fetching and inlined CSS (Sprint 12, ADR-055). The paint: Sprint 12.1, with the default inline-CSS limit of 8 KiB Brotli; with the earlier limit of 4 096 B the Next.js app painted both first (348 vs 516 ms and 304 vs 436 ms). The CPU figure is a single-user cold page view: it covers no interaction and no concurrent users (not measured, inventory row P17). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured; the JavaScript figures were not re-measured: the core grew by 5 B Brotli (61 B raw), so each sum that includes it grows by that much (arithmetic, not a bench result) | [43](docs/claims.md) |
+| First and largest contentful paint vs the baselines | Lab: first contentful paint 264 vs 260 ms against the fastest alternative configured the same way (a tie); internal pilot: largest contentful paint 0.27–0.32 × its Next.js 16 version on the 9 data screens, 0.705 × on the login | Chromium's FCP/LCP, 4G + CPU ×4, cold, 20 runs per target (Sprint 12). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured. Lab first contentful paint: <!-- W1-A: lab-fcp -->. Pilot largest contentful paint: measured on pre-release Sprint 12 code, not re-measured on 0.2.0 | [40](docs/claims.md) |
+| Task times, and server-side CPU of one page view | Internal pilot vs its Next.js 16 version: log in to the first screen 0.71 ×, search 0.48 ×; server-side CPU per view (frontend, backend and database) 5–19 % on the data screens, 78 % on the login. Lab: a transfer ties the fastest alternative; a search takes 1.124 × | From navigation start to the frame showing the result; cgroup CPU per container (Sprint 12). The CPU figure is a single-user cold page view: it covers no interaction and no concurrent users (not measured, inventory row P17). Task times: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured (rule 7). Pilot task times and CPU: measured on pre-release Sprint 12 code, not re-measured on 0.2.0. Lab transfer and search: <!-- W1-A: lab-tasks -->. | [41](docs/claims.md), [42](docs/claims.md) |
+| Against an optimized Next.js baseline | Luxel downloads 0.07–0.08 × the JavaScript, finishes both tasks in 0.76–0.78 × the time and uses 0.16–0.50 × the server CPU per view; **its largest contentful paint ties** on the two data screens (336 vs 340 ms and 292 vs 300 ms) | Three of the pilot's screens; Next.js 16 with Server Components, no client fetching and inlined CSS (Sprint 12, ADR-055). The paint: Sprint 12.1, with the default inline-CSS limit of 8 KiB Brotli; with the earlier limit of 4 096 B the Next.js app painted both first (348 vs 516 ms and 304 vs 436 ms). The CPU figure is a single-user cold page view: it covers no interaction and no concurrent users (not measured, inventory row P17). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured; the JavaScript figures were not re-measured: the core grew by 5 B Brotli (61 B raw), so each sum that includes it grows by that much (arithmetic, not a bench result). The times: measured on pre-release Sprint 12 and Sprint 12.1 code, not re-measured on 0.2.0 | [43](docs/claims.md) |
 
 What Luxel loses, and what it does not claim, is in the same file: against an optimized Next.js app
 its paint on two of the pilot's screens is a tie, not a win (and was a loss before Sprint 12.1's
-inline-CSS limit), a search on /transactions takes 1.124 × the time of plain JavaScript
-with inlined CSS and costs 7 % more bytes than the SPA's GET, a sort behind HTTP/2 costs ×1.03 the
-React SPA's bytes, "paints first" is not a claim, and the Canvas profile for accessibility was
-refuted and paused.
+inline-CSS limit; measured on pre-release Sprint 12.1 code, not re-measured on 0.2.0), a search on
+/transactions takes 1.124 × the time of plain JavaScript with inlined CSS <!-- W1-A: lab-search -->
+and costs 7 % more bytes than the SPA's GET, a sort behind HTTP/2 costs ×1.03 the
+React SPA's bytes, and "paints first" is not a claim. Luxel Visual is an experimental Canvas
+renderer. Its lab accessibility profile was refuted and paused.
 
 **What the CPU figures are.** Every "CPU per view" figure above is the cost of a single-user cold
 page view. It says nothing about interactions (a search, a page change, a write) or about many
 users at once: nothing has been measured with concurrent users (inventory row P17, open).
 
-## What this beta is, and is not
+## What 0.2.0 is, and is not
 
-The current prerelease, `0.2.0-beta.2`, builds on `0.2.0-beta.1`. Install it with `npm create luxel@beta`.
-The npm `latest` tag stays at `0.1.0-beta.1`. [Release notes](docs/release/notes-0.2.0-beta.2.md)
+`0.2.0` is the first stable release of the 0.2.0 line. It adds security fixes found by an internal
+red-team exercise to the code of `0.2.0-beta.2`; see Security fixes in the [CHANGELOG](CHANGELOG.md).
+The internal red team is not an external review. Install it with `npm create luxel@0.2.0`. See the
+[release notes](docs/release/notes-0.2.0.md) (npm dist-tags, what changed) and
+[Upgrading to 0.2.0](docs/guide/upgrading-0.2.0.md).
 
-- **No external security review.** The review is a release gate that is not done; the review pack
-  is ready (`docs/security/review-pack/`).
-- **H-DX-EXTERNAL is not claimed.** No session with a developer outside the project has run. The
-  authoring API (screen files, [ADR-061](docs/adr/ADR-061-authoring-api.md)) ships as a **DRAFT**
-  and can change.
-- **Open, moved by the owner on 2026-12-03** to later betas or 0.2
-  ([criteria notes 2 to 6](docs/criteria-12.3-notes.md)); none of it is done:
-  - the rest of the v0.1 plan's Phases 2 to 5 ([roadmap](ROADMAP.md)): compiled documents and
-    platform components, performance and transport, the rest of deployment and tooling, trust and
-    release;
-  - route parameters and record links (C3): a row still opens its record by an action;
-  - navigation by cached template and values (P12, with C17 and the second-page part of P8),
-    earlier intent for reads (P5), push by signal (C1), the framework's own database work (O10)
-    and the load test with concurrent users (P17). Of P17, only the text correction about the CPU
-    figures is in this beta;
-  - deployment tooling (D8): `luxel deploy init` and `luxel doctor` are not in this beta; they
-    arrive in a later beta. Deploy by hand with the [production guide](docs/guide/production.md);
-  - limits explained at the point of failure and the position of an error in a template (D5, D6),
-    and a table column per chart (C13): built, not merged, moved to a later beta.
-- **Known gaps in `luxel check`'s exposure policy** (nine, found by the reviews of Sprint 12.3, fixed
-  on a branch that is not merged; still open in `0.1.0-beta.2`, as in `0.1.0-beta.1`): the check can
-  miss a secret in some public outputs and can print a name its own policy matches
-  ([security changelog](docs/security/CHANGELOG.md)). Do not rely on it alone.
+"Stable" means that the release gates of the frozen criteria, as the owner amended them in
+[criteria note 9](docs/criteria-12.3-notes.md), are the gates of this release. It does not mean
+"production ready", and nothing here claims WCAG or OWASP conformance.
+
+**Not done yet** (moved after `0.2.0` stable by criteria note 9; none of it has happened):
+
+- **No external security review.** No independent party has checked Luxel's security claims or the
+  specification. The review pack is ready (`docs/security/review-pack/`).
+- **No study with outside developers.** No person outside the project has created, modified, tested
+  and deployed a screen with Luxel. H-DX-EXTERNAL is not claimed. The authoring API (screen files,
+  [ADR-061](docs/adr/ADR-061-authoring-api.md)) ships as a **DRAFT** and can change.
+- **No screen-reader session with people.** The automated screen-reader pass is NOT RUN: there is no
+  result of it in this repository. The accessibility evidence for `0.2.0` is limited to the automated
+  checks that have been run (`tests/a11y`).
+
+**Internal red team #2:**
+<!-- RED-TEAM-2 RESULT -->
+
+**What it still loses or does not do.** Against an optimized Next.js app its paint on two of the
+pilot's screens is a tie, a search on /transactions is slower than plain JavaScript, reads cost more
+bytes than an SPA's GET, there is no push and no offline work, nothing has been measured with
+concurrent users (P17), and the browser is never a security boundary. Most of Phases 2 to 4 of the
+criteria moved after `0.2.0` stable (criteria note 9; [roadmap](ROADMAP.md)), including navigation
+by cached template and values (P12), push (C1) and `luxel deploy init` / `luxel doctor` (D8). Route
+parameters and record links (C3) are still open: a row opens its record by an action. Deploy by hand with the
+[production guide](docs/guide/production.md).
+
+- **Shipped phase items.** Beta.1 shipped design tokens and themes (C9) and opt-in CSS-only
+  cross-document View Transitions (C10). Beta.2 records browser acceptance results for the tested
+  engines.
+- **Manifest caching.** Since beta.2, view manifests are served with `Cache-Control: private, no-cache`
+  and an ETag. Purge manifest entries stored by releases before beta.2 from shared caches when upgrading.
+- **Known limitations** of `0.2.0`: read routes (the framework limits anonymous loads per client
+  address and signed-in loads per session; build files, `404` answers, `/healthz` and the favicon are
+  not limited, so add a per-address limit in the proxy), request-body handling (set the proxy's body
+  limit at or below the host's 16 KiB), the exposure check, hand-written bindings, a few manifest
+  revalidations, the View Transitions snapshot check, and manifest delivery signing. See the
+  [release notes](docs/release/notes-0.2.0.md#known-limitations) for the full list and mitigations.
 - **NOT MEASURED:** the Phase 0 baselines that need an isolated measurement window (P5, P8, P10,
-  P12). No window has been opened.
+  P12). They moved after `0.2.0` stable with their rows (criteria note 9).
+- **Timing figures.** No timing figure was re-measured on `0.2.0` except the lab figures marked for
+  today's measurement window. Every other timing figure says the code it was measured on.
 - **A baseline painted first with the same CSS treatment** (H-BOOT-ARCH REFUTED): "paints first" is
   not a claim ([claims withdrawn or limited](docs/claims.md)).
-- **The core runtime module changed on 2026-12-03** (criteria rule 7; `0.1.0-beta.2` changes no
-  module file: same names, bytes and hashes as `0.1.0-beta.1`): `luxel-core.c20fb96ded81.js`,
+- **Current core runtime.** The 0.2.0 core is `luxel-core.c8fc979f4925.js`, 23 066 B raw and 8 144 B Brotli.
+- **Historical measurements of the core runtime module change on 2026-12-03** (criteria rule 7).
+  `luxel-core.c20fb96ded81.js`,
   23 360 B raw and 8 106 B Brotli, became `luxel-core.3973d6ba74c7.js`, 23 421 B raw and 8 111 B
   Brotli (+61 B raw, +5 B Brotli; the budget of 8 144 B is still met). The other eight module files
-  were byte-identical. The npm scope rename of the same day (`@luxel-framework`) changed no source line of the runtime, yet four module files came out with other minified identifier letters and so other hashes: core `luxel-core.69d9c408bdcf.js`, 23 421 B raw (unchanged) and **8 113 B Brotli** (+2 B); forms 206 B raw, 125 B Brotli (+1 B); dynamic 1 789 B raw, 728 B Brotli (+1 B); numeric 289 B raw, 190 B Brotli (unchanged). The other five files are byte-identical, and no module holds the scope or the version. The core's size above is the final one. The figures marked "Rule 7" were
+  were byte-identical. The npm scope rename of the same day (`@luxel-framework`) changed no source line of the runtime, yet four module files came out with other minified identifier letters and so other hashes: core `luxel-core.69d9c408bdcf.js`, 23 421 B raw (unchanged) and **8 113 B Brotli** (+2 B); forms 206 B raw, 125 B Brotli (+1 B); dynamic 1 789 B raw, 728 B Brotli (+1 B); numeric 289 B raw, 190 B Brotli (unchanged). The other five files are byte-identical, and no module holds the scope or the version. The figures marked "Rule 7" were
   measured with the previous file and are not re-measured: the JavaScript totals are sums over
   modules, so each sum that includes the core grows by 7 B Brotli in all (5 + 2) (arithmetic, not a bench
-  result); the timing figures need an isolated measurement window that has not been opened.
+  result); the timing figures were not re-measured on `0.2.0`, except the lab figures marked for
+  today's measurement window.
 
 ## What is in this repository
 

@@ -10,10 +10,13 @@
 // projectSurface then writes the 0.6 manifest (no address table: the wire addresses it by path),
 // a render.dom@1 layout, and the server-side zone bindings the framework translates paths with.
 import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { type DataClass, ID, plainTextProblem, type StaticManifest, validateStaticManifest, type ZoneDecl } from '@luxel-framework/protocol';
 import { type Code, type Diagnostic, diagnostic } from './diagnostics.js';
 import { findExposures } from './exposure.js';
 import { DATA_CLASS_RANK, DEFAULT_POLICIES, type Policies } from './policies.js';
+import { eventRefs, surfaceHandlers } from './read-check.js';
 
 export type SurfaceComponent =
   | { type: 'Text'; id: string; text: string; as?: 'h1' | 'h2' | 'p' }
@@ -34,7 +37,7 @@ export interface Surface {
 /** What a surface may use of one contract view (from .luxel/events.json). */
 export interface SurfaceContractView {
   paths: Record<string, { type: 'text' | 'money' | 'collection'; key?: string; fields?: string[] }>;
-  events: Record<string, { fields: { name: string; input?: string; maxLength?: number }[]; param?: { collection: string } }>;
+  events: Record<string, { fields: { name: string; input?: string; maxLength?: number }[]; param?: { collection: string; bind?: string }; policy?: { target?: 'subject' | 'select' | 'own' } | null }>;
 }
 
 export interface SurfaceContext {
@@ -49,6 +52,50 @@ export interface SurfaceCheck {
   ok: boolean;
   diagnostics: Diagnostic[];
   surface?: Surface;
+}
+
+interface SurfaceViewSettings {
+  static?: boolean;
+  identity?: string;
+  contract?: string;
+}
+
+/** Static forms and sign-in views keep their own request path, including when aliased by a compiled view. */
+export function surfaceContractNeedsSignIn(views: Readonly<Record<string, SurfaceViewSettings>>, contract: string, unproven?: (view: string) => boolean): boolean {
+  const visited = new Set<string>();
+  let id: string | undefined = contract;
+  while (id !== undefined && Object.hasOwn(views, id) && !visited.has(id)) {
+    visited.add(id);
+    const view: SurfaceViewSettings = views[id] as SurfaceViewSettings;
+    if (view.static === true || view.identity !== undefined || unproven?.(id)) return true;
+    id = view.contract;
+  }
+  return false;
+}
+
+/** Check the same bundled handlers in luxel check and luxel-host without executing them. */
+export function surfaceHandlerProof(dir: string, bundle: string | undefined) {
+  const types = resolve(dir, '.luxel', 'server.ts');
+  const file = bundle === undefined ? undefined : resolve(dir, bundle);
+  const refs = existsSync(types) ? eventRefs(readFileSync(types, 'utf8')) : new Map();
+  const proven = file && existsSync(file) ? surfaceHandlers(readFileSync(file, 'utf8'), refs) : undefined;
+  const prove = (view: string, contractEvents: unknown, definitions?: readonly { view: string; event: string; handler: unknown; screen?: boolean }[]): boolean => {
+    if (!isRecord(contractEvents)) return false;
+    const required = Object.keys(contractEvents);
+    const events = proven?.views.get(view);
+    if (required.some((event) => !events?.get(event)) || [...(events?.values() ?? [])].includes(null)) return false;
+    if (!definitions) return true;
+    // A custom or dynamically registered handler may differ from the inline source we could read.
+    const registered = new Set<string>();
+    for (const { view: id, event, handler, screen } of definitions) {
+      if (id !== view) continue;
+      const proof = events?.get(event);
+      if (!proof || proof.screen !== (screen === true) || typeof handler !== 'function' || proof.text !== Function.prototype.toString.call(handler)) return false;
+      registered.add(event);
+    }
+    return required.every((event) => registered.has(event));
+  };
+  return Object.assign(prove, { problem: proven?.problem });
 }
 
 const SHAPES: Record<string, { required: string[]; optional: string[] }> = {
@@ -173,8 +220,20 @@ export function checkSurface(value: unknown, ctx: SurfaceContext): SurfaceCheck 
   for (const r of references) if (!statuses.has(r.status)) report('LUXEL-E013', r.index, `Component ${r.index}: status [data 0] names no Status of the surface.`, 'Add a Status component with that id.', [r.status]);
   // The contract defines each event's inputs: the surface must offer exactly those fields, no
   // longer than the contract allows, and a parameterized event only from a List.
+  const checkedEvents = new Set<string>();
   for (const s of sent) {
     const spec = view.events[s.event] as SurfaceContractView['events'][string];
+    const status = (components[s.index] as { status?: unknown }).status;
+    if (spec.policy?.target === 'subject') {
+      if (typeof status !== 'string' || !statuses.has(status)) {
+        report('LUXEL-E074', s.index, `Action "${s.event}" needs a status zone for the stale-page refusal.`, 'Refer to a Status component with status="…".');
+      }
+      const bind = (components[s.index] as { bind?: unknown }).bind;
+      if (checkedEvents.has(s.event) || !s.collection || (spec.param?.bind !== undefined && bind !== spec.param.bind)) {
+        report('LUXEL-E075', s.index, `Checked event "${s.event}" needs the collection it uses in its base contract.`, 'Use one List bound to the collection of the checked action.');
+      }
+      checkedEvents.add(s.event);
+    }
     if (spec.param && !s.collection) report('LUXEL-E042', s.index, `Event "${s.event}" takes an item key: only a List can send it.`, 'Put the event on a List.');
     if (!spec.param && s.collection) report('LUXEL-E042', s.index, `Event "${s.event}" takes no item key: a List cannot send it.`, 'Put the event on an Action.');
     for (const field of spec.fields) {
@@ -200,7 +259,7 @@ export function checkSurface(value: unknown, ctx: SurfaceContext): SurfaceCheck 
 }
 
 /** The surface's view id: its name and the hash of its content (one build of one surface). */
-export const surfaceViewId = (surface: Surface): string => `${surface.surface}-${createHash('sha256').update(JSON.stringify(surface)).digest('hex').slice(0, 10)}`;
+export const surfaceViewId = (surface: Surface): string => `${surface.surface.slice(0, 52)}-${createHash('sha256').update(JSON.stringify(surface)).digest('hex').slice(0, 10)}`;
 
 /** Class names for the generated layout (the app's stylesheet; the framework holds none). */
 export interface SurfaceStyle {

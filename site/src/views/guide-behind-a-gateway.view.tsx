@@ -74,212 +74,210 @@ export default function GuideBehindAGateway() {
               <Text id="t-29" as="td">{"Ends the session, answers 401"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-30" as="td">{"The JWKS cannot be fetched"}</Text>
-              <Stack as="td">
-                <Text id="t-31" as="span">{"Answers 503 to every request that passes the identity gate, from the failed fetch (or a set past its age that cannot be refreshed) until a fetch works (fails closed): pages, states, events, sign-out and surface manifests, with or without a "}</Text>
-                <Text id="t-32" as="span">{"token, visitors included. No session is opened, used or ended. Public files, /healthz, the favicon and static public views do not pass the gate and are served as usual"}</Text>
-              </Stack>
+              <Text id="t-30" as="td">{"The JWKS cannot be fetched, and a cached set is still within its lifetime"}</Text>
+              <Text id="t-31" as="td">{"Continues verifying tokens with cached keys. A token whose kid is missing answers 503 and leaves any session it carries alone"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-32" as="td">{"No set is cached within its lifetime, and the JWKS cannot be fetched"}</Text>
+              <Text id="t-33" as="td">{"Answers 503 to every request that passes the identity gate, including visitors. No session is opened, used or ended. Public files, the favicon and static public views remain available"}</Text>
             </Stack>
           </Stack>
         </Stack>
         <Stack as="p">
-          <Text id="t-33" as="span">{"An event's session is checked once more after its body is read, before dispatch: if the session ended meanwhile (another request closed it) or the token expired, the event is refused and does not run. The adapters of @luxel-framework/server "}</Text>
-          <Text id="t-34" as="span">{"check it a last time inside the event's transaction, right before your handler (ViewEvent.sessionLive): a session closed by then rolls the transaction back and the event answers UNAUTHENTICATED. If you write your own adapter, declare "}</Text>
-          <Text id="t-35" as="span">{"checksSessionInTransaction: true on it and call event.sessionLive() inside the transaction that commits the event, as its last step before the commit, refusing with UNAUTHENTICATED (nothing committed) when it answers false. Under "}</Text>
-          <Text id="t-36" as="span">{"identity.mode: \"gateway-jwt\" luxel-host refuses to start with a hand-written adapter that does not declare it, and answers 500 to an accepted event of a declaring adapter whose ask never answered true (that 500 cannot undo what your adapter "}</Text>
-          <Text id="t-37" as="span">{"committed: the check inside your transaction is your adapter's job). With the PostgreSQL session store on the same database as your event store, export sessionsInEventTransaction = true from the bindings: the framework adapters then check "}</Text>
-          <Text id="t-38" as="span">{"the session inside the event's transaction with its row locked (FOR SHARE), so a close or a revocation cannot commit between that check and the event's commit. An event store you write yourself must declare callsBeforeCommit: true and call "}</Text>
-          <Text id="t-39" as="span">{"write's options.beforeCommit(tx) as its last statement before COMMIT (ADR-067): the framework makes its last session check there. Under gateway-jwt luxel-host refuses to start with an event store that does not declare it. A read event's "}</Text>
-          <Text id="t-40" as="span">{"check reads the session without a lock (its transaction may be READ ONLY)."}</Text>
+          <Text id="t-34" as="span">{"An event's session is checked once more after its body is read, before dispatch: if the session ended meanwhile (another request closed it) or the token expired, the event is refused and does not run. The adapters of @luxel-framework/server "}</Text>
+          <Text id="t-35" as="span">{"check it a last time inside the event's transaction, right before your handler (ViewEvent.sessionLive): a session closed by then rolls the transaction back and the event answers UNAUTHENTICATED. If you write your own adapter, declare "}</Text>
+          <Text id="t-36" as="span">{"checksSessionInTransaction: true on it and call event.sessionLive() inside the transaction that commits the event, as its last step before the commit, refusing with UNAUTHENTICATED (nothing committed) when it answers false. Under "}</Text>
+          <Text id="t-37" as="span">{"identity.mode: \"gateway-jwt\" luxel-host refuses to start with a hand-written adapter that does not declare it, and answers 500 to an accepted event of a declaring adapter whose ask never answered true (that 500 cannot undo what your adapter "}</Text>
+          <Text id="t-38" as="span">{"committed: the check inside your transaction is your adapter's job). With the PostgreSQL session store on the same database as your event store, export sessionsInEventTransaction = true from the bindings: the framework adapters then check "}</Text>
+          <Text id="t-39" as="span">{"the session inside the event's transaction with its row locked (FOR SHARE), so a close or a revocation cannot commit between that check and the event's commit. An event store you write yourself must declare callsBeforeCommit: true and call "}</Text>
+          <Text id="t-40" as="span">{"write's options.beforeCommit(tx) as its last statement before COMMIT (ADR-067): the framework makes its last session check there. Under gateway-jwt luxel-host refuses to start with an event store that does not declare it. A read event's "}</Text>
+          <Text id="t-41" as="span">{"check reads the session without a lock (its transaction may be READ ONLY)."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-41" as="span">{"One rule for every response: no byte that carries a session's data or a session cookie is written unless the full check (the token valid by the clock and against the key set, no outage, the session — signed in or visitor, new or existing — "}</Text>
-          <Text id="t-42" as="span">{"still live in the store) completed after the last await before that write. luxel-host enforces it in one place, the response gate (ADR-065 §24): every response of a request that passed the identity gate is checked at its head, whichever "}</Text>
-          <Text id="t-43" as="span">{"code wrote it; a refused one is replaced by the generic 401 or 503, which keeps the security headers of the response it replaces and nothing else of it."}</Text>
+          <Text id="t-42" as="span">{"The event store must roll back. That last check can fail after your handler wrote: the session was signed out in another tab, the token expired, or the key set could not be fetched. The store must then undo the handler's writes and the "}</Text>
+          <Text id="t-43" as="span">{"event ID claim, so declare rollsBackOnThrow: true only on a store that does (a PostgreSQL transaction, or createMemoryEventStore({ snapshot }) in tests). In production under gateway-jwt, luxel-host refuses to start with a bound event store "}</Text>
+          <Text id="t-44" as="span">{"that does not declare it (LUXEL-S057), and luxel check warns (LUXEL-W002) when the bindings file shows such a store or does not let it tell. With a store that cannot roll back, a failed final check can keep the write and lose its event ID "}</Text>
+          <Text id="t-45" as="span">{"claim: the event answers UNAUTHENTICATED or the generic 503, and a retry of the same event ID writes again. Outside production (development, tests) the host still starts with such a store, so this can still happen there: use "}</Text>
+          <Text id="t-46" as="span">{"createMemoryEventStore({ snapshot }) or another store that rolls back."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-44" as="span">{"A session the gate opens for a request (or a visitor session) is opened provisional: the store receives a deadline with the open (the host's clock plus 30 s; LUXEL_OPEN_DELIVERY_MS) and ends the session by itself at that deadline. Until it "}</Text>
-          <Text id="t-45" as="span">{"is confirmed, no request but the one that opened it can use it. The response that delivers it (a status below 400) is held whole while two things happen, in this order: the store's confirm removes the deadline (awaited for at most 5 s; "}</Text>
-          <Text id="t-46" as="span">{"LUXEL_OPEN_CONFIRM_MS), and the request is checked once more (its token, the key set, the session in the store). That check is the last one: only then are the head, with the cookie, and the body written, and nothing is asked of the store "}</Text>
-          <Text id="t-47" as="span">{"after that head. Both the confirmation's answer and that last read must be back before the session's deadline: the gate does not wait for the read past it (a read held by a row lock or a lost reply is the generic 503 at the deadline, with "}</Text>
-          <Text id="t-48" as="span">{"the session closed again as below), and the PostgreSQL store bounds that read by the time left: checkout, every statement and its one transaction; a read past it is cancelled and its connection destroyed, so it holds no connection. With "}</Text>
-          <Text id="t-49" as="span">{"PostgreSQL the session is also sealed until then: confirmed or not, no other request on any node can use it, and it ends by itself at the deadline. The gate unseals it once the last read has passed, right before the head, and never for a "}</Text>
-          <Text id="t-50" as="span">{"request it refuses; so a refused sign-in leaves no usable session, whether or not its close reached the database. If the store does not answer the unseal, the response is sent anyway; a session that stayed sealed ends at its deadline and "}</Text>
-          <Text id="t-51" as="span">{"the next request opens a new one. A revocation that lands after the last check applies to the next request."}</Text>
+          <Text id="t-47" as="span">{"One rule for every response: no byte that carries a session's data or a session cookie is written unless the full check (the token valid by the clock and against the key set, no outage, the session — signed in or visitor, new or existing — "}</Text>
+          <Text id="t-48" as="span">{"still live in the store) completed after the last await before that write. luxel-host enforces it in one place, the response gate (ADR-065 §24): every response of a request that passed the identity gate is checked at its head, whichever "}</Text>
+          <Text id="t-49" as="span">{"code wrote it; a refused one is replaced by the generic 401 or 503, which keeps the security headers of the response it replaces and nothing else of it."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-52" as="span">{"If the confirmation fails, does not answer in time or answers anything but true or false, or if the last check refuses, the answer is the refusal itself (401 or 503), whole, with no cookie and no data, written after the session was closed "}</Text>
-          <Text id="t-53" as="span">{"again at the store (its abandon). The same holds for any other refusal, error or 429 of a request that had opened a session. A close the store does not acknowledge is retried, and the answer waits until the store acknowledges it or the "}</Text>
-          <Text id="t-54" as="span">{"deadline plus a clock margin (5 s; LUXEL_OPEN_CLOCK_MARGIN_MS) has passed, whichever comes first: never longer. By then a session that was never confirmed has ended by itself. One that the store had confirmed may still be there: it is "}</Text>
-          <Text id="t-55" as="span">{"logged as an orphan (luxel.identity.session.orphan or luxel.session.orphan, error), its id was sent to nobody, and no request ever uses it. The bundled stores (memory, PostgreSQL) mark every session opened this way until it is read after "}</Text>
-          <Text id="t-56" as="span">{"its confirmation, and their expiry sweep removes one still marked 30 minutes after its delivery deadline (the store option unusedMs). Every session that is delivered is read that way first (the check after the confirmation, before the head "}</Text>
-          <Text id="t-57" as="span">{"that carries its cookie), so the sweep never ends a delivered session, however long its cookie takes to come back. An orphan whose request was refused before that read lives at most the delivery lifetime plus unusedMs plus the time to the "}</Text>
-          <Text id="t-58" as="span">{"next sweep (about 31.5 minutes by default with the memory store, which sweeps every minute; with PostgreSQL, until the first purgeExpired() of your schedule after that), or less when it expires or its user is revoked first. One refused "}</Text>
-          <Text id="t-59" as="span">{"after that read (an outage or an expiry seen right after the store's answer, a client that left between that read and the head), and a PostgreSQL row written before the upgrade that added the mark, still end at their ordinary expiry (8 "}</Text>
-          <Text id="t-60" as="span">{"hours for a signed-in session) or when their user is revoked (GAPS.md). The costs: the first response of a session waits for the confirmation and one more read of the store before its first byte (not measured); while a store keeps failing "}</Text>
-          <Text id="t-61" as="span">{"abandon, a refusal is late by up to 35 s; and the hosts and a delegated backend must keep their clocks within the margin (GAPS.md; a host checks its clock against the session store's at start and is not ready until the skew is proven within "}</Text>
-          <Text id="t-62" as="span">{"the margin: Production)."}</Text>
+          <Text id="t-50" as="span">{"A session the gate opens for a request (or a visitor session) is opened provisional: the store receives a deadline with the open (the host's clock plus 30 s; LUXEL_OPEN_DELIVERY_MS) and ends the session by itself at that deadline. Until it "}</Text>
+          <Text id="t-51" as="span">{"is confirmed, no request but the one that opened it can use it. The response that delivers it (a status below 400) is held whole while two things happen, in this order: the store's confirm removes the deadline (awaited for at most 5 s; "}</Text>
+          <Text id="t-52" as="span">{"LUXEL_OPEN_CONFIRM_MS), and the request is checked once more (its token, the key set, the session in the store). That check is the last one: only then are the head, with the cookie, and the body written, and nothing is asked of the store "}</Text>
+          <Text id="t-53" as="span">{"after that head. Both the confirmation's answer and that last read must be back before the session's deadline: the gate does not wait for the read past it (a read held by a row lock or a lost reply is the generic 503 at the deadline, with "}</Text>
+          <Text id="t-54" as="span">{"the session closed again as below), and the PostgreSQL store bounds that read by the time left: checkout, every statement and its one transaction; a read past it is cancelled and its connection destroyed, so it holds no connection. With "}</Text>
+          <Text id="t-55" as="span">{"PostgreSQL the session is also sealed until then: confirmed or not, no other request on any node can use it, and it ends by itself at the deadline. The gate unseals it once the last read has passed, right before the head, and never for a "}</Text>
+          <Text id="t-56" as="span">{"request it refuses; so a refused sign-in leaves no usable session, whether or not its close reached the database. If the store does not answer the unseal, the response is sent anyway; a session that stayed sealed ends at its deadline and "}</Text>
+          <Text id="t-57" as="span">{"the next request opens a new one. A revocation that lands after the last check applies to the next request."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-63" as="span">{"A HEAD request never opens a session. A HEAD of a private page with a valid token and no session is answered like a request without a session; a HEAD of a public page gets the page's headers, without a cookie; a HEAD with a session's cookie "}</Text>
-          <Text id="t-64" as="span">{"is served with that session. A health check or a link checker that uses HEAD therefore leaves nothing in the session store."}</Text>
+          <Text id="t-58" as="span">{"If the confirmation fails, does not answer in time or answers anything but true or false, or if the last check refuses, the answer is the refusal itself (401 or 503), whole, with no cookie and no data, written after the session was closed "}</Text>
+          <Text id="t-59" as="span">{"again at the store (its abandon). The same holds for any other refusal, error or 429 of a request that had opened a session. A close the store does not acknowledge is retried, and the answer waits until the store acknowledges it or the "}</Text>
+          <Text id="t-60" as="span">{"deadline plus a clock margin (5 s; LUXEL_OPEN_CLOCK_MARGIN_MS) has passed, whichever comes first: never longer. By then a session that was never confirmed has ended by itself. One that the store had confirmed may still be there: it is "}</Text>
+          <Text id="t-61" as="span">{"logged as an orphan (luxel.identity.session.orphan or luxel.session.orphan, error), its id was sent to nobody, and no request ever uses it. The bundled stores (memory, PostgreSQL) mark every session opened this way until it is read after "}</Text>
+          <Text id="t-62" as="span">{"its confirmation, and their expiry sweep removes one still marked 30 minutes after its delivery deadline (the store option unusedMs). Every session that is delivered is read that way first (the check after the confirmation, before the head "}</Text>
+          <Text id="t-63" as="span">{"that carries its cookie), so the sweep never ends a delivered session, however long its cookie takes to come back. An orphan whose request was refused before that read lives at most the delivery lifetime plus unusedMs plus the time to the "}</Text>
+          <Text id="t-64" as="span">{"next sweep (about 31.5 minutes by default with the memory store, which sweeps every minute; with PostgreSQL, until the first purgeExpired() of your schedule after that), or less when it expires or its user is revoked first. One refused "}</Text>
+          <Text id="t-65" as="span">{"after that read (an outage or an expiry seen right after the store's answer, a client that left between that read and the head), and a PostgreSQL row written before the upgrade that added the mark, still end at their ordinary expiry (8 "}</Text>
+          <Text id="t-66" as="span">{"hours for a signed-in session) or when their user is revoked (GAPS.md). The costs: the first response of a session waits for the confirmation and one more read of the store before its first byte (not measured); while a store keeps failing "}</Text>
+          <Text id="t-67" as="span">{"abandon, a refusal is late by up to 35 s; and the hosts and a delegated backend must keep their clocks within the margin (GAPS.md; a host checks its clock against the session store's at start and is not ready until the skew is proven within "}</Text>
+          <Text id="t-68" as="span">{"the margin: Production)."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-65" as="span">{"No page is streamed under gateway identity: a host that asks for it does not start (LUXEL-M001), so every page is buffered, checked, then sent whole, and no store call follows its head. Streaming comes with stage S1-B (support matrix). A "}</Text>
-          <Text id="t-66" as="span">{"sign-out's answer is checked too: if the token stopped holding after the session ended, the answer is a refusal that carries only the clearing cookie. A client that leaves while its session is being opened gets that open undone, and nothing "}</Text>
-          <Text id="t-67" as="span">{"is admitted. A request that carries the gateway's token is checked before every write even when it has no Luxel session (a public form, a redirect). A response that would hold the request's token is refused with a 500 before any session "}</Text>
-          <Text id="t-68" as="span">{"cookie is added. Only a token the gate verified counts as the request's credential: the body and the headers app code supplies are checked for it before they leave, while the framework's own security headers (CSP, Trusted Types…) are never "}</Text>
-          <Text id="t-69" as="span">{"examined."}</Text>
-        </Stack>
-        <Text id="t-70" as="p">{"Static public views (static: true) and public files are the same for everyone, so luxel-host does not read the token for them."}</Text>
-        <Text id="t-71" as="p">{"Your handlers see ctx.session.userId, roles and displayName as usual. A server function never reads a request header: the principal comes from your mapping of the verified claims."}</Text>
-        <Stack as="p">
-          <Text id="t-72" as="span">{"On a request that carried a valid token, ctx.session.identity also gives the token of that request: subject (sub), email (when the token has a string email claim), token (the raw access token, to call your own backends with it) and claims "}</Text>
-          <Text id="t-73" as="span">{"(every verified claim, frozen: locale, groups… are given to you; Luxel enforces none of them). It is read from each request, so after a refresh it is the new token; it is never kept in the session store, never logged, and a serialized "}</Text>
-          <Text id="t-74" as="span">{"session leaves it out. Never put the token in a state value, a page, a URL or a log."}</Text>
+          <Text id="t-69" as="span">{"A HEAD request never opens a session. A HEAD of a private page with a valid token and no session is answered like a request without a session; a HEAD of a public page gets the page's headers, without a cookie; a HEAD with a session's cookie "}</Text>
+          <Text id="t-70" as="span">{"is served with that session. A health check or a link checker that uses HEAD therefore leaves nothing in the session store."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-75" as="span">{"A session opened for a request is only delivered if every check made after the store call still holds (the token unexpired, the key set usable, the session not revoked meanwhile). Otherwise that session is closed again before the answer, "}</Text>
-          <Text id="t-76" as="span">{"which is the refusal; a store error after the open closes it too (the answer is then 500). See ADR-065, \"Decision (owner, 2026-12-04)\"."}</Text>
+          <Text id="t-71" as="span">{"No page is streamed under gateway identity: a host that asks for it does not start (LUXEL-M001), so every page is buffered, checked, then sent whole, and no store call follows its head. Streaming comes with stage S1-B (support matrix). A "}</Text>
+          <Text id="t-72" as="span">{"sign-out's answer is checked too: if the token stopped holding after the session ended, the answer is a refusal that carries only the clearing cookie. A client that leaves while its session is being opened gets that open undone, and nothing "}</Text>
+          <Text id="t-73" as="span">{"is admitted. A request that carries the gateway's token is checked before every write even when it has no Luxel session (a public form, a redirect). The host screens the body and app-supplied headers for the request's session cookie and, "}</Text>
+          <Text id="t-74" as="span">{"when the gate verifies a token, for the whole token and its signature. A match causes a 500 before a new session cookie is added."}</Text>
         </Stack>
-        <Text id="t-77" as="h2" className="h2">{"Setup"}</Text>
-        <Text id="t-78" as="h2" className="h3">{"1. luxel.config.ts"}</Text>
+        <Text id="t-75" as="p">{"Static public views (static: true) and public files are the same for everyone, so luxel-host does not read the token for them."}</Text>
+        <Stack as="p">
+          <Text id="t-76" as="span">{"Your handlers see ctx.session.userId, roles and displayName as usual. They receive the principal from your mapping of the verified claims through ctx.session. Handlers receive an opaque ctx.session.id in every identity mode, including for "}</Text>
+          <Text id="t-77" as="span">{"visitors without a token. Hand-written view adapters under bindings.views and session bindings and hooks receive the raw session ID. Treat it as a secret. Never store it in application data or render it."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-78" as="span">{"On a request that carried a valid token, ctx.session.identity also gives the token of that request: subject (sub), email (when the token has a string email claim), token (the raw access token, to call your own backends with it) and claims "}</Text>
+          <Text id="t-79" as="span">{"(every verified claim, frozen: locale, groups… are given to you; Luxel enforces none of them). It is read from each request, so after a refresh it is the new token; it is never kept in the session store, never logged, and a serialized "}</Text>
+          <Text id="t-80" as="span">{"session leaves it out. Never put the token in a state value, a page, a URL or a log."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-81" as="span">{"A session opened for a request is only delivered if every check made after the store call still holds (the token unexpired, the key set usable, the session not revoked meanwhile). Otherwise that session is closed again before the answer, "}</Text>
+          <Text id="t-82" as="span">{"which is the refusal; a store error after the open closes it too (the answer is then 500). See ADR-065, \"Decision (owner, 2026-12-04)\"."}</Text>
+        </Stack>
+        <Text id="t-83" as="h2" className="h2">{"Setup"}</Text>
+        <Text id="t-84" as="h2" className="h3">{"1. luxel.config.ts"}</Text>
         <Stack as="p" className="code">
-          <Text id="t-79" as="span">{"export default defineConfig({\n  // …\n  identity: {\n    mode: 'gateway-jwt',\n    issuer: 'https://sso.example.com/realms/acme',\n    authorizedParty: 'luxel-pilot', // the client id: the token's azp\n"}</Text>
-          <Text id="t-80" as="span">{"    audience: 'account', // optional; Keycloak access tokens often carry aud \"account\"\n    jwksUrl: 'https://sso.example.com/realms/acme/protocol/openid-connect/certs',\n    tokenHeader: 'authorization', // the default\n  },\n});"}</Text>
+          <Text id="t-85" as="span">{"export default defineConfig({\n  // …\n  identity: {\n    mode: 'gateway-jwt',\n    issuer: 'https://sso.example.com/realms/acme',\n    authorizedParty: 'luxel-pilot', // the client id: the token's azp\n"}</Text>
+          <Text id="t-86" as="span">{"    audience: 'account', // optional; Keycloak access tokens often carry aud \"account\"\n    jwksUrl: 'https://sso.example.com/realms/acme/protocol/openid-connect/certs',\n    tokenHeader: 'authorization', // the default\n  },\n});"}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-81" as="span">{"luxel build writes identity into luxel.config.json as it is, after checking it field by field with the rules luxel-host applies when it starts: a value the host would refuse (an algorithm, a token header or a mode that is not one of those "}</Text>
-          <Text id="t-82" as="span">{"listed below, a claim name with a space, a number out of its range) fails the build with LUXEL-E024, and nothing is written. So a field with a fixed list of values never carries anything else into the build. The free-text fields (issuer, "}</Text>
-          <Text id="t-83" as="span">{"audience, authorizedParty, jwksUrl, the names in requiredClaims) are written as you give them: they are public names, so never put a secret in one. The build refuses a URL with credentials, a query or a fragment there, and it refuses "}</Text>
-          <Text id="t-84" as="span">{"process.env in luxel.config.ts (LUXEL-E054), but it cannot tell a secret from a name. luxel-host checks the block again when it starts (it knows whether it runs in production) and refuses to start on any problem. Both messages name the "}</Text>
-          <Text id="t-85" as="span">{"field and the rule, never a value."}</Text>
+          <Text id="t-87" as="span">{"luxel build writes identity into luxel.config.json as it is, after checking it field by field with the rules luxel-host applies when it starts: a value the host would refuse (an algorithm, a token header or a mode that is not one of those "}</Text>
+          <Text id="t-88" as="span">{"listed below, a claim name with a space, a number out of its range) fails the build with LUXEL-E024, and nothing is written. So a field with a fixed list of values never carries anything else into the build. The free-text fields (issuer, "}</Text>
+          <Text id="t-89" as="span">{"audience, authorizedParty, jwksUrl, the names in requiredClaims) are written as you give them: they are public names, so never put a secret in one. The build refuses a URL with credentials, a query or a fragment there, and it refuses "}</Text>
+          <Text id="t-90" as="span">{"process.env in luxel.config.ts (LUXEL-E054), but it cannot tell a secret from a name. luxel-host checks the block again when it starts (it knows whether it runs in production) and refuses to start on any problem. Both messages name the "}</Text>
+          <Text id="t-91" as="span">{"field and the rule, never a value."}</Text>
         </Stack>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-86" as="th">{"Field"}</Text>
-              <Text id="t-87" as="th">{"Meaning"}</Text>
-              <Text id="t-88" as="th">{"Default and rules"}</Text>
+              <Text id="t-92" as="th">{"Field"}</Text>
+              <Text id="t-93" as="th">{"Meaning"}</Text>
+              <Text id="t-94" as="th">{"Default and rules"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-89" as="td">{"mode"}</Text>
-              <Text id="t-90" as="td">{"'gateway-jwt'"}</Text>
-              <Text id="t-91" as="td">{"the only mode for now"}</Text>
+              <Text id="t-95" as="td">{"mode"}</Text>
+              <Text id="t-96" as="td">{"'gateway-jwt'"}</Text>
+              <Text id="t-97" as="td">{"the only mode for now"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-92" as="td">{"issuer"}</Text>
-              <Text id="t-93" as="td">{"the token's iss, compared exactly"}</Text>
-              <Text id="t-94" as="td">{"required"}</Text>
+              <Text id="t-98" as="td">{"issuer"}</Text>
+              <Text id="t-99" as="td">{"the token's iss, compared exactly"}</Text>
+              <Text id="t-100" as="td">{"required"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-95" as="td">{"audience"}</Text>
-              <Text id="t-96" as="td">{"the token's aud must hold one of these (a string or a list)"}</Text>
-              <Text id="t-97" as="td">{"optional"}</Text>
+              <Text id="t-101" as="td">{"audience"}</Text>
+              <Text id="t-102" as="td">{"the token's aud must hold one of these (a string or a list)"}</Text>
+              <Text id="t-103" as="td">{"optional"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-98" as="td">{"authorizedParty"}</Text>
-              <Text id="t-99" as="td">{"the token's azp must be one of these (the client id)"}</Text>
-              <Text id="t-100" as="td">{"optional; give at least one of audience and authorizedParty. With both, both must match"}</Text>
+              <Text id="t-104" as="td">{"authorizedParty"}</Text>
+              <Text id="t-105" as="td">{"the token's azp must be one of these (the client id)"}</Text>
+              <Text id="t-106" as="td">{"optional; give at least one of audience and authorizedParty. With both, both must match"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-101" as="td">{"jwksUrl"}</Text>
-              <Text id="t-102" as="td">{"the provider's key set; set apart from issuer, so it can be an address inside your network"}</Text>
-              <Text id="t-103" as="td">{"required; https in production (LUXEL_ENV=production) unless jwksHttpInCluster; no credentials, query or fragment (luxel build refuses them, so they never reach the build)"}</Text>
+              <Text id="t-107" as="td">{"jwksUrl"}</Text>
+              <Text id="t-108" as="td">{"the provider's key set; set apart from issuer, so it can be an address inside your network"}</Text>
+              <Text id="t-109" as="td">{"required; https in production (LUXEL_ENV=production) unless jwksHttpInCluster; no credentials, query or fragment (luxel build refuses them, so they never reach the build)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-104" as="td">{"algorithms"}</Text>
-              <Text id="t-105" as="td">{"allowed signature algorithms"}</Text>
-              <Text id="t-106" as="td">{"DEFAULT_JWT_ALGORITHMS: RS256 and ES256. Any of JWT_ALGORITHMS (RS, PS and ES with 256, 384 or 512). Never none, never HS\\*"}</Text>
+              <Text id="t-110" as="td">{"algorithms"}</Text>
+              <Text id="t-111" as="td">{"allowed signature algorithms"}</Text>
+              <Text id="t-112" as="td">{"DEFAULT_JWT_ALGORITHMS: RS256 and ES256. Any of JWT_ALGORITHMS (RS, PS and ES with 256, 384 or 512). Never none, never HS\\*"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-107" as="td">{"clockSkewSeconds"}</Text>
-              <Text id="t-108" as="td">{"tolerance on exp, nbf, iat"}</Text>
-              <Text id="t-109" as="td">{"30; 0–300"}</Text>
+              <Text id="t-113" as="td">{"clockSkewSeconds"}</Text>
+              <Text id="t-114" as="td">{"tolerance on exp, nbf, iat"}</Text>
+              <Text id="t-115" as="td">{"30; 0–300"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-110" as="td">{"requiredClaims"}</Text>
-              <Text id="t-111" as="td">{"claim names every token must carry"}</Text>
-              <Text id="t-112" as="td">{"none"}</Text>
+              <Text id="t-116" as="td">{"requiredClaims"}</Text>
+              <Text id="t-117" as="td">{"claim names every token must carry"}</Text>
+              <Text id="t-118" as="td">{"none"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-113" as="td">{"tokenHeader"}</Text>
-              <Text id="t-114" as="td">{"where the gateway puts the token (IDENTITY_TOKEN_HEADERS)"}</Text>
-              <Text id="t-115" as="td">{"'authorization' (Bearer), 'x-forwarded-access-token', 'cf-access-jwt-assertion'"}</Text>
+              <Text id="t-119" as="td">{"tokenHeader"}</Text>
+              <Text id="t-120" as="td">{"where the gateway puts the token (IDENTITY_TOKEN_HEADERS)"}</Text>
+              <Text id="t-121" as="td">{"'authorization' (Bearer), 'x-forwarded-access-token', 'cf-access-jwt-assertion'"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-116" as="td">{"jwksCacheSeconds"}</Text>
-              <Text id="t-117" as="td">{"how long a fetched key set is used"}</Text>
-              <Text id="t-118" as="td">{"600; 60–86 400"}</Text>
+              <Text id="t-122" as="td">{"jwksCacheSeconds"}</Text>
+              <Text id="t-123" as="td">{"how long a fetched key set is used"}</Text>
+              <Text id="t-124" as="td">{"600; 60–86 400"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-119" as="td">{"jwksMinRefreshSeconds"}</Text>
-              <Text id="t-120" as="td">{"least time between two fetches for an unknown kid"}</Text>
-              <Text id="t-121" as="td">{"30; 1–3 600"}</Text>
+              <Text id="t-125" as="td">{"jwksMinRefreshSeconds"}</Text>
+              <Text id="t-126" as="td">{"minimum interval for an unknown kid to refresh a healthy set"}</Text>
+              <Text id="t-127" as="td">{"30; 1–3 600, at most jwksCacheSeconds"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-122" as="td">{"jwksHttpInCluster"}</Text>
-              <Text id="t-123" as="td">{"jwksUrl is a Kubernetes service address fetched over plain http inside the cluster"}</Text>
-              <Text id="t-124" as="td">{"false; only for an http jwksUrl whose host ends in .svc or .svc.cluster.local; required for such a URL in production"}</Text>
+              <Text id="t-128" as="td">{"jwksHttpInCluster"}</Text>
+              <Text id="t-129" as="td">{"jwksUrl is a Kubernetes service address fetched over plain http inside the cluster"}</Text>
+              <Text id="t-130" as="td">{"false; only for an http jwksUrl whose host ends in .svc or .svc.cluster.local; required for such a URL in production"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-125" as="p">{"parseIdentityConfig (from @luxel-framework/gateway) is the check luxel-host runs, and the one luxel build runs (with production: false); a deploy script can call it too."}</Text>
+        <Text id="t-131" as="p">{"parseIdentityConfig (from @luxel-framework/gateway) is the check luxel-host runs, and the one luxel build runs (with production: false); a deploy script can call it too."}</Text>
         <Stack as="p">
-          <Text id="t-126" as="span">{"Why audience or authorizedParty is required: without one, a token the same provider issued to another client would be accepted. With Keycloak, the access token's aud is often account (the account console's client), which every client's "}</Text>
-          <Text id="t-127" as="span">{"tokens carry. The client the token was issued to is in azp. So set authorizedParty to your client id."}</Text>
+          <Text id="t-132" as="span">{"A large jwksMinRefreshSeconds can delay recognition of a newly published key while the saved set is healthy. With both settings at 3,600, a new key can take up to an hour to be recognized. Publish new keys ahead of signing with them, with "}</Text>
+          <Text id="t-133" as="span">{"enough overlap for the refresh interval. A healthy refresh triggered by an unfamiliar kid applies the provider's current keys within the original cache lifetime. At expiry, a refresh can proceed even during the healthy unknown-key interval."}</Text>
         </Stack>
-        <Text id="t-128" as="h2" className="h3">{"2. The bindings"}</Text>
+        <Stack as="p">
+          <Text id="t-134" as="span">{"After a failed fetch, retries start after one second and double up to the smaller of 30 seconds and jwksMinRefreshSeconds. Requests and health probes trigger retries when they are due. Each node shares one fetch in flight. A failed refresh "}</Text>
+          <Text id="t-135" as="span">{"leaves the cached keys and their expiration time in place."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-136" as="span">{"Why audience or authorizedParty is required: without one, a token the same provider issued to another client would be accepted. With Keycloak, the access token's aud is often account (the account console's client), which every client's "}</Text>
+          <Text id="t-137" as="span">{"tokens carry. The client the token was issued to is in azp. So set authorizedParty to your client id."}</Text>
+        </Stack>
+        <Text id="t-138" as="h2" className="h3">{"2. The bindings"}</Text>
         <Stack as="p" className="code">
-          <Text id="t-129" as="span">{"// server/bindings.mjs\nimport { defineIdentityPrincipal } from '@luxel-framework/gateway';\nimport { createPgSessionStore } from '@luxel-framework/postgres';\nimport pg from 'pg';\n\n"}</Text>
-          <Text id="t-130" as="span">{"// A bundled store (stage S1-A): PostgreSQL for several nodes, or createMemorySessionStore() for one.\n// A delegated or third-party store is refused at startup (LUXEL-M002, docs/guide/support-matrix.md).\n"}</Text>
-          <Text id="t-131" as="span">{"export const sessionStore = createPgSessionStore({ pool: new pg.Pool({ connectionString: process.env.DATABASE_URL }) });\n\n// Verified claims in, principal out. Return null to refuse this identity (403, no session).\n"}</Text>
-          <Text id="t-132" as="span">{"export const identityPrincipal = defineIdentityPrincipal((claims) => {\n  const roles = claims.realm_access?.roles?.filter((r) => r === 'agent' || r === 'supervisor') ?? [];\n  if (roles.length === 0) return null;\n"}</Text>
-          <Text id="t-133" as="span">{"  return { userId: String(claims.sub), roles, displayName: String(claims.name ?? '') };\n});"}</Text>
+          <Text id="t-139" as="span">{"// server/bindings.mjs\nimport { defineIdentityPrincipal } from '@luxel-framework/gateway';\nimport { createPgSessionStore } from '@luxel-framework/postgres';\nimport pg from 'pg';\n\n"}</Text>
+          <Text id="t-140" as="span">{"// A bundled store (stage S1-A): PostgreSQL for several nodes, or createMemorySessionStore() for one.\n// A delegated or third-party store is refused at startup (LUXEL-M002, docs/guide/support-matrix.md).\n"}</Text>
+          <Text id="t-141" as="span">{"export const sessionStore = createPgSessionStore({ pool: new pg.Pool({ connectionString: process.env.DATABASE_URL }) });\n\n// Verified claims in, principal out. Return null to refuse this identity (403, no session).\n"}</Text>
+          <Text id="t-142" as="span">{"export const identityPrincipal = defineIdentityPrincipal((claims) => {\n  const roles = claims.realm_access?.roles?.filter((r) => r === 'agent' || r === 'supervisor') ?? [];\n  if (roles.length === 0) return null;\n"}</Text>
+          <Text id="t-143" as="span">{"  return { userId: String(claims.sub), roles, displayName: String(claims.name ?? '') };\n});"}</Text>
         </Stack>
         <Stack as="ul" className="list">
-          <Text id="t-134" as="li">{"identityPrincipal runs once per new session, not per request. A role change in later tokens does not change a session that is already open; end a session at any time with sessionStore.revokeUser(userId)."}</Text>
-          <Text id="t-135" as="li">{"The bindings must not export resolveSession or startSession in this mode: luxel-host resolves every session from the verified token. ctx.signIn is refused too."}</Text>
+          <Text id="t-144" as="li">{"identityPrincipal runs once per new session, not per request. A role change in later tokens does not change a session that is already open; end a session at any time with sessionStore.revokeUser(userId)."}</Text>
+          <Text id="t-145" as="li">{"The bindings must not export resolveSession or startSession in this mode: luxel-host resolves every session from the verified token. ctx.signIn is refused too."}</Text>
           <Stack as="li">
-            <Text id="t-136" as="span">{"luxel-host adds identityKey to the principal: a hash of the issuer and the subject, which binds the session. The store must return the principal exactly as it was opened, every field included. luxel-host checks this once per new session; a "}</Text>
-            <Text id="t-137" as="span">{"store that drops the field answers 503 and logs luxel.identity.store."}</Text>
-          </Stack>
-          <Stack as="li">
-            <Text id="t-138" as="span">{"Supported stores (stage S1-A): the PostgreSQL store of @luxel-framework/postgres (it keeps identityKey in an identity_key column, added to an existing table when the host starts) and the memory store (one node). The delegated store and "}</Text>
-            <Text id="t-139" as="span">{"third-party stores are refused at startup (LUXEL-M002) until stage S1-C, which brings a strict confirm schema and a conformance kit for them."}</Text>
+            <Text id="t-146" as="span">{"luxel-host adds identityKey to the principal: a hash of the issuer and the subject, which binds the session. The store must return the principal exactly as it was opened, every field included. luxel-host checks this once per new session; a "}</Text>
+            <Text id="t-147" as="span">{"store that drops the field answers 503 and logs luxel.identity.store."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-140" as="span">{"A revocation that races with a sign-in is made effective. Each user has a revocation counter. revokeUser raises it and deletes the user's sessions in one atomic step. luxel-host reads the counter before it opens a session and opens only if "}</Text>
-            <Text id="t-141" as="span">{"the counter still has that value, atomically with any revocation; otherwise the store throws SessionRevokedError and the request gets 401. A delegated backend in this mode (refused at startup in stage S1-A, LUXEL-M002; the contract below is "}</Text>
-            <Text id="t-142" as="span">{"kept for stage S1-C, which makes it stricter):"}</Text>
+            <Text id="t-148" as="span">{"Supported stores (stage S1-A): the PostgreSQL store of @luxel-framework/postgres (it keeps identityKey in an identity_key column, added to an existing table when the host starts) and the memory store (one node). The delegated store and "}</Text>
+            <Text id="t-149" as="span">{"third-party stores are refused at startup (LUXEL-M002) until stage S1-C, which brings a strict confirm schema and a conformance kit for them."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-150" as="span">{"A revocation that races with a sign-in is made effective. Each user has a revocation counter. revokeUser raises it and deletes the user's sessions in one atomic step. luxel-host reads the counter before it opens a session and opens only if "}</Text>
+            <Text id="t-151" as="span">{"the counter still has that value, atomically with any revocation; otherwise the store throws SessionRevokedError and the request gets 401. A delegated backend in this mode (refused at startup in stage S1-A, LUXEL-M002; the contract below is "}</Text>
+            <Text id="t-152" as="span">{"kept for stage S1-C, which makes it stricter):"}</Text>
           </Stack>
           <Stack as="li" className="depth-1">
-            <Text id="t-143" as="span">{"answers revocation-epoch ({ userId } in, { epoch } out, a non-negative integer kept in the database every node shares). A value is never given twice for a user: take new values from one sequence, both when the row is created and on each "}</Text>
-            <Text id="t-144" as="span">{"revocation. Rows of users with no session may then be removed after a while: an open that read a removed row is refused, never admitted;"}</Text>
+            <Text id="t-153" as="span">{"answers revocation-epoch ({ userId } in, { epoch } out, a non-negative integer kept in the database every node shares). A value is never given twice for a user: take new values from one sequence, both when the row is created and on each "}</Text>
+            <Text id="t-154" as="span">{"revocation. Rows of users with no session may then be removed after a while: an open that read a removed row is refused, never admitted;"}</Text>
           </Stack>
-          <Text id="t-145" as="li" className="depth-1">{"makes revoke-user (raise the counter, delete the user's sessions) one transaction;"}</Text>
-          <Stack as="li" className="depth-1">
-            <Text id="t-146" as="span">{"refuses with HTTP 409 an open whose body carries revocationEpoch when the user's counter differs, in the same transaction as the insert, and serialized with revoke-user (for example by locking the counter row: SELECT … FOR SHARE in the "}</Text>
-            <Text id="t-147" as="span">{"open, the counter's update first in the revocation)."}</Text>
-          </Stack>
-          <Stack as="li" className="depth-1">
-            <Text id="t-148" as="span">{"answers abandon ({ key, until }): deletes the session under key if present and keeps a tombstone of key until until (luxel-host sends the abandon time plus the longest session lifetime, anonymous or signed in). An open of a tombstoned key "}</Text>
-            <Text id="t-149" as="span">{"is refused (409), atomically with the abandon (one table keyed by key does it). luxel-host abandons the id of an open it undoes, because the open's answer may be lost while the open is still on its way."}</Text>
-          </Stack>
-          <Stack as="li" className="depth-1">
-            <Text id="t-150" as="span">{"keeps the pendingUntil (epoch milliseconds) an open carries: the session is then provisional. Until that time validate answers it WITH its pendingUntil (luxel-host uses the field to keep a provisional session from every request but the one "}</Text>
-            <Text id="t-151" as="span">{"that opened it; a backend that drops it makes the session an ordinary one); from that time on validate answers null for the key (the session ended by itself; the backend may delete it then or at its next purge);"}</Text>
-          </Stack>
-          <Stack as="li" className="depth-1">
-            <Text id="t-152" as="span">{"answers confirm ({ key } in, { \"confirmed\": true } out when the session is live after the call, its pendingUntil removed; { \"confirmed\": false } when it is gone, abandoned or past its deadline). Exactly one of these two bodies: any other "}</Text>
-            <Text id="t-153" as="span">{"answer (an empty body, {}, null, another type) is read as \"outcome unknown\", the request is refused and the session is closed. The operation is repeated safely: confirming a confirmed session answers true. abandon ends a confirmed session "}</Text>
-            <Text id="t-154" as="span">{"too. Without these, every sign-in fails closed, or a revocation may miss a session opened while it runs. A store without confirm cannot serve this mode: luxel-host refuses to start with it. The PostgreSQL store does this with a "}</Text>
-            <Text id="t-155" as="span">{"‹table>_revocation table and a ‹table>_rseq sequence, created at start; its tombstones are rows of the session table, and a provisional session is a row with pending_until. 0.2.0-beta.1: a session opened for a request is also sealed (column "}</Text>
-            <Text id="t-156" as="span">{"sealed_until, added in place at start) until the response that delivers it is decided (unseal)."}</Text>
-          </Stack>
-          <Text id="t-157" as="li">{"luxel-host chooses each new session's id before it asks the store to open it, so an open whose answer is lost can still be closed. A delegated backend opens under the key it is sent, as before."}</Text>
+          <Text id="t-155" as="li" className="depth-1">{"makes revoke-user (raise the counter, delete the user's sessions) one transaction;"}</Text>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="guide-behind-a-gateway-2" className="nav-link">{"Next: Luxel behind a gateway (part 2)"}</Link>

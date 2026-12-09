@@ -1,5 +1,5 @@
 // Sprint 13.5 (ADR-065 §24, class C; S1t): the rules of `identity` (identity.mode: "gateway-jwt"), in ONE place for
-// `luxel build` and luxel-host.
+// `luxel build`, `luxel check` and luxel-host.
 //
 // `luxel build` copies `identity` into luxel.config.json, a build artifact. Whatever luxel-host would refuse at
 // start must therefore be refused by the build, before anything is written: a value that is none of the allowed
@@ -159,6 +159,10 @@ export function checkIdentityConfig(value: unknown, env: { production: boolean }
   if (!IDENTITY_TOKEN_HEADER_NAMES.includes(tokenHeader as IdentityTokenHeaderName)) fail(`"tokenHeader" must be one of ${IDENTITY_TOKEN_HEADER_NAMES.join(', ')}`);
   const signOutPath = v['signOutPath'];
   if (signOutPath !== undefined && !isGatewaySignOutPath(signOutPath)) fail('"signOutPath" must be one absolute path of this origin (the address where the gateway signs out): no scheme, host, query, fragment, encoding, empty or dot segment, nor a path of the framework\'s own routes; at most 256 characters');
+  const clockSkewSeconds = integer('clockSkewSeconds', 30, 0, 300);
+  const jwksCacheSeconds = integer('jwksCacheSeconds', 600, 60, 86_400);
+  const jwksMinRefreshSeconds = integer('jwksMinRefreshSeconds', 30, 1, 3_600);
+  if (jwksMinRefreshSeconds > jwksCacheSeconds) fail('"jwksMinRefreshSeconds" must be less than or equal to "jwksCacheSeconds"');
   return Object.freeze({
     mode: 'gateway-jwt' as const,
     issuer: issuer as string,
@@ -166,11 +170,11 @@ export function checkIdentityConfig(value: unknown, env: { production: boolean }
     authorizedParty: Object.freeze(authorizedParty),
     jwksUrl: (url as URL).href,
     algorithms: Object.freeze([...new Set(algorithms as IdentityJwtAlgorithm[])]),
-    clockSkewSeconds: integer('clockSkewSeconds', 30, 0, 300),
+    clockSkewSeconds,
     requiredClaims: Object.freeze([...(requiredClaims as string[])]),
     tokenHeader: tokenHeader as IdentityTokenHeaderName,
-    jwksCacheSeconds: integer('jwksCacheSeconds', 600, 60, 86_400),
-    jwksMinRefreshSeconds: integer('jwksMinRefreshSeconds', 30, 1, 3_600),
+    jwksCacheSeconds,
+    jwksMinRefreshSeconds,
     jwksHttpInCluster: inCluster as boolean,
     ...(signOutPath === undefined ? {} : { signOutPath: signOutPath as string }),
   });

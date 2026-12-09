@@ -26,7 +26,7 @@ export default defineConfig({
   views: {
     login: { public: true, whenAuthenticated: 'secure-transfer' },
     'secure-transfer': { loginView: 'login' },
-    'device-panel': { loginView: 'login', styles: ['../shared/device-panel/devices.css'] },
+    'device-panel': { loginView: 'login', styles: ['../shared/device-panel/devices.css', 'src/styles/device-panel.css'] },
     // Sprint 7 views (inspired by the pilot application).
     guide: { loginView: 'login', styles: ['../shared/pilot/pilot.css'], variants: ['dom'] },
     agencies: { loginView: 'login', styles: ['../shared/pilot/pilot.css'], variants: ['dom'] },

@@ -6,7 +6,8 @@
     "login.svg": "templates/login.svg",
     "secure-transfer.svg": "templates/secure-transfer.svg",
     "device-panel.svg": "templates/device-panel.svg",
-    "devices.css": "../shared/device-panel/devices.css"
+    "devices.css": "../shared/device-panel/devices.css",
+    "device-panel.css": "src/styles/device-panel.css"
   },
   "styles": [
     "styles.css"
@@ -28,7 +29,8 @@
       "page": "pages/device-panel.html",
       "loginView": "login",
       "styles": [
-        "devices.css"
+        "devices.css",
+        "device-panel.css"
       ]
     },
     "multi": {

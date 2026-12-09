@@ -14,11 +14,12 @@ const TMP = join(import.meta.dirname, '.tmp-screen-diagnostics');
 mkdirSync(TMP, { recursive: true });
 after(() => rmSync(TMP, { recursive: true, force: true }));
 
-const screen = ({ events = "add: s.event({ policy: anyone(), inputs: { name: input({ type: 'text', maxLength: 40 }) } }, async (_input, ctx) => ctx.reject('VALIDATION', 'no'))", body = '<Field for={events.add.inputs.name} label="Name" /><Action id="a" event={events.add} status="st">Add</Action>' } = {}) => `
+const screen = ({ events = "add: s.event({ target: 'own', policy: anyone(), inputs: { name: input({ type: 'text', maxLength: 40 }) } }, async (_input, ctx) => ctx.reject('VALIDATION', 'no'))", body = '<Field for={events.add.inputs.name} label="Name" /><Action id="a" event={events.add} status="st">Add</Action>' } = {}) => `
 import { anyone, input, screen } from '@luxel-framework/server/screen';
 import { Action, Field, Stack, Status, Text, View } from '@luxel-framework/ui';
 const s = screen({ state: { title: { type: 'text', maxLength: 40 } } });
 export default s.define({
+  subject: 'none',
   lockScope: 'view',
   load: s.load(anyone(), async () => ({ title: 'Probe' })),
   events: { ${events} },
@@ -56,9 +57,9 @@ for (const [what, source, code, message] of [
   ['a state path written as a string', screen({ body: '<Text id="u" bind="title" /><Field for={events.add.inputs.name} label="Name" /><Action id="a" event={events.add} status="st">Add</Action>' }), 'LUXEL-E061', /names its state with an accessor/],
   ['an event written as a string', screen({ body: '<Field for={events.add.inputs.name} label="Name" /><Action id="a" event="add" status="st">Add</Action>' }), 'LUXEL-E061', /names its events with an accessor/],
   ['a field named with a string', screen({ body: '<Field name="name" label="Name" /><Action id="a" event={events.add} status="st">Add</Action>' }), 'LUXEL-E061', /an input is declared with its event/],
-  ['an event that no action sends', screen({ events: `add: s.event({ policy: anyone(), inputs: { name: input({ type: 'text', maxLength: 40 }) } }, ${handler}), other: s.event({ policy: anyone() }, ${handler})` }), 'LUXEL-E062', /"other" is declared, but no action of the view sends it/],
-  ['an input that no field fills', screen({ events: `add: s.event({ policy: anyone(), inputs: { name: input({ type: 'text', maxLength: 40 }), note: input({ type: 'text', maxLength: 40 }) } }, ${handler})` }), 'LUXEL-E062', /Input "note" of event "add" is declared/],
-  ['two event keys with one name on the wire', screen({ events: `signOut: s.event({ policy: anyone() }, ${handler}), 'sign.out': s.event({ policy: anyone() }, ${handler})`, body: '<Action id="a" event={events.signOut} status="st">Out</Action>' }), 'LUXEL-E062', /have the same name on the wire \("sign\.out"\)/],
+  ['an event that no action sends', screen({ events: `add: s.event({ target: 'own', policy: anyone(), inputs: { name: input({ type: 'text', maxLength: 40 }) } }, ${handler}), other: s.event({ target: 'own', policy: anyone() }, ${handler})` }), 'LUXEL-E062', /"other" is declared, but no action of the view sends it/],
+  ['an input that no field fills', screen({ events: `add: s.event({ target: 'own', policy: anyone(), inputs: { name: input({ type: 'text', maxLength: 40 }), note: input({ type: 'text', maxLength: 40 }) } }, ${handler})` }), 'LUXEL-E062', /Input "note" of event "add" is declared/],
+  ['two event keys with one name on the wire', screen({ events: `signOut: s.event({ target: 'own', policy: anyone() }, ${handler}), 'sign.out': s.event({ target: 'own', policy: anyone() }, ${handler})`, body: '<Action id="a" event={events.signOut} status="st">Out</Action>' }), 'LUXEL-E062', /have the same name on the wire \("sign\.out"\)/],
 ]) {
   test(`${code}: ${what} is a build error`, async () => {
     const result = await build(source);

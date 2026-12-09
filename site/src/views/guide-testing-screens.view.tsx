@@ -213,7 +213,7 @@ export default function GuideTestingScreens() {
         <Text id="t-117" as="h2" className="h2">{"What it does not cover yet"}</Text>
         <Stack as="ul" className="list">
           <Text id="t-118" as="li">{"A test names a screen by its id, a string. A screen file is TSX, and Node does not run TSX, so a test cannot import the screen itself. views.‹id> from the generated .luxel/server.ts is typed."}</Text>
-          <Text id="t-119" as="li">{"Rows with inputs (an event that sends a collection's rows), the options of a Select, charts and number zones, links, pages with several contexts, and Luxel Visual pages."}</Text>
+          <Text id="t-119" as="li">{"Rows with inputs (an event that sends a collection's rows), the options of a Select, charts and number zones, links, pages with several contexts, and pages using the experimental Luxel Visual renderer."}</Text>
           <Text id="t-120" as="li">{"Nothing a browser computes: layout, focus, what is visible, CSS. Use Playwright for those."}</Text>
           <Text id="t-121" as="li">{"The build check compares modification times. It catches a forgotten build, not a build made from other sources."}</Text>
           <Text id="t-122" as="li">{"The host prints its start line (\"msg\":\"luxel.start\") once per test file."}</Text>

@@ -19,7 +19,7 @@ framework knows, and counts. A value outside its set is omitted, whatever it loo
 | Parameter | Value |
 |---|---|
 | `var` | One of luxel-host's environment variables (`LUXEL_ENV`, `LUXEL_HOSTS`, …) |
-| `binding` | An export of the bindings module: `sessionStore`, `rateLimiter`, `loadRateLimiter`, `publicRateLimiter`, `replayGuard`, `revocations`, `identityPrincipal`, `resolveSession`, `startSession`, `views` |
+| `binding` | An export of the bindings module: `sessionStore`, `rateLimiter`, `loadRateLimiter`, `publicRateLimiter`, `anonymousRateLimiter`, `sessionStartLimiter`, `surfaceStore`, `replayGuard`, `revocations`, `eventStore`, `identityPrincipal`, `resolveSession`, `startSession`, `views` |
 | `module` | A framework runtime module: `core`, `collection`, `forms`, `numeric`, `canvas`, `bridge`, `dynamic`, `poll`, `styles` (any other key of a runtime manifest is omitted) |
 | `store` | A session store's kind: `memory`, `postgres`, `delegated`, `bindings`, or `custom` for any other |
 | `operation` | `resolveLocked` |
@@ -37,10 +37,13 @@ No view, variant or surface id, file name, path, field name or value is printed.
 - **Configuration and build** (`LUXEL-S010` to `LUXEL-S022`): run `npx luxel check` in the build directory for
   build diagnostics. For configuration grammar errors, see `LUXEL-S011` below. Unless a fix is given below,
   rebuild with `luxel build`.
+- **Overlapping Canvas activation areas** (`LUXEL-E077`). Build and check refuse a layout for the experimental
+  Canvas renderer in a view with a `target: 'subject'` write if two activation areas overlap. Move or resize the action slots or
+  collection grids so all action slots and every action collection cell up to `maxItems` are disjoint.
 - **Provenance** (`LUXEL-S060` to `LUXEL-S063`): run `npx luxel verify` with the same `LUXEL_PROVENANCE_KEYS`. It
   verifies the signature, build files and installed dependencies before importing bindings to check served files.
   The diagnostic names the files that differ at the failed step.
-- **Bindings and handlers** (`LUXEL-S030` to `LUXEL-S055`): a module that throws on import can be imported alone
+- **Bindings and handlers** (`LUXEL-S030` to `LUXEL-S057`): a module that throws on import can be imported alone
   (`node -e "import('./server/bindings.mjs')"`); `luxel build` checks the handlers against the compiled contract.
 
 ## The environment
@@ -61,8 +64,22 @@ it; early send is configured per view (`views.<id>.stream`).
 
 ### LUXEL-S004 (nodes-need-shared-binding)
 
-Parameters: `binding`; `store` for `sessionStore`. With `LUXEL_NODES` above 1 in production, that export is
-missing or not shared. Fix: export a shared one (`@luxel-framework/postgres`).
+Parameters `binding` and, for `sessionStore`, `store`. With `LUXEL_NODES` above 1 in production, the named
+binding must declare `shared: true` and use the same backend on every node.
+
+| Binding | When required |
+|---|---|
+| `sessionStore`, `rateLimiter`, `revocations` | Always |
+| `loadRateLimiter` | When bound |
+| `replayGuard` | With static views |
+| `publicRateLimiter` | With static views or public sign-in views that name an `identity` |
+| `anonymousRateLimiter`, `sessionStartLimiter` | With public non-static views or public dynamic surfaces, or when the binding is supplied |
+| `surfaceStore` | With dynamic surfaces or when bound |
+| `eventStore` | When bound |
+
+`@luxel-framework/postgres` supplies shared session, rate-limiter, replay and revocation implementations.
+Provide a shared backend for your [event store](../server.md#the-eventstore-contract) and surface store.
+Hand-written adapters that supply no `eventStore` own their persistence.
 
 ### LUXEL-S005 (view-keys-invalid)
 
@@ -74,6 +91,11 @@ without `kid:` the secret would look like one.
 
 No parameters. `LUXEL_DEV_SESSION_FILE` belongs to `luxel dev`. Fix: unset it.
 
+### LUXEL-S007 (signing-key-in-host-env)
+
+No parameters. Unset `LUXEL_SIGNING_KEY` before starting luxel-host. Give the signing key only to
+the isolated signing step described in [Production](../production.md#build-and-verify).
+
 ## The configuration file
 
 ### LUXEL-S010 (config-unreadable)
@@ -83,7 +105,8 @@ Parameters: `reason`: `unreadable`, `not-json`. Fix: pass the `luxel.config.json
 ### LUXEL-S011 (config-invalid)
 
 No parameters. The configuration breaks a rule of its grammar (an unknown field, a missing or invalid one, a view
-id, `logout`, `identity`). The host's `readHostConfig` function reports the specific problem.
+id, `logout`, `identity`). For `identity.mode` set to `gateway-jwt`, `jwksMinRefreshSeconds` must be less than or equal
+to `jwksCacheSeconds`. The host's `readHostConfig` function reports the specific problem.
 
 ### LUXEL-S018 (routes-invalid)
 
@@ -208,20 +231,51 @@ session inside the event's transaction.
 
 No parameters. The session store cannot serve this mode (no revocation counter, abandon or confirm).
 
+### LUXEL-S057 (identity-event-store-no-rollback)
+
+No parameters. In production under `identity.mode "gateway-jwt"`, `bindings.eventStore` must declare
+`rollsBackOnThrow: true` and roll back the handler's writes and the event ID claim when `work` or
+`options.beforeCommit(tx)` throws: the last session check before COMMIT can fail after the handler wrote. Bind a
+transactional store (PostgreSQL); `createMemoryEventStore()` declares it only with a `snapshot` function.
+
+## Dynamic surfaces
+
+### LUXEL-S056 (surface-contract-sign-in)
+
+No parameters. A dynamic surface names a static view, a view with `identity`, or a view with an
+event handler that can sign in or whose sign-in behavior cannot be determined.
+Set `surfaces.<id>.contract` to a non-static view without `identity` whose handlers return known
+non-sign-in results. For indirect calls, use inline handlers with explicit context calls, then rebuild.
+`luxel check` reports the same configuration error as `LUXEL-E068`.
+
 ## Provenance and revocation
 
 ### LUXEL-S060 (provenance-signature)
 
 No parameters. The build has no signed provenance, its signature does not verify with `LUXEL_PROVENANCE_KEYS`, or
-the provenance is not in its format. Fix: `luxel sign`.
+the manifest uses an unsupported provenance format. Prepare and sign the build again as described in [Production](../production.md#build-and-verify).
 
 ### LUXEL-S061 (provenance-build-files)
 
-Parameters: `count`. Build files changed, missing or added since `luxel sign`.
+Reports `count` for changed, missing or added app entries outside installed dependencies. A tree or
+resolution rule failure reports one of the following `reason` values.
+
+| Reason | Meaning |
+| --- | --- |
+| `ancestor` | An ancestor of the real app directory has `package.json` or a `node_modules` directory. |
+| `entry-type` | The tree could not be read, or contains an unsupported entry such as a socket, FIFO or device. |
+| `git` | A `.git` file or directory is present anywhere in the app tree. Deploy an assembled release without Git metadata. The bootstrap enforces this on every deployed start, including `off (forced)`. |
+| `symlink` | A symlink does not resolve safely inside the app, or reaches a signature path. |
+| `filename` | A file name or link target does not round trip through UTF-8. |
+| `pnp` | The app contains Yarn Plug'n'Play loader files. |
+| `writable-tree` | The service can write to an app entry or directory. |
+| `writable-resolution-path` | The service can write to an app ancestor or `HOME`. |
+| `global-resolution` | `NODE_PATH` or a global Node resolution directory is in use. |
+
 
 ### LUXEL-S062 (provenance-dependencies)
 
-Parameters: `count`. Installed dependency files differ from the signed list.
+Parameters: `count`. An installed entry changed, is missing, or was added. Each `node_modules` tree is compared by path, including nested installs and caches.
 
 ### LUXEL-S063 (provenance-served-files)
 
@@ -230,6 +284,21 @@ Parameters: `count`. Files the host would serve differ from the signed hashes.
 ### LUXEL-S064 (build-revoked)
 
 No parameters. This build's digest is in the revocation list.
+
+### LUXEL-S065 (provenance-start-environment)
+
+Reports a fixed `reason`. Level selection runs before the gateway loads, including for `luxel-host --check`.
+The remaining environment checks apply when strict provenance verification runs.
+
+| Reason | Meaning |
+| --- | --- |
+| `exec-argv` | The Node command line has an unsafe startup option. |
+| `node-options` | `NODE_OPTIONS` has an unsafe startup option. |
+| `node-environment` | A Node, OpenSSL or dynamic loader environment setting is refused. |
+| `npm-node-options` | The environment sets npm's `node-options` configuration. |
+| `npmrc` | An npm configuration file sets `node-options` or cannot be read safely. |
+| `provenance-level` | `LUXEL_PROVENANCE_LEVEL` is set to a value other than `strict` or `off`, or `off` was selected with `NODE_ENV=production` or `LUXEL_ENV=production` without `LUXEL_PROVENANCE_FORCE_OFF=1`. |
+| `sigusr1` | This Node version supports `--disable-sigusr1`; pass it to the direct start command. |
 
 ## Anything else
 
@@ -242,6 +311,19 @@ Parameters: `reason`: `address-in-use`, `access`, `bad-port`, `other`. Fix: free
 Parameters: `cause` when the failure carried a framework code; `ref`. A failure no other code describes.
 
 ## Raised at request time
+
+### Text replaced: LUXEL-W005 (`text-replaced`)
+
+A factory-built adapter, or the gateway for a composed refusal, replaced a whole text or composed message
+with U+FFFD because it contained markup-like text, disallowed controls or exceeded the applicable length
+limit. The `luxel.text.replaced` warning carries the code and the request ID when there is a request, one
+line per replaced string. Static page loads at startup have no request ID.
+
+### LUXEL-E070 (invalid-option-key) and LUXEL-E071 (invalid-item-key)
+
+A select option key or a collection item key failed the item-key grammar
+(`^[a-z0-9][a-z0-9_-]{0,31}$`). A factory-built adapter refuses an invalid key in an event answer before
+commit. When rollback is guaranteed, the event answers `500 INTERNAL` with recovery `none`.
 
 ### Request-time LUXEL-S049 (version-not-advanced)
 

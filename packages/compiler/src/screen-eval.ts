@@ -27,7 +27,8 @@ export interface ScreenModule {
   load: { policy: { roles?: readonly string[]; public?: true }; static: boolean; handler: unknown };
   /** P4 (ADR-068): the screen's lock scope, as written (the build checks it, LUXEL-E067). */
   lockScope?: unknown;
-  events: Readonly<Record<string, { policy: { roles?: readonly string[]; public?: true; effect?: 'write' | 'read' }; inputs: Readonly<Record<string, Readonly<Record<string, unknown>>>>; param: { kind: string } | undefined; handler: unknown }>>;
+  subject?: 'none' | { kind: string; resolve: unknown };
+  events: Readonly<Record<string, { policy: { roles?: readonly string[]; public?: true; effect?: 'write' | 'read' }; inputs: Readonly<Record<string, Readonly<Record<string, unknown>>>>; param: { kind: string } | undefined; target?: EventPolicy['target']; handler: unknown }>>;
   view: () => unknown;
   /** Each event's name on the wire, by its key. */
   wire: Readonly<Record<string, string>>;
@@ -99,11 +100,15 @@ function screenContract(screen: ScreenModule): ViewContract {
     events[screen.wire[name] ?? name] = {
       ...(decl.policy.public === true ? { public: true as const } : { roles: decl.policy.roles ?? [] }),
       ...(decl.policy.effect !== undefined ? { effect: decl.policy.effect } : {}),
+      ...(decl.target !== undefined ? { target: decl.target } : {}),
       ...(Object.keys(refs).length > 0 ? { refs } : {}),
     };
   }
   const load: LoadPolicy = screen.load.policy.public === true ? { public: true } : { roles: screen.load.policy.roles ?? [] };
-  return { state: screen.state, load, events, messages, ...(screen.lockScope !== undefined ? { lockScope: screen.lockScope as 'view' | 'user' } : {}) };
+  // Only metadata crosses the process boundary. An invalid resolver leaves an invalid kind for E076.
+  const subject = screen.subject === undefined || screen.subject === 'none' ? screen.subject
+    : { kind: typeof screen.subject?.resolve === 'function' ? screen.subject.kind : '' };
+  return { state: screen.state, load, events, messages, ...(subject === undefined ? {} : { subject }), ...(screen.lockScope !== undefined ? { lockScope: screen.lockScope as 'view' | 'user' } : {}) };
 }
 
 const idOf = (target: unknown): string | undefined => (typeof target === 'string' ? target : typeof target === 'object' && target !== null && (target as { [SCREEN]?: unknown })[SCREEN] === true ? (target as ScreenModule).id : undefined);

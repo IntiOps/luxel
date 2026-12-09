@@ -1,7 +1,7 @@
 import { collection, defineContract, publicEvent, publicLoad, text } from '@luxel-framework/compiler/config';
 
 export default defineContract({
-  report: {
+  report: { subject: 'none',
     // One report shared by every visitor: the lock scope of the view's writes (P4, ADR-068).
     lockScope: 'view',
     load: publicLoad(),
@@ -19,8 +19,8 @@ export default defineContract({
       // A read that brings the months to a new list (ctx.sync: removals, inserts, moves).
       'report.sync': publicEvent({ effect: 'read' }),
       // Writes: one inserts months one by one, the other sets the lists after its write.
-      'report.add': publicEvent(),
-      'report.save': publicEvent(),
+      'report.add': publicEvent({ target: 'own' }),
+      'report.save': publicEvent({ target: 'own' }),
     },
   },
 });

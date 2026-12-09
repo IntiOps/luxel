@@ -19,6 +19,9 @@ ready. An external security review is still pending.
 
 ## The order of checks
 
+Luxel-host checks for [cross-site embeds and prefetches](#cross-site-embedded-requests) before the
+gateway checks below.
+
 For `POST /_luxel/event` on a view with a session, cheapest and least revealing first:
 
 1. **rate limit** (per session, or per client address without one). Without a session the state load,
@@ -41,6 +44,16 @@ For `POST /_luxel/event` on a view with a session, cheapest and least revealing 
 Static public views follow their own order, with Fetch Metadata **and** Origin both required and a
 single-use form token instead of a session (see [Sessions](sessions.md#static-public-views)).
 
+## Dynamic surface contracts
+
+Luxel-host checks runtime proposals against the single view configured in
+`surfaces.<id>.contract`. A proposal naming another view receives `422` before the host
+registers it. A shared projection can be restored only for its configured surface and contract.
+
+Static views and views with an `identity` field are ineligible as surface contracts in both cookie
+and gateway-jwt mode. Surface events use the ordinary session event path and the configured
+contract's authorization, rate limits and input validation. See [Dynamic surfaces](surfaces.md).
+
 ## CSRF, Origin and Fetch Metadata
 
 - The CSRF token is derived from the session id: it changes with every sign-in and is never stored.
@@ -52,6 +65,19 @@ single-use form token instead of a session (see [Sessions](sessions.md#static-pu
 - The view token travels in the `Avt` header. It is not a CORS-safelisted header, so a cross-origin page
   cannot send it without a preflight, and the gateway never grants one (it sends no
   `Access-Control-Allow-*` header).
+
+### Cross-site embedded requests
+
+In both cookie and gateway-jwt mode, luxel-host returns a fixed `403` when `Sec-Fetch-Site: cross-site`
+marks a request other than a top-level navigation (`Sec-Fetch-Mode: navigate` and
+`Sec-Fetch-Dest: document`). It also returns `403` when `Sec-Purpose` or `Purpose` contains the
+`prefetch` token, including for prerenders and requests that look like top-level navigations.
+The host refuses before using any rate-limit budget, reading credentials or contacting the session
+store. Health checks and build files are exempt.
+
+| 0.2.0 known limitation | Severity | Follow-up |
+|---|---|---|
+| Same-site sibling origins, browsers without Fetch Metadata, attacker-driven top-level navigations and other clients sharing an address can still spend the same address-based budget. Proxies that strip `Sec-Fetch-*` disable cross-site embed detection. Prefetch detection needs the `Sec-Purpose` or `Purpose` header to reach the host (a proxy that strips it disables the check), and older vendor-specific prefetch markers are not recognised. Servers calling `gateway.handle()` directly keep the original check order, without the host's early cross-site or prefetch refusal. | Low | 0.3.0 |
 
 ### Browsers without Fetch Metadata
 
@@ -198,6 +224,11 @@ On state and event JSON answers: `X-Content-Type-Options: nosniff`, `Cache-Contr
 `Cross-Origin-Resource-Policy: same-origin`.
 
 The session cookie is `HttpOnly`, `Secure`, `SameSite=Strict`, with the `__Host-` prefix.
+Handlers receive an opaque `session.id` in every identity mode. Hand-written view adapters under
+`bindings.views` and session bindings and hooks receive the raw session ID, which is a secret.
+Never store it in application data or render it. The host screens dynamic answers for the
+requester's session cookie. A framework-built event adapter that detects the cookie in its result
+refuses the answer before committing the write.
 
 Together these cover the 10 items of the common list the project measures against (CSP, Trusted Types,
 COOP, CORP, nosniff, `frame-ancestors`, Referrer-Policy, and the cookie's HttpOnly, Secure and
@@ -215,8 +246,9 @@ SameSite). `luxel-host` does not send `Strict-Transport-Security`; set it at you
 
 ## Logs
 
-One JSON line per request. Logs never carry a view token, a CSRF token, a session id, a cookie or a
-body. A session appears as a prefix of a hash of it.
+Per-request logs omit cross-site embeds and prefetches refused by the host's early check. Logs never
+carry a view token, a CSRF token, a session id, a cookie or a body. A session appears as a prefix of a
+hash of it.
 
 ## Start-up refusals
 
@@ -256,10 +288,9 @@ reference for a character outside ASCII, and the names the host writes into a pa
 
 ## What Luxel does NOT do
 
-- **It does not protect data from whoever controls the browser.** Compiled templates, view tokens, the
-  absence of app code, and the Canvas renderer raise the cost of generic scripts at most. An adapter that
-  knows Luxel can read and send everything the page can. Security is the server's: authorization,
-  scopes, validation and versions.
+- **It does not protect data from whoever controls the browser.** Authorization, scopes, validation
+  and versions are enforced on the server. The experimental Canvas renderer (Luxel Visual) provides
+  no browser-side security boundary.
 - **It does not compute in the browser.** Totals, pages, searches, chart scales, formats and versions are
   the server's, by design. The cost is a round trip for every recalculation, page or search, and every
   read event carries its security context.

@@ -319,6 +319,8 @@ export interface StateTree {
  *             marks an id that names no resource (e.g. a row key of a form being filled).
  */
 export interface EventPolicy {
+  /** How a write chooses the records it acts on. */
+  target?: 'subject' | 'select' | 'own';
   readonly roles?: readonly string[];
   readonly public?: true;
   readonly effect?: 'write' | 'read';
@@ -335,6 +337,8 @@ export interface LoadPolicy {
 }
 
 export interface ViewContract {
+  /** Server-only selection metadata. Define the resolver in the server event module. */
+  subject?: 'none' | { kind: string };
   /** State the server can show in the view, as a tree of paths. Server-side names: never published. */
   state: StateTree;
   /** Sprint 12: who may load the view (LUXEL-E058 when missing): allow(["role"]) or publicLoad(). */

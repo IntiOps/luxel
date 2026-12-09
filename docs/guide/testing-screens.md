@@ -280,7 +280,7 @@ directory; the harness then checks the build itself. Outside `node:test`, call `
 - A test names a screen by its id, a string. A screen file is TSX, and Node does not run TSX, so a
   test cannot import the screen itself. `views.<id>` from the generated `.luxel/server.ts` is typed.
 - Rows with inputs (an event that sends a collection's rows), the options of a `Select`, charts and
-  number zones, links, pages with several contexts, and Luxel Visual pages.
+  number zones, links, pages with several contexts, and pages using the experimental Luxel Visual renderer.
 - Nothing a browser computes: layout, focus, what is visible, CSS. Use Playwright for those.
 - The build check compares modification times. It catches a forgotten build, not a build made from
   other sources.

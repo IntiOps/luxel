@@ -153,8 +153,9 @@ test('client address: the socket, or the last X-Forwarded-For entry only behind 
   assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4, 5.6.7.8' }), '10.0.0.1'), '5.6.7.8');
   assert.equal(clientAddress(req({ 'x-forwarded-for': ['1.1.1.1', '2.2.2.2'] }), '10.0.0.1'), '2.2.2.2');
   assert.equal(clientAddress(req({ 'x-forwarded-for': ' 2001:db8::1 ' }), '10.0.0.1'), '2001:db8::1');
-  assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4, evil<script>' }), '10.0.0.1'), '10.0.0.1');
-  assert.equal(clientAddress(req({ 'x-forwarded-for': '1' }), '10.0.0.1'), '10.0.0.1');
+  // RT3B-4 (2026-12-07): malformed entries use the per-proxy unparseable bucket, reviewed
+  assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4, evil<script>' }), '10.0.0.1'), 'unparseable@10.0.0.1');
+  assert.equal(clientAddress(req({ 'x-forwarded-for': '1' }), '10.0.0.1'), 'unparseable@10.0.0.1');
   assert.equal(clientAddress(req({}), '10.0.0.1'), '10.0.0.1');
   assert.equal(clientAddress({ headers: {}, socket: {} }, false), 'unknown');
   const before = process.env.LUXEL_TRUST_PROXY;
@@ -241,9 +242,9 @@ test('the gaps the first mutation run showed: anchors, boundaries, early refusal
   const g = createMemoryReplayGuard({ max: 1 });
   assert.equal(g.claim('a', 100, 0), true);
   assert.equal(g.claim('b', 200, 100), true, 'at its expiry, the full guard makes room');
-  // Client address anchors: a value with anything before or after an address is ignored.
-  assert.equal(clientAddress(req({ 'x-forwarded-for': 'x1.2.3.4' }), '10.0.0.1'), '10.0.0.1');
-  assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4!' }), '10.0.0.1'), '10.0.0.1');
+  // RT3B-4 (2026-12-07): malformed entries use the per-proxy unparseable bucket, reviewed
+  assert.equal(clientAddress(req({ 'x-forwarded-for': 'x1.2.3.4' }), '10.0.0.1'), 'unparseable@10.0.0.1');
+  assert.equal(clientAddress(req({ 'x-forwarded-for': '1.2.3.4!' }), '10.0.0.1'), 'unparseable@10.0.0.1');
   // Build digest anchors.
   assert.equal(BUILD_DIGEST.test(`x${'a'.repeat(64)}`), false);
   assert.equal(BUILD_DIGEST.test(`${'a'.repeat(64)}x`), false);

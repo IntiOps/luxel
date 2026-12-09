@@ -7,6 +7,7 @@
 // Versions (Sprint 7): a load reads its state and the version of the resources it shows in ONE
 // statement (ctx.snapshot); an event that changes a resource locks it and returns its version
 // (`lock`), and its business UPDATE moves that version itself, as the baselines' does.
+import { defineSubject } from '@luxel-framework/server';
 import { formatCents } from '../../shared/scenario-a/render.mjs';
 import { parseAmountToCents, validateTransfer } from '../../shared/server/business.mjs';
 import { REFERENCE_DATE_MS } from '../../shared/server/data.mjs';
@@ -50,11 +51,18 @@ export const transferSubmit = defineEvent(
 
 /* ── D-mini ───────────────────────────────────────────────────────── */
 
+const restartItem = (selected: string | null) => selected === null ? [] : [{ id: selected, label: 'Reiniciar dispositivo' }];
+
+export const panelSubject = defineSubject(views.devicePanel, 'device', async ({ tx, session }) =>
+  (await panelOps.read(tx as Db, userOf({ session }), true)).selected,
+);
+
 export const panelLoad = defineLoad(views.devicePanel, async (ctx) => {
   const panel = await panelOps.snapshot(ctx.tx as Db, userOf(ctx));
   return ctx.snapshot(panel.version, {
     'panel.summary': shared(ctx, summaryMessage(panel)),
     'panel.selected': shared(ctx, selectedMessage(panel)),
+    'panel.restart': restartItem(panel.selected),
     'panel.devices': panel.devices.map((d) => ({ id: d.deviceId, label: shared(ctx, deviceMessage(d, d.deviceId === panel.selected)) })),
   });
 });
@@ -68,7 +76,7 @@ export const deviceSelect = defineEvent(
     const selected = await panelOps.select(ctx.tx as Db, userId, await panelOps.read(ctx.tx as Db, userId, true), ctx.param, { bumpVersion: true });
     if (!selected.ok) return ctx.reject('VALIDATION', 'Dispositivo desconocido.');
     const { panel } = selected;
-    let changes = ctx.set('panel.selected', shared(ctx, selectedMessage(panel))).version(panel.version);
+    let changes = ctx.set('panel.selected', shared(ctx, selectedMessage(panel))).set('panel.restart', restartItem(panel.selected)).version(panel.version);
     for (const id of selected.changed) {
       const device = panel.devices.find((d) => d.deviceId === id);
       if (device) changes = changes.item('panel.devices', id, { label: shared(ctx, deviceMessage(device, id === panel.selected)) });
@@ -82,7 +90,8 @@ export const deviceRestart = defineEvent(
   events.deviceRestart,
   async (_input, ctx) => {
     const userId = userOf(ctx);
-    const restarted = await panelOps.restart(ctx.tx as Db, userId, await panelOps.read(ctx.tx as Db, userId, true), { bumpVersion: true });
+    const panelAtTarget = { ...await panelOps.read(ctx.tx as Db, userId, true), selected: ctx.target };
+    const restarted = await panelOps.restart(ctx.tx as Db, userId, panelAtTarget, { bumpVersion: true });
     if (!restarted.ok) return ctx.reject('VALIDATION', restarted.message);
     const { panel, device } = restarted;
     const now = panel.devices.find((d) => d.deviceId === device.deviceId) ?? device;

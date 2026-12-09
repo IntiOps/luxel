@@ -7,6 +7,106 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+The first stable release of the 0.2.0 line. It adds security fixes found by an internal red-team exercise to the
+code of `0.2.0-beta.2`; see Security fixes below. The internal red team is not an external review. Install it
+with `npm create luxel@0.2.0`. See the [release notes](docs/release/notes-0.2.0.md) and [upgrade guide](docs/guide/upgrading-0.2.0.md). No external
+security review, no outside-developer study and no screen-reader session with people have been done (moved after
+`0.2.0` stable by criteria note 9); the automated screen-reader pass is NOT RUN.
+
+### Security fixes
+
+- Production provenance covers the full standalone deployment tree and checks the startup
+  environment before loading the gateway. Deployments need a new signature and a read-only
+  service layout. See the [0.2.0 upgrade guide](docs/guide/upgrading-0.2.0.md#whole-tree-production-provenance).
+- The host reports provenance levels at startup and in health and telemetry. Deployed applications
+  refuse Git metadata at every provenance level.
+- **Upgrading:** `/healthz` now answers JSON `{status, provenance}` (owner-approved behaviour change, 2026-12-07); in gateway-jwt mode it also carries `jwks`.
+  HTTP status codes are unchanged. Probes that read the body must read the JSON `status`. Fields may be added.
+- Selection-dependent writes carry a scoped record key and compare it to the locked selection
+  before the version check. A stale key returns `409 STALE_VIEW` and asks the person to reload.
+  Session views declare their subject and each write's target class.
+  [Upgrade instructions](docs/guide/upgrading-0.2.0.md#declare-the-target-of-session-writes)
+- Prevent duplicate writes from repeated clicks before the page is ready and from retries after a lost or unreadable answer.
+  The retry sends the original event ID and state version, even after a refresh or poll. Each mounted view keeps one pending
+  write. If A's answer is lost and a different write B is sent, a later retry of A gets a new ID. Per-intent records are planned
+  for 0.2.1.
+- Bind each dynamic surface to its configured contract view and keep sign-in on its dedicated request path.
+- A dynamic surface, a `noSignIn` route and gateway identity never sign in, end another session or set the session
+  cookie, whatever a handler returns or an adapter answers; a refused sign-in leaves no committed write. The gateway
+  validates nested data in hand-written adapter answers and requires a boolean `replayed`; it treats
+  `endSession: false` and null or omitted `signIn` as absent. `@luxel-framework/check` now depends on `acorn` to parse
+  handler code for the surface proof.
+- **Breaking for custom `SurfaceStore` implementations:** persist `StoredSurface.surfaceId` and the `proposal` JSON string. Other nodes restore a projection only when both are present and the configured contract reproduces the stored projection.
+- Separate provenance preparation from signing. Run signing directly with Node from a trusted Luxel CLI
+  installation outside the prepared build. The app template no longer provides an npm signing script.
+- Luxel-host returns `403` for cross-site embedded requests and for requests marked as prefetches, including
+  prerenders, before charging any rate-limit budget. **Upgrading:** this applies in cookie mode as well as
+  gateway-jwt mode. Health checks and build files are exempt. Ordinary top-level navigations still work.
+- Screen server adapter event answers before committing writes. Ask the client to reload when a refused answer may follow a
+  saved change. **Upgrading:** Event text inputs ending in `<` (including sign-in passwords), lookalikes that normalize to
+  markup under NFKC, and inputs exceeding the smaller of 512 characters and the field's `maxLength` are refused. Message
+  templates with `<` immediately before a placeholder fail `luxel build` and `luxel check` with `LUXEL-E022`.
+- Replace invalid stored text in factory-built adapters with a fixed character and log a warning. A composed
+  message that would form markup is replaced whole, and row prefills follow the input rule and the column's
+  `maxLength` so they can be saved back. Refusals for invalid option and collection item keys now carry
+  diagnostic codes in the server log.
+- Handlers receive an opaque `session.id` in every identity mode, and dynamic responses are screened for the request's
+  session cookie. Values stored from `session.id` by earlier versions are live session secrets. Purge them.
+- When screening for a gateway JWT, `luxel-host` and the server's event results check the request's whole token
+  and its signature. Public token segments in application data can be served to other users. Matches in event
+  results roll back writes.
+- Generated apps: `npm start` runs `luxel-host` in production (`npm run dev` for development), and the starter ships
+  Caddy and nginx examples with a request-body limit at or below the host's, header size caps and the forwarded client
+  address (nginx also a per-address read limit).
+- A security test now asserts the per-address and per-session rate limits on page and view-state reads.
+- Gateway rate limits consistently group equivalent client addresses, including through trusted proxies (K8).
+- Gateway JWT identity rejects `jwksMinRefreshSeconds` greater than `jwksCacheSeconds` with `LUXEL-E024` in `luxel check` and `LUXEL-S011` at host start-up.
+- Under gateway JWT identity, production `luxel-host` refuses an event store that does not declare
+  `rollsBackOnThrow: true` (`LUXEL-S057`): with such a store, a failed last session check before commit could keep
+  the write and lose its idempotency claim. `luxel check` warns with `LUXEL-W002` when the bindings show such a store.
+- Gateway JWT identity keeps cached keys until their original expiry after a failed fetch, returns 503 for unknown key IDs during the failure, and retries with bounded backoff. `/healthz` now returns JSON with `status` and, in gateway-jwt mode, `jwks`. JWKS failures alone keep the health probe at HTTP 200. See [the upgrade note](docs/guide/upgrading-0.2.0.md#health-probes-and-jwks-failures).
+- Production `luxel-host` refuses a bound event store that does not declare `shared: true` when `LUXEL_NODES` is above 1 (`LUXEL-S004 binding=eventStore`). See the [0.2.0 upgrade note](docs/guide/upgrading-0.2.0.md#event-stores-on-several-nodes).
+- Multi-node production startup requires shared bindings for the rate limiters and dynamic surface storage used by the app. [Production guide](docs/guide/production.md#before-more-than-one-node)
+
+### Documentation
+
+- README and `docs/claims.md` describe `0.2.0` stable: what it is (the beta.2 code with security fixes), what it
+  still loses, what has not been done yet, and the code each timing figure was measured on.
+- Production guide: read-route rate limits corrected (the beta.2 text said read routes were not rate limited by
+  the framework; anonymous page loads and view state reads are limited per client address and signed-in loads per
+  session), with measured results and an nginx example; the proxy's request-body limit must be at or below the
+  host's event limit (Caddy `max_size 16KB`, nginx `client_max_body_size 16k;`), so the proxy cuts first with a
+  clean `413`; luxel-host's limit is fixed at 16 KiB in `0.2.0`: per-route configuration of the host limit is
+  planned for a later 0.2.x release; until then, never set the proxy above 16 KiB; measured results; operator
+  responsibilities.
+- New guide pages: [When not to use Luxel](docs/guide/when-not-to-use.md) and
+  [Upgrading to 0.2.0](docs/guide/upgrading-0.2.0.md).
+- Luxel Visual (the Canvas renderer) is labelled experimental wherever it is described.
+- The same read-route correction in `GAPS.md`, `ROADMAP.md` and the threat model.
+
+### Documentation site
+
+- Site build fix: guide view ids are generated without dots (dots in file names become dashes).
+- HTML comments in the Markdown sources are not published on the site.
+
+### Criteria
+
+- Criteria note 9: the owner's deferrals for `0.2.0` stable (`docs/criteria-12.3-notes.md`).
+- Criteria note 10 (rows moved to 0.2.x).
+
+### Known limitations
+
+Read routes ([the framework does not limit build files, `404` answers, `/healthz` or the favicon](docs/guide/production.md#read-route-rate-limits)),
+[request bodies](docs/guide/production.md#request-body-limits) (an oversized upload can make a proxy report `502`;
+set the proxy limit at or below the host's), refusal messages (B2), B3, P4, B1 and C9 limits, exposure check
+coverage, hand-written bindings until host-enforced policies land, a few manifest revalidations, the View
+Transitions snapshot check, manifest delivery signing, the stale-view guard's limits (handlers must write
+`ctx.target`; `select`/`own`/`none` declarations are not verified), and no final review or red-team pass on the
+final tree (owner decision). Full list with mitigations:
+[release notes](docs/release/notes-0.2.0.md#known-limitations).
+
 ## [0.2.0-beta.2] - 2026-12-07
 
 This prerelease moves the npm `beta` dist-tag to `0.2.0-beta.2`. The `latest` tag stays at `0.1.0-beta.1`.

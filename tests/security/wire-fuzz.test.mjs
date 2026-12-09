@@ -215,7 +215,8 @@ test('SEC-WIRE: marker injection never adds a slot, a placeholder or an element 
       for (const slot of map.slots) {
         if (slot.kind === 'text') zones[slot.zone] = { text };
         if (slot.kind === 'status') zones[slot.zone] = { status: 'success', text };
-        if (slot.kind === 'collection') zones[slot.zone] = { items: [{ key: 'd01', text }, { key: 'd02', text }] };
+        // 2026-12-09 P0.2: The restart collection permits only one item.
+        if (slot.kind === 'collection') zones[slot.zone] = { items: ['d01', 'd02'].slice(0, Math.min(2, slot.maxItems)).map((key) => ({ key, text })) };
       }
       const html = fillProjection(projection, { vsa: '0.6.0', type: 'DynamicState', viewId: view, stateVersion: 1, viewToken: TOKEN, zones }, 'S_ev6cFqmvU8bxQFHq_E-nFhkTRxrLfm2JGGhmVbX9w', 'luxel-resume');
       const [page, resume] = html.split('<script type="application/json"');
@@ -223,7 +224,9 @@ test('SEC-WIRE: marker injection never adds a slot, a placeholder or an element 
       const added = (page.match(/<[a-z]/g) ?? []).length - elements;
       // Sprint 7: each collection also carries its compiled, inert <template> and the empty item
       // inside it (the runtime clones it); both are static, the same for every user.
-      const expectedAdded = map.slots.filter((s) => s.kind === 'status').length + map.slots.filter((s) => s.kind === 'collection').length * (2 + 2);
+      // 2026-12-09 P0.2: Count the template, its empty item and the items permitted by the slot map.
+      const expectedAdded = map.slots.filter((s) => s.kind === 'status').length +
+        map.slots.filter((s) => s.kind === 'collection').reduce((total, slot) => total + 2 + Math.min(2, slot.maxItems), 0);
       assert.equal(added, expectedAdded, `${view}: only the status message and the items are elements (${JSON.stringify(marker)})`);
       assert.doesNotMatch(resume, /<\/script>[\s\S]*<\/script>/, 'the resume block closes once');
       assert.doesNotThrow(() => JSON.parse(/>([\s\S]*)<\/script>$/.exec(resume)[1]));

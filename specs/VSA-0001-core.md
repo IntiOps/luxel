@@ -273,7 +273,7 @@ server names never travel.
 | `INSUFFICIENT_FUNDS` | 422 | none | business rule |
 | `IDEMPOTENCY_MISMATCH` | 409 | none | `eventId` reused with a different request |
 | `NOT_FOUND` | 404 | none | unknown view or route |
-| `INTERNAL` | 500 | retry | server failure |
+| `INTERNAL` | 500 | retry; refresh when the change may have been saved | server failure |
 
 The recovery values mean:
 

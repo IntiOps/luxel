@@ -16,7 +16,7 @@ import { readExtension, type StaticManifest } from '@luxel-framework/protocol';
 import { renderCanvas, type VisualLayout, type VisualSlot } from '@luxel-framework/protocol/ext/render-canvas';
 import type { Renderer, RendererActions, RendererModule, RenderView } from '../../core/types.js';
 import type { SemanticBridge } from './bridge.js';
-import { computeScale, gridCell, hitTest, inflate, intersects, mergeRects, type Rect, type Scale, snap, toCss, toLayout, union } from './geometry.js';
+import { computeScale, contains, gridCell, inflate, intersects, mergeRects, type Rect, type Scale, snap, toCss, toLayout, union } from './geometry.js';
 import { FONT_STACK, fontFor, stampText } from './stamp.js';
 
 /** One spinner turn, as the DOM's `.spinner` animation (700 ms; 1.6 s with reduced motion). */
@@ -117,6 +117,7 @@ class VisualRenderer implements Renderer {
   private hover: string | null = null;
   private pressed: string | null = null;
   private focused: string | null = null;
+  private drawnTargets: Target[] = [];
   private dirtyBase: Dirty = null;
   private dirtyInteract: Dirty = null;
   private frame = 0;
@@ -151,7 +152,7 @@ class VisualRenderer implements Renderer {
     this.form.style.pointerEvents = 'none';
     this.form.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (this.primaryAction) this.actions.submit(this.primaryAction);
+      this.activate(this.primaryAction);
     });
     // Stacking is explicit, so the DOM order can follow the reading order for the keyboard:
     // the native inputs (form) come before the painted actions (interaction canvas).
@@ -177,10 +178,10 @@ class VisualRenderer implements Renderer {
       wrapper.append(layer);
       this.bridge = this.bridgeFactory();
       this.bridge.mount(layer, view, layout, actions, {
+        activate: (id, box) => this.activate(id, box),
         hover: (zoneId) => this.setHover(zoneId),
         focus: (zoneId) => this.setFocus(zoneId),
       });
-      for (const button of layer.querySelectorAll('button')) button.style.pointerEvents = 'auto';
     }
     this.listenPointer();
     if (!accessible) this.listenKeyboard();
@@ -244,7 +245,7 @@ class VisualRenderer implements Renderer {
     input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.isComposing && this.primaryAction) {
         event.preventDefault();
-        this.actions.submit(this.primaryAction);
+        this.activate(this.primaryAction);
       }
     });
     this.inputs.set(zoneId, input);
@@ -258,48 +259,39 @@ class VisualRenderer implements Renderer {
    */
   private listenKeyboard(): void {
     const target = this.interact;
-    if (this.targets().length === 0) return;
-    target.tabIndex = 0;
     target.style.outline = 'none'; // the focus ring is painted on the action itself
-    let index = 0;
-    const show = () => {
-      const all = this.targets();
-      index = Math.min(index, all.length - 1);
-      this.setFocus(all[index]?.id ?? null);
-    };
-    target.addEventListener('focus', show);
+    target.addEventListener('focus', () => this.setFocus(this.drawnTargets[0]?.id ?? null));
     target.addEventListener('blur', () => this.setFocus(null));
     target.addEventListener('keydown', (event) => {
-      const last = this.targets().length - 1;
-      let next = index;
+      const all = this.drawnTargets;
+      const index = all.findIndex((t) => t.id === this.focused);
+      let next: Target | undefined;
       switch (event.key) {
         case 'ArrowRight':
         case 'ArrowDown':
-          next = Math.min(last, index + 1);
+          next = all[index + 1] ?? all[index];
           break;
         case 'ArrowLeft':
         case 'ArrowUp':
-          next = Math.max(0, index - 1);
+          next = index > 0 ? all[index - 1] : all[0];
           break;
         case 'Home':
-          next = 0;
+          next = all[0];
           break;
         case 'End':
-          next = last;
+          next = all.at(-1);
           break;
         case 'Enter':
         case ' ': {
           event.preventDefault();
-          const t = this.targets()[index];
-          if (t && !t.disabled) this.actions.submit(t.zoneId, t.key);
+          this.activate(this.focused);
           return;
         }
         default:
           return; // Tab and everything else keep their native behavior
       }
       event.preventDefault();
-      index = next;
-      show();
+      this.setFocus(next?.id ?? null);
     });
   }
 
@@ -308,7 +300,9 @@ class VisualRenderer implements Renderer {
     const at = (event: PointerEvent) => {
       if (!this.scale) return null;
       const p = toLayout(event.clientX, event.clientY, target.getBoundingClientRect(), this.scale.scale);
-      const id = hitTest(this.targets().map((t) => [t.id, t.box] as [string, Rect]), p.x, p.y);
+      // The last target painted at this point is on top.
+      let id = null;
+      for (const t of this.drawnTargets) if (contains(t.box, p.x, p.y)) id = t.id;
       return id;
     };
     const move = (event: PointerEvent) => this.setHover(at(event));
@@ -321,14 +315,21 @@ class VisualRenderer implements Renderer {
     };
     const up = (event: PointerEvent) => {
       const id = at(event);
-      const t = id && id === this.pressed ? this.targets().find((x) => x.id === id) : undefined;
-      if (t && !t.disabled) this.actions.submit(t.zoneId, t.key);
+      if (id === this.pressed) this.activate(id);
       this.pressed = null;
     };
     target.addEventListener('pointermove', move);
     target.addEventListener('pointerleave', leave);
     target.addEventListener('pointerdown', down);
     target.addEventListener('pointerup', up);
+  }
+
+  private activate(id: string | null, box?: Rect): void {
+    const target = this.drawnTargets.find((t) => t.id === id);
+    // A native overlay can already occupy its new grid cell while the old frame is visible.
+    if (target && !target.disabled && (!box || contains(target.box, box.x, box.y))) {
+      this.actions.submit(target.zoneId, target.key);
+    }
   }
 
   private watchMedia(): void {
@@ -372,6 +373,7 @@ class VisualRenderer implements Renderer {
     const same = this.scale && this.scale.deviceWidth === next.deviceWidth && this.scale.cssWidth === next.cssWidth;
     if (same) return;
     this.scale = next;
+    this.drawnTargets = []; // resizing clears the backing stores
     this.wrapper.style.width = `${next.cssWidth}px`;
     this.wrapper.style.height = `${next.cssHeight}px`;
     for (const canvas of [this.base, this.interact]) {
@@ -439,7 +441,7 @@ class VisualRenderer implements Renderer {
 
   private bounds(id: string): Rect | null {
     if (id.includes('#')) {
-      const t = this.targets().find((x) => x.id === id);
+      const t = this.drawnTargets.find((x) => x.id === id);
       return t ? inflate(t.box, 4) : null;
     }
     const zoneId = id;
@@ -468,10 +470,18 @@ class VisualRenderer implements Renderer {
     this.dirtyBase = null;
     this.dirtyInteract = null;
     if (base) this.draw(this.base, base, (ctx, region) => this.paintBase(ctx, region));
-    if (interact) this.draw(this.interact, interact, (ctx, region) => this.paintInteraction(ctx, region));
+    if (interact) {
+      const targets = this.targets();
+      this.draw(this.interact, interact, (ctx, region) => {
+        this.drawnTargets = targets;
+        this.paintInteraction(ctx, region);
+      });
+      if (!this.bridge) this.interact.tabIndex = this.drawnTargets.length ? 0 : -1;
+      if (this.focused?.includes('#') && !this.drawnTargets.some((t) => t.id === this.focused)) this.focused = null;
+    }
     // Spinner: only while an action is in flight. When the event settles, update()
     // repaints it idle and this stops asking for frames (IDLE stays at 0).
-    for (const t of this.targets()) if (t.busy) this.invalidate(null, this.bounds(t.id));
+    for (const t of this.drawnTargets) if (t.busy) this.invalidate(null, this.bounds(t.id));
   }
 
   private draw(canvas: HTMLCanvasElement, dirty: Rect[] | 'full', paint: (ctx: CanvasRenderingContext2D, region: Rect) => void): void {
@@ -576,13 +586,10 @@ class VisualRenderer implements Renderer {
   }
 
   private paintInteraction(ctx: CanvasRenderingContext2D, region: Rect): void {
-    for (const t of this.targets()) {
-      const box = t.box;
+    for (const { box, busy, disabled, id, label, slot } of this.drawnTargets) {
       if (!intersects(inflate(box, 4), region)) continue;
-      const zone = { label: t.label, busy: t.busy, disabled: t.disabled };
-      const slot = t.slot;
-      ctx.globalAlpha = zone.disabled ? 0.75 : 1;
-      ctx.fillStyle = this.hover === t.id && !zone.disabled ? this.palette.accentHover : this.palette.accent;
+      ctx.globalAlpha = disabled ? 0.75 : 1;
+      ctx.fillStyle = this.hover === id && !disabled ? this.palette.accentHover : this.palette.accent;
       ctx.beginPath();
       ctx.roundRect(box.x, box.y, box.w, box.h, 8);
       ctx.fill();
@@ -590,16 +597,16 @@ class VisualRenderer implements Renderer {
         ctx.strokeStyle = this.palette.onAccent;
         ctx.stroke();
       }
-      const size = slot?.font?.size ?? 16;
-      const weight = slot?.font?.weight ?? 600;
+      const size = slot.font?.size ?? 16;
+      const weight = slot.font?.weight ?? 600;
       let textBox = box;
-      if (zone.busy) {
+      if (busy) {
         // Like the DOM's .spinner: a 1em ring with one quarter open, then a 0.5em gap, the
         // pair centred. It turns once per SPIN_MS while the action is busy (see flush).
         const r = size / 2 - 1;
         const gap = size / 2;
         ctx.font = fontFor({ size, weight });
-        const group = size + gap + ctx.measureText(zone.label).width;
+        const group = size + gap + ctx.measureText(label).width;
         const cx = box.x + (box.w - group) / 2 + size / 2;
         const turn = this.reducedMotion ? SPIN_MS_REDUCED : SPIN_MS;
         const angle = ((performance.now() % turn) / turn) * Math.PI * 2;
@@ -611,11 +618,11 @@ class VisualRenderer implements Renderer {
         textBox = { ...box, x: box.x + (size + gap) / 2 };
       }
       // 8 layout units of inner padding, like the DOM button's: wrapped labels never touch the edge.
-      stampText(ctx, zone.label, textBox, { size, weight, align: 'center', color: this.palette.onAccent }, 8);
+      stampText(ctx, label, textBox, { size, weight, align: 'center', color: this.palette.onAccent }, 8);
       ctx.globalAlpha = 1;
     }
     if (this.focused) {
-      const box = this.focused.includes('#') ? this.targets().find((x) => x.id === this.focused)?.box : this.layout.slots[this.focused]?.box;
+      const box = this.layout.slots[this.focused]?.box ?? this.drawnTargets.find((t) => t.id === this.focused)?.box;
       if (box && intersects(inflate(box, 4), region)) {
         ctx.strokeStyle = this.palette.focus;
         ctx.lineWidth = 2;
@@ -661,6 +668,7 @@ class VisualRenderer implements Renderer {
   unmount(): void {
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;
+    this.drawnTargets = [];
     for (const cleanup of this.cleanups.splice(0)) cleanup();
     this.bridge?.unmount();
     this.bridge = null;

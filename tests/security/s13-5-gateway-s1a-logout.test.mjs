@@ -19,10 +19,12 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { createMemorySessionStore, hashSessionId, startHost, watchSessionStore } from '@luxel-framework/gateway';
+import { createMemorySessionStore, hashSessionId, watchSessionStore } from '@luxel-framework/gateway';
 import { encodeEventRequest } from '@luxel-framework/protocol';
 import { clearsSession, jwk, makeKeys, sessionCookieOf, signJwt, startJwksServer } from './hosts/identity-kit.mjs';
+import { hostsWithJwksClock, jwksCacheSeconds } from './hosts/jwks-clock.mjs';
 
+const timedHosts = hostsWithJwksClock();
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const ROOT = join(import.meta.dirname, '..', '..');
 const CLI = join(ROOT, 'packages', 'cli', 'dist', 'src', 'cli.js');
@@ -71,12 +73,12 @@ import { Action, Field, Stack, Status, Text, View } from '@luxel-framework/ui';
 import login from './login.screen.js';
 const s = screen({ state: { line: text() } });
 const lab = () => (globalThis as any)[Symbol.for('luxel.test.s1a-logout')];
-export default s.define({
+export default s.define({ subject: 'none',
   route: { loginView: login },
   lockScope: 'user',
   load: s.load(allow(['user']), async (ctx: any) => ctx.snapshot(1, { line: 'secret-' + ctx.session.userId })),
   events: {
-    leave: s.event({ policy: allow(['user']), inputs: { reason: input({ maxLength: 60, required: true }) } }, async ({ reason }: any, ctx: any) => {
+    leave: s.event({ target: 'own', policy: allow(['user']), inputs: { reason: input({ maxLength: 60, required: true }) } }, async ({ reason }: any, ctx: any) => {
       if (lab().event) await lab().event(ctx);
       return ctx.update({ line: 'bye-secret-' + reason }).signOut().navigate('contacts');
     }),
@@ -159,12 +161,12 @@ before(async () => {
   const built = JSON.parse(readFileSync(join(app, 'luxel.config.json'), 'utf8'));
   manifest = JSON.parse(readFileSync(join(app, built.views.probe.manifest), 'utf8'));
   // The sign-out form answers 303 to the (static, public) sign-in page; the token's time is judged without skew.
-  writeFileSync(join(app, 'luxel.config.json'), JSON.stringify({ ...built, logout: '/dom/login', identity: { ...built.identity, jwksUrl: jwks.url, jwksMinRefreshSeconds: 1, clockSkewSeconds: 0 } }));
+  writeFileSync(join(app, 'luxel.config.json'), JSON.stringify({ ...built, logout: '/dom/login', identity: { ...built.identity, jwksUrl: jwks.url, jwksMinRefreshSeconds: 1, jwksCacheSeconds, clockSkewSeconds: 0 } }));
   lab.store = wrapped.store;
   process.env.LUXEL_OPEN_CONFIRM_MS = String(CLOSE_WAIT_MS);
   process.stdout.write = capture('out');
   process.stderr.write = capture('err');
-  host = await startHost(join(app, 'luxel.config.json'), 0);
+  host = await timedHosts.start(join(app, 'luxel.config.json'), 0);
   delete process.env.LUXEL_OPEN_CONFIRM_MS;
   origin = `http://127.0.0.1:${host.port}`;
 });
@@ -377,9 +379,10 @@ test('S1-A (b), the S1v blocker: an EARLY sign-out refusal (the credential stopp
 
 test('S1-A (b), round 1 blocker, set 7 item 5: a key set outage that begins during the FINAL failed call of the close (the third logout) stops the close (no abandon during an outage) and the request fails closed WITH the clearing cookie: the generic 503, no data, through the sign-out route, the sign-out form and an event that signs out; the session may stay in the store, but the browser drops its cookie', async () => {
   const BOUND = CLOSE_WAIT_MS + 1_500;
-  /** The provider's key set fails, and a token with a kid the host does not hold makes it fetch (and fail) now. */
+  /** The held keys expire and the provider fails their refresh. */
   const outage = async () => {
     jwks.state.fail = true;
+    timedHosts.expire(host.port);
     const unknownKid = signJwt({ alg: 'RS256', typ: 'JWT', kid: 'rsa-gone' }, { iss: ISS, sub: 'nobody', aud: 'account', azp: 'luxel-pilot', iat: nowSeconds() - 5, exp: nowSeconds() + 60 }, keys.rsa.privateKey);
     const probe = await call('/_luxel/view/probe', { headers: { ...api(origin), ...auth(unknownKid) } });
     assert.equal(probe.status, 503, 'the key set is unusable now (its fetch failed)');
@@ -387,8 +390,6 @@ test('S1-A (b), round 1 blocker, set 7 item 5: a key set outage that begins duri
   for (const [way, send] of Object.entries(WAYS)) {
     try {
       const s = await signIn(sub('outage-final'));
-      // The key set's refresh cool-down (jwksMinRefreshSeconds: 1) passes, so the probe's fetch is really sent.
-      await sleep(1_100);
       wrapped.faults.logout = { id: s.id, mode: 'fail', during: (n) => (n === 3 ? outage() : Promise.resolve()) };
       wrapped.faults.abandon = { id: s.id, mode: 'fail' };
       const from = wrapped.calls.length;

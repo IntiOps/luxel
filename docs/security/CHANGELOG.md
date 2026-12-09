@@ -2,6 +2,13 @@
 
 Every defect found, its root cause and the test that keeps it from coming back. Newest first.
 
+## Unreleased
+
+| Id | What | Root cause | Fix | Test |
+|---|---|---|---|---|
+| Production provenance | The signed inventory could miss files reachable at runtime. | The build and dependency lists described selected inputs. | Sign the full standalone release and check the signed tree, startup environment and service writability before loading the gateway. | `tests/security/provenance-resolution.test.mjs`, `tests/security/provenance-tree.test.mjs` |
+| K6 | Cross-site embeds and speculative navigations could consume another client's shared address budget. | Requests could reach the address limiter before being refused. Speculative requests can carry the same Fetch Metadata as top-level navigations. | In both identity modes, luxel-host refuses cross-site embeds and requests marked as prefetches before charging the budget. Health checks and build files are exempt. | `tests/security/k6-crosssite-budget.test.mjs` |
+
 ## 0.2.0-beta.1 gate (2026-12-05)
 
 ### Found and fixed

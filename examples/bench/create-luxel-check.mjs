@@ -1,41 +1,23 @@
-// Sprint 10 (H-CREATE, ADR-047): an app made by create-luxel works and is secure WITHOUT touching
-// anything, with the documented commands only:
+// H-CREATE (ADR-047 and ADR-069): scaffold, build and exercise an app from create-luxel without app edits.
 //   1. npx --yes --package=<packs>/create-luxel-<v>.tgz create-luxel <dir> --packages <packs>
 //   2. npm install
 //   3. npm run build                      (luxel build && luxel check: 0 errors)
 //   4. npx playwright install chromium && npm run test:e2e
-//   5. npm start (LUXEL_VIEW_KEYS, PORT): the 10 security headers of H-DEFAULTS on the page and the
-//      session cookie (the static login, signed in through its own form protocol)
+//   5. Run the app's luxel-host in development (LUXEL_VIEW_KEYS, PORT). Check the 10 H-DEFAULTS
+//      header and cookie checks after signing in through the static form's protocol over loopback HTTP.
+//      tests/conformance/starter-deploy.test.mjs covers the production npm start launcher.
 //   6. ASEF = 0 (luxel check --json: the asef policy passes) and no app file in what is served
 // The script never writes into the app: every file there comes from create-luxel, npm or the build.
 //   node bench/create-luxel-check.mjs --packs <dir> --work <dir> [--out file.json]
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-const { values } = parseArgs({ options: { packs: { type: 'string' }, work: { type: 'string' }, out: { type: 'string' }, port: { type: 'string', default: '4420' } } });
-const PACKS = resolve(values.packs);
-const WORK = resolve(values.work);
-const APP = join(WORK, 'my-app');
-const result = { meta: { date: new Date().toISOString(), node: process.version, npm: execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim() }, steps: [], headers: {}, asef: null, edits: null };
-
-function step(name, cmd, args, options = {}) {
-  const started = performance.now();
-  const run = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options });
-  const entry = { name, command: [cmd, ...args].join(' ').replace(PACKS, '<packs>').replace(WORK, '<work>'), exit: run.status, seconds: Math.round((performance.now() - started) / 100) / 10 };
-  result.steps.push(entry);
-  console.log(`${name}: exit ${run.status} (${entry.seconds} s)`);
-  if (run.status !== 0) {
-    entry.output = `${run.stdout}\n${run.stderr}`.slice(-4000);
-    throw new Error(`${name} failed`);
-  }
-  return run;
-}
-
 /** sha256 of every file of the app (outside node_modules and the build outputs). */
-function snapshot() {
+function snapshot(app) {
   const out = {};
   const skip = new Set(['node_modules', 'manifests', 'pages', 'assets', '.luxel', 'test-results', 'playwright-report']);
   const walk = (dir) => {
@@ -43,10 +25,10 @@ function snapshot() {
       if (skip.has(name) || name === 'luxel.config.json' || name === 'package-lock.json') continue;
       const path = join(dir, name);
       if (statSync(path).isDirectory()) walk(path);
-      else out[relative(APP, path)] = createHash('sha256').update(readFileSync(path)).digest('hex');
+      else out[relative(app, path)] = createHash('sha256').update(readFileSync(path)).digest('hex');
     }
   };
-  walk(APP);
+  walk(app);
   return out;
 }
 
@@ -66,12 +48,32 @@ const COOKIE_CHECKS = {
   'cookie SameSite': (c) => /;\s*SameSite=(Strict|Lax)/i.test(c),
 };
 
-async function served() {
-  const port = Number(values.port);
+export function startDevelopmentHost(app, port) {
+  const require = createRequire(join(app, 'package.json'));
+  const cli = join(dirname(require.resolve('@luxel-framework/gateway')), 'cli.js');
+  return spawn(process.execPath, [cli, 'luxel.config.json'], {
+    cwd: app,
+    env: {
+      ...process.env,
+      LUXEL_ENV: 'development',
+      PORT: String(port),
+      LUXEL_VIEW_KEYS: `chk:${randomBytes(32).toString('base64')}`,
+      LUXEL_GATEWAY_LOG: '0',
+    },
+    stdio: 'ignore',
+  });
+}
+
+async function served(app, port) {
   const origin = `http://127.0.0.1:${port}`;
-  const host = spawn('npm', ['start'], { cwd: APP, env: { ...process.env, PORT: String(port), LUXEL_VIEW_KEYS: `chk:${randomBytes(32).toString('base64')}`, LUXEL_GATEWAY_LOG: '0' }, stdio: 'ignore' });
+  const host = startDevelopmentHost(app, port);
+  const stopped = new Promise((resolve) => host.once('close', resolve));
+  let launchError;
+  host.once('error', (error) => { launchError = error; });
   try {
     for (let i = 0; i < 300; i++) {
+      if (launchError) throw launchError;
+      if (host.exitCode !== null || host.signalCode !== null) throw new Error('luxel-host exited before it became healthy');
       try {
         if ((await fetch(`${origin}/healthz`)).ok) break;
       } catch {}
@@ -80,9 +82,9 @@ async function served() {
     const browserish = { 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty' };
     // Sprint 12.3: the template's screens declare clean paths (the sign-in at /sign-in, the contacts at /).
     const loginPage = await fetch(`${origin}/sign-in`);
-    const manifest = JSON.parse(readFileSync(join(APP, 'manifests', 'login.json'), 'utf8'));
+    const manifest = JSON.parse(readFileSync(join(app, 'manifests', 'login.json'), 'utf8'));
     const state = await (await fetch(`${origin}/_luxel/view/login`, { headers: browserish })).json();
-    const { PROTOCOL_VERSION } = await import(join(APP, 'node_modules', '@luxel-framework', 'protocol', 'dist', 'src', 'index.js'));
+    const { PROTOCOL_VERSION } = await import(join(app, 'node_modules', '@luxel-framework', 'protocol', 'dist', 'src', 'index.js'));
     const signin = await fetch(`${origin}/_luxel/event`, {
       method: 'POST',
       headers: { ...browserish, Origin: origin, 'Content-Type': 'application/json', Avt: state.viewToken },
@@ -91,7 +93,7 @@ async function served() {
     });
     const cookie = signin.headers.getSetCookie()[0] ?? '';
     const page = await fetch(`${origin}/`, { headers: { Cookie: cookie.split(';')[0] }, redirect: 'manual' });
-    result.headers = {
+    const headers = {
       page: '/',
       status: page.status,
       loginPage: { status: loginPage.status, setCookie: loginPage.headers.get('set-cookie'), cacheControl: loginPage.headers.get('cache-control') },
@@ -100,36 +102,60 @@ async function served() {
         ...Object.fromEntries(Object.entries(COOKIE_CHECKS).map(([k, f]) => [k, f(cookie)])),
       },
     };
-    result.headers.count = Object.values(result.headers.checks).filter(Boolean).length;
+    return { ...headers, count: Object.values(headers.checks).filter(Boolean).length };
   } finally {
     host.kill('SIGTERM');
+    await stopped;
   }
 }
 
-try {
-  rmSync(WORK, { recursive: true, force: true });
-  mkdirSync(WORK, { recursive: true });
-  const tarball = readdirSync(PACKS).find((f) => /^create-luxel-\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\.tgz$/.test(f));
-  step('create-luxel', 'npx', ['--yes', `--package=${join(PACKS, tarball)}`, 'create-luxel', 'my-app', '--packages', PACKS], { cwd: WORK });
-  const before = snapshot();
-  step('npm install', 'npm', ['install', '--no-audit', '--no-fund'], { cwd: APP });
-  const build = step('npm run build', 'npm', ['run', 'build'], { cwd: APP });
-  result.check = /luxel check: (\w+) — (\d+) error\(s\), (\d+) warning\(s\)/.exec(build.stdout)?.slice(1) ?? null;
-  step('npx playwright install chromium', 'npx', ['playwright', 'install', 'chromium'], { cwd: APP });
-  step('npm run test:e2e', 'npm', ['run', 'test:e2e'], { cwd: APP, env: { ...process.env, CI: '1' } });
-  const json = JSON.parse(spawnSync('npx', ['luxel', 'check', '--json'], { cwd: APP, encoding: 'utf8' }).stdout);
-  result.asef = json.policies.find((p) => p.policy === 'asef') ?? null;
-  await served();
-  const after = snapshot();
-  result.edits = { changedFiles: Object.keys({ ...before, ...after }).filter((f) => before[f] !== after[f]) };
-  result.ok = result.check?.[0] === 'ok' && result.check?.[1] === '0' && result.asef?.verdict === 'pass' && result.headers.count === 10 && result.edits.changedFiles.length === 0;
-} catch (error) {
-  result.ok = false;
-  result.error = error instanceof Error ? error.message : String(error);
+async function main() {
+  const { values } = parseArgs({ options: { packs: { type: 'string' }, work: { type: 'string' }, out: { type: 'string' }, port: { type: 'string', default: '4420' } } });
+  const packs = resolve(values.packs);
+  const work = resolve(values.work);
+  const app = join(work, 'my-app');
+  const result = { meta: { date: new Date().toISOString(), node: process.version, npm: execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim() }, steps: [], headers: {}, asef: null, edits: null };
+
+  function step(name, cmd, args, options = {}) {
+    const started = performance.now();
+    const run = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options });
+    const entry = { name, command: [cmd, ...args].join(' ').replace(packs, '<packs>').replace(work, '<work>'), exit: run.status, seconds: Math.round((performance.now() - started) / 100) / 10 };
+    result.steps.push(entry);
+    console.log(`${name}: exit ${run.status} (${entry.seconds} s)`);
+    if (run.status !== 0) {
+      entry.output = `${run.stdout}\n${run.stderr}`.slice(-4000);
+      throw new Error(`${name} failed`);
+    }
+    return run;
+  }
+
+  try {
+    rmSync(work, { recursive: true, force: true });
+    mkdirSync(work, { recursive: true });
+    const tarball = readdirSync(packs).find((f) => /^create-luxel-\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\.tgz$/.test(f));
+    step('create-luxel', 'npx', ['--yes', `--package=${join(packs, tarball)}`, 'create-luxel', 'my-app', '--packages', packs], { cwd: work });
+    const before = snapshot(app);
+    step('npm install', 'npm', ['install', '--no-audit', '--no-fund'], { cwd: app });
+    const build = step('npm run build', 'npm', ['run', 'build'], { cwd: app });
+    result.check = /luxel check: (\w+) — (\d+) error\(s\), (\d+) warning\(s\)/.exec(build.stdout)?.slice(1) ?? null;
+    step('npx playwright install chromium', 'npx', ['playwright', 'install', 'chromium'], { cwd: app });
+    step('npm run test:e2e', 'npm', ['run', 'test:e2e'], { cwd: app, env: { ...process.env, CI: '1' } });
+    const json = JSON.parse(spawnSync('npx', ['luxel', 'check', '--json'], { cwd: app, encoding: 'utf8' }).stdout);
+    result.asef = json.policies.find((p) => p.policy === 'asef') ?? null;
+    result.headers = await served(app, Number(values.port));
+    const after = snapshot(app);
+    result.edits = { changedFiles: Object.keys({ ...before, ...after }).filter((f) => before[f] !== after[f]) };
+    result.ok = result.check?.[0] === 'ok' && result.check?.[1] === '0' && result.asef?.verdict === 'pass' && result.headers.count === 10 && result.edits.changedFiles.length === 0;
+  } catch (error) {
+    result.ok = false;
+    result.error = error instanceof Error ? error.message : String(error);
+  }
+  console.log(JSON.stringify({ ok: result.ok, check: result.check, asef: result.asef?.verdict, headers: result.headers.count, edits: result.edits }));
+  if (values.out) {
+    mkdirSync(dirname(resolve(values.out)), { recursive: true });
+    writeFileSync(resolve(values.out), `${JSON.stringify(result, null, 2)}\n`);
+  }
+  process.exit(result.ok ? 0 : 1);
 }
-console.log(JSON.stringify({ ok: result.ok, check: result.check, asef: result.asef?.verdict, headers: result.headers.count, edits: result.edits }));
-if (values.out) {
-  mkdirSync(dirname(resolve(values.out)), { recursive: true });
-  writeFileSync(resolve(values.out), `${JSON.stringify(result, null, 2)}\n`);
-}
-process.exit(result.ok ? 0 : 1);
+
+if (process.argv[1] && import.meta.filename === realpathSync(process.argv[1])) await main();

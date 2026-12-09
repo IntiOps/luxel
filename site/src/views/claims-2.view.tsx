@@ -31,171 +31,180 @@ export default function Claims2() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-7" as="td">{"17"}</Text>
+              <Text id="t-7" as="td">{"16"}</Text>
+              <Text id="t-8" as="td">{"A page whose CSS is above 4 096 B paints as fast as one whose CSS fits, with no layout shift, when the part its first paint needs fits in 4 096 B"}</Text>
+              <Text id="t-9" as="td">{"H-CSS-CRITICAL VERIFIED (S8): guide 212, agencies 219 vs cobranza 214 ms; CLS 0; Sprint 12 regression: 213, 210, 212 ms; Sprint 12.1 regression: 213, 214, 213 ms"}</Text>
               <Stack as="td">
-                <Text id="t-8" as="span">{"Early send is optional, per view, and off by default (Gate 2; ADR-041). When a view turns it on, it changes no security header and sends nothing private before the data, and a failure after the first byte shows a generic state with no "}</Text>
-                <Text id="t-9" as="span">{"detail (status 200, logged); off, a failure answers 500"}</Text>
+                <Text id="t-10" as="span">{"4G + CPU ×4, cold. When the first-paint part is larger, the whole stylesheet is linked and the paint waits for it (LUXEL-W003; Sprint 12, GAPS.md). Since Sprint 12.1 the limit below which a stylesheet is inlined whole is a setting, 8 KiB "}</Text>
+                <Text id="t-11" as="span">{"Brotli by default (ADR-059); 4 096 B is the limit these three pages were measured with. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured. measured on pre-release Sprint 8, Sprint 12 and Sprint "}</Text>
+                <Text id="t-12" as="span">{"12.1 code, not re-measured on 0.2.0"}</Text>
               </Stack>
-              <Text id="t-10" as="td">{"H-STREAM-SAFE VERIFIED (S8); default off and per-view: tests/security/sprint9.test.mjs (S9)"}</Text>
-              <Text id="t-11" as="td">{"views.‹id>.stream: true in luxel.config"}</Text>
-              <Text id="t-12" as="td">{"Luxel without early send"}</Text>
+              <Text id="t-13" as="td">{"Luxel's own views"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-13" as="td">{"18"}</Text>
-              <Text id="t-14" as="td">{"luxel-host runs on several nodes without sticky sessions: sessions, CSRF tokens, view tokens, idempotency and dynamic surfaces work on any node; a dead node does not duplicate an effect"}</Text>
-              <Text id="t-15" as="td">{"H-MULTI VERIFIED (S8): E2E across 3 nodes, 20 parallel → 1 charge, node killed → no duplicate, key rotation and revocation"}</Text>
-              <Text id="t-16" as="td">{"Sessions in PostgreSQL, Caddy round-robin; Sprint 9: the session store is a framework contract (ADR-039) and the rate limit can be global (ADR-040)"}</Text>
-              <Text id="t-17" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-18" as="td">{"19"}</Text>
-              <Text id="t-19" as="td">{"A standard shared cache never serves one user's page, state or answer to another; public files are cached"}</Text>
-              <Text id="t-20" as="td">{"SEC-CACHE VERIFIED (S8)"}</Text>
-              <Text id="t-21" as="td">{"A cache that honours Cache-Control or Vary; one that ignores every standard header leaks pages (recorded), and the leaked tokens are still refused"}</Text>
-              <Text id="t-22" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-23" as="td">{"20"}</Text>
+              <Text id="t-14" as="td">{"17"}</Text>
               <Stack as="td">
-                <Text id="t-24" as="span">{"The core runtime did not grow while scenarios B and C, critical CSS and polling were added (Sprints 8–12). In Sprint 12.3 it grew by 5 B Brotli (61 B raw) for ‹Logout>: after it and the npm scope rename of the same day (+2 B Brotli, same "}</Text>
-                <Text id="t-25" as="span">{"raw size, no source change) it is 8 113 B Brotli, within the 8 144 B budget"}</Text>
+                <Text id="t-15" as="span">{"Early send is optional, per view, and off by default (Gate 2; ADR-041). When a view turns it on, it changes no security header and sends nothing private before the data, and a failure after the first byte shows a generic state with no "}</Text>
+                <Text id="t-16" as="span">{"detail (status 200, logged); off, a failure answers 500"}</Text>
               </Stack>
-              <Stack as="td">
-                <Text id="t-26" as="span">{"H-MODULE-BUDGETS v2 VERIFIED (S8): 8 143 B; poll 106 B, styles 70 B; v3 VERIFIED (S9): 8 139 B with VSA 0.8; Sprint 11: 8 106 B after the rename and VSA 0.9 (reads without an event id), no check removed (refusal reasons are not shipped; "}</Text>
-                <Text id="t-27" as="span">{"ADR-037); Sprint 12: 8 106 B, every module's hash unchanged (H-MODULE-BUDGETS v6 VERIFIED); Sprint 12.3 (2026-12-03, ‹Logout>): luxel-core.c20fb96ded81.js (23 360 B raw, 8 106 B Brotli) became luxel-core.3973d6ba74c7.js (23 421 B raw, 8 111 "}</Text>
-                <Text id="t-28" as="span">{"B Brotli): +61 B raw, +5 B Brotli, ≤ 8 144; the other eight module files are byte-identical"}</Text>
-              </Stack>
-              <Text id="t-29" as="td">{"The literal v5 rule \"modules ≤ 2 KiB\" is refuted by canvas (6 643 B, unchanged in size since Sprint 5). Sprint 12.3's sizes: measured on main with the method of packages/runtime/build.mjs (Brotli quality 11), not by a bench run"}</Text>
-              <Text id="t-30" as="td">{"—"}</Text>
+              <Text id="t-17" as="td">{"H-STREAM-SAFE VERIFIED (S8); default off and per-view: tests/security/sprint9.test.mjs (S9)"}</Text>
+              <Text id="t-18" as="td">{"views.‹id>.stream: true in luxel.config"}</Text>
+              <Text id="t-19" as="td">{"Luxel without early send"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-31" as="td">{"21"}</Text>
+              <Text id="t-20" as="td">{"18"}</Text>
+              <Text id="t-21" as="td">{"luxel-host runs on several nodes without sticky sessions: sessions, CSRF tokens, view tokens, idempotency and dynamic surfaces work on any node; a dead node does not duplicate an effect"}</Text>
+              <Text id="t-22" as="td">{"H-MULTI VERIFIED (S8): E2E across 3 nodes, 20 parallel → 1 charge, node killed → no duplicate, key rotation and revocation"}</Text>
+              <Text id="t-23" as="td">{"Sessions in PostgreSQL, Caddy round-robin; Sprint 9: the session store is a framework contract (ADR-039) and the rate limit can be global (ADR-040)"}</Text>
+              <Text id="t-24" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-25" as="td">{"19"}</Text>
+              <Text id="t-26" as="td">{"A standard shared cache never serves one user's page, state or answer to another; public files are cached"}</Text>
+              <Text id="t-27" as="td">{"SEC-CACHE VERIFIED (S8)"}</Text>
+              <Text id="t-28" as="td">{"A cache that honours Cache-Control or Vary; one that ignores every standard header leaks pages (recorded), and the leaked tokens are still refused"}</Text>
+              <Text id="t-29" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-30" as="td">{"20"}</Text>
               <Stack as="td">
-                <Text id="t-32" as="span">{"Best case by default: as each framework ships, Luxel paints first in Scenario A and has every security header of a common list, while the alternatives needed extra files, lines and tools to tie in Sprints 7–8. Its interactivity ties "}</Text>
-                <Text id="t-33" as="span">{"vanilla's (Sprint 9 ahead by 6 ms, Sprint 10 behind by 4 ms) and is far ahead of Astro and the SPA"}</Text>
+                <Text id="t-31" as="span">{"The core runtime did not grow while scenarios B and C, critical CSS and polling were added (Sprints 8–12). In Sprint 12.3 it grew by 5 B Brotli (61 B raw) for ‹Logout>: after it and the npm scope rename of the same day (+2 B Brotli, same "}</Text>
+                <Text id="t-32" as="span">{"raw size, no source change) it was 8 113 B Brotli. The 0.2.0 core is 8 144 B Brotli, meeting the 8 144 B budget"}</Text>
               </Stack>
               <Stack as="td">
-                <Text id="t-34" as="span">{"H-DEFAULTS VERIFIED (S9, 2c3fb3b); Sprint 10 regression (0d0746d): FVP 209.8 ms vs 365–1 210 ms, headers 10/10 vs 7–8/10 (the list: 7 headers and 3 cookie flags), interactive 275.0 vs vanilla 270.8 ms (×1.016, the regression is REFUTED on "}</Text>
-                <Text id="t-35" as="span">{"this item), vs HTMX 300.7, Astro 859.9, SPA 1 082.4; Sprint 11 (61cf0fc): every item VERIFIED, interactive ×0.963 of vanilla's, FVP ×0.17–0.58 of the four; Sprint 12 (8af4b2d, 20 runs): every item VERIFIED, interactive ×0.990 of vanilla's, "}</Text>
-                <Text id="t-36" as="span">{"FVP ×0.17–0.58"}</Text>
-              </Stack>
-              <Text id="t-37" as="td">{"4G + CPU ×4, cold, Scenario A; originals as they ship. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured"}</Text>
-              <Text id="t-38" as="td">{"01, 02, 04, 05 originals"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-39" as="td">{"22"}</Text>
-              <Text id="t-40" as="td">{"Sessions follow one contract with three adapters (memory, PostgreSQL, delegated to the app's backend); no store keeps a session id or a CSRF token"}</Text>
-              <Text id="t-41" as="td">{"H-SESSION-CONTRACT VERIFIED (S9)"}</Text>
-              <Text id="t-42" as="td">{"tests/sessions"}</Text>
-              <Text id="t-43" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-44" as="td">{"23"}</Text>
-              <Text id="t-45" as="td">{"A rolling restart and a key rotation close no session and fail no valid event"}</Text>
-              <Text id="t-46" as="td">{"H-RESTART VERIFIED (S9): 192 events, 0 failed"}</Text>
-              <Text id="t-47" as="td">{"Shared store, stable keys, a drain delay longer than the balancer's health check (docs/production.md)"}</Text>
-              <Text id="t-48" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-49" as="td">{"24"}</Text>
-              <Text id="t-50" as="td">{"In production luxel-host does not start unsafe, logs no token or cookie, and its rate limit is global across nodes"}</Text>
-              <Text id="t-51" as="td">{"H-PROD-CONFIG VERIFIED (S9)"}</Text>
-              <Text id="t-52" as="td">{"LUXEL_ENV=production; a shared limiter"}</Text>
-              <Text id="t-53" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-54" as="td">{"25"}</Text>
-              <Text id="t-55" as="td">{"Annulments and corrections reach pages held at older versions exactly"}</Text>
-              <Text id="t-56" as="td">{"H-TOMBSTONE VERIFIED (S9): 10 000 refreshes, 0 mismatches, with a concurrent writer"}</Text>
-              <Text id="t-57" as="td">{"Versioned rows; a scope's writes commit in version order (ADR-043 §3)"}</Text>
-              <Text id="t-58" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-59" as="td">{"26"}</Text>
-              <Stack as="td">
-                <Text id="t-60" as="span">{"On the pilot application's screens that read data, the pilot application on Luxel is interactive at 0.26–0.31 × and paints at 0.12 × the time of the pilot application on Next.js, downloads 0.05–0.06 × its JavaScript and uses 0.06–0.13 × its "}</Text>
-                <Text id="t-61" as="span">{"frontend CPU per page view"}</Text>
-              </Stack>
-              <Text id="t-62" as="td">{"H-PILOT (S9, 36e72bf): agency list and collection detail; the criterion is REFUTED by the login page's CPU (below)"}</Text>
-              <Stack as="td">
-                <Text id="t-63" as="span">{"4G + CPU ×4, cold; same backend and database; Next.js main a commit in the private pilot repository, Luxel a branch in the private pilot repository a commit in the private pilot repository. The CPU figure is a single-user cold page view: it "}</Text>
-                <Text id="t-64" as="span">{"covers no interaction and no concurrent users (not measured, inventory row P17). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured; the JavaScript figures are sums over modules measured by the "}</Text>
-                <Text id="t-65" as="span">{"bench with the previous core file and are not re-measured: the core grew by 5 B Brotli (61 B raw), so each sum that includes the core grows by that much (arithmetic on the measured module size, not a bench result)"}</Text>
-              </Stack>
-              <Text id="t-66" as="td">{"The pilot application on Next.js 16"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-67" as="td">{"27"}</Text>
-              <Text id="t-68" as="td">{"A public page with no user data (a login) is served as one static page for everyone: no session and no cookie before the login succeeds, cacheable as public, at less server CPU per view than Next.js's prerendered login"}</Text>
-              <Stack as="td">
-                <Text id="t-69" as="span">{"H-PUBLIC-STATIC and SEC-S10 VERIFIED (S10, 0d0746d): 1.2 vs 1.5 ms per view (Sprint 12 regression: frontend 0.85 vs 1.37 ms, ×0.62, 20 batches of 5 views; frontend + backend + database 1.70 vs 2.17 ms); no session or Set-Cookie before "}</Text>
-                <Text id="t-70" as="span">{"success; Origin, Fetch Metadata, Avt, a single-use form token and a login limit per address and per account (global over 3 nodes)"}</Text>
+                <Text id="t-33" as="span">{"H-MODULE-BUDGETS v2 VERIFIED (S8): 8 143 B; poll 106 B, styles 70 B; v3 VERIFIED (S9): 8 139 B with VSA 0.8; Sprint 11: 8 106 B after the rename and VSA 0.9 (reads without an event id), no check removed (refusal reasons are not shipped; "}</Text>
+                <Text id="t-34" as="span">{"ADR-037); Sprint 12: 8 106 B, every module's hash unchanged (H-MODULE-BUDGETS v6 VERIFIED); Sprint 12.3 (2026-12-03, ‹Logout>): luxel-core.c20fb96ded81.js (23 360 B raw, 8 106 B Brotli) became luxel-core.3973d6ba74c7.js (23 421 B raw, 8 111 "}</Text>
+                <Text id="t-35" as="span">{"B Brotli): +61 B raw, +5 B Brotli, ≤ 8 144; the other eight module files are byte-identical"}</Text>
               </Stack>
               <Stack as="td">
-                <Text id="t-71" as="span">{"views.‹id>.static; the internal pilot (a commit in the private pilot repository) with this sprint's framework (ADR-046, ADR-047). The CPU figure is a single-user cold page view: it covers no interaction and no concurrent users (not "}</Text>
-                <Text id="t-72" as="span">{"measured, inventory row P17)"}</Text>
+                <Text id="t-36" as="span">{"The literal v5 rule \"modules ≤ 2 KiB\" is refuted by the experimental Canvas module (6 643 B, unchanged in size since Sprint 5). Sprint 12.3's sizes: measured on main. Both builds were measured with packages/runtime/build.mjs (Brotli quality "}</Text>
+                <Text id="t-37" as="span">{"11)"}</Text>
               </Stack>
-              <Text id="t-73" as="td">{"The pilot application's Next.js login (a commit in the private pilot repository)"}</Text>
+              <Text id="t-38" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-74" as="td">{"28"}</Text>
-              <Text id="t-75" as="td">{"The pilot application on Luxel beats the pilot application on Next.js on every screen both have: interactive at 0.29–0.35 ×, first paint at 0.21–0.52 ×, 0.06–0.07 × its JavaScript and 0.02–0.84 × its frontend CPU per view"}</Text>
+              <Text id="t-39" as="td">{"21"}</Text>
               <Stack as="td">
-                <Text id="t-76" as="span">{"H-PILOT v2 VERIFIED (S10, 0d0746d): 10 comparable screens fixed before measuring; Sprint 11 regression VERIFIED (61cf0fc): on the 9 data screens interactive 0.29–0.35 ×, first paint 0.22–0.26 ×, JavaScript 0.06–0.07 ×, CPU 0.03–0.10 ×; "}</Text>
-                <Text id="t-77" as="span">{"Sprint 12 regression VERIFIED (b6e75ef probes, 21 samples per target; frontend CPU from cgroups at e4c8854): interactive 0.29–0.35 ×, first paint 0.22–0.26 ×, JavaScript 0.06–0.07 ×, CPU 0.02–0.07 × on the 9 data screens; login 0.36 ×, 0.53 "}</Text>
-                <Text id="t-78" as="span">{"×, 0.06 ×, 0.62 ×"}</Text>
+                <Text id="t-40" as="span">{"Best case by default: as each framework ships, Luxel paints first in Scenario A and has every security header of a common list, while the alternatives needed extra files, lines and tools to tie in Sprints 7–8. Its interactivity ties "}</Text>
+                <Text id="t-41" as="span">{"vanilla's (Sprint 9 ahead by 6 ms, Sprint 10 behind by 4 ms) and is far ahead of Astro and the SPA"}</Text>
               </Stack>
               <Stack as="td">
-                <Text id="t-79" as="span">{"4G + CPU ×4, cold, from navigation start; same backend, database and seed; Next.js a commit in the private pilot repository, Luxel a commit in the private pilot repository with this sprint's framework and its login static; \"home\" is loosely "}</Text>
-                <Text id="t-80" as="span">{"comparable (ADR-047). Sprint 11: the pilot copy renamed with --keep /aegis-api/v1 and its bindings minting an id for reads (VSA 0.9 sends none). The CPU figure is a single-user cold page view: it covers no interaction and no concurrent "}</Text>
-                <Text id="t-81" as="span">{"users (not measured, inventory row P17). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured; the JavaScript figures are sums over modules measured by the bench with the previous core file and are "}</Text>
-                <Text id="t-82" as="span">{"not re-measured: the core grew by 5 B Brotli (61 B raw), so each sum that includes the core grows by that much (arithmetic on the measured module size, not a bench result)"}</Text>
+                <Text id="t-42" as="span">{"H-DEFAULTS VERIFIED (S9, 2c3fb3b); Sprint 10 regression (0d0746d): FVP 209.8 ms vs 365–1 210 ms, headers 10/10 vs 7–8/10 (the list: 7 headers and 3 cookie flags), interactive 275.0 vs vanilla 270.8 ms (×1.016, the regression is REFUTED on "}</Text>
+                <Text id="t-43" as="span">{"this item), vs HTMX 300.7, Astro 859.9, SPA 1 082.4; Sprint 11 (61cf0fc): every item VERIFIED, interactive ×0.963 of vanilla's, FVP ×0.17–0.58 of the four; Sprint 12 (8af4b2d, 20 runs): every item VERIFIED, interactive ×0.990 of vanilla's, "}</Text>
+                <Text id="t-44" as="span">{"FVP ×0.17–0.58"}</Text>
               </Stack>
-              <Text id="t-83" as="td">{"The pilot application on Next.js 16"}</Text>
+              <Text id="t-45" as="td">{"4G + CPU ×4, cold, Scenario A; originals as they ship. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured"}</Text>
+              <Text id="t-46" as="td">{"01, 02, 04, 05 originals"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-84" as="td">{"29"}</Text>
-              <Text id="t-85" as="td">{"An app made by create-luxel builds, passes luxel check and its E2E, sends the 10 items of the security list and publishes no app code, with the documented commands and no edit"}</Text>
-              <Text id="t-86" as="td">{"H-CREATE VERIFIED (S10)"}</Text>
-              <Text id="t-87" as="td">{"Tarballs from npm run pack:local (not on npm yet)"}</Text>
-              <Text id="t-88" as="td">{"—"}</Text>
+              <Text id="t-47" as="td">{"22"}</Text>
+              <Text id="t-48" as="td">{"Sessions follow one contract with three adapters (memory, PostgreSQL, delegated to the app's backend); no store keeps a session id or a CSRF token"}</Text>
+              <Text id="t-49" as="td">{"H-SESSION-CONTRACT VERIFIED (S9)"}</Text>
+              <Text id="t-50" as="td">{"tests/sessions"}</Text>
+              <Text id="t-51" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-89" as="td">{"30"}</Text>
+              <Text id="t-52" as="td">{"23"}</Text>
+              <Text id="t-53" as="td">{"A rolling restart and a key rotation close no session and fail no valid event"}</Text>
+              <Text id="t-54" as="td">{"H-RESTART VERIFIED (S9): 192 events, 0 failed"}</Text>
+              <Text id="t-55" as="td">{"Shared store, stable keys, a drain delay longer than the balancer's health check (docs/production.md)"}</Text>
+              <Text id="t-56" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-57" as="td">{"24"}</Text>
+              <Text id="t-58" as="td">{"In production luxel-host does not start unsafe, logs no token or cookie, and its rate limit is global across nodes"}</Text>
+              <Text id="t-59" as="td">{"H-PROD-CONFIG VERIFIED (S9)"}</Text>
+              <Text id="t-60" as="td">{"LUXEL_ENV=production; a shared limiter"}</Text>
+              <Text id="t-61" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-62" as="td">{"25"}</Text>
+              <Text id="t-63" as="td">{"Annulments and corrections reach pages held at older versions exactly"}</Text>
+              <Text id="t-64" as="td">{"H-TOMBSTONE VERIFIED (S9): 10 000 refreshes, 0 mismatches, with a concurrent writer"}</Text>
+              <Text id="t-65" as="td">{"Versioned rows; a scope's writes commit in version order (ADR-043 §3)"}</Text>
+              <Text id="t-66" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-67" as="td">{"26"}</Text>
               <Stack as="td">
-                <Text id="t-90" as="span">{"The development cycle is fast: from saving a view, a handler or the CSS to the reloaded page in under 0.5 s (p95), a full build under 1 s, on the lab and on the pilot application's 22-view pilot; compiler errors are shown on the page, "}</Text>
-                <Text id="t-91" as="span">{"escaped"}</Text>
+                <Text id="t-68" as="span">{"On the pilot application's screens that read data, the pilot application on Luxel is interactive at 0.26–0.31 × and paints at 0.12 × the time of the pilot application on Next.js, downloads 0.05–0.06 × its JavaScript and uses 0.06–0.13 × its "}</Text>
+                <Text id="t-69" as="span">{"frontend CPU per page view"}</Text>
+              </Stack>
+              <Text id="t-70" as="td">{"H-PILOT (S9, 36e72bf): agency list and collection detail; the criterion is REFUTED by the login page's CPU (below)"}</Text>
+              <Stack as="td">
+                <Text id="t-71" as="span">{"4G + CPU ×4, cold; same backend and database; Next.js main a commit in the private pilot repository, Luxel a branch in the private pilot repository a commit in the private pilot repository. The CPU figure is a single-user cold page view: it "}</Text>
+                <Text id="t-72" as="span">{"covers no interaction and no concurrent users (not measured, inventory row P17). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured; the JavaScript figures are sums over modules measured by the "}</Text>
+                <Text id="t-73" as="span">{"bench with the previous core file and are not re-measured: the core grew by 5 B Brotli (61 B raw), so each sum that includes the core grows by that much (arithmetic on the measured module size, not a bench result). Times: measured on "}</Text>
+                <Text id="t-74" as="span">{"pre-release Sprint 9 code, not re-measured on 0.2.0"}</Text>
+              </Stack>
+              <Text id="t-75" as="td">{"The pilot application on Next.js 16"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-76" as="td">{"27"}</Text>
+              <Text id="t-77" as="td">{"A public page with no user data (a login) is served as one static page for everyone: no session and no cookie before the login succeeds, cacheable as public, at less server CPU per view than Next.js's prerendered login"}</Text>
+              <Stack as="td">
+                <Text id="t-78" as="span">{"H-PUBLIC-STATIC and SEC-S10 VERIFIED (S10, 0d0746d): 1.2 vs 1.5 ms per view (Sprint 12 regression: frontend 0.85 vs 1.37 ms, ×0.62, 20 batches of 5 views; frontend + backend + database 1.70 vs 2.17 ms); no session or Set-Cookie before "}</Text>
+                <Text id="t-79" as="span">{"success; Origin, Fetch Metadata, Avt, a single-use form token and a login limit per address and per account (global over 3 nodes)"}</Text>
               </Stack>
               <Stack as="td">
-                <Text id="t-92" as="span">{"H-DEV-RELOAD VERIFIED (S10): p95 ≤ 360 ms, builds ≤ 606 ms; Sprint 12 regression (20 reloads of each kind): lab p95 ≤ 282 ms, builds ≤ 443 ms; pilot p95 ≤ 464 ms, builds ≤ 716 ms (slower than in Sprints 10–11, where the pilot stayed under "}</Text>
-                <Text id="t-93" as="span">{"0.4 s); SEC-S10 (escaped errors, no luxel dev in production)"}</Text>
+                <Text id="t-80" as="span">{"views.‹id>.static; the internal pilot (a commit in the private pilot repository) with this sprint's framework (ADR-046, ADR-047). The CPU figure is a single-user cold page view: it covers no interaction and no concurrent users (not "}</Text>
+                <Text id="t-81" as="span">{"measured, inventory row P17). CPU times: measured on pre-release Sprint 10 and Sprint 12 code, not re-measured on 0.2.0"}</Text>
               </Stack>
-              <Text id="t-94" as="td">{"luxel dev; the benchmark machine. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured"}</Text>
-              <Text id="t-95" as="td">{"—"}</Text>
+              <Text id="t-82" as="td">{"The pilot application's Next.js login (a commit in the private pilot repository)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-96" as="td">{"31"}</Text>
-              <Text id="t-97" as="td">{"The typical mistakes of a React developer are explained by the compiler: 26 habits, each with a code, file:line:column, why Luxel does not do it and what to write instead"}</Text>
-              <Text id="t-98" as="td">{"H-ERRORS VERIFIED (S10)"}</Text>
-              <Text id="t-99" as="td">{"The corpus in packages/compiler/test/react"}</Text>
-              <Text id="t-100" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-101" as="td">{"32"}</Text>
+              <Text id="t-83" as="td">{"28"}</Text>
+              <Text id="t-84" as="td">{"The pilot application on Luxel beats the pilot application on Next.js on every screen both have: interactive at 0.29–0.35 ×, first paint at 0.21–0.52 ×, 0.06–0.07 × its JavaScript and 0.02–0.84 × its frontend CPU per view"}</Text>
               <Stack as="td">
-                <Text id="t-102" as="span">{"What luxel-host serves is what was built and signed: two clean builds in two identical environments are identical byte for byte, the build manifest is signed (ed25519, with an SBOM), the host does not start when any file or static page is "}</Text>
-                <Text id="t-103" as="span">{"changed, missing or added, the browser receives exactly the hashes the manifest names, and a revoked build's view and form tokens are refused on every node"}</Text>
+                <Text id="t-85" as="span">{"H-PILOT v2 VERIFIED (S10, 0d0746d): 10 comparable screens fixed before measuring; Sprint 11 regression VERIFIED (61cf0fc): on the 9 data screens interactive 0.29–0.35 ×, first paint 0.22–0.26 ×, JavaScript 0.06–0.07 ×, CPU 0.03–0.10 ×; "}</Text>
+                <Text id="t-86" as="span">{"Sprint 12 regression VERIFIED (b6e75ef probes, 21 samples per target; frontend CPU from cgroups at e4c8854): interactive 0.29–0.35 ×, first paint 0.22–0.26 ×, JavaScript 0.06–0.07 ×, CPU 0.02–0.07 × on the 9 data screens; login 0.36 ×, 0.53 "}</Text>
+                <Text id="t-87" as="span">{"×, 0.06 ×, 0.62 ×"}</Text>
               </Stack>
-              <Text id="t-104" as="td">{"H-PROVENANCE VERIFIED (S11, 61cf0fc): two fresh containers, 397 files, digest 00ed0e4b… (the Mac differs only in gzip sizes inside runtime-manifest.json); revocation on 3 nodes"}</Text>
-              <Text id="t-105" as="td">{"LUXEL_ENV=production with LUXEL_PROVENANCE_KEYS; since Sprint 12 the installed production dependencies are hashed file by file too (S12-6), and the build is identical across platforms (claim 46)"}</Text>
-              <Text id="t-106" as="td">{"—"}</Text>
+              <Stack as="td">
+                <Text id="t-88" as="span">{"4G + CPU ×4, cold, from navigation start; same backend, database and seed; Next.js a commit in the private pilot repository, Luxel a commit in the private pilot repository with this sprint's framework and its login static; \"home\" is loosely "}</Text>
+                <Text id="t-89" as="span">{"comparable (ADR-047). Sprint 11: the pilot copy renamed with --keep /aegis-api/v1 and its bindings minting an id for reads (VSA 0.9 sends none). The CPU figure is a single-user cold page view: it covers no interaction and no concurrent "}</Text>
+                <Text id="t-90" as="span">{"users (not measured, inventory row P17). Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured; the JavaScript figures are sums over modules measured by the bench with the previous core file and are "}</Text>
+                <Text id="t-91" as="span">{"not re-measured: the core grew by 5 B Brotli (61 B raw), so each sum that includes the core grows by that much (arithmetic on the measured module size, not a bench result). Times: measured on pre-release Sprint 12 code, not re-measured on "}</Text>
+                <Text id="t-92" as="span">{"0.2.0"}</Text>
+              </Stack>
+              <Text id="t-93" as="td">{"The pilot application on Next.js 16"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-107" as="td">{"33"}</Text>
-              <Text id="t-108" as="td">{"VSA 0.9 is specified (formal grammar, page state machine, security considerations) and every MUST has at least one fixture or test; the shipped runtime evaluates no code"}</Text>
-              <Text id="t-109" as="td">{"H-SPEC VERIFIED (S11): docs/spec/vsa-0.9.md, 53 requirements, specs/fixtures/must-matrix.json, the capabilities test"}</Text>
-              <Text id="t-110" as="td">{"No external review yet (H-EXTERNAL-REVIEW PENDING)"}</Text>
-              <Text id="t-111" as="td">{"—"}</Text>
+              <Text id="t-94" as="td">{"29"}</Text>
+              <Text id="t-95" as="td">{"An app made by create-luxel builds, passes luxel check and its E2E, sends the 10 items of the security list and publishes no app code, with the documented commands and no edit"}</Text>
+              <Text id="t-96" as="td">{"H-CREATE VERIFIED (S10)"}</Text>
+              <Text id="t-97" as="td">{"Tarballs from npm run pack:local (not on npm yet)"}</Text>
+              <Text id="t-98" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-99" as="td">{"30"}</Text>
+              <Stack as="td">
+                <Text id="t-100" as="span">{"The development cycle is fast: from saving a view, a handler or the CSS to the reloaded page in under 0.5 s (p95), a full build under 1 s, on the lab and on the pilot application's 22-view pilot; compiler errors are shown on the page, "}</Text>
+                <Text id="t-101" as="span">{"escaped"}</Text>
+              </Stack>
+              <Stack as="td">
+                <Text id="t-102" as="span">{"H-DEV-RELOAD VERIFIED (S10): p95 ≤ 360 ms, builds ≤ 606 ms; Sprint 12 regression (20 reloads of each kind): lab p95 ≤ 282 ms, builds ≤ 443 ms; pilot p95 ≤ 464 ms, builds ≤ 716 ms (slower than in Sprints 10–11, where the pilot stayed under "}</Text>
+                <Text id="t-103" as="span">{"0.4 s); SEC-S10 (escaped errors, no luxel dev in production)"}</Text>
+              </Stack>
+              <Text id="t-104" as="td">{"luxel dev; the benchmark machine. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured. Times: measured on pre-release Sprint 12 code, not re-measured on 0.2.0"}</Text>
+              <Text id="t-105" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-106" as="td">{"31"}</Text>
+              <Text id="t-107" as="td">{"The typical mistakes of a React developer are explained by the compiler: 26 habits, each with a code, file:line:column, why Luxel does not do it and what to write instead"}</Text>
+              <Text id="t-108" as="td">{"H-ERRORS VERIFIED (S10)"}</Text>
+              <Text id="t-109" as="td">{"The corpus in packages/compiler/test/react"}</Text>
+              <Text id="t-110" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-111" as="td">{"32"}</Text>
+              <Stack as="td">
+                <Text id="t-112" as="span">{"What luxel-host serves is what was built and signed: two clean builds in two identical environments are identical byte for byte, the build manifest is signed (ed25519, with an SBOM), the host does not start when any file or static page is "}</Text>
+                <Text id="t-113" as="span">{"changed, missing or added, the browser receives exactly the hashes the manifest names, and a revoked build's view and form tokens are refused on every node"}</Text>
+              </Stack>
+              <Text id="t-114" as="td">{"H-PROVENANCE VERIFIED (S11, 61cf0fc): two fresh containers, 397 files, digest 00ed0e4b… (the Mac differs only in gzip sizes inside runtime-manifest.json); revocation on 3 nodes"}</Text>
+              <Text id="t-115" as="td">{"LUXEL_ENV=production with LUXEL_PROVENANCE_KEYS; since Sprint 12 the installed production dependencies are hashed file by file too (S12-6), and the build is identical across platforms (claim 46)"}</Text>
+              <Text id="t-116" as="td">{"—"}</Text>
             </Stack>
           </Stack>
         </Stack>

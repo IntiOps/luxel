@@ -1,6 +1,6 @@
 {
   "name": "@luxel-framework/ui",
-  "version": "0.2.0-beta.2",
+  "version": "0.2.0",
   "description": "Luxel author API: JSX/TSX components (View, Stack, Row, Text, Field, Action, Collection, Status) and the build-time JSX runtime. Runs only at build time, in Node: nothing from this package reaches the browser. Part of Luxel, a framework for CWP (Compiled Web Projection).",
   "keywords": [
     "luxel",

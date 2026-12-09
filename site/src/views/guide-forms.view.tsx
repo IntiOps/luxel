@@ -159,67 +159,70 @@ export default function GuideForms() {
         </Stack>
         <Text id="t-74" as="p">{"The children are the label. In an item template the label can be an item field."}</Text>
         <Text id="t-75" as="p">{"onSuccess is presentation only. It never changes server state, and the server does not need to send it. It replaces the setState('') and ref.focus() you would write after a successful submit in React."}</Text>
-        <Text id="t-76" as="p">{"If you click before the runtime is ready, the click is queued. A second click while the event is in flight is dropped, like a double click."}</Text>
-        <Text id="t-77" as="h2" className="h2">{"Status"}</Text>
-        <Text id="t-78" as="p" className="code">{"‹Status id=\"result\" className=\"status\" errorClassName=\"notice notice--error\" successClassName=\"notice notice--success\" />"}</Text>
         <Stack as="p">
-          <Text id="t-79" as="span">{"A Status zone shows the answer of the actions that name it: the refusal message, or the success message of ctx.success(...). Each answer replaces what it showed before; an answer with no message clears it. Several actions may share one "}</Text>
-          <Text id="t-80" as="span">{"Status."}</Text>
+          <Text id="t-76" as="span">{"Once the runtime file has run, a click made while the view is still loading is queued and sent when the view is ready. A second click while the event is in flight is dropped, like a double click. Before the runtime file has run (or without "}</Text>
+          <Text id="t-77" as="span">{"JavaScript), a submit is a plain browser POST to the page, which answers 405 Method Not Allowed and loses what was typed. This is a known limitation of 0.2.0."}</Text>
         </Stack>
-        <Text id="t-81" as="h2" className="h2">{"Validation is the server's"}</Text>
-        <Text id="t-82" as="p">{"Validate in the handler. Refuse with ctx.reject(code, message):"}</Text>
-        <Text id="t-83" as="p" className="code">{"if (!EMAIL.test(cleanEmail)) return ctx.reject('VALIDATION', ctx.message('emailInvalid'));"}</Text>
+        <Text id="t-78" as="h2" className="h2">{"Status"}</Text>
+        <Text id="t-79" as="p" className="code">{"‹Status id=\"result\" className=\"status\" errorClassName=\"notice notice--error\" successClassName=\"notice notice--success\" />"}</Text>
+        <Stack as="p">
+          <Text id="t-80" as="span">{"A Status zone shows the answer of the actions that name it: the refusal message, or the success message of ctx.success(...). Each answer replaces what it showed before; an answer with no message clears it. Several actions may share one "}</Text>
+          <Text id="t-81" as="span">{"Status."}</Text>
+        </Stack>
+        <Text id="t-82" as="h2" className="h2">{"Validation is the server's"}</Text>
+        <Text id="t-83" as="p">{"Validate in the handler. Refuse with ctx.reject(code, message):"}</Text>
+        <Text id="t-84" as="p" className="code">{"if (!EMAIL.test(cleanEmail)) return ctx.reject('VALIDATION', ctx.message('emailInvalid'));"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-84" as="li">{"code is one of VALIDATION, INSUFFICIENT_FUNDS, FORBIDDEN, NOT_FOUND. The other protocol codes belong to the framework."}</Text>
-          <Text id="t-85" as="li">{"message is a message of the view (ctx.message(key, ...args)) or a plain string. Prefer messages: they are compiled templates, typed, and translatable (see Internationalization)."}</Text>
-          <Text id="t-86" as="li">{"For a write event, the refusal is stored with the event id, like any answer, so a retry of the same event gets the same refusal. Validate before you change anything."}</Text>
+          <Text id="t-85" as="li">{"code is one of VALIDATION, INSUFFICIENT_FUNDS, FORBIDDEN, NOT_FOUND. The other protocol codes belong to the framework."}</Text>
+          <Text id="t-86" as="li">{"message is a message of the view (ctx.message(key, ...args)) or a plain string. Prefer messages: they are compiled templates, typed, and translatable (see Internationalization)."}</Text>
+          <Text id="t-87" as="li">{"For a write event, the refusal is stored with the event id, like any answer, so a retry of the same event gets the same refusal. Validate before you change anything."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-87" as="span">{"Before your handler runs, the gateway and the framework re-check what the view declared: the input length (maxLength), required fields, integer bounds, valid dates, and the shape of select keys. A problem there gets one generic answer. Your "}</Text>
-          <Text id="t-88" as="span">{"handler checks the business rules."}</Text>
+          <Text id="t-88" as="span">{"Before your handler runs, the gateway and the framework re-check what the view declared: the input length (maxLength), required fields, integer bounds, valid dates, and the shape of select keys. A problem there gets one generic answer. Your "}</Text>
+          <Text id="t-89" as="span">{"handler checks the business rules."}</Text>
         </Stack>
-        <Text id="t-89" as="p">{"required on a Field is therefore checked by the server too. The browser may also show the native hint, but nothing depends on it."}</Text>
-        <Text id="t-90" as="p">{"Write messages that say what to do, not which rule refused. For sign-in, answer the same message for an unknown user and a wrong password, as the template does."}</Text>
-        <Text id="t-91" as="h2" className="h2">{"Messages with placeholders"}</Text>
-        <Text id="t-92" as="p">{"Messages live in the contract, per view. Placeholders are {0} to {9}:"}</Text>
-        <Text id="t-93" as="p" className="code">{"messages: {\n  added: 'Contact {0} added.',\n  submitted: 'Guide {0} registered for {1}: {2}.',\n},"}</Text>
+        <Text id="t-90" as="p">{"required on a Field is therefore checked by the server too. The browser may also show the native hint, but nothing depends on it."}</Text>
+        <Text id="t-91" as="p">{"Write messages that say what to do, not which rule refused. For sign-in, answer the same message for an unknown user and a wrong password, as the template does."}</Text>
+        <Text id="t-92" as="h2" className="h2">{"Messages with placeholders"}</Text>
+        <Text id="t-93" as="p">{"Messages live in the contract, per view. Placeholders are {0} to {9}:"}</Text>
+        <Text id="t-94" as="p" className="code">{"messages: {\n  added: 'Contact {0} added.',\n  submitted: 'Guide {0} registered for {1}: {2}.',\n},"}</Text>
         <Stack as="p">
-          <Text id="t-94" as="span">{"ctx.message('added', name) and ctx.success('added', name) take exactly one string argument per placeholder; a wrong key or count is a TypeScript error. The templates are public text (they are part of the compiled view); the keys stay on the "}</Text>
-          <Text id="t-95" as="span">{"server."}</Text>
+          <Text id="t-95" as="span">{"ctx.message('added', name) and ctx.success('added', name) take exactly one string argument per placeholder; a wrong key or count is a TypeScript error. The templates are public text (they are part of the compiled view); the keys stay on the "}</Text>
+          <Text id="t-96" as="span">{"server."}</Text>
         </Stack>
-        <Text id="t-96" as="h2" className="h2">{"Select"}</Text>
-        <Text id="t-97" as="p">{"A Select shows options the server sends. It names an options() path of the contract:"}</Text>
-        <Text id="t-98" as="p" className="code">{"‹Select name=\"category\" label=\"Category\" options=\"transactions.categories\" />"}</Text>
-        <Text id="t-99" as="p" className="code">{"// contract\nstate: {\n  transactions: {\n    categories: options({ max: 9 }),\n    // ...\n  },\n},\nevents: {\n  'transactions.apply': allow(['customer'], { effect: 'read', refs: { category: LOCAL } }),\n},"}</Text>
-        <Text id="t-100" as="p" className="code">{"// load\nreturn ctx.snapshot(version, {\n  'transactions.categories': [\n    { key: 'all', label: 'All categories' },\n    { key: 'c1', label: 'Groceries' },\n  ],\n  // ...\n});"}</Text>
+        <Text id="t-97" as="h2" className="h2">{"Select"}</Text>
+        <Text id="t-98" as="p">{"A Select shows options the server sends. It names an options() path of the contract:"}</Text>
+        <Text id="t-99" as="p" className="code">{"‹Select name=\"category\" label=\"Category\" options=\"transactions.categories\" />"}</Text>
+        <Text id="t-100" as="p" className="code">{"// contract\nstate: {\n  transactions: {\n    categories: options({ max: 9 }),\n    // ...\n  },\n},\nevents: {\n  'transactions.apply': allow(['customer'], { effect: 'read', refs: { category: LOCAL } }),\n},"}</Text>
+        <Text id="t-101" as="p" className="code">{"// load\nreturn ctx.snapshot(version, {\n  'transactions.categories': [\n    { key: 'all', label: 'All categories' },\n    { key: 'c1', label: 'Groceries' },\n  ],\n  // ...\n});"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-101" as="li">{"The value that travels is the option's key, never its label."}</Text>
+          <Text id="t-102" as="li">{"The value that travels is the option's key, never its label."}</Text>
           <Stack as="li">
-            <Text id="t-102" as="span">{"A select's value is an id, so the event needs a refs entry for it (LUXEL-E045): LOCAL when the key names no resource (a sort order, a category of a closed list), or a resource kind whose scope function re-checks the key against the session "}</Text>
-            <Text id="t-103" as="span">{"(see Server)."}</Text>
+            <Text id="t-103" as="span">{"A select's value is an id, so the event needs a refs entry for it (LUXEL-E045): LOCAL when the key names no resource (a sort order, a category of a closed list), or a resource kind whose scope function re-checks the key against the session "}</Text>
+            <Text id="t-104" as="span">{"(see Server)."}</Text>
           </Stack>
-          <Text id="t-104" as="li">{"Treat the key as untrusted: map it back to your closed list on the server, and fall back to a default for anything else."}</Text>
-          <Text id="t-105" as="li">{"Outside a collection, the options can change with any answer: ctx.set('guide.agencies', found) after a search the server ran. In a collection row, the options are fixed for the page (see Collections)."}</Text>
-          <Text id="t-106" as="li">{"options({ max }) above the maxOptions policy is LUXEL-E047: search on the server instead."}</Text>
+          <Text id="t-105" as="li">{"Treat the key as untrusted: map it back to your closed list on the server, and fall back to a default for anything else."}</Text>
+          <Text id="t-106" as="li">{"Outside a collection, the options can change with any answer: ctx.set('guide.agencies', found) after a search the server ran. In a collection row, the options are fixed for the page (see Collections)."}</Text>
+          <Text id="t-107" as="li">{"options({ max }) above the maxOptions policy is LUXEL-E047: search on the server instead."}</Text>
         </Stack>
-        <Text id="t-107" as="p">{"luxel check counts a Select as a Field for policies.allowedComponents (both are inputs); the template's list already allows both."}</Text>
-        <Text id="t-108" as="h2" className="h2">{"Money: integer cents, parsed on the server"}</Text>
-        <Text id="t-109" as="p">{"Money is always an integer number of cents. Never a float, anywhere."}</Text>
+        <Text id="t-108" as="p">{"luxel check counts a Select as a Field for policies.allowedComponents (both are inputs); the template's list already allows both."}</Text>
+        <Text id="t-109" as="h2" className="h2">{"Money: integer cents, parsed on the server"}</Text>
+        <Text id="t-110" as="p">{"Money is always an integer number of cents. Never a float, anywhere."}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-110" as="li">{"Typing an amount: use ‹Field type=\"decimal\">. The browser sends the text as typed."}</Text>
-          <Text id="t-111" as="li">{"Parsing: the handler turns it into cents, or refuses it."}</Text>
-          <Text id="t-112" as="li">{"Showing an amount: a money() path takes integer cents; the host formats it (see Internationalization)."}</Text>
+          <Text id="t-111" as="li">{"Typing an amount: use ‹Field type=\"decimal\">. The browser sends the text as typed."}</Text>
+          <Text id="t-112" as="li">{"Parsing: the handler turns it into cents, or refuses it."}</Text>
+          <Text id="t-113" as="li">{"Showing an amount: a money() path takes integer cents; the host formats it (see Internationalization)."}</Text>
         </Stack>
         <Stack as="p" className="code">
-          <Text id="t-113" as="span">{"/** \"1234.5\" or \"1234,50\" → 123450 cents; anything else → null. No float arithmetic. */\nfunction parseCents(text: string): number | null {\n  const match = /^(\\d{1,9})(?:[.,](\\d{1,2}))?$/.exec(text.trim());\n  if (!match) return null;\n"}</Text>
-          <Text id="t-114" as="span">{"  return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));\n}\n\nexport const transferSubmit = defineEvent(events.transferSubmit, async ({ recipient, amount }, ctx) => {\n  const amountCents = parseCents(amount);\n"}</Text>
-          <Text id="t-115" as="span">{"  if (amountCents === null || amountCents === 0) return ctx.reject('VALIDATION', ctx.message('amountInvalid'));\n  // ...debit amountCents in the database, in this event's transaction\n"}</Text>
-          <Text id="t-116" as="span">{"  return ctx.set('account.balance', newBalanceCents).success('paymentAuthorized', recipient);\n});"}</Text>
+          <Text id="t-114" as="span">{"/** \"1234.5\" or \"1234,50\" → 123450 cents; anything else → null. No float arithmetic. */\nfunction parseCents(text: string): number | null {\n  const match = /^(\\d{1,9})(?:[.,](\\d{1,2}))?$/.exec(text.trim());\n  if (!match) return null;\n"}</Text>
+          <Text id="t-115" as="span">{"  return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));\n}\n\nexport const transferSubmit = defineEvent(events.transferSubmit, async ({ recipient, amount }, ctx) => {\n  const amountCents = parseCents(amount);\n"}</Text>
+          <Text id="t-116" as="span">{"  if (amountCents === null || amountCents === 0) return ctx.reject('VALIDATION', ctx.message('amountInvalid'));\n  // ...debit amountCents in the database, in this event's transaction\n"}</Text>
+          <Text id="t-117" as="span">{"  return ctx.set('account.balance', newBalanceCents).success('paymentAuthorized', recipient);\n});"}</Text>
         </Stack>
-        <Text id="t-117" as="p" className="code">{"‹Text bind=\"account.balance\" label=\"Available balance\" className=\"balance__value\" />"}</Text>
-        <Text id="t-118" as="p">{"ctx.set on a money() path refuses anything that is not a safe integer."}</Text>
-        <Text id="t-119" as="h2" className="h2">{"Forms that span several rows"}</Text>
-        <Text id="t-120" as="p">{"A form with lines (an order, a delivery guide) is a collection of rows with inputs. Each line is recalculated by the server when a field is left. See Collections."}</Text>
+        <Text id="t-118" as="p" className="code">{"‹Text bind=\"account.balance\" label=\"Available balance\" className=\"balance__value\" />"}</Text>
+        <Text id="t-119" as="p">{"ctx.set on a money() path refuses anything that is not a safe integer."}</Text>
+        <Text id="t-120" as="h2" className="h2">{"Forms that span several rows"}</Text>
+        <Text id="t-121" as="p">{"A form with lines (an order, a delivery guide) is a collection of rows with inputs. Each line is recalculated by the server when a field is left. See Collections."}</Text>
 
       </Stack>
       <Stack as="footer" className="site-footer">

@@ -281,7 +281,7 @@ const s = screen({ state: { line: text(), claims: text(), pins: collection({ key
 const pinsOf = (userId: string) => (((globalThis as any).__adv ??= {}).pinsBy ??= {})[userId] ??= [];
 const adv = () => ((globalThis as any).__adv ??= {}) as any;
 const tokenOf = (ctx: any) => ctx.session.identity?.token ?? 'no-identity';
-export default s.define({
+export default s.define({ subject: 'none',
   route: { loginView: login },
   lockScope: 'user',
   load: s.load(allow(['user']), async (ctx: any) => {
@@ -292,7 +292,7 @@ export default s.define({
     return ctx.snapshot(1, { line: 'secret-' + ctx.session.userId + (a.echo ? ' token ' + tokenOf(ctx) : ''), claims: 'groups=' + JSON.stringify(groups ?? null), pins: pinsOf(ctx.session.userId).map((p: any) => ({ id: p.id, label: p.label })) });
   }),
   events: {
-    note: s.event({ policy: allow(['user']), inputs: { memo: input({ maxLength: 60, required: true }) } }, async ({ memo: text }: any, ctx: any) => {
+    note: s.event({ target: 'own', policy: allow(['user']), inputs: { memo: input({ maxLength: 60, required: true }) } }, async ({ memo: text }: any, ctx: any) => {
       const a = adv();
       (a.writes ??= []).push(text);
       if (a.event) await a.event('note', ctx);
@@ -301,7 +301,7 @@ export default s.define({
       if (a.sample) return ctx.update({ line: 'sample ' + a.sample });
       return ctx.update({ line: 'noted-secret-' + text });
     }),
-    leave: s.event({ policy: allow(['user']), inputs: { reason: input({ maxLength: 60, required: true }) } }, async ({ reason: text }: any, ctx: any) => {
+    leave: s.event({ target: 'own', policy: allow(['user']), inputs: { reason: input({ maxLength: 60, required: true }) } }, async ({ reason: text }: any, ctx: any) => {
       const a = adv();
       (a.writes ??= []).push('leave:' + text);
       if (a.event) await a.event('leave', ctx);
@@ -309,7 +309,7 @@ export default s.define({
     }),
     // Sprint 12.3 (C14): an insert into a list the answer does not give whole makes the framework run the view's
     // load again inside the event's transaction (the probe's load hook runs there too).
-    pin: s.event({ policy: allow(['user']), inputs: { tag: input({ maxLength: 20, required: true }) } }, async ({ tag }: any, ctx: any) => {
+    pin: s.event({ target: 'own', policy: allow(['user']), inputs: { tag: input({ maxLength: 20, required: true }) } }, async ({ tag }: any, ctx: any) => {
       const a = adv();
       (a.writes ??= []).push('pin:' + tag);
       const list = pinsOf(ctx.session.userId);
@@ -317,7 +317,7 @@ export default s.define({
       list.unshift({ id, label: 'pin-secret-' + tag });
       return ctx.insert(ctx.state.pins, id, { label: 'pin-secret-' + tag }, '');
     }),
-    promote: s.event({ policy: allow(['user']), inputs: { level: input({ maxLength: 60, required: true }) } }, async ({ level: text }: any, ctx: any) => {
+    promote: s.event({ target: 'own', policy: allow(['user']), inputs: { level: input({ maxLength: 60, required: true }) } }, async ({ level: text }: any, ctx: any) => {
       const a = adv();
       (a.writes ??= []).push('promote:' + text);
       return ctx.update({ line: 'promoted-secret' }).signIn({ userId: 'kc-root', roles: ['user'] });
@@ -374,9 +374,10 @@ const s = screen({ state: {} });
 const adv = () => ((globalThis as any).__adv ??= {}) as any;
 export default s.define({
   load: s.staticLoad(),
+  subject: 'none', // 2026-12-08 P0.2 D1(b): the guestbook keeps no selection; sign appends a new entry.
   lockScope: 'view',
   events: {
-    sign: s.event({ policy: anyone({ effect: 'write' }), inputs: { name: input({ maxLength: 40, required: true }) } }, async ({ name }: any, ctx: any) => {
+    sign: s.event({ policy: anyone({ effect: 'write' }), target: 'own', inputs: { name: input({ maxLength: 40, required: true }) } }, async ({ name }: any, ctx: any) => {
       const a = adv();
       (a.book ??= []).push(name);
       if (a.form) await a.form(ctx);

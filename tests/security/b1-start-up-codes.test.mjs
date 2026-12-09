@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +12,8 @@ import { after, before, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { HostStartError, startFailure, startHost } from '../../packages/gateway/dist/src/host.js';
 import { START_CODES } from '../../packages/gateway/dist/src/start-codes.js';
-import { classicApp, CLI, ROOT } from '../helpers/template-app.mjs';
+import { CLI_PATH, installFixture } from './provenance-fixture.mjs';
+import { classicApp, ROOT } from '../helpers/template-app.mjs';
 
 const HOST_CLI = join(ROOT, 'packages', 'gateway', 'dist', 'src', 'cli.js');
 const HOST_MODULE = JSON.stringify(new URL('../../packages/gateway/dist/src/host.js', import.meta.url).href);
@@ -131,7 +132,7 @@ test('B1 runtime manifest: a module key that is not a framework module is never 
   const matching = runtimeCopy((modules) => ({ [key]: modules.core, ...modules }));
   const ok = host(matching, {}, ['--check']);
   assert.equal(ok.status, 0, ok.stderr);
-  assert.match(ok.stdout, /runtime modules core(, [a-z]+)* and 1 other\n$/);
+  assert.match(ok.stdout, /runtime modules core(, [a-z]+)* and 1 other — provenance: strict\n$/);
   assertNoWindow(`${ok.stdout}${ok.stderr}`, key, '--check ok line');
   // Its integrity does not match: refused, the key omitted.
   const changed = runtimeCopy((modules) => ({ [key]: { ...modules.core, integrity: 'sha256-AAAA' }, ...modules }));
@@ -319,10 +320,13 @@ test('B1 HostStartError: a reference shaped like a random one cannot carry a cal
   assertNoWindow(startFailure(error), value, 'callee-chosen reference');
 });
 
-test('B1 luxel verify imports bindings only after signature and file checks pass', async (t) => {
+test('B1 luxel verify checks signature and files without importing bindings', async (t) => {
   const copy = classicApp({ build: false });
   t.after(() => copy.remove());
-  const marker = join(copy.dir, 'bindings-imported');
+  const tools = mkdtempSync(join(tmpdir(), 'luxel-verify-tools-'));
+  t.after(() => rmSync(tools, { recursive: true, force: true }));
+  await installFixture(tools, ['@luxel-framework/cli', '@luxel-framework/ui']);
+  const marker = join(tools, 'bindings-imported');
   const bindings = join(copy.dir, 'server', 'bindings.mjs');
   appendFileSync(bindings, `\nimport { writeFileSync } from 'node:fs';
     if (process.env.B1_IMPORT_MARKER) writeFileSync(process.env.B1_IMPORT_MARKER, 'imported');\n`);
@@ -330,15 +334,15 @@ test('B1 luxel verify imports bindings only after signature and file checks pass
   const modules = join(copy.dir, 'node_modules');
   const dependency = join(modules, 'b1-dep', 'index.js');
   unlinkSync(modules);
+  cpSync(join(tools, 'node_modules'), modules, { recursive: true, dereference: true });
   mkdirSync(join(modules, 'b1-dep'), { recursive: true });
-  symlinkSync(join(ROOT, 'node_modules', '@luxel-framework'), join(modules, '@luxel-framework'), 'dir');
   writeFileSync(join(modules, 'b1-dep', 'package.json'), JSON.stringify({ name: 'b1-dep', version: '1.0.0' }));
   const packageFile = join(copy.dir, 'package.json');
   const pkg = JSON.parse(readFileSync(packageFile, 'utf8'));
   pkg.dependencies['b1-dep'] = '1.0.0';
   writeFileSync(packageFile, JSON.stringify(pkg));
   writeFileSync(dependency, 'module.exports = 1;\n');
-  const run = (args, env = {}) => runCli([CLI, ...args], copy.dir, { ...process.env, ...env });
+  const run = (args, env = {}) => runCli([join(tools, CLI_PATH), ...args], copy.dir, { ...process.env, ...env });
   const built = run(['build']);
   assert.equal(built.status, 0, built.stderr);
   const keys = run(['keygen']);
@@ -353,16 +357,19 @@ test('B1 luxel verify imports bindings only after signature and file checks pass
     assert.equal(existsSync(marker), false, 'unsigned bindings ran');
   });
   rmSync(marker, { force: true });
+  const prepared = run(['sign', '--prepare'], { B1_IMPORT_MARKER: marker });
+  assert.equal(prepared.status, 0, prepared.stderr);
+  assert.ok(existsSync(marker), 'control: preparation imported bindings');
+  rmSync(marker);
   const signed = run(['sign'], { LUXEL_SIGNING_KEY: signingKey });
   assert.equal(signed.status, 0, signed.stderr);
   const checked = verify();
   assert.equal(checked.status, 0, checked.stderr);
-  assert.ok(existsSync(marker), 'control: verified bindings ran');
-  rmSync(marker);
+  assert.equal(existsSync(marker), false, 'verified bindings were not imported');
   await t.test('tampered dependency', () => {
     writeFileSync(dependency, 'module.exports = 2;\n');
     const checked = verify();
-    assert.match(checked.stderr, /dependency file changed: b1-dep@1\.0\.0\/index\.js/);
+    assert.match(checked.stderr, /dependency file changed: node_modules\/b1-dep\/index\.js/);
     assert.equal(checked.status, 1, 'verification must fail even when stderr already explains the change');
     assert.equal(existsSync(marker), false, 'bindings ran with a tampered dependency');
   });

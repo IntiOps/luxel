@@ -185,7 +185,8 @@ test('updates change only the slots of the zones they touch', async ({ browser }
   const touched = await page.evaluate(() => [...window.__touched].sort());
   results.updateTouched = touched;
   // The selection's delta (d01, d14, selected, result) plus the busy state of interactive zones.
-  for (const zone of touched) expect(/^(devices(#d\d\d)?|selected|result|restart)$/.test(zone), `unexpected mutation in ${zone}`).toBe(true);
+  // 2026-12-09 P0.2: The restart item is keyed by device.
+  for (const zone of touched) expect(/^(devices(#d\d\d)?|selected|result|restart(#d\d\d)?)$/.test(zone), `unexpected mutation in ${zone}`).toBe(true);
   expect(touched.some((z) => z.startsWith('outside:')), 'mutations outside zones').toBe(false);
   expect(touched).not.toContain('title');
   expect(touched).not.toContain('summary');
@@ -320,25 +321,22 @@ test('SEC-SLOTS: hostile data in the store is shown as text, or refused by the g
   expect(await page.locator('img, svg, script:not([type="application/json"]):not([type="importmap"]):not([src])').count()).toBe(0);
   const violations = await page.evaluate(() => window.__s5.violations);
   expect(violations).toEqual([]);
-  // Markup is not plain text in VSA: the gateway refuses the state and the page fails closed,
-  // with no partial page, nothing of the value in it and nothing executed.
+  // Markup is not plain text in VSA. 2026-12-07 (0.2.0, stored text never makes a page 500): the server adapter
+  // replaces the WHOLE stored value with U+FFFD (LUXEL-W005) instead of failing the page for every viewer, so the
+  // page serves normally; still nothing of the value reaches the document and nothing executes. (Before 0.2.0 the
+  // page failed closed with the compiled error state or a 500.)
   await db.query(`UPDATE ${SCHEMA}.luxel_devices SET name = $1 WHERE user_id = 'usr-1001' AND device_id = 'd09'`, ['<img src=x onerror=alert(1)>']);
   const cookieHeader = (await context.cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
   const refused = await fetch(`${ORIGIN}/dom/device-panel`, { headers: { cookie: cookieHeader } });
   const body = await refused.text();
-  // Sprint 8 (early send, ADR-033): the status leaves with the first byte, before the data, so a
-  // refused state ends the page with the view's compiled, generic error state (200) instead of a
-  // 500; without early send it is still a 500. Either way: no data, nothing of the value, no
-  // resume block, no runtime.
-  if (refused.status === 200) {
-    expect(body).toMatch(/<p role="alert"[^>]*>[^<]+<\/p>/);
-    expect(body).not.toContain('luxel-resume');
-    expect(body).not.toMatch(/<script\b[^>]*src=/);
-  } else {
-    expect(refused.status).toBe(500);
-  }
+  expect(refused.status).toBe(200);
+  expect(body).toContain('\uFFFD');
   expect(body).not.toContain('onerror');
-  expect(body).not.toContain('DEV-');
+  expect(body).not.toContain('<img');
+  // (The HOSTILE_VALID rows above legitimately show text such as `javascript:alert(1)` as escaped text.)
+  await page.goto(`${ORIGIN}/dom/device-panel`);
+  await mounted(page);
+  await expect(page.locator('[data-zone=devices][data-key=d09]')).toContainText('\uFFFD', { useInnerText: false });
   await page.goto(`${ORIGIN}/dom/device-panel`).catch(() => {});
   expect(dialogs).toBe(0);
   results.security.hostileValid = HOSTILE_VALID.length;

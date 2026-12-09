@@ -97,6 +97,7 @@ export function createPgEventStore({ connectionString, schema = 'public', poolSi
     /** ADR-067: `options.beforeCommit` is called as the last statement before COMMIT (after the stored result). */
     callsBeforeCommit: true,
 
+    shared: true,
     rollsBackOnThrow: true,
 
     /** @param {{ viewId: string, userId: string, eventId: string, requestHash: string }} scope @param {(tx: any) => Promise<any>} work @param {{ beforeCommit?: (tx: any) => Promise<void> }} [options] */

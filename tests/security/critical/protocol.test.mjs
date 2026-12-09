@@ -262,11 +262,13 @@ test('error codes: the closed list, and the recovery each code demands', () => {
     'IDEMPOTENCY_MISMATCH',
     'NOT_FOUND',
     'INTERNAL',
+    // 2026-12-09 P0.2: D3 adds STALE_VIEW with recovery "none".
+    'STALE_VIEW',
   ]);
   for (const code of ERROR_CODES) assert.equal(isErrorCode(code), true, code);
   for (const code of ['', 'NOPE', 'validation', 'TOKEN', 'INTERNAL ', 'toString', 'constructor']) assert.equal(isErrorCode(code), false, code);
   const RECOVERIES = ['none', 'retry', 'refresh', 'full-sync'];
-  const demanded = { STATE_CONFLICT: 'refresh', TOKEN_EXPIRED: 'refresh', INCOMPATIBLE: 'full-sync', RATE_LIMITED: 'retry' };
+  const demanded = { STATE_CONFLICT: 'refresh', TOKEN_EXPIRED: 'refresh', INCOMPATIBLE: 'full-sync', RATE_LIMITED: 'retry', STALE_VIEW: 'none' };
   for (const code of ERROR_CODES) {
     for (const recovery of RECOVERIES) {
       for (const retry of [true, false]) {

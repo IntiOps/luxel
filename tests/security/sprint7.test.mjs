@@ -134,14 +134,17 @@ test('SEC-S7 an event without a policy: a compiler error (LUXEL-E044), and denie
     cpSync(CORPUS, dir, { recursive: true, filter: (src) => !src.includes('.out') });
     const contract = join(dir, 'server', 'contract.ts');
     const source = readFileSync(contract, 'utf8');
+    // 2026-12-09 P0.2: Match the corpus policy with its explicit target.
+    const policy = "allow(['user'], { target: 'own', refs: { param: 'row' } })";
     const variants = {
-      list: source.replace("events: { 'row.open': allow(['user'], { refs: { param: 'row' } }) }", "events: ['row.open'] as never"),
-      empty: source.replace("allow(['user'], { refs: { param: 'row' } })", '{} as never'),
-      noRoles: source.replace("allow(['user'], { refs: { param: 'row' } })", "{ roles: [], refs: { param: 'row' } } as never"),
-      noScope: source.replace("allow(['user'], { refs: { param: 'row' } })", "allow(['user'])"),
+      list: source.replace(`events: { 'row.open': ${policy} }`, "events: ['row.open'] as never"),
+      empty: source.replace(policy, '{} as never'),
+      noRoles: source.replace(policy, "{ roles: [], target: 'own', refs: { param: 'row' } } as never"),
+      noScope: source.replace(policy, "allow(['user'], { target: 'own' })"),
     };
     const codes = {};
     for (const [name, text] of Object.entries(variants)) {
+      assert.notEqual(text, source, `${name} must change the contract`);
       writeFileSync(contract, text);
       const result = await buildProject({ root: dir, only: ['control'] });
       codes[name] = [...new Set(result.diagnostics.map((d) => d.code))];

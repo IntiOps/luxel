@@ -290,6 +290,23 @@ test('JWKS: a set older than its age that cannot be refreshed denies everything,
   assert.deepEqual(await verifier.verify(es(base({ exp: NOW / 1000 + 3600 }))), { ok: false, reason: 'unavailable' });
 });
 
+test('RT3B-3: held lookups distinguish an unknown kid while stale from one in a healthy set, without fetching', async () => {
+  const { jwks, set, clock } = setup();
+  assert.equal(await jwks.refresh(), true);
+  assert.deepEqual(jwks.heldKey('missing', 'RS256'), { ok: false, reason: 'kid' });
+  assert.deepEqual(await jwks.keyNow('missing', 'RS256'), { ok: false, reason: 'kid' });
+  clock.now = NOW + 30_000;
+  set.state.fail = 'network';
+  assert.equal(await jwks.refresh(), false);
+
+  clock.now += 30_000;
+  assert.deepEqual(jwks.heldKey('missing', 'RS256'), { ok: false, reason: 'unavailable' });
+  assert.deepEqual(await jwks.keyNow('missing', 'RS256'), { ok: false, reason: 'unavailable' });
+  assert.ok(jwks.heldKey('rsa-1', 'RS256').ok, 'the held set is still usable for its keys');
+  assert.ok((await jwks.keyNow('rsa-1', 'RS256')).ok);
+  assert.equal(set.state.fetches, 2, 'held lookups never fetch, even when retry is due');
+});
+
 test('JWKS: two lookups at once share one fetch', async () => {
   const { jwks, set } = setup();
   const [a, b] = await Promise.all([jwks.key('rsa-1', 'RS256'), jwks.key('ec-1', 'ES256')]);

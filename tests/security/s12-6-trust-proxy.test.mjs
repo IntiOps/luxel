@@ -3,7 +3,7 @@
 //   1. Only a trusted peer's X-Forwarded-For counts: from any other peer the address is the socket's, whatever the
 //      header says. Exact addresses and CIDRs, IPv4 and IPv6, an IPv4-mapped peer.
 //   2. Behind several trusted hops the client is the first untrusted address from the right; a malformed entry
-//      stops the walk at the last trusted hop; a header of trusted hops only gives its leftmost one.
+//      stops the walk at the last trusted hop's unparseable bucket; a header of trusted hops only gives its leftmost one.
 //   3. No "trust all": `1`, `0.0.0.0/0`, `::/0`, `*`, lists that add up to everything (CIDRs wider than /8 for
 //      IPv4 or /16 for IPv6, the IPv4-mapped range) and malformed lists trust nothing at request time, and the
 //      host refuses them at start (the problem names the variable, never the value). Unset and `0` trust nothing.
@@ -15,8 +15,9 @@
 //      anonymous limit keys on (every forged address shares the peer's one bucket); from a listed peer, each
 //      forwarded client has a bucket of its own.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 import { clientAddress, startHost } from '@luxel-framework/gateway';
 import { productionProblems } from '../../packages/gateway/dist/src/host.js';
 import { templateApp } from '../helpers/template-app.mjs';
@@ -57,7 +58,7 @@ test('1. only a listed peer\'s X-Forwarded-For counts; any other peer is its soc
   }
 });
 
-test('2. several hops: the first untrusted address from the right; a malformed entry stops at the last trusted hop', () => {
+test('2. several hops: the first untrusted address from the right; a malformed entry uses the last trusted hop’s unparseable bucket', () => {
   const trusted = '10.0.0.0/8, 172.16.5.5';
   // client, then a load balancer (172.16.5.5) that the peer (10.0.0.1) forwarded for.
   assert.equal(clientAddress(xff('198.51.100.7, 172.16.5.5', '10.0.0.1'), trusted), '198.51.100.7');
@@ -67,11 +68,11 @@ test('2. several hops: the first untrusted address from the right; a malformed e
   assert.equal(clientAddress(xff(['203.0.113.66, 198.51.100.7', '172.16.5.5'], '10.0.0.1'), trusted), '198.51.100.7');
   // Only one trusted hop: the last entry, whatever precedes it.
   assert.equal(clientAddress(xff('198.51.100.7, 172.16.5.5', '10.0.0.1'), '10.0.0.1'), '172.16.5.5');
-  // Malformed entries stop the walk: the address is the last trusted hop that was reached.
-  assert.equal(clientAddress(xff('198.51.100.7, evil<script>', '10.0.0.1'), trusted), '10.0.0.1');
-  assert.equal(clientAddress(xff('198.51.100.7, 1', '10.0.0.1'), trusted), '10.0.0.1');
-  assert.equal(clientAddress(xff('x1.2.3.4, 172.16.5.5', '10.0.0.1'), trusted), '172.16.5.5');
-  assert.equal(clientAddress(xff('198.51.100.7, , 172.16.5.5', '10.0.0.1'), trusted), '172.16.5.5');
+  // Malformed entries stop the walk and are counted separately at the last trusted hop reached.
+  assert.equal(clientAddress(xff('198.51.100.7, evil<script>', '10.0.0.1'), trusted), 'unparseable@10.0.0.1');
+  assert.equal(clientAddress(xff('198.51.100.7, 1', '10.0.0.1'), trusted), 'unparseable@10.0.0.1');
+  assert.equal(clientAddress(xff('x1.2.3.4, 172.16.5.5', '10.0.0.1'), trusted), 'unparseable@172.16.5.5');
+  assert.equal(clientAddress(xff('198.51.100.7, , 172.16.5.5', '10.0.0.1'), trusted), 'unparseable@172.16.5.5');
   // Only trusted hops in the header: the leftmost one.
   assert.equal(clientAddress(xff('10.9.9.9, 172.16.5.5', '10.0.0.1'), trusted), '10.9.9.9');
   // Spaces around entries are ignored; IPv6 entries are taken as written.
@@ -83,8 +84,9 @@ test('3. no "trust all": catch-all and malformed values trust nothing and are re
   for (const value of [
     '1', 'true', '*', 'all', '0.0.0.0/0', '::/0', '10.0.0.1, 0.0.0.0/0', '10.0.0.1, ::/0',
     // Lists that add up to everything (two halves), or to every IPv4 peer through the IPv4-mapped range.
-    '0.0.0.0/1, 128.0.0.0/1', '::/1, 8000::/1', '10.0.0.0/7', '::ffff:0.0.0.0/96', '::ffff:0:0/96', '::/8', '::/16', '::ffff:10.0.0.1', '::ffff:a00:1',
-    '10.0.0.1/33', '10.0.0.300', 'gateway.local', '10.0.0.1,,10.0.0.2', '10.0.0.1/8x', 'fe80::1%eth0',
+    '0.0.0.0/1, 128.0.0.0/1', '::/1, 8000::/1', '10.0.0.0/7', '::ffff:0.0.0.0/96', '::ffff:0:0/96', '::/8', '::/16', '::ffff:10.0.0.1/103', '::ffff:a00:1/129',
+    '10.0.0.1/33', '10.0.0.300', 'gateway.local', '10.0.0.1,,10.0.0.2', '10.0.0.1/8x', 'fe80::1%',
+    'fe80::1%eth0', 'fe80::1%eth0/64', '::ffff:10.0.0.1%eth0/128',
   ]) {
     assert.equal(clientAddress(xff('198.51.100.7', '10.0.0.1'), value), '10.0.0.1', `request time: ${value}`);
     const problems = productionProblems({ LUXEL_TRUST_PROXY: value }, {});
@@ -95,9 +97,16 @@ test('3. no "trust all": catch-all and malformed values trust nothing and are re
   // One fixed text for every refused value: the problem never carries the value.
   assert.equal(refusals.size, 1, [...refusals].join(' | '));
   assert.match([...refusals][0], /address|CIDR/);
-  for (const value of ['0', '127.0.0.1', '127.0.0.1,::1', '10.0.0.0/8, 192.0.2.10', '2001:db8::/32', 'fd00:10:244::/56', ' 10.0.0.1 ']) {
+  for (const value of ['0', '127.0.0.1', '127.0.0.1,::1', '10.0.0.0/8, 192.0.2.10', '2001:db8::/32', 'fd00:10:244::/56', ' 10.0.0.1 ', '::ffff:10.0.0.1', '::ffff:a00:1', 'fe80::1']) {
     assert.deepEqual(productionProblems({ LUXEL_TRUST_PROXY: value }, {}).filter((p) => p.startsWith('LUXEL_TRUST_PROXY')), [], `accepted: ${value}`);
   }
+});
+
+test('the production nginx example replaces X-Forwarded-For and strips Forwarded', () => {
+  const guide = readFileSync(new URL('../../docs/guide/production.md', import.meta.url), 'utf8');
+  const example = guide.match(/```nginx\nlimit_req_zone[^`]+```/)?.[0] ?? '';
+  assert.match(example, /^\s*proxy_set_header X-Forwarded-For \$remote_addr;$/m);
+  assert.match(example, /^\s*proxy_set_header Forwarded "";$/m);
 });
 
 // Lists whose entries each pass the per-entry width limit, but whose union trusts (nearly) every peer.
@@ -146,34 +155,10 @@ test('3b. no "trust all" by union: entries that each pass but together cover (ne
 
 // ---- 4. A8's limits on luxel-host (the create-luxel template) ----
 
-const KEPT = Object.fromEntries(['LUXEL_VIEW_KEYS', 'LUXEL_GATEWAY_LOG', 'LUXEL_TRUST_PROXY'].map((name) => [name, process.env[name]]));
 /** The default address budget (createRateLimiter's default for the event limiter: 30, then 10 a second). */
 const BUDGET = 30;
-let app;
-let host;
-let origin;
-
-before(async () => {
-  process.env.LUXEL_VIEW_KEYS = `e1:${Buffer.alloc(32, 69).toString('base64')}`;
-  process.env.LUXEL_GATEWAY_LOG = '0';
-  // A listed proxy that is not this test's peer (127.0.0.1): the requests come from an untrusted peer.
-  process.env.LUXEL_TRUST_PROXY = '192.0.2.10';
-  app = templateApp();
-  host = await startHost(join(app.dir, 'luxel.config.json'), 0, '127.0.0.1');
-  origin = `http://127.0.0.1:${host.port}`;
-});
-
-after(async () => {
-  await host?.close();
-  app?.remove();
-  for (const [name, value] of Object.entries(KEPT)) {
-    if (value === undefined) delete process.env[name];
-    else process.env[name] = value;
-  }
-});
 
 const META = { 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty' };
-const stateLoad = (from) => fetch(`${origin}/_luxel/view/contacts`, { headers: { ...META, 'X-Forwarded-For': from } });
 async function burst(count, send) {
   const statuses = [];
   for (let i = 0; i < count; i += 1) {
@@ -185,6 +170,25 @@ async function burst(count, send) {
 }
 
 test('4. A8: a forged X-Forwarded-For from an untrusted peer shares the peer\'s bucket; a listed peer\'s clients have their own', async (t) => {
+  const kept = Object.fromEntries(['LUXEL_VIEW_KEYS', 'LUXEL_GATEWAY_LOG', 'LUXEL_TRUST_PROXY'].map((name) => [name, process.env[name]]));
+  let app;
+  let host;
+  t.after(async () => {
+    await host?.close();
+    app?.remove();
+    for (const [name, value] of Object.entries(kept)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  process.env.LUXEL_VIEW_KEYS = `e1:${Buffer.alloc(32, 69).toString('base64')}`;
+  process.env.LUXEL_GATEWAY_LOG = '0';
+  // A listed proxy that is not this test's peer (127.0.0.1): the requests come from an untrusted peer.
+  process.env.LUXEL_TRUST_PROXY = '192.0.2.10';
+  app = templateApp();
+  host = await startHost(join(app.dir, 'luxel.config.json'), 0, '127.0.0.1');
+  const origin = `http://127.0.0.1:${host.port}`;
+  const stateLoad = (from) => fetch(`${origin}/_luxel/view/contacts`, { headers: { ...META, 'X-Forwarded-For': from } });
   // The limiter's clock stands still: sharing, not request timing, decides the result.
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   // Untrusted peer: every request forges another client address, and all of them spend the peer's one budget.

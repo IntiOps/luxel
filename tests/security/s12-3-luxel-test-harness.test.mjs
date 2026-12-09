@@ -27,12 +27,12 @@ import login from './login.screen.js';
 const s = screen({ state: { note: text() }, messages: { sealed: 'Sealed: {0}.' } });
 let sealed = 0;
 
-export default s.define({
+export default s.define({ subject: 'none',
   route: { loginView: login },
   lockScope: 'view',
   load: s.load(allow(['user', 'admin']), async (ctx) => ctx.snapshot(1 + sealed, { note: sealed ? 'Sealed.' : 'Open.' })),
   events: {
-    seal: s.event({ policy: allow(['admin']), inputs: { reason: input({ maxLength: 40, required: true }) } }, async ({ reason }, ctx) => {
+    seal: s.event({ target: 'own', policy: allow(['admin']), inputs: { reason: input({ maxLength: 40, required: true }) } }, async ({ reason }, ctx) => {
       sealed += 1;
       return ctx.update({ note: 'Sealed.' }).success(ctx.message.sealed(reason)).version(1 + sealed);
     }),

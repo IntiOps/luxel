@@ -1,0 +1,1 @@
+2026-12-08 (owner): H-MODULE-BUDGETS v8 — for the P0.2 fix only, the Canvas module (luxel-canvas) and the semantic bridge module (luxel-bridge) may differ from 0.1.0-beta.2; each stays within its existing budget; the core and every other module stay byte-identical; core ≤ 8 144 B unchanged. For this fix, the Canvas module's ceiling is its 0.1.0-beta.2 size (6 643 B Brotli).

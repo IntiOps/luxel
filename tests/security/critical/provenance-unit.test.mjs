@@ -19,6 +19,7 @@ import {
   SIGNATURE_FILE,
   sbomFromLock,
   sha256,
+  snapshotTree,
   signProvenance,
   verifySignature,
 } from '../../../packages/gateway/dist/src/provenance.js';
@@ -82,7 +83,7 @@ function build({ files = {}, served = {} } = {}) {
   writeFileSync(join(dir, '.luxel', 'build.json'), '{"files":{}}');
   mkdirSync(join(dir, 'server'), { recursive: true });
   writeFileSync(join(dir, 'server', 'b.mjs'), 'export const b = 1;');
-  const provenance = { format: 'luxel-provenance/1', compiler: '0', vsa: '0.9.0', runtime: { version: '0', modules: {} }, files: Object.fromEntries(Object.entries(all).map(([f, b]) => [f, sha256(b)])), served, server: { 'server/b.mjs': sha256('export const b = 1;') }, sbom: { bomFormat: 'CycloneDX', specVersion: '1.5', version: 1, components: [] } };
+  const provenance = { format: 'luxel-provenance/2', tree: snapshotTree(dir), compiler: '0', vsa: '0.9.0', runtime: { version: '0', modules: {} }, files: Object.fromEntries(Object.entries(all).map(([f, b]) => [f, sha256(b)])), served, server: { 'server/b.mjs': sha256('export const b = 1;') }, sbom: { bomFormat: 'CycloneDX', specVersion: '1.5', version: 1, components: [] } };
   return { dir, provenance, remove: () => rmSync(dir, { recursive: true, force: true }) };
 }
 const sign = (dir, provenance, p) => {
@@ -104,21 +105,21 @@ test('build files: unsigned, signed, changed, missing, added; the digest', () =>
     const clean = checkBuildFiles(b.dir, keys);
     assert.deepEqual(clean.problems, []);
     assert.equal(clean.digest, digest);
-    assert.equal(clean.provenance.format, 'luxel-provenance/1');
+    assert.equal(clean.provenance.format, 'luxel-provenance/2');
     assert.deepEqual(ownedFiles(b.dir), ['.luxel/build.json', '.luxel/events.mjs', '.luxel/provenance.json', '.luxel/provenance.sig', 'assets/a.css', 'luxel.config.json', 'manifests/a.json', 'pages/a.html']);
     writeFileSync(join(b.dir, 'assets', 'a.css'), 'p{color:red}');
     rmSync(join(b.dir, 'pages', 'a.html'));
     mkdirSync(join(b.dir, 'assets', 'deep'));
     writeFileSync(join(b.dir, 'assets', 'deep', 'x.js'), 'x');
     writeFileSync(join(b.dir, 'server', 'b.mjs'), 'export const b = 2;');
-    assert.deepEqual(checkBuildFiles(b.dir, keys).problems, ['build file changed: assets/a.css', 'build file missing: pages/a.html', 'build file added: assets/deep/x.js', 'server file changed: server/b.mjs']);
+    assert.deepEqual(checkBuildFiles(b.dir, keys).problems, ['build file changed: assets/a.css', 'build file missing: pages/a.html', 'server file changed: server/b.mjs', 'build file added: assets/deep', 'build file added: assets/deep/x.js']);
     rmSync(join(b.dir, 'server', 'b.mjs'));
     assert.ok(checkBuildFiles(b.dir, keys).problems.includes('server file missing: server/b.mjs'));
     assert.equal(checkBuildFiles(b.dir, parseProvenanceKeys(pair('zz').provenance)).problems[0], 'the build is signed by key "k1", which is not in LUXEL_PROVENANCE_KEYS');
     writeFileSync(join(b.dir, PROVENANCE_FILE), 'not json');
     writeFileSync(join(b.dir, SIGNATURE_FILE), signProvenance(Buffer.from('not json'), parseSigningKey(p.signing)));
     assert.deepEqual(checkBuildFiles(b.dir, keys), { problems: ['the provenance is not valid JSON'] });
-    for (const bad of [{ format: 'other', files: {}, served: {}, server: {} }, { format: 'luxel-provenance/1', served: {}, server: {} }, { format: 'luxel-provenance/1', files: {}, server: {} }, { format: 'luxel-provenance/1', files: {}, served: {} }]) {
+    for (const bad of [{ format: 'other', files: {}, served: {}, server: {} }, { format: 'luxel-provenance/2', tree: b.provenance.tree, served: {}, server: {} }, { format: 'luxel-provenance/2', tree: b.provenance.tree, files: {}, server: {} }, { format: 'luxel-provenance/2', tree: b.provenance.tree, files: {}, served: {} }]) {
       const bytes = Buffer.from(JSON.stringify(bad));
       writeFileSync(join(b.dir, PROVENANCE_FILE), bytes);
       writeFileSync(join(b.dir, SIGNATURE_FILE), signProvenance(bytes, parseSigningKey(p.signing)));

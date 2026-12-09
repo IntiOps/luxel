@@ -94,76 +94,79 @@ export default function GuideMigratingFromReact2() {
           <Text id="t-55" as="li">{"Sorting, the — fallback and the status label moved to the server. The template only places fields."}</Text>
           <Text id="t-56" as="li">{"The status filter is a Select whose options the server sends; its key is mapped back to a closed list and anything else is refused."}</Text>
           <Text id="t-57" as="li">{"\"Open\" sends the row's id as param; the agency scope function re-checks it against the session before the handler runs."}</Text>
-          <Text id="t-58" as="li">{"There is no /agencias/[id] route: Luxel views have no route parameter yet. The pilot's agency.select stores the selection on the server and navigates to the detail view."}</Text>
-          <Text id="t-59" as="li">{"With a status badge, the server would send a status(['active', 'inactive']) field and the template would map it to classes with stateClasses (see Collections)."}</Text>
-        </Stack>
-        <Text id="t-60" as="h2" className="h2">{"Example 3: a form validated on the server"}</Text>
-        <Text id="t-61" as="h2" className="h3">{"Before (Next.js)"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-62" as="span">{"async function handleSubmit(event: React.FormEvent) {\n  event.preventDefault();\n  if (!form.nombre.trim()) {\n    setError(\"El nombre es obligatorio.\");\n    return;\n  }\n  setGuardando(true);\n  try {\n"}</Text>
-          <Text id="t-63" as="span">{"    if (editandoId) await actualizarAgencia(editandoId, form);\n    else await crearAgencia(form);\n    await cargarAgencias();\n    setVista(\"lista\");\n  } catch (err) {\n"}</Text>
-          <Text id="t-64" as="span">{"    setError(err instanceof ApiError ? err.message : \"No se pudo guardar la agencia.\");\n  } finally {\n    setGuardando(false);\n  }\n}\n\n‹label className=\"field\">\n  Nombre *\n"}</Text>
-          <Text id="t-65" as="span">{"  ‹input className=\"input\" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} required />\n‹/label>"}</Text>
-        </Stack>
-        <Text id="t-66" as="h2" className="h3">{"After (Luxel)"}</Text>
-        <Text id="t-67" as="p">{"The view (from the pilot, shortened to three fields):"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-68" as="span">{"‹Text bind=\"agencyForm.title\" as=\"h1\" className=\"workspace-title\" />\n‹Stack className=\"agency-field\">‹Field name=\"name\" label=\"Agency name\" maxLength={150} required autoComplete=\"off\" />‹/Stack>\n"}</Text>
-          <Text id="t-69" as="span">{"‹Stack className=\"agency-field\">‹Field name=\"owner\" label=\"Owner\" maxLength={150} autoComplete=\"off\" />‹/Stack>\n‹Stack className=\"agency-field\">‹Field name=\"phone\" label=\"Phone\" maxLength={20} />‹/Stack>\n"}</Text>
-          <Text id="t-70" as="span">{"‹Row className=\"controls agency-form-actions\">\n  ‹Action id=\"save\" event=\"agency.save\" fields={['name', 'owner', 'phone']} status=\"result\" busyLabel=\"Saving…\" className=\"button\">Save changes‹/Action>\n"}</Text>
-          <Text id="t-71" as="span">{"  ‹Action id=\"cancel\" event=\"agency.cancel\" status=\"result\" className=\"button button-secondary\">Cancel‹/Action>\n‹/Row>\n‹Status id=\"result\" className=\"status agency-form-status\" />"}</Text>
-        </Stack>
-        <Text id="t-72" as="p">{"The handler (backend, Db and the nameRequired message are placeholders):"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-73" as="span">{"export const agencySave = defineEvent(events.agencySave, async ({ name, owner, phone }, ctx) => {\n  const clean = name.trim();\n  if (clean === '') return ctx.reject('VALIDATION', ctx.message('nameRequired'));\n"}</Text>
-          <Text id="t-74" as="span">{"  await backend.saveAgency(ctx.tx as Db, { name: clean, owner: owner.trim(), phone: phone.trim() });\n  return ctx.navigate('agencies');\n});"}</Text>
-        </Stack>
-        <Stack as="p">
-          <Text id="t-75" as="span">{"agency.save is a write, so since 0.2.0-beta.1 the form's view declares a lockScope next to load and events ('user' or 'view'; see Server). The handler does not read the version: the runtime sends the one the page last read and the server "}</Text>
-          <Text id="t-76" as="span">{"compares it before the handler runs."}</Text>
-        </Stack>
-        <Stack as="p">
-          <Text id="t-77" as="span">{"What changed: the controlled inputs, the client-side check and the saving flag are gone. The rule that the name is required lives in one place, the server, and its message is a template in the contract. A title that differs between \"New "}</Text>
-          <Text id="t-78" as="span">{"agency\" and \"Edit agency\" is a bound text the server fills (agencyForm.title), not a ternary in the view."}</Text>
-        </Stack>
-        <Text id="t-79" as="h2" className="h2">{"Example 4: a bar chart"}</Text>
-        <Text id="t-80" as="h2" className="h3">{"Before (Next.js)"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-81" as="span">{"export default function BarChart({ data, valueFormatter = (v) => String(v) }) {\n  const max = Math.max(...data.map((d) => d.value), 1);\n  return (\n    ‹div style={{ display: \"flex\", alignItems: \"flex-end\", gap: 16, height: 240 }}>\n"}</Text>
-          <Text id="t-82" as="span">{"      {data.map((d, index) => (\n        ‹div key={`${d.label}-${index}`} style={{ flex: 1, height: \"100%\" }}>\n          ‹strong>{valueFormatter(d.value)}‹/strong>\n"}</Text>
-          <Text id="t-83" as="span">{"          ‹div style={{ height: `${Math.max((d.value / max) * 100, 2)}%`, background: d.color ?? \"var(--blue)\" }} />\n          ‹span title={d.label}>{d.label}‹/span>\n        ‹/div>\n      ))}\n    ‹/div>\n  );\n}"}</Text>
-        </Stack>
-        <Text id="t-84" as="p">{"The browser computes the maximum, each percentage and each formatted amount, and writes inline styles."}</Text>
-        <Text id="t-85" as="h2" className="h3">{"After (Luxel)"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-86" as="span">{"‹Collection bind=\"report.months\" itemKey=\"id\" maxItems={12} as=\"ul\" label=\"Pending by month\" className=\"bars\">\n  {(m) => (\n    ‹Stack as=\"li\" className=\"bars__item\">\n      ‹Text as=\"span\" className=\"bars__value\">{m.shown}‹/Text>\n"}</Text>
-          <Text id="t-87" as="span">{"      ‹Bar value={m.amount} scale={m.scale} vertical className=\"bars__track\" barClassName=\"bars__bar\" />\n      ‹Text as=\"span\" className=\"bars__label\">{m.label}‹/Text>\n    ‹/Stack>\n  )}\n‹/Collection>"}</Text>
-        </Stack>
-        <Text id="t-88" as="p" className="code">{"// contract\nmonths: collection({ key: 'id', fields: {\n  label: text(),\n  amount: number({ min: 0, max: 1_000_000_000_00 }),\n  scale: number({ min: 1, max: 1_000_000_000_00 }),\n  shown: money(),\n} }),"}</Text>
-        <Text id="t-89" as="p" className="code">{"// load: the maximum is computed with the values, on the server\nconst max = Math.max(1, ...rows.map((r) => r.cents));\n'report.months': rows.map((r, i) => ({ id: `m${i + 1}`, label: r.label, amount: r.cents, scale: max, shown: r.cents })),"}</Text>
-        <Stack as="p">
-          <Text id="t-90" as="span">{"What changed: the maximum and the formatted amounts come from the server, sizes are expressed in SVG units of the scale, and styles live in the stylesheet. The amount is shown as text next to each bar. (The pilot's report screens were not "}</Text>
-          <Text id="t-91" as="span">{"migrated; this example follows the lab's charts.)"}</Text>
-        </Stack>
-        <Text id="t-92" as="h2" className="h2">{"What the migration costs"}</Text>
-        <Text id="t-93" as="p">{"Be honest with yourself about these before you start:"}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-94" as="li">{"A server handler for every value. Every number, label, total and format the page shows is computed in a defineLoad or defineEvent. Logic that lived in components (sorting, fallbacks, labels, badge choices, percentages) moves to the server."}</Text>
           <Stack as="li">
-            <Text id="t-95" as="span">{"A round trip per recalculation. A line total, a running sum or a filter result is recomputed by the server when a field is left or an action is sent. In the project's measurements that was about 165 ms on a 4G profile. There are no instant "}</Text>
-            <Text id="t-96" as="span">{"client-side updates."}</Text>
+            <Text id="t-58" as="span">{"There is no /agencias/[id] route: Luxel views have no route parameter yet. The pilot's agency.select stores the selection on the server and navigates to the detail view. The selection only chooses what the detail page shows: every action on "}</Text>
+            <Text id="t-59" as="span">{"the agency carries its id (param={agency.id} with a scope reference), because all tabs share the session (two tabs and one session)."}</Text>
           </Stack>
-          <Text id="t-97" as="li">{"Reads are events. A page change, a search or a sort is a POST with its security context, slightly larger than a GET with a query string."}</Text>
-          <Text id="t-98" as="li">{"No route parameters yet. Detail pages are reached through a selection kept on the server."}</Text>
-          <Text id="t-99" as="li">{"A smaller vocabulary. A closed set of components; no arbitrary HTML, no third-party React components, no inline styles, no custom chart types."}</Text>
-          <Text id="t-100" as="li">{"Polling, not push, for data that changes on the server."}</Text>
-          <Text id="t-101" as="li">{"Row select options are fixed per page: they cannot change with server events."}</Text>
-          <Text id="t-102" as="li">{"One language per page, no language switcher."}</Text>
+          <Text id="t-60" as="li">{"With a status badge, the server would send a status(['active', 'inactive']) field and the template would map it to classes with stateClasses (see Collections)."}</Text>
+        </Stack>
+        <Text id="t-61" as="h2" className="h2">{"Example 3: a form validated on the server"}</Text>
+        <Text id="t-62" as="h2" className="h3">{"Before (Next.js)"}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-63" as="span">{"async function handleSubmit(event: React.FormEvent) {\n  event.preventDefault();\n  if (!form.nombre.trim()) {\n    setError(\"El nombre es obligatorio.\");\n    return;\n  }\n  setGuardando(true);\n  try {\n"}</Text>
+          <Text id="t-64" as="span">{"    if (editandoId) await actualizarAgencia(editandoId, form);\n    else await crearAgencia(form);\n    await cargarAgencias();\n    setVista(\"lista\");\n  } catch (err) {\n"}</Text>
+          <Text id="t-65" as="span">{"    setError(err instanceof ApiError ? err.message : \"No se pudo guardar la agencia.\");\n  } finally {\n    setGuardando(false);\n  }\n}\n\n‹label className=\"field\">\n  Nombre *\n"}</Text>
+          <Text id="t-66" as="span">{"  ‹input className=\"input\" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} required />\n‹/label>"}</Text>
+        </Stack>
+        <Text id="t-67" as="h2" className="h3">{"After (Luxel)"}</Text>
+        <Text id="t-68" as="p">{"The view (from the pilot, shortened to three fields):"}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-69" as="span">{"‹Text bind=\"agencyForm.title\" as=\"h1\" className=\"workspace-title\" />\n‹Stack className=\"agency-field\">‹Field name=\"name\" label=\"Agency name\" maxLength={150} required autoComplete=\"off\" />‹/Stack>\n"}</Text>
+          <Text id="t-70" as="span">{"‹Stack className=\"agency-field\">‹Field name=\"owner\" label=\"Owner\" maxLength={150} autoComplete=\"off\" />‹/Stack>\n‹Stack className=\"agency-field\">‹Field name=\"phone\" label=\"Phone\" maxLength={20} />‹/Stack>\n"}</Text>
+          <Text id="t-71" as="span">{"‹Row className=\"controls agency-form-actions\">\n  ‹Action id=\"save\" event=\"agency.save\" fields={['name', 'owner', 'phone']} status=\"result\" busyLabel=\"Saving…\" className=\"button\">Save changes‹/Action>\n"}</Text>
+          <Text id="t-72" as="span">{"  ‹Action id=\"cancel\" event=\"agency.cancel\" status=\"result\" className=\"button button-secondary\">Cancel‹/Action>\n‹/Row>\n‹Status id=\"result\" className=\"status agency-form-status\" />"}</Text>
+        </Stack>
+        <Text id="t-73" as="p">{"The handler (backend, Db and the nameRequired message are placeholders):"}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-74" as="span">{"export const agencySave = defineEvent(events.agencySave, async ({ name, owner, phone }, ctx) => {\n  const clean = name.trim();\n  if (clean === '') return ctx.reject('VALIDATION', ctx.message('nameRequired'));\n"}</Text>
+          <Text id="t-75" as="span">{"  await backend.saveAgency(ctx.tx as Db, { name: clean, owner: owner.trim(), phone: phone.trim() });\n  return ctx.navigate('agencies');\n});"}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-103" as="span">{"What you get back is a page that arrives complete, an interactive page without hydration, no app JavaScript in the browser, and every rule in one place on the server. In the project's the pilot application measurements the Luxel pilot was "}</Text>
-          <Text id="t-104" as="span">{"interactive sooner and downloaded far less JavaScript on the screens that read data, but its sign-in page used more server CPU than Next.js's prerendered one; static public views were added to address that. Every server CPU figure of those "}</Text>
-          <Text id="t-105" as="span">{"measurements is the cost of a single-user cold page view: it covers no interaction (a search, a page change, a write), and nothing has been measured with concurrent users. The numbers and their conditions are in docs/claims.md."}</Text>
+          <Text id="t-76" as="span">{"agency.save is a write, so since 0.2.0-beta.1 the form's view declares a lockScope next to load and events ('user' or 'view'; see Server). The handler does not read the version: the runtime sends the one the page last read and the server "}</Text>
+          <Text id="t-77" as="span">{"compares it before the handler runs."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-78" as="span">{"What changed: the controlled inputs, the client-side check and the saving flag are gone. The rule that the name is required lives in one place, the server, and its message is a template in the contract. A title that differs between \"New "}</Text>
+          <Text id="t-79" as="span">{"agency\" and \"Edit agency\" is a bound text the server fills (agencyForm.title), not a ternary in the view."}</Text>
+        </Stack>
+        <Text id="t-80" as="h2" className="h2">{"Example 4: a bar chart"}</Text>
+        <Text id="t-81" as="h2" className="h3">{"Before (Next.js)"}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-82" as="span">{"export default function BarChart({ data, valueFormatter = (v) => String(v) }) {\n  const max = Math.max(...data.map((d) => d.value), 1);\n  return (\n    ‹div style={{ display: \"flex\", alignItems: \"flex-end\", gap: 16, height: 240 }}>\n"}</Text>
+          <Text id="t-83" as="span">{"      {data.map((d, index) => (\n        ‹div key={`${d.label}-${index}`} style={{ flex: 1, height: \"100%\" }}>\n          ‹strong>{valueFormatter(d.value)}‹/strong>\n"}</Text>
+          <Text id="t-84" as="span">{"          ‹div style={{ height: `${Math.max((d.value / max) * 100, 2)}%`, background: d.color ?? \"var(--blue)\" }} />\n          ‹span title={d.label}>{d.label}‹/span>\n        ‹/div>\n      ))}\n    ‹/div>\n  );\n}"}</Text>
+        </Stack>
+        <Text id="t-85" as="p">{"The browser computes the maximum, each percentage and each formatted amount, and writes inline styles."}</Text>
+        <Text id="t-86" as="h2" className="h3">{"After (Luxel)"}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-87" as="span">{"‹Collection bind=\"report.months\" itemKey=\"id\" maxItems={12} as=\"ul\" label=\"Pending by month\" className=\"bars\">\n  {(m) => (\n    ‹Stack as=\"li\" className=\"bars__item\">\n      ‹Text as=\"span\" className=\"bars__value\">{m.shown}‹/Text>\n"}</Text>
+          <Text id="t-88" as="span">{"      ‹Bar value={m.amount} scale={m.scale} vertical className=\"bars__track\" barClassName=\"bars__bar\" />\n      ‹Text as=\"span\" className=\"bars__label\">{m.label}‹/Text>\n    ‹/Stack>\n  )}\n‹/Collection>"}</Text>
+        </Stack>
+        <Text id="t-89" as="p" className="code">{"// contract\nmonths: collection({ key: 'id', fields: {\n  label: text(),\n  amount: number({ min: 0, max: 1_000_000_000_00 }),\n  scale: number({ min: 1, max: 1_000_000_000_00 }),\n  shown: money(),\n} }),"}</Text>
+        <Text id="t-90" as="p" className="code">{"// load: the maximum is computed with the values, on the server\nconst max = Math.max(1, ...rows.map((r) => r.cents));\n'report.months': rows.map((r, i) => ({ id: `m${i + 1}`, label: r.label, amount: r.cents, scale: max, shown: r.cents })),"}</Text>
+        <Stack as="p">
+          <Text id="t-91" as="span">{"What changed: the maximum and the formatted amounts come from the server, sizes are expressed in SVG units of the scale, and styles live in the stylesheet. The amount is shown as text next to each bar. (The pilot's report screens were not "}</Text>
+          <Text id="t-92" as="span">{"migrated; this example follows the lab's charts.)"}</Text>
+        </Stack>
+        <Text id="t-93" as="h2" className="h2">{"What the migration costs"}</Text>
+        <Text id="t-94" as="p">{"Be honest with yourself about these before you start:"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-95" as="li">{"A server handler for every value. Every number, label, total and format the page shows is computed in a defineLoad or defineEvent. Logic that lived in components (sorting, fallbacks, labels, badge choices, percentages) moves to the server."}</Text>
+          <Stack as="li">
+            <Text id="t-96" as="span">{"A round trip per recalculation. A line total, a running sum or a filter result is recomputed by the server when a field is left or an action is sent. In the project's measurements that was about 165 ms on a 4G profile. There are no instant "}</Text>
+            <Text id="t-97" as="span">{"client-side updates."}</Text>
+          </Stack>
+          <Text id="t-98" as="li">{"Reads are events. A page change, a search or a sort is a POST with its security context, slightly larger than a GET with a query string."}</Text>
+          <Text id="t-99" as="li">{"No route parameters yet. Detail pages are reached through a selection kept on the server."}</Text>
+          <Text id="t-100" as="li">{"A smaller vocabulary. A closed set of components; no arbitrary HTML, no third-party React components, no inline styles, no custom chart types."}</Text>
+          <Text id="t-101" as="li">{"Polling, not push, for data that changes on the server."}</Text>
+          <Text id="t-102" as="li">{"Row select options are fixed per page: they cannot change with server events."}</Text>
+          <Text id="t-103" as="li">{"One language per page, no language switcher."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-104" as="span">{"What you get back is a page that arrives complete, an interactive page without hydration, no app JavaScript in the browser, and every rule in one place on the server. In the project's the pilot application measurements the Luxel pilot was "}</Text>
+          <Text id="t-105" as="span">{"interactive sooner and downloaded far less JavaScript on the screens that read data, but its sign-in page used more server CPU than Next.js's prerendered one; static public views were added to address that. Every server CPU figure of those "}</Text>
+          <Text id="t-106" as="span">{"measurements is the cost of a single-user cold page view: it covers no interaction (a search, a page change, a write), and nothing has been measured with concurrent users. The numbers and their conditions are in docs/claims.md."}</Text>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-migrating-from-react" className="nav-link">{"Previous: Migrating from React and Next.js"}</Link>

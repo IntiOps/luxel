@@ -8,12 +8,31 @@ ADR-041); Sprint 10 (ADR-046: static public views, the `Avt` header). This is a 
 
 - [ ] **Build** with `luxel build`, then `luxel-host luxel.config.json --check` and `luxel check`.
       Build artifacts (manifests, slot maps, templates) come from the build: never edit them by hand,
-      never commit them.
-- [ ] **Sign the build** (Sprint 11, ADR-048): `luxel sign` with `LUXEL_SIGNING_KEY` (made once by
-      `luxel keygen`, kept in the pipeline's secret store, never on the hosts). Every host gets the
-      public key in `LUXEL_PROVENANCE_KEYS`. Production refuses an unsigned build, a build signed by
-      another key, and any build file or served byte that differs from the signed provenance. Keep
-      the build digest `luxel sign` prints: it names the build in logs and revocations.
+      never commit them. Run `luxel sign --prepare` with the signing key unset.
+- [ ] **Sign the prepared build** (Sprint 11, ADR-048). Transfer the build, its lockfile and its
+      installed production dependencies to a clean signing job, container or user account. The signer
+      reads and hashes the app's `node_modules` as data. Use a fresh Luxel CLI installation outside the
+      build tree from a pinned signing image or run `npm ci --ignore-scripts` in a separate signing
+      package with a trusted lockfile. Pin the same Luxel and runtime versions used to prepare the build.
+
+      Start Node with `NODE_OPTIONS`, `NODE_PATH` and `ESBUILD_BINARY_PATH` unset and without preload or
+      loader flags. In GitHub Actions run signing in a fresh job. Keep build-provided values and the
+      signing key out of that job's `$GITHUB_ENV`. Any code loaded into the signer can read the key.
+      Deleting it from `process.env` protects only child processes. Code preloaded by Node can run
+      before the CLI can refuse, and processes sharing the signer's user account can read its environment.
+      If the CLI refuses a preload or loader flag, treat the signing key as exposed and rotate it.
+
+      Generate the key once with `keygen` from the trusted CLI and keep it in the pipeline's secret
+      store. Inject `LUXEL_SIGNING_KEY` only into the direct Node invocation. Avoid `npm run` and `npx`
+      in the signing environment.
+
+      ```sh
+      node /path/to/signing-tools/node_modules/@luxel-framework/cli/dist/src/cli.js sign --root /path/to/prepared-build
+      ```
+
+      Every host gets the public key in `LUXEL_PROVENANCE_KEYS`. Production refuses an unsigned build,
+      a build signed by another key, and any build file or served byte that differs from the signed
+      provenance. Keep the build digest `luxel sign` prints for logs and revocations.
 - [ ] **`LUXEL_ENV=production`.** With it, the host refuses to start (exit 1, a line
       `luxel-host: not starting: <code> …`, a [start-up code](guide/reference/start-up-codes.md) that names the
       problem and never a value) when:
@@ -62,7 +81,9 @@ ADR-041); Sprint 10 (ADR-046: static public views, the `Avt` header). This is a 
 
 ## 2. Balancer and deploys
 
-- [ ] Health check on `GET /healthz` (no data; 503 while draining), every few hundred ms.
+- [ ] Check `GET /healthz` every few hundred ms. The JSON `status` is `ok` with HTTP 200 and
+      `draining`, `clock-skew` or `clock-unmeasured` with HTTP 503. For gateway-jwt, monitor the
+      JSON `jwks` field separately using the [identity provider alert recipe](guide/production.md#alerting-on-the-identity-provider).
 - [ ] `LUXEL_SHUTDOWN_DELAY_MS` longer than the balancer needs to see a node as down (interval ×
       failures); `LUXEL_SHUTDOWN_GRACE_MS` longer than the slowest request. On SIGTERM the node
       answers 503 on /healthz and `Connection: close` on every answer during the delay, then stops

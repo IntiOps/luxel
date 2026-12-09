@@ -95,13 +95,13 @@ async function startWith(store, { margin } = {}) {
   hosts.push(host);
   assert.equal(handedOver.length, 0, 'the bindings took the store handed over');
   const health = await fetch(`http://127.0.0.1:${host.port}/healthz`);
-  return { host, health: { status: health.status, text: await health.text() }, lines, clock: lines.filter((l) => typeof l.msg === 'string' && l.msg.startsWith('luxel.clock.')) };
+  return { host, health: { status: health.status, state: (await health.json()).status }, lines, clock: lines.filter((l) => typeof l.msg === 'string' && l.msg.startsWith('luxel.clock.')) };
 }
 
 test('E4: a reference clock 60 s ahead of the host (default margin 5 s): the host starts, logs LUXEL-C001 with the skew and the margin, and /healthz answers 503 "clock-skew"', async () => {
   const { health, clock } = await startWith(withClock(async () => Date.now() + 60_000));
   assert.equal(health.status, 503, 'readiness fails');
-  assert.equal(health.text, 'clock-skew');
+  assert.equal(health.state, 'clock-skew');
   const warning = clock.find((l) => l.msg === 'luxel.clock.skew');
   assert.ok(warning, `the coded warning was logged (${JSON.stringify(clock)})`);
   assert.equal(warning.level, 'warn');
@@ -121,7 +121,7 @@ test('E4: a reference clock 60 s behind the host is a skew too (LUXEL-C001, nega
 test('E4: a skew within the margin changes nothing: /healthz 200 "ok", no clock warning', async () => {
   const { health, clock } = await startWith(withClock(async () => Date.now() + 1_000));
   assert.equal(health.status, 200);
-  assert.equal(health.text, 'ok');
+  assert.equal(health.state, 'ok');
   assert.deepEqual(clock, []);
 });
 
@@ -135,13 +135,13 @@ test('E4: the margin is LUXEL_OPEN_CLOCK_MARGIN_MS: 30 s ahead passes a 60 s mar
 });
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-/** Polls /healthz until it answers `text` or `ms` have passed; returns the last answer. */
-async function healthUntil(host, text, ms = 8_000) {
+/** Polls /healthz until it answers `state` or `ms` have passed; returns the last answer. */
+async function healthUntil(host, state, ms = 8_000) {
   const until = Date.now() + ms;
   for (;;) {
     const answer = await fetch(`http://127.0.0.1:${host.port}/healthz`);
-    const last = { status: answer.status, text: await answer.text() };
-    if (last.text === text || Date.now() > until) return last;
+    const last = { status: answer.status, state: (await answer.json()).status };
+    if (last.state === state || Date.now() > until) return last;
     await sleep(100);
   }
 }
@@ -151,7 +151,7 @@ test('E4 (round 1, finding 2): a reference clock that fails, answers something t
     throw new Error('backend unreachable');
   }));
   assert.equal(failing.health.status, 503, 'a clock that could not be measured does not count as within the margin');
-  assert.equal(failing.health.text, 'clock-unmeasured');
+  assert.equal(failing.health.state, 'clock-unmeasured');
   const unmeasured = failing.clock.find((l) => l.msg === 'luxel.clock.unmeasured');
   assert.equal(unmeasured?.code, 'LUXEL-C002', JSON.stringify(failing.clock));
   assert.equal(unmeasured.level, 'warn');
@@ -159,13 +159,13 @@ test('E4 (round 1, finding 2): a reference clock that fails, answers something t
   assert.ok(!failing.clock.some((l) => l.msg === 'luxel.clock.skew'));
   const garbage = await startWith(withClock(async () => 'soon'));
   assert.equal(garbage.health.status, 503);
-  assert.equal(garbage.health.text, 'clock-unmeasured');
+  assert.equal(garbage.health.state, 'clock-unmeasured');
   assert.equal(garbage.clock.find((l) => l.msg === 'luxel.clock.unmeasured')?.code, 'LUXEL-C002');
   const started = Date.now();
   const hanging = await startWith(withClock(() => new Promise(() => {})));
   assert.ok(Date.now() - started < 15_000, `the start waits a bounded time for the reference clock (${Date.now() - started} ms)`);
   assert.equal(hanging.health.status, 503);
-  assert.equal(hanging.health.text, 'clock-unmeasured');
+  assert.equal(hanging.health.state, 'clock-unmeasured');
 });
 
 test('E4 (round 1, finding 2): the measurement is retried while unmeasured: a reference clock that fails at start and then answers within the margin makes the host ready (/healthz 200)', async () => {
@@ -175,7 +175,7 @@ test('E4 (round 1, finding 2): the measurement is retried while unmeasured: a re
     if (calls === 1) throw new Error('not yet');
     return Date.now();
   }));
-  assert.equal(health.text, 'clock-unmeasured');
+  assert.equal(health.state, 'clock-unmeasured');
   const later = await healthUntil(host, 'ok');
   assert.equal(later.status, 200, `retried and measured within the margin (${calls} calls)`);
 });
@@ -188,7 +188,7 @@ test('E4 (round 1, finding 2): a reference clock 60 s behind that answers only a
   });
   const { host, health } = await startWith(store);
   assert.equal(health.status, 503, 'not ready while the reference clock has not answered');
-  assert.equal(health.text, 'clock-unmeasured');
+  assert.equal(health.state, 'clock-unmeasured');
   const write = process.stderr.write;
   process.stderr.write = function (chunk, ...rest) {
     for (const line of String(chunk).split('\n')) {
@@ -205,7 +205,7 @@ test('E4 (round 1, finding 2): a reference clock 60 s behind that answers only a
     process.stderr.write = write;
   }
   assert.equal(later.status, 503);
-  assert.equal(later.text, 'clock-skew', 'the late answer, 60 s behind, is a skew beyond the margin');
+  assert.equal(later.state, 'clock-skew', 'the late answer, 60 s behind, is a skew beyond the margin');
   assert.equal(lines.find((l) => l.msg === 'luxel.clock.skew')?.code, 'LUXEL-C001');
 });
 
@@ -216,13 +216,13 @@ test('E4 (round 1, finding 1): a slow answer does not hide a skew: 6 s ahead rea
     return reference;
   }));
   assert.equal(ahead.health.status, 503, 'the round trip is no allowance for the skew');
-  assert.notEqual(ahead.health.text, 'ok');
+  assert.notEqual(ahead.health.state, 'ok');
   const behind = await startWith(withClock(async () => {
     await sleep(2_000);
     return Date.now() - 6_000;
   }));
   assert.equal(behind.health.status, 503);
-  assert.notEqual(behind.health.text, 'ok');
+  assert.notEqual(behind.health.state, 'ok');
 });
 
 test('E4 (round 1, finding 1): a host clock that jumps 120 s forward during the measurement is no round-trip allowance: the sample is discarded and the next one finds the skew (LUXEL-C001, /healthz 503 "clock-skew")', async () => {
@@ -244,7 +244,7 @@ test('E4 (round 1, finding 1): a host clock that jumps 120 s forward during the 
     Date.now = realNow;
   }
   assert.equal(started.health.status, 503);
-  assert.equal(started.health.text, 'clock-skew');
+  assert.equal(started.health.state, 'clock-skew');
   const warning = started.clock.find((l) => l.msg === 'luxel.clock.skew');
   assert.equal(warning?.code, 'LUXEL-C001', JSON.stringify(started.clock));
   assert.ok(warning.skewMs < -115_000, `the host is 120 s ahead of the reference (${warning.skewMs})`);
@@ -252,10 +252,10 @@ test('E4 (round 1, finding 1): a host clock that jumps 120 s forward during the 
 
 test('E4 (round 1, finding 3): the margin is compared at full precision and symmetrically: a reference 5000.5 ms behind (or ahead) fails a 5000 ms margin', async () => {
   const behind = await startWith(withClock(async () => Date.now() - 5_000.5));
-  assert.equal(behind.health.text, 'clock-skew', 'behind by more than the margin, not rounded into it');
+  assert.equal(behind.health.state, 'clock-skew', 'behind by more than the margin, not rounded into it');
   const ahead = await startWith(withClock(async () => Date.now() + 5_000.5));
   assert.equal(ahead.health.status, 503);
-  assert.notEqual(ahead.health.text, 'ok');
+  assert.notEqual(ahead.health.state, 'ok');
 });
 
 test('E4: the memory store has no reference clock (it is the host\'s own): nothing is checked, /healthz 200', async () => {

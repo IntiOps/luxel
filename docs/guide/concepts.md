@@ -57,7 +57,9 @@ is the exception: it holds no user data, so it is the same page for everyone.)
 
 In the browser, the runtime (one shared, hashed file) finds the slots by index, reads back the state
 they show, and listens for clicks and input by delegation. It creates no node for the static parts
-and re-renders nothing. If you click before it is ready, the action is queued, not lost.
+and re-renders nothing. Once the runtime file has run, an action taken while the view is still loading
+is queued and sent when it is ready. Before the file has run, a form submit is a plain browser POST to
+the page, which answers `405` and drops what was typed (a known limitation of 0.2.0).
 
 Without JavaScript, the page still reads complete. Actions need the runtime.
 
@@ -141,9 +143,9 @@ variants: {
 ```
 
 `projection: 'slots'` means the server fills the compiled template per request. The DOM renderer is
-the reference. Luxel Visual (a Canvas renderer, `renderer: 'visual'`) exists in the project's lab
-with hand-written layouts; it is not covered by this guide. A view can be limited to some variants
-with `views.<id>.variants`, for example `['dom']`.
+the reference. The project's lab has hand-written layouts for Luxel Visual, an experimental Canvas
+renderer (`renderer: 'visual'`). A view can be limited to some variants with `views.<id>.variants`,
+for example `['dom']`.
 
 ## Routes
 

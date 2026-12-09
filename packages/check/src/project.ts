@@ -8,15 +8,19 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { MAX_ITEMS, type StaticManifest, validateStaticManifest } from '@luxel-framework/protocol';
-import { PROJECTION_SLOTS_KEY, validateSlotMap } from '@luxel-framework/protocol/ext/projection-slots';
+import { PROJECTION_SLOTS_KEY, type Slot, validateSlotMap } from '@luxel-framework/protocol/ext/projection-slots';
 import { type Code, type Diagnostic, diagnostic, sortDiagnostics } from './diagnostics.js';
 import { findExposuresIn, lineColumn } from './exposure.js';
+import { checkIdentityConfig } from './identity-config.js';
 import { checkProjectionTemplate, linkTargets, logoutZones } from './markup.js';
+import { checkMessageTemplate } from './message-template.js';
 import { modulesFor, type RuntimeShipment, type VariantSettings } from './layout.js';
 import { COMPONENT_OF_KIND, DATA_CLASS_RANK, DEFAULT_POLICIES, POLICY_KINDS, type Policies, type PolicyResult } from './policies.js';
 import { checkReadHandlers, checkSignInLimits, checkStaticLoads, eventRefs, viewRefs } from './read-check.js';
 import { lockScopeProblem } from './lock-scope.js';
 import { linkProblems, type RouteDecl, routeProblemCode, routeTable } from './routes.js';
+import { checkTargetDeclarations, checkTargetDispatches } from './targets.js';
+import { surfaceContractNeedsSignIn, surfaceHandlerProof } from './surface.js';
 
 export interface ProjectReport {
   ok: boolean;
@@ -27,14 +31,17 @@ export interface ProjectReport {
 }
 
 interface HostConfigLike {
+  events?: string;
   runtime: string;
   assets: Record<string, string>;
-  views: Record<string, { manifest?: string; contexts?: string[]; page: string; public?: boolean; static?: boolean; identity?: string; accountLimit?: string; variants?: string[] }>;
+  views: Record<string, { manifest?: string; contexts?: string[]; page: string; public?: boolean; static?: boolean; identity?: string; contract?: string; accountLimit?: string; variants?: string[] }>;
   variants: Record<string, VariantSettings>;
-  surfaces?: Record<string, unknown>;
+  surfaces?: Record<string, { contract: string }>;
   routes?: RouteDecl[];
   home?: string;
   policies?: Policies;
+  identity?: unknown;
+  bindings?: string;
 }
 
 /** Worst case bytes of one input value as JSON: a UTF-16 unit is at most 3 bytes of UTF-8, or 2 when escaped. */
@@ -50,6 +57,20 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
   const config = JSON.parse(readFileSync(join(dir, 'luxel.config.json'), 'utf8')) as HostConfigLike;
   const policies: Policies = { ...DEFAULT_POLICIES, ...config.policies };
 
+  if (config.identity !== undefined) {
+    try {
+      checkIdentityConfig(config.identity, { production: false });
+    } catch (error) {
+      report('LUXEL-E024', 'luxel.config.json', `${error instanceof Error ? error.message : 'identity is not valid'}.`, 'Correct identity in luxel.config.ts, then rebuild with luxel build.');
+    }
+  }
+
+  // RT3B-2: under gateway-jwt, luxel-host refuses to start in production (LUXEL-S057) unless the event store declares
+  // rollsBackOnThrow: true. What the bindings file shows is checked here; only a memory store with `snapshot` is
+  // provable from its text, anything else is reported as not verifiable statically.
+  const rollback = identityEventStoreRollback(dir, config);
+  if (rollback) report('LUXEL-W002', config.bindings as string, rollback, 'Bind an event store that declares rollsBackOnThrow: true (createMemoryEventStore({ snapshot }) in tests, a transactional store such as PostgreSQL in production): docs/guide/server.md, "The EventStore contract".');
+
   // The runtime the host serves: its modules, their hashes and sizes, its layout.
   const require = createRequire(join(dir, 'package.json'));
   const runtimeDir = options.runtime ? '' : dirname(require.resolve(`${config.runtime}/package.json`));
@@ -62,6 +83,7 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
   /* ── manifests and the server-only contract ── */
   const manifests = new Map<string, { file: string; manifest: StaticManifest }>();
   /** Sprint 12.3 (C15): per view, the zones that are sign-out forms in its compiled template. */
+  const projections = new Map<string, { template: string; slots: Slot[] }>();
   const signOutZones = new Map<string, Set<string>>();
   for (const [viewId, view] of Object.entries(config.views)) {
     if (!view.manifest) continue;
@@ -71,6 +93,12 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
     if (!checked.ok) {
       report('LUXEL-E022', view.manifest, `The manifest is not valid VSA: ${checked.errors[0]?.path} ${checked.errors[0]?.message}.`, 'Rebuild with luxel build.');
       continue;
+    }
+    // Check the author's template strings preserved in the build output as a separate policy.
+    const manifestLocation = at(view.manifest);
+    for (const template of checked.value.texts ?? []) {
+      const problem = checkMessageTemplate(template, () => manifestLocation);
+      if (problem) diagnostics.push(problem);
     }
     manifests.set(viewId, { file: view.manifest, manifest: checked.value });
     // Sprint 12 (SEC-MARKUP, ADR-054): the compiled template and slot map the host will project pass
@@ -90,6 +118,7 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
         continue;
       }
       const template = readFileSync(join(dir, templateFile), 'utf8');
+      projections.set(viewId, { template, slots: map.value.slots });
       const markup = checkProjectionTemplate(template, map.value, { routes: routes.linkable });
       // Sprint 12.3 (C15): a <Logout> is a text zone in the manifest; the template says which zones are one.
       if (!markup.problem) signOutZones.set(viewId, new Set(logoutZones(template)));
@@ -99,11 +128,38 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
     }
   }
   const contractFile = join(dir, '.luxel', 'events.json');
-  const contract = existsSync(contractFile) ? (JSON.parse(readFileSync(contractFile, 'utf8')) as { views: Record<string, { zones: Record<string, { bind?: string; page?: unknown; maxItems?: unknown }>; paths?: Record<string, string> }> }).views : {};
+  const contract = existsSync(contractFile) ? (JSON.parse(readFileSync(contractFile, 'utf8')) as { views: Record<string, { zones: Record<string, { bind?: string; page?: unknown; maxItems?: unknown }>; paths?: Record<string, string>; subject?: unknown; events?: Record<string, { param?: unknown; policy?: Parameters<typeof checkTargetDeclarations>[3][string] }> }> }).views : {};
+  if (Object.keys(config.surfaces ?? {}).length) {
+    const proven = surfaceHandlerProof(dir, config.events);
+    for (const [id, surface] of Object.entries(config.surfaces ?? {})) {
+      if (surfaceContractNeedsSignIn(config.views, surface?.contract, (view) => !proven(view, contract[view]?.events))) {
+        const problem = proven.problem;
+        if (problem && config.events) {
+          report('LUXEL-E068', config.events, `The bundle for surface "${id}" contains unsupported code ("${problem.word}").`, 'Review the source for this bundle location and rebuild with luxel build.', problem.line, problem.column);
+        } else {
+          report('LUXEL-E068', 'luxel.config.json', `Surface "${id}" has a static contract, a sign-in contract, or a handler whose sign-in behavior cannot be determined.`, `Set surfaces.${id}.contract to a non-static view without identity whose handlers use only statically known, non-sign-in results. Use inline defineEvent handlers with explicit context calls and rebuild with luxel build.`);
+        }
+      }
+    }
+  }
   // P4 (ADR-068): every view with a write event declares its lock scope (luxel build's rule, on what the host loads).
   for (const [viewId, view] of Object.entries(contract)) {
     const problem = lockScopeProblem(viewId, view as { events?: unknown; lockScope?: unknown }, (event) => (event as { policy?: { effect?: unknown } | null } | null)?.policy?.effect);
     if (problem) report('LUXEL-E067', '.luxel/events.json', problem.message, problem.suggestion);
+    const policies = Object.fromEntries(Object.entries(view.events ?? {}).map(([event, spec]) => [event, spec?.policy ?? null]));
+    diagnostics.push(...checkTargetDeclarations(viewId, at('.luxel/events.json'), view.subject, policies, config.views[viewId]?.static === true));
+    for (const [event, spec] of Object.entries(view.events ?? {})) {
+      if ((spec?.policy?.target === 'subject' || spec?.policy?.target === 'select') && !spec.param) {
+        report('LUXEL-E075', '.luxel/events.json', `Event "${event}" of view "${viewId}" is missing its compiled collection parameter.`, 'Rebuild with a keyed dispatch.');
+      }
+    }
+  }
+  for (const [id, { file, manifest }] of manifests) {
+    const base = contract[config.views[id]?.contract ?? id];
+    if (!base) continue;
+    const policies = Object.fromEntries(Object.entries(base.events ?? {}).map(([event, spec]) => [event, spec?.policy ?? null]));
+    const projection = projections.get(id);
+    diagnostics.push(...checkTargetDispatches(id, at(file), manifest, projection?.template ?? '', policies, projection?.slots ?? []));
   }
   // Sprint 11 (SEC-READ, ADR-050): the read events' handlers in the built bundle must not write
   // (the same rule as luxel build, LUXEL-E055, on what will run).
@@ -276,4 +332,23 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
   if (policies.initialTransferKiB !== undefined) push('initialTransferKiB', [], 'depends on user data: measure it');
   if (policies.scalability) push('scalability', [], 'needs a load test');
   return { ok: !sorted.some((d) => d.severity === 'error'), diagnostics: sorted, policies: results, pages };
+}
+
+/** RT3B-2: the warning for a gateway-jwt event store whose rollback the bindings' text does not show (undefined: none). */
+function identityEventStoreRollback(dir: string, config: HostConfigLike): string | undefined {
+  const identity = config.identity as { mode?: unknown } | undefined;
+  if (identity?.mode !== 'gateway-jwt' || typeof config.bindings !== 'string') return undefined;
+  let source: string;
+  try {
+    source = readFileSync(resolve(dir, config.bindings), 'utf8');
+  } catch {
+    return undefined;
+  }
+  if (!/\beventStore\b/.test(source)) return undefined;
+  const bound = /export\s+const\s+eventStore\s*=\s*([^;]*)/.exec(source)?.[1]?.trim() ?? '';
+  if (/^createMemoryEventStore\s*\(/.test(bound)) {
+    if (/\bsnapshot\b/.test(bound)) return undefined;
+    return 'eventStore: the memory event store without snapshot does not declare rollsBackOnThrow: true, which identity.mode "gateway-jwt" needs; luxel-host refuses to start in production (LUXEL-S057).';
+  }
+  return 'eventStore: rollsBackOnThrow: true, which identity.mode "gateway-jwt" needs, is NOT VERIFIABLE STATICALLY; luxel-host refuses to start in production without it (LUXEL-S057).';
 }

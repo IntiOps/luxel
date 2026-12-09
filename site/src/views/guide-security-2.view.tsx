@@ -19,12 +19,10 @@ export default function GuideSecurity2() {
       </Stack>
       <Stack as="main" className="content">
         <Text id="t-1" as="h1">{"Security (part 2)"}</Text>
-        <Text id="t-2" as="h2" className="h2">{"What Luxel does NOT do"}</Text>
+        <Text id="t-2" as="p">{"Not read (GAPS.md): a value in base64, a value split over several elements or tokens, a named character reference for a character outside ASCII, and the names the host writes into a page from luxel.config.json (asset file names, view ids)."}</Text>
+        <Text id="t-3" as="h2" className="h2">{"What Luxel does NOT do"}</Text>
         <Stack as="ul" className="list">
-          <Stack as="li">
-            <Text id="t-3" as="span">{"It does not protect data from whoever controls the browser. Compiled templates, view tokens, the absence of app code, and the Canvas renderer raise the cost of generic scripts at most. An adapter that knows Luxel can read and send "}</Text>
-            <Text id="t-4" as="span">{"everything the page can. Security is the server's: authorization, scopes, validation and versions."}</Text>
-          </Stack>
+          <Text id="t-4" as="li">{"It does not protect data from whoever controls the browser. Authorization, scopes, validation and versions are enforced on the server. The experimental Canvas renderer (Luxel Visual) provides no browser-side security boundary."}</Text>
           <Stack as="li">
             <Text id="t-5" as="span">{"It does not compute in the browser. Totals, pages, searches, chart scales, formats and versions are the server's, by design. The cost is a round trip for every recalculation, page or search, and every read event carries its security "}</Text>
             <Text id="t-6" as="span">{"context."}</Text>

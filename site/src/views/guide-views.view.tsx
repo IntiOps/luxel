@@ -129,85 +129,86 @@ export default function GuideViews() {
             <Text id="t-65" as="span">{"(LUXEL-E028, LUXEL-E043)."}</Text>
           </Stack>
           <Text id="t-66" as="li">{"A link cannot go to another site, and cannot carry a query or a parameter. To open one record, use an ‹Action event=\"…\" param={item.id}> whose handler stores the selection and returns ctx.navigate('detail')."}</Text>
-          <Text id="t-67" as="li">{"Links are not allowed in a collection's item template (LUXEL-E015); a raw ‹a> is LUXEL-E004."}</Text>
-          <Text id="t-68" as="li">{"id is the link's zone id (default link-‹to>); give one when a view links twice to the same view."}</Text>
+          <Text id="t-67" as="li">{"The event that opens a record uses target: 'select' and carries the chosen key. An action on the current selection uses target: 'subject' and carries that record's key from a one-item collection. See Two tabs and one session."}</Text>
+          <Text id="t-68" as="li">{"Links are not allowed in a collection's item template (LUXEL-E015); a raw ‹a> is LUXEL-E004."}</Text>
+          <Text id="t-69" as="li">{"id is the link's zone id (default link-‹to>); give one when a view links twice to the same view."}</Text>
         </Stack>
-        <Text id="t-69" as="h2" className="h2">{"Sign-out button"}</Text>
+        <Text id="t-70" as="h2" className="h2">{"Sign-out button"}</Text>
         <Stack as="p">
-          <Text id="t-70" as="span">{"‹Logout to=\"login\">Sign out‹/Logout> is a sign-out button that works without JavaScript: a form of its own that posts to the framework's sign-out route. Where the browser goes afterwards (to, or the view's loginView) is fixed when you build "}</Text>
-          <Text id="t-71" as="span">{"and is the same for the whole app (LUXEL-E066). See Sessions."}</Text>
+          <Text id="t-71" as="span">{"‹Logout to=\"login\">Sign out‹/Logout> is a sign-out button that works without JavaScript: a form of its own that posts to the framework's sign-out route. Where the browser goes afterwards (to, or the view's loginView) is fixed when you build "}</Text>
+          <Text id="t-72" as="span">{"and is the same for the whole app (LUXEL-E066). See Sessions."}</Text>
         </Stack>
-        <Text id="t-72" as="h2" className="h2">{"Text: static or bound"}</Text>
-        <Text id="t-73" as="p" className="code">{"‹Text id=\"title\" as=\"h1\">Contacts‹/Text>          {/* static: needs an id */}\n‹Text bind=\"contacts.summary\" as=\"p\" />           {/* bound: the id defaults to \"summary\" */}"}</Text>
+        <Text id="t-73" as="h2" className="h2">{"Text: static or bound"}</Text>
+        <Text id="t-74" as="p" className="code">{"‹Text id=\"title\" as=\"h1\">Contacts‹/Text>          {/* static: needs an id */}\n‹Text bind=\"contacts.summary\" as=\"p\" />           {/* bound: the id defaults to \"summary\" */}"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-74" as="li">{"A static Text needs an id, unique in the view (LUXEL-E009, LUXEL-E005)."}</Text>
-          <Text id="t-75" as="li">{"A bound Text shows the value of a state path. Its children, if any, are the initial text."}</Text>
-          <Text id="t-76" as="li">{"Text is always painted as text, never as HTML."}</Text>
-          <Text id="t-77" as="li">{"Text must be inside a Text. Text directly inside a container is LUXEL-E017."}</Text>
+          <Text id="t-75" as="li">{"A static Text needs an id, unique in the view (LUXEL-E009, LUXEL-E005)."}</Text>
+          <Text id="t-76" as="li">{"A bound Text shows the value of a state path. Its children, if any, are the initial text."}</Text>
+          <Text id="t-77" as="li">{"Text is always painted as text, never as HTML."}</Text>
+          <Text id="t-78" as="li">{"Text must be inside a Text. Text directly inside a container is LUXEL-E017."}</Text>
         </Stack>
-        <Text id="t-78" as="p">{"as for Text: h1, h2, p, span (default), strong, td, th, li."}</Text>
-        <Text id="t-79" as="h2" className="h2">{"Typed slots: binds are checked against the contract"}</Text>
-        <Text id="t-80" as="p">{"Every bind, options, columns and scale names a path of the view's contract, and the leaf type of that path decides what can show it:"}</Text>
+        <Text id="t-79" as="p">{"as for Text: h1, h2, p, span (default), strong, td, th, li."}</Text>
+        <Text id="t-80" as="h2" className="h2">{"Typed slots: binds are checked against the contract"}</Text>
+        <Text id="t-81" as="p">{"Every bind, options, columns and scale names a path of the view's contract, and the leaf type of that path decides what can show it:"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-81" as="th">{"Contract leaf"}</Text>
-              <Text id="t-82" as="th">{"Where it goes"}</Text>
-              <Text id="t-83" as="th">{"What the server sends"}</Text>
+              <Text id="t-82" as="th">{"Contract leaf"}</Text>
+              <Text id="t-83" as="th">{"Where it goes"}</Text>
+              <Text id="t-84" as="th">{"What the server sends"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-84" as="td">{"text()"}</Text>
-              <Text id="t-85" as="td">{"‹Text bind>"}</Text>
-              <Text id="t-86" as="td">{"A string or a message (ctx.message, ctx.plural)"}</Text>
+              <Text id="t-85" as="td">{"text()"}</Text>
+              <Text id="t-86" as="td">{"‹Text bind>"}</Text>
+              <Text id="t-87" as="td">{"A string or a message (ctx.message, ctx.plural)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-87" as="td">{"money()"}</Text>
-              <Text id="t-88" as="td">{"‹Text bind label=\"…\"> (no children)"}</Text>
-              <Text id="t-89" as="td">{"Integer cents; the host formats them"}</Text>
+              <Text id="t-88" as="td">{"money()"}</Text>
+              <Text id="t-89" as="td">{"‹Text bind label=\"…\"> (no children)"}</Text>
+              <Text id="t-90" as="td">{"Integer cents; the host formats them"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-90" as="td">{"date()"}</Text>
-              <Text id="t-91" as="td">{"‹Text bind>"}</Text>
-              <Text id="t-92" as="td">{"An ISO date yyyy-mm-dd; the host formats it"}</Text>
+              <Text id="t-91" as="td">{"date()"}</Text>
+              <Text id="t-92" as="td">{"‹Text bind>"}</Text>
+              <Text id="t-93" as="td">{"An ISO date yyyy-mm-dd; the host formats it"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-93" as="td">{"quantity()"}</Text>
-              <Text id="t-94" as="td">{"‹Text bind>"}</Text>
-              <Text id="t-95" as="td">{"A number; the host formats it"}</Text>
+              <Text id="t-94" as="td">{"quantity()"}</Text>
+              <Text id="t-95" as="td">{"‹Text bind>"}</Text>
+              <Text id="t-96" as="td">{"A number; the host formats it"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-96" as="td">{"number({ min, max })"}</Text>
-              <Text id="t-97" as="td">{"‹Chart scale>"}</Text>
-              <Text id="t-98" as="td">{"A raw number within the bounds"}</Text>
+              <Text id="t-97" as="td">{"number({ min, max })"}</Text>
+              <Text id="t-98" as="td">{"‹Chart scale>"}</Text>
+              <Text id="t-99" as="td">{"A raw number within the bounds"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-99" as="td">{"numbers({ min, max, length })"}</Text>
-              <Text id="t-100" as="td">{"‹Chart columns>"}</Text>
-              <Text id="t-101" as="td">{"Exactly length raw numbers"}</Text>
+              <Text id="t-100" as="td">{"numbers({ min, max, length })"}</Text>
+              <Text id="t-101" as="td">{"‹Chart columns>"}</Text>
+              <Text id="t-102" as="td">{"Exactly length raw numbers"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-102" as="td">{"options({ max })"}</Text>
-              <Text id="t-103" as="td">{"‹Select options>"}</Text>
-              <Text id="t-104" as="td">{"Up to max { key, label }"}</Text>
+              <Text id="t-103" as="td">{"options({ max })"}</Text>
+              <Text id="t-104" as="td">{"‹Select options>"}</Text>
+              <Text id="t-105" as="td">{"Up to max { key, label }"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-105" as="td">{"collection({ key, fields })"}</Text>
-              <Text id="t-106" as="td">{"‹Collection bind>"}</Text>
-              <Text id="t-107" as="td">{"A list of items, each with its key"}</Text>
+              <Text id="t-106" as="td">{"collection({ key, fields })"}</Text>
+              <Text id="t-107" as="td">{"‹Collection bind>"}</Text>
+              <Text id="t-108" as="td">{"A list of items, each with its key"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-108" as="p">{"Inside a collection item, the fields have their own leaf types: text(), money(), date(), quantity(), number(), status([...]) and value()."}</Text>
-        <Text id="t-109" as="p">{"What the compiler checks:"}</Text>
+        <Text id="t-109" as="p">{"Inside a collection item, the fields have their own leaf types: text(), money(), date(), quantity(), number(), status([...]) and value()."}</Text>
+        <Text id="t-110" as="p">{"What the compiler checks:"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-110" as="li">{"a bind that names no path is LUXEL-E006 (the message lists the paths and suggests the closest);"}</Text>
-          <Text id="t-111" as="li">{"a Text bound to a collection, or a Collection bound to a single value, is LUXEL-E014;"}</Text>
-          <Text id="t-112" as="li">{"a money Text with children is LUXEL-E011 (put the visible label in label);"}</Text>
-          <Text id="t-113" as="li">{"label on a non-money Text is LUXEL-E011."}</Text>
+          <Text id="t-111" as="li">{"a bind that names no path is LUXEL-E006 (the message lists the paths and suggests the closest);"}</Text>
+          <Text id="t-112" as="li">{"a Text bound to a collection, or a Collection bound to a single value, is LUXEL-E014;"}</Text>
+          <Text id="t-113" as="li">{"a money Text with children is LUXEL-E011 (put the visible label in label);"}</Text>
+          <Text id="t-114" as="li">{"label on a non-money Text is LUXEL-E011."}</Text>
         </Stack>
-        <Text id="t-114" as="p">{"The handler side is checked too: .luxel/server.ts types each path, so ctx.set('contacts.summary', 42) is a TypeScript error."}</Text>
+        <Text id="t-115" as="p">{"The handler side is checked too: .luxel/server.ts types each path, so ctx.set('contacts.summary', 42) is a TypeScript error."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="guide-views-2" className="nav-link">{"Next: Views (part 2)"}</Link>
         </Stack>

@@ -276,7 +276,9 @@ What changed:
 - "Open" sends the row's id as `param`; the `agency` scope function re-checks it against the session
   before the handler runs.
 - There is no `/agencias/[id]` route: Luxel views have no route parameter yet. The pilot's `agency.select`
-  stores the selection on the server and navigates to the detail view.
+  stores the selection on the server and navigates to the detail view. The selection only chooses what the
+  detail page shows: every action on the agency carries its id (`param={agency.id}` with a scope reference),
+  because all tabs share the session ([two tabs and one session](views.md#two-tabs-and-one-session)).
 - With a status badge, the server would send a `status(['active', 'inactive'])` field and the template
   would map it to classes with `stateClasses` (see [Collections](collections.md#what-you-can-do-with-an-item-field)).
 

@@ -37,8 +37,10 @@ export default defineConfig({
 // Nothing to change here. In production set, in the environment, never in the code:
 //   LUXEL_ENV=production                  the host refuses to start with an unsafe setup
 //   LUXEL_VIEW_KEYS=k1:<32+ random bytes, base64>   from your secret store, the same on every node
-//   LUXEL_PROVENANCE_KEYS=k1:<public key>  production serves only a build signed with `npm run sign`
-//                                          (LUXEL_SIGNING_KEY stays in your pipeline; `npx luxel keygen`)
-// and, for more than one node (LUXEL_NODES=3), shared stores in server/bindings.mjs: sessions,
-// rate limits, the replay guard and the revocation list in PostgreSQL (@luxel-framework/postgres). Put TLS in front (the session
-// cookie is __Host-…; Secure) and run `npm run build` in your deploy pipeline.
+//   LUXEL_PROVENANCE_KEYS=k1:<public key>  production serves only a signed build (see the guide's signing step)
+// For more than one node (LUXEL_NODES=3), bind a shared sessionStore, rateLimiter, revocations and
+// eventStore in server/bindings.mjs. Use a shared loadRateLimiter if you set one. Static views
+// need replayGuard and publicRateLimiter, public sign-in views need publicRateLimiter, and
+// public non-static views need anonymousRateLimiter and sessionStartLimiter. If you add dynamic
+// surfaces, bind a shared surfaceStore too. Put TLS in front (the session cookie is __Host-… and
+// Secure) and run `npm run build` in your deploy pipeline.

@@ -10,13 +10,13 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, posix, relative, resolve } from 'node:path';
-import { checkHandlerText, checkIdentityConfig, checkReadHandlers, checkSignInLimits, checkStaticLoads, checkStaticLoadText, eventRefs, fitsInline, identityStreamRefusal, type InlineBudget, inlineBudget, inlineSize, linkHref, opensWithoutSession, type RouteConfig, type RouteDecl, routePathProblem, routeTable, viewRefs } from '@luxel-framework/check';
+import { checkHandlerText, checkIdentityConfig, checkMessageTemplate, checkReadHandlers, checkSignInLimits, checkStaticLoads, checkStaticLoadText, eventRefs, fitsInline, identityStreamRefusal, type InlineBudget, inlineBudget, inlineSize, linkHref, opensWithoutSession, type RouteConfig, type RouteDecl, routePathProblem, routeTable, viewRefs } from '@luxel-framework/check';
 import { checkProjectionTemplate } from '@luxel-framework/check/markup';
 import { PROTOCOL_VERSION, type StaticManifest, validateExtensions, validateStaticManifest } from '@luxel-framework/protocol';
 import { KNOWN_EXTENSIONS, validateSlotMap } from '@luxel-framework/protocol/ext';
 import type { ItemPart } from '@luxel-framework/protocol/ext/projection-slots';
 import { type DomChild, MAX_DOM_DEPTH } from '@luxel-framework/protocol/ext/render-dom';
-import { lockScopeProblem, publicForms } from '@luxel-framework/check';
+import { checkTargetDeclarations, checkTargetDispatches, lockScopeProblem, publicForms } from '@luxel-framework/check';
 import type { ServerEvent, ViewParts } from './analyze.js';
 import { type AnalyzedOk, compileView } from './compile-view.js';
 import type { CollectionState, EventPolicy, LuxelConfig, ServerContract, StateLeaf, StateTree, ViewRouteConfig } from './config.js';
@@ -95,7 +95,7 @@ function vocabularyOf(parts: ViewParts, into: ViewVocabulary = emptyVocabulary()
   return into;
 }
 
-export const COMPILER_VERSION = '0.2.0-beta.2';
+export const COMPILER_VERSION = '0.2.0';
 
 export interface BuildOptions {
   /** Project directory (where luxel.config.ts is). */
@@ -501,6 +501,12 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
   // Sprint 7 (Step 5): every event has an authorization policy; deny by default.
   const contractAt = { file: toPosix(contractPath), line: 1, column: 1 };
   for (const [viewId, view] of Object.entries(contract)) {
+    const messageFile = screens.has(viewId) ? screenFileOf(viewId) : contractAt.file;
+    for (const template of Object.values(view.messages ?? {})) {
+      if (typeof template !== 'string') continue;
+      const problem = checkMessageTemplate(template, () => locateInFile(root, messageFile, template));
+      if (problem) diagnostics.push(problem);
+    }
     const events = (view as { events?: unknown }).events;
     if (Array.isArray(events) || typeof events !== 'object' || events === null) {
       diagnostics.push(diagnostic('LUXEL-E044', contractAt, `The events of view "${viewId}" are a list: an event without a policy is denied.`, 'Write events: { "<event>": allow(["role"]) | publicEvent() } (from "@luxel-framework/compiler/config").'));
@@ -522,6 +528,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
       if (policy?.effect !== undefined && policy.effect !== 'write' && policy.effect !== 'read') diagnostics.push(diagnostic('LUXEL-E044', contractAt, `Event "${event}" of view "${viewId}": effect must be "write" or "read".`, 'Omit it for a write.'));
     }
     // P4 (ADR-068): every write is checked under the lock scope its view declares; there is no default.
+    diagnostics.push(...checkTargetDeclarations(viewId, { ...contractAt, file: messageFile }, view.subject, events as Record<string, EventPolicy>, route?.static === true));
     const scopeProblem = lockScopeProblem(viewId, view as { events: unknown; lockScope?: unknown }, (policy) => (policy as { effect?: unknown } | null)?.effect);
     if (scopeProblem) diagnostics.push(diagnostic('LUXEL-E067', contractAt, scopeProblem.message, scopeProblem.suggestion));
   }
@@ -827,6 +834,9 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
     const texts = Object.values(contractMessages).map((form) => {
       if (!translation) return i18n?.views[id]?.length ? record(form, parts.viewAt) : form;
       const value = translatorFor(translation.lang)(form, parts.viewAt);
+      const catalogFile = toPosix(join(catalogDir, `${translation.lang}.json`));
+      const problem = checkMessageTemplate(value, () => locateInFile(root, catalogFile, value));
+      if (problem) diagnostics.push(problem);
       const holes = (f: string) => [...f.matchAll(/\{\d\}/g)].map((m) => m[0]).sort().join();
       if (holes(value) !== holes(form)) diagnostics.push(diagnostic('LUXEL-E049', parts.viewAt, `The ${translation.lang} translation of a message has other placeholders than the source.`, 'Keep exactly the placeholders {0}…{n} of the source text.', [form, value]));
       return value;
@@ -885,6 +895,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
       }
       continue;
     }
+    diagnostics.push(...checkTargetDispatches(id, parts.viewAt, checked.value, parts.template, contract[base]?.events ?? {}, parts.slots, (zoneId) => locateInFile(root, canvasFile, `"${zoneId}"`)));
     if (canvas) {
       const slots = (canvas['slots'] ?? {}) as Record<string, unknown>;
       for (const zone of parts.zones) {
@@ -939,6 +950,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
       messages: Object.fromEntries(Object.keys(contractMessages).map((key, index) => [key, index])),
       // Sprint 12 (SEC-S12): who may load the view (checked before every load).
       load: (contract[id] as { load?: { roles?: readonly string[]; public?: true } } | undefined)?.load ?? null,
+      ...(contract[id]?.subject !== undefined ? { subject: contract[id]?.subject } : {}),
       ...(contract[id]?.lockScope !== undefined ? { lockScope: contract[id]?.lockScope } : {}),
       // Every state path of the view (dynamic surfaces may bind any of them; luxel check scans them).
       paths: Object.fromEntries(statePaths(contract[id]?.state ?? {})),

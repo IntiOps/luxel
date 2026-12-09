@@ -126,6 +126,50 @@ Value types by leaf: `text()` takes a string or a message reference; `money()`, 
 `numbers()` an array of numbers; `options()` an array of `{ key, label }`; a collection an array of
 items with their key.
 
+### Messages and answers
+
+With the server's adapters, the gateway checks event answers inside the write transaction and again
+before sending them.
+
+Malformed answers, such as a message reference with a missing argument, abort the transaction. A store
+that guarantees rollback undoes the write and its event ID claim, and the gateway returns
+`500 INTERNAL` with recovery `none` for invalid output.
+If the store cannot guarantee rollback, the gateway returns `500 INTERNAL` with recovery `refresh`
+because the change may have been saved.
+
+Event text inputs, including cells in row forms, must pass the plain-text check and may not end
+with `<`. They are limited to 512 characters or the field's `maxLength`, whichever is smaller.
+Invalid input receives `VALIDATION` before the handler runs. Message templates may not put `<`
+immediately before a placeholder such as `{0}`. Both `luxel build` and `luxel check` enforce this.
+
+Factory-built adapters show U+FFFD (�) in place of a whole served string that contains markup-like text,
+disallowed controls or bidi overrides, or exceeds its length limit. This covers imported data and direct
+database writes, including text bindings, message arguments, row prefills, select option labels, and
+`ctx.success()` and `ctx.reject()` messages. A message argument or row prefill ending with `<` is also
+replaced. Row prefills use the column's `maxLength`, up to 512 characters.
+
+If substitution forms markup or the composed message otherwise fails the served-text check, the
+whole message is replaced. The gateway applies the same rule when composing a refusal. A composed
+refusal must still fit the error envelope's 512-character limit: a longer one aborts the
+transaction like a malformed answer. The host writes
+one `LUXEL-W005` warning per replaced string per request, with the request ID and no replaced data.
+In 0.2.0 these warnings are not aggregated: a view with many invalid stored strings writes one line
+for each of them on every load.
+
+In 0.2.0, row forms send the displayed U+FFFD back as the cell value. A handler that saves every
+submitted cell can overwrite the original stored value. Skip unchanged rows or treat U+FFFD as
+unchanged. For example, save a note only when `row.note !== '\uFFFD'`. Version 0.2.1 will mark
+replaced cells. See [Rows with inputs](collections.md#rows-with-inputs).
+
+Select option keys and collection item keys must match `^[a-z0-9][a-z0-9_-]{0,31}$`. Each key is one to
+32 characters, starts with a lowercase ASCII letter or digit, and may also contain underscores or dashes
+after the first character. A UUID fits as 32 lowercase hex digits with the dashes removed. One stored
+key outside the grammar makes the entire view return HTTP 500 to everyone who loads it. The host logs
+`LUXEL-E070` for an option key or `LUXEL-E071` for an item key. Version 0.2.1 will decide whether to
+drop entries with invalid keys or widen the key grammar. Duplicate item keys, out-of-range numbers,
+unknown enum values, and invalid dates in stored data may also make the whole view unavailable.
+Each view's load must return at most `maxItems` items for each collection it serves.
+
 ## Policies: who may load a view (Sprint 12)
 
 Every view of the contract declares who may load it, the same way events declare who may send them.
@@ -179,6 +223,10 @@ events: {
   row key of a form being filled). An id without a `refs` entry is `LUXEL-E045`.
 
 Roles come from the session: the roles given to `ctx.signIn`, or those your session store returns.
+Handlers receive an opaque `session.id` in every identity mode. It stays stable for the lifetime of
+that session. A new session, including one created by sign-in, gets a different ID. Hand-written
+view adapters under `bindings.views` and session bindings and hooks receive the raw session ID.
+Treat that ID as a secret. Never store it in application data or render it.
 
 ### authorize: an extra check
 
@@ -308,6 +356,16 @@ in the same transaction as the effect:
 
 A replayed answer never signs in again: the session was opened the first time. Reads claim nothing.
 
+The runtime keeps one pending write in memory per mounted view. If the answer is lost, times out, or
+cannot be decoded (for example, an HTML `502` from a proxy), retrying the same event, inputs and item
+key sends the original event ID and state version, even after a refresh or poll. If the first attempt
+never arrived and the state has advanced, the retry gets `STATE_CONFLICT` (409, `refresh`) without
+running the handler. A decoded reply clears the record unless it requests `retry`.
+
+A different write B replaces the pending record for write A. If A's answer was lost and you send B
+before retrying A, that retry gets a new event ID. Per-intent records are planned for 0.2.1 (design item
+2f). The pending record ends when the view unmounts.
+
 ## The EventStore contract
 
 The framework runs loads and events through an `EventStore` your bindings provide for your database:
@@ -316,6 +374,7 @@ The framework runs loads and events through an `EventStore` your bindings provid
 interface EventStore<Tx = unknown> {
   read<T>(scope: Scope, work: (tx: Tx) => Promise<T>, options?: { snapshot?: boolean }): Promise<T>;
   write(scope: Scope & { eventId: string; requestHash: string }, work: (tx: Tx) => Promise<StoredResult>): Promise<WriteOutcome>;
+  readonly shared?: boolean;
   readonly rollsBackOnThrow?: boolean;
   lockScopes?: readonly ('view' | 'user')[];
   lockScope?(tx: Tx, scope: LockScopeKey): Promise<void>;
@@ -334,8 +393,20 @@ interface EventStore<Tx = unknown> {
   versions and runs the handler); store the result with the key; commit. Return
   `{ kind: 'done', result, replayed }`. If `work` throws, roll back its changes and the event ID claim,
   then propagate the error. A replay after the store expires a claim runs again.
+- **`callsBeforeCommit` / `rollsBackOnThrow`** under gateway-jwt identity: the store calls `write`'s
+  `options.beforeCommit(tx)` as its last statement before COMMIT, and luxel-host in production also requires
+  `rollsBackOnThrow: true` (`LUXEL-S057`): a failed last session check must roll back the handler's writes and the
+  claim, or the write is kept and its claim lost (a retry of the event ID writes again). Outside production the host
+  still starts with a store that cannot roll back, so this can still happen in development and tests: use
+  `createMemoryEventStore({ snapshot })` or another store that rolls back.
 
 What your handlers receive as `ctx.tx` is your store's `Tx`.
+
+**Several nodes.** Declare `shared: true` when every node using the store sees the same event claims, locks and
+applied versions, for example through one PostgreSQL database. In production with `LUXEL_NODES` above 1,
+`luxel-host` checks this declaration on a bound `eventStore` before listening and refuses with
+`LUXEL-S004 binding=eventStore` unless it is literally `true`. The host relies on the store's declaration.
+Applications that embed `createGateway` or `createAdapterFactory` directly are responsible for checking their stores.
 
 **The lock scope** (since 0.2.0-beta.1, ADR-068). The last four members are required as soon as the app has a write
 event: without one of them `createAdapterFactory` throws `EventStoreCapabilityError` (`LUXEL-S047`, naming it) and
@@ -360,11 +431,12 @@ the transaction's rollback behavior.
 
 The lab's store is the example: `examples/shared/server/vsa/event-store.mjs`.
 
-`createMemoryEventStore()` from `@luxel-framework/server` is for unit tests and for a single process only
-(the template uses it so the demo runs without a database). For mixed views, pass `{ snapshot }` to capture
-all mutable application state affected by the write and return a function that restores it. The store restores
-that state on throw before the next queued operation can run. For real data, implement the contract over your
-database, with the claim in the same transaction as the effect. PostgreSQL is the reference.
+`createMemoryEventStore()` from `@luxel-framework/server` declares `shared: false` and keeps event ID claims for
+the life of the process. The starter uses it so the demo runs without a database. For mixed views, or to roll back
+app writes when an event answer is refused, pass `{ snapshot }` to capture all mutable application state affected by
+the write and return a function that restores it. The store restores that state on throw before the next queued
+operation can run. The starter template snapshots its contacts this way. For real data, implement the contract over
+your database, with the claim in the same transaction as the effect. PostgreSQL is the reference.
 
 ## Bindings: what luxel-host needs from your app
 
@@ -376,11 +448,13 @@ database, with the claim in the same transaction as the effect. PostgreSQL is th
 | `formatMoney` | With `defineEvent`/`defineLoad` | `(cents) => string`: how money is shown (integer cents in) |
 | `scopes` | When `refs` name resource kinds | One scope function per kind |
 | `sessionStore` | Recommended | Where sessions live ([Sessions](sessions.md)) |
-| `rateLimiter` | Optional; shared with several nodes | The gateway's rate limiter |
-| `publicRateLimiter` | Optional; shared with several nodes | The sign-in rate limit of static views |
-| `replayGuard` | Optional; shared with several nodes | Spends each static form token once |
+| `rateLimiter` | Required with several production nodes | The gateway's rate limiter |
+| `loadRateLimiter` | Optional | Rate limit for page and state loads |
+| `publicRateLimiter` | Required with several production nodes for static and public sign-in views | The static-event address limit and sign-in account limit |
+| `anonymousRateLimiter`, `sessionStartLimiter` | Required with several production nodes for public non-static views | Address limits for anonymous events and session starts |
+| `replayGuard` | Required with several production nodes for static views | Spends each static form token once |
 | `resolveSession`, `startSession` | Only without `sessionStore` | Your own session resolution |
-| `surfaces`, `surfaceStore` | Only for dynamic surfaces | UIs generated at run time (not covered here) |
+| `surfaces`, `surfaceStore` | Dynamic surfaces require a shared store with several production nodes | Surfaces generated at run time and persisted with their session owners |
 | `views` | Only for hand-written adapters | Low-level view adapters (below) |
 
 The template's bindings:
@@ -408,3 +482,17 @@ export const scopes = {
 The internal pilot used them to delegate everything to an existing backend. You give up the framework's
 typed paths, policies, scopes, idempotency and version checks, and must do each yourself. A view cannot
 have both a hand-written adapter and `defineEvent` handlers. Prefer `defineEvent`.
+
+Hand-written adapters are responsible for checking the text they serve. The gateway still refuses their
+invalid text. Automatic replacement for these adapters is deferred to 0.2.1.
+
+For session events and static forms, the gateway passes `event.screen` to `handleEvent`. Call
+`event.screen?.(result)` with the result you intend to return, including any app-supplied cookies,
+inside the transaction that holds the write and its event ID claim. If the screen returns `true`
+or throws, abort the transaction. Factory-built adapters do this automatically. Screen before you commit: an error
+your adapter throws after its write has committed still answers `retry`, and the client would send the event again.
+
+The gateway also screens answers when sending them, including replays and answers from adapters
+that manage their own transactions. If the gateway refuses an event answer at that point, or the
+factory's store cannot guarantee rollback after a refusal, the client receives `INTERNAL` with
+`refresh`. The client reloads the view because the change may already have been saved.

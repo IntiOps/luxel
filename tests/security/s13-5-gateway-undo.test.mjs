@@ -74,6 +74,7 @@ function hookedStore(inner) {
 
 async function gateSetup() {
   const clock = { now: 1_900_000_000_000 };
+  let jwksOffset = 0;
   const state = { fail: false };
   const lines = [];
   const fakeFetch = async () => {
@@ -89,15 +90,16 @@ async function gateSetup() {
     logger: (level, event, fields) => lines.push({ level, event, ...fields }),
     fetch: fakeFetch,
     now: () => clock.now,
+    jwksNow: () => clock.now + jwksOffset,
     establishLimiter: createRateLimiter({ capacity: 1000, refillPerSecond: 1000 }),
   });
   await identity.warm();
   const token = (header = {}, extra = {}) => signed({ alg: 'RS256', kid: 'rsa-1', ...header }, { iss: ISS, sub: 'alice', aud: 'account', azp: 'luxel-pilot', iat: clock.now / 1000 - 5, exp: clock.now / 1000 + 300, ...extra });
   const req = (headers) => ({ headers, rawHeaders: Object.entries(headers).flat() });
-  /** A key set refresh that fails now (an unknown kid after the cool-down), as a concurrent request would cause. */
+  /** Expires the key set without advancing token or session deadlines, then fails the refresh. */
   const failRefresh = async () => {
     state.fail = true;
-    clock.now += 1_001;
+    jwksOffset += 600_000;
     const trigger = await identity.gate(req({ authorization: `Bearer ${token({ kid: 'rotated' })}` }));
     assert.ok(!trigger.ok && trigger.status === 503, 'the concurrent request whose refresh fails');
   };

@@ -1,7 +1,6 @@
 // Sprint 8 (several nodes, ADR-035): dynamic surfaces in PostgreSQL. The node that produces a
-// surface (after luxel check) keeps its manifest, its contract view and its zones here, with the
-// sessions it belongs to; any other node serves its manifest and its events after loading it (the
-// host checks the manifest's grammar again). Used with LUXEL_SESSION_STORE=postgres.
+// surface keeps its checked proposal, route, manifest, contract view and zones here, with the
+// sessions it belongs to. Other nodes verify the projection against their own contract.
 import { createPool } from './store/pg-latency.mjs';
 
 const SCHEMA_NAME = /^[a-z_][a-z0-9_]{0,62}$/;
@@ -10,11 +9,15 @@ CREATE TABLE IF NOT EXISTS luxel_surfaces (
   view_id       text PRIMARY KEY,
   url           text NOT NULL,
   body          text NOT NULL,
+  surface_id    text,
+  proposal      text,
   contract_view text NOT NULL,
   zones         jsonb NOT NULL,
   owners        text[] NOT NULL,
   created_at    timestamptz NOT NULL DEFAULT now()
-);`;
+);
+ALTER TABLE luxel_surfaces ADD COLUMN IF NOT EXISTS surface_id text;
+ALTER TABLE luxel_surfaces ADD COLUMN IF NOT EXISTS proposal text;`;
 
 /** @type {Promise<import('pg').Pool> | null} */
 let pooled = null;
@@ -42,14 +45,21 @@ function pool() {
 export const surfaceStore = {
   async put(entry, owner) {
     await (await pool()).query(
-      `INSERT INTO luxel_surfaces (view_id, url, body, contract_view, zones, owners) VALUES ($1, $2, $3, $4, $5, ARRAY[$6])
-       ON CONFLICT (view_id) DO UPDATE SET owners = (SELECT array_agg(DISTINCT o) FROM unnest(luxel_surfaces.owners || ARRAY[$6]) AS o)`,
-      [entry.viewId, entry.url, entry.body, entry.contractView, JSON.stringify(entry.zones), owner],
+      `INSERT INTO luxel_surfaces (view_id, surface_id, proposal, url, body, contract_view, zones, owners)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, ARRAY[$8])
+       ON CONFLICT (view_id) DO UPDATE SET surface_id = EXCLUDED.surface_id, url = EXCLUDED.url,
+         proposal = EXCLUDED.proposal, body = EXCLUDED.body, contract_view = EXCLUDED.contract_view, zones = EXCLUDED.zones,
+         owners = CASE WHEN luxel_surfaces.surface_id = EXCLUDED.surface_id AND luxel_surfaces.url = EXCLUDED.url
+                           AND luxel_surfaces.proposal = EXCLUDED.proposal
+                           AND luxel_surfaces.contract_view = EXCLUDED.contract_view AND luxel_surfaces.zones = EXCLUDED.zones
+                       THEN (SELECT array_agg(DISTINCT o) FROM unnest(luxel_surfaces.owners || EXCLUDED.owners) AS o)
+                       ELSE EXCLUDED.owners END`,
+      [entry.viewId, entry.surfaceId, entry.proposal, entry.url, entry.body, entry.contractView, JSON.stringify(entry.zones), owner],
     );
   },
   async get(viewId, owner) {
-    const { rows } = await (await pool()).query('SELECT url, body, contract_view, zones FROM luxel_surfaces WHERE view_id = $1 AND $2 = ANY(owners)', [viewId, owner]);
+    const { rows } = await (await pool()).query('SELECT surface_id, proposal, url, body, contract_view, zones FROM luxel_surfaces WHERE view_id = $1 AND $2 = ANY(owners)', [viewId, owner]);
     const r = rows[0];
-    return r ? { viewId, url: r.url, body: r.body, contractView: r.contract_view, zones: r.zones } : null;
+    return r?.surface_id && r.proposal ? { viewId, surfaceId: r.surface_id, proposal: r.proposal, url: r.url, body: r.body, contractView: r.contract_view, zones: r.zones } : null;
   },
 };

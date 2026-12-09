@@ -9,7 +9,7 @@
 //      client cannot get a second budget by switching spellings.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 import { startHost } from '../../packages/gateway/dist/src/host.js';
 import { addressGroup, clientAddress, unmapped } from '../../packages/gateway/dist/src/support.js';
 import { templateApp } from '../helpers/template-app.mjs';
@@ -57,42 +57,37 @@ test('3. addressGroup: distinct IPv4 clients never share a group, one client nev
 
 // ---- 4. A8 on luxel-host ----
 
-const KEPT = Object.fromEntries(['LUXEL_VIEW_KEYS', 'LUXEL_GATEWAY_LOG', 'LUXEL_TRUST_PROXY'].map((name) => [name, process.env[name]]));
 /** The default address budget (createRateLimiter's default for the event limiter: 30, then 10 a second). */
 const BUDGET = 30;
-let app;
-let host;
-let origin;
 
-before(async () => {
+const META = { 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty' };
+/** `::ffff:` and the hexadecimal form of 198.18.<third>.<fourth>. */
+const hex = (third, fourth) => `::ffff:c612:${((third << 8) | fourth).toString(16)}`;
+
+test('4. A8: hexadecimal-mapped clients have buckets of their own; switching spellings gives no second budget', async (t) => {
+  const kept = Object.fromEntries(['LUXEL_VIEW_KEYS', 'LUXEL_GATEWAY_LOG', 'LUXEL_TRUST_PROXY'].map((name) => [name, process.env[name]]));
+  let app;
+  let host;
+  t.after(async () => {
+    await host?.close();
+    app?.remove();
+    for (const [name, value] of Object.entries(kept)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
   process.env.LUXEL_VIEW_KEYS = `e1:${Buffer.alloc(32, 69).toString('base64')}`;
   process.env.LUXEL_GATEWAY_LOG = '0';
   // This test's peer (127.0.0.1) is a listed proxy: the forwarded entry is the client.
   process.env.LUXEL_TRUST_PROXY = '127.0.0.0/8, ::1';
   app = templateApp();
   host = await startHost(join(app.dir, 'luxel.config.json'), 0, '127.0.0.1');
-  origin = `http://127.0.0.1:${host.port}`;
-});
-
-after(async () => {
-  await host?.close();
-  app?.remove();
-  for (const [name, value] of Object.entries(KEPT)) {
-    if (value === undefined) delete process.env[name];
-    else process.env[name] = value;
-  }
-});
-
-const META = { 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty' };
-const stateLoad = async (from) => {
-  const res = await fetch(`${origin}/_luxel/view/contacts`, { headers: { ...META, 'X-Forwarded-For': from } });
-  await res.arrayBuffer();
-  return res.status;
-};
-/** `::ffff:` and the hexadecimal form of 198.18.<third>.<fourth>. */
-const hex = (third, fourth) => `::ffff:c612:${((third << 8) | fourth).toString(16)}`;
-
-test('4. A8: hexadecimal-mapped clients have buckets of their own; switching spellings gives no second budget', async (t) => {
+  const origin = `http://127.0.0.1:${host.port}`;
+  const stateLoad = async (from) => {
+    const res = await fetch(`${origin}/_luxel/view/contacts`, { headers: { ...META, 'X-Forwarded-For': from } });
+    await res.arrayBuffer();
+    return res.status;
+  };
   // The limiter's clock stands still: sharing, not request timing, decides the result.
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   // One client (198.18.0.1, hexadecimal form) spends its whole budget.

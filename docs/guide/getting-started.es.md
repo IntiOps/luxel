@@ -8,10 +8,10 @@ Necesitas Node.js 22.12 o posterior.
 
 ## 1. Crea la app
 
-Usa npm para crear una aplicación con la beta actual de Luxel, `0.2.0-beta.2`.
+Usa npm para crear una aplicación con la versión actual de Luxel, `0.2.0`.
 
 ```sh
-npm create luxel@beta my-app
+npm create luxel@0.2.0 my-app
 ```
 
 Los paquetes del framework se instalan desde el registro de npm en el paso 3.
@@ -21,7 +21,7 @@ del paquete (por defecto sale del nombre del directorio).
 
 ## 2. O bien: créala desde una copia del código fuente
 
-Sáltate este paso si usaste `npm create luxel@beta`. Cuando trabajas desde una copia del repositorio
+Sáltate este paso si usaste `npm create luxel@0.2.0`. Cuando trabajas desde una copia del repositorio
 de Luxel (para probar un cambio del framework, por ejemplo), empaquetas sus paquetes en tarballs y la
 app nueva los instala desde ahí. Nada de Luxel se descarga del registro.
 
@@ -303,15 +303,27 @@ se añaden y paginan contactos, y cerrar sesión vuelve a la página de inicio d
 
 ## 9. Ejecútala como en producción
 
+Usa `npm run dev` para el desarrollo local. Para el despliegue, `npm run build` compila, comprueba y
+prepara la procedencia sin firmar (`luxel sign --prepare`), sin clave de firma. Firma en un entorno de
+firma separado y limpio, con una CLI de Luxel instalada fuera de la app y ejecutada directamente con Node
+(nunca `npm run` ni `npx` allí), como describe la [guía de producción](production.md#build-and-verify):
+
 ```sh
 npm run build
-LUXEL_ENV=production LUXEL_VIEW_KEYS=k1:$(head -c 32 /dev/urandom | base64) npm start
+# en el entorno de firma, con LUXEL_SIGNING_KEY desde tu almacén de secretos:
+node /ruta/a/signing-tools/node_modules/@luxel-framework/cli/dist/src/cli.js sign --root /ruta/a/prepared-build
 ```
 
-- `npm start` ejecuta `luxel-host luxel.config.json`. Escucha en `PORT` (por defecto 8080).
-- `LUXEL_ENV=production` hace que el host se niegue a arrancar con una configuración insegura, por
-  ejemplo sin `LUXEL_VIEW_KEYS`. Nunca genera una clave por su cuenta.
-- En producción la clave sale de tu almacén de secretos y es la misma en todos los nodos.
+Despliega la compilación firmada. Configura `LUXEL_HOSTS` con los nombres de host públicos,
+`LUXEL_PROVENANCE_KEYS` con la entrada de clave pública que devuelve `luxel keygen` y
+`LUXEL_VIEW_KEYS` con una entrada `kid:base64secret` de al menos 32 bytes aleatorios. Usa las
+mismas claves de vista del almacén de secretos en todos los nodos.
+
+```sh
+npm start
+```
+
+- `npm start` ejecuta `luxel-host luxel.config.json` en modo de producción. Escucha en `PORT` (8080 por defecto).
 - Pon TLS delante: la cookie de sesión es `__Host-…; Secure`.
 - En producción no hay usuario de demostración. Sustituye `server/users.mjs` y
   `server/contacts.mjs` por tu base de datos.

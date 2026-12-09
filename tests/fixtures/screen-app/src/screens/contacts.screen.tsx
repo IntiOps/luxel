@@ -45,6 +45,7 @@ function contactPage(message: typeof s.types.messages, userId: string, page: num
 
 export default s.define({
   route: { loginView: login },
+  subject: 'none', // Add creates a contact and remove uses its scoped row key.
   lockScope: 'user',
   load: s.load(allow(USER), async (ctx) => {
     const p = contactPage(ctx.message, ctx.session.userId, 1);
@@ -52,7 +53,7 @@ export default s.define({
   }),
   events: {
     add: s.event(
-      { policy: allow(USER), inputs: { name: input({ maxLength: 60, required: true }), email: input({ maxLength: 254, required: true }) } },
+      { policy: allow(USER), target: 'own', inputs: { name: input({ maxLength: 60, required: true }), email: input({ maxLength: 254, required: true }) } },
       async ({ name, email }, ctx) => {
         // Validation is the server's: the page only shows the message.
         const cleanName = name.trim();
@@ -72,7 +73,7 @@ export default s.define({
       if (page < 1 || page > p.count) return ctx.reject('NOT_FOUND', 'Page not available.');
       return ctx.update(p.values).version(p.version);
     }),
-    remove: s.event({ policy: allow(USER), param: ref('contact') }, async (_input, ctx) => {
+    remove: s.event({ policy: allow(USER), target: 'own', param: ref('contact') }, async (_input, ctx) => {
       // ctx.param is one of this user's contacts: the scope function checked it before this runs.
       contactOps.remove(ctx.session.userId, ctx.param);
       const p = contactPage(ctx.message, ctx.session.userId, 1);

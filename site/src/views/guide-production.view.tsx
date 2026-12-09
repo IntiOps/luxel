@@ -23,232 +23,287 @@ export default function GuideProduction() {
         <Text id="t-3" as="p">{"This page is the short version: the commands and the environment variables. The full checklist, with the balancer, rolling restarts, key rotation, logout and logs, is in docs/production.md. Read it before your first deploy."}</Text>
         <Text id="t-4" as="p">{"Nothing here claims that Luxel is production ready. It lists what luxel-host needs and what it refuses."}</Text>
         <Text id="t-5" as="h2" className="h2">{"Build and verify"}</Text>
-        <Text id="t-6" as="p">{"In your deploy pipeline:"}</Text>
+        <Stack as="p">
+          <Text id="t-6" as="span">{"Build with LUXEL_SIGNING_KEY unset. The starter's build script compiles the app, checks policies, and runs luxel sign --prepare. Preparation runs app code to fill static pages and writes unsigned metadata with their hashes. A custom build "}</Text>
+          <Text id="t-7" as="span">{"script should call it after building and checking."}</Text>
+        </Stack>
+        <Text id="t-8" as="p" className="code">{"npm run build\nnpx luxel-host luxel.config.json --check"}</Text>
+        <Stack as="p">
+          <Text id="t-9" as="span">{"Assemble a standalone deploy directory whose root holds luxel.config.json. Include the prepared build, its local lockfile, server modules and installed production dependencies. For an independent npm package, install into the assembled "}</Text>
+          <Text id="t-10" as="span">{"directory with npm ci --omit=dev --install-links using a lockfile created with the same install flags. For a workspace build, put shared app code inside a standalone package before building and prepare against the production dependencies "}</Text>
+          <Text id="t-11" as="span">{"for that package. You can copy a prepared staging tree with its production install already in place."}</Text>
+        </Stack>
+        <Text id="t-12" as="p" className="code">{"release=/srv/luxel/releases/2026-12-07\nmkdir -p \"$release\"\nrsync -aL --exclude=.git /path/to/prepared-staging/ \"$release/\""}</Text>
+        <Stack as="p">
+          <Text id="t-13" as="span">{"The staging directory should contain only deployable files. Keep credentials, runtime data and logs outside the tree. The copy dereferences symlinks. An ancestor of the resolved release directory may contain neither package.json nor a "}</Text>
+          <Text id="t-14" as="span">{"node_modules directory. Workspace members and Yarn Plug'n'Play deployments are refused. A release symlink such as /srv/luxel/current can point at a standalone release. The host checks the release's real path."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-15" as="span">{"Transfer the assembled directory to a clean, separate signing job, container or user account. Use a trusted Luxel CLI installation outside the app, either from a pinned signing image or from npm ci --ignore-scripts in a separate signing "}</Text>
+          <Text id="t-16" as="span">{"package with a trusted lockfile. Pin the Luxel and runtime versions used for preparation. Make the signing key pair with that CLI's keygen command."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-17" as="span">{"Unset NODE_OPTIONS, NODE_PATH and ESBUILD_BINARY_PATH before starting Node and avoid preload or loader flags. Preloads can run before the CLI can refuse. In GitHub Actions, use a fresh signing job and keep build-provided values and the key "}</Text>
+          <Text id="t-18" as="span">{"out of its $GITHUB_ENV. Inject LUXEL_SIGNING_KEY only for signing. Run Node directly in the signing environment."}</Text>
+        </Stack>
         <Stack as="p" className="code">
-          <Text id="t-7" as="span">{"npm run build                          # luxel build && luxel check\nnpx luxel-host luxel.config.json --check   # validates config, manifests, assets and runtime, then exits\n"}</Text>
-          <Text id="t-8" as="span">{"LUXEL_SIGNING_KEY=… npm run sign       # luxel sign: the signed provenance of this build"}</Text>
+          <Text id="t-19" as="span">{"node /path/to/signing-tools/node_modules/@luxel-framework/cli/dist/src/cli.js sign --root \"$release\"\n# Unset LUXEL_SIGNING_KEY and provide LUXEL_PROVENANCE_KEYS before verification.\n"}</Text>
+          <Text id="t-20" as="span">{"node /path/to/signing-tools/node_modules/@luxel-framework/cli/dist/src/cli.js verify --root \"$release\""}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-9" as="span">{"Production serves only a signed build (Sprint 11). Make a key pair once with npx luxel keygen. Keep LUXEL_SIGNING_KEY in your pipeline's secret store and never on the hosts. Give every host the public key in LUXEL_PROVENANCE_KEYS. luxel "}</Text>
-          <Text id="t-10" as="span">{"sign writes .luxel/provenance.json and its signature next to the build. It records every file and every byte the host will serve, including the static pages, plus your dependencies from package-lock.json and, since Sprint 12, every file of "}</Text>
-          <Text id="t-11" as="span">{"the production dependencies installed next to the app (luxel-host's own included), so sign after npm ci on the image you deploy. It prints the build digest, the name of this build in logs and revocations. npx luxel verify runs the host's "}</Text>
-          <Text id="t-12" as="span">{"check without serving."}</Text>
+          <Text id="t-21" as="span">{"Signing rechecks the prepared metadata, records the whole assembled tree by path and writes .luxel/provenance.json and .luxel/provenance.sig. These are the only entries omitted from the tree inventory. Files under node_modules/.cache are "}</Text>
+          <Text id="t-22" as="span">{"signed. Internal symlinks are recorded and their targets must stay inside the tree and outside the signature paths. A .git entry, an external link, an unsupported file type or a name that does not round trip through UTF-8 stops signing and "}</Text>
+          <Text id="t-23" as="span">{"verification."}</Text>
         </Stack>
-        <Text id="t-13" as="p">{"Build outputs (manifests, slot maps, templates) come from the build. Never edit them by hand, and never commit them (the template's .gitignore excludes them)."}</Text>
-        <Text id="t-14" as="h2" className="h2">{"Run"}</Text>
-        <Text id="t-15" as="p" className="code">{"LUXEL_ENV=production LUXEL_VIEW_KEYS=k1:$(head -c 32 /dev/urandom | base64) LUXEL_PROVENANCE_KEYS=k1:‹public key> npm start"}</Text>
         <Stack as="p">
-          <Text id="t-16" as="span">{"npm start runs luxel-host luxel.config.json. Put TLS in front: the session cookie is __Host-…; Secure. HTTP/2 is recommended. luxel-host answers only the host names in LUXEL_HOSTS (required in production): any other Host gets 421 before "}</Text>
-          <Text id="t-17" as="span">{"anything runs, which stops DNS rebinding and cache poisoning through Host. /healthz answers whatever the Host, so a balancer can probe a node by its IP. A proxy in front should still answer only your names."}</Text>
+          <Text id="t-24" as="span">{"Use verification from the trusted CLI as the deploy gate. It checks the signature and tree without assessing the signing machine's environment and permissions. luxel verify loads no app code, so served bytes that depend on the start "}</Text>
+          <Text id="t-25" as="span">{"environment (such as static pages filled at start) are checked only by the host at start (LUXEL-S063). The digest printed by signing identifies the build in logs and revocations. Successful verification prints ok (level strict) and the "}</Text>
+          <Text id="t-26" as="span">{"build digest. Re-prepare and re-sign older builds when upgrading."}</Text>
         </Stack>
-        <Text id="t-18" as="p">{"In a real deploy the key comes from your secret store, not from the command line, and it is the same on every node."}</Text>
-        <Text id="t-19" as="h2" className="h2">{"Caching"}</Text>
-        <Stack as="p">
-          <Text id="t-20" as="span">{"Every manifest at /_luxel/m/‹viewId>.‹hash>.json uses Cache-Control: private, no-cache and an ETag. Browsers may store a private copy and must revalidate it on reuse. A matching If-None-Match gets a 304 with the same Cache-Control, ETag and "}</Text>
-          <Text id="t-21" as="span">{"Vary headers. Compiled manifests vary by Accept-Encoding, and an unknown or missing dataClass still makes startup fail. Session-owned surface manifests vary by Cookie, with Accept-Encoding on compressed responses. Runtime modules, templates "}</Text>
-          <Text id="t-22" as="span">{"and public assets retain immutable caching."}</Text>
-        </Stack>
-        <Text id="t-23" as="p">{"Manifest entries stored in a shared cache by an earlier release can survive the upgrade because unchanged manifest bytes keep the same URL. Purge /_luxel/m/ entries from your CDN and other shared caches when upgrading."}</Text>
-        <Text id="t-24" as="h2" className="h2">{"Environment variables"}</Text>
+        <Text id="t-27" as="h2" className="h2">{"Provenance levels"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-25" as="th">{"Variable"}</Text>
-              <Text id="t-26" as="th">{"Meaning"}</Text>
+              <Text id="t-28" as="th">{"LUXEL_PROVENANCE_LEVEL"}</Text>
+              <Text id="t-29" as="th">{"Behavior"}</Text>
+              <Text id="t-30" as="th">{"Where it is allowed"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-27" as="td">{"LUXEL_ENV"}</Text>
-              <Text id="t-28" as="td">{"production, development or test. With production the host refuses to start with an unsafe setup"}</Text>
+              <Text id="t-31" as="td">{"strict (default)"}</Text>
+              <Text id="t-32" as="td">{"Verify the signed tree and start environment when LUXEL_ENV=production or LUXEL_PROVENANCE_KEYS is set."}</Text>
+              <Text id="t-33" as="td">{"Every environment."}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-29" as="td">{"LUXEL_VIEW_KEYS"}</Text>
-              <Text id="t-30" as="td">{"kid:base64secret[,kid:base64secret…], 32 random bytes or more each. Required to serve; never generated by luxel-host"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-31" as="td">{"LUXEL_HOSTS"}</Text>
-              <Text id="t-32" as="td">{"The host names this app answers to, separated by commas (no scheme, port or wildcard), e.g. app.example.com,www.example.com. Required in production; elsewhere checked only when set (Sprint 12)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-33" as="td">{"LUXEL_PROVENANCE_KEYS"}</Text>
-              <Text id="t-34" as="td">{"kid:‹base64url public key>[,…] (from luxel keygen). Required in production: the build must be signed by one of them"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-35" as="td">{"LUXEL_REVOCATION_POLL_MS"}</Text>
-              <Text id="t-36" as="td">{"How often a node reads the revocation list (default 5000)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-37" as="td">{"LUXEL_REVOKED_BUILDS"}</Text>
-              <Text id="t-38" as="td">{"One node without a shared list: build digests that must not start"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-39" as="td">{"LUXEL_OPEN_DELIVERY_MS"}</Text>
-              <Stack as="td">
-                <Text id="t-40" as="span">{"Under identity.mode: \"gateway-jwt\": how long a session opened for a request lives without the confirmation that its cookie was delivered (default 30000; 100 to 300000). It is also the delivery cutoff: the confirmation and the final read of "}</Text>
-                <Text id="t-41" as="span">{"the session must both answer before it, or the request gets the generic 503 (the PostgreSQL store cancels a read still waiting then). See Behind a gateway"}</Text>
-              </Stack>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-42" as="td">{"LUXEL_OPEN_CLOCK_MARGIN_MS"}</Text>
-              <Stack as="td">
-                <Text id="t-43" as="span">{"How far the clocks of the hosts and of a delegated session backend may differ (default 5000; 0 to 60000). Under identity.mode: \"gateway-jwt\" it bounds the deadlines of a session open; in every mode it is what the start-up clock check "}</Text>
-                <Text id="t-44" as="span">{"compares against (Clock margin)"}</Text>
-              </Stack>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-45" as="td">{"LUXEL_OPEN_CONFIRM_MS"}</Text>
-              <Text id="t-46" as="td">{"Under identity.mode: \"gateway-jwt\": how long the response that delivers a new session waits for the store's confirmation of that session; after it the request is refused (503, no cookie) and the session is closed (default 5000; 50 to 60000)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-47" as="td">{"PORT"}</Text>
-              <Text id="t-48" as="td">{"Listening port (default 8080)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-49" as="td">{"LUXEL_NODES"}</Text>
-              <Text id="t-50" as="td">{"How many nodes run. Above 1, production requires shared stores (Sessions)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-51" as="td">{"LUXEL_TRUST_PROXY"}</Text>
-              <Stack as="td">
-                <Text id="t-52" as="span">{"The proxies in front of the host, as addresses or CIDRs separated by commas (10.0.4.17, 10.0.4.0/24,2001:db8::/48). For a request from a listed peer the client address is the first X-Forwarded-For entry, from the right, that is not listed; "}</Text>
-                <Text id="t-53" as="span">{"any other peer is its socket address. Unset or 0: nothing is trusted. There is no trust-all value: 1, a CIDR wider than /8 (IPv4) or /16 (IPv6), entries that together cover more than a /6 (IPv4) or /14 (IPv6), an IPv4-mapped IPv6 entry or a "}</Text>
-                <Text id="t-54" as="span">{"malformed list refuses to start. See Behind a gateway"}</Text>
-              </Stack>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-55" as="td">{"LUXEL_VIEW_TOKEN_TTL_MS"}</Text>
-              <Text id="t-56" as="td">{"View token lifetime (default 15 minutes)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-57" as="td">{"LUXEL_SHUTDOWN_DELAY_MS"}</Text>
-              <Text id="t-58" as="td">{"On SIGTERM, how long /healthz answers 503 before the listener closes (default: no delay; a positive whole number of milliseconds when set); longer than your balancer needs to see the node as down"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-59" as="td">{"LUXEL_SHUTDOWN_GRACE_MS"}</Text>
-              <Text id="t-60" as="td">{"How long requests in flight may finish (default 10 s)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-61" as="td">{"LUXEL_GATEWAY_LOG"}</Text>
-              <Text id="t-62" as="td">{"0 silences the per-request log lines"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-63" as="td">{"LUXEL_ACCESS_LOG"}</Text>
-              <Text id="t-64" as="td">{"1 prints one line per request (which node served what); 0 or unset: none. Meant for cluster tests"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-65" as="td">{"LUXEL_CSS"}</Text>
-              <Text id="t-66" as="td">{"inline, link or auto: overrides css.mode of luxel.config, the mode of the per-view CSS of filled pages (measurements; see Views)."}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-67" as="td">{"LUXEL_BOOT_PRELOAD"}</Text>
-              <Text id="t-68" as="td">{"0 or 1: overrides preload of luxel.config, for pages the runtime renders (filled pages never preload at high priority)."}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-69" as="td">{"DATABASE_URL"}</Text>
-              <Text id="t-70" as="td">{"Not read by luxel-host itself; your bindings read it (for example for @luxel-framework/postgres)"}</Text>
+              <Text id="t-34" as="td">{"off"}</Text>
+              <Text id="t-35" as="td">{"Skip signature, tree and start-environment verification."}</Text>
+              <Text id="t-36" as="td">{"Development. If NODE_ENV=production or LUXEL_ENV=production, start requires LUXEL_PROVENANCE_FORCE_OFF=1."}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-71" as="p">{"Do not set LUXEL_STREAM in production: it is a measurement override, and the host refuses to start with it. Early send is configured per view with views.‹id>.stream (off by default)."}</Text>
-        <Text id="t-72" as="h2" className="h2">{"What the host refuses in production"}</Text>
-        <Text id="t-73" as="p">{"With LUXEL_ENV=production, luxel-host exits with luxel-host: not starting: ‹code> …, a start-up code that never contains a value, when:"}</Text>
+        <Text id="t-37" as="p">{"An unset level selects strict. Any other value, including an empty string, refuses start with LUXEL-S065 reason=provenance-level. The workspace level is unavailable in 0.2.0."}</Text>
+        <Stack as="p">
+          <Text id="t-38" as="span">{"The start-up line displays provenance: strict, provenance: off or provenance: off (forced). /healthz carries the same level label in provenance, and the luxel.start event carries it in provenance_level. The strict label describes the "}</Text>
+          <Text id="t-39" as="span">{"selected level. The verification triggers are listed in the table. luxel verify always applies the strict tree checks."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-40" as="span">{"Any .git entry anywhere in a deployed app tree, including a directory or a worktree pointer file, refuses start with LUXEL-S061 reason=git at every level, including off (forced). The bootstrap treats an app as deployed when "}</Text>
+          <Text id="t-41" as="span">{"NODE_ENV=production, LUXEL_ENV=production or LUXEL_PROVENANCE_KEYS is set. With all three triggers absent, a development checkout can start."}</Text>
+        </Stack>
+        <Text id="t-42" as="h2" className="h2">{"Run"}</Text>
+        <Stack as="p">
+          <Text id="t-43" as="span">{"The production provenance guarantee is supported on Linux. macOS and Windows are untested. Set LUXEL_ENV=production, LUXEL_HOSTS to the public hostnames, LUXEL_PROVENANCE_KEYS to the public key from luxel keygen and LUXEL_VIEW_KEYS to the "}</Text>
+          <Text id="t-44" as="span">{"view keys from your secret store. Use the same view keys on every node. The host refuses the signing key."}</Text>
+        </Stack>
+        <Text id="t-45" as="p">{"From the release directory, start Node directly."}</Text>
+        <Text id="t-46" as="p" className="code">{"node --disable-sigusr1 node_modules/@luxel-framework/gateway/dist/src/cli.js luxel.config.json"}</Text>
+        <Text id="t-47" as="p">{"Use --disable-sigusr1 on Node releases that support it. The starter's npm start is a convenience launcher. Use the direct command in production and npm run dev for local development."}</Text>
+        <Stack as="p">
+          <Text id="t-48" as="span">{"Keep the real release directory, every entry in it, its ancestors and the service's HOME unwritable by the service process. Luxel tests writability with access(W_OK), which accounts for ACLs. A root process needs a read-only filesystem for "}</Text>
+          <Text id="t-49" as="span">{"checked paths. A typical deployment uses root-owned directories and files, a non-root service account and HOME=/nonexistent. Keep mutable state outside the release and its module resolution paths."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-50" as="span">{"For a container, place the signed tree at /opt/luxel with no package or install above it. Set WORKDIR /opt/luxel, USER 65534:65534, and ENV LUXEL_ENV=production HOME=/nonexistent in the image. Set the container's root filesystem read-only "}</Text>
+          <Text id="t-51" as="span">{"and supply service secrets at launch."}</Text>
+        </Stack>
+        <Text id="t-52" as="p" className="code">{"CMD [\"node\", \"--disable-sigusr1\", \"node_modules/@luxel-framework/gateway/dist/src/cli.js\", \"luxel.config.json\"]"}</Text>
+        <Text id="t-53" as="p">{"For systemd, deploy root-owned releases below /srv/luxel/releases and point current at the active release. Keep the service's environment file outside the release."}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-54" as="span">{"[Service]\nUser=luxel\nGroup=luxel\nWorkingDirectory=/srv/luxel/current\nEnvironment=LUXEL_ENV=production HOME=/nonexistent\nEnvironmentFile=/etc/luxel/host.env\n"}</Text>
+          <Text id="t-55" as="span">{"ExecStart=/usr/bin/node --disable-sigusr1 /srv/luxel/current/node_modules/@luxel-framework/gateway/dist/src/cli.js luxel.config.json\nProtectSystem=strict"}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-56" as="span">{"The trusted base includes the host bootstrap, Node and the OS, the verification key, and the operator's environment and command line. The bootstrap checks the environment and signed tree before it imports the gateway. Known preload and "}</Text>
+          <Text id="t-57" as="span">{"resolution settings trigger a refusal to serve. Preloads can run earlier and can hide themselves. Deploy-time verification checks the release at that point in time. Read-only deployment is required to keep that check valid afterwards."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-58" as="span">{"Signed app code runs with the service account's privileges. The check covers files in the release tree. It does not restrict files reached by explicit paths outside it, native addons' system libraries, or the binaries and environments of "}</Text>
+          <Text id="t-59" as="span">{"child processes. A process with the service user's tracing privileges or root with remount privileges can alter a running process. Node's single-executable applications and the OS, including its OpenSSL configuration, are outside the "}</Text>
+          <Text id="t-60" as="span">{"guarantee."}</Text>
+        </Stack>
+        <Text id="t-61" as="p">{"Put TLS in front because the session cookie is __Host-…; Secure. HTTP/2 is recommended. luxel-host answers only the host names in LUXEL_HOSTS in production. Other Host values get"}</Text>
+        <Stack as="ol" className="list">
+          <Text id="t-62" as="li">{"/healthz accepts any Host so a balancer can probe a node by its IP."}</Text>
+        </Stack>
+        <Text id="t-63" as="h2" className="h2">{"Request-body limits"}</Text>
+        <Stack as="p">
+          <Text id="t-64" as="span">{"luxel-host refuses an event body above the host's event-body limit (maxEventBytes in the gateway, fixed at 16 KiB in luxel-host). An oversized upload is not always drained or closed cleanly by the host, so a reverse proxy in front of it can "}</Text>
+          <Text id="t-65" as="span">{"report 502 for that request."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-66" as="span">{"Set the reverse proxy's request-body limit at or below the host's event-body limit (maxEventBytes, 16 KiB). The proxy then cuts first: it refuses an oversized body itself with a clean 413, before the host reads it. Never set the proxy limit "}</Text>
+          <Text id="t-67" as="span">{"above the host limit. Apply the same proxy limit to every route of the app: routes other than events (logout, auxiliary routes) do not refuse an oversized declared body early. luxel-host's limit is fixed at 16 KiB in this release: per-route "}</Text>
+          <Text id="t-68" as="span">{"configuration of the host limit is planned for a later 0.2.x release; until then, never set the proxy above 16 KiB."}</Text>
+        </Stack>
+        <Text id="t-69" as="p">{"In Caddy, inside the site block (Caddy's KB is 1000 bytes, so 16 KB is 16 000 bytes, below the host's 16 384):"}</Text>
+        <Text id="t-70" as="p" className="code">{"app.example.com {\n    request_body {\n        max_size 16KB\n    }\n    reverse_proxy 127.0.0.1:8080\n}"}</Text>
+        <Text id="t-71" as="p">{"In nginx, in the server block (16k is 16 384 bytes, equal to the host limit):"}</Text>
+        <Text id="t-72" as="p" className="code">{"client_max_body_size 16k;"}</Text>
+        <Stack as="p">
+          <Text id="t-73" as="span">{"Measured on 0.2.0-beta.2 behind Caddy without a proxy body limit: 12 of 60 oversized uploads (2 MB and 8 MB) got a 502. Measured on the 0.2.0 release branch behind Caddy with a 16 KB proxy limit (2026-12-07): 160 oversized requests (bodies "}</Text>
+          <Text id="t-74" as="span">{"of 20 KiB, 60 KiB, 2 MB and 8 MB, to /_luxel/event and /_luxel/logout, with Content-Length and chunked) got 157 × 413 from the proxy and 3 early answers from the host (2 × 401, 1 × 429); 0 of 160 got a 502. nginx with client_max_body_size "}</Text>
+          <Text id="t-75" as="span">{"is NOT MEASURED. A clean host-side 413 is planned for a later 0.2.x release. See the known limitations."}</Text>
+        </Stack>
+        <Text id="t-76" as="h2" className="h2">{"Read-route rate limits"}</Text>
+        <Stack as="p">
+          <Text id="t-77" as="span">{"The framework limits anonymous page loads and view state reads per client address: each address gets a burst of 30, then 10 per second (the a: key of rateLimiter, or loadRateLimiter when you set one). Signed-in page loads and state reads "}</Text>
+          <Text id="t-78" as="span">{"are limited per session. In gateway-jwt mode, the identity gate also charges a per-address budget before checking the token, including for signed-in requests. Above the limit the host answers 429. Set LUXEL_TRUST_PROXY so the host sees the "}</Text>
+          <Text id="t-79" as="span">{"client's address. Address-based limits use one bucket per IPv4 address and one per native IPv6 /64. IPv4-mapped, IPv4-compatible, SIIT, Teredo, and 6to4 addresses use their embedded IPv4 address. NAT64 uses the embedded IPv4 address for "}</Text>
+          <Text id="t-80" as="span">{"64:ff9b::/96 and 64:ff9b:1::/96. Other addresses within the local-use 64:ff9b:1::/48 prefix use IPv6 /64 buckets. Network-specific NAT64 prefixes such as 2001:db8:64::/96 also use IPv6 /64 buckets."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-81" as="span">{"A trusted proxy must overwrite or strip both client-supplied X-Forwarded-For and Forwarded headers. The host reads Forwarded only when X-Forwarded-For is absent. A proxy that writes only Forwarded and passes through the client's "}</Text>
+          <Text id="t-82" as="span">{"X-Forwarded-For lets the client choose its address. The host reads the selected header from right to left, skips listed hops, and uses the first unlisted address. It accepts bare IPs, IPv4 with a port, and bracketed IPv6 with or without a "}</Text>
+          <Text id="t-83" as="span">{"port, including quoted for= values in Forwarded. A malformed entry stops the walk and spends from a separate unparseable bucket for the last trusted hop. An absent or blank selected header uses the socket peer. For an unlisted peer the host "}</Text>
+          <Text id="t-84" as="span">{"always uses the socket address. See Behind a gateway for proxy setup."}</Text>
+        </Stack>
+        <Text id="t-85" as="p">{"The framework does not limit:"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-74" as="li">{"LUXEL_VIEW_KEYS is missing, or a key is malformed or shorter than 32 bytes;"}</Text>
-          <Stack as="li">
-            <Text id="t-75" as="span">{"LUXEL_PROVENANCE_KEYS is missing, the build is not signed by one of them, or any build file or served byte differs from the signed provenance (changed, missing or added; a static page that fills differently; the bindings or one of the app's "}</Text>
-            <Text id="t-76" as="span">{"own server modules, Sprint 11 RT-8; a file of an installed production dependency, Sprint 12); or the build is revoked;"}</Text>
-          </Stack>
-          <Text id="t-77" as="li">{"LUXEL_HOSTS is missing (Sprint 12);"}</Text>
-          <Text id="t-78" as="li">{"LUXEL_NODES is above 1 and the session store or rate limiter is not shared, or, with a static view, the replay guard or sign-in rate limiter is not shared, or the revocation list is not shared;"}</Text>
-          <Text id="t-79" as="li">{"the configuration is invalid (unknown field, bad JSON, a bad value of an LUXEL_* setting);"}</Text>
-          <Text id="t-80" as="li">{"LUXEL_STREAM or LUXEL_SERVER_TIMING is set (both are measurement switches)."}</Text>
+          <Text id="t-86" as="li">{"compiled manifests (/_luxel/m/…) and other build files, which are public and cacheable;"}</Text>
+          <Text id="t-87" as="li">{"requests that end in 404;"}</Text>
+          <Text id="t-88" as="li">{"/healthz;"}</Text>
+          <Text id="t-89" as="li">{"the favicon."}</Text>
         </Stack>
-        <Stack as="p">
-          <Text id="t-81" as="span">{"In every environment, with identity.mode: \"gateway-jwt\", it also refuses the combinations stage S1-A does not support, each with a stable code: streamed pages (LUXEL-M001, stage S1-B) and a delegated or third-party session store "}</Text>
-          <Text id="t-82" as="span">{"(LUXEL-M002, stage S1-C). See the support matrix."}</Text>
-        </Stack>
-        <Text id="t-83" as="h2" className="h2">{"When something is compromised"}</Text>
-        <Text id="t-84" as="p">{"Rotate view keys, end sessions, revoke a build (npx luxel revoke ‹digest>: every node of that build stops serving within seconds) or rotate the signing key: docs/security/incident-response.md."}</Text>
-        <Text id="t-85" as="h2" className="h2">{"Health and shutdown"}</Text>
-        <Stack as="ul" className="list">
-          <Stack as="li">
-            <Text id="t-86" as="span">{"GET /healthz answers a word and a status, no data; 503 while draining (draining), and, with a session store that offers a reference clock, 503 until the clock check proved the skew within the clock margin (clock-skew beyond it, "}</Text>
-            <Text id="t-87" as="span">{"clock-unmeasured not yet decided; below)."}</Text>
-          </Stack>
-          <Text id="t-88" as="li">{"On SIGTERM or SIGINT the node turns /healthz to 503 and answers with Connection: close for LUXEL_SHUTDOWN_DELAY_MS, then stops accepting connections and lets requests in flight finish."}</Text>
-          <Text id="t-89" as="li">{"Restart one node at a time."}</Text>
-        </Stack>
-        <Text id="t-90" as="h2" className="h2">{"Clock margin"}</Text>
-        <Stack as="p">
-          <Text id="t-91" as="span">{"The hosts of a deployment and, with a delegated session store, its backend must keep their clocks within the clock margin (LUXEL_OPEN_CLOCK_MARGIN_MS, 5 s by default): under identity.mode: \"gateway-jwt\" the deadline of a session open is "}</Text>
-          <Text id="t-92" as="span">{"chosen by the host that opens it and judged by whoever reads it (the PostgreSQL store with the reading host's clock, a delegated backend with its own). Run NTP (or your platform's time sync) on every host and on the backend."}</Text>
-        </Stack>
-        <Stack as="p">
-          <Text id="t-93" as="span">{"At start, when the session store offers a reference clock (SessionStore.now(): the PostgreSQL store reads the database's clock; a delegated store, its backend's when the delegate has now), the host compares its own clock with it. The "}</Text>
-          <Text id="t-94" as="span">{"reference was read at some moment of the call, so each call places the skew (the reference minus the host) in an interval as wide as its round trip, measured on the monotonic clock; if the host's wall clock steps during a call, the interval "}</Text>
-          <Text id="t-95" as="span">{"widens to cover both readings. Nothing is rounded before it is compared. Up to three calls are made in a round, each judged on its own (never combined: the host's clock may step between two calls). The start waits up to 3 s for the first "}</Text>
-          <Text id="t-96" as="span">{"round; the host then serves either way."}</Text>
-        </Stack>
+        <Text id="t-90" as="p">{"Measured on 0.2.0-beta.2 (the starter template on luxel-host, one client address, 150 rapid anonymous requests to each route):"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-97" as="th">{"Result"}</Text>
-              <Text id="t-98" as="th">{"Log line"}</Text>
-              <Text id="t-99" as="th">{"/healthz"}</Text>
+              <Text id="t-91" as="th">{"Route"}</Text>
+              <Text id="t-92" as="th">{"Result"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-100" as="td">{"The whole interval is within the margin"}</Text>
-              <Text id="t-101" as="td">{"none (luxel.clock.measured, info, after an unmeasured round)"}</Text>
-              <Text id="t-102" as="td">{"200 ok; the check is done"}</Text>
+              <Text id="t-93" as="td">{"GET /"}</Text>
+              <Text id="t-94" as="td">{"39 × 302, then 429"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-103" as="td">{"The whole interval is beyond the margin"}</Text>
-              <Text id="t-104" as="td">{"luxel.clock.skew (warn), code LUXEL-C001, with skewMs (the middle of the interval), skewLowMs, skewHighMs, marginMs, roundTripMs"}</Text>
-              <Text id="t-105" as="td">{"503 clock-skew for as long as the host runs, so a balancer keeps it out. Synchronize the clocks and restart it"}</Text>
+              <Text id="t-95" as="td">{"GET /sign-in"}</Text>
+              <Text id="t-96" as="td">{"38 × 200, then 429"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-106" as="td">{"Not decided: the reference clock fails, does not answer within 3 s, answers no time, or the interval straddles the margin (a round trip too long for it, a clock step)"}</Text>
-              <Text id="t-107" as="td">{"luxel.clock.unmeasured (warn), code LUXEL-C002, with attempt and retryMs"}</Text>
-              <Text id="t-108" as="td">{"503 clock-unmeasured: an unmeasured skew is not taken for one within the margin. Retried after 1, 2, 5, 10 and then every 30 s until it decides; a call that answers after its 3 s is still judged, and no new call is made while it hangs"}</Text>
+              <Text id="t-97" as="td">{"GET /_luxel/view/‹id>"}</Text>
+              <Text id="t-98" as="td">{"38 × 200, then 429"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-99" as="td">{"GET /_luxel/m/… (compiled manifest)"}</Text>
+              <Text id="t-100" as="td">{"150 × 200, not limited"}</Text>
             </Stack>
           </Stack>
         </Stack>
         <Stack as="p">
-          <Text id="t-109" as="span">{"The memory store has no reference clock (it is the host's own) and is not checked. Once decided, the check is not repeated: a clock that drifts later is not seen. The round trip to the reference must be well under the margin for the check "}</Text>
-          <Text id="t-110" as="span">{"to decide; with LUXEL_OPEN_CLOCK_MARGIN_MS=0 it can decide only a skew of exactly zero. With PostgreSQL, the database's clock is a common reference, not the clock that judges: two hosts each within the margin of it may differ from each "}</Text>
-          <Text id="t-111" as="span">{"other by up to twice the margin. The PostgreSQL store's sweep of sessions never read after their confirmation (purgeExpired, unusedMs) allows for that: a session opened under gateway-jwt keeps its unused mark twice the opening host's margin "}</Text>
-          <Text id="t-112" as="span">{"longer, so a host up to twice the margin ahead never sweeps a session another host is still delivering. Since 0.2.0-beta.1 the same holds before the confirmation (ADR-065 §25): a provisional session not yet confirmed is swept only once the "}</Text>
-          <Text id="t-113" as="span">{"sweeping host's clock has passed its delivery deadline plus twice the opening host's margin (pending_purge_at), while the opening host still confirms it only before the deadline itself by its own clock. So a host up to twice the margin "}</Text>
-          <Text id="t-114" as="span">{"ahead never sweeps a sign-in its opener can still confirm. Give every host the same margin, and run the scheduled purgeExpired() on a host whose clock is within it (a host never checked can be ahead by more, and then sweep early: the "}</Text>
-          <Text id="t-115" as="span">{"sign-in fails closed). During a rolling upgrade from 0.2.0-alpha.1, an alpha.1 sweeper can still delete a provisional row at the opener's delivery cutoff, including a row written by beta.1. Run purgeExpired() only on hosts running beta.1 or "}</Text>
-          <Text id="t-116" as="span">{"later for the B4 guarantee. See Upgrading to 0.2.0-beta.1."}</Text>
+          <Text id="t-101" as="span">{"Also set a per-client-address limit in the reverse proxy for page fills and view state reads. It stops floods before they reach the host and covers the routes the framework does not limit. If another trusted proxy is in front, configure "}</Text>
+          <Text id="t-102" as="span">{"nginx to recover the client address from that proxy before applying the limit."}</Text>
         </Stack>
-        <Text id="t-117" as="h2" className="h2">{"Known limitations"}</Text>
-        <Text id="t-118" as="p">{"These limitations apply to 0.2.0-beta.2. Follow-ups are planned for later 0.2.0 betas."}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-119" as="li">{"App or adapter refusals can expose another request's short custom session ID. Use fixed refusal messages that omit request data and identifiers (refusal codes are planned for a later 0.2.0 beta)."}</Text>
-          <Stack as="li">
-            <Text id="t-120" as="span">{"With gateway identity and PostgreSQL, if a database driver drops a queued ROLLBACK on timeout and the pool ignores release(error), a connection that held an uncommitted unseal could be reused. Use node-postgres with its default pool, which "}</Text>
-            <Text id="t-121" as="span">{"destroys a connection released with an error."}</Text>
+        <Text id="t-103" as="p">{"In nginx, declare the zone in the http block and add the locations to your existing TLS server. The rate and burst below are example settings."}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-104" as="span">{"limit_req_zone $binary_remote_addr zone=luxel_reads:10m rate=10r/s;\n\nserver {\n    limit_req_status 429;\n    client_max_body_size 16k;\n    proxy_set_header Host $http_host;\n    proxy_set_header X-Forwarded-For $remote_addr;\n"}</Text>
+          <Text id="t-105" as="span">{"    proxy_set_header Forwarded \"\";\n\n    location / {\n        limit_req zone=luxel_reads burst=20 nodelay;\n        proxy_pass http://127.0.0.1:8080;\n    }\n\n    location ^~ /_luxel/view/ {\n        limit_req zone=luxel_reads burst=20 nodelay;\n"}</Text>
+          <Text id="t-106" as="span">{"        proxy_pass http://127.0.0.1:8080;\n    }\n\n    location /_luxel/ {\n        proxy_pass http://127.0.0.1:8080;\n    }\n}"}</Text>
+        </Stack>
+        <Text id="t-107" as="p">{"Measured on 0.2.0-beta.2 behind nginx with limit_req at 10r/s and a burst of 20 (one address, rapid requests): 29 requests passed, then 429."}</Text>
+        <Text id="t-108" as="p">{"Caddy's standard distribution has no rate limiter. Use a third-party module to apply this limit."}</Text>
+        <Text id="t-109" as="h2" className="h2">{"Caching"}</Text>
+        <Stack as="p">
+          <Text id="t-110" as="span">{"Every manifest at /_luxel/m/‹viewId>.‹hash>.json uses Cache-Control: private, no-cache and an ETag. Browsers may store a private copy and must revalidate it on reuse. A matching If-None-Match gets a 304 with the same Cache-Control, ETag and "}</Text>
+          <Text id="t-111" as="span">{"Vary headers. Compiled manifests vary by Accept-Encoding, and an unknown or missing dataClass still makes startup fail. Session-owned surface manifests vary by Cookie, with Accept-Encoding on compressed responses. Runtime modules, templates "}</Text>
+          <Text id="t-112" as="span">{"and public assets retain immutable caching."}</Text>
+        </Stack>
+        <Text id="t-113" as="p">{"Manifest entries stored in a shared cache by an earlier release can survive the upgrade because unchanged manifest bytes keep the same URL. Purge /_luxel/m/ entries from your CDN and other shared caches when upgrading."}</Text>
+        <Text id="t-114" as="h2" className="h2">{"Environment variables"}</Text>
+        <Stack as="table" className="table">
+          <Stack as="thead">
+            <Stack as="tr">
+              <Text id="t-115" as="th">{"Variable"}</Text>
+              <Text id="t-116" as="th">{"Meaning"}</Text>
+            </Stack>
           </Stack>
-          <Text id="t-122" as="li">{"The exposure check (LUXEL-E027, luxel check) does not cover every encoding or a value split across a file. Keep server-only names and secrets out of stylesheets, templates and asset names, and review public output."}</Text>
-          <Stack as="li">
-            <Text id="t-123" as="span">{"Until host-enforced policies land (planned for a later 0.2.0 beta), per-event authorization, idempotency and parameter-key validation depend on the app's bindings when the bindings are hand-written; adapters built by the framework enforce "}</Text>
-            <Text id="t-124" as="span">{"them."}</Text>
+          <Stack as="tbody">
+            <Stack as="tr">
+              <Text id="t-117" as="td">{"LUXEL_ENV"}</Text>
+              <Text id="t-118" as="td">{"production, development or test. With production the host refuses to start with an unsafe setup"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-119" as="td">{"LUXEL_VIEW_KEYS"}</Text>
+              <Text id="t-120" as="td">{"kid:base64secret[,kid:base64secret…], 32 random bytes or more each. Required to serve; never generated by luxel-host"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-121" as="td">{"LUXEL_HOSTS"}</Text>
+              <Text id="t-122" as="td">{"The host names this app answers to, separated by commas (no scheme, port or wildcard), e.g. app.example.com,www.example.com. Required in production; elsewhere checked only when set (Sprint 12)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-123" as="td">{"LUXEL_PROVENANCE_KEYS"}</Text>
+              <Text id="t-124" as="td">{"kid:‹base64url public key>[,…] (from luxel keygen). Required with LUXEL_ENV=production at level strict. The build must be signed by one of them"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-125" as="td">{"LUXEL_PROVENANCE_LEVEL"}</Text>
+              <Text id="t-126" as="td">{"strict (default) or off. See Provenance levels"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-127" as="td">{"LUXEL_PROVENANCE_FORCE_OFF"}</Text>
+              <Text id="t-128" as="td">{"1 permits level off when NODE_ENV=production or LUXEL_ENV=production and labels it off (forced)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-129" as="td">{"LUXEL_REVOCATION_POLL_MS"}</Text>
+              <Text id="t-130" as="td">{"How often a node reads the revocation list (default 5000)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-131" as="td">{"LUXEL_REVOKED_BUILDS"}</Text>
+              <Text id="t-132" as="td">{"One node without a shared list: build digests that must not start"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-133" as="td">{"LUXEL_OPEN_DELIVERY_MS"}</Text>
+              <Stack as="td">
+                <Text id="t-134" as="span">{"Under identity.mode: \"gateway-jwt\": how long a session opened for a request lives without the confirmation that its cookie was delivered (default 30000; 100 to 300000). It is also the delivery cutoff: the confirmation and the final read of "}</Text>
+                <Text id="t-135" as="span">{"the session must both answer before it, or the request gets the generic 503 (the PostgreSQL store cancels a read still waiting then). See Behind a gateway"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-136" as="td">{"LUXEL_OPEN_CLOCK_MARGIN_MS"}</Text>
+              <Stack as="td">
+                <Text id="t-137" as="span">{"How far the clocks of the hosts and of a delegated session backend may differ (default 5000; 0 to 60000). Under identity.mode: \"gateway-jwt\" it bounds the deadlines of a session open; in every mode it is what the start-up clock check "}</Text>
+                <Text id="t-138" as="span">{"compares against (Clock margin)"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-139" as="td">{"LUXEL_OPEN_CONFIRM_MS"}</Text>
+              <Text id="t-140" as="td">{"Under identity.mode: \"gateway-jwt\": how long the response that delivers a new session waits for the store's confirmation of that session; after it the request is refused (503, no cookie) and the session is closed (default 5000; 50 to 60000)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-141" as="td">{"PORT"}</Text>
+              <Text id="t-142" as="td">{"Listening port (default 8080)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-143" as="td">{"LUXEL_NODES"}</Text>
+              <Text id="t-144" as="td">{"How many nodes run. Above 1, production requires shared stores (Sessions)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-145" as="td">{"LUXEL_TRUST_PROXY"}</Text>
+              <Stack as="td">
+                <Text id="t-146" as="span">{"The proxies in front of the host, as comma-separated addresses or CIDRs (10.0.4.17, 10.0.4.0/24,2001:db8::/48). IPv4-mapped addresses count as IPv4, and mapped CIDRs /104 through /128 count as IPv4 /8 through /32. The host refuses entries "}</Text>
+                <Text id="t-147" as="span">{"with IPv6 zone identifiers at start-up and treats hops with a zone identifier as untrusted. Unset or 0 trusts nothing. The host refuses 1, malformed lists, CIDRs wider than /8 (IPv4) or /16 (IPv6), native IPv6 CIDRs covering the IPv4-mapped "}</Text>
+                <Text id="t-148" as="span">{"range, and lists whose union exceeds a /6 (IPv4) or /14 (IPv6). See Read-route rate limits for header selection."}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-149" as="td">{"LUXEL_VIEW_TOKEN_TTL_MS"}</Text>
+              <Text id="t-150" as="td">{"View token lifetime (default 15 minutes)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-151" as="td">{"LUXEL_SHUTDOWN_DELAY_MS"}</Text>
+              <Text id="t-152" as="td">{"On SIGTERM, how long /healthz answers 503 before the listener closes (default: no delay; a positive whole number of milliseconds when set); longer than your balancer needs to see the node as down"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-153" as="td">{"LUXEL_SHUTDOWN_GRACE_MS"}</Text>
+              <Text id="t-154" as="td">{"How long requests in flight may finish (default 10 s)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-155" as="td">{"LUXEL_GATEWAY_LOG"}</Text>
+              <Text id="t-156" as="td">{"0 silences the per-request log lines"}</Text>
+            </Stack>
           </Stack>
         </Stack>
-        <Stack as="ul" className="list">
-          <Text id="t-125" as="li">{"Read routes (page fills, view state reads) are not rate limited by the framework. Put a per-address rate limit on them in the reverse proxy (planned for a later 0.2.0 beta)."}</Text>
-          <Stack as="li">
-            <Text id="t-126" as="span">{"Events keep the 16 KiB body limit, but other POST routes do not refuse an oversized declared body early, and an oversized upload is not drained or closed in a proxy-friendly way in every case. Set a request-body limit (for example 64 KiB) "}</Text>
-            <Text id="t-127" as="span">{"in the reverse proxy. A full fix is planned for a later 0.2.0 beta."}</Text>
-          </Stack>
-          <Text id="t-128" as="li">{"A few valid conditional requests for surface manifests are answered in full instead of 304 (performance only)."}</Text>
-        </Stack>
-        <Text id="t-129" as="p">{"See the release notes."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="guide-production-2" className="nav-link">{"Next: Production (part 2)"}</Link>
         </Stack>

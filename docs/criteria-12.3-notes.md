@@ -254,3 +254,94 @@ Phase 0 inventory says exactly which, and anything not done is explained there.
   A7 did not fit and was not started. The branches `claude/d8-init-doctor` and `claude/d8-deploy-doctor` are
   kept unchanged. Moved to `0.2.0-beta.2`. Deployment stays by hand with `docs/guide/production.md`, and both
   halves of the row are open.
+
+## Note 9 — 2026-12-07 — deferrals for 0.2.0 stable (owner decision)
+
+- **Decision (owner, 2026-12-07, 09:35Z).** For the first clean `0.2.0` stable release, the owner moves the rows
+  below after `0.2.0` stable. This applies the frozen file's section "If it does not fit the deadline"
+  (`docs/criteria-12.3.md:182-185`): "No criterion is lowered. Phases or rows are moved after v0.1 instead, with
+  the reason, and the inventory keeps them as open". "v0.1" is read as `0.2.0` stable (`CHANGELOG.md`,
+  `docs/claims.md`). The same rule applies as in notes 2, 3, 5, 6, 7 and 8: no row is lowered, and each row keeps
+  its text, criterion and target. A moved row is reported as "open, moved by the owner on 2026-12-07 (note 9)",
+  never as done or as not applicable. It stays open in `docs/sprints/12.3-falencias.md` with this note as its
+  reason.
+- **The phase closes move with their rows:**
+  - the Phase 2 close (the website rebuilt with Luxel alone, 0 export patches, axe 0, markup fuzzing);
+  - the Phase 3 close (the isolated measurement window);
+  - the Phase 4 close (doctor, deploy, generator and agent tools);
+  - the Phase 0 baselines used only by these rows (P5, P8, P10, P12 and the note-4 baselines).
+- **Target:** after `0.2.0` stable. No version is set: the version is **to be set by the owner** for every row
+  below. For the note-4 rows, the owner's order of work of 2026-12-03 (`ROADMAP.md`, "Order of work after the beta
+  for these items") still applies: P17 and O10 are measured first, then P12 with C17 and P8, then C1, then P5,
+  then the rest of O10.
+
+### Rows moved after 0.2.0 stable
+
+| Row | Reason (it does not fit the stable date) | Mitigation until it is done |
+|---|---|---|
+| C4 compiled `<head>` | not built; part of the Phase 2 website rebuild | none in the framework; an app writes its head outside Luxel's output |
+| C6 `<ExternalLink>` | not built; needs its own security tests | `<Link>` reaches only the app's own views (`docs/adr/ADR-058-links.md`), so the compiler emits no unchecked external URL |
+| C7 `<Image>` / `<Video>` | not built | none; media added outside Luxel is outside its checks |
+| C8 `<Prose>` | not built; needs markup fuzzing | the data grammar stays unchanged; text-zone limits in `docs/sprints/12.3-falencias.md` (C8) |
+| C10 dialogs, menus, popovers | partial, moved whole. Shipped: opt-in CSS View Transitions (`CHANGELOG.md`, `0.2.0-beta.1` and `0.2.0-beta.2`), kept as evidence of that part. `<Dialog>`, `<Menu>` and `<Popover>` are not built; axe and keyboard E2E not run | none for the components |
+| C11 compile-time UI extensions | not built; builds on the authoring API, whose ADR is a draft | client components are a design limit (row C11); `README.md` "Who it is not for" |
+| C16 updatable row choices | not built | zone-level selects take new options |
+| C21 failure marker after the first byte | not built | early send is off by default and a view opts in (`docs/adr/ADR-041-early-send-opt-in.md`) |
+| P2 progressive enhancement + Early Hints | not built; needs security tests for submissions made before mount, and a measurement window | the first paint does not depend on the runtime |
+| P3 compact read token | not built; needs a measurement window | none; the figure stays published as refuted |
+| P4 HPACK-indexable values, **with O7** (the write event id) | not built; needs a measurement window | none; the figures stay published as refuted |
+| P5 pending state, anticipated answers, diagnostic, earlier intent | partial, moved whole. Shipped: (b) the opt-in View Transitions, kept as evidence of that part. (a) is not built ("No pending feedback is compiled", `CHANGELOG.md`); (c) to (e) are not built; the baseline is NOT MEASURED | server authority is a design limit (row P5) |
+| P6 login LCP | not built; needs a measurement window | none; the figure stays published |
+| P7 one definition of "interactive" | depends on P2 | none; the published tie stands |
+| P8 cold-paint parity, cold part and second-page part | needs a measurement window; the second-page part depends on P12 | none; the published refutations stand |
+| P11 stream recommendation | depends on C21 | early send is opt-in (`docs/adr/ADR-041-early-send-opt-in.md`) |
+| P12 navigation by cached template + values (note 4 A) | not built; needs fuzzing at scale in three engines | none; each navigation is a full server-filled page |
+| C17 rows in dynamic surfaces | moves with P12 (note 4 A) | none |
+| P13 dev reload and build time | NOT MEASURED; not worked on | none |
+| P15 one-slot read queue | not built | none |
+| P16 idle poll bytes | depends on C1 | `docs/guide/polling.md` |
+| C1 push by signal (ADR-060, note 4 C) | not built; ADR-060 is accepted in direction only | polling stays the mechanism (`docs/guide/polling.md`) |
+| P17 behaviour under concurrent load (note 4 E) | partial, moved whole. Shipped: the text correction (d) (`README.md`), kept as evidence of that part. The load test with polling and with push has not been run | (d): no text presents the CPU-per-view figure as covering concurrency |
+| O10 the framework's own database work (note 4 D) | not inventoried or reduced | none; no claim is made about it |
+| D8 `luxel deploy init` / `luxel doctor` | not merged after the review rounds of notes 5, 6 and 8 (a secret could reach the commands' output). This replaces the "no target release" wording of `ROADMAP.md` with "after 0.2.0 stable". **Both halves move**, including "an outsider deploys the demo from the commands' output alone" | deployment by hand with `docs/guide/production.md` |
+| D10 `create-luxel --postgres` | not built | shared stores in `docs/guide/production.md` |
+| D11 CRUD generator | rule 6: starts only after Phase 1 closes with its ADR | screen files; `docs/guide/screens.md` |
+| D12 agent tools | rule 6, as D11. The comparison half was already deferred (`docs/criteria-12.3.md`, "Deferred after v0.1") | `docs/guide/tooling.md` |
+| D14 rename dry run | not built | the rename script's `--keep` |
+| O5 lab at the default limits | not done | none. The lab and the authorization matrix keep running at a looser load limit than the default |
+| C23 per-view limit for static views | not built | **Condition:** the production or sessions guide warns that loosening `publicRateLimiter` also loosens sign-in throttling. That limiter is shared by static views' events and sign-in (`docs/guide/sessions.md`). The deferral is complete only once that warning is in the guide |
+
+### The external review and the exit study move after 0.2.0 stable
+
+- **External security review: S1 (the review) and S4.** NOT DONE: no review of the framework and VSA 0.9 has
+  been commissioned or reported. The review pack is ready (`docs/security/review-pack/`).
+  - It moves after `0.2.0` stable, open. S4 ("As S1") moves with it.
+  - S1's other half, "0 high or critical internal findings open", **stays for stable**. It is met only through
+    the internal red team #2 (S5: at least 4 hours, 0 high or critical findings open at the close).
+  - **What users lose:** no independent party has checked Luxel's security claims or the specification.
+  - **Mitigation:** the internal red team #2 with 0 open high or critical findings. README and `docs/claims.md`
+    keep saying "no external security review". The threat model and the security guide
+    (`docs/security/threat-model.md`, `docs/guide/security.md`) state what Luxel does and does not protect.
+- **Outside-developer exit study: S3, and the ROADMAP's exit-study bullet.** NOT DONE: no person outside the
+  project has created, modified, tested and deployed a screen with Luxel.
+  - It moves after `0.2.0` stable, open, with its target (at least one participant; three to five as the goal)
+    and its protocol (`docs/dx-external/`).
+  - **The exit gate's second bullet is not met by `0.2.0` stable and is not claimed.** H-DX-EXTERNAL stays
+    "not claimed".
+  - **What users lose:** no evidence that someone new to Luxel can use it from the documentation alone.
+  - **Mitigation:** the documentation (`docs/guide/getting-started.md`, `docs/guide/production.md`) and the
+    published study protocol.
+
+### S2: automated screen-reader pass for stable; a session with people moves
+
+- For `0.2.0` stable, S2's "session report" is the report of an **automated** screen-reader pass. It is reported as
+  automated, never as a session with people.
+- The **screen-reader session with people** on DOM views, named in S2's improvement, is NOT DONE and moves after
+  `0.2.0` stable, open.
+- The rest of S2 stays for stable as written: axe 0 violations, keyboard E2E, the OWASP ASVS level-1 mapping
+  published as a self-assessment, and no conformance claim.
+
+- **What this note does not change:** no row's text, target or verdict. The rows deferred on 2026-12-02 and by
+  note 4 stay deferred. Every other open row stays in scope for `0.2.0` stable.
+- **Source:** the owner's decision of 2026-12-07 (09:35Z) on the draft list of deferral candidates.
+  `docs/criteria-12.3.md` is not edited.

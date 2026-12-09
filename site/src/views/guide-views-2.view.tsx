@@ -132,6 +132,67 @@ export default function GuideViews2() {
         <Text id="t-76" as="p">{"The runtime shows two texts of its own: when the server cannot be reached, and on an unexpected error. The app owns them:"}</Text>
         <Text id="t-77" as="p" className="code">{"// luxel.config.ts\nmessages: {\n  network: 'Could not reach the server. Check your connection and try again.',\n  unexpected: 'Something went wrong. Reload the page.',\n},"}</Text>
         <Text id="t-78" as="p">{"‹View messages={{ … }}> overrides them for one view."}</Text>
+        <Text id="t-79" as="h2" className="h2">{"Two tabs and one session"}</Text>
+        <Stack as="p">
+          <Text id="t-80" as="span">{"Tabs share the session's selection. If tab 1 shows Alpha and tab 2 selects Bravo, a checked write in tab 1 still carries Alpha's key. The server compares that key to the locked selection inside the event transaction. A mismatch returns HTTP "}</Text>
+          <Text id="t-81" as="span">{"409 with STALE_VIEW, recovery none, and “This page is out of date. Reload the page.” The handler never runs and neither record changes."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-82" as="span">{"Declare the subject on each session view with writes, including public views that use a session. Use subject: { kind, resolve } for a shared selection or subject: 'none' for a view whose writes have no selection dependency. Classify each "}</Text>
+          <Text id="t-83" as="span">{"write by how it chooses its target."}</Text>
+        </Stack>
+        <Stack as="table" className="table">
+          <Stack as="thead">
+            <Stack as="tr">
+              <Text id="t-84" as="th">{"Target"}</Text>
+              <Text id="t-85" as="th">{"Use"}</Text>
+            </Stack>
+          </Stack>
+          <Stack as="tbody">
+            <Stack as="tr">
+              <Text id="t-86" as="td">{"'subject'"}</Text>
+              <Text id="t-87" as="td">{"Acts on the current selection. Use ref(kind) of the declared resource kind, a keyed collection item action or row change, and a status zone with a slot in every projection built for the view."}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-88" as="td">{"'select'"}</Text>
+              <Text id="t-89" as="td">{"Sets the selection to the absolute destination named by a scoped ref(kind). The ordinary version check still applies."}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-90" as="td">{"'own'"}</Text>
+              <Text id="t-91" as="td">{"Creates a record or changes an explicit scoped row. Its target must be independent of the selection."}</Text>
+            </Stack>
+          </Stack>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-92" as="span">{"Ordinary form buttons and Enter submit without an item key. Use a keyed action or row change for a selected-record edit. Row changes use changeEvent and changeStatus. Polls are reads and can repaint the key a later action sends. Standalone "}</Text>
+          <Text id="t-93" as="span">{"sign-out uses the request session. In an event-based mixed view, classify sign-out as 'own'. A static form can receive an existing session, so a write on that path must declare subject: 'none' and target: 'own'. Static sign-in can use a "}</Text>
+          <Text id="t-94" as="span">{"read event when it only checks credentials and asks the framework to open the session."}</Text>
+        </Stack>
+        <Stack as="p" className="code">
+          <Text id="t-95" as="span">{"// detail.screen.tsx (excerpt)\nexport default s.define({\n  subject: {\n    kind: 'contact',\n    resolve: async ({ tx, session }) => lockSelectedContactKey(tx, session.userId),\n  },\n  lockScope: 'user',\n"}</Text>
+          <Text id="t-96" as="span">{"  // Include the selected record's stable key in the view's collection load.\n  load: detailLoad,\n  events: {\n    mark: s.event({ policy: allow(USER), target: 'subject', param: ref('contact') }, async (_input, ctx) => {\n"}</Text>
+          <Text id="t-97" as="span">{"      const contact = await markContact(ctx.tx, ctx.session.userId, ctx.target);\n      return ctx.update({ rec: [{ id: contact.id, name: contact.name }] });\n    }),\n  },\n  view: ({ state, events }) => (\n"}</Text>
+          <Text id="t-98" as="span">{"    ‹View title=\"Contact\" dataClass=\"internal\">\n      ‹Collection bind={state.rec} maxItems={1} label=\"Contact\">\n        {(c) => ‹Action event={events.mark} param={c.id} status=\"result\">{c.name}‹/Action>}\n      ‹/Collection>\n"}</Text>
+          <Text id="t-99" as="span">{"      ‹Status id=\"result\" />\n    ‹/View>\n  ),\n});"}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-100" as="span">{"The resolver reads the selected key, or returns null when nothing is selected. Use the supplied transaction and take a lock that selection writers share, such as SELECT … FOR UPDATE on the selection row in PostgreSQL. Hold it until commit "}</Text>
+          <Text id="t-101" as="span">{"and leave all data changes to the handler. A thrown error rolls back the event. Luxel checks authorization and object scope first, checks the target under lock before checking the version, and checks the selection again just before commit. "}</Text>
+          <Text id="t-102" as="span">{"If the selection moved, Luxel rolls the transaction back. A matching target with a stale version returns STATE_CONFLICT under the usual version rules."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-103" as="span">{"Use ctx.target and the same transaction for the mutation. Luxel guarantees the comparison and the rollback, and supplies the checked target. The application is responsible for using that key in its queries and for sharing the selection lock "}</Text>
+          <Text id="t-104" as="span">{"across all writers. A multi-record or cross-kind operation that depends on the selection needs a 'subject' event anchored to the declared subject kind, plus explicit scoped references for its other records. Hand-written gateway adapters "}</Text>
+          <Text id="t-105" as="span">{"cannot serve 'subject' writes in 0.2.0."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-106" as="span">{"An exact retry of a committed write returns its stored acknowledgement and does not run the handler again. A stored stale refusal repeats the same 409, while a rolled-back attempt is checked again. A queued intent keeps its original key. If "}</Text>
+          <Text id="t-107" as="span">{"that key has already left the collection, the runtime drops the intent locally, so there is no server refusal to display."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-108" as="span">{"DOM and Luxel Visual's experimental Canvas renderer can both have a scheduled frame between a state update and its visible paint. Canvas resolves activation against the current zone state during that interval. The server compares the key "}</Text>
+          <Text id="t-109" as="span">{"sent by the activation against the current selection."}</Text>
+        </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-views" className="nav-link">{"Previous: Views"}</Link>
         </Stack>

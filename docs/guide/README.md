@@ -10,6 +10,7 @@ of your code. It resumes the page that is already painted and sends your events 
 server is the only authority: it computes, formats and decides everything.
 
 This guide is for React and Next.js developers who have never seen Luxel.
+See [When not to use Luxel](when-not-to-use.md) if your app needs offline work or browser-side code.
 
 ## Read in this order
 
@@ -35,6 +36,7 @@ This guide is for React and Next.js developers who have never seen Luxel.
     `create-luxel`.
 14. [Migrating from React](migrating-from-react.md): a mapping table and worked examples from a
     real Next.js app, with the honest cost of the move.
+15. [Dynamic surfaces](surfaces.md) describes how to bind runtime-generated UI to a server contract.
 
 ## Preview
 
@@ -52,9 +54,12 @@ This guide is for React and Next.js developers who have never seen Luxel.
 - [Upgrading to 0.2.0-beta.1](upgrading-0.2.0-beta.1.md) from 0.2.0-alpha.1: breaking changes first, the
   PostgreSQL session sweep and rolling upgrades, start-up codes, versions on writes.
 - To upgrade from `0.2.0-beta.1`, follow [Upgrading to 0.2.0-beta.2](upgrading-0.2.0-beta.2.md).
+- [Upgrading to 0.2.0](upgrading-0.2.0.md) from `0.2.0-beta.2` (with security fixes; see the guide) or from earlier
+  releases, with the recommended reverse-proxy settings.
 
 ## Release notes
 
+- [Luxel 0.2.0](../release/notes-0.2.0.md)
 - [Luxel 0.2.0-beta.2](../release/notes-0.2.0-beta.2.md)
 - [Luxel 0.2.0-beta.1](../release/notes-0.2.0-beta.1.md)
 
@@ -70,7 +75,7 @@ This guide is for React and Next.js developers who have never seen Luxel.
 
 ## Status
 
-Luxel is a research framework. Its current release is a beta (0.2.0-beta.2), with no external
-security review. Install it from npm with `npm create luxel@beta`, or from tarballs you pack locally
+Luxel is a research framework. Its current release is 0.2.0, which ships the code of 0.2.0-beta.2,
+with no external security review. Install it from npm with `npm create luxel@0.2.0`, or from tarballs you pack locally
 from a checkout (see [Getting started](getting-started.md)). Nothing in this guide claims that Luxel is production ready,
 or WCAG or OWASP conformant.

@@ -10,7 +10,7 @@
 //   - no token closes a signed-in session (the request goes on without one, as any visitor's);
 //   - an invalid or expired token closes the session and the request is refused (401);
 //   - a token of ANOTHER subject with a session's cookie closes that session and is refused (401);
-//   - when the key set cannot be fetched, every request that carries a token is refused (503).
+//   - when the key set cannot be fetched, tokens can still verify against keys within the cache lifetime.
 // Identity headers a gateway may also send (X-User-*, X-Actor, X-Forwarded-User…) are never read: the
 // verified token is the only source of identity. When they arrive without a token they are logged by
 // family name, never with their values. No token, claim value or session id is ever logged.
@@ -18,7 +18,7 @@ import { createHash, type KeyObject } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import type { GatewaySession, RequestIdentity } from './gateway.js';
 import { checkIdentityConfig, IDENTITY_TOKEN_HEADER_NAMES } from '@luxel-framework/check';
-import { createJwksCache, createJwtVerifier, type JwksCache, type JwtAlgorithm, type JwtClaims, type JwtRefusal, type JwtVerifier, MAX_TOKEN_LENGTH } from './jwt.js';
+import { createJwksCache, createJwtVerifier, type JwksCache, type JwksState, type JwtAlgorithm, type JwtClaims, type JwtRefusal, type JwtVerifier, MAX_TOKEN_LENGTH } from './jwt.js';
 import { createSessionOpener, DEFAULT_CONFIRM_WAIT_MS, type SessionOpen } from './session-open.js';
 import { clearedSessionCookie, readSessionCookie, SessionRevokedError, type SessionPrincipal, type SessionRecord, type SessionStore, sessionSetCookie } from './session-store.js';
 import { type Logger, safeLogger } from './log.js';
@@ -53,7 +53,7 @@ export interface GatewayJwtIdentityConfig {
   tokenHeader?: IdentityTokenHeader;
   /** How long a fetched key set is used, in seconds (60–86 400). Default 600. */
   jwksCacheSeconds?: number;
-  /** The least time between two key-set fetches for an unknown `kid`, in seconds (1–3 600). Default 30. */
+  /** The minimum interval for unknown-kid refreshes of a healthy set, in seconds (1–3 600). Default 30. */
   jwksMinRefreshSeconds?: number;
   /**
    * Sprint 13.5 (owner's decisions of 2026-12-04 §1): `jwksUrl` is a Kubernetes service address inside the cluster,
@@ -217,6 +217,8 @@ export interface GatewayIdentityOptions {
   logger: Logger;
   fetch?: typeof fetch;
   now?: () => number;
+  /** Overrides key-set timing independently of token and session timestamps. */
+  jwksNow?: () => number;
   /** New sessions per subject. Default in memory: a burst of 30, then one every 2 s. */
   establishLimiter?: RateLimiter;
   /**
@@ -283,6 +285,8 @@ export interface GatewayIdentity {
   gate(req: IncomingMessage, options?: { establish?: boolean; failClosed?: boolean; beforeOpen?: () => Promise<{ ok: true } | { ok: false; retryAfterMs: number }>; onOpen?: (open: SessionOpen) => void }): Promise<IdentityOutcome>;
   /** Fetches the key set once (start-up); a failure is logged and denies requests until a fetch works. */
   warm(): Promise<void>;
+  /** Reports the current key-set state and starts any due retry in the background. */
+  jwksHealth(): JwksState;
   /**
    * S1 review round 1: the session an event is about to act with, checked again right before the
    * handler runs (after the body was read, which can take long): the request's token still verifies
@@ -312,7 +316,7 @@ export interface GatewayIdentity {
    * during a key set outage that began before its first call (nothing is asked of the store, nothing to clear).
    */
   end(req: IncomingMessage, session: GatewaySession): Promise<string>;
-  /** S1 review round 6: true while the key set is unusable now (a failed fetch, or past its age): no session ends. */
+  /** True when no set is held within its cache lifetime. No session ends while the set is unusable. */
   frozen(): boolean;
   /**
    * ADR-065 §24 (M-CRED): the one credential check, for a request the gate let through. Synchronous: it awaits
@@ -384,7 +388,7 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
   const jwks: JwksCache = createJwksCache({
     url: config.jwksUrl,
     ...(options.fetch ? { fetch: options.fetch } : {}),
-    now,
+    now: options.jwksNow ?? now,
     maxAgeMs: config.jwksCacheSeconds * 1000,
     minRefreshMs: config.jwksMinRefreshSeconds * 1000,
     onError: (reason) => log('error', 'luxel.identity.jwks', { reason }),
@@ -444,9 +448,9 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
     subject: identityKey(verified.claims.iss, verified.claims.sub),
   });
   /**
-   * M-SECRET: a token that VERIFIED is the request's credential: never sent in a dynamic body (S1l).
+   * M-SECRET: screen the verified JWT and its signature. In a compact JWT the signature is the third segment.
    */
-  const known = (token: string, _claims: JwtClaims): void => addCredential(token);
+  const known = (token: string): void => addCredential(token, token.split('.').slice(2, 3));
   /** Whether a verified token still holds (M-CRED, synchronous). */
   const stillHolds = (verified: { expiresAt: number; kid: string; alg: JwtAlgorithm; key: KeyObject }): boolean => judge({ ...verified, subject: '' }) === 'holds';
   /**
@@ -591,12 +595,16 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
     async warm() {
       if (!(await jwks.refresh())) log('error', 'luxel.identity.jwks', { reason: 'start-up-fetch' });
     },
+    jwksHealth() {
+      const state = jwks.state();
+      void jwks.available().catch(() => {});
+      return state;
+    },
     async gate(req, gateOptions = {}) {
       // The owner's boundary (set 7, item 4): a HEAD request never opens a session.
       const establish = (gateOptions.establish ?? true) && req.method !== 'HEAD';
-      // S1 review round 8: during a key set outage every request through the gate is refused with the generic 503
-      // (the owner's rule: if the key set cannot be fetched, everything is denied), with or without a token: no
-      // session is opened, used or ended. Public files, /healthz and static public views do not pass the gate.
+      // With no usable key set, every request through the gate is refused with a generic 503. Public
+      // files, /healthz and static public views do not pass the gate.
       if (!(await jwks.available())) return unavailable();
       const read = readIdentityToken(req, config.tokenHeader);
       const cookieId = readSessionCookie(req.headers.cookie);
@@ -629,7 +637,7 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
 
       const verified = read.token === null ? ({ ok: false, reason: 'malformed' } as const) : await verifier.verify(read.token);
       // S1o (ADR-065 §20): a token is the request's credential once it VERIFIED: from here on it is never logged or sent.
-      if (verified?.ok && read.token) known(read.token, verified.claims);
+      if (verified?.ok && read.token) known(read.token);
       if (!verified.ok) {
         const reason: JwtRefusal = verified.reason;
         if (reason === 'unavailable') {
@@ -794,7 +802,7 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
       // closed while the token was being verified is seen here.
       const verified = !read.present ? null : read.token === null ? ({ ok: false, reason: 'malformed' } as const) : await verifier.verify(read.token);
       // S1o (ADR-065 §20): a token is the request's credential once it VERIFIED: from here on it is never logged or sent.
-      if (verified?.ok && read.present && read.token) known(read.token, verified.claims);
+      if (verified?.ok && read.present && read.token) known(read.token);
       const record = await carried(session.id);
       if (!record) {
         log('warn', 'luxel.identity.refused', { reason: 'session-gone' });
@@ -826,7 +834,7 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
       // B3: the response gate's budget for its final read runs from this call; the store gets what is left of it.
       const budgetFrom = performance.now();
       // S1 review round 4: everything again, against the key set held now and without fetching. The key set
-      // must be usable (no failed fetch, not past its age), for every event: a visitor's or a static form's
+      // must be within its lifetime for every event: a visitor's or a static form's
       // too. The request's token, if any, must verify with the key that holds now (a retired key fails) and
       // be unexpired. The store must still hold the session for the same user, bound to that token's subject.
       // The time and the key set are asked once more after the store's answer.
@@ -847,7 +855,7 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
           const verified = read.token === null ? ({ ok: false, reason: 'malformed' } as const) : await nowVerifier.verify(read.token);
           if (verified.ok) {
             // S1o (ADR-065 §20): a token is the request's credential once it VERIFIED: from here on it is never logged or sent.
-            if (read.token) known(read.token, verified.claims);
+            if (read.token) known(read.token);
             credential = credentialOf(verified);
           } else refusal = verified.reason;
         }
@@ -879,6 +887,7 @@ export function createGatewayIdentity(options: GatewayIdentityOptions): GatewayI
   // S1 review round 5: a refusal that would end a session during an outage answers the generic 503 instead.
   return {
     warm: () => methods.warm(),
+    jwksHealth: methods.jwksHealth,
     // Views of the one credential check (M-CRED).
     frozen: () => judge(null) === 'unavailable',
     credential: (req) => {

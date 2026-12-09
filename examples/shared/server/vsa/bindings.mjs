@@ -25,7 +25,7 @@ import { createLoginViewAdapter } from './login-view.mjs';
 //                                  LUXEL_SESSION_DELEGATE_URL, LUXEL_SESSION_DELEGATE_SECRET)
 //   LUXEL_SESSION_STORE=lab        the baselines' session.mjs (a test host that mounts their /api login
 //                                  in the same process: tests/security/hosts/gateway-host.mjs)
-// LUXEL_RATE_STORE=memory|postgres: the gateway's rate limiter (postgres: one limit for every node).
+// LUXEL_RATE_STORE=memory|postgres: the gateway's rate limiters (postgres: one limit for every node).
 const SESSION_STORE = process.env.LUXEL_SESSION_STORE ?? 'memory';
 if (!['memory', 'postgres', 'delegated', 'lab'].includes(SESSION_STORE)) throw new Error('LUXEL_SESSION_STORE must be memory, postgres, delegated or lab');
 const RATE_STORE = process.env.LUXEL_RATE_STORE ?? 'memory';
@@ -67,6 +67,12 @@ export const rateLimiter = RATE_STORE === 'postgres' ? pgModule.createPgRateLimi
 const loadCapacity = Number(process.env.LUXEL_LOAD_CAPACITY ?? process.env.LUXEL_RATE_CAPACITY ?? 120);
 const loadRefill = Number(process.env.LUXEL_LOAD_REFILL ?? process.env.LUXEL_RATE_REFILL ?? 40);
 export const loadRateLimiter = RATE_STORE === 'postgres' ? pgModule.createPgRateLimiter({ pool: await frameworkPool(), capacity: loadCapacity, refillPerSecond: loadRefill }) : createRateLimiter({ capacity: loadCapacity, refillPerSecond: loadRefill });
+// The three limiters below each have their own table so the expiry sweep uses that limiter's refill interval
+// (rateLimiter and loadRateLimiter above share the default table; their windows are equal by default).
+const ratePool = RATE_STORE === 'postgres' ? await frameworkPool() : undefined;
+export const publicRateLimiter = ratePool ? pgModule.createPgRateLimiter({ pool: ratePool, capacity: 10, refillPerSecond: 1 / 6, table: 'luxel_login_bucket' }) : undefined;
+export const anonymousRateLimiter = ratePool ? pgModule.createPgRateLimiter({ pool: ratePool, capacity: 30, refillPerSecond: 1, table: 'luxel_anonymous_bucket' }) : undefined;
+export const sessionStartLimiter = ratePool ? pgModule.createPgRateLimiter({ pool: ratePool, capacity: 600, refillPerSecond: 10, table: 'luxel_session_start_bucket' }) : undefined;
 // Sprint 11 (ADR-048): revoked builds. With the sessions in PostgreSQL the list is shared, so a
 // revocation reaches every node; otherwise one process (LUXEL_REVOKED_BUILDS at start-up).
 export const revocations = SESSION_STORE === 'postgres' ? pgModule.createPgRevocationList({ pool: await frameworkPool() }) : undefined;
@@ -108,8 +114,10 @@ export const formatMoney = formatCents;
 
 // Dynamic surfaces (ADR-017): untrusted UI from the lab's stand-in agent; luxel-host gates it.
 export const surfaces = { assistant: proposeSurface };
-// Sprint 8 (several nodes): with sessions in PostgreSQL, projected surfaces live there too.
-export const surfaceStore = SESSION_STORE === 'postgres' || SESSION_STORE === 'delegated' ? (await import('../surface-store-pg.mjs')).surfaceStore : undefined;
+// The PostgreSQL implementation persists projected surfaces and their owners in the lab's shared schema.
+export const surfaceStore = SESSION_STORE === 'postgres' || SESSION_STORE === 'delegated'
+  ? { ...(await import('../surface-store-pg.mjs')).surfaceStore, shared: true }
+  : undefined;
 
 let store = null;
 const pgStore = () => {
@@ -145,8 +153,12 @@ const pgStore = () => {
 
 /** @type {import('@luxel-framework/server').EventStore<unknown>} */
 export const eventStore = {
+  shared: true, // Claims, locks and applied versions live in the lab's shared PostgreSQL schema.
+  // The PostgreSQL store runs beforeCommit inside the transaction and rolls back on throw.
+  callsBeforeCommit: true,
+  rollsBackOnThrow: true,
   read: (scope, work, options) => pgStore().read(scope, work, options),
-  write: (scope, work) => pgStore().write(scope, work),
+  write: (scope, work, options) => pgStore().write(scope, work, options),
   // P4 (ADR-068): the PostgreSQL store's lock scopes; without them the adapters refuse to start (LUXEL-S047).
   lockScopes: ['view', 'user'],
   lockScope: (tx, scope) => pgStore().lockScope(tx, scope),

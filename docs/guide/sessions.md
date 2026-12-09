@@ -214,7 +214,7 @@ login: { public: true, static: true, identity: 'username' },
   `session`: no user, no roles, no scopes. Reading them fails the build (`LUXEL-E056`, also in
   `luxel check`), and at run time `ctx.session` throws, so the host does not start. Show only what is
   the same for everyone.
-- **A static page is part of the build.** `luxel sign` fills it and records its hash. If its load
+- **A static page is part of the build.** `luxel sign --prepare` fills it and records its hash. If its load
   returns something else at start-up (the time, a database row, an edited module), a production host
   refuses to start.
 
@@ -295,10 +295,12 @@ export const login = defineEvent(events.sessionLogin, async ({ username, passwor
 | Binding | What it limits | Default |
 |---|---|---|
 | `rateLimiter` | Every event and logout, by session or client address; and, by client address, every request without a session on the routes listed below (`a:<address>`, one budget per address), plus route redirects in a bucket of their own (`r:<address>`); an address that is no route is not limited (Sprint 13.5, A8) | Memory: a burst of 30, refilling 10 per second |
-| `publicRateLimiter` | Sign-in through public views, per address and per account | Memory: 10 attempts, then one every 6 s |
+| `publicRateLimiter` | Static events per address and sign-in attempts per account on static and non-static public views | Memory: 10 attempts, then one every 6 s |
 | `anonymousRateLimiter` | Events from anonymous sessions on public views, per address (IPv6 per /64) | Memory: a burst of 30, then one per second (RT-1) |
 | `sessionStartLimiter` | Anonymous sessions started, per address (IPv6 per /64) | Memory: a burst of 600, then 10 per second (RT-2) |
 | `loadRateLimiter` | Page and state loads, per session, or per address without one (Sprint 12, RT-6) | luxel-host: the configured `rateLimiter` (global when it is shared); otherwise memory: a burst of 30, then 10 per second |
+
+**Warning:** static views do not have a per-view limit yet (row C23, moved after 0.2.0 stable by criteria note 9). `publicRateLimiter` is shared by sign-in and static views' events, so loosening it for a busy static view also loosens sign-in throttling for every account. Keep its sign-in settings and put a separate limit for the busy view in the reverse proxy instead.
 
 The memory session store keeps anonymous sessions under their own cap (`maxAnonymousSessions`, half
 of `maxSessions` by default); they only evict each other, never a signed-in session (RT-2).
@@ -330,9 +332,13 @@ one address gets `429` with `Retry-After` whatever it asks for (Sprint 13.5, A8)
 - A malformed event (another method, a query string) or a sign-out with another method is refused without a lookup.
 - A limiter or session resolver that fails (it throws or rejects) gets `500`.
 
-Not limited: public files (hashed, immutable), `/healthz`, `/favicon.ico`, an address that is no route
-(`404`), and the `421` / `503` a host answers for a name it does not serve or a revoked build. The default memory limiters keep at most `DEFAULT_LIMITER_KEYS` (100 000) buckets each (the least
-recently used goes first); the PostgreSQL limiter removes idle rows but has no such bound.
+The host refuses [cross-site embeds and marked prefetches](security.md#cross-site-embedded-requests)
+before charging any rate limit. The built-in `/favicon.ico` fallback goes through this check and
+uses no rate-limit budget. Public files (hashed, immutable), `/healthz`, an address that is no route
+(`404`), and the `421` / `503` a host answers for a name it does not serve or a revoked build also
+use no rate-limit budget. The default memory limiters keep at most `DEFAULT_LIMITER_KEYS` (100 000)
+buckets each (the least recently used goes first). The PostgreSQL limiter removes idle rows but
+has no such bound.
 
 **Behind a proxy**, every request comes from the proxy's address, so every client shares one address
 bucket: every client without a session then shares one budget (30, then 10 a second by default), and a
@@ -362,26 +368,30 @@ It keeps one row per nonce hash until the token expires, claimed with one atomic
 
 ## Several nodes
 
-With `LUXEL_ENV=production` and `LUXEL_NODES` above 1, the host refuses to start unless:
-
-- `sessionStore` is shared (PostgreSQL or delegated);
-- `rateLimiter` is shared;
-- with a static view: `replayGuard` and `publicRateLimiter` are shared too.
+With `LUXEL_ENV=production` and `LUXEL_NODES` above 1, required bindings must declare `shared: true`.
+Share `sessionStore`, `rateLimiter` and `revocations`, plus `loadRateLimiter` if you supply it.
+Static views use a shared `replayGuard`. Static views and public sign-in views that name an `identity`
+use a shared `publicRateLimiter`. Use shared `anonymousRateLimiter` and `sessionStartLimiter` for public
+non-static views and public dynamic surfaces, or when supplying either binding. [Production](production.md#before-more-than-one-node)
 
 The template's bindings carry the multi-node setup as comments:
 
 ```js
 import pg from 'pg';
-import { createPgRateLimiter, createPgReplayGuard, createPgSessionStore } from '@luxel-framework/postgres';
+import { createPgRateLimiter, createPgReplayGuard, createPgRevocationList, createPgSessionStore } from '@luxel-framework/postgres';
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 export const sessionStore = createPgSessionStore({ pool });
 export const rateLimiter = createPgRateLimiter({ pool, capacity: 30, refillPerSecond: 10 });
 export const publicRateLimiter = createPgRateLimiter({ pool, capacity: 10, refillPerSecond: 1 / 6, table: 'luxel_login_bucket' });
+export const anonymousRateLimiter = createPgRateLimiter({ pool, capacity: 30, refillPerSecond: 1, table: 'luxel_anonymous_bucket' });
+export const sessionStartLimiter = createPgRateLimiter({ pool, capacity: 600, refillPerSecond: 10, table: 'luxel_session_start_bucket' });
 export const replayGuard = createPgReplayGuard({ pool });
+export const revocations = createPgRevocationList({ pool });
 ```
 
-No sticky sessions are needed with a shared store: any node serves any request. Your `eventStore` must
-be shared too (your database), so idempotency holds across nodes. See [Production](production.md).
+Any node can serve a session through the shared session store. Use a shared surface store if your app serves
+dynamic surfaces. Replace the starter's in-memory event store with one backed by the same database on every
+node so idempotency holds across nodes. [The event store contract](server.md#the-eventstore-contract)
 
 ### Normalized inputs (Sprint 12)
 

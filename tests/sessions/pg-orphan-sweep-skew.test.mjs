@@ -146,7 +146,7 @@ test('E4 x E6 (PostgreSQL, two hosts within the margin): the faster host\'s orph
   // Both hosts are within the margin of the database clock: S by its own E4 check, F by construction (read here).
   const health = await fetch(`${origin}/healthz`);
   assert.equal(health.status, 200, 'host S: ready (its clock proven within the margin)');
-  assert.equal(await health.text(), 'ok');
+  assert.equal((await health.json()).status, 'ok');
   const dbNow = await storeS.now();
   assert.ok(Math.abs(fClock() - dbNow) <= MARGIN_MS - 500, `host F: within the margin of the database clock (${fClock() - dbNow} ms)`);
   assert.ok(Math.abs(Date.now() - dbNow) <= MARGIN_MS - 500, `host S: within the margin of the database clock (${Date.now() - dbNow} ms)`);

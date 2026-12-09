@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import type { StaticManifest } from '@luxel-framework/protocol';
 import { type CollectionLeaf, createAdapterFactory, createMemoryEventStore, defineEvent, defineLoad, eventRef, type EventStore, intlFormatters, type MoneyLeaf, type OptionsLeaf, type TextLeaf, viewRef } from '../src/index.js';
@@ -75,6 +76,7 @@ const manifest: StaticManifest = {
 const rows = { texts: [{ field: 'amount', format: 'money' as const }], values: ['product', 'qty'], numbers: [], enums: [{ field: 'state', values: ['ok', 'low'] }], options: 'cart.products' };
 const contract = {
   wallet: {
+    subject: 'none' as const,
     lockScope: 'user' as const,
     zones: {
       balance: { kind: 'money', bind: 'account.balance' },
@@ -82,8 +84,8 @@ const contract = {
       lines: { kind: 'collection', bind: 'cart.lines', itemKey: 'id', row: rows },
     },
     events: {
-      'wallet.pay': { fields: [{ name: 'amount', type: 'text' as const, input: 'decimal', maxLength: 16, required: true }], policy: { roles: ['customer'] } },
-      'wallet.pick': { fields: [], param: { collection: 'items' }, policy: { roles: ['customer'], refs: { param: 'item' } } },
+      'wallet.pay': { fields: [{ name: 'amount', type: 'text' as const, input: 'decimal', maxLength: 16, required: true }], policy: { target: 'own' as const, roles: ['customer'] } },
+      'wallet.pick': { fields: [], param: { collection: 'items' }, policy: { target: 'own' as const, roles: ['customer'], refs: { param: 'item' } } },
       'cart.change': {
         fields: [{ name: 'lines', type: 'rows' as const, columns: [{ name: 'product', input: 'select', maxLength: 32, required: true }, { name: 'qty', input: 'integer', maxLength: 4, required: true, min: 1, max: 99 }] }],
         param: { collection: 'lines' },
@@ -243,6 +245,15 @@ test('object authorization: an id outside the session\'s scope is refused with t
   assert.ok(!row.ok && row.code === 'VALIDATION', 'a select column of a row is scoped too');
 });
 
+test('a standalone event must use the same item key grammar as the gateway', async () => {
+  const { adapter, store } = setup();
+  const pick = { event: 'wallet.pick', eventId: 'event-0000000000000010', stateVersion: 7, payload: {} };
+  const denied = await adapter.handleEvent(SESSION, { ...pick, param: 'a<' });
+  assert.ok(!denied.ok && denied.code === 'VALIDATION' && denied.recovery === 'none');
+  assert.equal(store.claims.size, 0);
+  assert.equal((await adapter.handleEvent(SESSION, { ...pick, param: 'a1' })).ok, true);
+});
+
 test('a read event: inputs re-validated by kind, rows as keyed objects, no claim, version unchanged, plural chosen by the server', async () => {
   const { adapter, store } = setup();
   const bad = await adapter.handleEvent(SESSION, { event: 'cart.change', eventId: 'event-0000000000000017', stateVersion: 7, payload: { lines: [['l1', 'p1', '0']] }, param: 'l1' });
@@ -331,9 +342,10 @@ test("D7: a handler's session carries the display name the sign-in gave, and non
   const adapter = factory.adapters[0] as (typeof factory.adapters)[number];
   await adapter.load({ id: 's1', userId: 'u1', csrfToken: 'c'.repeat(43), roles: ['user'], displayName: 'Valeria Quispe' });
   await adapter.load({ id: 's2', userId: 'u2', csrfToken: 'c'.repeat(43), roles: ['user'] });
+  const derivedId = (id: string) => createHash('sha256').update(`luxel.session-id.v1\0${id}`).digest('base64url');
   assert.deepEqual(seen, [
-    { id: 's1', userId: 'u1', roles: ['user'], displayName: 'Valeria Quispe' },
-    { id: 's2', userId: 'u2', roles: ['user'] },
+    { id: derivedId('s1'), userId: 'u1', roles: ['user'], displayName: 'Valeria Quispe' },
+    { id: derivedId('s2'), userId: 'u2', roles: ['user'] },
   ]);
 });
 
@@ -511,6 +523,59 @@ test('S1m (ADR-065 §18): an event result holding the request token is not store
   assert.ok(!plain.ok && plain.message === 'plain refusal', 'control: answered');
   const again = await adapter.handleEvent(session, pay('event-0000000000000072', 7, '1'));
   assert.ok(!again.ok && again.message === 'plain refusal', 'control: replayed');
+});
+
+test('H1: event results with public JWT segments commit and results with the token or signature roll back', async (t) => {
+  const header = 'eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIn0';
+  const payload = 'eyJzdWIiOiJhZGEifQ';
+  const signature = 'YWRhLXNpZ25hdHVyZS0wMTIzNDU2Nzg5YWI';
+  const token = `${header}.${payload}.${signature}`;
+  const session = { ...SESSION, identity: { subject: 'ada', token, claims: { sub: 'ada' } } };
+  let shared = 'initial';
+  let echo = 'plain update';
+  let runs = 0;
+  const store = createMemoryEventStore({ snapshot: () => {
+    const before = shared;
+    return () => { shared = before; };
+  } });
+  const [adapter] = createAdapterFactory({
+    contract: { wallet: { ...contract.wallet, lockScope: 'view', events: { 'wallet.pay': contract.wallet.events['wallet.pay'] } } },
+    definitions: [
+      defineLoad(views.wallet, async (ctx) => ctx.snapshot(7, { 'account.balance': 0, 'panel.items': [], 'cart.lines': [] }, { 'cart.products': [] })),
+      defineEvent(events.pay, async (_input, ctx) => {
+        runs += 1;
+        shared = echo;
+        return ctx.success('paid', echo, 'test');
+      }, { lock: async () => 7 }),
+    ],
+    store,
+    manifest: () => manifest,
+    formatMoney: String,
+  }).adapters;
+  assert.ok(adapter);
+
+  const write = (n: number) => adapter.handleEvent(session, pay(`h1-event-000000000000${n}`, 7));
+  assert.equal((await write(0)).ok, true, 'control: a plain write succeeds');
+  assert.equal(shared, echo, 'control: the write commits');
+  for (const [n, name, part] of [[1, 'header', header], [2, 'payload', payload]] as const) {
+    await t.test(`${name} commits`, async () => {
+      echo = part;
+      const result = await write(n);
+      assert.ok(result.ok);
+      assert.deepEqual(result.ops, [{ op: 'set', zoneId: 'result', state: { status: 'success', text: [0, part, 'test'] } }]);
+      assert.equal(shared, part);
+    });
+  }
+  for (const [n, name, part] of [[3, 'whole token', token], [4, 'signature', signature]] as const) {
+    await t.test(`${name} rolls back`, async () => {
+      const before = { shared, claims: store.claims.size, runs };
+      echo = part;
+      await assert.rejects(write(n), /held a credential/);
+      assert.equal(runs, before.runs + 1, 'the handler attempted the write');
+      assert.equal(shared, before.shared, 'no new value in shared state');
+      assert.equal(store.claims.size, before.claims, 'no new event result in the store');
+    });
+  }
 });
 
 test('S1m (ADR-065 §18): a stored result holding anything JWT-shaped is not given back on replay (a renewed token shares nothing with it); control: a clean stored result is', async () => {

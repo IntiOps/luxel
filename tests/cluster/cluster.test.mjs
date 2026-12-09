@@ -73,6 +73,8 @@ const refresh = (p, eventId = randomBytes(16).toString('base64url')) => ({ page:
 const charges = async (userId) => Number((await db.query(`SELECT count(*) FROM ${SCHEMA}.luxel_movements WHERE user_id = $1`, [userId])).rows[0].count);
 
 test('20 parallel submits with one eventId, spread over the 3 nodes → 1 charge', async () => {
+  const health = await Promise.all(cluster.nodes.map((node) => fetch(`http://127.0.0.1:${node.port}/healthz`).then((r) => r.status)));
+  assert.deepEqual(health, [200, 200, 200]);
   const cookie = await loginLuxel(cluster.origin);
   const p = await page(cluster.origin, cookie, 'secure-transfer');
   const before = await charges('usr-1001');
@@ -80,7 +82,8 @@ test('20 parallel submits with one eventId, spread over the 3 nodes → 1 charge
   const answers = await Promise.all(Array.from({ length: 20 }, (_, i) => send(nodeOrigin(i % 3), cookie, p.csrf, transfer(p, eventId)).then(async (r) => ({ status: r.status, body: await r.json() }))));
   const ok = answers.filter((a) => a.status === 200);
   assert.equal(ok.length, 20, `every request answered 200: ${JSON.stringify(answers.filter((a) => a.status !== 200))}`);
-  const replayed = ok.filter((a) => a.body[2]?.r === true || a.body[2]?.replayed === true).length;
+  const replayed = ok.filter((a) => a.body[2]?.r === 1 || a.body[2]?.replayed === true).length;
+  assert.equal(replayed, 19, 'every duplicate received the stored answer');
   assert.equal(await charges('usr-1001'), before + 1, 'exactly one charge');
   results.parallel = { requests: 20, nodes: 3, charges: 1, answered200: ok.length, replayed };
 });

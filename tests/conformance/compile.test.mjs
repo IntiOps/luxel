@@ -16,6 +16,7 @@ import { compareManifests } from '@luxel-framework/compiler';
 const ROOT = join(import.meta.dirname, '..', '..');
 const EXAMPLES = join(ROOT, 'examples');
 const APP = join(EXAMPLES, '03-luxel');
+// 2026-12-08 P0.2 approach A: the handwritten lab reference also uses the keyed restart zone and its layout.
 const HANDWRITTEN = join(ROOT, 'tests', 'fixtures', 'handwritten');
 const CLI = join(ROOT, 'packages', 'cli', 'dist', 'src', 'cli.js');
 const VIEWS = ['login', 'secure-transfer', 'device-panel'];

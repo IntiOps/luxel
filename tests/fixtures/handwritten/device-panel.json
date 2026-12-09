@@ -6,7 +6,6 @@
   "title": "Panel de dispositivos",
   "requires": [
     { "name": "zone.text", "version": "^1.0.0" },
-    { "name": "zone.action", "version": "^1.0.0" },
     { "name": "zone.status", "version": "^1.0.0" },
     { "name": "zone.collection", "version": "^1.0.0" }
   ],
@@ -33,15 +32,19 @@
     { "zoneId": "selected", "kind": "text" },
     {
       "zoneId": "restart",
-      "kind": "action",
+      "kind": "collection",
       "label": "Reiniciar dispositivo",
-      "action": { "event": "device.restart", "statusZone": "result", "busyLabel": "Reiniciando…" }
+      "collection": {
+        "itemKind": "action",
+        "maxItems": 1,
+        "action": { "event": "device.restart", "statusZone": "result", "busyLabel": "Reiniciando…" }
+      }
     },
     { "zoneId": "result", "kind": "status" }
   ],
   "events": [
     { "event": "device.select", "fields": [], "param": { "type": "key", "collection": "devices" } },
-    { "event": "device.restart", "fields": [] }
+    { "event": "device.restart", "fields": [], "param": { "type": "key", "collection": "restart" } }
   ],
   "fallbacks": [{ "capability": "render.canvas", "use": "render.dom" }],
   "messages": {
@@ -62,7 +65,7 @@
               { "zone": "summary", "el": "p", "class": "devices__summary" },
               { "zone": "devices", "class": "devices__grid", "itemClass": "device" },
               { "zone": "selected", "el": "p", "class": "devices__selected" },
-              { "zone": "restart", "class": "button", "busyClass": "spinner" },
+              { "zone": "restart", "class": "devices__restart", "itemClass": "button" },
               { "zone": "result", "errorClass": "notice notice--error", "successClass": "notice notice--success" }
             ]
           }
@@ -96,7 +99,8 @@
           "box": { "x": 32, "y": 636, "w": 240, "h": 46 },
           "font": { "size": 16, "weight": 600 },
           "align": "center",
-          "color": "on-accent"
+          "color": "on-accent",
+          "grid": { "columns": 1, "itemW": 240, "itemH": 46, "gapX": 0, "gapY": 0 }
         },
         "result": { "box": { "x": 32, "y": 696, "w": 656, "h": 56 } }
       }

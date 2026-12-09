@@ -234,11 +234,11 @@ test('transport: a request that hangs past timeoutMs is a network error; unmount
 
 /* ── context transitions ──────────────────────────────────────────── */
 
-function fakeTransport(answers: (EventResponse | ErrorResponse | Error)[]) {
+function fakeTransport(answers: (EventResponse | ErrorResponse | Error)[], staticManifest = manifest) {
   const sent: OutgoingEvent[] = [];
   let version = 0;
   const transport: Transport = {
-    fetchManifest: async () => manifest,
+    fetchManifest: async () => staticManifest,
     fetchState: async () => ({ state: state(version), csrfToken: 'csrf' }),
     sendEvent: async (_manifest, request) => {
       sent.push(request);
@@ -272,19 +272,23 @@ const ok = (eventId: string, from: number, replayed = false): EventResponse => (
   },
 });
 
-async function mounted(answers: (EventResponse | ErrorResponse | Error)[]) {
-  const { transport, sent } = fakeTransport(answers);
-  const updates: string[][] = [];
-  const phases: unknown[] = [];
+function createContext(transport: Transport, host = { textContent: '' } as unknown as HTMLElement, renderer = fakeRenderer()) {
   let id = 0;
   const nextId = () => {
     id += 1;
     return `event-id-${String(id).padStart(8, '0')}`;
   };
-  const context = new Context(
-    { id: 'c1', host: { textContent: '' } as unknown as HTMLElement, viewId: 'secure-transfer', manifestUrl: '/m.json', manifestIntegrity: MANIFEST_SRI, gateway: '/_luxel', renderer: 'render.dom' },
-    { transport, renderers: [fakeRenderer(updates)], navigate: () => undefined, randomId: nextId },
+  return new Context(
+    { id: 'c1', host, viewId: 'secure-transfer', manifestUrl: '/m.json', manifestIntegrity: MANIFEST_SRI, gateway: '/_luxel', renderer: 'render.dom' },
+    { transport, renderers: [renderer], navigate: () => undefined, randomId: nextId },
   );
+}
+
+async function mounted(answers: (EventResponse | ErrorResponse | Error)[], staticManifest = manifest) {
+  const { transport, sent } = fakeTransport(answers, staticManifest);
+  const updates: string[][] = [];
+  const phases: unknown[] = [];
+  const context = createContext(transport, undefined, fakeRenderer(updates));
   context.on('phase', (p) => phases.push(p));
   await context.mount();
   return { context, sent, updates, phases };
@@ -321,6 +325,39 @@ test('Context: a double submit while busy sends one event', async () => {
   assert.equal(sent.length, 1);
 });
 
+test('Context: duplicate intents queued before resume send one write', async () => {
+  const answer = ok('event-id-00000001', 0);
+  const { transport, sent } = fakeTransport([answer, ok('event-id-00000002', 1)], {
+    ...manifest,
+    zones: [
+      ...manifest.zones,
+      { zoneId: 'go-again', kind: 'action', action: { event: 'transfer.submit' } },
+      { zoneId: 'other', kind: 'action', action: { event: 'transfer.other' } },
+    ],
+    events: [...manifest.events, { event: 'transfer.other', fields: [] }],
+  });
+  const host = {
+    querySelector: () => ({ textContent: JSON.stringify({ v: 0, t: TOKEN, c: 'csrf-token-00001', z: {} }) }),
+  } as unknown as HTMLElement;
+  const renderer = fakeRenderer();
+  const context = createContext(transport, host, {
+    ...renderer,
+    create: () => ({ ...renderer.create(), resume: async (_host, _view, actions) => {
+      actions.input('amount', '10');
+      return {};
+    } }),
+  });
+  const mount = context.mount();
+  assert.equal(context.phase, 'loading');
+  await Promise.all([context.submit('go'), context.submit('go'), context.submit('go-again'), context.submit('other')]);
+  await mount;
+  await Promise.resolve();
+  assert.equal(context.phase, 'mounted');
+  assert.deepEqual(sent.map(({ event, payload }) => [event, payload]), [
+    ['transfer.submit', { amount: '10' }], ['transfer.other', {}],
+  ]);
+});
+
 test('Context: network error keeps the eventId; an edited payload gets a new one', async () => {
   const { context, sent } = await mounted([
     new TransportError('network', 'offline'),
@@ -335,6 +372,55 @@ test('Context: network error keeps the eventId; an edited payload gets a new one
   context.input('amount', '20');
   await context.submit('go');
   assert.notEqual(sent[2]?.eventId, sent[1]?.eventId, 'new intent, new id');
+});
+
+test('Context: reads and polls preserve an unanswered write ID until the retry is answered', async () => {
+  const refresh = ok('unused', 0);
+  refresh.delta.ops = [];
+  const readFailure = new TransportError('protocol', 'invalid read answer');
+  const readRefusal: ErrorResponse = { vsa: '0.9.0', type: 'ErrorResponse', code: 'VALIDATION', message: 'Read refused.', recovery: 'none' };
+  const { context, sent } = await mounted([
+    new TransportError('network', 'answer lost'), refresh, readFailure, readRefusal,
+    ok('event-id-00000001', 0, true), ok('new', 1),
+  ], {
+    ...manifest,
+    zones: [...manifest.zones, { zoneId: 'refresh', kind: 'action', action: { event: 'transfer.refresh' } }],
+    events: [...manifest.events, { event: 'transfer.refresh', read: true, fields: [] }],
+  });
+  context.input('amount', '10');
+  await context.submit('go');
+  // The poll module presses the same action button a person can press.
+  await context.submit('refresh');
+  await context.submit('refresh');
+  await context.submit('refresh');
+  assert.equal(context.stateVersion, 1, 'the read advanced the held version');
+  await context.submit('go');
+  context.input('amount', '10');
+  await context.submit('go');
+  assert.deepEqual(sent.map(({ event }) => event), [
+    'transfer.submit', 'transfer.refresh', 'transfer.refresh', 'transfer.refresh', 'transfer.submit', 'transfer.submit',
+  ]);
+  // F3 review for 0.2.0 (2026-12-07). The server hashes the first version along with the write payload.
+  assert.equal(sent[0]?.stateVersion, 0);
+  assert.equal(sent[4]?.stateVersion, sent[0]?.stateVersion, 'retry resends the first write version');
+  assert.equal(sent[4]?.eventId, sent[0]?.eventId, 'retry reuses the unanswered write ID');
+  assert.deepEqual(sent[4]?.payload, sent[0]?.payload);
+  assert.notEqual(sent[5]?.eventId, sent[4]?.eventId, 'the replay clears the ID for the next write');
+});
+
+test('Context: an undecodable write answer preserves the write ID until a decoded refusal', async () => {
+  const refused: ErrorResponse = { vsa: '0.9.0', type: 'ErrorResponse', code: 'VALIDATION', message: 'Write refused.', recovery: 'none' };
+  const { context, sent } = await mounted([
+    new TransportError('protocol', 'answer (HTTP 502)', 502), refused, ok('new', 0),
+  ]);
+  context.input('amount', '10');
+  await context.submit('go');
+  assert.equal(context.zone('result').state.text, 'Unexpected error.');
+  await context.submit('go');
+  assert.equal(context.zone('result').state.text, refused.message);
+  assert.equal(sent[1]?.eventId, sent[0]?.eventId);
+  await context.submit('go');
+  assert.notEqual(sent[2]?.eventId, sent[1]?.eventId);
 });
 
 test('Context: STATE_CONFLICT shows the message and refreshes the state', async () => {

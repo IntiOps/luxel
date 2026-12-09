@@ -1,41 +1,39 @@
 // Sprint 11 (H-PROVENANCE, ADR-048): the browser receives the bytes the signed provenance names.
-// A create-luxel app is built, signed (luxel sign) and served by luxel-host in production; a real
+// A standalone create-luxel fixture is built, signed and served by a provenance-checking host. A real
 // browser signs in and uses the app, and every public file it downloads (runtime modules,
 // templates, slot maps, stylesheets, manifests and the static login page) hashes to the entry of
 // the provenance. The page's CSP lists exactly the runtime modules' hashes the provenance names.
-import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { CLI, ROOT, classicApp } from '../helpers/template-app.mjs';
+import { HOST_PATH, SIGUSR1, serviceFixture, spawnService, viewEnv } from '../security/provenance-fixture.mjs';
 import { port } from './ports.mjs';
+import { appEnv, assembleBrowserApp } from './provenance-app.mjs';
 
 const PORT = port(198);
 const ORIGIN = `http://127.0.0.1:${PORT}`;
-let app;
 let host;
+let hostClosed;
+let cleanup;
 let provenance;
 
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
-  app = classicApp();
-  copyFileSync(join(ROOT, 'package-lock.json'), join(app.dir, 'package-lock.json'));
-  const pair = spawnSync(process.execPath, [CLI, 'keygen', '--kid', 'e2e'], { encoding: 'utf8' }).stdout;
-  const signing = /LUXEL_SIGNING_KEY=(\S+)/.exec(pair)[1];
-  const verifying = /LUXEL_PROVENANCE_KEYS=(\S+)/.exec(pair)[1];
-  const signed = spawnSync(process.execPath, [CLI, 'sign'], { cwd: app.dir, encoding: 'utf8', env: { ...process.env, LUXEL_SIGNING_KEY: signing } });
-  if (signed.status !== 0) throw new Error(signed.stderr);
-  provenance = JSON.parse(readFileSync(join(app.dir, '.luxel', 'provenance.json'), 'utf8'));
-  host = spawn(process.execPath, [join(app.dir, 'node_modules', '@luxel-framework', 'gateway', 'dist', 'src', 'cli.js'), 'luxel.config.json'], {
-    cwd: app.dir,
-    // Production, except the demo user: the template has none in production, so the browser could
-    // not sign in. LUXEL_ENV=test keeps every check of the provenance (the keys are set).
-    env: { ...process.env, PORT: String(PORT), LUXEL_ENV: 'test', LUXEL_VIEW_KEYS: `e2e:${Buffer.alloc(32, 5).toString('base64')}`, LUXEL_PROVENANCE_KEYS: verifying, LUXEL_GATEWAY_LOG: '0' },
-    stdio: ['ignore', 'ignore', 'inherit'],
-  });
+  const parent = serviceFixture({ after: (remove) => { cleanup = remove; } });
+  const dir = join(parent, 'release');
+  const verifying = await assembleBrowserApp(join(parent, 'tools'), dir);
+  provenance = JSON.parse(readFileSync(join(dir, '.luxel', 'provenance.json'), 'utf8'));
+  host = spawnService([...SIGUSR1, HOST_PATH, 'luxel.config.json'], dir, {
+    ...viewEnv, ...appEnv, PORT: String(PORT), LUXEL_HOSTS: '127.0.0.1', LUXEL_PROVENANCE_KEYS: verifying,
+  }, ['ignore', 'ignore', 'inherit']);
+  let spawnError;
+  host.on('error', (error) => { spawnError = error; });
+  hostClosed = new Promise((resolve) => host.once('close', resolve));
   for (let i = 0; i < 200; i += 1) {
+    if (spawnError) throw spawnError;
+    if (host.exitCode !== null || host.signalCode !== null) throw new Error('host exited before it was ready');
     try {
       if ((await fetch(`${ORIGIN}/healthz`)).ok) return;
     } catch {}
@@ -44,9 +42,13 @@ test.beforeAll(async () => {
   throw new Error('host did not start');
 });
 
-test.afterAll(() => {
-  host?.kill();
-  app?.remove();
+test.afterAll(async () => {
+  try {
+    host?.kill();
+    await hostClosed;
+  } finally {
+    cleanup?.();
+  }
 });
 
 const sha = (body) => `sha256-${createHash('sha256').update(body).digest('base64')}`;
