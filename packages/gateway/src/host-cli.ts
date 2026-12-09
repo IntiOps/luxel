@@ -30,7 +30,6 @@ export async function launch(configPath: string, flag: string | undefined, level
     const port = Number(process.env['PORT'] ?? 8080);
     try {
       const host = await startHost(configPath, port);
-      console.log(`luxel-host: serving on :${port} — provenance: ${level}`);
       let stopping = false;
       const stop = (signal: string) => {
         if (stopping) return;
@@ -38,8 +37,11 @@ export async function launch(configPath: string, flag: string | undefined, level
         console.log(`luxel-host: ${signal}, finishing requests in flight`);
         void host.shutdown().then(() => process.exit(0));
       };
+      // The handlers are installed before the readiness line: a supervisor may send SIGTERM as soon as it reads it,
+      // and without a handler the default action ends the process at once, with no drain (exit by signal).
       process.on('SIGTERM', () => stop('SIGTERM'));
       process.on('SIGINT', () => stop('SIGINT'));
+      console.log(`luxel-host: serving on :${port} — provenance: ${level}`);
     } catch (error) {
       refuse(error);
     }
