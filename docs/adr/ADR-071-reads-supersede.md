@@ -2,7 +2,8 @@
 
 - Status: **PROPOSED** (0.2.1, issue #11). Owner decisions on the pull request (#13, 2026-12-21): decision 6 (a
   write sent while a read is pending), the one the issue left open, is **accepted**; the first form of decision 10
-  (folding refusal reasons to make room in the core) is **rejected**, and the core budget is raised instead.
+  (folding refusal reasons to make room in the core) is **rejected**, and the core budget is raised instead; a core
+  above 8 KiB is **accepted**.
 - Package: `@luxel-framework/runtime` (the core module: the context and the DOM renderer's click listener).
   `@luxel-framework/protocol` does not change.
 - No authoring, compiler, manifest, protocol, wire, server, gateway or host change. The manifest already says which
@@ -72,12 +73,13 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
       exceeds the budget. The owner's decision is recorded in `docs/criteria-13.5-notes.md`, and the check that
       enforces the budget (`tests/e2e/sprint8.spec.mjs`) uses the new figure. The budgets of the other modules do
       not change.
-    - **Open, needs the owner's decision.** At 8 263 B the core is also above 8 KiB (8 192 B). That is the limit
-      of another frozen criterion, H-RUNTIME-MODULES (`docs/criteria-phase1c.md`: refuted when a compiled DOM view
-      downloads more than 8 KiB of executable Brotli), which claim 2 of `docs/claims.md` cites. Its test
-      (`tests/e2e/sprint6.spec.mjs`) is not changed and **fails** (8 263 > 8 192). The decision above was taken for
-      the 8 144 B budget; this limit was found afterwards, in CI. Either the owner accepts that 0.2.1 is over
-      8 KiB (the test's limit and claim 2's wording then change), or the core has to lose 71 B another way.
+    - **Above 8 KiB: accepted by the owner (2026-12-21).** At 8 263 B the core is also above 8 KiB (8 192 B), the
+      limit of another frozen criterion, H-RUNTIME-MODULES (`docs/criteria-phase1c.md`: refuted when a compiled DOM
+      view downloads more than 8 KiB of executable Brotli), which claim 2 of `docs/claims.md` cites. This limit
+      was found in CI after the budget decision, and the owner decided on it separately: the core may be above
+      8 KiB, with the same limit of 8 264 B. The criterion's file keeps its text; read with 8 KiB, 0.2.1 does not
+      meet that part of it, and claim 2's conditions now say so. Its test (`tests/e2e/sprint6.spec.mjs`) uses
+      8 264 B. Recorded in `docs/criteria-13.5-notes.md`.
     - Kept, because they change no behaviour: four spellings in the core with the same effect (the declared zones
       are passed to `ViewState.apply` as the map they already are; the boot passes `createHttpTransport` itself;
       `load` and a zone's `items` are passed as possibly `undefined` properties).
@@ -122,7 +124,7 @@ No tunable value, timing, limit or user-visible text. Two literals, both interna
 |---|---|---|
 | `'superseded'` | the `outcome` of `event:settled` | A name for listeners, beside `applied`, `resync`, `network-error`, `protocol-error` and the server's codes |
 | `luxelPoll` | the DOM renderer's click listener | The existing `data-luxel-poll` attribute the compiler emits for `<Action poll>`, read by the `poll` module since Sprint 8 |
-| `8264` | `CORE_BUDGET` in `tests/e2e/sprint8.spec.mjs` | The measured core (8 263 B) rounded up to the next multiple of 8, by the owner's decision (decision 10); a test's limit, not something the framework reads |
+| `8264` | `CORE_BUDGET` in `tests/e2e/sprint8.spec.mjs`, and the same limit in `sprint7.spec.mjs` and `sprint6.spec.mjs` | The measured core (8 263 B) rounded up to the next multiple of 8, by the owner's decision (decision 10); a test's limit, not something the framework reads |
 
 ## Effect on the other implementations
 
@@ -156,8 +158,7 @@ read. No latency figure is claimed: the read is held by the test, not timed.
 - Existing tests and records changed, each because it pins a value this change moves:
   - `tests/e2e/sprint8.spec.mjs`: the core budget, 8 144 B to 8 264 B (decision 10).
   - `tests/e2e/sprint7.spec.mjs`: "the core does not grow" (8 168 B, its Sprint 6 size), to the same 8 264 B.
-- Failing, not changed: `tests/e2e/sprint6.spec.mjs`, H-RUNTIME-MODULES, the core at most 8 KiB on the wire
-  (decision 10, open).
+  - `tests/e2e/sprint6.spec.mjs`: H-RUNTIME-MODULES, the core on the wire, 8 KiB (8 192 B) to 8 264 B.
   - `tests/conformance/readme-claims.test.mjs` and `docs/perf/view-transitions.baseline.json`: the core's file
     name, size and hash.
   - `tests/conformance/release-metadata.test.mjs`: the changelog may hold the one section "0.2.1 (unreleased)"

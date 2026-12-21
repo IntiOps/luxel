@@ -1,5 +1,7 @@
 // Sprint 6 (docs/criteria-phase1c.md), against one luxel-host serving examples/03-luxel:
-//   H-RUNTIME-MODULES  /dom/secure-transfer downloads only the core module, ≤ 8 KiB Brotli on the
+//   H-RUNTIME-MODULES  /dom/secure-transfer downloads only the core module, ≤ 8 264 B Brotli (the criterion's
+//                      own text says 8 KiB; since 0.2.1 the owner accepts the core above it: ADR-071 decision 10,
+//                      docs/criteria-13.5-notes.md) on the
 //                      wire, the same file (hash) as every other page that loads core;
 //   H-DYN-MODULE       a compiled view downloads 0 bytes of the dynamic module; the dynamic
 //                      surface (/dom/assistant) and the Canvas → DOM fallback work end to end;
@@ -25,6 +27,8 @@ const SCHEMA = `e2e_s6_${Date.now().toString(36)}`;
 const RESULTS = join(import.meta.dirname, '.results', 'sprint6.json');
 const SHIPPED = JSON.parse(readFileSync(join(ROOT, 'packages', 'runtime', 'dist', 'runtime-manifest.json'), 'utf8'));
 const results = { run: new Date().toISOString(), runtimeModules: {}, dynModule: {}, policyGen: {}, secWire: {} };
+// 8 KiB (8 192 B) until 0.2.0. ADR-071 decision 10: the core budget, which the owner raised and accepted above 8 KiB.
+const CORE_WIRE_LIMIT = 8264;
 let host;
 let db;
 
@@ -93,7 +97,7 @@ const mounted = (page) => expect(page.locator('[data-luxel-context]').first()).t
 
 /* ── H-RUNTIME-MODULES ────────────────────────────────────────────── */
 
-test('H-RUNTIME-MODULES: /dom/secure-transfer downloads only the core module, ≤ 8 KiB Brotli on the wire', async ({ browser }) => {
+test('H-RUNTIME-MODULES: /dom/secure-transfer downloads only the core module, ≤ 8 264 B Brotli on the wire (8 KiB until 0.2.0, ADR-071)', async ({ browser }) => {
   const { context, page, cookie } = await session(browser);
   const scripts = [];
   page.on('request', (r) => {
@@ -111,9 +115,9 @@ test('H-RUNTIME-MODULES: /dom/secure-transfer downloads only the core module, �
     wire += Number(response.headers.get('content-length'));
     await response.arrayBuffer();
   }
-  results.runtimeModules = { page: '/dom/secure-transfer', modules: scripts.map(moduleOf), executableBrotliBytes: wire, limit: 8 * 1024, shipped: SHIPPED.modules.core };
+  results.runtimeModules = { page: '/dom/secure-transfer', modules: scripts.map(moduleOf), executableBrotliBytes: wire, limit: CORE_WIRE_LIMIT, shipped: SHIPPED.modules.core };
   expect(wire).toBe(SHIPPED.modules.core.brotli);
-  expect(wire).toBeLessThanOrEqual(8 * 1024);
+  expect(wire).toBeLessThanOrEqual(CORE_WIRE_LIMIT);
   await context.close();
 });
 
