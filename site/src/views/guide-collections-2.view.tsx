@@ -37,7 +37,7 @@ export default function GuideCollections2() {
           <Text id="t-12" as="li">{"The rows as an input. Any action can send the rows with fields={['‹collection id>']} (the id is the last segment of bind, here lines). The handler gets them typed: ReadonlyArray<{ key: string; product: string; qty: string }>."}</Text>
           <Stack as="li">
             <Text id="t-13" as="span">{"Saving stored prefills. In 0.2.0, an invalid text prefill is displayed as U+FFFD (�). Each rows event sends every row, including unchanged cells. Saving all submitted values can overwrite the original stored cell with U+FFFD. Skip unchanged "}</Text>
-            <Text id="t-14" as="span">{"rows or treat U+FFFD as unchanged. Version 0.2.1 will mark replaced cells. A handler for rows with a text note column can save each note conditionally."}</Text>
+            <Text id="t-14" as="span">{"rows or treat U+FFFD as unchanged. A later 0.2.x release will mark replaced cells. A handler for rows with a text note column can save each note conditionally."}</Text>
           </Stack>
         </Stack>
         <Text id="t-15" as="p" className="code">{"for (const row of rows) {\n  if (row.note !== '\\uFFFD') await saveNote(ctx.tx, row.key, row.note);\n}"}</Text>

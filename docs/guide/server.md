@@ -158,14 +158,14 @@ for each of them on every load.
 
 In 0.2.0, row forms send the displayed U+FFFD back as the cell value. A handler that saves every
 submitted cell can overwrite the original stored value. Skip unchanged rows or treat U+FFFD as
-unchanged. For example, save a note only when `row.note !== '\uFFFD'`. Version 0.2.1 will mark
+unchanged. For example, save a note only when `row.note !== '\uFFFD'`. A later 0.2.x release will mark
 replaced cells. See [Rows with inputs](collections.md#rows-with-inputs).
 
 Select option keys and collection item keys must match `^[a-z0-9][a-z0-9_-]{0,31}$`. Each key is one to
 32 characters, starts with a lowercase ASCII letter or digit, and may also contain underscores or dashes
 after the first character. A UUID fits as 32 lowercase hex digits with the dashes removed. One stored
 key outside the grammar makes the entire view return HTTP 500 to everyone who loads it. The host logs
-`LUXEL-E070` for an option key or `LUXEL-E071` for an item key. Version 0.2.1 will decide whether to
+`LUXEL-E070` for an option key or `LUXEL-E071` for an item key. A later 0.2.x release will decide whether to
 drop entries with invalid keys or widen the key grammar. Duplicate item keys, out-of-range numbers,
 unknown enum values, and invalid dates in stored data may also make the whole view unavailable.
 Each view's load must return at most `maxItems` items for each collection it serves.
@@ -363,7 +363,7 @@ never arrived and the state has advanced, the retry gets `STATE_CONFLICT` (409, 
 running the handler. A decoded reply clears the record unless it requests `retry`.
 
 A different write B replaces the pending record for write A. If A's answer was lost and you send B
-before retrying A, that retry gets a new event ID. Per-intent records are planned for 0.2.1 (design item
+before retrying A, that retry gets a new event ID. Per-intent records are planned for a later 0.2.x release (design item
 2f). The pending record ends when the view unmounts.
 
 ## The EventStore contract
@@ -484,7 +484,7 @@ typed paths, policies, scopes, idempotency and version checks, and must do each 
 have both a hand-written adapter and `defineEvent` handlers. Prefer `defineEvent`.
 
 Hand-written adapters are responsible for checking the text they serve. The gateway still refuses their
-invalid text. Automatic replacement for these adapters is deferred to 0.2.1.
+invalid text. Automatic replacement for these adapters is deferred to a later 0.2.x release.
 
 For session events and static forms, the gateway passes `event.screen` to `handleEvent`. Call
 `event.screen?.(result)` with the result you intend to return, including any app-supplied cookies,

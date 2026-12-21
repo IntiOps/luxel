@@ -14,7 +14,9 @@ architecture keeps its research name, SAVPA, and its protocol is VSA.
 
 ## The release 0.2.0: what it says about itself
 
-The current release is `0.2.0` (2026-12-07), the first stable release of the 0.2.0 line. It adds security fixes
+The current release is `0.2.2` (2026-12-21), a patch release of the 0.2.0 line: the code of `0.2.0` with
+superseding reads (ADR-071; [release notes](release/notes-0.2.2.md)). Version `0.2.1` was never published. What this
+section says about `0.2.0` holds for `0.2.2`. `0.2.0` (2026-12-07) is the first stable release of the 0.2.0 line. It adds security fixes
 found by an internal red-team exercise to the code of `0.2.0-beta.2`; see Security fixes in the
 [CHANGELOG](../CHANGELOG.md). The internal red team is not an external review. Each timing figure below says the
 code it was measured on. The authoring API (ADR-061) is still a
@@ -62,7 +64,7 @@ sign-out form to the browser). The other eight module files were byte-identical.
 
 The 0.2.0 core is `luxel-core.c8fc979f4925.js`, 23 066 B raw and 8 144 B Brotli.
 
-The core on `main` after 0.2.0 (0.2.1, unreleased) is `luxel-core.b970e99efe46.js`, 23 452 B raw and 8 263 B Brotli:
+The 0.2.2 core is `luxel-core.b970e99efe46.js`, 23 452 B raw and 8 263 B Brotli:
 +386 B raw, +119 B Brotli, measured with the same method on Node.js 26.13.1. The cause is ADR-071 (a newer read
 supersedes the read in flight). This is over the budget of 8 144 B that the criteria files state: the owner raised
 the core budget to 8 264 B for this change (2026-12-21, ADR-071 decision 10) and accepted that the core is now above
@@ -87,7 +89,7 @@ Claim 20 records the core sizes. A row marked
 | # | Claim | Evidence (criterion, sprint, commit) | Conditions | Against |
 |---|---|---|---|---|
 | 1 | One functional contract (manifest, events, state) serves every renderer; renderer differences live only in optional capabilities | H-PROTO VERIFIED (Phase 0), H-PROTO 0.4 VERIFIED (S4) | Scenarios A and D-mini with DOM and both experimental Luxel Visual (Canvas) lab profiles | — (a property of the protocol) |
-| 2 | No app-specific executable code reaches the browser (ASEF = 0); every runtime module has the same hash in every app | H-RUNTIME-SHARING VERIFIED (P0), H-RUNTIME-MODULES VERIFIED (S6), regression every sprint | Compiled views; the runtime build reads no app input. H-RUNTIME-MODULES also limits what a compiled DOM view downloads to 8 KiB Brotli: the core met that through 0.2.0 (8 144 B) and is about 8 KiB since 0.2.1 (8 263 B, limit 8 264 B, accepted by the owner on 2026-12-21, ADR-071). Read with 8 KiB, that part of the criterion is not met by 0.2.1; the claim itself (no app code, same hashes) does not depend on it | — |
+| 2 | No app-specific executable code reaches the browser (ASEF = 0); every runtime module has the same hash in every app | H-RUNTIME-SHARING VERIFIED (P0), H-RUNTIME-MODULES VERIFIED (S6), regression every sprint | Compiled views; the runtime build reads no app input. H-RUNTIME-MODULES also limits what a compiled DOM view downloads to 8 KiB Brotli: the core met that through 0.2.0 (8 144 B) and is about 8 KiB since 0.2.2 (8 263 B, limit 8 264 B, accepted by the owner on 2026-12-21, ADR-071). Read with 8 KiB, that part of the criterion is not met by 0.2.2; the claim itself (no app code, same hashes) does not depend on it | — |
 | 3 | The runtime resumes the server's page without hydrating: it creates, removes and rewrites no node of it at mount | H-RESUME VERIFIED (S5), regression S6–S8 (S8: holds on one node and across 3 nodes) | Filled pages (slot projection) | — |
 | 4 | Luxel DOM is interactive much earlier than Astro after a cold load (no hydration) | H-INTERACTIVE VERIFIED (S5), v2 VERIFIED (S6, S7) S8: 276 vs 864 ms;; Astro control: Sprint 7 report §1; Scenarios B and C: H-INTERACTIVE-B-C VERIFIED (S8): ×0.42 (dashboard) and ×0.46 (/transactions) of the Astro control; at 100 ms of data latency, Scenario A 332 vs 785 ms | 4G + CPU ×4, cold, the benchmark machine. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured <!-- W1-A: interactive-vs-astro (claim 4) --> | 02-react-astro and its CSS control |
 | 5 | A warm update in Scenario A costs no more bytes than the JSON baselines (on HTTP/1.1); it costs less than HTMX | H-WIRE-A VERIFIED (S6–S8); limited in S9 (1 183 vs 1 177 B); **H-WIRE-A v2 VERIFIED (S10, `0d0746d`): 1 173.8 vs 1 176.9 B** with the view token's header named `Avt` (VSA 0.8.1) | Wire 0.8.1, HTTP/1.1. Behind HTTP/2 the second transfer costs 361 vs 337 B (×1.07, informative) | 01, 02, 04 (JSON); 05 (HTMX) |
