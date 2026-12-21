@@ -7,6 +7,38 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## 0.2.1 (unreleased)
+
+### Changed
+
+- A read no longer locks the view ([ADR-071](docs/adr/ADR-071-reads-supersede.md), issue #11). While a read
+  (an event with `effect: 'read'`) is in flight, only the action that sent it is busy and nothing is disabled.
+  A newer read replaces the pending one: its request is aborted and its answer is never shown. A read that asks
+  the same thing again is dropped, and a press of the poll module never replaces a read. A write pressed while a
+  read is pending is sent at once and the read is aborted. Writes are unchanged: one in flight, the view waits,
+  the event id and version are kept for a retry. No authoring, manifest, protocol or server change.
+- An event whose view was unmounted settles nothing, for a read or a write, as in 0.2.0. The outcome
+  `superseded` of `event:settled` is only a read replaced by a newer event.
+- Core runtime module: `luxel-core.b970e99efe46.js`, 23 452 B raw and 8 263 B Brotli (0.2.0: 23 066 B and
+  8 144 B). The other eight module files are byte-identical to 0.2.0.
+- **The core budget grows from 8 144 B to 8 264 B Brotli** (owner decision, 2026-12-21; ADR-071 decision 10).
+  The 0.2.0 core was at its budget exactly, so superseding reads (+119 B) do not fit in it. The other way to
+  make room, folding more refusal reasons in the shipped core, changed the expected values of a security test
+  and was rejected: the protocol package and the security tests are as in 0.2.0. The new budget is the measured
+  size rounded up to the next multiple of 8. The frozen criteria files keep "Core ≤ 8 144 B"; read with that
+  figure, the 0.2.1 core exceeds the budget (`docs/criteria-13.5-notes.md`).
+- **The core is now above 8 KiB.** At 8 263 B it is 71 B over 8 KiB (8 192 B), the limit the criterion
+  H-RUNTIME-MODULES states for what a compiled DOM view downloads. The owner accepted this on 2026-12-21: the
+  limit its test enforces is the core budget, 8 264 B. The criterion's file keeps its text; claim 2 in
+  `docs/claims.md` says which part of it 0.2.1 does not meet.
+
+### Known gaps
+
+- A read sent while a write is in flight is still dropped (P15). A collection that sent a read shows no busy
+  mark. A row's change event waits behind a read in flight. The poll mark is passed by the DOM renderer only
+  (Luxel Visual: NOT TESTED). A read answered while the view asks for its state again is replaced by that state,
+  as in 0.2.0. See ADR-071, "What this does not do".
+
 ## [0.2.0] - 2026-12-07
 
 The first stable release of the 0.2.0 line. It adds security fixes found by an internal red-team exercise to the

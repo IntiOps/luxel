@@ -33,7 +33,7 @@ export interface ContextDeps {
   navigate: (url: string) => void;
   randomId: () => string;
   /** Runtime modules on demand (decision 15). Default: none available. */
-  load?: ModuleLoader;
+  load?: ModuleLoader | undefined;
 }
 
 const noModules: ModuleLoader = (name) => Promise.reject(new Error(`no module ${name}`));
@@ -60,6 +60,17 @@ function readResume(host: HTMLElement): { v: number; t: string; c: string; z: Re
 }
 const DEFAULT_UNEXPECTED_MESSAGE = 'Unexpected error.';
 
+/**
+ * A read in flight (ADR-071): what aborts its request, the zone that sent it, its status zones,
+ * and what it asks (its event, inputs and item key).
+ */
+interface Read {
+  stop: AbortController;
+  from: string;
+  status: string[];
+  asks: string;
+}
+
 export class Context {
   phase: ContextPhase = 'created';
   manifest: StaticManifest | null = null;
@@ -76,7 +87,11 @@ export class Context {
   readonly #values = new Map<string, string>();
   /** Local status messages (network errors, gateway errors) shown until the next submit. */
   readonly #local = new Map<string, ZoneState>();
-  #busy = false;
+  /**
+   * What is in flight (ADR-071): `false` nothing, `true` a write (the whole view waits, as before),
+   * or a read. An answer is applied only while the event that asked for it is still the one here.
+   */
+  #busy: boolean | Read = false;
   #pending: { eventId: string; fingerprint: string; stateVersion?: number } | null = null;
   /**
    * Intents of a person who acted before the view was mounted, or (Sprint 7) changed a row while an
@@ -194,6 +209,10 @@ export class Context {
   unmount(): void {
     if (this.phase === 'unmounted') return;
     this.#abort.abort();
+    // A read in flight has its own controller (a write, `true`, has none). Nothing in flight is
+    // applied after this.
+    (this.#busy as Read).stop?.abort();
+    this.#busy = false;
     this.#renderer?.unmount();
     this.#renderer = null;
     // Tokens live in the context that received them and die with it.
@@ -221,15 +240,19 @@ export class Context {
     const decl = this.#decls.get(zoneId);
     if (!decl) throw new Error(`unknown zone ${zoneId}`);
     const state: ZoneState = { ...this.#view.zones.get(zoneId), ...this.#local.get(zoneId) };
-    const busy = this.#busy && (decl.kind === 'action' || decl.kind === 'input' || decl.kind === 'collection');
+    // A write in flight: every action, input and collection waits. A read in flight (ADR-071):
+    // only the action that sent it is busy, and nothing is disabled.
+    const inFlight = this.#busy;
+    const waits = inFlight === true && (decl.kind === 'action' || decl.kind === 'input' || decl.kind === 'collection');
+    const busy = waits || (decl.kind === 'action' && typeof inFlight === 'object' && zoneId === inFlight.from);
     const label =
-      decl.kind === 'action' && this.#busy ? (decl.action?.busyLabel ?? decl.label ?? '') : (state.text ?? decl.label ?? '');
+      decl.kind === 'action' && busy ? (decl.action?.busyLabel ?? decl.label ?? '') : (state.text ?? decl.label ?? '');
     return {
       decl,
       state,
       value: this.#values.get(zoneId) ?? state.value ?? '',
       busy,
-      disabled: busy || state.disabled === true,
+      disabled: waits || state.disabled === true,
       label,
     };
   }
@@ -245,7 +268,7 @@ export class Context {
 
   /* ── events ──────────────────────────────────────────────────────── */
 
-  #setBusy(busy: boolean, extra: string[]): void {
+  #setBusy(busy: boolean | Read, extra: string[]): void {
     this.#busy = busy;
     this.#renderer?.update([...this.#decls.values()]
       .flatMap((zone) => zone.kind === 'action' || zone.kind === 'input' ? [zone.zoneId] : [])
@@ -282,9 +305,10 @@ export class Context {
 
   /**
    * `key`: the item of a collection whose action was activated (0.4). `act` (0.7, rows): which of
-   * the row's actions (its index), or "c" for the row's change event.
+   * the row's actions (its index), or "c" for the row's change event. `poll`: set when the press is
+   * the poll module's and not a person's (ADR-071).
    */
-  async submit(actionZoneId: string, key?: string, act?: string): Promise<void> {
+  async submit(actionZoneId: string, key?: string, act?: string, poll?: string): Promise<void> {
     // While busy only row changes wait. Their values are read when they are sent.
     if (this.phase === 'loading' || (this.#busy && act === 'c')) {
       const args: Parameters<Context['submit']> = [actionZoneId, key, act];
@@ -292,7 +316,6 @@ export class Context {
       if (this.phase !== 'loading' || !this.#queue.some((other) => this.#intentKey(other) === intent)) this.#queue.push(args);
       return;
     }
-    if (this.#busy) return;
     const manifest = this.manifest;
     if (this.phase !== 'mounted' || !manifest) return;
     // An action zone sends its own event; an item of a collection sends the collection's event
@@ -313,23 +336,34 @@ export class Context {
     const payload: Record<string, string | string[][]> = {};
     // 0.7: a rows field is read from the row collection's inputs, as the person left them.
     for (const field of eventDecl.fields) payload[field.name] = field.type === 'rows' ? (this.#renderer?.rows?.(field.name) ?? []) : (this.#values.get(field.name) ?? this.#view.zones.get(field.name)?.value ?? '');
+    const fingerprint = JSON.stringify([event, payload, key]);
+    const inFlight = this.#busy;
+    // ADR-071. Dropped, as before: any press while a write is in flight, a poll's press while
+    // anything is, and a read that asks what the read in flight already asks.
+    if (inFlight === true || (inFlight && (poll || inFlight.asks === fingerprint))) return;
+    // What is left in flight is a read, and this event supersedes it: its request is aborted and
+    // its status zone shows the server's state again. Its answer, if it still comes, is not applied.
+    const superseded = inFlight ? inFlight.status : [];
+    if (inFlight) inFlight.stop.abort();
+    for (const zoneId of superseded) this.#local.delete(zoneId);
+    const statusZones = statusZone ? [statusZone] : [];
     // Only writes own a retry ID. Reads have a local correlation ID for the context's listeners.
     // biome-ignore lint/suspicious/noImplicitAnyLet: inferred from #pending; a type annotation changes the minified core (measured).
     let pending;
-    if (!eventDecl.read) {
-      const fingerprint = JSON.stringify([event, payload, key]);
+    let mine: true | Read = true;
+    if (eventDecl.read) mine = { stop: new AbortController(), from: actionZoneId, status: statusZones, asks: fingerprint };
+    else {
       const previous = this.#pending;
       pending = previous?.fingerprint === fingerprint ? previous : { eventId: this.#deps.randomId(), fingerprint };
       this.#pending = pending;
     }
     const eventId = pending?.eventId ?? this.#deps.randomId();
 
-    const statusZones = statusZone ? [statusZone] : [];
     // F6: while the event is in flight its status zone shows nothing of an earlier event.
     // A local "processing" state hides the last server-side message (no renderer paints a
     // message for it) until this event's own answer arrives.
     if (statusZone) this.#local.set(statusZone, { status: 'processing' });
-    this.#setBusy(true, statusZones);
+    this.#setBusy(mine, [...statusZones, ...superseded]);
     this.#emit('event:sent', { eventId, event });
 
     let response: EventResponse | ErrorResponse;
@@ -344,10 +378,15 @@ export class Context {
         manifest,
         { event, eventId, stateVersion, viewToken: this.#view.viewToken, payload, ...(key ? { param: key } : {}) },
         this.#csrfToken,
-        this.#abort.signal,
+        mine === true ? this.#abort.signal : mine.stop.signal,
       );
     } catch (error) {
-      if ((this.phase as ContextPhase) === 'unmounted') return;
+      // No longer the event in flight: nothing of it is shown. A read was superseded (ADR-071), or
+      // the view was unmounted, which settles nothing, for a read or a write (as before ADR-071).
+      if (this.#busy !== mine) {
+        if ((this.phase as ContextPhase) !== 'unmounted') this.#emit('event:settled', { eventId, outcome: 'superseded' });
+        return;
+      }
       const network = error instanceof TransportError && error.kind === 'network';
       // Without a decoded answer, the server may already have committed the write.
       const text = network
@@ -356,7 +395,10 @@ export class Context {
       this.#eventError(statusZones, text, eventId, network ? 'network-error' : 'protocol-error');
       return this.#next();
     }
-    if ((this.phase as ContextPhase) === 'unmounted') return;
+    if (this.#busy !== mine) {
+      if ((this.phase as ContextPhase) !== 'unmounted') this.#emit('event:settled', { eventId, outcome: 'superseded' });
+      return;
+    }
 
     // A retryable refusal asks for the same write request later.
     if (pending && (response.type !== 'ErrorResponse' || response.recovery !== 'retry')) this.#pending = null;
@@ -370,8 +412,7 @@ export class Context {
     // The answer is here: the server's state of the status zone is authoritative again.
     // (0.6: HTTP pairs the answer with its request; the eventId no longer travels back.)
     if (statusZone) this.#local.delete(statusZone);
-    const known = new Set(this.#decls.keys());
-    const result = this.#view.apply(response.delta, known);
+    const result = this.#view.apply(response.delta, this.#decls);
     // 0.4: the token is re-issued only near its expiry; otherwise the current one stays valid.
     if (response.viewToken) this.#view.viewToken = response.viewToken;
     if (result.kind === 'applied') {

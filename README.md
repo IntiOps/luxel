@@ -175,6 +175,8 @@ parameters and record links (C3) are still open: a row opens its record by an ac
 - **A baseline painted first with the same CSS treatment** (H-BOOT-ARCH REFUTED): "paints first" is
   not a claim ([claims withdrawn or limited](docs/claims.md)).
 - **Current core runtime.** The 0.2.0 core is `luxel-core.c8fc979f4925.js`, 23 066 B raw and 8 144 B Brotli.
+  The core on `main` after 0.2.0 (0.2.1, unreleased; ADR-071) is `luxel-core.b970e99efe46.js`, 23 452 B raw and 8 263 B Brotli;
+  its budget was raised from 8 144 B to 8 264 B for this change (owner decision, 2026-12-21).
 - **Historical measurements of the core runtime module change on 2026-12-03** (criteria rule 7).
   `luxel-core.c20fb96ded81.js`,
   23 360 B raw and 8 106 B Brotli, became `luxel-core.3973d6ba74c7.js`, 23 421 B raw and 8 111 B

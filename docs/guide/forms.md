@@ -120,7 +120,16 @@ send it. It replaces the `setState('')` and `ref.focus()` you would write after 
 in React.
 
 Once the runtime file has run, a click made while the view is still loading is queued and sent when
-the view is ready. A second click while the event is in flight is dropped, like a double click. Before
+the view is ready.
+
+While a **write** is in flight the whole view waits: its actions, fields and collections are disabled,
+and a second click is dropped, like a double click.
+
+While a **read** is in flight (an event whose policy declares `effect: 'read'`) nothing is disabled.
+Only the action that sent it is busy (`aria-busy`, its `busyLabel`). Another read pressed meanwhile is
+sent at once and replaces the pending one, whose request is aborted and whose answer is not shown. A
+click that asks the same thing again (the same event, fields and item) is dropped. A write pressed
+while a read is pending is sent at once, with what the person saw, and the read is aborted. Before
 the runtime file has run (or without JavaScript), a submit is a plain browser POST to the page, which
 answers `405 Method Not Allowed` and loses what was typed. This is a known limitation of 0.2.0.
 
