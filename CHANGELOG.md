@@ -7,7 +7,11 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
-## 0.2.1 (unreleased)
+## [0.2.2] - 2026-12-21
+
+A patch release of the 0.2.0 line: the code of `0.2.0` with superseding reads. Version `0.2.1` was never
+published; its number is skipped. See the [release notes](docs/release/notes-0.2.2.md). Install it with
+`npm create luxel@0.2.2`.
 
 ### Changed
 
@@ -26,11 +30,11 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
   make room, folding more refusal reasons in the shipped core, changed the expected values of a security test
   and was rejected: the protocol package and the security tests are as in 0.2.0. The new budget is the measured
   size rounded up to the next multiple of 8. The frozen criteria files keep "Core ≤ 8 144 B"; read with that
-  figure, the 0.2.1 core exceeds the budget (`docs/criteria-13.5-notes.md`).
+  figure, the 0.2.2 core exceeds the budget (`docs/criteria-13.5-notes.md`).
 - **The core is now above 8 KiB.** At 8 263 B it is 71 B over 8 KiB (8 192 B), the limit the criterion
   H-RUNTIME-MODULES states for what a compiled DOM view downloads. The owner accepted this on 2026-12-21: the
   limit its test enforces is the core budget, 8 264 B. The criterion's file keeps its text; claim 2 in
-  `docs/claims.md` says which part of it 0.2.1 does not meet.
+  `docs/claims.md` says which part of it 0.2.2 does not meet.
 
 ### Known gaps
 
@@ -63,7 +67,7 @@ security review, no outside-developer study and no screen-reader session with pe
 - Prevent duplicate writes from repeated clicks before the page is ready and from retries after a lost or unreadable answer.
   The retry sends the original event ID and state version, even after a refresh or poll. Each mounted view keeps one pending
   write. If A's answer is lost and a different write B is sent, a later retry of A gets a new ID. Per-intent records are planned
-  for 0.2.1.
+  for a later 0.2.x release.
 - Bind each dynamic surface to its configured contract view and keep sign-in on its dedicated request path.
 - A dynamic surface, a `noSignIn` route and gateway identity never sign in, end another session or set the session
   cookie, whatever a handler returns or an adapter answers; a refused sign-in leaves no committed write. The gateway

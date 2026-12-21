@@ -9,7 +9,7 @@
 //                        a change → only the zones it touched; with the answers blocked no value moves
 //   H-NO-CLIENT-COMPUTE  /transactions: with the answers blocked, changing filters changes nothing
 //   H-MODULE-BUDGETS v2  core ≤ 8 144 B; poll and styles ≤ 2 KiB; Scenario A downloads only the core.
-//                        Since 0.2.1 the core budget is 8 264 B (owner decision, 2026-12-21: ADR-071 decision 10,
+//                        Since 0.2.2 the core budget is 8 264 B (owner decision, 2026-12-21: ADR-071 decision 10,
 //                        docs/criteria-13.5-notes.md); the criterion's own text keeps 8 144 B
 // The headers, the early part and the error state after the first byte: tests/security/sprint8.test.mjs.
 import { execFileSync } from 'node:child_process';

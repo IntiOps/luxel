@@ -88,7 +88,7 @@ serve. The gateway screens composed refusals.
 In 0.2.0, rows events send the displayed U+FFFD for a replaced prefill, even when the person leaves
 the cell untouched. A handler that saves all rows can overwrite the stored value. Skip unchanged rows
 or treat U+FFFD as unchanged. For example, update a text cell only when `row.note !== '\uFFFD'`.
-Version 0.2.1 will mark replaced cells.
+A later 0.2.x release will mark replaced cells.
 
 Option and collection item keys still have to meet the item-key grammar. An invalid stored key makes
 the view unavailable and produces a coded diagnostic. See [Messages and answers](server.md#messages-and-answers).

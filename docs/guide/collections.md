@@ -443,8 +443,8 @@ guide: {
   `ReadonlyArray<{ key: string; product: string; qty: string }>`.
 - **Saving stored prefills.** In 0.2.0, an invalid text prefill is displayed as U+FFFD (�). Each rows
   event sends every row, including unchanged cells. Saving all submitted values can overwrite the
-  original stored cell with U+FFFD. Skip unchanged rows or treat U+FFFD as unchanged. Version 0.2.1
-  will mark replaced cells. A handler for rows with a text `note` column can save each note conditionally.
+  original stored cell with U+FFFD. Skip unchanged rows or treat U+FFFD as unchanged. A later 0.2.x
+  release will mark replaced cells. A handler for rows with a text `note` column can save each note conditionally.
 
   ```ts
   for (const row of rows) {

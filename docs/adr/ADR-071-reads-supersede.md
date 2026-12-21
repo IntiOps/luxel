@@ -1,6 +1,6 @@
 # ADR-071 — A newer read supersedes the read in flight, and a read does not lock the view
 
-- Status: **PROPOSED** (0.2.1, issue #11). Owner decisions on the pull request (#13, 2026-12-21): decision 6 (a
+- Status: **PROPOSED** (0.2.2, issue #11; planned as 0.2.1, a version that was never published). Owner decisions on the pull request (#13, 2026-12-21): decision 6 (a
   write sent while a read is pending), the one the issue left open, is **accepted**; the first form of decision 10
   (folding refusal reasons to make room in the core) is **rejected**, and the core budget is raised instead; a core
   above 8 KiB is **accepted**.
@@ -69,7 +69,7 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
       the core at 8 139 B, but it changed 16 expected values of a security test
       (`tests/security/critical/protocol.test.mjs`). Both commits are reverted; the protocol package and that
       test are as in 0.2.0.
-    - The criteria files are frozen and keep their text ("Core ≤ 8 144 B"). Read with that figure, the 0.2.1 core
+    - The criteria files are frozen and keep their text ("Core ≤ 8 144 B"). Read with that figure, the 0.2.2 core
       exceeds the budget. The owner's decision is recorded in `docs/criteria-13.5-notes.md`, and the check that
       enforces the budget (`tests/e2e/sprint8.spec.mjs`) uses the new figure. The budgets of the other modules do
       not change.
@@ -77,7 +77,7 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
       limit of another frozen criterion, H-RUNTIME-MODULES (`docs/criteria-phase1c.md`: refuted when a compiled DOM
       view downloads more than 8 KiB of executable Brotli), which claim 2 of `docs/claims.md` cites. This limit
       was found in CI after the budget decision, and the owner decided on it separately: the core may be above
-      8 KiB, with the same limit of 8 264 B. The criterion's file keeps its text; read with 8 KiB, 0.2.1 does not
+      8 KiB, with the same limit of 8 264 B. The criterion's file keeps its text; read with 8 KiB, 0.2.2 does not
       meet that part of it, and claim 2's conditions now say so. Its test (`tests/e2e/sprint6.spec.mjs`) uses
       8 264 B. Recorded in `docs/criteria-13.5-notes.md`.
     - Kept, because they change no behaviour: four spellings in the core with the same effect (the declared zones
@@ -161,7 +161,7 @@ read. No latency figure is claimed: the read is held by the test, not timed.
   - `tests/e2e/sprint6.spec.mjs`: H-RUNTIME-MODULES, the core on the wire, 8 KiB (8 192 B) to 8 264 B.
   - `tests/conformance/readme-claims.test.mjs` and `docs/perf/view-transitions.baseline.json`: the core's file
     name, size and hash.
-  - `tests/conformance/release-metadata.test.mjs`: the changelog may hold the one section "0.2.1 (unreleased)"
+  - `tests/conformance/release-metadata.test.mjs`: the changelog holds the one section `[0.2.2]`
     between `[Unreleased]` and `[0.2.0]`, and nothing else there.
 - Unchanged and passing: the runtime's existing context tests (double submit, retry id, `STATE_CONFLICT`, queued
   intents), `tests/conformance/write-idempotency.test.mjs`, `tests/e2e/write-idempotency.spec.mjs` and the

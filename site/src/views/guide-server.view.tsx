@@ -209,13 +209,13 @@ export default function GuideServer() {
         </Stack>
         <Stack as="p">
           <Text id="t-98" as="span">{"In 0.2.0, row forms send the displayed U+FFFD back as the cell value. A handler that saves every submitted cell can overwrite the original stored value. Skip unchanged rows or treat U+FFFD as unchanged. For example, save a note only when "}</Text>
-          <Text id="t-99" as="span">{"row.note !== '\\uFFFD'. Version 0.2.1 will mark replaced cells. See Rows with inputs."}</Text>
+          <Text id="t-99" as="span">{"row.note !== '\\uFFFD'. A later 0.2.x release will mark replaced cells. See Rows with inputs."}</Text>
         </Stack>
         <Stack as="p">
           <Text id="t-100" as="span">{"Select option keys and collection item keys must match ^[a-z0-9][a-z0-9_-]{0,31}$. Each key is one to 32 characters, starts with a lowercase ASCII letter or digit, and may also contain underscores or dashes after the first character. A UUID "}</Text>
-          <Text id="t-101" as="span">{"fits as 32 lowercase hex digits with the dashes removed. One stored key outside the grammar makes the entire view return HTTP 500 to everyone who loads it. The host logs LUXEL-E070 for an option key or LUXEL-E071 for an item key. Version "}</Text>
-          <Text id="t-102" as="span">{"0.2.1 will decide whether to drop entries with invalid keys or widen the key grammar. Duplicate item keys, out-of-range numbers, unknown enum values, and invalid dates in stored data may also make the whole view unavailable. Each view's "}</Text>
-          <Text id="t-103" as="span">{"load must return at most maxItems items for each collection it serves."}</Text>
+          <Text id="t-101" as="span">{"fits as 32 lowercase hex digits with the dashes removed. One stored key outside the grammar makes the entire view return HTTP 500 to everyone who loads it. The host logs LUXEL-E070 for an option key or LUXEL-E071 for an item key. A later "}</Text>
+          <Text id="t-102" as="span">{"0.2.x release will decide whether to drop entries with invalid keys or widen the key grammar. Duplicate item keys, out-of-range numbers, unknown enum values, and invalid dates in stored data may also make the whole view unavailable. Each "}</Text>
+          <Text id="t-103" as="span">{"view's load must return at most maxItems items for each collection it serves."}</Text>
         </Stack>
         <Text id="t-104" as="h2" className="h2">{"Policies: who may load a view (Sprint 12)"}</Text>
         <Text id="t-105" as="p">{"Every view of the contract declares who may load it, the same way events declare who may send them. There is no default: a view without load is LUXEL-E058."}</Text>

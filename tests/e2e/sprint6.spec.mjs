@@ -1,6 +1,6 @@
 // Sprint 6 (docs/criteria-phase1c.md), against one luxel-host serving examples/03-luxel:
 //   H-RUNTIME-MODULES  /dom/secure-transfer downloads only the core module, ≤ 8 264 B Brotli (the criterion's
-//                      own text says 8 KiB; since 0.2.1 the owner accepts the core above it: ADR-071 decision 10,
+//                      own text says 8 KiB; since 0.2.2 the owner accepts the core above it: ADR-071 decision 10,
 //                      docs/criteria-13.5-notes.md) on the
 //                      wire, the same file (hash) as every other page that loads core;
 //   H-DYN-MODULE       a compiled view downloads 0 bytes of the dynamic module; the dynamic
