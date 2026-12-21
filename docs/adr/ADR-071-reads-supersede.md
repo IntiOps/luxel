@@ -1,9 +1,10 @@
 # ADR-071 — A newer read supersedes the read in flight, and a read does not lock the view
 
-- Status: **PROPOSED** (0.2.1, issue #11). Decision 6 (a write sent while a read is pending) is the one the issue
-  left open: it is decided here and awaits the owner.
-- Packages: `@luxel-framework/runtime` (the core module: the context and the DOM renderer's click listener) and
-  `@luxel-framework/protocol` (reasons folded in the shipped core, decision 10; no check changes).
+- Status: **PROPOSED** (0.2.1, issue #11). Owner decisions on the pull request (#13, 2026-12-21): decision 6 (a
+  write sent while a read is pending), the one the issue left open, is **accepted**; the first form of decision 10
+  (folding refusal reasons to make room in the core) is **rejected**, and the core budget is raised instead.
+- Package: `@luxel-framework/runtime` (the core module: the context and the DOM renderer's click listener).
+  `@luxel-framework/protocol` does not change.
 - No authoring, compiler, manifest, protocol, wire, server, gateway or host change. The manifest already says which
   events are reads: `read: true` on the event (VSA 0.9, ADR-050; `packages/compiler/src/build.ts`). The issue asked
   for that field to be emitted; it was there, and the runtime already used it to send a read without an event id.
@@ -42,8 +43,8 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
    its `busyLabel`, its busy indicator). Nothing is disabled by a read, the sender included: decision 3 covers a
    second press of it. A collection has no busy presentation in the DOM renderer and gets none here; its items
    stay enabled, which is what lets a person choose another page or tab.
-6. **A write sent while a read is pending supersedes the read.** The write is sent at once and the read is
-   aborted. The alternative, making the write wait for the read, is not taken:
+6. **A write sent while a read is pending supersedes the read** (accepted by the owner, 2026-12-21). The write is
+   sent at once and the read is aborted. The alternative, making the write wait for the read, is not taken:
    - A write must carry what the person saw when they pressed (ADR-068: "the version the person saw"). Waiting
      would apply the read's answer first. That answer can change the version, the rows and the values of inputs.
      The write would then be sent against a page the person had not seen: it could pass a version check it should
@@ -56,18 +57,24 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
    aborted when the view is unmounted. A read sent while a write is pending is dropped, as before.
 8. **Row changes are unchanged.** A row's change event sent while anything is in flight still waits and is sent
    after it, with the values of that moment.
-9. **Unmounting** aborts the read in flight; nothing in flight is applied afterwards.
-10. **The core budget (8 144 B Brotli, ADR-037).** The 0.2.0 core was at the budget exactly, so the change needed
-    room. Two sources, neither a change in behaviour:
-    - ADR-050 decision 7, extended. The build-time flag `globalThis.__LUXEL_TERSE__` already folds `reject`'s
-      reasons to `""` in the shipped modules. It now also folds the reasons of a composed message and of
-      `parseJson` to `""`, and the reasons the lean checks return to the mark `"!"`. The lean checks' reasons are
-      read as "is there a problem?", so they never fold to `""`. The runtime reads the path and whether there is a
-      problem, never the reason. Every check and every refusal stays; outside the shipped modules (the gateway,
-      the compiler, the fixtures, the tests) the reasons stay. `plainTextProblem` is not touched.
-    - Four spellings in the core with the same effect: the declared zones are passed to `ViewState.apply` as the
-      map they already are; the boot passes `createHttpTransport` itself; `load` and a zone's `items` are passed
-      as possibly `undefined` properties.
+9. **Unmounting** aborts the read in flight; nothing in flight is applied afterwards, and nothing is settled:
+   an event whose view was unmounted emits no `event:settled`, for a read or a write, as in 0.2.0. The outcome
+   `superseded` is only a read replaced by a newer event.
+10. **The core budget is raised from 8 144 B to 8 264 B Brotli** (owner decision, 2026-12-21). The 0.2.0 core
+    was at its budget exactly (8 144 B, ADR-037, H-MODULE-BUDGETS), so this change does not fit in it: the core is
+    now 8 263 B, 119 B more. The new budget is that measured size rounded up to the next multiple of 8.
+    - Rejected by the owner: making room by folding more refusal reasons in the shipped core (the reasons of the
+      lean checks, of a composed message and of `parseJson`, with the build flag of ADR-050 decision 7). It kept
+      the core at 8 139 B, but it changed 16 expected values of a security test
+      (`tests/security/critical/protocol.test.mjs`). Both commits are reverted; the protocol package and that
+      test are as in 0.2.0.
+    - The criteria files are frozen and keep their text ("Core ≤ 8 144 B"). Read with that figure, the 0.2.1 core
+      exceeds the budget. The owner's decision is recorded in `docs/criteria-13.5-notes.md`, and the check that
+      enforces the budget (`tests/e2e/sprint8.spec.mjs`) uses the new figure. The budgets of the other modules do
+      not change.
+    - Kept, because they change no behaviour: four spellings in the core with the same effect (the declared zones
+      are passed to `ViewState.apply` as the map they already are; the boot passes `createHttpTransport` itself;
+      `load` and a zone's `items` are passed as possibly `undefined` properties).
 
 ## Consequences
 
@@ -84,21 +91,32 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
 
 ## What this does not do
 
+Known gaps:
+
 - P15 stays open: a read (a poll's press included) sent while a **write** is in flight is still dropped.
 - No busy presentation for a collection that sent a read.
+- A row's change event still waits behind a read in flight (decision 8); it does not supersede it.
+- The poll mark is read by the DOM renderer's click listener only. A renderer that does not pass it on (Luxel
+  Visual, Canvas) sends a poll's press as a person's, so there a poll's press can supersede a read (NOT TESTED).
 - Luxel Visual (Canvas) reads the same `busy` and `disabled` of a zone, so it follows decisions 5 and 7; this was
   not measured or tested in a browser for the Canvas renderer (NOT TESTED).
+- While the view asks for its state again (after an answer it cannot apply, or a refusal that asks for a refresh)
+  it is not busy. A read sent and answered meanwhile is shown, and the state that then arrives replaces the whole
+  view, that read included. This is the same in 0.2.0 and a unit test records it. It is not changed here:
+  dropping the state that arrives would skip the repair the refresh exists for (after `STATE_CONFLICT`, the page
+  must show the server's state, ADR-067/068), and a read stores nothing on the server, so asking again would not
+  bring the read back either.
 - Per-intent write records (design item 2f) are not part of this change.
 
 ## Constants introduced
 
-No tunable value, timing, size, limit or user-visible text. Three literals, all internal:
+No tunable value, timing, limit or user-visible text. Two literals, both internal, and one budget figure:
 
 | Literal | Where | Why it is not a setting |
 |---|---|---|
 | `'superseded'` | the `outcome` of `event:settled` | A name for listeners, beside `applied`, `resync`, `network-error`, `protocol-error` and the server's codes |
-| `"!"` | the lean checks, in the shipped modules only | A problem mark, read only as truthy; `""` would read as "no problem" |
 | `luxelPoll` | the DOM renderer's click listener | The existing `data-luxel-poll` attribute the compiler emits for `<Action poll>`, read by the `poll` module since Sprint 8 |
+| `8264` | `CORE_BUDGET` in `tests/e2e/sprint8.spec.mjs` | The measured core (8 263 B) rounded up to the next multiple of 8, by the owner's decision (decision 10); a test's limit, not something the framework reads |
 
 ## Effect on the other implementations
 
@@ -111,7 +129,7 @@ Measured with `packages/runtime/build.mjs` (Brotli quality 11), Node.js 26.13.1,
 
 | Module | 0.2.0 | This change |
 |---|---|---|
-| core | `luxel-core.c8fc979f4925.js`, 23 066 B raw, 8 144 B Brotli | `luxel-core.94b6bf221392.js`, 23 072 B raw, 8 139 B Brotli (+6 B raw, −5 B Brotli) |
+| core | `luxel-core.c8fc979f4925.js`, 23 066 B raw, 8 144 B Brotli | `luxel-core.b970e99efe46.js`, 23 452 B raw, 8 263 B Brotli (+386 B raw, +119 B Brotli) |
 | the other eight | | byte-identical (same file names and hashes) |
 
 E2E example (`tests/e2e/reads-supersede.spec.mjs`, Chromium, one run): page 2 pressed, then page 3 while page 2
@@ -120,14 +138,21 @@ read. No latency figure is claimed: the read is held by the test, not timed.
 
 ## Tests
 
-- `packages/runtime/test/reads-supersede.test.ts` (12 tests, a transport that answers only when the test says so):
+- `packages/runtime/test/reads-supersede.test.ts` (14 tests, a transport that answers only when the test says so):
   supersede and the order of answers; a late answer, refusal or network error of a superseded read discarded;
   three reads in a row; the same read again; busy scoping for an action and for a collection; writes unchanged
   (the view locked, every press dropped, the request never aborted, the event id and version kept for a retry
-  through superseded reads); a write sent while a read is pending; the poll mark; unmount; the DOM renderer's
+  through superseded reads); a write sent while a read is pending; the poll mark; unmount (the read aborted and
+  not applied; nothing settled afterwards for a write or a read, with an answer, a refusal, an abort or a
+  network error); the known gap of a read answered while the view asks for its state again; the DOM renderer's
   click listener.
 - `tests/e2e/reads-supersede.spec.mjs` (3 tests): pages, search and a row write on the lab's agencies view.
+- Existing tests and records changed, each because it pins a value this change moves:
+  - `tests/e2e/sprint8.spec.mjs`: the core budget, 8 144 B to 8 264 B (decision 10).
+  - `tests/conformance/readme-claims.test.mjs` and `docs/perf/view-transitions.baseline.json`: the core's file
+    name, size and hash.
+  - `tests/conformance/release-metadata.test.mjs`: the changelog may hold the one section "0.2.1 (unreleased)"
+    between `[Unreleased]` and `[0.2.0]`, and nothing else there.
 - Unchanged and passing: the runtime's existing context tests (double submit, retry id, `STATE_CONFLICT`, queued
-  intents), `tests/conformance/write-idempotency.test.mjs`, `tests/e2e/write-idempotency.spec.mjs`, the security
-  suites, and the differential fuzzing of the decoders (`tests/fuzz/diff.mjs`), which bundles the protocol exactly
-  as the shipped modules are and compares accept/refuse and the decoded result with the reference.
+  intents), `tests/conformance/write-idempotency.test.mjs`, `tests/e2e/write-idempotency.spec.mjs` and the
+  security suites. The protocol package and every security test are byte-identical to 0.2.0.
