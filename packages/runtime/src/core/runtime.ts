@@ -60,7 +60,7 @@ export function createRuntime(options: RuntimeOptions): Runtime {
         renderers,
         navigate,
         randomId,
-        ...(options.load ? { load: options.load } : {}),
+        load: options.load,
       });
       contexts.set(spec.id, context);
       await context.mount();

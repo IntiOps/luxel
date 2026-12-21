@@ -1,7 +1,8 @@
 // Authoritative view state held by a context: zone states, stateVersion and viewToken.
 // VSA 0.7 (Sprint 7): the state version is the server's, derived from the resources the view
 // shows. The context ADOPTS the version of each answer; it never computes with it. HTTP pairs an
-// answer with its request and a context has one event in flight, so there is nothing to order.
+// answer with its request and a context has one event in flight (the answer of a read that a newer
+// event superseded is never applied, ADR-071), so there is nothing to order.
 // A delta that does not fit the state held (an unknown zone, an item that is not there, or one
 // that is already there) asks for a full sync: GET the state again.
 import type { Delta, DynamicState, ItemState, ZoneState } from '@luxel-framework/protocol';
@@ -31,7 +32,7 @@ export class ViewState {
     return [...changed];
   }
 
-  apply(delta: Delta, knownZones: ReadonlySet<string>): ApplyResult {
+  apply(delta: Delta, knownZones: { has(zoneId: string): boolean }): ApplyResult {
     if (delta.viewId !== this.viewId || delta.ops.some((op) => !knownZones.has(op.zoneId))) return { kind: 'resync' };
     const next = new Map(this.zones);
     for (const op of delta.ops) {

@@ -79,7 +79,10 @@ export interface EffectiveZone {
   state: ZoneState;
   /** Input zones: the current local value (what the user typed). */
   value: string;
-  /** Actions: an event is in flight. Inputs and actions are disabled while busy. */
+  /**
+   * An event is in flight. A write: every action, input and collection is busy and disabled. A read
+   * (ADR-071): only the action that sent it is busy, and nothing is disabled.
+   */
   busy: boolean;
   disabled: boolean;
   /** Visible text: state.text, else the declared label (busy label while busy). */
@@ -91,9 +94,10 @@ export interface RendererActions {
   input(zoneId: string, value: string): void;
   /**
    * `key`: the item of a collection zone whose action was activated (0.4). `act` (0.7, rows): the
-   * index of the row's action, or "c" for the row's change event.
+   * index of the row's action, or "c" for the row's change event. `poll`: set when the press is the
+   * poll module's and not a person's; such a press never supersedes a read in flight (ADR-071).
    */
-  submit(actionZoneId: string, key?: string, act?: string): void;
+  submit(actionZoneId: string, key?: string, act?: string, poll?: string): void;
 }
 
 export interface RenderView {

@@ -16,7 +16,7 @@ const RENDERER_CAPABILITY: Record<string, string> = { dom: 'render.dom', visual:
 export function startBoot(dom: RendererModule, load: ModuleLoader): void {
   const boot = (): void => {
     const runtime = createRuntime({
-      transport: (gateway, options) => createHttpTransport(gateway, options),
+      transport: createHttpTransport,
       renderers: [dom],
       load,
       // Decision 15: the Canvas module (which loads the bridge) only for a context that asks for

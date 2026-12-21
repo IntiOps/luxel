@@ -19,7 +19,7 @@ interface ZoneNodes {
   el: HTMLElement;
   /** The zone's render.dom@1 reference: the classes needed on updates (busy, status, items). */
   ref: DomZoneRef;
-  items?: Map<string, HTMLElement>;
+  items: Map<string, HTMLElement> | undefined;
 }
 
 /**
@@ -90,7 +90,7 @@ class DomRenderer implements Renderer {
     for (const node of host.querySelectorAll<HTMLElement>('[data-zone]:not([data-key])')) {
       const zone = node.dataset['zone'] as string;
       const items = view.manifest.zones.find((z) => z.zoneId === zone)?.kind === 'collection' ? new Map<string, HTMLElement>() : undefined;
-      this.#nodes.set(zone, { el: node, ref: refs.get(zone) ?? { zone }, ...(items ? { items } : {}) });
+      this.#nodes.set(zone, { el: node, ref: refs.get(zone) ?? { zone }, items });
     }
   }
 
@@ -119,8 +119,9 @@ class DomRenderer implements Renderer {
     const onClick = (event: Event) => {
       const button = (event.target as Element).closest?.<HTMLButtonElement>('button');
       if (!button || !host.contains(button) || button.type === 'submit') return;
-      const { zone, key } = (button.closest<HTMLElement>('[data-key]') ?? button).dataset;
-      if (zone) actions.submit(zone, key, button.dataset['a']);
+      // `data-luxel-poll` marks the button the poll module presses (ADR-071).
+      const { zone, key, luxelPoll } = (button.closest<HTMLElement>('[data-key]') ?? button).dataset;
+      if (zone) actions.submit(zone, key, button.dataset['a'], luxelPoll);
     };
     // 0.7: a change in a row's input (the field left, a select changed; never per keystroke) sends
     // the row's change event.

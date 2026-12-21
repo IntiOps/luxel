@@ -62,6 +62,11 @@ sign-out form to the browser). The other eight module files were byte-identical.
 
 The 0.2.0 core is `luxel-core.c8fc979f4925.js`, 23 066 B raw and 8 144 B Brotli.
 
+The core on `main` after 0.2.0 (0.2.1, unreleased) is `luxel-core.94b6bf221392.js`, 23 072 B raw and 8 139 B Brotli:
++6 B raw, −5 B Brotli, measured with the same method on Node.js 26.13.1. The cause is ADR-071 (a newer read
+supersedes the read in flight). The other eight module files are byte-identical to 0.2.0. No timing figure was
+re-measured with this file.
+
 Claim 20 records the core sizes. A row marked
 "Rule 7" in its conditions was measured with the previous core file:
 

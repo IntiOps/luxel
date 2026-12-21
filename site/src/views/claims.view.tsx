@@ -69,136 +69,140 @@ export default function Claims() {
           <Text id="t-33" as="span">{"B Brotli (+2 B); forms 206 B raw, 125 B Brotli (+1 B); dynamic 1 789 B raw, 728 B Brotli (+1 B); numeric 289 B raw, 190 B Brotli (unchanged). The other five files are byte-identical, and no module holds the scope or the version."}</Text>
         </Stack>
         <Text id="t-34" as="p">{"The 0.2.0 core is luxel-core.c8fc979f4925.js, 23 066 B raw and 8 144 B Brotli."}</Text>
-        <Text id="t-35" as="p">{"Claim 20 records the core sizes. A row marked \"Rule 7\" in its conditions was measured with the previous core file:"}</Text>
+        <Stack as="p">
+          <Text id="t-35" as="span">{"The core on main after 0.2.0 (0.2.1, unreleased) is luxel-core.94b6bf221392.js, 23 072 B raw and 8 139 B Brotli: +6 B raw, −5 B Brotli, measured with the same method on Node.js 26.13.1. The cause is ADR-071 (a newer read supersedes the read "}</Text>
+          <Text id="t-36" as="span">{"in flight). The other eight module files are byte-identical to 0.2.0. No timing figure was re-measured with this file."}</Text>
+        </Stack>
+        <Text id="t-37" as="p">{"Claim 20 records the core sizes. A row marked \"Rule 7\" in its conditions was measured with the previous core file:"}</Text>
         <Stack as="ul" className="list">
           <Stack as="li">
-            <Text id="t-36" as="span">{"JavaScript totals (claims 26, 28 and 43): sums over modules, measured by the bench with the previous core file; not re-measured. The core grew by 7 B Brotli in all (5 B and 61 B raw for ‹Logout>, 2 B with the scope rename), and forms and "}</Text>
-            <Text id="t-37" as="span">{"dynamic by 1 B each, so each sum grows by the modules it includes. That is arithmetic on the measured module size, not a bench result."}</Text>
+            <Text id="t-38" as="span">{"JavaScript totals (claims 26, 28 and 43): sums over modules, measured by the bench with the previous core file; not re-measured. The core grew by 7 B Brotli in all (5 B and 61 B raw for ‹Logout>, 2 B with the scope rename), and forms and "}</Text>
+            <Text id="t-39" as="span">{"dynamic by 1 B each, so each sum grows by the modules it includes. That is arithmetic on the measured module size, not a bench result."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-38" as="span">{"Timing figures (claims 4, 16, 21, 26, 28, 30, 40, 42 and 43, and the round trip of about 165 ms under \"What Luxel does NOT do\"): measured before the change of 2026-12-03 to the core module (+61 B); not re-measured on 0.2.0, except the lab "}</Text>
-            <Text id="t-39" as="span">{"figures marked for today's measurement window."}</Text>
+            <Text id="t-40" as="span">{"Timing figures (claims 4, 16, 21, 26, 28, 30, 40, 42 and 43, and the round trip of about 165 ms under \"What Luxel does NOT do\"): measured before the change of 2026-12-03 to the core module (+61 B); not re-measured on 0.2.0, except the lab "}</Text>
+            <Text id="t-41" as="span">{"figures marked for today's measurement window."}</Text>
           </Stack>
         </Stack>
-        <Text id="t-40" as="h2" className="h2">{"Claims"}</Text>
+        <Text id="t-42" as="h2" className="h2">{"Claims"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-41" as="th">{"#"}</Text>
-              <Text id="t-42" as="th">{"Claim"}</Text>
-              <Text id="t-43" as="th">{"Evidence (criterion, sprint, commit)"}</Text>
-              <Text id="t-44" as="th">{"Conditions"}</Text>
-              <Text id="t-45" as="th">{"Against"}</Text>
+              <Text id="t-43" as="th">{"#"}</Text>
+              <Text id="t-44" as="th">{"Claim"}</Text>
+              <Text id="t-45" as="th">{"Evidence (criterion, sprint, commit)"}</Text>
+              <Text id="t-46" as="th">{"Conditions"}</Text>
+              <Text id="t-47" as="th">{"Against"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-46" as="td">{"1"}</Text>
-              <Text id="t-47" as="td">{"One functional contract (manifest, events, state) serves every renderer; renderer differences live only in optional capabilities"}</Text>
-              <Text id="t-48" as="td">{"H-PROTO VERIFIED (Phase 0), H-PROTO 0.4 VERIFIED (S4)"}</Text>
-              <Text id="t-49" as="td">{"Scenarios A and D-mini with DOM and both experimental Luxel Visual (Canvas) lab profiles"}</Text>
-              <Text id="t-50" as="td">{"— (a property of the protocol)"}</Text>
+              <Text id="t-48" as="td">{"1"}</Text>
+              <Text id="t-49" as="td">{"One functional contract (manifest, events, state) serves every renderer; renderer differences live only in optional capabilities"}</Text>
+              <Text id="t-50" as="td">{"H-PROTO VERIFIED (Phase 0), H-PROTO 0.4 VERIFIED (S4)"}</Text>
+              <Text id="t-51" as="td">{"Scenarios A and D-mini with DOM and both experimental Luxel Visual (Canvas) lab profiles"}</Text>
+              <Text id="t-52" as="td">{"— (a property of the protocol)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-51" as="td">{"2"}</Text>
-              <Text id="t-52" as="td">{"No app-specific executable code reaches the browser (ASEF = 0); every runtime module has the same hash in every app"}</Text>
-              <Text id="t-53" as="td">{"H-RUNTIME-SHARING VERIFIED (P0), H-RUNTIME-MODULES VERIFIED (S6), regression every sprint"}</Text>
-              <Text id="t-54" as="td">{"Compiled views; the runtime build reads no app input"}</Text>
-              <Text id="t-55" as="td">{"—"}</Text>
+              <Text id="t-53" as="td">{"2"}</Text>
+              <Text id="t-54" as="td">{"No app-specific executable code reaches the browser (ASEF = 0); every runtime module has the same hash in every app"}</Text>
+              <Text id="t-55" as="td">{"H-RUNTIME-SHARING VERIFIED (P0), H-RUNTIME-MODULES VERIFIED (S6), regression every sprint"}</Text>
+              <Text id="t-56" as="td">{"Compiled views; the runtime build reads no app input"}</Text>
+              <Text id="t-57" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-56" as="td">{"3"}</Text>
-              <Text id="t-57" as="td">{"The runtime resumes the server's page without hydrating: it creates, removes and rewrites no node of it at mount"}</Text>
-              <Text id="t-58" as="td">{"H-RESUME VERIFIED (S5), regression S6–S8 (S8: holds on one node and across 3 nodes)"}</Text>
-              <Text id="t-59" as="td">{"Filled pages (slot projection)"}</Text>
-              <Text id="t-60" as="td">{"—"}</Text>
+              <Text id="t-58" as="td">{"3"}</Text>
+              <Text id="t-59" as="td">{"The runtime resumes the server's page without hydrating: it creates, removes and rewrites no node of it at mount"}</Text>
+              <Text id="t-60" as="td">{"H-RESUME VERIFIED (S5), regression S6–S8 (S8: holds on one node and across 3 nodes)"}</Text>
+              <Text id="t-61" as="td">{"Filled pages (slot projection)"}</Text>
+              <Text id="t-62" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-61" as="td">{"4"}</Text>
-              <Text id="t-62" as="td">{"Luxel DOM is interactive much earlier than Astro after a cold load (no hydration)"}</Text>
+              <Text id="t-63" as="td">{"4"}</Text>
+              <Text id="t-64" as="td">{"Luxel DOM is interactive much earlier than Astro after a cold load (no hydration)"}</Text>
               <Stack as="td">
-                <Text id="t-63" as="span">{"H-INTERACTIVE VERIFIED (S5), v2 VERIFIED (S6, S7) S8: 276 vs 864 ms;; Astro control: Sprint 7 report §1; Scenarios B and C: H-INTERACTIVE-B-C VERIFIED (S8): ×0.42 (dashboard) and ×0.46 (/transactions) of the Astro control; at 100 ms of data "}</Text>
-                <Text id="t-64" as="span">{"latency, Scenario A 332 vs 785 ms"}</Text>
+                <Text id="t-65" as="span">{"H-INTERACTIVE VERIFIED (S5), v2 VERIFIED (S6, S7) S8: 276 vs 864 ms;; Astro control: Sprint 7 report §1; Scenarios B and C: H-INTERACTIVE-B-C VERIFIED (S8): ×0.42 (dashboard) and ×0.46 (/transactions) of the Astro control; at 100 ms of data "}</Text>
+                <Text id="t-66" as="span">{"latency, Scenario A 332 vs 785 ms"}</Text>
               </Stack>
-              <Text id="t-65" as="td">{"4G + CPU ×4, cold, the benchmark machine. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured"}</Text>
-              <Text id="t-66" as="td">{"02-react-astro and its CSS control"}</Text>
+              <Text id="t-67" as="td">{"4G + CPU ×4, cold, the benchmark machine. Rule 7: measured before the change of 2026-12-03 to the core module (+61 B); not re-measured"}</Text>
+              <Text id="t-68" as="td">{"02-react-astro and its CSS control"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-67" as="td">{"5"}</Text>
-              <Text id="t-68" as="td">{"A warm update in Scenario A costs no more bytes than the JSON baselines (on HTTP/1.1); it costs less than HTMX"}</Text>
-              <Text id="t-69" as="td">{"H-WIRE-A VERIFIED (S6–S8); limited in S9 (1 183 vs 1 177 B); H-WIRE-A v2 VERIFIED (S10, 0d0746d): 1 173.8 vs 1 176.9 B with the view token's header named Avt (VSA 0.8.1)"}</Text>
-              <Text id="t-70" as="td">{"Wire 0.8.1, HTTP/1.1. Behind HTTP/2 the second transfer costs 361 vs 337 B (×1.07, informative)"}</Text>
-              <Text id="t-71" as="td">{"01, 02, 04 (JSON); 05 (HTMX)"}</Text>
+              <Text id="t-69" as="td">{"5"}</Text>
+              <Text id="t-70" as="td">{"A warm update in Scenario A costs no more bytes than the JSON baselines (on HTTP/1.1); it costs less than HTMX"}</Text>
+              <Text id="t-71" as="td">{"H-WIRE-A VERIFIED (S6–S8); limited in S9 (1 183 vs 1 177 B); H-WIRE-A v2 VERIFIED (S10, 0d0746d): 1 173.8 vs 1 176.9 B with the view token's header named Avt (VSA 0.8.1)"}</Text>
+              <Text id="t-72" as="td">{"Wire 0.8.1, HTTP/1.1. Behind HTTP/2 the second transfer costs 361 vs 337 B (×1.07, informative)"}</Text>
+              <Text id="t-73" as="td">{"01, 02, 04 (JSON); 05 (HTMX)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-72" as="td">{"6"}</Text>
-              <Text id="t-73" as="td">{"In D-mini an update costs fewer bytes than HTMX"}</Text>
-              <Text id="t-74" as="td">{"H-WIRE-D VERIFIED (S6, S7) S8: 1 237 vs 1 625 B"}</Text>
-              <Text id="t-75" as="td">{"warm, HTTP/1.1"}</Text>
-              <Text id="t-76" as="td">{"05-htmx"}</Text>
+              <Text id="t-74" as="td">{"6"}</Text>
+              <Text id="t-75" as="td">{"In D-mini an update costs fewer bytes than HTMX"}</Text>
+              <Text id="t-76" as="td">{"H-WIRE-D VERIFIED (S6, S7) S8: 1 237 vs 1 625 B"}</Text>
+              <Text id="t-77" as="td">{"warm, HTTP/1.1"}</Text>
+              <Text id="t-78" as="td">{"05-htmx"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-77" as="td">{"7"}</Text>
-              <Text id="t-78" as="td">{"A valid transfer's answer is at least 10 % smaller than HTMX's"}</Text>
-              <Text id="t-79" as="td">{"H-DELTA-REL v2 VERIFIED (S4)"}</Text>
-              <Text id="t-80" as="td">{"Same API header policy; Mac"}</Text>
-              <Text id="t-81" as="td">{"05-htmx"}</Text>
+              <Text id="t-79" as="td">{"7"}</Text>
+              <Text id="t-80" as="td">{"A valid transfer's answer is at least 10 % smaller than HTMX's"}</Text>
+              <Text id="t-81" as="td">{"H-DELTA-REL v2 VERIFIED (S4)"}</Text>
+              <Text id="t-82" as="td">{"Same API header policy; Mac"}</Text>
+              <Text id="t-83" as="td">{"05-htmx"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-82" as="td">{"8"}</Text>
-              <Text id="t-83" as="td">{"Without the runtime, the gateway refuses the whole attack matrix with no effect"}</Text>
-              <Text id="t-84" as="td">{"H-SEC-EQ VERIFIED (P0) and every sprint's security suite since (S8: 90/90, plus H-MULTI and SEC-CACHE)"}</Text>
-              <Text id="t-85" as="td">{"Requests sent directly, no client"}</Text>
-              <Text id="t-86" as="td">{"—"}</Text>
+              <Text id="t-84" as="td">{"8"}</Text>
+              <Text id="t-85" as="td">{"Without the runtime, the gateway refuses the whole attack matrix with no effect"}</Text>
+              <Text id="t-86" as="td">{"H-SEC-EQ VERIFIED (P0) and every sprint's security suite since (S8: 90/90, plus H-MULTI and SEC-CACHE)"}</Text>
+              <Text id="t-87" as="td">{"Requests sent directly, no client"}</Text>
+              <Text id="t-88" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-87" as="td">{"9"}</Text>
-              <Text id="t-88" as="td">{"No unauthorized role × event × resource combination produces an effect or leaks data"}</Text>
-              <Text id="t-89" as="td">{"H-AUTHZ-MATRIX VERIFIED (S7) (S8 regression: holds)"}</Text>
-              <Text id="t-90" as="td">{"Matrix generated from the compiled contract"}</Text>
-              <Text id="t-91" as="td">{"—"}</Text>
+              <Text id="t-89" as="td">{"9"}</Text>
+              <Text id="t-90" as="td">{"No unauthorized role × event × resource combination produces an effect or leaks data"}</Text>
+              <Text id="t-91" as="td">{"H-AUTHZ-MATRIX VERIFIED (S7) (S8 regression: holds)"}</Text>
+              <Text id="t-92" as="td">{"Matrix generated from the compiled contract"}</Text>
+              <Text id="t-93" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-92" as="td">{"10"}</Text>
-              <Text id="t-93" as="td">{"No displayed value is computed in the browser"}</Text>
-              <Text id="t-94" as="td">{"H-NO-CLIENT-COMPUTE VERIFIED (S7); Sprint 8 dashboard and /transactions H-DASH and the /transactions E2E with answers blocked (S8)"}</Text>
-              <Text id="t-95" as="td">{"DOM modules shipped; E2E with answers blocked"}</Text>
-              <Text id="t-96" as="td">{"—"}</Text>
+              <Text id="t-94" as="td">{"10"}</Text>
+              <Text id="t-95" as="td">{"No displayed value is computed in the browser"}</Text>
+              <Text id="t-96" as="td">{"H-NO-CLIENT-COMPUTE VERIFIED (S7); Sprint 8 dashboard and /transactions H-DASH and the /transactions E2E with answers blocked (S8)"}</Text>
+              <Text id="t-97" as="td">{"DOM modules shipped; E2E with answers blocked"}</Text>
+              <Text id="t-98" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-97" as="td">{"11"}</Text>
-              <Text id="t-98" as="td">{"Views read their state in one consistent snapshot, without more database round trips than Astro"}</Text>
-              <Text id="t-99" as="td">{"H-SNAPSHOT VERIFIED (S7)"}</Text>
-              <Text id="t-100" as="td">{"10 000 reads with an active writer"}</Text>
-              <Text id="t-101" as="td">{"02-react-astro"}</Text>
+              <Text id="t-99" as="td">{"11"}</Text>
+              <Text id="t-100" as="td">{"Views read their state in one consistent snapshot, without more database round trips than Astro"}</Text>
+              <Text id="t-101" as="td">{"H-SNAPSHOT VERIFIED (S7)"}</Text>
+              <Text id="t-102" as="td">{"10 000 reads with an active writer"}</Text>
+              <Text id="t-103" as="td">{"02-react-astro"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-102" as="td">{"12"}</Text>
-              <Text id="t-103" as="td">{"The compiler is deterministic and its errors are useful (file:line:column, code, suggestion)"}</Text>
-              <Text id="t-104" as="td">{"H-COMPILE-DET, H-COMPILE-ERR VERIFIED (S5)"}</Text>
-              <Text id="t-105" as="td">{"—"}</Text>
-              <Text id="t-106" as="td">{"—"}</Text>
+              <Text id="t-104" as="td">{"12"}</Text>
+              <Text id="t-105" as="td">{"The compiler is deterministic and its errors are useful (file:line:column, code, suggestion)"}</Text>
+              <Text id="t-106" as="td">{"H-COMPILE-DET, H-COMPILE-ERR VERIFIED (S5)"}</Text>
+              <Text id="t-107" as="td">{"—"}</Text>
+              <Text id="t-108" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-107" as="td">{"13"}</Text>
-              <Text id="t-108" as="td">{"The build and luxel check detect the seeded exposures and policy violations"}</Text>
-              <Text id="t-109" as="td">{"H-EXPOSURE, H-POLICY-GEN VERIFIED (S6)"}</Text>
-              <Text id="t-110" as="td">{"Only the seeded kinds"}</Text>
-              <Text id="t-111" as="td">{"—"}</Text>
+              <Text id="t-109" as="td">{"13"}</Text>
+              <Text id="t-110" as="td">{"The build and luxel check detect the seeded exposures and policy violations"}</Text>
+              <Text id="t-111" as="td">{"H-EXPOSURE, H-POLICY-GEN VERIFIED (S6)"}</Text>
+              <Text id="t-112" as="td">{"Only the seeded kinds"}</Text>
+              <Text id="t-113" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-112" as="td">{"14"}</Text>
-              <Text id="t-113" as="td">{"A view can be built in several languages from catalogs without touching the runtime"}</Text>
-              <Text id="t-114" as="td">{"H-I18N-BASE VERIFIED (S7)"}</Text>
-              <Text id="t-115" as="td">{"Bases only (one language per page)"}</Text>
-              <Text id="t-116" as="td">{"—"}</Text>
+              <Text id="t-114" as="td">{"14"}</Text>
+              <Text id="t-115" as="td">{"A view can be built in several languages from catalogs without touching the runtime"}</Text>
+              <Text id="t-116" as="td">{"H-I18N-BASE VERIFIED (S7)"}</Text>
+              <Text id="t-117" as="td">{"Bases only (one language per page)"}</Text>
+              <Text id="t-118" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-117" as="td">{"15"}</Text>
-              <Text id="t-118" as="td">{"A dashboard whose data changes on the server is refreshed with fewer bytes than every baseline when something changed: only the values whose data is newer travel"}</Text>
-              <Text id="t-119" as="td">{"H-DASH VERIFIED (S8, 97b4dae): 1 302 vs 1 477 B (×0.88)"}</Text>
-              <Text id="t-120" as="td">{"Polling every 5 s; one spending movement booked; HTTP/1.1, bytes-only series"}</Text>
-              <Text id="t-121" as="td">{"01, 02, 04, 05 and their control variants (all with ETag/304)"}</Text>
+              <Text id="t-119" as="td">{"15"}</Text>
+              <Text id="t-120" as="td">{"A dashboard whose data changes on the server is refreshed with fewer bytes than every baseline when something changed: only the values whose data is newer travel"}</Text>
+              <Text id="t-121" as="td">{"H-DASH VERIFIED (S8, 97b4dae): 1 302 vs 1 477 B (×0.88)"}</Text>
+              <Text id="t-122" as="td">{"Polling every 5 s; one spending movement booked; HTTP/1.1, bytes-only series"}</Text>
+              <Text id="t-123" as="td">{"01, 02, 04, 05 and their control variants (all with ETag/304)"}</Text>
             </Stack>
           </Stack>
         </Stack>
