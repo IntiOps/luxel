@@ -71,7 +71,7 @@ export default function GuidePolling() {
           <Text id="t-36" as="li">{"Latency up to one interval. A change waits until the next poll."}</Text>
           <Text id="t-37" as="li">{"Server work per poll: one read per open page per interval. Size pollMs for the number of pages you expect to be open."}</Text>
           <Text id="t-38" as="li">{"Background tabs keep polling. The module uses a timer and does not pause on hidden tabs (browsers may throttle background timers)."}</Text>
-          <Text id="t-39" as="li">{"A press while another event is in flight is dropped, like a double click; the next interval tries again."}</Text>
+          <Text id="t-39" as="li">{"A press while another event is in flight is dropped, like a double click; the next interval tries again. A poll never replaces a read a person sent, and a read a person sends replaces a pending poll (see Forms)."}</Text>
         </Stack>
         <Text id="t-40" as="p">{"When something did change, only the changed values travel. In the project's dashboard measurement this cost fewer bytes than the baselines' ETag-based refreshes."}</Text>
         <Text id="t-41" as="h2" className="h2">{"No push"}</Text>

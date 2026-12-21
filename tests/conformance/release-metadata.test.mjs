@@ -80,7 +80,10 @@ test('guide files pass the secret-exposure pattern', () => {
 
 test('the changelog dates 0.2.0 as the beta.2 code with security fixes and keeps the beta.2 entries', () => {
   const changelog = read('CHANGELOG.md');
-  assert.ok(changelog.includes(`## [Unreleased]\n\n## [${version}] - 2026-12-07\n`));
+  // Nothing sits between the Unreleased heading and this release except the section of the next one,
+  // "0.2.1 (unreleased)", while it is not released.
+  const next = changelog.split('## [Unreleased]\n\n')[1]?.split(`## [${version}] - 2026-12-07\n`)[0];
+  assert.ok(next === '' || (next?.startsWith('## 0.2.1 (unreleased)\n') && !next.includes('\n## ', 1)), 'only the 0.2.1 (unreleased) section may precede this release');
   const heading = `## [${version}] - 2026-12-07`;
   const release = changelog.split(heading)[1]?.split('\n## ')[0] ?? '';
   assert.match(release.replace(/\s+/g, ' '), /adds security fixes found by an internal red-team exercise to the code of `0\.2\.0-beta\.2`/);

@@ -98,7 +98,8 @@ versions it reads.
 - **Background tabs keep polling.** The module uses a timer and does not pause on hidden tabs (browsers
   may throttle background timers).
 - **A press while another event is in flight is dropped**, like a double click; the next interval tries
-  again.
+  again. A poll never replaces a read a person sent, and a read a person sends replaces a pending poll
+  (see [Forms](forms.md)).
 
 When something did change, only the changed values travel. In the project's dashboard measurement this
 cost fewer bytes than the baselines' ETag-based refreshes.

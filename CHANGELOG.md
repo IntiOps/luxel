@@ -7,6 +7,20 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## 0.2.1 (unreleased)
+
+### Changed
+
+- A read no longer locks the view ([ADR-071](docs/adr/ADR-071-reads-supersede.md), issue #11). While a read
+  (an event with `effect: 'read'`) is in flight, only the action that sent it is busy and nothing is disabled.
+  A newer read replaces the pending one: its request is aborted and its answer is never shown. A read that asks
+  the same thing again is dropped, and a press of the poll module never replaces a read. A write pressed while a
+  read is pending is sent at once and the read is aborted. Writes are unchanged: one in flight, the view waits,
+  the event id and version are kept for a retry. No authoring, manifest, protocol or server change.
+- Core runtime module: `luxel-core.94b6bf221392.js`, 23 072 B raw and 8 139 B Brotli (0.2.0: 23 066 B and
+  8 144 B). The other eight module files are byte-identical to 0.2.0. The refusal reasons the shipped core never
+  reads now fold with the existing build flag; no check changed.
+
 ## [0.2.0] - 2026-12-07
 
 The first stable release of the 0.2.0 line. It adds security fixes found by an internal red-team exercise to the
