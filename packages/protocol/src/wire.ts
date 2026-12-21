@@ -104,14 +104,14 @@ const bad = <T>(path: string, message: string): Result<T> => ({ ok: false, error
  * counting, so the browser does no arithmetic here either).
  */
 export function composeMessage(templates: readonly string[] | undefined, ref: unknown, path = '$'): Result<string> {
-  if (!Array.isArray(ref) || ref.length < 1 || !isInt(ref[0], 0, MAX_TEXT_INDEX)) return bad(path, globalThis.__LUXEL_TERSE__ ? '' : 'message');
+  if (!Array.isArray(ref) || ref.length < 1 || !isInt(ref[0], 0, MAX_TEXT_INDEX)) return bad(path, 'message');
   const form = templates?.[ref[0]];
-  if (form === undefined) return bad(path, globalThis.__LUXEL_TERSE__ ? '' : `no message ${ref[0]}`);
+  if (form === undefined) return bad(path, `no message ${ref[0]}`);
   const args = ref.slice(1);
   for (const [i, arg] of args.entries()) {
-    if (typeof arg !== 'string') return bad(`${path}[${i}]`, globalThis.__LUXEL_TERSE__ ? '' : 'string');
+    if (typeof arg !== 'string') return bad(`${path}[${i}]`, 'string');
     // Sprint 11 (SEC-FUZZ-DIFF): placeholders are {0}..{9}; an 11th argument has none ("{10}" is text).
-    const problem = plainTextProblem(arg, 512) ?? (i < 10 && form.includes(`{${i}}`) ? null : globalThis.__LUXEL_TERSE__ ? '!' : 'argument not in the message');
+    const problem = plainTextProblem(arg, 512) ?? (i < 10 && form.includes(`{${i}}`) ? null : 'argument not in the message');
     if (problem) return bad(`${path}[${i}]`, problem);
   }
   let missing = false;
@@ -119,8 +119,8 @@ export function composeMessage(templates: readonly string[] | undefined, ref: un
   // biome-ignore lint/suspicious/noAssignInExpressions: same reason: it marks a missing argument while replacing.
   const text = form.replace(/\{(\d)\}/g, (_m, n: string) => args[n as unknown as number] ?? ((missing = true), ''));
   // Pieces that are plain text alone could still form markup together ("<" + "b>"): checked again.
-  const problem = missing ? (globalThis.__LUXEL_TERSE__ ? '!' : 'missing argument') : plainTextProblem(text);
-  return problem ? bad(path, globalThis.__LUXEL_TERSE__ ? '' : `composed message ${problem}`) : { ok: true, value: text };
+  const problem = missing ? 'missing argument' : plainTextProblem(text);
+  return problem ? bad(path, `composed message ${problem}`) : { ok: true, value: text };
 }
 
 function decodeText(templates: readonly string[] | undefined, value: unknown, path: string): Result<string> {
@@ -361,11 +361,6 @@ export interface WireView {
  * the reasons of a refused answer fold to "" in the shipped core (it reports only "answer (HTTP n)").
  * Every refusal still happens: only `reject`'s text is affected, never a check. Everywhere else
  * (the gateway, the fixtures, the tests) the reasons stay.
- *
- * ADR-071: the same flag folds two more groups of reasons the shipped core carries and never reads:
- * those of a composed message and of `parseJson` to "", and those the lean checks (lean.ts) return,
- * which are read as "is there a problem?", to the mark "!" (never to "", which would read as no
- * problem). `plainTextProblem` keeps its reasons.
  */
 declare global {
   var __LUXEL_TERSE__: boolean | undefined;

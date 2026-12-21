@@ -42,19 +42,18 @@ export function errorRecoveryProblem(code: string, recovery: string, hasRetryAft
  * reach Object.prototype through a later merge or lookup.
  */
 export function revive(key: string, value: unknown): unknown {
-  if (FORBIDDEN_KEYS.has(key)) throw new SyntaxError(globalThis.__LUXEL_TERSE__ ? '' : 'forbidden key');
+  if (FORBIDDEN_KEYS.has(key)) throw new SyntaxError('forbidden key');
   return value && typeof value === 'object' && !Array.isArray(value) ? Object.assign(Object.create(null), value) : value;
 }
 
 /** Size-checks and parses JSON received as text (before any grammar check). */
 export function parseJson(raw: string): Result<unknown> {
   if (new TextEncoder().encode(raw).length > MAX_MESSAGE_BYTES) {
-    return { ok: false, errors: [{ path: '$', message: globalThis.__LUXEL_TERSE__ ? '' : `larger than ${MAX_MESSAGE_BYTES} bytes` }] };
+    return { ok: false, errors: [{ path: '$', message: `larger than ${MAX_MESSAGE_BYTES} bytes` }] };
   }
   try {
     return { ok: true, value: JSON.parse(raw, revive) as unknown };
   } catch (error) {
-    if (globalThis.__LUXEL_TERSE__) return { ok: false, errors: [{ path: '$', message: '' }] };
     const { message } = error as Error;
     return { ok: false, errors: [{ path: '$', message: message === 'forbidden key' ? message : 'not valid JSON' }] };
   }
