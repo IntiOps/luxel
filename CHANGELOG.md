@@ -7,7 +7,10 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
-## 0.2.1 (unreleased)
+## [0.2.1] - 2026-12-21
+
+A patch release of the 0.2.0 line: the code of `0.2.0` with superseding reads. See the
+[release notes](docs/release/notes-0.2.1.md). Install it with `npm create luxel@0.2.1`.
 
 ### Changed
 

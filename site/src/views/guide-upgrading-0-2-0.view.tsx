@@ -78,7 +78,7 @@ export default function GuideUpgrading020() {
         </Stack>
         <Stack as="p">
           <Text id="t-39" as="span">{"In 0.2.0, rows events send the displayed U+FFFD for a replaced prefill, even when the person leaves the cell untouched. A handler that saves all rows can overwrite the stored value. Skip unchanged rows or treat U+FFFD as unchanged. For "}</Text>
-          <Text id="t-40" as="span">{"example, update a text cell only when row.note !== '\\uFFFD'. Version 0.2.1 will mark replaced cells."}</Text>
+          <Text id="t-40" as="span">{"example, update a text cell only when row.note !== '\\uFFFD'. A later 0.2.x release will mark replaced cells."}</Text>
         </Stack>
         <Text id="t-41" as="p">{"Option and collection item keys still have to meet the item-key grammar. An invalid stored key makes the view unavailable and produces a coded diagnostic. See Messages and answers."}</Text>
         <Text id="t-42" as="h2" className="h3">{"Health probes and JWKS failures"}</Text>

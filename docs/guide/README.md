@@ -59,6 +59,7 @@ See [When not to use Luxel](when-not-to-use.md) if your app needs offline work o
 
 ## Release notes
 
+- [Luxel 0.2.1](../release/notes-0.2.1.md)
 - [Luxel 0.2.0](../release/notes-0.2.0.md)
 - [Luxel 0.2.0-beta.2](../release/notes-0.2.0-beta.2.md)
 - [Luxel 0.2.0-beta.1](../release/notes-0.2.0-beta.1.md)
@@ -75,7 +76,7 @@ See [When not to use Luxel](when-not-to-use.md) if your app needs offline work o
 
 ## Status
 
-Luxel is a research framework. Its current release is 0.2.0, which ships the code of 0.2.0-beta.2,
-with no external security review. Install it from npm with `npm create luxel@0.2.0`, or from tarballs you pack locally
+Luxel is a research framework. Its current release is 0.2.1, a patch release of the 0.2.0 line,
+with no external security review. Install it from npm with `npm create luxel@0.2.1`, or from tarballs you pack locally
 from a checkout (see [Getting started](getting-started.md)). Nothing in this guide claims that Luxel is production ready,
 or WCAG or OWASP conformant.

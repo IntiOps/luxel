@@ -12,8 +12,9 @@ resumes the page that is already painted, writes the values the server sends and
 back. **The browser computes nothing and decides nothing, and it receives no code of your app**
 (ASEF = 0: zero app-specific executable bytes).
 
-> **Status: 0.2.0, the first stable release of the 0.2.0 line, with no external security review.**
-> It adds security fixes found by an internal red-team exercise to the code of `0.2.0-beta.2`; see
+> **Status: 0.2.1, a patch release of the 0.2.0 line, with no external security review.**
+> `0.2.1` is `0.2.0` with superseding reads ([release notes](docs/release/notes-0.2.1.md)). `0.2.0`, the first
+> stable release of the line, adds security fixes found by an internal red-team exercise to the code of `0.2.0-beta.2`; see
 > Security fixes in the [CHANGELOG](CHANGELOG.md). Luxel has been
 > designed, attacked and measured by one small team. No independent security review, no study with
 > outside developers and no screen-reader session with people have been done yet. It is not
@@ -75,7 +76,7 @@ change or search is a round trip (about 165 ms on the 4G profile, Sprint 7) <!--
 ## Start
 
 ```sh
-npm create luxel@0.2.0 my-app
+npm create luxel@0.2.1 my-app
 cd my-app
 npm install
 npm run dev          # http://localhost:4321  (development user: demo / demo-password)
@@ -126,9 +127,14 @@ users at once: nothing has been measured with concurrent users (inventory row P1
 
 `0.2.0` is the first stable release of the 0.2.0 line. It adds security fixes found by an internal
 red-team exercise to the code of `0.2.0-beta.2`; see Security fixes in the [CHANGELOG](CHANGELOG.md).
-The internal red team is not an external review. Install it with `npm create luxel@0.2.0`. See the
+The internal red team is not an external review. See the
 [release notes](docs/release/notes-0.2.0.md) (npm dist-tags, what changed) and
 [Upgrading to 0.2.0](docs/guide/upgrading-0.2.0.md).
+
+The current release is `0.2.1` (2026-12-21), a patch release: the code of `0.2.0` with one runtime change, a
+newer read supersedes the read in flight and a read does not lock the view (ADR-071). Everything this section
+says about `0.2.0` holds for `0.2.1`. Install it with `npm create luxel@0.2.1`. See the
+[0.2.1 release notes](docs/release/notes-0.2.1.md).
 
 "Stable" means that the release gates of the frozen criteria, as the owner amended them in
 [criteria note 9](docs/criteria-12.3-notes.md), are the gates of this release. It does not mean
@@ -175,7 +181,7 @@ parameters and record links (C3) are still open: a row opens its record by an ac
 - **A baseline painted first with the same CSS treatment** (H-BOOT-ARCH REFUTED): "paints first" is
   not a claim ([claims withdrawn or limited](docs/claims.md)).
 - **Current core runtime.** The 0.2.0 core is `luxel-core.c8fc979f4925.js`, 23 066 B raw and 8 144 B Brotli.
-  The core on `main` after 0.2.0 (0.2.1, unreleased; ADR-071) is `luxel-core.b970e99efe46.js`, 23 452 B raw and 8 263 B Brotli;
+  The 0.2.1 core (ADR-071) is `luxel-core.b970e99efe46.js`, 23 452 B raw and 8 263 B Brotli;
   its budget was raised from 8 144 B to 8 264 B for this change (owner decision, 2026-12-21).
 - **Historical measurements of the core runtime module change on 2026-12-03** (criteria rule 7).
   `luxel-core.c20fb96ded81.js`,

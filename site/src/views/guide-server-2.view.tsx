@@ -100,8 +100,8 @@ export default function GuideServer2() {
           <Text id="t-53" as="span">{"retry."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-54" as="span">{"A different write B replaces the pending record for write A. If A's answer was lost and you send B before retrying A, that retry gets a new event ID. Per-intent records are planned for 0.2.1 (design item 2f). The pending record ends when "}</Text>
-          <Text id="t-55" as="span">{"the view unmounts."}</Text>
+          <Text id="t-54" as="span">{"A different write B replaces the pending record for write A. If A's answer was lost and you send B before retrying A, that retry gets a new event ID. Per-intent records are planned for a later 0.2.x release (design item 2f). The pending "}</Text>
+          <Text id="t-55" as="span">{"record ends when the view unmounts."}</Text>
         </Stack>
         <Text id="t-56" as="h2" className="h2">{"The EventStore contract"}</Text>
         <Text id="t-57" as="p">{"The framework runs loads and events through an EventStore your bindings provide for your database:"}</Text>
@@ -246,7 +246,7 @@ export default function GuideServer2() {
           <Text id="t-135" as="span">{"views in the bindings takes low-level view adapters that speak the gateway's zone protocol directly. The internal pilot used them to delegate everything to an existing backend. You give up the framework's typed paths, policies, scopes, "}</Text>
           <Text id="t-136" as="span">{"idempotency and version checks, and must do each yourself. A view cannot have both a hand-written adapter and defineEvent handlers. Prefer defineEvent."}</Text>
         </Stack>
-        <Text id="t-137" as="p">{"Hand-written adapters are responsible for checking the text they serve. The gateway still refuses their invalid text. Automatic replacement for these adapters is deferred to 0.2.1."}</Text>
+        <Text id="t-137" as="p">{"Hand-written adapters are responsible for checking the text they serve. The gateway still refuses their invalid text. Automatic replacement for these adapters is deferred to a later 0.2.x release."}</Text>
         <Stack as="p">
           <Text id="t-138" as="span">{"For session events and static forms, the gateway passes event.screen to handleEvent. Call event.screen?.(result) with the result you intend to return, including any app-supplied cookies, inside the transaction that holds the write and its "}</Text>
           <Text id="t-139" as="span">{"event ID claim. If the screen returns true or throws, abort the transaction. Factory-built adapters do this automatically. Screen before you commit: an error your adapter throws after its write has committed still answers retry, and the "}</Text>

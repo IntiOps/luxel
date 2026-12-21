@@ -10,10 +10,10 @@ You need Node.js 22.12 or later.
 
 ## 1. Create the app
 
-Use npm to create an app with the current Luxel release, `0.2.0`.
+Use npm to create an app with the current Luxel release, `0.2.1`.
 
 ```sh
-npm create luxel@0.2.0 my-app
+npm create luxel@0.2.1 my-app
 ```
 
 The framework's packages are installed from the npm registry in step 3.
@@ -23,7 +23,7 @@ name (the default comes from the directory name).
 
 ## 2. Or: create it from a source checkout
 
-Skip this step if you used `npm create luxel@0.2.0`. When you work from a checkout of the Luxel
+Skip this step if you used `npm create luxel@0.2.1`. When you work from a checkout of the Luxel
 repository (to try a change of the framework, for example), you pack its packages into tarballs and
 the new app installs them from there. Nothing of Luxel is downloaded from the registry.
 

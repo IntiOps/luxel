@@ -26,13 +26,13 @@ export default function GettingStarted() {
           </Stack>
           <Text id="t-5" as="p">{"You need Node.js 22.12 or later."}</Text>
           <Text id="t-6" as="h2" className="h2">{"1. Create the app"}</Text>
-          <Text id="t-7" as="p">{"Use npm to create an app with the current Luxel release, 0.2.0."}</Text>
-          <Text id="t-8" as="p" className="code">{"npm create luxel@0.2.0 my-app"}</Text>
+          <Text id="t-7" as="p">{"Use npm to create an app with the current Luxel release, 0.2.1."}</Text>
+          <Text id="t-8" as="p" className="code">{"npm create luxel@0.2.1 my-app"}</Text>
           <Text id="t-9" as="p">{"The framework's packages are installed from the npm registry in step 3."}</Text>
           <Text id="t-10" as="p">{"create-luxel refuses a target directory that exists and is not empty. --name sets the package name (the default comes from the directory name)."}</Text>
           <Text id="t-11" as="h2" className="h2">{"2. Or: create it from a source checkout"}</Text>
           <Stack as="p">
-            <Text id="t-12" as="span">{"Skip this step if you used npm create luxel@0.2.0. When you work from a checkout of the Luxel repository (to try a change of the framework, for example), you pack its packages into tarballs and the new app installs them from there. Nothing "}</Text>
+            <Text id="t-12" as="span">{"Skip this step if you used npm create luxel@0.2.1. When you work from a checkout of the Luxel repository (to try a change of the framework, for example), you pack its packages into tarballs and the new app installs them from there. Nothing "}</Text>
             <Text id="t-13" as="span">{"of Luxel is downloaded from the registry."}</Text>
           </Stack>
           <Text id="t-14" as="p" className="code">{"cd ‹path-to-luxel>\nnpm install\nnpm run build          # the tarballs carry the built dist/\nnpm run pack:local     # writes .packs/luxel-framework-*.tgz and .packs/create-luxel-‹version>.tgz"}</Text>

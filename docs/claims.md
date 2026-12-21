@@ -14,7 +14,9 @@ architecture keeps its research name, SAVPA, and its protocol is VSA.
 
 ## The release 0.2.0: what it says about itself
 
-The current release is `0.2.0` (2026-12-07), the first stable release of the 0.2.0 line. It adds security fixes
+The current release is `0.2.1` (2026-12-21), a patch release of the 0.2.0 line: the code of `0.2.0` with
+superseding reads (ADR-071; [release notes](release/notes-0.2.1.md)). What this section says about `0.2.0` holds
+for `0.2.1`. `0.2.0` (2026-12-07) is the first stable release of the 0.2.0 line. It adds security fixes
 found by an internal red-team exercise to the code of `0.2.0-beta.2`; see Security fixes in the
 [CHANGELOG](../CHANGELOG.md). The internal red team is not an external review. Each timing figure below says the
 code it was measured on. The authoring API (ADR-061) is still a
@@ -62,7 +64,7 @@ sign-out form to the browser). The other eight module files were byte-identical.
 
 The 0.2.0 core is `luxel-core.c8fc979f4925.js`, 23 066 B raw and 8 144 B Brotli.
 
-The core on `main` after 0.2.0 (0.2.1, unreleased) is `luxel-core.b970e99efe46.js`, 23 452 B raw and 8 263 B Brotli:
+The 0.2.1 core is `luxel-core.b970e99efe46.js`, 23 452 B raw and 8 263 B Brotli:
 +386 B raw, +119 B Brotli, measured with the same method on Node.js 26.13.1. The cause is ADR-071 (a newer read
 supersedes the read in flight). This is over the budget of 8 144 B that the criteria files state: the owner raised
 the core budget to 8 264 B for this change (2026-12-21, ADR-071 decision 10) and accepted that the core is now above
