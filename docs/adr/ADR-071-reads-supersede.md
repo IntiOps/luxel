@@ -72,6 +72,12 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
       exceeds the budget. The owner's decision is recorded in `docs/criteria-13.5-notes.md`, and the check that
       enforces the budget (`tests/e2e/sprint8.spec.mjs`) uses the new figure. The budgets of the other modules do
       not change.
+    - **Open, needs the owner's decision.** At 8 263 B the core is also above 8 KiB (8 192 B). That is the limit
+      of another frozen criterion, H-RUNTIME-MODULES (`docs/criteria-phase1c.md`: refuted when a compiled DOM view
+      downloads more than 8 KiB of executable Brotli), which claim 2 of `docs/claims.md` cites. Its test
+      (`tests/e2e/sprint6.spec.mjs`) is not changed and **fails** (8 263 > 8 192). The decision above was taken for
+      the 8 144 B budget; this limit was found afterwards, in CI. Either the owner accepts that 0.2.1 is over
+      8 KiB (the test's limit and claim 2's wording then change), or the core has to lose 71 B another way.
     - Kept, because they change no behaviour: four spellings in the core with the same effect (the declared zones
       are passed to `ViewState.apply` as the map they already are; the boot passes `createHttpTransport` itself;
       `load` and a zone's `items` are passed as possibly `undefined` properties).
@@ -149,6 +155,9 @@ read. No latency figure is claimed: the read is held by the test, not timed.
 - `tests/e2e/reads-supersede.spec.mjs` (3 tests): pages, search and a row write on the lab's agencies view.
 - Existing tests and records changed, each because it pins a value this change moves:
   - `tests/e2e/sprint8.spec.mjs`: the core budget, 8 144 B to 8 264 B (decision 10).
+  - `tests/e2e/sprint7.spec.mjs`: "the core does not grow" (8 168 B, its Sprint 6 size), to the same 8 264 B.
+- Failing, not changed: `tests/e2e/sprint6.spec.mjs`, H-RUNTIME-MODULES, the core at most 8 KiB on the wire
+  (decision 10, open).
   - `tests/conformance/readme-claims.test.mjs` and `docs/perf/view-transitions.baseline.json`: the core's file
     name, size and hash.
   - `tests/conformance/release-metadata.test.mjs`: the changelog may hold the one section "0.2.1 (unreleased)"

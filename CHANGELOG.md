@@ -27,6 +27,8 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
   and was rejected: the protocol package and the security tests are as in 0.2.0. The new budget is the measured
   size rounded up to the next multiple of 8. The frozen criteria files keep "Core ≤ 8 144 B"; read with that
   figure, the 0.2.1 core exceeds the budget (`docs/criteria-13.5-notes.md`).
+- **Open:** at 8 263 B the core is also above 8 KiB, the limit of H-RUNTIME-MODULES (`tests/e2e/sprint6.spec.mjs`,
+  which fails and is not changed). This needs the owner's decision before a release (ADR-071 decision 10).
 
 ### Known gaps
 
