@@ -65,6 +65,13 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
       read as "is there a problem?", so they never fold to `""`. The runtime reads the path and whether there is a
       problem, never the reason. Every check and every refusal stays; outside the shipped modules (the gateway,
       the compiler, the fixtures, the tests) the reasons stay. `plainTextProblem` is not touched.
+      This changes one sentence of ADR-050 decision 7 ("Reasons used as 'is there a problem?' flags
+      (`plainTextProblem`, the lean checks) are untouched"): the lean checks now return the mark. It also changes
+      what one security test records: `tests/security/critical/protocol.test.mjs` pins, row by row, the reason the
+      shipped core returns for each refused answer. 16 of those expected reasons change (`"!"` or `""` in place of
+      the text); no refused answer and no path changes. **This needs the owner's confirmation before the merge**
+      (see Tests). The alternatives are a larger core budget or a smaller change; both lengths were measured:
+      without the lean fold the core is 8 196 B, without the composed-message fold 8 171 B.
     - Four spellings in the core with the same effect: the declared zones are passed to `ViewState.apply` as the
       map they already are; the boot passes `createHttpTransport` itself; `load` and a zone's `items` are passed
       as possibly `undefined` properties.
@@ -127,7 +134,16 @@ read. No latency figure is claimed: the read is held by the test, not timed.
   through superseded reads); a write sent while a read is pending; the poll mark; unmount; the DOM renderer's
   click listener.
 - `tests/e2e/reads-supersede.spec.mjs` (3 tests): pages, search and a row write on the lab's agencies view.
+- Existing tests changed, each because it pins a value this change moves:
+  - `tests/security/critical/protocol.test.mjs`: the shipped-form column of the refused-answers table (16 rows:
+    the reason, not the refusal or the path). The same file gains shipped-form checks it did not have: the lean
+    checks (`zoneStateProblem`, `itemProblem`, `checkDynamicState`: same states pass, same problems at the same
+    paths, the mark never `""`), `composeMessage` and `parseJson` (2 new tests, 45 in the file).
+  - `tests/conformance/readme-claims.test.mjs` and `docs/perf/view-transitions.baseline.json`: the core's file
+    name, size and hash.
+  - `tests/conformance/release-metadata.test.mjs`: the changelog may hold the one section "0.2.1 (unreleased)"
+    between `[Unreleased]` and `[0.2.0]`, and nothing else there.
 - Unchanged and passing: the runtime's existing context tests (double submit, retry id, `STATE_CONFLICT`, queued
-  intents), `tests/conformance/write-idempotency.test.mjs`, `tests/e2e/write-idempotency.spec.mjs`, the security
-  suites, and the differential fuzzing of the decoders (`tests/fuzz/diff.mjs`), which bundles the protocol exactly
+  intents), `tests/conformance/write-idempotency.test.mjs`, `tests/e2e/write-idempotency.spec.mjs`, every other
+  security test, and the differential fuzzing of the decoders (`tests/fuzz/diff.mjs`), which bundles the protocol exactly
   as the shipped modules are and compares accept/refuse and the decoded result with the reference.

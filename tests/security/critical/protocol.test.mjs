@@ -54,7 +54,11 @@ const V = '0.9.0';
 const EID = 'abcdefghij_-0123';
 const TOK = 'tok.en_-'.padEnd(24, 'x');
 const fail = (path, message) => ({ ok: false, errors: [{ path, message }] });
-/** The shipped core folds refusal reasons to "" (globalThis.__LUXEL_TERSE__, ADR-037). */
+/**
+ * The shipped core folds refusal reasons (globalThis.__LUXEL_TERSE__, ADR-037): to "" where the caller reads
+ * `ok`, and to the mark "!" where the caller reads "is there a problem?" (the lean checks, ADR-071). Every
+ * check still runs and every path stays; plainTextProblem keeps its reasons.
+ */
 function terse(fn) {
   globalThis.__LUXEL_TERSE__ = true;
   try {
@@ -63,6 +67,13 @@ function terse(fn) {
     delete globalThis.__LUXEL_TERSE__;
   }
 }
+/** A lean check's reason as the shipped core returns it: the grammar's reasons stay, any other is the mark "!". */
+const mark = (reason) => (/^(contains |longer than )/.test(reason) ? reason : '!');
+/** "<path> <reason>" as the shipped core returns it. */
+const marked = (problem) => {
+  const at = problem.indexOf(' ');
+  return `${problem.slice(0, at)} ${mark(problem.slice(at + 1))}`;
+};
 
 /* ------------------------------------------------------------------ */
 /* Lexical grammar (spec §2.1)                                         */
@@ -200,6 +211,22 @@ test('parseJson: invalid JSON and forbidden keys at any depth, exactly', () => {
   }
   // A forbidden name as a value, or as part of a key, is fine.
   assert.equal(parseJson('{"a":"__proto__","constructors":1,"x_prototype":2}').ok, true);
+});
+
+test('parseJson: the shipped core refuses the same texts (size, invalid JSON, forbidden keys), reasons folded', () => {
+  terse(() => {
+    assert.deepEqual(parseJson(`"${'a'.repeat(65_534)}"`), { ok: true, value: 'a'.repeat(65_534) });
+    for (const raw of [`"${'a'.repeat(65_535)}"`, `"${'é'.repeat(32_768)}"`, `{${'x'.repeat(65_536)}`]) assert.deepEqual(parseJson(raw), fail('$', ''), raw.slice(0, 20));
+    for (const raw of ['', '{', '[1,]', "{'a':1}", 'undefined', 'NaN', '{"a":1}x']) assert.deepEqual(parseJson(raw), fail('$', ''), raw);
+    for (const raw of ['{"__proto__":1}', '{"constructor":{}}', '{"prototype":null}', '{"a":{"b":[{"constructor":1}]}}', '[[{"x":{"__proto__":{"y":1}}}]]', '{"a":[1,{"prototype":2}]}']) {
+      assert.deepEqual(parseJson(raw), fail('$', ''), raw);
+    }
+    const parsed = parseJson('{"a":{"b":[{"c":1}]},"x":"__proto__"}');
+    assert.equal(parsed.ok, true);
+    assert.equal(Object.getPrototypeOf(parsed.value), null);
+    assert.equal(Object.getPrototypeOf(parsed.value.a), null);
+  });
+  assert.equal(globalThis.__LUXEL_TERSE__, undefined);
 });
 
 test('parseJson: every object is prototype-less, at any depth; arrays stay arrays', () => {
@@ -358,6 +385,16 @@ test('zoneStateProblem: every member and its refusal, exactly', () => {
     [{ text: 'a', disabled: 'no' }, '$.disabled boolean'],
   ];
   for (const [value, expected] of cases) assert.equal(zoneStateProblem(value), expected, expected);
+  // The shipped core (ADR-071): the same states pass, the same problems at the same paths, and the reason is the
+  // mark "!", never "" (which the caller would read as "no problem").
+  terse(() => {
+    for (const s of ok) assert.equal(zoneStateProblem(s), null, JSON.stringify(s).slice(0, 80));
+    for (const [value, expected] of cases) assert.equal(zoneStateProblem(value), marked(expected), expected);
+    assert.equal(zoneStateProblem({}, '$[1]'), '$[1] !');
+    assert.equal(isZoneState({ text: 'a' }), true);
+    assert.equal(isZoneState({}), false);
+    assert.equal(isZoneState({ zz: 1 }), false);
+  });
   assert.equal(zoneStateProblem({ disabled: 0 }, '$.zones.a'), '$.zones.a.disabled boolean');
   assert.equal(zoneStateProblem({}, '$[1]'), '$[1] empty');
   assert.equal(zoneStateProblem({ items: [{ text: 'a', disabled: true }] }, '$[1][0][1]'), '$[1][0][1].items[0].key required');
@@ -407,6 +444,12 @@ test('itemProblem: key required, at least one more member, every slot list bound
     [{ key: 'a', enums: Array(17).fill(0) }, '$.enums list'],
   ];
   for (const [value, expected] of cases) assert.equal(itemProblem(value), expected, expected);
+  terse(() => {
+    for (const s of ok) assert.equal(itemProblem(s), null, JSON.stringify(s).slice(0, 80));
+    for (const [value, expected] of cases) assert.equal(itemProblem(value), marked(expected), expected);
+    assert.equal(itemProblem({}, '$.x'), '$.x.key !');
+    assert.equal(itemProblem({ key: 'a' }, '$.x'), '$.x !');
+  });
   assert.equal(itemProblem({}, '$.x'), '$.x.key required');
   assert.equal(itemProblem({ key: 'a' }, '$.x'), '$.x empty');
 });
@@ -449,6 +492,21 @@ test('checkDynamicState: every member required, closed, each refusal with its pa
     [{ ...good, zones: { a: { items: [{ text: 'x', disabled: false }] } } }, '$.zones.a.items[0].key', 'required'],
   ];
   for (const [value, path, message] of cases) assert.deepEqual(checkDynamicState(value), fail(path, message), `${path} ${message}`);
+  // The shipped core (ADR-071): the same documents pass and the same ones are refused at the same paths.
+  terse(() => {
+    assert.deepEqual(checkDynamicState(good), { ok: true, value: good });
+    for (const k of ['vsa', 'type', 'viewId', 'stateVersion', 'viewToken', 'zones']) {
+      const d = DS();
+      delete d[k];
+      assert.deepEqual(checkDynamicState(d), fail(`$.${k}`, '!'), k);
+    }
+    // Three rules take their reason when the module loads, before this test sets the flag, so here they keep it.
+    // The shipped build folds them at build time; tests/fuzz/diff.mjs runs that build against the gateway's decoders.
+    const atLoad = new Set(['version', 'id', 'token']);
+    for (const [value, path, message] of cases) {
+      assert.deepEqual(checkDynamicState(value), fail(path, atLoad.has(message) ? message : mark(message)), `${path} ${message}`);
+    }
+  });
   assert.equal(checkDynamicState({ ...good, zones: Object.fromEntries(keys(256, 'z').map((z) => [z, { text: 'a' }])) }).ok, true);
 });
 
@@ -482,6 +540,39 @@ test('composeMessage: index, arguments, placeholders, composed markup, exact pat
   assert.deepEqual(composeMessage(['x'.repeat(2046) + '{0}'], [0, 'abc']), fail('$', 'composed message longer than 2048 characters'));
   assert.deepEqual(composeMessage(T, [7], '$.m'), fail('$.m', 'no message 7'));
   assert.deepEqual(composeMessage(T, [0, 1], '$.m'), fail('$.m[0]', 'string'));
+});
+
+test('composeMessage: the shipped core composes the same messages and refuses the same ones at the same paths', () => {
+  const T = ['Hi {0}', 'plain', '{0}{1}', '{0} {1} {2} {3} {4} {5} {6} {7} {8} {9} {10}'];
+  const eleven = Array.from({ length: 11 }, (_, i) => `a${i}`);
+  terse(() => {
+    assert.deepEqual(composeMessage(T, [0, 'Ana']), { ok: true, value: 'Hi Ana' });
+    assert.deepEqual(composeMessage(T, [1]), { ok: true, value: 'plain' });
+    assert.deepEqual(composeMessage(T, [2, 'a', 'b']), { ok: true, value: 'ab' });
+    assert.deepEqual(composeMessage(T, [0, 'x'.repeat(512)]), { ok: true, value: `Hi ${'x'.repeat(512)}` });
+    assert.deepEqual(composeMessage(T, [3, ...eleven.slice(0, 10)]), { ok: true, value: 'a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 {10}' });
+    for (const ref of ['x', 5, null, [], [-1], [256], [1.5], ['0'], {}]) assert.deepEqual(composeMessage(T, ref), fail('$', ''), JSON.stringify(ref));
+    for (const ref of [[255], [4]]) assert.deepEqual(composeMessage(T, ref), fail('$', ''), JSON.stringify(ref));
+    assert.deepEqual(composeMessage(undefined, [0]), fail('$', ''));
+    assert.deepEqual(composeMessage(T, [0, 5]), fail('$[0]', ''));
+    assert.deepEqual(composeMessage(T, [2, 'a', null]), fail('$[1]', ''));
+    // An argument the message does not use: the mark, never "" (which would read as "no problem").
+    assert.deepEqual(composeMessage(T, [1, 'x']), fail('$[0]', '!'));
+    assert.deepEqual(composeMessage(T, [0, 'a', 'b']), fail('$[1]', '!'));
+    assert.deepEqual(composeMessage(T, [3, ...eleven]), fail('$[10]', '!'));
+    // The grammar's reasons stay.
+    assert.deepEqual(composeMessage(T, [0, 'x'.repeat(513)]), fail('$[0]', 'longer than 512 characters'));
+    assert.deepEqual(composeMessage(T, [0, '<b>']), fail('$[0]', 'contains markup'));
+    assert.deepEqual(composeMessage(T, [0, '⁦']), fail('$[0]', 'contains control characters'));
+    // The composed text: a missing argument, markup that only exists once composed, the length.
+    assert.deepEqual(composeMessage(T, [0]), fail('$', ''));
+    assert.deepEqual(composeMessage(T, [2, 'a']), fail('$', ''));
+    assert.deepEqual(composeMessage(T, [2, '<', 'b>']), fail('$', ''));
+    assert.deepEqual(composeMessage(['x'.repeat(2046) + '{0}'], [0, 'abc']), fail('$', ''));
+    assert.deepEqual(composeMessage(T, [7], '$.m'), fail('$.m', ''));
+    assert.deepEqual(composeMessage(T, [0, 1], '$.m'), fail('$.m[0]', ''));
+  });
+  assert.equal(globalThis.__LUXEL_TERSE__, undefined);
 });
 
 /* ------------------------------------------------------------------ */
@@ -797,7 +888,7 @@ test('decodeEventAnswer: a success with every op kind, decoded exactly', () => {
   assert.deepEqual(decodeEventAnswer(bigView, [1, many.map((_, i) => [i])], EID), fail('$[1]', 'ops'));
 });
 
-/** [answer, path, message, terse message ("" where the core folds the reason)] */
+/** [answer, path, message, terse message ("" or the mark "!" where the core folds the reason)] */
 const REFUSED = [
   [5, '$', 'answer is', ''],
   [null, '$', 'answer is', ''],
@@ -829,17 +920,19 @@ const REFUSED = [
   [[1, [[0, { l: [{ k: 'a', t: 'x' }, 5] }]]], '$[1][0][1].l[1]', 'object', ''],
   [[1, [[0, { l: [{ k: 'a', zz: 1 }] }]]], '$[1][0][1].l[0].zz', 'unknown field', ''],
   [[1, [[0, { l: [{ k: 'a', key: 'b' }] }]]], '$[1][0][1].l[0].key', 'unknown field', ''],
-  // Reasons of the shared grammar and of message composition are not folded.
+  // ADR-071: a lean check's reason is the mark "!" (never "", which its caller would read as "no problem") and a
+  // message composition's reason is "" (an argument the message does not use: "!"). The shared grammar
+  // (plainTextProblem) keeps its reasons.
   [[1, [[0, { t: '<b>' }]]], '$[1][0][1].text', 'contains markup', 'contains markup'],
-  [[1, [[0, { d: 'y' }]]], '$[1][0][1].disabled', 'boolean', 'boolean'],
-  [[1, [[0, {}]]], '$[1][0][1]', 'empty', 'empty'],
-  [[1, [[0, { t: [9] }]]], '$[1][0][1].t', 'no message 9', 'no message 9'],
-  [[1, [[0, { t: [0, 'a', 'b'] }]]], '$[1][0][1].t[1]', 'argument not in the message', 'argument not in the message'],
-  [[1, [[0, { l: [{ k: 'a', t: ['x', [9]] }] }]]], '$[1][0][1].l[0].t[1]', 'no message 9', 'no message 9'],
-  [[1, [[0, { l: [{ k: 'a', t: 'x' }, { k: 'a', t: 'y' }] }]]], '$[1][0][1].items', 'duplicate item key', 'duplicate item key'],
-  [[1, [[0, { l: [{ t: 'x', d: true }] }]]], '$[1][0][1].items[0].key', 'required', 'required'],
-  [[1, [[0, { l: [{ t: 'x' }] }]]], '$[1][0][1].items[0]', 'empty', 'empty'],
-  [[1, [[0, { n: Number.POSITIVE_INFINITY }]]], '$[1][0][1].number', 'number', 'number'],
+  [[1, [[0, { d: 'y' }]]], '$[1][0][1].disabled', 'boolean', '!'],
+  [[1, [[0, {}]]], '$[1][0][1]', 'empty', '!'],
+  [[1, [[0, { t: [9] }]]], '$[1][0][1].t', 'no message 9', ''],
+  [[1, [[0, { t: [0, 'a', 'b'] }]]], '$[1][0][1].t[1]', 'argument not in the message', '!'],
+  [[1, [[0, { l: [{ k: 'a', t: ['x', [9]] }] }]]], '$[1][0][1].l[0].t[1]', 'no message 9', ''],
+  [[1, [[0, { l: [{ k: 'a', t: 'x' }, { k: 'a', t: 'y' }] }]]], '$[1][0][1].items', 'duplicate item key', '!'],
+  [[1, [[0, { l: [{ t: 'x', d: true }] }]]], '$[1][0][1].items[0].key', 'required', '!'],
+  [[1, [[0, { l: [{ t: 'x' }] }]]], '$[1][0][1].items[0]', 'empty', '!'],
+  [[1, [[0, { n: Number.POSITIVE_INFINITY }]]], '$[1][0][1].number', 'number', '!'],
   [[1, [[0, 'BAD', { t: 'a' }]]], '$[1][0][1]', 'item key', ''],
   [[1, [[0, 5, { t: 'a' }]]], '$[1][0][1]', 'item key', ''],
   [[1, [[0, 'a', 5]]], '$[1][0][2]', 'object', ''],
@@ -847,10 +940,10 @@ const REFUSED = [
   [[1, [[0, 'a', { k: 'b', t: 'x' }]]], '$[1][0][2].k', 'unknown field', ''],
   [[1, [[0, 'a', { k: 'a', t: 'x' }, 'b']]], '$[1][0][2].k', 'unknown field', ''],
   [[1, [[0, 'a', { zz: 1 }]]], '$[1][0][2].zz', 'unknown field', ''],
-  [[1, [[0, 'a', {}]]], '$[1][0][2]', 'empty', 'empty'],
-  [[1, [[0, 'a', { d: 'y' }]]], '$[1][0][2].disabled', 'boolean', 'boolean'],
-  [[1, [[0, 'a', { t: ['x', [9]] }]]], '$[1][0][2].t[1]', 'no message 9', 'no message 9'],
-  [[1, [[0, 'a', { t: [9] }]]], '$[1][0][2].t', 'no message 9', 'no message 9'],
+  [[1, [[0, 'a', {}]]], '$[1][0][2]', 'empty', '!'],
+  [[1, [[0, 'a', { d: 'y' }]]], '$[1][0][2].disabled', 'boolean', '!'],
+  [[1, [[0, 'a', { t: ['x', [9]] }]]], '$[1][0][2].t[1]', 'no message 9', ''],
+  [[1, [[0, 'a', { t: [9] }]]], '$[1][0][2].t', 'no message 9', ''],
   [[1, [[0, 'a', { t: 'x <b> y' }]]], '$[1][0][2].text', 'contains markup', 'contains markup'],
   [[1, [[0, 'a', 0, 'B']]], '$[1][0][3]', 'position', ''],
   [[1, [[0, 'a', 0, 5]]], '$[1][0][3]', 'position', ''],
@@ -879,9 +972,9 @@ const REFUSED = [
   [{ e: 'A'.repeat(33), m: 'x', r: 'none' }, '$.e', 'code', ''],
   [{ e: ['VALIDATION'], m: 'x', r: 'none' }, '$.e', 'code', ''],
   [{ m: 'x', r: 'none' }, '$.e', 'code', ''],
-  [{ e: 'VALIDATION', r: 'none' }, '$.m', 'message', 'message'],
-  [{ e: 'VALIDATION', m: [9], r: 'none' }, '$.m', 'no message 9', 'no message 9'],
-  [{ e: 'VALIDATION', m: [0, 5], r: 'none' }, '$.m[0]', 'string', 'string'],
+  [{ e: 'VALIDATION', r: 'none' }, '$.m', 'message', ''],
+  [{ e: 'VALIDATION', m: [9], r: 'none' }, '$.m', 'no message 9', ''],
+  [{ e: 'VALIDATION', m: [0, 5], r: 'none' }, '$.m[0]', 'string', ''],
   [{ e: 'VALIDATION', m: 'x'.repeat(513), r: 'none' }, '$.m', 'longer than 512 characters', 'longer than 512 characters'],
   [{ e: 'VALIDATION', m: [0, 'x'.repeat(510)], r: 'none' }, '$.m', 'longer than 512 characters', 'longer than 512 characters'],
   [{ e: 'VALIDATION', m: 'a <b>', r: 'none' }, '$.m', 'contains markup', 'contains markup'],
