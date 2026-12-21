@@ -381,8 +381,12 @@ export class Context {
         mine === true ? this.#abort.signal : mine.stop.signal,
       );
     } catch (error) {
-      // Superseded, or the view was unmounted: nothing of this event is shown (ADR-071).
-      if (this.#busy !== mine) return this.#emit('event:settled', { eventId, outcome: 'superseded' });
+      // No longer the event in flight: nothing of it is shown. A read was superseded (ADR-071), or
+      // the view was unmounted, which settles nothing, for a read or a write (as before ADR-071).
+      if (this.#busy !== mine) {
+        if ((this.phase as ContextPhase) !== 'unmounted') this.#emit('event:settled', { eventId, outcome: 'superseded' });
+        return;
+      }
       const network = error instanceof TransportError && error.kind === 'network';
       // Without a decoded answer, the server may already have committed the write.
       const text = network
@@ -391,7 +395,10 @@ export class Context {
       this.#eventError(statusZones, text, eventId, network ? 'network-error' : 'protocol-error');
       return this.#next();
     }
-    if (this.#busy !== mine) return this.#emit('event:settled', { eventId, outcome: 'superseded' });
+    if (this.#busy !== mine) {
+      if ((this.phase as ContextPhase) !== 'unmounted') this.#emit('event:settled', { eventId, outcome: 'superseded' });
+      return;
+    }
 
     // A retryable refusal asks for the same write request later.
     if (pending && (response.type !== 'ErrorResponse' || response.recovery !== 'retry')) this.#pending = null;

@@ -79,12 +79,19 @@ interface Call {
   fail(error: Error): void;
 }
 
-/** One mounted context whose requests wait for the test. */
+/** One mounted context whose requests wait for the test. After `holdState()`, so do its state requests. */
 async function page() {
   const calls: Call[] = [];
+  const gets: { answer(state: DynamicState): void }[] = [];
+  let held = false;
   const transport: Transport = {
     fetchManifest: async () => manifest,
-    fetchState: async () => ({ state: structuredClone(initial), csrfToken: 'csrf' }),
+    fetchState: async () =>
+      held
+        ? new Promise((resolve) => {
+            gets.push({ answer: (state) => resolve({ state, csrfToken: 'csrf' }) });
+          })
+        : { state: structuredClone(initial), csrfToken: 'csrf' },
     sendEvent: (_manifest, request, _csrf, signal) =>
       new Promise((resolve, reject) => {
         calls.push({ request, signal, answer: resolve, fail: reject });
@@ -118,7 +125,10 @@ async function page() {
   };
   /** The sent events, by name, in order. */
   const events = () => calls.map((c) => c.request.event);
-  return { context, calls, call, events, updates, settled, sent };
+  const holdState = () => {
+    held = true;
+  };
+  return { context, calls, call, events, updates, settled, sent, gets, holdState };
 }
 
 /** Lets the context run what follows an answer. */
@@ -431,6 +441,65 @@ test('ADR-071 unmount: the read in flight is aborted and its answer is not appli
   await a;
   assert.equal(context.phase, 'unmounted');
   assert.deepEqual(settled, [], 'an unmounted context tells no listener');
+});
+
+test('ADR-071 unmount: as before, nothing is settled afterwards, for a write or a read, whatever its request does', async () => {
+  const ends: ((c: Call) => void)[] = [
+    (c) => c.answer(shows('late', 2)),
+    (c) => c.answer({ vsa: '0.9.0', type: 'ErrorResponse', code: 'STATE_CONFLICT', message: 'Changed.', recovery: 'refresh' }),
+    (c) => c.fail(aborted()),
+    (c) => c.fail(new TransportError('network', 'down')),
+  ];
+  for (const zoneId of ['save', 'first']) {
+    for (const end of ends) {
+      const { context, call } = await page();
+      context.input('query', 'x');
+      const sent = context.submit(zoneId);
+      await settle();
+      context.unmount();
+      assert.equal(call(0).signal.aborted, true, zoneId);
+      // Unmounting clears the listeners. One added afterwards would hear an event emitted late.
+      const late: unknown[] = [];
+      context.on('event:settled', (detail) => late.push(detail));
+      end(call(0));
+      await sent;
+      assert.deepEqual(late, [], `${zoneId}: nothing is settled after unmount`);
+      assert.equal(context.zone('list').state.text, 'start', 'and nothing is applied');
+    }
+  }
+});
+
+// Not changed by ADR-071, and the same in 0.2.0: the view is not busy while it asks for its state again, so an
+// event can be sent and answered meanwhile. The state that then arrives replaces the whole view, the newer
+// answer included. Recorded here as a known gap (ADR-071, "What this does not do"); this test changes with it.
+test('known gap, as in 0.2.0: a read answered while the view asks for its state again is replaced by that state', async () => {
+  const again: ((c: Call) => void)[] = [
+    // An answer the view cannot apply (a zone it does not know).
+    (c) => c.answer(shows('first page', 2, { unknown: { text: 'x' } })),
+    // A refusal that asks for a refresh.
+    (c) => c.answer({ vsa: '0.9.0', type: 'ErrorResponse', code: 'STATE_CONFLICT', message: 'Changed.', recovery: 'refresh' }),
+  ];
+  for (const answer of again) {
+    const { context, call, gets, holdState } = await page();
+    holdState();
+    const a = context.submit('first');
+    await settle();
+    answer(call(0));
+    await settle();
+    assert.equal(gets.length, 1, 'the state is asked for again');
+    assert.equal(context.zone('second').busy, false, 'and nothing is busy meanwhile');
+    const b = context.submit('second');
+    await settle();
+    call(1).answer(shows('second page', 3));
+    await b;
+    assert.equal(context.zone('list').state.text, 'second page');
+    assert.equal(context.stateVersion, 3);
+    // The state request was sent before the second read and answers after it.
+    (gets[0] as { answer(state: DynamicState): void }).answer({ ...structuredClone(initial), stateVersion: 2 });
+    await a;
+    assert.equal(context.zone('list').state.text, 'start', 'the older state replaced the newer read');
+    assert.equal(context.stateVersion, 2);
+  }
 });
 
 test('ADR-071 DOM renderer: a click passes the poll mark of the button on, and nothing for any other button', () => {
