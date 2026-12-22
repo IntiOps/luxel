@@ -378,3 +378,23 @@ VSA carries values and a closed set of operations. Nothing in it is evaluated.
 - An item op's state carries no key (§6.1, M-ANS-3); a message reference has at most ten arguments
   (M-MSG-2). Both were accepted before and were found by differential fuzzing (Sprint 11).
 - A runtime reports that an answer was refused; the reason text is optional.
+
+## 15. Answers in parts (0.9.1, proposed with ADR-072)
+
+Transport only: the grammar of an answer and of a zone state is unchanged and bodies keep `vsa: "0.9.0"`.
+Requirement identifiers and conformance vectors are assigned when ADR-072 is accepted; until then this section
+describes what the reference gateway and runtime of the `0.3.0` branch do.
+
+- The answer to a **read** event may be `200` with `Content-Type: application/x-ndjson` and the header
+  `X-Luxel-Parts: n` (`n >= 1`). Its body is `n + 1` lines, each one answer in the wire encoding of §2 followed by
+  a line feed. It is not compressed and has no `Content-Length`.
+- Line 1 is the answer of the event. A zone whose value is still to come is `set` to its empty value with
+  status `processing` (**pending**).
+- Each later line holds only `set` ops, with the state version of line 1 and status `idle`, for zones line 1
+  left pending. A later line may instead be an error answer; nothing follows it.
+- A client applies a line only while the read that asked for it is still the one in flight. A body that ends
+  before `n` later lines (or an error line) is a failed read. When the read in flight changes, a zone still
+  pending is emptied.
+- An answer without parts is exactly the 0.9.0 answer. A write's answer and a view's state are never in parts.
+- A gateway checks every line as it checks an answer, and checks the session again before each later line.
+

@@ -303,10 +303,40 @@ shared caches when upgrading.
 | `LUXEL_ACCESS_LOG` | `1` prints one line per request that reaches the router (early refusals write none) (which node served what); `0` or unset: none. Meant for cluster tests |
 | `LUXEL_CSS` | `inline`, `link` or `auto`: overrides `css.mode` of luxel.config, the mode of the per-view CSS of filled pages (measurements; see [Views](views.md)). |
 | `LUXEL_BOOT_PRELOAD` | `0` or `1`: overrides `preload` of luxel.config, for pages the runtime renders (filled pages never preload at high priority). |
+| `LUXEL_PARTS_MAX` | Answers in parts: most pending values in one read's answer (default 8, at most 64). More fails the event |
+| `LUXEL_PART_MS` | Answers in parts: most time one pending value may take, in milliseconds (default 10 000) |
+| `LUXEL_PARTS_TOTAL_MS` | Answers in parts: most time from the first part to the last (default 12 000; not below `LUXEL_PART_MS`). Keep it below the page's transport timeout (15 s by default), which covers the whole response |
+| `LUXEL_PARTS` | Answers in parts: `0` sends every read's answer whole, waiting for its pending values (the behaviour of 0.2.3) |
 | `DATABASE_URL` | Not read by luxel-host itself; your bindings read it (for example for `@luxel-framework/postgres`) |
 
 Do not set `LUXEL_STREAM` in production: it is a measurement override, and the host refuses to start
 with it. Early send is configured per view with `views.<id>.stream` (off by default).
+
+## Answers in parts
+
+A read may answer in parts ([Server](server.md#a-read-may-answer-in-parts)):
+one `200` response of type `application/x-ndjson` with the header `X-Luxel-Parts`, one line per part, sent as
+each part is ready. It is one response of one node: nothing is shared between nodes and no affinity is needed.
+
+- The response is **not compressed** and has no `Content-Length`. Do not compress it in the proxy either, or
+  turn its buffering off there too.
+- A proxy that holds whole bodies delivers every part together: correct, and no faster than 0.2.3. The host
+  sends `X-Accel-Buffering: no` on these responses (nginx honours it; otherwise `proxy_buffering off` for
+  `/_luxel/event`).
+- To tell whether a front buffers: the host logs each such response as `luxel.parts` with `firstMs` and
+  `lastMs`; the page records a User Timing measure named `luxel-parts` (first line to last line as received).
+  A measure near zero while `lastMs - firstMs` is large means the body was held on the way.
+- The proxy's read timeout for `/_luxel/event` must be above `LUXEL_PARTS_TOTAL_MS`.
+- **There is no limit on how many answers in parts are open at once.** One rate-limit token can hold a
+  connection for up to `LUXEL_PARTS_TOTAL_MS` and start up to `LUXEL_PARTS_MAX` computations that go on after
+  the handler returned. Size the connection limits of the proxy, the host and the data source for that, lower
+  the two settings, or set `LUXEL_PARTS=0`: it turns the feature off, and every read answers whole.
+- Tested fronts (`npm run test:e2e:fronts`, in Chromium, Firefox and WebKit, over TLS): Caddy's
+  `reverse_proxy` and nginx with its default buffering pass each part on as it is written (nginx because of the
+  header above); nginx told to ignore that header delivers every part together, complete and correct. Three
+  hosts behind Caddy without affinity answer the same. Other fronts are not tested: measure yours.
+- Under `identity.mode: "gateway-jwt"` the response gate checks the token and the session again before every
+  part; the response that delivers a new session is always sent whole.
 
 ## What the host refuses in production
 

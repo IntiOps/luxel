@@ -1,5 +1,5 @@
 // Sprint 6 (docs/criteria-phase1c.md), against one luxel-host serving examples/03-luxel:
-//   H-RUNTIME-MODULES  /dom/secure-transfer downloads only the core module, ≤ 8 264 B Brotli (the criterion's
+//   H-RUNTIME-MODULES  /dom/secure-transfer downloads only the core module, ≤ 8 530 B Brotli since 0.3.0 (ADR-072; 8 264 B in 0.2.2; the criterion's
 //                      own text says 8 KiB; since 0.2.2 the owner accepts the core above it: ADR-071 decision 10,
 //                      docs/criteria-13.5-notes.md) on the
 //                      wire, the same file (hash) as every other page that loads core;
@@ -28,7 +28,7 @@ const RESULTS = join(import.meta.dirname, '.results', 'sprint6.json');
 const SHIPPED = JSON.parse(readFileSync(join(ROOT, 'packages', 'runtime', 'dist', 'runtime-manifest.json'), 'utf8'));
 const results = { run: new Date().toISOString(), runtimeModules: {}, dynModule: {}, policyGen: {}, secWire: {} };
 // 8 KiB (8 192 B) until 0.2.0. ADR-071 decision 10: the core budget, which the owner raised and accepted above 8 KiB.
-const CORE_WIRE_LIMIT = 8264;
+const CORE_WIRE_LIMIT = 8530;
 let host;
 let db;
 
@@ -97,7 +97,7 @@ const mounted = (page) => expect(page.locator('[data-luxel-context]').first()).t
 
 /* ── H-RUNTIME-MODULES ────────────────────────────────────────────── */
 
-test('H-RUNTIME-MODULES: /dom/secure-transfer downloads only the core module, ≤ 8 264 B Brotli on the wire (8 KiB until 0.2.0, ADR-071)', async ({ browser }) => {
+test('H-RUNTIME-MODULES: /dom/secure-transfer downloads only the core module, ≤ 8 530 B Brotli on the wire (8 KiB until 0.2.0, 8 264 B until 0.2.3: ADR-071, ADR-072)', async ({ browser }) => {
   const { context, page, cookie } = await session(browser);
   const scripts = [];
   page.on('request', (r) => {

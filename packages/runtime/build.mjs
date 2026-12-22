@@ -78,6 +78,9 @@ export const MODULES = [
   { name: 'poll', entry: 'src/modules/poll.ts', provides: [{ name: 'refresh.poll', version: '1.0.0' }] },
   // Sprint 8 (critical CSS): applies the rest of a page's CSS without blocking its paint.
   { name: 'styles', entry: 'src/modules/styles.ts', provides: [{ name: 'css.deferred', version: '1.0.0' }] },
+  // ADR-072 (0.3.0): reads an answer that arrives in parts. The core's transport asks for it on the first
+  // such answer; it brings no capability and is never negotiated.
+  { name: 'late', entry: 'src/modules/late.ts', provides: [] },
 ];
 
 /**
@@ -91,6 +94,8 @@ export const RENDERERS = {
   visual: { capability: 'render.canvas', module: 'canvas', zones: {} },
 };
 export const PROFILES = { accessible: { module: 'bridge' } };
+/** 0.3.0 (ADR-072): the module the transport asks for on the first answer in parts; mapped for a view with a read event. */
+export const PARTS = 'late';
 
 // Parts measured alone (informative, for the report): each without its neighbours.
 const PROTOCOL_CORE = /^\.\.?\/(schema|grammar|extension|messages|validate|version|wire)\.js$/;
@@ -139,7 +144,7 @@ export async function bundleRuntime({ outDir = join(here, 'dist'), write = true 
     const bytes = Buffer.from(out.outputFiles[0].contents);
     components.push({ name: part.name, bytes: bytes.length, brotli: brotli(bytes) });
   }
-  const manifest = { protocol, modules: Object.fromEntries(outputs.map((o) => [o.module.name, o.info])), renderers: RENDERERS, profiles: PROFILES, components };
+  const manifest = { protocol, modules: Object.fromEntries(outputs.map((o) => [o.module.name, o.info])), renderers: RENDERERS, profiles: PROFILES, parts: PARTS, components };
   if (write) {
     mkdirSync(outDir, { recursive: true });
     const keep = new Set(outputs.map((o) => o.info.file));

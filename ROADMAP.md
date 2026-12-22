@@ -25,7 +25,9 @@ Each `0.2.0-beta.N` is a step toward `0.2.0` stable, which ships when its releas
 | `0.2.2` (released, 2026-12-21) | `0.2.0` with one runtime change ([ADR-071](docs/adr/ADR-071-reads-supersede.md)): a newer read supersedes the read in flight, and a read does not lock the view. Writes are unchanged. The core budget grew to 8 264 B Brotli by the owner's decision. No authoring, manifest, protocol or server change. The version number before it was never published. |
 | `0.2.3` (released, 2026-12-21) | Four small items approved by the owner on 2026-12-21, none with a new concept, authoring property or protocol change: (1) container size queries, proven by compiler tests and a browser test and described in the [views guide](docs/guide/views.md#container-queries); (2) `<Collection label>` written as the accessible name of the list; (3) the collection that sent a read is marked busy without being disabled (ADR-071 decision 11); (4) documentation fixes, with a [recipe for a slow part of a view](docs/guide/polling.md#recipe-a-slow-part-of-a-view-today) using what exists. |
 
-Not in a patch, and with no date: a press made while a write is pending (criterion P15), an ordering guard for a state read that arrives after a newer event, the poll mark on Luxel Visual, values that arrive after the first answer, and container style queries. Each needs a design the owner has not approved yet; none is promised here.
+Not in a patch, and with no date: a press made while a write is pending (criterion P15), an ordering guard for a state read that arrives after a newer event, the poll mark on Luxel Visual, and container style queries. Each needs a design the owner has not approved yet; none is promised here.
+
+Values that arrive after the first answer left that list: a read's answer may arrive in parts ([ADR-072](docs/adr/ADR-072-answer-in-parts.md)) since the minor release of 2026-12-22 that follows `0.2.3` (see the [CHANGELOG](CHANGELOG.md)).
 
 ## 0.2.0-beta.3 and later
 

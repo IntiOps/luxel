@@ -385,7 +385,9 @@ export function buildApp(config: HostConfig, dir: string): BuiltApp {
   const shipped = JSON.parse(readFileSync(join(runtimeDir, 'dist', 'runtime-manifest.json'), 'utf8')) as { modules?: Record<string, RuntimeModuleInfo> } & Partial<RuntimeLayout>;
   // Rebuild @luxel-framework/runtime (Sprint 6 modules): a runtime with no module "core" or no layout.
   if (!shipped.modules?.['core'] || !shipped.renderers || !shipped.profiles) throw new HostStartError('LUXEL-S020');
-  const layout: RuntimeLayout = { renderers: shipped.renderers, profiles: shipped.profiles };
+  // 0.3.0 (ADR-072): the module that reads an answer in parts, only if the runtime ships it under that name.
+  const partsModule = typeof shipped.parts === 'string' && shipped.modules[shipped.parts] ? shipped.parts : undefined;
+  const layout: RuntimeLayout = { renderers: shipped.renderers, profiles: shipped.profiles, ...(partsModule ? { parts: partsModule } : {}) };
   const modules = new Map<string, HostModule>();
   const moduleFiles = new Map<string, Served>();
   for (const [name, info] of Object.entries(shipped.modules)) {
@@ -1436,6 +1438,14 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
     },
     manifests: (viewId) => app.manifests.get(viewId)?.manifest,
     resolveSession,
+    // 0.3.0 (ADR-072 decision 8): the limits of a read's answer in parts. LUXEL_PARTS=0 turns the transport off
+    // (one whole answer). createGateway refuses a total below the limit of one part.
+    parts: {
+      max: readEnvMs('LUXEL_PARTS_MAX', 1, 64),
+      partMs: readEnvMs('LUXEL_PART_MS', 1, 600_000),
+      totalMs: readEnvMs('LUXEL_PARTS_TOTAL_MS', 1, 600_000),
+      ...(process.env['LUXEL_PARTS'] === '0' ? { stream: false } : {}),
+    },
     ...(startSession ? { startSession } : {}),
     ...(bindings.rateLimiter ? { rateLimiter: bindings.rateLimiter } : {}),
     ...((bindings.loadRateLimiter ?? bindings.rateLimiter) ? { loadRateLimiter: (bindings.loadRateLimiter ?? bindings.rateLimiter) as RateLimiter } : {}),

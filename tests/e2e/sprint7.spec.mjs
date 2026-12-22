@@ -24,7 +24,7 @@ const ORIGIN = `http://127.0.0.1:${PORT}`;
 const RESULTS = join(import.meta.dirname, '.results', 'sprint7.json');
 // The core's size in Sprint 6 was 8 168 B, and "does not grow" held until 0.2.0 (8 144 B). Since 0.2.2 the limit is
 // the core budget the owner raised for ADR-071 (decision 10, docs/criteria-13.5-notes.md).
-const SPRINT6_CORE_BROTLI = 8264;
+const SPRINT6_CORE_BROTLI = 8530; // 0.3.0 (ADR-072, owner decision 2026-12-21); 8 264 in 0.2.2 (ADR-071)
 const results = {};
 let host;
 let db;

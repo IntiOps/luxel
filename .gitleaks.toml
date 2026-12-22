@@ -22,6 +22,7 @@ paths = [
   '''(^|/)packages/protocol/test/protocol\.test\.ts$''',
   '''(^|/)packages/runtime/test/runtime-units\.test\.ts$''',
   '''(^|/)packages/runtime/test/reads-supersede\.test\.ts$''',
+  '''(^|/)packages/runtime/test/parts\.test\.ts$''',
   '''(^|/)tests/fuzz/diff\.mjs$''',
   '''(^|/)tests/fuzz/jazzer/projector\.fuzz\.mjs$''',
   '''(^|/)tests/security/pilot-gaps\.test\.mjs$''',

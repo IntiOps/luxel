@@ -239,6 +239,13 @@ type LeafValue<L, M> = L extends MoneyState | NumberState | QuantityState
             : never;
 /** The state of a screen as values: the same tree as its declaration, every part optional. */
 export type Values<S, M> = { readonly [K in keyof S]?: S[K] extends { readonly type: string } ? LeafValue<S[K], M> : Values<S[K], M> };
+/**
+ * The values an event may change. In a read, a value may be given while it is still pending, as a promise
+ * (ADR-072): the answer does not wait for it, and the page paints it when it arrives. Text, money and
+ * collection values only. Only a read's context accepts it: in a write `update` takes settled values, so a
+ * promise there is a type error (and fails the event at run time).
+ */
+export type Updates<S, M> = { readonly [K in keyof S]?: S[K] extends { readonly type: string } ? LeafValue<S[K], M> | Promise<LeafValue<S[K], M>> : Updates<S[K], M> };
 
 /* ------------------------------------------------------------------ */
 /* Accessors (what the view and the handlers use instead of strings)   */
@@ -320,22 +327,22 @@ export interface Result<Kind extends 'load' | 'event', S, M> {
 export type Complete<S, M> = [keyof S] extends [never] ? Readonly<Record<string, never>> : { readonly [K in keyof S]: S[K] extends { readonly type: string } ? LeafValue<S[K], M> : Complete<S[K], M> };
 
 /** Changes to what the page shows. Each call returns a new value; the last one is returned from the handler. */
-export interface Changes<S, M> extends Result<'event', S, M> {
+export interface Changes<S, M, U = Values<S, M>> extends Result<'event', S, M> {
   /** New values for any part of the state (the same tree as the declaration). */
-  update(values: Values<S, M>): Changes<S, M>;
+  update(values: U): Changes<S, M, U>;
   /** One item of a collection: only the fields given change. */
-  item<C extends CollectionState>(of: Bind<C, S>, key: string, fields: Omit<Item<C, M>, C['key']>): Changes<S, M>;
-  insert<C extends CollectionState>(of: Bind<C, S>, key: string, fields: Omit<Item<C, M>, C['key']>, after: string): Changes<S, M>;
-  remove<C extends CollectionState>(of: Bind<C, S>, key: string): Changes<S, M>;
-  move<C extends CollectionState>(of: Bind<C, S>, key: string, after: string): Changes<S, M>;
+  item<C extends CollectionState>(of: Bind<C, S>, key: string, fields: Omit<Item<C, M>, C['key']>): Changes<S, M, U>;
+  insert<C extends CollectionState>(of: Bind<C, S>, key: string, fields: Omit<Item<C, M>, C['key']>, after: string): Changes<S, M, U>;
+  remove<C extends CollectionState>(of: Bind<C, S>, key: string): Changes<S, M, U>;
+  move<C extends CollectionState>(of: Bind<C, S>, key: string, after: string): Changes<S, M, U>;
   /** The success message shown in the action's status zone. */
-  success(message: Message<M>): Changes<S, M>;
+  success(message: Message<M>): Changes<S, M, U>;
   /** Go to another screen (import it and pass it) or to a view id of the app. */
-  navigate(to: ScreenDeclaration | string): Changes<S, M>;
-  signIn(principal: SignInPrincipal): Changes<S, M>;
-  signOut(): Changes<S, M>;
+  navigate(to: ScreenDeclaration | string): Changes<S, M, U>;
+  signIn(principal: SignInPrincipal): Changes<S, M, U>;
+  signOut(): Changes<S, M, U>;
   /** The version of what was read or written (docs/guide/server.md). */
-  version(version: number): Changes<S, M>;
+  version(version: number): Changes<S, M, U>;
 }
 
 interface ContextBase<S extends StateTree, M extends MessagesDecl, P> {
@@ -357,7 +364,7 @@ export interface LoadContext<S extends StateTree, M extends MessagesDecl, P> ext
 /** A static screen's load: it runs once, at start-up, for everyone. There is no session. */
 export type StaticLoadContext<S extends StateTree, M extends MessagesDecl> = Omit<LoadContext<S, M, PublicPolicy>, 'session'>;
 
-interface EventContextBase<S extends StateTree, M extends MessagesDecl, P> extends ContextBase<S, M, P>, Changes<S, M> {
+interface EventContextBase<S extends StateTree, M extends MessagesDecl, P, U = Values<S, M>> extends ContextBase<S, M, P>, Changes<S, M, U> {
   /** The version the person saw. */
   readonly seen: number;
   /** True when the account this sign-in names has spent its login limit (accountLimit: "handler"). */
@@ -365,10 +372,10 @@ interface EventContextBase<S extends StateTree, M extends MessagesDecl, P> exten
   /** A refusal, with a message of this screen or a fixed text. */
   reject(code: RejectCode, message: string | Message<M>): Result<'event', S, M>;
 }
-/** The context of an event handler: `param` exists only when the event declares one; `eventId` only in a write. */
-export type EventContext<S extends StateTree, M extends MessagesDecl, P, HasParam, Effect> = EventContextBase<S, M, P> &
+/** The context of an event handler: `param` exists only when the event declares one; `eventId` only in a write, `signal` only in a read. */
+export type EventContext<S extends StateTree, M extends MessagesDecl, P, HasParam, Effect> = EventContextBase<S, M, P, Effect extends 'read' ? Updates<S, M> : Values<S, M>> &
   (HasParam extends ParamSpec ? { readonly param: string; readonly target: string } : unknown) &
-  (Effect extends 'read' ? unknown : { readonly eventId: string });
+  (Effect extends 'read' ? { /** Aborts when nobody waits for this read's answer any more (ADR-072). */ readonly signal: AbortSignal } : { readonly eventId: string });
 
 /** What a handler receives for the declared inputs: one string each. */
 export type InputValues<I> = { readonly [K in keyof I]: string };

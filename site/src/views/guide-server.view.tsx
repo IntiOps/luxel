@@ -269,9 +269,45 @@ export default function GuideServer() {
           <Text id="t-136" as="span">{"other one\". If a press must change what is stored, it is a write: declare it without effect: 'read', and it is never replaced."}</Text>
         </Stack>
         <Text id="t-137" as="p">{"luxel check does not detect this. A candidate rule, not implemented: warn on a read event that is not a poll and carries neither a parameter nor a field, since such a read cannot name an absolute target."}</Text>
-        <Text id="t-138" as="h2" className="h3">{"authorize: an extra check"}</Text>
-        <Text id="t-139" as="p" className="code">{"defineEvent(events.agencyToggle, handler, {\n  authorize: ({ session, param }) => session.roles?.includes('operator') === true,\n});"}</Text>
-        <Text id="t-140" as="p">{"authorize runs after the policy and the input checks. It can only refuse more (answering FORBIDDEN), never allow more."}</Text>
+        <Text id="t-138" as="h2" className="h3">{"A read may answer in parts"}</Text>
+        <Text id="t-139" as="p">{"Since 0.3.0 (ADR-072)."}</Text>
+        <Stack as="p">
+          <Text id="t-140" as="span">{"A read often has values that are ready at once (a page of rows) and values that take longer (a count, the facets). Give the slow ones to ctx.set while they are still pending, as a promise. The answer does not wait for them: the page paints "}</Text>
+          <Text id="t-141" as="span">{"the settled values first and each pending value when it arrives, in the same response."}</Text>
+        </Stack>
+        <Stack as="p" className="code">
+          <Text id="t-142" as="span">{"export const listPage = defineEvent(events.listPage, async (_input, ctx) => {\n  const page = Number(/^p(\\d{1,3})$/.exec(ctx.param)?.[1] ?? 0);\n  if (page < 1) return ctx.reject('NOT_FOUND', 'Page not available.');\n  return ctx\n"}</Text>
+          <Text id="t-143" as="span">{"    .set('list.rows', await listOps.rows(ctx.tx as Db, page)) // settled: painted first\n    .set('list.total', listOps.countText(pool, ctx.signal)); // not awaited: painted when it arrives\n});"}</Text>
+        </Stack>
+        <Text id="t-144" as="p">{"In a screen file it is the same idea, per value: ctx.update({ rows: await rows(page), total: countText(pool, ctx.signal) }). Nothing else changes: no component, no property, no declaration in the view or in the contract."}</Text>
+        <Stack as="ul" className="list">
+          <Stack as="li">
+            <Text id="t-145" as="span">{"Only in a read, and only for a path bound to a text, an amount or a collection. A pending value in a write, in a load, in an event of a static public view, or bound to another kind of zone fails the event (500). In a screen file a promise "}</Text>
+            <Text id="t-146" as="span">{"in a write's ctx.update is also a type error. At most 8 pending values per answer (LUXEL_PARTS_MAX)."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-147" as="span">{"While it is pending the zone is empty and aria-busy=\"true\"; style it from your stylesheet ([aria-busy='true']). A text or an amount is announced by assistive technology when it arrives. The control that sent the read stays busy until the "}</Text>
+            <Text id="t-148" as="span">{"last value."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-149" as="span">{"A pending value is computed outside the handler's transaction. ctx.tx is closed when the handler returns: use your own connection (above, the app's pool), not ctx.tx. So a late value is not read from the same snapshot as the settled ones. "}</Text>
+            <Text id="t-150" as="span">{"Use it for values that are safe to show beside the settled state whatever was written in between: a count, a summary, facets."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-151" as="span">{"Reads must be idempotent, more than before. A read whose answer is still arriving is replaced by a newer read exactly like a read that has not answered, and a write sent meanwhile asks the read again when the write has settled. Your "}</Text>
+            <Text id="t-152" as="span">{"handler, and the work behind each pending value, may run more than once and may be discarded."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-153" as="span">{"ctx.signal (an AbortSignal, in read handlers) aborts when nobody waits for the answer any more: the person moved on, a limit passed, a part was refused, or the response ended. Pass it to your source to stop the work; ignoring it only wastes "}</Text>
+            <Text id="t-154" as="span">{"the work."}</Text>
+          </Stack>
+          <Text id="t-155" as="li">{"A pending value that fails, or takes longer than LUXEL_PART_MS (10 s), ends the answer: the page shows the event's failure message, empties the zones still pending, and the next read asks again. The values already painted stay."}</Text>
+          <Text id="t-156" as="li">{"Every part is checked like an answer: the same output checks, bounds and credential guard, and the session is checked again before each part is sent, in every identity mode. A session that ended meanwhile receives nothing more."}</Text>
+          <Text id="t-157" as="li">{"Behind a proxy that holds whole response bodies the person sees everything at once, as before (Production)."}</Text>
+        </Stack>
+        <Text id="t-158" as="h2" className="h3">{"authorize: an extra check"}</Text>
+        <Text id="t-159" as="p" className="code">{"defineEvent(events.agencyToggle, handler, {\n  authorize: ({ session, param }) => session.roles?.includes('operator') === true,\n});"}</Text>
+        <Text id="t-160" as="p">{"authorize runs after the policy and the input checks. It can only refuse more (answering FORBIDDEN), never allow more."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="guide-server-2" className="nav-link">{"Next: Server (part 2)"}</Link>
         </Stack>

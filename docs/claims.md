@@ -14,11 +14,13 @@ architecture keeps its research name, SAVPA, and its protocol is VSA.
 
 ## The release 0.2.0: what it says about itself
 
-The current release is `0.2.3` (2026-12-21), a patch release of the 0.2.0 line: the code of `0.2.0` with
+The current release is `0.3.0` (2026-12-22), a minor release: the code of `0.2.3` with one addition, a read's answer
+may arrive in parts (ADR-072; [release notes](release/notes-0.3.0.md)). `0.2.3` (2026-12-21) is a patch release of the
+0.2.0 line: the code of `0.2.0` with
 superseding reads (ADR-071, shipped in `0.2.2`; [release notes](release/notes-0.2.2.md)) and, new in `0.2.3`, a busy
 mark for the collection that sent a read, `<Collection label>` as the accessible name of its list, and tests and a
 guide for container size queries ([release notes](release/notes-0.2.3.md)). Version `0.2.1` was never published. What this
-section says about `0.2.0` holds for `0.2.3`. `0.2.0` (2026-12-07) is the first stable release of the 0.2.0 line. It adds security fixes
+section says about `0.2.0` holds for `0.3.0`. `0.2.0` (2026-12-07) is the first stable release of the 0.2.0 line. It adds security fixes
 found by an internal red-team exercise to the code of `0.2.0-beta.2`; see Security fixes in the
 [CHANGELOG](../CHANGELOG.md). The internal red team is not an external review. Each timing figure below says the
 code it was measured on. The authoring API (ADR-061) is still a
@@ -79,6 +81,14 @@ sent a read is busy and is not disabled). The core budget is unchanged (8 264 B)
 it: collection, 1 665 B raw and 747 B Brotli (it was 726 B; budget 2 048 B); the experimental Canvas module,
 19 144 B raw and 6 639 B Brotli (it was 6 641 B); the semantic bridge, 3 499 B raw and 1 428 B Brotli (it was
 1 391 B). The other five module files are byte-identical. No timing figure was re-measured with these files.
+
+The 0.3.0 core is `luxel-core.6552548662cb.js`, 23 963 B raw and 8 445 B Brotli:
++542 B raw, +186 B Brotli against the 0.2.3 file, same method. The cause is ADR-072 (a read's answer may
+arrive in parts). The core budget is 8 530 B (owner decision, 2026-12-21; it was 8 264 B). Two other modules
+changed with it: collection, 1 696 B raw and 756 B Brotli (it was 747 B; budget 2 048 B); and a new lazy
+module, late, 553 B raw and 320 B Brotli (budget 2 048 B), fetched only by a page that receives an answer in
+parts. The other seven module files are byte-identical. No timing figure of this table was re-measured with
+these files.
 
 Claim 20 records the core sizes. A row marked
 "Rule 7" in its conditions was measured with the previous core file:

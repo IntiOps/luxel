@@ -28,6 +28,7 @@
     "test:consistency": "node --test --test-force-exit --test-concurrency=1 \"tests/consistency/**/*.test.mjs\"",
     "test:cluster": "node --test --test-force-exit --test-concurrency=1 \"tests/cluster/**/*.test.mjs\"",
     "test:e2e:cluster": "LUXEL_E2E_CLUSTER=1 npm run test:e2e",
+    "test:e2e:fronts": "LUXEL_E2E_FRONTS=1 playwright test -c tests/e2e/playwright.config.mjs parts-fronts.spec.mjs",
     "test:sessions": "node --test --test-force-exit --test-concurrency=1 \"tests/sessions/**/*.test.mjs\"",
     "test:identity:keycloak": "node --test --test-force-exit --test-concurrency=1 \"tests/identity/**/*.test.mjs\"",
     "test:identity:envoy": "node --test --test-force-exit --test-concurrency=1 tests/identity/envoy.test.mjs",

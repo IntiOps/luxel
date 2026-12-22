@@ -7,6 +7,47 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
+A minor release: the code of `0.2.3` with one addition, a read's answer may arrive in parts
+([ADR-072](docs/adr/ADR-072-answer-in-parts.md)). See the [release notes](docs/release/notes-0.3.0.md): they
+repeat "Behaviour to review in an existing app" and say what an app that uses answers in parts must review (its
+reverse proxy, the new host settings). Install it with `npm create luxel@0.3.0`.
+
+### Added
+
+- **A read may answer in parts ("settled-first painting").** In a read handler, `ctx.set(path, promise)` gives a
+  value that is still pending: the answer is sent without it, the page paints the settled values, and each
+  pending value is painted when it arrives, in the same response (VSA 0.9.1: `application/x-ndjson`, header
+  `X-Luxel-Parts`; bodies keep `vsa: "0.9.0"`). No new component, property or declaration. Text, amount and
+  collection zones only; reads only (not loads, not writes). See
+  [Server](docs/guide/server.md#a-read-may-answer-in-parts).
+- **`ctx.signal`** in read handlers: an `AbortSignal` that aborts when nobody waits for the answer any more.
+- **Every part is guarded.** Each part passes the answer checks, the collection bounds and the credential guard,
+  and the session is resolved again before it is sent. Under `identity.mode: "gateway-jwt"` the response gate
+  runs its check before every part; a response that delivers a session is never sent in parts.
+- Runtime module `late` (lazy, fetched on the first answer in parts). Host settings `LUXEL_PARTS_MAX`,
+  `LUXEL_PART_MS`, `LUXEL_PARTS_TOTAL_MS`, `LUXEL_PARTS`; log event `luxel.parts`.
+- Known limit: nothing limits how many answers in parts are open at once (see `GAPS.md` and the production
+  guide, "Answers in parts"); `LUXEL_PARTS=0` turns the feature off.
+
+### Changed
+
+- **Core runtime budget: 8 530 B Brotli** (was 8 264 B; owner decision 2026-12-21). Measured sizes are in
+  ADR-072 "Measurements".
+- A write sent while a read's answer is still arriving asks that read again after the write settles. A zone
+  still pending when its read ends is emptied and is not busy.
+
+### Behaviour to review in an existing app
+
+- An app that does not pass a promise to `ctx.set` gets byte-identical answers to `0.2.3`.
+- **Page JavaScript budget.** The core grew, so a page that was close to its `jsBudgetKiB` may now report
+  `LUXEL-E030`. The lab's budget is now 9.25 KiB (ADR-072 decision 16); the starter keeps 9, and its heaviest
+  page (core and collection, 9 201 B) is 15 B under it.
+- **An app that uses answers in parts**: a reverse proxy that holds whole response bodies delivers every part
+  together (correct, and no faster than `0.2.3`); see "Answers in parts" in the production guide for the proxy
+  settings and the four host settings above.
+
 ## [0.2.3] - 2026-12-21
 
 A patch release of the 0.2.0 line: the code of `0.2.2` with the changes below. See the

@@ -4,8 +4,6 @@
 import {
   type ActionDecl,
   type DynamicState,
-  type ErrorResponse,
-  type EventResponse,
   PROTOCOL_VERSION,
   type StaticManifest,
   checkDynamicState,
@@ -18,6 +16,7 @@ import { type Selection, selectRenderer } from './capabilities.js';
 import {
   type ContextEventName,
   type ContextPhase,
+  type Answer,
   type ContextSpec,
   type EffectiveZone,
   type Renderer,
@@ -70,6 +69,10 @@ interface Read {
   from: string;
   status: string[];
   asks: string;
+  /** ADR-072: set once its first answer was applied and more parts follow: how to ask it again. */
+  late?: Parameters<Context['submit']>;
+  /** ADR-072: the zones its first answer set; those still pending when it ends are emptied. */
+  zones?: string[];
 }
 
 export class Context {
@@ -271,6 +274,14 @@ export class Context {
   /* ── events ──────────────────────────────────────────────────────── */
 
   #setBusy(busy: boolean | Read, extra: string[]): void {
+    // ADR-072: a pending zone belongs to the read in flight. When what is in flight changes (the
+    // read ended, failed, or was superseded by a newer read or a write), no part of it can still
+    // be applied: a zone ITS FIRST ANSWER left pending (`Read.zones`, and no other zone: a state the
+    // server gives as "processing" without parts is kept, as in 0.2.3) is emptied (and painted,
+    // no longer busy) before anything else is applied. A `set` merges, so a newer answer for that
+    // zone must not inherit "pending".
+    const zones = this.#view.zones;
+    if (busy !== this.#busy) for (const zoneId of (this.#busy as Read).zones ?? []) if (zones.get(zoneId)?.status === 'processing' && zones.delete(zoneId)) extra = [...extra, zoneId];
     this.#busy = busy;
     this.#renderer?.update([...this.#decls.values()]
       .flatMap((zone) => zone.kind === 'action' || zone.kind === 'input' ? [zone.zoneId] : [])
@@ -347,7 +358,12 @@ export class Context {
     // What is left in flight is a read, and this event supersedes it: its request is aborted and
     // its status zone shows the server's state again. Its answer, if it still comes, is not applied.
     const superseded = inFlight ? inFlight.status : [];
-    if (inFlight) inFlight.stop.abort();
+    if (inFlight) {
+      inFlight.stop.abort();
+      // ADR-072: a write that supersedes a read whose first answer was applied asks that read
+      // again once the write has settled (its late zones are emptied meanwhile, see `#setBusy`).
+      if (inFlight.late && !eventDecl.read) this.#queue.push(inFlight.late);
+    }
     for (const zoneId of superseded) this.#local.delete(zoneId);
     // The zones painted when this event starts and when it ends, however it ends: the zone that
     // sent it, then its status zone. The sender may be a collection, which is not among the zones
@@ -374,79 +390,97 @@ export class Context {
     this.#setBusy(mine, [...statusZones, ...superseded]);
     this.#emit('event:sent', { eventId, event });
 
-    let response: EventResponse | ErrorResponse;
-    try {
-      // Sprint 10 (ADR-046): a static public page has no session and no CSRF token; before each
-      // event it asks the gateway for a fresh, single-use form token (GET the view's state).
-      this.#csrfToken || (await this.resync());
-      // The adapter hashes the write's version. Use the current token with the original version.
-      let stateVersion = this.#view.stateVersion;
-      if (pending) stateVersion = pending.stateVersion ??= stateVersion;
-      response = await this.#deps.transport.sendEvent(
-        manifest,
-        { event, eventId, stateVersion, viewToken: this.#view.viewToken, payload, ...(key ? { param: key } : {}) },
-        this.#csrfToken,
-        mine === true ? this.#abort.signal : mine.stop.signal,
-      );
-    } catch (error) {
-      // No longer the event in flight: nothing of it is shown. A read was superseded (ADR-071), or
-      // the view was unmounted, which settles nothing, for a read or a write (as before ADR-071).
+    let response: Answer;
+    // ADR-072: the next part of an answer that arrives in parts. The read stays the one in flight
+    // until its last part, so every rule of ADR-071 applies to each part as it does to an answer.
+    let more: Answer['more'];
+    for (;;) {
+      try {
+        if (more) response = await more();
+        else {
+          // Sprint 10 (ADR-046): a static public page has no session and no CSRF token; before each
+          // event it asks the gateway for a fresh, single-use form token (GET the view's state).
+          this.#csrfToken || (await this.resync());
+          // The adapter hashes the write's version. Use the current token with the original version.
+          let stateVersion = this.#view.stateVersion;
+          if (pending) stateVersion = pending.stateVersion ??= stateVersion;
+          response = await this.#deps.transport.sendEvent(
+            manifest,
+            { event, eventId, stateVersion, viewToken: this.#view.viewToken, payload, ...(key ? { param: key } : {}) },
+            this.#csrfToken,
+            mine === true ? this.#abort.signal : mine.stop.signal,
+          );
+        }
+      } catch (error) {
+        // No longer the event in flight: nothing of it is shown. A read was superseded (ADR-071), or
+        // the view was unmounted, which settles nothing, for a read or a write (as before ADR-071).
+        if (this.#busy !== mine) {
+          if ((this.phase as ContextPhase) !== 'unmounted') this.#emit('event:settled', { eventId, outcome: 'superseded' });
+          return;
+        }
+        const network = error instanceof TransportError && error.kind === 'network';
+        // Without a decoded answer, the server may already have committed the write.
+        const text = network
+          ? (manifest.messages?.network ?? DEFAULT_NETWORK_MESSAGE)
+          : (manifest.messages?.unexpected ?? DEFAULT_UNEXPECTED_MESSAGE);
+        this.#eventError(statusZones, text, eventId, network ? 'network-error' : 'protocol-error');
+        return this.#next();
+      }
       if (this.#busy !== mine) {
         if ((this.phase as ContextPhase) !== 'unmounted') this.#emit('event:settled', { eventId, outcome: 'superseded' });
         return;
       }
-      const network = error instanceof TransportError && error.kind === 'network';
-      // Without a decoded answer, the server may already have committed the write.
-      const text = network
-        ? (manifest.messages?.network ?? DEFAULT_NETWORK_MESSAGE)
-        : (manifest.messages?.unexpected ?? DEFAULT_UNEXPECTED_MESSAGE);
-      this.#eventError(statusZones, text, eventId, network ? 'network-error' : 'protocol-error');
-      return this.#next();
-    }
-    if (this.#busy !== mine) {
-      if ((this.phase as ContextPhase) !== 'unmounted') this.#emit('event:settled', { eventId, outcome: 'superseded' });
-      return;
-    }
 
-    // A retryable refusal asks for the same write request later.
-    if (pending && (response.type !== 'ErrorResponse' || response.recovery !== 'retry')) this.#pending = null;
-    if (response.type === 'ErrorResponse') {
-      this.#eventError(statusZones, response.message, eventId, response.code);
-      if (response.recovery === 'refresh') await this.resync();
-      if (response.recovery === 'full-sync') this.fullSync();
-      return this.#next();
-    }
-
-    // The answer is here: the server's state of the status zone is authoritative again.
-    // (0.6: HTTP pairs the answer with its request; the eventId no longer travels back.)
-    if (statusZone) this.#local.delete(statusZone);
-    const result = this.#view.apply(response.delta, this.#decls);
-    // 0.4: the token is re-issued only near its expiry; otherwise the current one stays valid.
-    if (response.viewToken) this.#view.viewToken = response.viewToken;
-    if (result.kind === 'applied') {
-      for (const zoneId of result.zoneIds) {
-        const value = this.#view.zones.get(zoneId)?.value;
-        // The server may set an input's value (e.g. clear it after success); that wins.
-        if (value !== undefined && this.#decls.get(zoneId)?.kind === 'input') this.#values.set(zoneId, value);
+      // A retryable refusal asks for the same write request later.
+      if (pending && (response.type !== 'ErrorResponse' || response.recovery !== 'retry')) this.#pending = null;
+      if (response.type === 'ErrorResponse') {
+        this.#eventError(statusZones, response.message, eventId, response.code);
+        if (response.recovery === 'refresh') await this.resync();
+        if (response.recovery === 'full-sync') this.fullSync();
+        return this.#next();
       }
+
+      // The answer is here: the server's state of the status zone is authoritative again.
+      // (0.6: HTTP pairs the answer with its request; the eventId no longer travels back.)
+      if (statusZone) this.#local.delete(statusZone);
+      const result = this.#view.apply(response.delta, this.#decls);
+      // 0.4: the token is re-issued only near its expiry; otherwise the current one stays valid.
+      if (response.viewToken) this.#view.viewToken = response.viewToken;
       // Local transitions declared in the manifest (0.4): presentation only, never server state.
-      const cleared: string[] = [];
-      // Collection items have no onSuccess (their action shape does not declare it).
-      const onSuccess = (action as ActionDecl).onSuccess;
-      for (const zoneId of onSuccess?.clear ?? []) {
-        if (this.#decls.get(zoneId)?.kind !== 'input') continue;
-        this.#values.set(zoneId, '');
-        cleared.push(zoneId);
+      // Collection items have no onSuccess (their action shape does not declare it). Once per
+      // event: a later part does not clear what the person typed since the first.
+      const onSuccess = more ? undefined : (action as ActionDecl).onSuccess;
+      more = response.more;
+      if (result.kind === 'applied') {
+        for (const zoneId of result.zoneIds) {
+          const value = this.#view.zones.get(zoneId)?.value;
+          // The server may set an input's value (e.g. clear it after success); that wins.
+          if (value !== undefined && this.#decls.get(zoneId)?.kind === 'input') this.#values.set(zoneId, value);
+        }
+        const cleared: string[] = [];
+        for (const zoneId of onSuccess?.clear ?? []) {
+          if (this.#decls.get(zoneId)?.kind !== 'input') continue;
+          this.#values.set(zoneId, '');
+          cleared.push(zoneId);
+        }
+        this.#setBusy(more ? mine : false, [...result.zoneIds, ...cleared, ...statusZones]);
+        if (onSuccess?.focus) this.#renderer?.focus?.(onSuccess.focus);
+        if (more) {
+          // The zones of this read's first answer: the only ones emptied if it ends leaving them pending.
+          (mine as Read).zones ??= result.zoneIds;
+          (mine as Read).late = [actionZoneId, key, act];
+          continue;
+        }
+      } else {
+        // A part that does not fit the state held: its response is closed (no later part is read).
+        (mine as Read).stop?.abort();
+        this.#setBusy(false, statusZones);
+        await this.resync();
       }
-      this.#setBusy(false, [...result.zoneIds, ...cleared, ...statusZones]);
-      if (onSuccess?.focus) this.#renderer?.focus?.(onSuccess.focus);
-    } else {
-      this.#setBusy(false, statusZones);
-      await this.resync();
+      this.#emit('event:settled', { eventId, outcome: result.kind, replayed: response.replayed });
+      if (response.navigate && this.spec.route) this.#deps.navigate(this.spec.route.replace('{view}', response.navigate));
+      return this.#next();
     }
-    this.#emit('event:settled', { eventId, outcome: result.kind, replayed: response.replayed });
-    if (response.navigate && this.spec.route) this.#deps.navigate(this.spec.route.replace('{view}', response.navigate));
-    this.#next();
   }
 
   /** GET the state again (new version, new token) and re-render what changed. */

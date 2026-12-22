@@ -1,4 +1,5 @@
-# CI: lint, unit, conformance, security and E2E on every push to main and every pull request.
+# CI: lint, unit, conformance, security and E2E on every push to main and to a working branch
+# (feat/**, claude/**), with or without a pull request, and on every pull request.
 # Actions are pinned by commit SHA (the tag is in the comment). Node is pinned to the version the
 # reproducible build was verified with (Sprint 11); package.json requires >= 22.12.0.
 # Local check of this file: docs/release/ci-local-check.md.
@@ -6,7 +7,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**', 'claude/**']
   pull_request:
 
 permissions:

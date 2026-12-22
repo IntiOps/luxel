@@ -19,3 +19,7 @@ declare module 'luxel:forms' {
 declare module 'luxel:numeric' {
   export const paint: typeof import('./modules/numeric.js').paint;
 }
+// ADR-072: the lines of an answer that arrives in parts. Imported by the transport, not by the boot's loader.
+declare module 'luxel:late' {
+  export const lines: typeof import('./modules/late.js').lines;
+}

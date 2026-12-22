@@ -28,6 +28,7 @@
 // user. A load reads the state and its version in one statement (`ctx.snapshot`), so the two always
 // belong together; an event's `lock` reads the current version of what it changes, under lock.
 import { createHash } from 'node:crypto';
+import { isPromise } from 'node:util/types';
 import { type ErrorCode, ITEM_KEY, plainTextProblem, type SourceItem, type SourceItemState, type SourceOp, type SourceState, type StaticManifest, type TextValue, type ZoneState } from '@luxel-framework/protocol';
 import { ownEventValue, snapshotEventArray, snapshotEventData } from './event-data.js';
 import { inputTextProblem } from './input-text.js';
@@ -206,10 +207,35 @@ function eventVersion(value: unknown): number {
   return value;
 }
 
-function snapshotChanges(source: unknown, refuseSignIn: () => void): Change[] {
-  return snapshotEventArray(source, 16_384, (entry): Change => {
+/** ADR-072: a value a read handler gave while it was still pending (a native promise), by state path. */
+export interface LateValue {
+  path: string;
+  value: Promise<unknown>;
+}
+const LATE = { __proto__: null, kind: 'late' } as unknown as Change;
+/** The intrinsic `then`: a property named `then` on a handler's promise is never read. */
+const promiseThen = Promise.prototype.then as <T, R>(this: Promise<T>, onFulfilled?: ((value: T) => R) | null, onRejected?: ((reason: unknown) => R) | null) => Promise<R>;
+
+/**
+ * The handler's change list, read ONCE: own data properties only, no accessor invoked. ADR-072: with `late` (a read
+ * only), a `set` whose value is a native promise is taken out of the list in this same pass and collected there;
+ * `isPromise` tests an internal slot, so nothing of the value is read and no `then` is called. Without `late` (a
+ * write, a stored result) such a value is refused like any other value that is not data.
+ */
+function snapshotChanges(source: unknown, refuseSignIn: () => void, late?: LateValue[]): Change[] {
+  const list = snapshotEventArray(source, 16_384, (entry): Change => {
     const own = (key: string) => ownEventValue(entry, key);
     const kind = own('kind');
+    if (kind === 'set') {
+      // The value is read once, here. A native promise is consumed at once (its failure never becomes an unhandled
+      // rejection, whatever is refused below), with the intrinsic `then`: no `then` of the handler's value runs.
+      const value = own('value');
+      if (!isPromise(value)) return { __proto__: null, kind, path: eventString(own('path')), value: snapshotEventData(value) } as Change;
+      promiseThen.call(value, undefined, () => undefined);
+      if (!late) throw new Error('invalid event output: a pending value is allowed only in a read event');
+      late.push({ path: eventString(own('path')), value });
+      return LATE;
+    }
     const path = () => eventString(own('path'));
     const key = () => eventString(own('key'));
     const fields = () => {
@@ -218,7 +244,6 @@ function snapshotChanges(source: unknown, refuseSignIn: () => void): Change[] {
       return value as Record<string, unknown>;
     };
     switch (kind) {
-      case 'set': return { __proto__: null, kind, path: path(), value: snapshotEventData(own('value')) } as Change;
       case 'item': return { __proto__: null, kind, path: path(), key: key(), fields: fields() } as Change;
       case 'insert': return { __proto__: null, kind, path: path(), key: key(), fields: fields(), after: eventString(own('after')) } as Change;
       case 'remove': return { __proto__: null, kind, path: path(), key: key() } as Change;
@@ -234,6 +259,10 @@ function snapshotChanges(source: unknown, refuseSignIn: () => void): Change[] {
       default: throw new Error('invalid event output: unrecognized change kind');
     }
   });
+  if (!late?.length) return list;
+  const settled = list.filter((change) => change !== LATE);
+  Object.defineProperty(settled, 'toJSON', { value: undefined });
+  return settled;
 }
 
 function snapshotRefusal(source: unknown, stored = false): Extract<StoredResult, { ok: false }> {
@@ -257,8 +286,13 @@ const REJECTION = Symbol('luxel.rejection');
 const SNAPSHOT = Symbol('luxel.snapshot');
 
 export interface Changes<V extends ViewSpec> {
-  /** The new value of a state path; every zone bound to it changes. */
-  set<P extends StatePath<V>>(path: P, value: ValueOf<V, V['state'][P]>): Changes<V>;
+  /**
+   * The new value of a state path; every zone bound to it changes.
+   * 0.3.0 (ADR-072), in a READ only: the value may be a promise of it. The answer is sent without waiting; the zones
+   * bound to the path are shown as pending and get the value when it settles, in the same response. The promise runs
+   * outside the handler's transaction (use `ctx.signal` to stop its work when nobody waits). A write refuses it.
+   */
+  set<P extends StatePath<V>>(path: P, value: ValueOf<V, V['state'][P]> | Promise<ValueOf<V, V['state'][P]>>): Changes<V>;
   /** One item of a collection, by key (only the fields given). */
   item<P extends CollectionPath<V>>(path: P, key: string, fields: ItemFields<V, P>): Changes<V>;
   /** Sprint 7: a new item, right after the item `after` ("" = first). */
@@ -477,7 +511,13 @@ export interface EventContext<V extends ViewSpec, E extends keyof V['events'] & 
  * It can change what the page shows (`set`, `insert`…), never stored data. `luxel build` refuses a
  * read handler that writes (LUXEL-E055).
  */
-export type ReadContext<V extends ViewSpec, E extends keyof V['events'] & string, Tx = unknown> = Omit<EventContext<V, E, Tx>, 'eventId'>;
+export type ReadContext<V extends ViewSpec, E extends keyof V['events'] & string, Tx = unknown> = Omit<EventContext<V, E, Tx>, 'eventId'> & {
+  /**
+   * 0.3.0 (ADR-072): aborts when this read's answer is no longer wanted: the client left (a newer read, a write,
+   * the page closed, its timeout), a part was refused, or a limit passed. Pass it to a slow source of a pending value.
+   */
+  readonly signal: AbortSignal;
+};
 
 /** The handler's context: a ReadContext for a read, an EventContext for a write. */
 export type HandlerContext<V extends ViewSpec, E extends keyof V['events'] & string, Tx = unknown> = V['events'][E] extends { read: true } ? ReadContext<V, E, Tx> : EventContext<V, E, Tx>;
@@ -1079,8 +1119,13 @@ const staleView = () => ({ ok: false, code: 'STALE_VIEW', message: 'This page is
 class SubjectMoved extends Error {}
 
 type AdapterSession = { id: string; userId: string | null; csrfToken: string; roles?: readonly string[]; displayName?: string; identity?: RequestIdentity };
+/** ADR-072: one late part of a read's answer: the zones it will fill, and their `set` ops once its value settles. */
+export interface LatePart {
+  zones: string[];
+  ops: Promise<SourceOp[]>;
+}
 type AdapterEventResult =
-  | { ok: true; stateVersion: number; ops: SourceOp[]; replayed: boolean; navigate?: string; signIn?: SignInPrincipal; endSession?: true }
+  | { ok: true; stateVersion: number; ops: SourceOp[]; replayed: boolean; navigate?: string; signIn?: SignInPrincipal; endSession?: true; late?: LatePart[] }
   | { ok: false; code: ErrorCode; message: TextValue; recovery: 'none' | 'refresh'; stateVersion?: number };
 
 /** The gateway's ViewAdapter shape (kept structural: @luxel-framework/server does not depend on the gateway). */
@@ -1102,6 +1147,8 @@ export interface ServerViewAdapter {
       sessionLive?: (tx?: unknown, options?: { readOnly?: boolean }) => Promise<boolean>;
       screen?: (result: AdapterEventResult) => boolean;
       noSignIn?: true;
+      /** ADR-072: aborts when the answer of this read is no longer wanted. */
+      signal?: AbortSignal;
     },
   ): Promise<AdapterEventResult>;
 }
@@ -1449,6 +1496,28 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
       if (typeof key !== 'string' || !ITEM_KEY.test(key)) throw new InvalidOutputKey('LUXEL-E070', `view ${viewId}: an option of "${where}" has an invalid key`);
       return key;
     };
+    /**
+     * ADR-072: the late parts of a read's answer. Each pending value becomes, when it settles, the `set` ops of the
+     * zones bound to its path, built with the SAME conversion as a settled value (formats, bounds, output keys). A
+     * path may be pending once, and not also changed by the settled part; its zones show a text, an amount or a
+     * collection. A rejection is always handled here, so a part that fails after nobody waits never ends the process.
+     */
+    const partsOf = (values: LateValue[], settled: Change[]): LatePart[] => {
+      // Every one of them was consumed when it was read (snapshotChanges): a refusal below leaves no unhandled rejection.
+      const seen = new Set<string>(settled.flatMap((change) => ('path' in change ? [change.path] : [])));
+      return values.flatMap(({ path, value }) => {
+        if (seen.has(path)) throw new Error(`invalid event output: "${path}" is pending and also changed in the same answer`);
+        seen.add(path);
+        const zones = zonesOf(path);
+        for (const [, zone] of zones) {
+          if (zone.kind !== 'text' && zone.kind !== 'money' && zone.kind !== 'collection') throw new Error(`invalid event output: "${path}" cannot be pending (ADR-072: a text, an amount or a collection)`);
+        }
+        if (!zones.length) return [];
+        const ops = promiseThen.call(value, (data: unknown) => stateFor(path, snapshotEventData(data), wireText).map(([zoneId, state]): SourceOp => ({ op: 'set', zoneId, state }))) as Promise<SourceOp[]>;
+        promiseThen.call(ops, undefined, () => undefined);
+        return [{ zones: zones.map(([zoneId]) => zoneId), ops }];
+      });
+    };
     /** Status zones of the actions that send `event` (manifest). */
     const statusZones = (event: string): string[] => {
       const zones = new Set<string>();
@@ -1710,6 +1779,18 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           : undefined;
         let handlerRan = false;
         let commitChecked = false;
+        /** ADR-072: the late parts of this read's answer (none for a write, a refusal or a replay). */
+        let lateParts: LatePart[] = [];
+        // ADR-072 (review finding 6): each run of a read's handler has its own signal. It aborts when the answer is no
+        // longer wanted (the caller's signal: the gateway aborts it when the response ended, a failed one too) and when the
+        // store runs the handler again (a retried transaction): the pending values of an abandoned run are told to stop.
+        // A call without a caller's signal (a hand-built call, a test) gets a signal that only a retry aborts.
+        let attempt: AbortController | undefined;
+        const attemptSignal = (): AbortSignal => {
+          attempt?.abort();
+          attempt = new AbortController();
+          return event.signal ? AbortSignal.any([event.signal, attempt.signal]) : attempt.signal;
+        };
         const commitCheck =
           (matchesSubject || sessionLive) && options.store.callsBeforeCommit
             ? async (tx: unknown) => {
@@ -1766,8 +1847,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           const ctx = {
             ...changes<ViewSpec>([]),
             ...contextBase(session, tx),
-            // Sprint 11 (ADR-050): a read's context has no event id.
-            ...(write ? { eventId: event.eventId } : {}),
+            // Sprint 11 (ADR-050): a read's context has no event id. ADR-072: it has the signal of its answer.
+            ...(write ? { eventId: event.eventId } : { signal: attemptSignal() }),
             ...(event.throttled ? { throttled: true } : {}),
             seen: event.stateVersion,
             param,
@@ -1788,7 +1869,10 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           if (refusal !== undefined) return snapshotRefusal(refusal);
           const ownChanges = ownEventValue(returned, CHANGES);
           if (ownChanges === undefined) throw new Error(`defineEvent ${viewId}/${event.event}: the handler must return ctx changes or ctx.reject()`);
-          const list = snapshotChanges(ownChanges, refuseSignIn);
+          // ADR-072: the pending values of a read leave the list in the same single pass that reads it.
+          const pendingValues: LateValue[] = [];
+          const list = snapshotChanges(ownChanges, refuseSignIn, write ? undefined : pendingValues);
+          lateParts = partsOf(pendingValues, list);
           // Decision 19: in moved views, recording the used version makes loadIn return at least the next one.
           if (key && moved && checkedVersion !== undefined) await store.appliedVersion(tx as Tx, key, checkedVersion);
           // Sprint 12.3 (C14): the bound on what the answer leaves. A list the answer gives whole, or
@@ -1834,7 +1918,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             if (signOut === true) throw new Error('invalid event output: conflicting session actions');
           }
           // Sprint 10: a replayed answer never signs in again (the session was opened the first time).
-          return { ok: true, stateVersion: result.version, ops, replayed, ...(navigate ? { navigate } : {}), ...(signIn && !replayed ? { signIn } : {}), ...(signOut ? { endSession: true as const } : {}) };
+          if (lateParts.length && (signIn !== undefined || signOut)) throw new Error('invalid event output: an answer with a pending value cannot sign in or out');
+          return { ok: true, stateVersion: result.version, ops, replayed, ...(navigate ? { navigate } : {}), ...(signIn && !replayed ? { signIn } : {}), ...(signOut ? { endSession: true as const } : {}), ...(lateParts.length ? { late: lateParts } : {}) };
         };
         // Check the stored result as well as the wire answer, inside the transaction.
         const requestToken = session.identity?.token;

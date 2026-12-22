@@ -237,7 +237,7 @@ read. No latency figure is claimed: the read is held by the test, not timed.
   - `tests/e2e/sprint6.spec.mjs`: H-RUNTIME-MODULES, the core on the wire, 8 KiB (8 192 B) to 8 264 B.
   - `tests/conformance/readme-claims.test.mjs` and `docs/perf/view-transitions.baseline.json`: the core's file
     name, size and hash.
-  - `tests/conformance/release-metadata.test.mjs`: the changelog holds the sections `[0.2.3]` and `[0.2.2]`
+  - `tests/conformance/release-metadata.test.mjs`: the changelog holds the sections `[0.3.0]`, `[0.2.3]` and `[0.2.2]`
     between `[Unreleased]` and `[0.2.0]`, and nothing else there.
 - Decision 11 (0.2.3):
   - `packages/runtime/test/reads-supersede.test.ts`, 10 tests more (24 in all; the last one drives the semantic

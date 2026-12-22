@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { parse } from '../../examples/node_modules/@babel/parser/lib/index.js';
 
 const ROOT = join(import.meta.dirname, '..', '..');
-export const MODULES = { core: 'src/boot.ts', collection: 'src/modules/collection.ts', forms: 'src/modules/forms.ts', numeric: 'src/modules/numeric.ts', dynamic: 'src/modules/dynamic.ts' };
+export const MODULES = { core: 'src/boot.ts', collection: 'src/modules/collection.ts', forms: 'src/modules/forms.ts', numeric: 'src/modules/numeric.ts', dynamic: 'src/modules/dynamic.ts', late: 'src/modules/late.ts' };
 const NUMERIC = new Set(['+', '-', '*', '/', '%', '**', '+=', '-=', '*=', '/=', '%=', '**=']);
 const isText = (node) => node && (node.type === 'StringLiteral' || node.type === 'TemplateLiteral');
 
