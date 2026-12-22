@@ -41,7 +41,7 @@ test('the operations, members and codes are exactly those of the specification',
 });
 
 test('the shipped runtime evaluates no code and imports only its closed list', () => {
-  const allowed = new Set(['luxel:canvas', 'luxel:bridge', 'luxel:collection', 'luxel:forms', 'luxel:numeric', 'luxel:dynamic']);
+  const allowed = new Set(['luxel:canvas', 'luxel:bridge', 'luxel:collection', 'luxel:forms', 'luxel:numeric', 'luxel:dynamic', 'luxel:late']);
   for (const { name, code } of modules) {
     assert.doesNotMatch(code, /\beval\s*\(/, `${name}: eval`);
     assert.doesNotMatch(code, /\bnew\s+Function\b|[^.\w]Function\s*\(/, `${name}: Function`);

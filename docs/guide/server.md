@@ -262,6 +262,55 @@ stored, it is a write: declare it without `effect: 'read'`, and it is never repl
 `luxel check` does not detect this. A candidate rule, not implemented: warn on a read event that is not a
 poll and carries neither a parameter nor a field, since such a read cannot name an absolute target.
 
+### A read may answer in parts
+
+Since `0.3.0` ([ADR-072](../adr/ADR-072-answer-in-parts.md)).
+
+A read often has values that are ready at once (a page of rows) and values that take longer (a count, the
+facets). Give the slow ones to `ctx.set` **while they are still pending**, as a promise. The answer does not
+wait for them: the page paints the settled values first and each pending value when it arrives, in the same
+response.
+
+```ts
+export const listPage = defineEvent(events.listPage, async (_input, ctx) => {
+  const page = Number(/^p(\d{1,3})$/.exec(ctx.param)?.[1] ?? 0);
+  if (page < 1) return ctx.reject('NOT_FOUND', 'Page not available.');
+  return ctx
+    .set('list.rows', await listOps.rows(ctx.tx as Db, page)) // settled: painted first
+    .set('list.total', listOps.countText(pool, ctx.signal)); // not awaited: painted when it arrives
+});
+```
+
+In a screen file it is the same idea, per value: `ctx.update({ rows: await rows(page), total: countText(pool, ctx.signal) })`.
+Nothing else changes: no component, no property, no declaration in the view or in the contract.
+
+- **Only in a read**, and only for a path bound to a text, an amount or a collection. A pending value in a
+  write, in a load, in an event of a static public view, or bound to another kind of zone fails the event (500).
+  In a screen file a promise in a write's `ctx.update` is also a type error. At most 8 pending values per answer
+  (`LUXEL_PARTS_MAX`).
+- **While it is pending** the zone is empty and `aria-busy="true"`; style it from your stylesheet
+  (`[aria-busy='true']`). A text or an amount is announced by assistive technology when it arrives. The control
+  that sent the read stays busy until the last value.
+- **A pending value is computed outside the handler's transaction.** `ctx.tx` is closed when the handler
+  returns: use your own connection (above, the app's `pool`), not `ctx.tx`. So a late value is not read from
+  the same snapshot as the settled ones. Use it for values that are safe to show beside the settled state
+  whatever was written in between: a count, a summary, facets.
+- **Reads must be idempotent, more than before.** A read whose answer is still arriving is replaced by a newer
+  read exactly like a read that has not answered, and a write sent meanwhile asks the read again when the write
+  has settled. Your handler, and the work behind each pending value, may run more than once and may be
+  discarded.
+- **`ctx.signal`** (an `AbortSignal`, in read handlers) aborts when nobody waits for the answer any more: the
+  person moved on, a limit passed, a part was refused, or the response ended. Pass it to your source to stop
+  the work; ignoring it only wastes the work.
+- **A pending value that fails**, or takes longer than `LUXEL_PART_MS` (10 s), ends the answer: the page shows
+  the event's failure message, empties the zones still pending, and the next read asks again. The values
+  already painted stay.
+- **Every part is checked like an answer**: the same output checks, bounds and credential guard, and the
+  session is checked again before each part is sent, in every identity mode. A session that ended meanwhile
+  receives nothing more.
+- Behind a proxy that holds whole response bodies the person sees everything at once, as before
+  ([Production](production.md#answers-in-parts)).
+
 ### authorize: an extra check
 
 ```ts

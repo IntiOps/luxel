@@ -52,9 +52,10 @@ export default defineConfig({
   // Verifiable policies (luxel check, ADR-020). Static ones are proven from the build; the rest
   // are reported as NOT VERIFIABLE STATICALLY.
   policies: {
-    // Executable JavaScript per filled page (Brotli): 8 KiB for Scenario A (core), 9 KiB covers the
-    // pages with a collection (core + collection).
-    jsBudgetKiB: 9,
+    // Executable JavaScript per filled page (Brotli). 9.25 KiB (9 472 B) covers the lab's heaviest pages:
+    // core + collection + a third module, 9 391 B at 0.3.0 (owner decision 2026-12-22, ADR-072
+    // decision 16). The starter keeps 9.
+    jsBudgetKiB: 9.25,
     maxCollectionItems: 50,
     // Sprint 7: business limits (rows of a form, options of a select, page size of a table).
     maxRows: 50,

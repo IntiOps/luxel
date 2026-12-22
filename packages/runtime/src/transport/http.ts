@@ -10,7 +10,7 @@ import {
   checkDynamicState,
   type WireView,
 } from '@luxel-framework/protocol';
-import { type Transport, TransportError } from '../core/types.js';
+import { type Answer, type Transport, TransportError } from '../core/types.js';
 
 const GATEWAY = /^\/[A-Za-z0-9/_-]*$/;
 
@@ -89,8 +89,10 @@ export function createHttpTransport(gateway: string, options: HttpTransportOptio
     // compresses after the first request; the body carries only what changes. 0.8.1 (Sprint 10): the
     // view token's header is `Avt` (was X-Luxel-View: 9 bytes less on every HTTP/1.1 request), written
     // in lower case (names are case-insensitive; HTTP/2 sends them so; 4 B less in the core).
-    async sendEvent(manifest, event, csrfToken, signal) {
-      const { text, status } = await request(
+    sendEvent(manifest, event, csrfToken, signal) {
+      // An absent table is `undefined` either way (the decoder tests each one before reading it).
+      const view = { viewId: manifest.viewId, zones: new Set(manifest.zones.map((z) => z.zoneId)), addresses: manifest.addresses, texts: manifest.texts } as WireView;
+      return request(
         `${base}/event`,
         {
           method: 'POST',
@@ -100,16 +102,24 @@ export function createHttpTransport(gateway: string, options: HttpTransportOptio
           body: encodeEventRequest(manifest, event),
         },
         // A body cut off mid-way (or by the timeout) is a network error too.
-        async (response) => ({ text: await response.text(), status: response.status }),
+        async (response) => {
+          const { status } = response;
+          const decode = (text: string): Answer => {
+            const parsed = parseJson(text);
+            const answer = parsed.ok ? decodeEventAnswer(view, parsed.value, event.eventId) : parsed;
+            // The modules and the gateway come from one deployment: an answer this runtime cannot read
+            // is a protocol error (the gateway answers older runtimes in their own format, ADR-016).
+            if (!answer.ok) throw new TransportError('protocol', `answer (HTTP ${status})`, status);
+            return answer.value.kind === 'success' ? answer.value.response : answer.value.error;
+          };
+          // ADR-072 (VSA 0.9.1): the answer arrives in parts, one answer per line; the header says how
+          // many lines follow the first. Each goes through the same parser and the same validation. The
+          // module reads the lines; a body that ends before its last line, fails, or passes the one timeout
+          // of the whole response is a network error, as for any answer (the module throws `TransportError`).
+          const parts = response.headers.get('x-luxel-parts');
+          return parts ? (await import('luxel:late')).lines(response, parts, TransportError, decode) : decode(await response.text());
+        },
       );
-      const parsed = parseJson(text);
-      // An absent table is `undefined` either way (the decoder tests each one before reading it).
-      const view = { viewId: manifest.viewId, zones: new Set(manifest.zones.map((z) => z.zoneId)), addresses: manifest.addresses, texts: manifest.texts } as WireView;
-      const answer = parsed.ok ? decodeEventAnswer(view, parsed.value, event.eventId) : parsed;
-      // The modules and the gateway come from one deployment: an answer this runtime cannot read
-      // is a protocol error (the gateway answers older runtimes in their own format, ADR-016).
-      if (!answer.ok) throw new TransportError('protocol', `answer (HTTP ${status})`, status);
-      return answer.value.kind === 'success' ? answer.value.response : answer.value.error;
     },
   };
 }

@@ -7,6 +7,7 @@
 // The generated server entry (.luxel/events.mjs) calls screenDefinitions({ <id>: <screen>, … }) and
 // exports the result; luxel-host picks the definitions up like any others.
 import { type Changes, defineEvent, defineLoad, defineSubject, type Definition, type EventDefinition, type EventOptions, eventRef, type Rejection, type RequestIdentity, type Snapshot, type ViewSpec, viewRef, withRequestIdentity } from './index.js';
+import { isPromise } from 'node:util/types';
 import { BIND, isScreen, type Message, type MessagesDecl, SCREEN, type ScreenDeclaration, type StateLeaf, type StateTree } from './screen.js';
 
 type AnyContext = {
@@ -39,15 +40,43 @@ function wireValue(ctx: AnyContext, value: unknown): unknown {
   return wire(ctx, value);
 }
 
+/**
+ * ADR-072: a value still pending (a native promise; nothing of it is read to decide). The adapter receives a
+ * promise of the wire value, so a late value has the conversion of a settled one. The copy is marked handled:
+ * where the adapter refuses it (a write, a load) its failure must not become an unhandled rejection.
+ */
+const then = Promise.prototype.then;
+function pendingValue(ctx: AnyContext, value: Promise<unknown>): Promise<unknown> {
+  const wired = then.call(value, (settled) => wireValue(ctx, settled)) as Promise<unknown>;
+  then.call(wired, undefined, () => undefined);
+  return wired;
+}
+
+/**
+ * Every native promise in a values tree is consumed before anything is validated (review finding 5): whatever is
+ * refused afterwards (an unknown key, a group given as pending, a write, a load), a value that fails later is never
+ * an unhandled rejection, which would end the host process.
+ */
+function consumePending(values: unknown, depth: number): void {
+  if (typeof values !== 'object' || values === null || depth > 32) return;
+  if (isPromise(values)) return void then.call(values, undefined, () => undefined);
+  for (const key of Object.keys(values)) {
+    const descriptor = Object.getOwnPropertyDescriptor(values, key);
+    if (descriptor && 'value' in descriptor) consumePending(descriptor.value, depth + 1);
+  }
+}
+
 /** The values tree of a screen, flattened to the state paths the view adapter knows. Unknown keys are refused. */
 function flatten(ctx: AnyContext, tree: StateTree, values: unknown, prefix: string, out: [string, unknown][]): void {
+  if (!prefix) consumePending(values, 0);
   if (typeof values !== 'object' || values === null || Array.isArray(values)) throw new TypeError(`a screen's values must be an object shaped like its state (at "${prefix || '(root)'}")`);
   for (const [key, value] of Object.entries(values as Record<string, unknown>)) {
     if (value === undefined) continue;
     const path = prefix ? `${prefix}.${key}` : key;
     const node = Object.hasOwn(tree, key) ? tree[key] : undefined;
     if (node === undefined) throw new TypeError(`"${path}" is not in the screen's state`);
-    if (isLeaf(node)) out.push([path, wireValue(ctx, value)]);
+    if (isLeaf(node)) out.push([path, isPromise(value) ? pendingValue(ctx, value) : wireValue(ctx, value)]);
+    else if (isPromise(value)) throw new TypeError(`"${path}" is a group of the screen's state: a pending value is given for one value, not for a group`);
     else flatten(ctx, node, value, path, out);
   }
 }
@@ -202,7 +231,7 @@ function definitionsOf(id: string, screen: ScreenDeclaration): Definition[] {
           reject: (code: string, message: unknown): Wrapped => ({ [RESULT]: ctx.reject(code, wire(ctx, message)), [KIND]: 'event' }),
         };
         // `eventId` included: a read's context throws when it is read (ADR-050).
-        passThrough(context, ctx, ['tx', 'lang', 'seen', 'throttled', 'eventId', ...(decl.param ? ['param', 'target'] : [])]);
+        passThrough(context, ctx, ['tx', 'lang', 'seen', 'throttled', 'eventId', ...('signal' in ctx ? ['signal'] : []), ...(decl.param ? ['param', 'target'] : [])]);
         // The session a screen handler sees always has its roles (none: an empty list).
         Object.defineProperty(context, 'session', { enumerable: true, get: () => withRequestIdentity({ id: ctx.session.id, userId: ctx.session.userId, roles: ctx.session.roles ?? [], ...(ctx.session.displayName ? { displayName: ctx.session.displayName } : {}) }, ctx.session.identity) });
         return unwrap(await handler(input, context), 'event', `Event "${name}" of screen "${id}"`) as AnyChanges | Rejection;

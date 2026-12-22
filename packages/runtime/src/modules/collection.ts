@@ -82,7 +82,8 @@ export function paint(list: HTMLElement, items: Map<string, HTMLElement>, zone: 
   // items stay usable: another page or tab can be pressed. A write makes the zone wait (busy and
   // disabled); that is not this mark, and it changes nothing in the list (the context drops the
   // presses), so a list painted while a write is pending looks the same when the write ends.
-  list.setAttribute('aria-busy', String(zone.busy && !zone.disabled));
+  // ADR-072: a list whose items are pending (a late part of a read) is busy too.
+  list.setAttribute('aria-busy', String((zone.busy && !zone.disabled) || zone.state.status === 'processing'));
   let previous: Element | null = template;
   for (const item of wanted) {
     let node = items.get(item.key);

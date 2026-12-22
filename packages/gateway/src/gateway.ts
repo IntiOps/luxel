@@ -51,6 +51,7 @@ import {
   type ZoneState,
 } from '@luxel-framework/protocol';
 import { answerMatchesState, checksSubjectWrites, countsInsertsItself, inputTextProblem, isResponseRefused, ownEventValue, rowsHeld, screenServedMessage, snapshotEventArray, snapshotEventData, stateWithinBounds, stepsOfOps, stepsWithinBounds, withoutEventId } from '@luxel-framework/server';
+import { type LatePart, mayBePending, type PartLimits, partLimits, pendingOp, snapshotLate, trackParts, type TrackedPart } from './parts.js';
 import { createSessionOpener, type SessionOpen } from './session-open.js';
 import { newSessionId, SESSION_COOKIE, type SessionPrincipal } from './session-store.js';
 import {
@@ -169,6 +170,11 @@ export interface ViewEvent {
   /** Refuses invalid or protected answers by throwing or returning true. Ask inside the transaction, before committing. */
   screen?: (result: ViewEventResult) => boolean;
   /**
+   * 0.3.0 (ADR-072), reads only: aborts when the response of this event has ended, however it ended (sent whole,
+   * the client left, a part refused, a limit passed). An adapter gives it to the handler (`ctx.signal`).
+   */
+  signal?: AbortSignal;
+  /**
    * S1 review round 4: the host gives no sign-in (gateway identity). An adapter refuses a handler's sign-in
    * inside its transaction, so nothing the handler wrote is committed.
    */
@@ -269,9 +275,12 @@ function ownAnswer(result: ViewEventResult, reservedCookies: ReadonlySet<string>
       throw new Error('invalid event operation');
     }
   }
+  const late = snapshotLate(own('late'));
+  if (late && (signIn !== undefined || endSession !== undefined || setCookies?.length || replayed)) throw new Error('invalid event answer: late parts with a session action, a cookie or a replay');
   return {
     __proto__: null,
     ok, stateVersion, replayed, navigate, setCookies, ops: ops as SourceOp[],
+    late,
     endSession,
     signIn: signIn === undefined ? undefined : answerPrincipal(signIn),
   } as ViewEventResult;
@@ -312,6 +321,13 @@ export type ViewEventResult =
        * touches cookies. Needs `GatewayOptions.signIn`.
        */
       signIn?: SessionPrincipal;
+      /**
+       * 0.3.0 (ADR-072), reads only: the late parts of the answer. Each names the zones it will fill and gives a
+       * promise of their `set` ops. The gateway marks those zones pending in the first line and sends each part as
+       * one more answer of the same response when it settles, after checking it like any answer. Not with a
+       * sign-in, an end of session, cookies or a replay.
+       */
+      late?: LatePart[];
     }
   | { ok: false; code: ErrorCode; message: TextValue; recovery: Recovery; stateVersion?: number };
 
@@ -529,6 +545,8 @@ export interface GatewayOptions {
   sessionStartLimiter?: RateLimiter;
   /** Lifetime of a static view's form token. Default 120 000 ms (it is asked for right before a send). */
   formTokenTtlMs?: number;
+  /** 0.3.0 (ADR-072 decision 8): the limits of a read's answer in parts. Defaults: 8 parts, 10 s each, 12 s in all, on. */
+  parts?: { [K in keyof PartLimits]?: PartLimits[K] | undefined };
   /** Spends each form token once. Default in memory (one node); several nodes need a shared one. */
   replayGuard?: ReplayGuard;
   /**
@@ -620,6 +638,9 @@ function checkedRefusal(code: unknown, message: unknown, recovery: unknown, extr
 }
 const INTERNAL_ENVELOPE = encodeErrorResponse({ code: 'INTERNAL', message: 'Error interno.', recovery: 'retry', retryAfterMs: 1000 });
 const INVALID_EVENT_ENVELOPE = encodeErrorResponse({ code: 'INTERNAL', message: 'Error interno.', recovery: 'none' });
+// ADR-072: the terminal refusals of a later line whose session no longer holds (decision 7).
+const UNAUTHENTICATED_ENVELOPE = encodeErrorResponse({ code: 'UNAUTHENTICATED', message: 'Sesión no válida.', recovery: 'none' });
+const RETRY_EVENT_ENVELOPE = encodeErrorResponse({ code: 'INTERNAL', message: 'Error interno.', recovery: 'retry', retryAfterMs: 1000 });
 const eventCookieHeaders = (cookies: string[] = []): Record<string, string[]> => cookies.length ? { 'Set-Cookie': cookies } : {};
 
 function encodeAnswer(result: Extract<ViewEventResult, { ok: true }>, manifest: { addresses?: readonly string[] }, viewToken?: string): string {
@@ -760,6 +781,7 @@ export function createGateway(options: GatewayOptions) {
   const replay: ReplayGuard = options.replayGuard ?? createMemoryReplayGuard();
   const publicLimiter: RateLimiter = options.publicRateLimiter ?? createRateLimiter(bounded({ capacity: 10, refillPerSecond: 1 / 6 }));
   const formTtl = options.formTokenTtlMs ?? 120_000;
+  const parts = partLimits(options.parts);
   const anonymousLimiter: RateLimiter = options.anonymousRateLimiter ?? createRateLimiter(bounded({ capacity: 30, refillPerSecond: 1 }));
   const sessionStarts: RateLimiter = options.sessionStartLimiter ?? createRateLimiter(bounded({ capacity: 600, refillPerSecond: 10 }));
   /**
@@ -1039,7 +1061,13 @@ export function createGateway(options: GatewayOptions) {
     }
     const forbidden = noSignIn || surface !== undefined || noSignInViews.has(message.viewId);
     const { event, readAnswer } = liveEvent(adapterEvent(message, throttled), req, session, manifest, forbidden);
-    const result = readAnswer(await view.handleEvent(adapterSession(session), event));
+    // ADR-072: a read learns when its answer is no longer wanted (the response ended, however it ended).
+    if (!message.eventId) {
+      const wanted = new AbortController();
+      Object.defineProperty(event, 'signal', { value: wanted.signal, enumerable: false });
+      res.once('close', () => wanted.abort());
+    }
+    let result = readAnswer(await view.handleEvent(adapterSession(session), event));
     askedAsDeclared(view, event, result);
     if (!result.ok) {
       // Sprint 7: the framework's authorization refusals keep their HTTP meaning.
@@ -1047,6 +1075,27 @@ export function createGateway(options: GatewayOptions) {
       return error(res, status, result.code, result.message, result.recovery, { ...ctx, texts: manifest.texts ?? [], eventAnswer: true }, result.stateVersion === undefined ? {} : { stateVersion: result.stateVersion });
     }
     const { signIn: principal, endSession: ends } = result;
+    // ADR-072: the late parts of a read's answer. Their time starts here. A write never has any.
+    let pendingParts: { tracked: TrackedPart[]; stop: () => void } | undefined;
+    if (result.late) {
+      const kinds = new Map(manifest.zones.map((zone) => [zone.zoneId, zone.kind]));
+      const touched = new Set(result.ops.map((op) => op.zoneId));
+      const zones = result.late.flatMap((part) => part.zones);
+      if (message.eventId || result.late.length > parts.max || zones.some((zoneId) => !mayBePending(kinds.get(zoneId) ?? '') || touched.has(zoneId))) {
+        throw new Error(`adapter ${message.viewId} produced invalid late parts (a read only; at most ${parts.max}; a text, an amount or a collection of the view, each once, and not also in the answer)`);
+      }
+      pendingParts = trackParts(result.late, parts.partMs);
+      // One whole answer instead (decisions 8 and 12): the transport is off, or this response delivers the session
+      // opened for its request (held whole by the gate until the store confirmed it: never in parts).
+      if (!parts.stream || isHeld(req)) {
+        const waited = pendingParts;
+        pendingParts = undefined;
+        const all = await withinTotal(Promise.all(waited.tracked.map((part) => part.settled)), parts.totalMs).finally(waited.stop);
+        const failed = all === 'late' ? 'limit' : all.flatMap(({ outcome }) => (outcome.ok ? [] : [outcome.why]))[0];
+        if (all === 'late' || failed) throw new Error(`adapter ${message.viewId}: a pending value did not settle (${failed})`);
+        result = { ...result, ops: [...result.ops, ...all.flatMap(({ outcome }) => (outcome.ok ? outcome.ops : []))] };
+      } else result = { ...result, ops: [...result.ops, ...zones.map((zoneId) => pendingOp(zoneId, kinds.get(zoneId) as string))] };
+    }
     // Sprint 12.3 (C14): the same bound on the answer's ops, for every adapter (a hand-written one too).
     // An insert into a list the answer did not give whole is counted on the view's state after the
     // event: an adapter the factory built did it inside the handler's transaction (`countsInsertsItself`,
@@ -1082,8 +1131,154 @@ export function createGateway(options: GatewayOptions) {
       // credential; if that fails, the answer is the refusal carrying ONLY the clearing cookie.
       endedOwn(req, [cleared]);
     }
+    if (pendingParts) return sendParts(req, res, ctx, session, manifest, result.stateVersion, answer, pendingParts);
     sendDynamic(res, 200, payload, 'application/json; charset=utf-8', { ...API_HEADERS, ...eventCookieHeaders(cookies) }, appHeaders, true);
     log('info', 'luxel.request', { reqId: ctx.reqId, route: ctx.route, status: 200, ms: now() - ctx.started });
+  }
+
+  /** `work`, or 'late' after `ms`. Never rejects for the limit; the timer does not keep the process alive. */
+  function withinTotal<T>(work: Promise<T>, ms: number): Promise<T | 'late'> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<'late'>((resolve) => {
+      timer = setTimeout(() => resolve('late'), ms);
+      timer.unref?.();
+    });
+    return Promise.race([work, late]).finally(() => clearTimeout(timer));
+  }
+
+  /**
+   * ADR-072 (VSA 0.9.1): one response, one answer per line. `first` is the ordinary answer, already checked like
+   * any answer; each later line is the answer of one part, written when it settles.
+   *
+   * Every later line, before it is written (decisions 6, 12, 13):
+   *  1. its ops are the closed set a part may hold (`settledOps`: one `set` per zone it named), within the bounds;
+   *  2. it is encoded and passes the answer's self-check, like any answer;
+   *  3. the credential scan, on the line and on the whole body sent so far with it (the response as one piece);
+   *  4. the session: under gateway identity the gate's one check again (`decide`: key set, token, session in the
+   *     store); in the other modes the session resolved again from the request's cookie;
+   *  5. M-CRED once more, synchronously, in the turn of the write: nothing is awaited between it and the write.
+   * A line that fails 1-3, a part that failed or passed its limit: the terminal refusal INTERNAL. A line refused by
+   * 4-5: UNAUTHENTICATED, or INTERNAL with recovery `retry` for an outage. Nothing follows a terminal refusal.
+   * After the head, the framework opens, confirms and ends no session: the read in step 4 is its only store call.
+   */
+  async function sendParts(
+    req: IncomingMessage,
+    res: ServerResponse,
+    ctx: Parameters<typeof respond>[3] & { eventId?: string },
+    session: GatewaySession,
+    manifest: StaticManifest,
+    stateVersion: number,
+    first: string,
+    pendingParts: { tracked: TrackedPart[]; stop: () => void },
+  ): Promise<void> {
+    const started = now();
+    const waiting = [...pendingParts.tracked];
+    const count = waiting.length;
+    let sent = 0;
+    let firstMs = 0;
+    let end: 'complete' | 'failed' | 'limit' | 'refused' | 'session' | 'head-refused' | 'client-left' | 'failure' = 'complete';
+    try {
+      // The first line is the ordinary answer: the same final screen as any answer (a hit is the refusal, whole).
+      if (responseHoldsRequestSecret(first)) {
+        end = 'refused';
+        return void sendDynamic(res, 200, Buffer.from(first), 'application/json; charset=utf-8', API_HEADERS, {}, true);
+      }
+      res.writeHead(200, { ...API_HEADERS, 'Content-Type': 'application/x-ndjson; charset=utf-8', 'X-Luxel-Parts': String(count), 'X-Accel-Buffering': 'no' });
+      res.write(`${first}\n`);
+      // Gateway identity: the head and the first line are held by the response gate until its one check passed.
+      // Replaced by the refusal, or its client gone: no line is ever written.
+      if (!(await (guards.get(req)?.settled ?? Promise.resolve(true)))) {
+        end = 'head-refused';
+        return;
+      }
+      firstMs = now() - started;
+      let body = `${first}\n`;
+      const closed = new Promise<'closed'>((resolve) => res.once('close', () => resolve('closed')));
+      const total = withinTotal(new Promise<never>(() => {}), parts.totalMs);
+      while (waiting.length) {
+        const next = await Promise.race([...waiting.map((part) => part.settled), closed, total]);
+        if (next === 'closed' || responseGone(res)) {
+          end = 'client-left';
+          return;
+        }
+        let line: string | undefined;
+        let refusal = INVALID_EVENT_ENVELOPE;
+        if (next === 'late') end = 'limit';
+        else {
+          waiting.splice(waiting.indexOf(next.part), 1);
+          if (!next.outcome.ok) end = next.outcome.why;
+          else {
+            try {
+              stepsWithinBounds(manifest, stepsOfOps(next.outcome.ops), { held: new Map() });
+              const frame = encodeAnswer({ ok: true, stateVersion, ops: next.outcome.ops, replayed: false }, manifest);
+              if (checkAnswer(manifest, frame, undefined).ok && !responseHoldsRequestSecret(`${body}${frame}`)) line = frame;
+              else end = 'refused';
+            } catch {
+              end = 'refused';
+            }
+          }
+        }
+        if (line !== undefined) {
+          // The session check is inside the limits too (review finding 4): a store read that hangs does not hold
+          // the response past `totalMs`, nor after its client left. Its late outcome is consumed, never unhandled.
+          const allowed = await Promise.race([partAllowed(req, session).catch((): 'unavailable' => 'unavailable'), closed, total]);
+          if (allowed === 'closed' || responseGone(res)) {
+            end = 'client-left';
+            return;
+          }
+          if (allowed === 'late') {
+            line = undefined;
+            end = 'limit';
+          } else {
+            // M-CRED, synchronous, in the turn of the write: nothing is awaited from here to the write.
+            const verdict = allowed === 'ok' ? credentialNow(req) : allowed;
+            if (verdict !== 'holds') {
+              line = undefined;
+              end = 'session';
+              refusal = verdict === 'unavailable' ? RETRY_EVENT_ENVELOPE : UNAUTHENTICATED_ENVELOPE;
+            }
+          }
+        }
+        if (line === undefined) {
+          if (end !== 'session') log('error', 'luxel.response.refused', { reason: 'part', reqId: ctx.reqId, route: ctx.route });
+          res.write(`${refusal}\n`);
+          return void res.end();
+        }
+        res.write(`${line}\n`);
+        body += `${line}\n`;
+        sent += 1;
+      }
+      res.end();
+      log('info', 'luxel.request', { reqId: ctx.reqId, route: ctx.route, status: 200, ms: now() - ctx.started });
+    } catch (failure) {
+      // Nothing of a failure here may leave as a success: the connection is cut (the client sees a short body).
+      end = 'failure';
+      log('error', 'luxel.failure', { reason: 'parts', reqId: ctx.reqId, ...failureFields(failure) });
+      res.destroy();
+    } finally {
+      pendingParts.stop();
+      log(end === 'complete' ? 'info' : 'warn', 'luxel.parts', { reqId: ctx.reqId, reason: `part-${end}`, parts: count, sent, firstMs, lastMs: now() - started });
+    }
+  }
+
+  /**
+   * ADR-072 decisions 12 and 13: whether a later line may still leave for this request's session. Gateway
+   * identity: the gate's one check (key set, the request's token, the session read in the store). Any other mode:
+   * the session resolved again from the request's cookie must be the same session of the same user with the same
+   * roles. (Under gateway identity the gate's check does not compare roles: ADR-072, known limit.)
+   */
+  async function partAllowed(req: IncomingMessage, session: GatewaySession): Promise<'ok' | 'invalid' | 'unavailable'> {
+    const gate = await decide(req);
+    if (!gate.ok) return gate.status === 503 ? 'unavailable' : 'invalid';
+    if (gated) return 'ok';
+    try {
+      const again = await options.resolveSession(req.headers.cookie, req);
+      // The same session of the same user with the same roles: a part is not sent to a session whose roles changed.
+      return again && again.id === session.id && again.userId === session.userId && JSON.stringify(again.roles ?? []) === JSON.stringify(session.roles ?? []) ? 'ok' : 'invalid';
+    } catch {
+      log('error', 'luxel.session.check', { reason: 'check-failed' });
+      return 'unavailable';
+    }
   }
 
   /**
@@ -1282,8 +1477,18 @@ export function createGateway(options: GatewayOptions) {
     const session = cookieSession ?? STATIC_SESSION;
     const forbidden = noSignIn || noSignInViews.has(message.viewId);
     const { event, readAnswer } = liveEvent(adapterEvent(message, throttled), req, session, manifest, forbidden, true);
+    // ADR-072: a read of a static view has the signal too (its work stops when the response ended)...
+    if (!message.eventId) {
+      const wanted = new AbortController();
+      Object.defineProperty(event, 'signal', { value: wanted.signal, enumerable: false });
+      res.once('close', () => wanted.abort());
+    }
     const result = readAnswer(await view.handleEvent(adapterSession(session), event));
     askedAsDeclared(view, event, result);
+    // ...but its answer is never in parts (a static form holds no session to check before each part), and a pending
+    // value is never dropped silently: the event fails closed, like a pending value in a write. The promises were
+    // consumed when the answer was read (`snapshotLate`), so a later rejection is not unhandled.
+    if (result.ok && result.late) throw new Error(`adapter ${message.viewId}: a pending value in an event of a static view (ADR-072: not supported)`);
     if (!result.ok) {
       const status = refusalStatus(result.code);
       return error(res, status, result.code, result.message, result.recovery, { ...ctx, texts: manifest.texts ?? [], eventAnswer: true }, result.stateVersion === undefined ? {} : { stateVersion: result.stateVersion });

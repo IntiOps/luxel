@@ -55,13 +55,20 @@ export interface OutgoingEvent {
   param?: string;
 }
 
+/**
+ * An answer (ADR-072, VSA 0.9.1). When the response arrives in parts, every answer but the last
+ * has `more`: it gives the next one, validated like the first, and rejects when the body ends
+ * early, times out or cannot be read.
+ */
+export type Answer = (EventResponse | ErrorResponse) & { more?: () => Promise<Answer> };
+
 /** HTTP to the gateway. Every message it returns has been validated by @luxel-framework/protocol. */
 export interface Transport {
   /** The manifest, fetched with its Subresource Integrity (the host validated those exact bytes). */
   fetchManifest(url: string, integrity: string, signal: AbortSignal): Promise<StaticManifest>;
   fetchState(viewId: string, signal: AbortSignal): Promise<{ state: DynamicState; csrfToken: string | null }>;
   /** 0.6: compact request by event and field index; the answer is decoded against `manifest`. */
-  sendEvent(manifest: StaticManifest, event: OutgoingEvent, csrfToken: string | null, signal: AbortSignal): Promise<EventResponse | ErrorResponse>;
+  sendEvent(manifest: StaticManifest, event: OutgoingEvent, csrfToken: string | null, signal: AbortSignal): Promise<Answer>;
 }
 
 /**

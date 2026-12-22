@@ -38,6 +38,11 @@ export const control = orders.define({
       return ctx.item(ctx.state.rows, ctx.param, { customer }).update({ total: 1250 }).success(ctx.message.saved(`${user}${id}`));
     }),
     search: orders.event({ policy: allow(USER, { effect: 'read' }), inputs: { filter: input() } }, async ({ filter }, ctx) => ctx.update({ filter, rows: [] })),
+    // ADR-072: a read may give a value that is still pending, in any call of the chain, and has a signal.
+    recount: orders.event({ policy: allow(USER, { effect: 'read' }) }, async (_input, ctx) => {
+      const stopped: boolean = ctx.signal.aborted;
+      return ctx.update({ rows: [] }).update({ filter: Promise.resolve(stopped ? 'a' : 'b'), total: Promise.resolve(1250) });
+    }),
     page: orders.event({ policy: anyone({ effect: 'read' }), param: local() }, async (_input, ctx) => {
       const who: string | null = ctx.session.userId;
       return ctx.reject('NOT_FOUND', who === null ? ctx.message.none() : ctx.message.count(2, '2'));
@@ -209,4 +214,19 @@ export const exemptCases = [
   collection({ key: 'id', fields: { month: text() }, maxItems: 12 }),
   // @ts-expect-error T32 (C14) page takes false only
   collection({ key: 'id', fields: { month: text() }, page: true, maxItems: 12 }),
+];
+
+// ADR-072: only a read may give a pending value, and only a read has a signal.
+export const pendingCases = [
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T34 (ADR-072) a pending value in a write
+    ctx.update({ filter: Promise.resolve('x') })),
+  orders.event({ policy: allow(USER) }, async (_input, ctx) => {
+    // @ts-expect-error T35 (ADR-072) a write has no signal
+    const stopped: boolean = ctx.signal.aborted;
+    return ctx.update({ filter: String(stopped) });
+  }),
+  orders.event({ policy: allow(USER, { effect: 'read' }) }, async (_input, ctx) =>
+    // @ts-expect-error T36 (ADR-072) a pending value of the wrong type
+    ctx.update({ filter: Promise.resolve(5) })),
 ];

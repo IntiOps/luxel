@@ -10,7 +10,9 @@
 //   H-NO-CLIENT-COMPUTE  /transactions: with the answers blocked, changing filters changes nothing
 //   H-MODULE-BUDGETS v2  core ≤ 8 144 B; poll and styles ≤ 2 KiB; Scenario A downloads only the core.
 //                        Since 0.2.2 the core budget is 8 264 B (owner decision, 2026-12-21: ADR-071 decision 10,
-//                        docs/criteria-13.5-notes.md); the criterion's own text keeps 8 144 B
+//                        docs/criteria-13.5-notes.md); the criterion's own text keeps 8 144 B.
+//                        Since 0.3.0 it is 8 530 B and the module `late` (≤ 2 KiB) reads an answer in parts
+//                        (owner decision, 2026-12-21: ADR-072)
 // The headers, the early part and the error state after the first byte: tests/security/sprint8.test.mjs.
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -37,7 +39,7 @@ const origin = (name) => `http://127.0.0.1:${PORTS[name]}`;
 const RESULTS = join(import.meta.dirname, '.results', 'sprint8.json');
 const SCREENS = join(import.meta.dirname, '.results', 'sprint8-screens');
 // ADR-071 decision 10: 8 144 B until 0.2.0.
-const CORE_BUDGET = 8264;
+const CORE_BUDGET = 8530;
 const { PNG } = createRequire(import.meta.url)('playwright-core/lib/utilsBundle');
 /** Pixels that differ between two screenshots of the same size (-1 when the sizes differ). */
 function differing(a, b) {
@@ -264,12 +266,12 @@ test('H-NO-CLIENT-COMPUTE /transactions: with the answers blocked, filters, sort
 
 /* ── H-MODULE-BUDGETS v2 ──────────────────────────────────────────── */
 
-test('H-MODULE-BUDGETS v2: core ≤ 8 264 B (8 144 B until 0.2.0, ADR-071); new modules ≤ 2 KiB; each page downloads only what it uses', async ({ browser }) => {
+test('H-MODULE-BUDGETS v2: core ≤ 8 530 B (8 144 B until 0.2.0, 8 264 B until 0.2.3: ADR-071, ADR-072); new modules ≤ 2 KiB; each page downloads only what it uses', async ({ browser }) => {
   const shipped = JSON.parse(readFileSync(join(ROOT, 'packages', 'runtime', 'dist', 'runtime-manifest.json'), 'utf8')).modules;
   const sizes = Object.fromEntries(Object.entries(shipped).map(([name, m]) => [name, m.brotli]));
   results.moduleBrotli = sizes;
   expect(sizes.core).toBeLessThanOrEqual(CORE_BUDGET);
-  for (const name of ['poll', 'styles', 'collection', 'forms', 'numeric']) expect(sizes[name], name).toBeLessThanOrEqual(2048);
+  for (const name of ['poll', 'styles', 'collection', 'forms', 'numeric', 'late']) expect(sizes[name], name).toBeLessThanOrEqual(2048);
   const { context, page } = await session(browser, 'main');
   const loaded = {};
   for (const path of ['/dom/secure-transfer', '/dom/dashboard', '/dom/transactions', '/dom/guide', '/dom/agencies']) {

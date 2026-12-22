@@ -20,6 +20,8 @@ export const LOG_EVENTS = [
   'luxel.identity.session.orphan', 'luxel.identity.session.confirm',
   'luxel.clock.measured', 'luxel.clock.skew', 'luxel.clock.unmeasured',
   'luxel.text.replaced',
+  // ADR-072: one line per answer sent in parts (how many, how many were sent, when the first and the last left, how it ended).
+  'luxel.parts',
 ] as const;
 export type LogEvent = (typeof LOG_EVENTS)[number];
 
@@ -39,6 +41,8 @@ export const LOG_REASONS: readonly string[] = Object.freeze([
   ...['response-gate', 'response-gate-write', 'undo-unacknowledged', 'undo-retried', 'gone-at-confirmation', 'confirm-unacknowledged'],
   ...['confirm-unsettled', 'stream-after-start', 'policy', 'credential-in-body', 'protected-value'],
   ...['clock-skew', 'clock-timeout', 'clock-failed', 'clock-invalid', 'clock-undecided'],
+  // ADR-072: how an answer in parts ended, and why a part was refused.
+  ...['parts', 'part', 'part-complete', 'part-failed', 'part-limit', 'part-refused', 'part-session', 'part-head-refused', 'part-client-left', 'part-failure'],
 ]);
 
 /** The matched route of a request: a framework template, a key of the app's route table (registerRoutes), or "unmatched". */
@@ -92,6 +96,10 @@ const FIELDS = {
   where: oneOf(['body', 'headers', 'stream']),
   closure: oneOf(['acknowledged', 'expired', 'unacknowledged']),
   calls: count,
+  parts: count,
+  sent: count,
+  firstMs: amount,
+  lastMs: amount,
   late: flag,
   outage: flag,
   abandoned: flag,

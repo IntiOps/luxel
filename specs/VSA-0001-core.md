@@ -351,6 +351,13 @@ the charge in one transaction**. The reference implementation is
 
 ## 11. Changelog
 
+### 0.9.1 (ADR-072, proposed; shipped in `0.3.0`, 2026-12-22)
+
+- **A read's answer may arrive in parts.** Transport only; bodies keep `vsa: "0.9.0"`. One `200` response of
+  type `application/x-ndjson` with `X-Luxel-Parts: n`: line 1 is the answer, with the zones still to come
+  `set` to their empty value and status `processing`; each later line sets such zones (status `idle`, the same
+  state version) or is an error answer that ends the response. Normative text: `docs/spec/vsa-0.9.md` §15.
+
 ### 0.9.0 (Sprint 11, ADR-050)
 
 - **Reads carry no event id.** A manifest event may declare `"read": true` (the contract's

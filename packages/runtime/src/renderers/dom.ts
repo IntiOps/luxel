@@ -198,10 +198,10 @@ class DomRenderer implements Renderer {
     switch (zone.decl.kind) {
       case 'text':
         node.textContent = zone.label;
-        return;
+        break;
       case 'money':
         node.textContent = zone.state.text ?? '';
-        return;
+        break;
       case 'input': {
         const input = node as HTMLInputElement;
         // 0.7: a select's options, when the server sends them (a search on the server).
@@ -246,6 +246,15 @@ class DomRenderer implements Renderer {
       default:
         return;
     }
+    // ADR-072 (a text or a money zone): while its value is pending the zone is busy and becomes a
+    // polite live region, so its value is announced when it arrives. Nothing visible is added.
+    // The live region lasts for the paint that brings the value (it must exist when the text is
+    // written, or nothing is announced) and is removed by the next paint of the zone: a zone that
+    // is no longer pending does not stay a live region.
+    if (zone.state.status === 'processing') {
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-busy', 'true');
+    } else node.removeAttribute(node.hasAttribute('aria-busy') ? 'aria-busy' : 'aria-live');
   }
 
   unmount(): void {

@@ -3,6 +3,23 @@
 Needs that do not fit Luxel's model yet, or that a sprint left open. A gap is never closed by
 computing, formatting or deciding anything in the browser.
 
+## Open with answers in parts (ADR-072)
+
+| Gap | Why it is open | Where it would go |
+|---|---|---|
+| A `load` cannot have pending values: the first paint of a page waits for its whole load | The filled page is one document, and a streamed page is refused under `identity.mode: "gateway-jwt"` (`LUXEL-M001`) | Stage S1-B (streamed pages under the gate) |
+| Only text, money and collection zones may be pending. Not the options of an input, a number, a status, a chart | Their empty state is not a valid state of the 0.9 grammar; a pending input raises what the person may type meanwhile | A later ADR, per kind |
+| A response in parts is not compressed (the first line of a large page of rows travels raw) | Under gateway identity the credential check runs in the turn of each write; a compression stream writes later | Compress line by line with a synchronous flush, measured, in a later version |
+| A late value is not read from the snapshot of the settled values (the handler's transaction is closed) | The app computes it on its own connection, after the handler returned | None planned: stated in the guide; use it for counts and facets |
+| "Loading" is a state (`aria-busy`), not a spoken text; a pending collection's completion is not announced | A spoken text needs a text the author declared; a new author property is not allowed by ADR-072 (owner decision pending) | `messages.loading`, if the owner accepts a new property |
+| Luxel Visual (Canvas) paints a pending zone empty and marks nothing; its semantic layer is not made busy | Not built | The Canvas renderer and its bridge |
+| S1l is unchanged for answers in parts: the guard scans the body sent so far joined to each new line, which catches nothing more than a per-line scan (lines are whole JSON texts); a credential split between two values, or encoded, is not caught | Same as the S13.5 row | None planned |
+| S1u for a response in parts: after the head, the framework makes one store read per later line (the session, or the gate's check) and opens, confirms or ends nothing. "No store calls after the head" holds only for responses written whole | The session must be checked before each part (owner requirement) | Stated in ADR-072 decision 9 |
+| The starter's heaviest page (core + collection, 9 201 B) is 15 B under its `jsBudgetKiB: 9`; any further core growth needs a budget decision for the starter. The lab's budget is 9.25 since its five pages with a third module measure 9.17 KiB | The core grew within the owner's 8 530 B ceiling | The lab is decided (ADR-072 decision 16, owner 2026-12-22); the starter keeps 9 |
+| No limit on how many answers in parts are open at once. One rate-limit token can hold a connection for up to `LUXEL_PARTS_TOTAL_MS` (12 s by default) and start up to `LUXEL_PARTS_MAX` (8 by default) computations that go on after the handler returned | A limit changes what a rate-limit token means (ADR-072, "Open point: admission"); the owner has not decided | Until then: size the connection limits of the proxy, the host and the data source for it, lower the two settings, or set `LUXEL_PARTS=0`, which turns the feature off (every read answers whole, as 0.2.3) |
+| Answers in parts are tested behind two fronts only: nginx 1.31 and Caddy 2.11, over TLS, HTTP/1.1 to the host, one host and three hosts without affinity (`npm run test:e2e:fronts`; opt-in, it needs Docker, so it is not part of `test:e2e` or of CI). Not tested: other proxies, load balancers and CDNs, a front that compresses, HTTP/3. A front that holds the whole body (nginx told to ignore `X-Accel-Buffering`) gives a complete and correct answer with every part painted together: settled-first painting is lost, nothing else | Each front buffers by its own rules | Measure your front: the `luxel-parts` measure and the `luxel.parts` log ([production guide](docs/guide/production.md#answers-in-parts)) |
+| `tests/e2e/parts.spec.mjs` does not run in WebKit: it serves plain HTTP on `127.0.0.1`, where WebKit stores no Secure cookie, so the event is refused (`401`) before any part is read. In WebKit the answers in parts are covered over TLS by `tests/e2e/parts-fronts.spec.mjs` (Playwright's WebKit on Linux, not Safari on a device) | The E2E suite serves plain HTTP on loopback | Run the E2E suite behind TLS |
+
 ## Open in 0.2.0-alpha.1 (allowlist logging; owner decision 2026-12-05c)
 
 | Gap | Why it is open | Where it would go |
