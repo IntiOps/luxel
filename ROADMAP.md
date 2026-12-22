@@ -16,6 +16,17 @@ Known limitations of `0.2.0-beta.1`, with their impact and mitigation: app and a
 Betas ship in small, frequent releases. Each beta includes its documentation and an updated roadmap.
 Each `0.2.0-beta.N` is a step toward `0.2.0` stable, which ships when its release gates pass.
 
+## Patch releases of the 0.2.0 line
+
+`0.2.0` stable was released on 2026-12-07: the code of `0.2.0-beta.2` with security fixes found by an internal red-team exercise. Patch releases since then change behaviour only where their entry says so, and none claims an external security review. The [CHANGELOG](CHANGELOG.md) has the full list.
+
+| Release | What it carries |
+|---|---|
+| `0.2.2` (released, 2026-12-21) | `0.2.0` with one runtime change ([ADR-071](docs/adr/ADR-071-reads-supersede.md)): a newer read supersedes the read in flight, and a read does not lock the view. Writes are unchanged. The core budget grew to 8 264 B Brotli by the owner's decision. No authoring, manifest, protocol or server change. The version number before it was never published. |
+| `0.2.3` (released, 2026-12-21) | Four small items approved by the owner on 2026-12-21, none with a new concept, authoring property or protocol change: (1) container size queries, proven by compiler tests and a browser test and described in the [views guide](docs/guide/views.md#container-queries); (2) `<Collection label>` written as the accessible name of the list; (3) the collection that sent a read is marked busy without being disabled (ADR-071 decision 11); (4) documentation fixes, with a [recipe for a slow part of a view](docs/guide/polling.md#recipe-a-slow-part-of-a-view-today) using what exists. |
+
+Not in a patch, and with no date: a press made while a write is pending (criterion P15), an ordering guard for a state read that arrives after a newer event, the poll mark on Luxel Visual, values that arrive after the first answer, and container style queries. Each needs a design the owner has not approved yet; none is promised here.
+
 ## 0.2.0-beta.3 and later
 
 Fixes to shipped code and the following work are planned for later `0.2.0` betas.

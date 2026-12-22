@@ -97,13 +97,17 @@ const plain: ElementRule = { attrs: COMMON };
  * Sprint 12.3 (C15): `<form>` from `<Logout>` carries `action`, and its only value is the framework's
  * sign-out address (`LOGOUT_ACTION`: one constant, same origin, no data); a form of fields has none.
  */
+/** The accessible name of a `<Collection label>` list (0.2.3): text, like the `aria-label` of an input. */
+const NAMED = { ...COMMON, 'aria-label': 'text' } as const;
+
 export const HTML_ELEMENTS: Readonly<Record<string, ElementRule>> = {
   main: plain,
   section: plain,
   header: plain,
   footer: plain,
   figure: plain,
-  div: { attrs: { ...COMMON, 'aria-live': ['polite'] } },
+  // `role="group"` and no other role: what lets a labelled <Collection> list that is a <div> take its name.
+  div: { attrs: { ...NAMED, 'aria-live': ['polite'], role: ['group'] } },
   p: plain,
   span: plain,
   strong: plain,
@@ -114,11 +118,11 @@ export const HTML_ELEMENTS: Readonly<Record<string, ElementRule>> = {
   li: plain,
   td: plain,
   th: plain,
-  ul: { attrs: COMMON, noText: true },
-  ol: { attrs: COMMON, noText: true },
+  ul: { attrs: NAMED, noText: true },
+  ol: { attrs: NAMED, noText: true },
   table: { attrs: COMMON, noText: true },
   thead: { attrs: COMMON, noText: true },
-  tbody: { attrs: COMMON, noText: true },
+  tbody: { attrs: NAMED, noText: true },
   tr: { attrs: COMMON, noText: true },
   form: { attrs: { ...COMMON, novalidate: 'boolean', method: ['post'], action: [LOGOUT_ACTION] } },
   label: { attrs: { ...COMMON, for: 'ident' } },

@@ -61,8 +61,9 @@ function readResume(host: HTMLElement): { v: number; t: string; c: string; z: Re
 const DEFAULT_UNEXPECTED_MESSAGE = 'Unexpected error.';
 
 /**
- * A read in flight (ADR-071): what aborts its request, the zone that sent it, its status zones,
- * and what it asks (its event, inputs and item key).
+ * A read in flight (ADR-071): what aborts its request, the zone that sent it, the zones painted
+ * when it starts and ends (the sender, then its status zone), and what it asks (its event, inputs
+ * and item key).
  */
 interface Read {
   stop: AbortController;
@@ -241,10 +242,11 @@ export class Context {
     if (!decl) throw new Error(`unknown zone ${zoneId}`);
     const state: ZoneState = { ...this.#view.zones.get(zoneId), ...this.#local.get(zoneId) };
     // A write in flight: every action, input and collection waits. A read in flight (ADR-071):
-    // only the action that sent it is busy, and nothing is disabled.
+    // only the zone that sent it is busy (an action, or a collection: decision 11), and nothing is
+    // disabled. A write (`true`) and nothing in flight (`false`) have no sender.
     const inFlight = this.#busy;
     const waits = inFlight === true && (decl.kind === 'action' || decl.kind === 'input' || decl.kind === 'collection');
-    const busy = waits || (decl.kind === 'action' && typeof inFlight === 'object' && zoneId === inFlight.from);
+    const busy = waits || zoneId === (inFlight as Read).from;
     const label =
       decl.kind === 'action' && busy ? (decl.action?.busyLabel ?? decl.label ?? '') : (state.text ?? decl.label ?? '');
     return {
@@ -276,7 +278,8 @@ export class Context {
   }
 
   #eventError(statusZones: string[], text: string, eventId: string, outcome: string): void {
-    const [statusZone] = statusZones;
+    // The sender comes first (see `submit`); the message goes in the status zone, if there is one.
+    const [, statusZone] = statusZones;
     if (statusZone) this.#local.set(statusZone, { status: 'error', text });
     this.#setBusy(false, statusZones);
     this.#emit('event:settled', { eventId, outcome });
@@ -346,7 +349,12 @@ export class Context {
     const superseded = inFlight ? inFlight.status : [];
     if (inFlight) inFlight.stop.abort();
     for (const zoneId of superseded) this.#local.delete(zoneId);
-    const statusZones = statusZone ? [statusZone] : [];
+    // The zones painted when this event starts and when it ends, however it ends: the zone that
+    // sent it, then its status zone. The sender may be a collection, which is not among the zones
+    // every event paints (`#setBusy`); it is how a collection shows that its read is pending and
+    // then that it is not (ADR-071 decision 11). A read keeps this list, so the event that
+    // supersedes it paints them too.
+    const statusZones = [actionZoneId, ...(statusZone ? [statusZone] : [])];
     // Only writes own a retry ID. Reads have a local correlation ID for the context's listeners.
     // biome-ignore lint/suspicious/noImplicitAnyLet: inferred from #pending; a type annotation changes the minified core (measured).
     let pending;

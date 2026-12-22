@@ -74,8 +74,47 @@ export default function GuidePolling() {
           <Text id="t-39" as="li">{"A press while another event is in flight is dropped, like a double click; the next interval tries again. A poll never replaces a read a person sent, and a read a person sends replaces a pending poll (see Forms)."}</Text>
         </Stack>
         <Text id="t-40" as="p">{"When something did change, only the changed values travel. In the project's dashboard measurement this cost fewer bytes than the baselines' ETag-based refreshes."}</Text>
-        <Text id="t-41" as="h2" className="h2">{"No push"}</Text>
-        <Text id="t-42" as="p">{"Luxel has no server push. Operations are HTTP request and response; there is no persistent connection to keep. If a view needs changes faster than a poll can give at a cost you accept, Luxel does not cover it today."}</Text>
+        <Text id="t-41" as="h2" className="h2">{"Recipe: a slow part of a view, today"}</Text>
+        <Stack as="p">
+          <Text id="t-42" as="span">{"A view often has a part that is ready quickly (a page of rows) and a part that takes longer (counts per tab, totals, facets). An answer is one piece: a load or a read that computes both waits for the slower one. Luxel has no deferred or "}</Text>
+          <Text id="t-43" as="span">{"streamed values today. With what exists, deliver the slow part in a second answer:"}</Text>
+        </Stack>
+        <Stack as="ol" className="list">
+          <Text id="t-44" as="li">{"Give the slow part its own zones. Bind the slow values to paths of their own (‹Text bind=\"orders.totals\" />, a second ‹Collection>), apart from the rows."}</Text>
+          <Stack as="li">
+            <Text id="t-45" as="span">{"Answer fast without it. The load, and the reads that change the page (a page, a tab, a search), return the fast values and, for the slow paths, what the server has at that moment: the last result it kept, or a placeholder it chooses (an "}</Text>
+            <Text id="t-46" as="span">{"empty text, an empty list). The server decides this text; the browser shows what it is sent."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-47" as="span">{"Compute the slow part outside that answer (a job, a cache the server fills) and keep it with a version of its own, from the same source as the versions of the rows. A view's version comes from the resources it shows, so the view's version "}</Text>
+            <Text id="t-48" as="span">{"moves when the slow part is ready."}</Text>
+          </Stack>
+          <Text id="t-49" as="li">{"Let a second read bring it, in one of two ways:"}</Text>
+          <Text id="t-50" as="li" className="depth-1">{"A poll. Declare the hidden ‹Action poll> of this page and pollMs. The refresh handler is the one above: it compares with ctx.seen and returns the slow paths when their version is newer."}</Text>
+        </Stack>
+        <Stack as="p" className="code">
+          <Text id="t-51" as="span">{"export const ordersRefresh = defineEvent(events.ordersRefresh, async (_input, ctx) => {\n  const totals = await orderOps.totals(ctx.tx as Db, { seen: ctx.seen });   // the kept result, not the computation\n"}</Text>
+          <Text id="t-52" as="span">{"  let changes = ctx.version(totals.version);\n  if (totals.version > ctx.seen) changes = changes.set('orders.totals', totals.text);\n  return changes;\n});"}</Text>
+        </Stack>
+        <Text id="t-53" as="p">{"(orderOps and Db are the app's own.) The slow part appears up to one interval after it is ready."}</Text>
+        <Stack as="ul" className="list">
+          <Stack as="li" className="depth-1">
+            <Text id="t-54" as="span">{"A read the person asks for. An ‹Action event=\"orders.totals\" busyLabel=\"Calculating…\"> whose handler returns the slow paths. A read does not lock the view: the rows, the pager and the fields stay usable while it is pending, and only that "}</Text>
+            <Text id="t-55" as="span">{"action is busy."}</Text>
+          </Stack>
+        </Stack>
+        <Text id="t-56" as="p">{"What this costs, and what it does not do:"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-57" as="li">{"A poll is a request per interval per open page for as long as the page is open, also after the slow part has arrived (\"What it costs\", above): the poll does not stop on its own."}</Text>
+          <Stack as="li">
+            <Text id="t-58" as="span">{"Keep the second read fast: it should return a result the server already has. A read that computes the slow part itself can be replaced before it answers, because any read the person sends replaces the pending one (and a poll is dropped "}</Text>
+            <Text id="t-59" as="span">{"while another event is in flight). The work would then be done and its answer never shown."}</Text>
+          </Stack>
+          <Text id="t-60" as="li">{"The placeholder is ordinary state. Nothing marks a zone as \"pending\" for assistive technology except the busy state of the action or the list that sent a read."}</Text>
+          <Text id="t-61" as="li">{"Two answers are two requests: both count for the rate limit, and each is checked whole, like any answer."}</Text>
+        </Stack>
+        <Text id="t-62" as="h2" className="h2">{"No push"}</Text>
+        <Text id="t-63" as="p">{"Luxel has no server push. Operations are HTTP request and response; there is no persistent connection to keep. If a view needs changes faster than a poll can give at a cost you accept, Luxel does not cover it today."}</Text>
 
       </Stack>
       <Stack as="footer" className="site-footer">

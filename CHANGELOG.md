@@ -7,6 +7,70 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-21
+
+A patch release of the 0.2.0 line: the code of `0.2.2` with the changes below. See the
+[release notes](docs/release/notes-0.2.3.md): they repeat "Behaviour to review in an existing app" and say that
+reads must be idempotent since `0.2.2`. Install it with `npm create luxel@0.2.3`.
+
+### Added
+
+- **`<Collection label>` is the accessible name of the list.** The compiler writes the label as the list
+  element's `aria-label`; it was in the manifest only (GAPS, S10 and S12.3 D4). A list that is a `<div>` (the
+  default) also gets `role="group"`, because a plain `<div>` takes no name; `tbody`, `ul` and `ol` keep their
+  role. A collection without a label is compiled as before. No new prop. The structural markup check
+  (`@luxel-framework/check`) allows exactly this and nothing more: `aria-label` (text) on `div`, `ul`, `ol` and
+  `tbody`, and `role="group"`, the only role, on `div` only. Templates of views with a labelled collection
+  change (their hashes with them). Luxel Visual's semantic bridge writes the same name on its layer for the
+  collection. Known gap: a page built in the browser by the dynamic projection module writes no name.
+- **Container size queries are covered by tests and by the guide.** `container-type`, `container-name`, the
+  `container` shorthand and `@container (…)` already came through the CSS extraction and its first-paint part
+  with the same meaning; nothing in the compiler changed. New: compiler tests that prove it, a browser test on
+  the lab's agencies view (a sheet that follows the width of its container, not of the viewport), and
+  ["Container queries"](docs/guide/views.md#container-queries) in the views guide. Container style queries
+  (`@container style(...)`, `if(style(...))`) are not supported, as before. The lab's agencies view (Luxel only)
+  has a stylesheet of its own for this, `examples/03-luxel/src/styles/agencies.css`: its page CSS grows from
+  4 035 B to 4 222 B raw (1 187 B to 1 248 B Brotli), and no baseline changes.
+
+### Changed
+
+- **The collection that sent a read is busy, and is not disabled** ([ADR-071](docs/adr/ADR-071-reads-supersede.md)
+  decision 11; issue #14, item 2). While a read sent by an item of a collection (a page, a tab) is pending, the
+  collection's list carries `aria-busy="true"`; it is `"false"` once the read ends: answered, refused, failed,
+  superseded by another event, or the view unmounted. Nothing is disabled, so another page or tab can be pressed,
+  and that press supersedes. The framework adds no indicator: a rule such as `.pager[aria-busy="true"]` is the
+  app's CSS, and the compiler keeps it for a view with a collection. Writes are unchanged: the view waits, and a
+  write marks no collection. In the page, a collection's items are now disabled only when the server says so;
+  before, a list that happened to be painted while a write was pending had its items disabled until its next
+  paint. Luxel Visual's semantic bridge follows the same rules on its layer for a collection (`aria-busy` for
+  its own read, items disabled only by the server's word). Known gaps: Luxel Visual's canvas draws no busy mark
+  for a collection, and neither the bridge nor the canvas was tested in a browser for this (NOT TESTED).
+- Runtime modules: core `luxel-core.55f2bf77b32b.js`, 23 421 B raw and 8 259 B Brotli (0.2.2: 23 452 B and
+  8 263 B; budget 8 264 B, unchanged); collection `luxel-collection.5484af0bb18e.js`, 1 665 B and 747 B (1 617 B
+  and 726 B; budget 2 048 B); canvas `luxel-canvas.e611511c77be.js`, 19 144 B and 6 639 B (19 140 B and 6 641 B);
+  bridge `luxel-bridge.2e39880015d7.js`, 3 499 B and 1 428 B (3 356 B and 1 391 B; budget 2 048 B). The other five module files
+  are byte-identical. No budget and no size limit changed.
+
+### Behaviour to review in an existing app
+
+- **Every `<Collection label>` is now spoken text.** Assistive technology reads it as the name of the list
+  (`aria-label`; a list that is a `div` is announced as a group). Review labels that were written as internal
+  names, and translate them like any other text of the view.
+- **Every collection's list now carries `aria-busy`** once it has been painted by the runtime. A CSS rule on
+  `[aria-busy="true"]` with no element or class in front now also applies to a list while its read is pending:
+  scope such rules (`button[aria-busy="true"]`, `.pager[aria-busy="true"]`).
+- **A press on a collection item while a write is pending is dropped, as before, and the item is not shown
+  disabled.** Nothing new is sent; only the look of that case changed (see "Changed", above).
+
+### Documentation
+
+- ADR-071 is marked accepted and shipped in 0.2.2; the roadmap lists 0.2.2 and the scope of 0.2.3; the polling
+  guide has a recipe for a slow part of a view with what exists today (a second read: a poll, or an action).
+- The server guide says that **reads must be idempotent** ("Reads must be idempotent"): since 0.2.2 a replaced
+  read may still run on the server while the page discards its answer, so a read handler that steps or toggles
+  relative to stored state drifts from what the page shows. Send the absolute target in the event's parameter
+  or fields. An app upgrading from 0.2.0 should review its read handlers for this.
+
 ## [0.2.2] - 2026-12-21
 
 A patch release of the 0.2.0 line: the code of `0.2.0` with superseding reads. Version `0.2.1` was never

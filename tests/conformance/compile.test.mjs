@@ -89,7 +89,8 @@ test('H-COMPILE-EQ: the generated host config differs only in hashed asset files
   // Sprint 8 (ADR-034): the first-paint CSS of each page whose CSS is above 4 096 B.
   const criticalCss = Object.values(gen.views).flatMap((v) => (v.criticalCss ? [v.criticalCss] : []));
   // Sprint 8: the dashboard and /transactions read the shared ledger stylesheet.
-  const extra = [...[...VIEWS, ...SPRINT7].flatMap((v) => [`${v}.html`, `${v}.slots.json`, `${v}.page.css`]), 'multi.page.css', ...(SPRINT7.length ? ['pilot.css'] : []), ...(SPRINT7.includes('dashboard') ? ['ledger.css'] : []), ...criticalCss];
+  // 0.2.3: the agencies view has a stylesheet of its own (a size container query, src/styles/agencies.css).
+  const extra = [...[...VIEWS, ...SPRINT7].flatMap((v) => [`${v}.html`, `${v}.slots.json`, `${v}.page.css`]), 'multi.page.css', ...(SPRINT7.length ? ['pilot.css'] : []), ...(SPRINT7.includes('agencies') ? ['agencies.css'] : []), ...(SPRINT7.includes('dashboard') ? ['ledger.css'] : []), ...criticalCss];
   assert.deepEqual(Object.keys(gen.assets).sort(), [...Object.keys(hand.assets), ...extra].sort());
   for (const [name, file] of Object.entries(gen.assets)) {
     assert.match(file, new RegExp(`^assets/${name.replace(/\.[a-z]+$/, '').replaceAll('.', '\\.')}\\.[0-9a-f]{12}\\.[a-z]+$`));

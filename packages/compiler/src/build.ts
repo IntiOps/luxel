@@ -87,6 +87,9 @@ function vocabularyOf(parts: ViewParts, into: ViewVocabulary = emptyVocabulary()
     // Sprint 7: items from their compiled template (each enumerated state), select options, the
     // columns of a chart.
     if (slot.kind === 'collection') for (const html of sampleItems(slot.item.parts)) addHtml(into, `<template>${html}</template>${html}`);
+    // The list whose read is pending carries aria-busy (ADR-071 decision 11): a rule on it is kept
+    // in a view with a collection and no <Action> of its own. Never part of a first paint.
+    if (slot.kind === 'collection' && !firstPaint) into.attrs.add('aria-busy');
     if (slot.kind === 'select') addHtml(into, '<option value="k" selected></option>');
     if (slot.kind === 'numbers') for (const [open, close] of slot.children) addHtml(into, `${open}1${close}`);
   }
@@ -95,7 +98,7 @@ function vocabularyOf(parts: ViewParts, into: ViewVocabulary = emptyVocabulary()
   return into;
 }
 
-export const COMPILER_VERSION = '0.2.2';
+export const COMPILER_VERSION = '0.2.3';
 
 export interface BuildOptions {
   /** Project directory (where luxel.config.ts is). */

@@ -197,6 +197,29 @@ and `luxel-host` alike).
 
 Hover, focus and other local presentation come from CSS. There is no JavaScript to toggle classes.
 
+### Container queries
+
+A part of a view can adapt to the width **its container** has, not the viewport's, with a CSS container
+size query. It is authored CSS and needs nothing from the framework: declare the container
+(`container-type`, `container-name`, or the `container` shorthand) on an element through its class, and
+write the rules inside `@container`:
+
+```css
+.sheet { container-type: inline-size; container-name: sheet; }
+@container sheet (max-width: 30rem) {
+  .sheet__search { flex-direction: column; }
+}
+```
+
+The compiler treats `@container` like `@media`: it keeps the condition as written and, inside it, only the
+rules the view can use; the same holds for the first-paint part of the CSS. The browser does the layout, so
+nothing is measured or computed by JavaScript. The lab's agencies view does this
+(`examples/03-luxel/src/styles/agencies.css`).
+
+Only **size** queries are covered. Container **style** queries (`@container style(...)`, `if(style(...))`)
+are not supported: a custom property that only such a query reads is removed as unused, so the query does
+not match.
+
 ## View Transitions (opt-in)
 
 ```ts

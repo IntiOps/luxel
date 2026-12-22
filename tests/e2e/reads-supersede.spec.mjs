@@ -7,6 +7,8 @@
 //   search   only the action that sent the read is busy, and it stays enabled; the same press
 //            again asks nothing new; changed inputs supersede
 //   write    a write pressed while a read is pending is sent at once and applied; the read is aborted
+//   busy     decision 11 (0.2.3): the collection that sent a read says it is busy (aria-busy) and
+//            stays usable; the mark goes with the answer, a newer press, a network error and a write
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -87,6 +89,12 @@ async function agencies(browser) {
     release: async () => {
       for (const route of held.splice(0)) await route.continue().catch(() => {});
     },
+    // The held request never reaches the server: the page sees a network error.
+    drop: async () => {
+      for (const route of held.splice(0)) await route.abort('failed').catch(() => {});
+    },
+    pages: page.locator('.pager'),
+    table: page.locator('tbody'),
     summary: page.locator('[data-zone="summary"]'),
     rows: page.locator('tbody tr'),
     pager: (label) => page.locator('.pager button', { hasText: label }),
@@ -104,7 +112,9 @@ test('ADR-071 pages: a newer read supersedes the pending one; no click is lost a
   await expect.poll(() => sent.length).toBe(1);
   // The read is pending: the page is as usable as before it.
   await expect(page.locator('[data-luxel-context] :disabled')).toHaveCount(disabledBefore);
-  await expect(page.locator('[data-luxel-context] [aria-busy="true"]')).toHaveCount(0);
+  // Decision 11 (0.2.3): the one busy element is the collection that sent the read, never a control.
+  await expect(page.locator('[data-luxel-context] [aria-busy="true"]')).toHaveCount(1);
+  await expect(page.locator('.pager')).toHaveAttribute('aria-busy', 'true');
   await expect(summary).toHaveText('32 agencias · página 1 de 4');
   // A change of mind: the other page is sent at once and shown.
   await pager('3').click();
@@ -177,5 +187,87 @@ test('ADR-071 write: a write pressed while a read is pending is sent at once and
   await pager('1').click();
   await expect(summary).toHaveText('32 agencias · página 1 de 4');
   await expect(badge).toHaveAttribute('class', wasActive ? 'badge badge--off' : 'badge badge--on');
+  await context.close();
+});
+
+test('ADR-071 decision 11: a slow read marks its collection busy without disabling it; the mark goes with the answer', async ({ browser }) => {
+  const { context, page, sent, aborted, hold, release, summary, rows, pager, pages, table, search, query } = await agencies(browser);
+  await expect(page.locator('[data-luxel-context] [aria-busy="true"]')).toHaveCount(0);
+  const disabledBefore = await page.locator('[data-luxel-context] :disabled').count();
+  hold();
+  await pager('2').click();
+  await expect.poll(() => sent.length).toBe(1);
+  // During the read: the list of pages says it is busy; the table (another collection) does not.
+  await expect(pages).toHaveAttribute('aria-busy', 'true');
+  await expect(table).not.toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('[data-luxel-context] [aria-busy="true"]')).toHaveCount(1);
+  // Busy is not disabled: every control is as usable as before the read.
+  await expect(page.locator('[data-luxel-context] :disabled')).toHaveCount(disabledBefore);
+  for (const label of ['1', '2', '3', '4']) await expect(pager(label)).toBeEnabled();
+  await expect(search).toBeEnabled();
+  await expect(query).toBeEnabled();
+  await expect(rows.first().locator('button[data-a="0"]')).toBeEnabled();
+  // A second press supersedes: the older request is aborted, and the list is busy with the newer one.
+  hold();
+  await pager('3').click();
+  await expect.poll(() => sent.length).toBe(2);
+  await expect.poll(() => aborted.length).toBe(1);
+  expect(aborted[0]).toBe(sent[0]);
+  await expect(pages).toHaveAttribute('aria-busy', 'true');
+  await expect(summary).toHaveText('32 agencias · página 1 de 4');
+  // The answer arrives: page 3 is shown and nothing is busy.
+  await release();
+  await expect(summary).toHaveText('32 agencias · página 3 de 4');
+  await expect(pages).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator('[data-luxel-context] [aria-busy="true"]')).toHaveCount(0);
+  await expect(page.locator('[data-luxel-context] :disabled')).toHaveCount(disabledBefore);
+  await context.close();
+});
+
+test('ADR-071 decision 11: the mark goes with a network error, with a read of another zone and with a write; a write marks no collection', async ({ browser }) => {
+  const { context, page, sent, hold, release, drop, summary, rows, pager, pages, table, search, query } = await agencies(browser);
+  // A network error.
+  hold();
+  await pager('2').click();
+  await expect(pages).toHaveAttribute('aria-busy', 'true');
+  await drop();
+  await expect(page.locator('[data-zone="result"] [role="alert"]')).toHaveCount(1);
+  await expect(pages).toHaveAttribute('aria-busy', 'false');
+  await expect(summary).toHaveText('32 agencias · página 1 de 4');
+  // Superseded by a read of an action: the action is busy, the list is not.
+  hold();
+  await pager('2').click();
+  await expect(pages).toHaveAttribute('aria-busy', 'true');
+  await query.fill('Cusco');
+  hold();
+  await search.click();
+  await expect(search).toHaveAttribute('aria-busy', 'true');
+  await expect(pages).toHaveAttribute('aria-busy', 'false');
+  await release();
+  await expect(summary).toContainText('página 1 de 1');
+  await expect(search).toHaveAttribute('aria-busy', 'false');
+  await query.fill('');
+  await search.click();
+  await expect(summary).toHaveText('32 agencias · página 1 de 4');
+  // Superseded by a write (a row's action), which is held: while it is pending no collection is
+  // marked busy and no item of a collection is disabled, as before this change.
+  const itemsDisabled = () => page.locator('tbody button:disabled, .pager button:disabled').count();
+  const disabledBefore = await itemsDisabled();
+  hold();
+  await pager('2').click();
+  await expect(pages).toHaveAttribute('aria-busy', 'true');
+  const before = sent.length;
+  hold();
+  await rows.first().locator('button[data-a="1"]').click();
+  await expect.poll(() => sent.length).toBe(before + 1);
+  await expect(search).toBeDisabled();
+  await expect(pages).toHaveAttribute('aria-busy', 'false');
+  await expect(table).not.toHaveAttribute('aria-busy', 'true');
+  expect(await itemsDisabled()).toBe(disabledBefore);
+  await release();
+  await expect(search).toBeEnabled();
+  await expect(page.locator('[data-luxel-context] [aria-busy="true"]')).toHaveCount(0);
+  expect(await itemsDisabled()).toBe(disabledBefore);
+  await expect(summary).toHaveText('32 agencias · página 1 de 4');
   await context.close();
 });

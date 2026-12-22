@@ -126,7 +126,9 @@ While a **write** is in flight the whole view waits: its actions, fields and col
 and a second click is dropped, like a double click.
 
 While a **read** is in flight (an event whose policy declares `effect: 'read'`) nothing is disabled.
-Only the action that sent it is busy (`aria-busy`, its `busyLabel`). Another read pressed meanwhile is
+Only the zone that sent it is busy: an action shows `aria-busy` and its `busyLabel`; a collection whose
+item sent it (a page, a tab) carries `aria-busy="true"` on its list, and its items stay enabled (see
+[Collections](collections.md#server-side-pagination)). Another read pressed meanwhile is
 sent at once and replaces the pending one, whose request is aborted and whose answer is not shown. A
 click that asks the same thing again (the same event, fields and item) is dropped. A write pressed
 while a read is pending is sent at once, with what the person saw, and the read is aborted. Before

@@ -59,221 +59,228 @@ export default function GuideCollections() {
               </Stack>
               <Stack as="tr">
                 <Text id="t-21" as="td">{"label"}</Text>
-                <Text id="t-22" as="td">{"Accessible name of the list"}</Text>
+                <Stack as="td">
+                  <Text id="t-22" as="span">{"Accessible name of the list: the compiler writes it as the list element's aria-label. A list that is a div (the default) also gets role=\"group\", because a plain div takes no name; tbody, ul and ol keep their own role. Without a label, the "}</Text>
+                  <Text id="t-23" as="span">{"list has neither"}</Text>
+                </Stack>
               </Stack>
               <Stack as="tr">
-                <Text id="t-23" as="td">{"className"}</Text>
-                <Text id="t-24" as="td">{"Class of the list element"}</Text>
+                <Text id="t-24" as="td">{"className"}</Text>
+                <Text id="t-25" as="td">{"Class of the list element"}</Text>
               </Stack>
               <Stack as="tr">
-                <Text id="t-25" as="td">{"changeEvent, changeStatus"}</Text>
-                <Text id="t-26" as="td">{"For rows with inputs (below)"}</Text>
+                <Text id="t-26" as="td">{"changeEvent, changeStatus"}</Text>
+                <Text id="t-27" as="td">{"For rows with inputs (below)"}</Text>
               </Stack>
             </Stack>
           </Stack>
           <Stack as="p">
-            <Text id="t-27" as="span">{"Every list declares its bound. A longer list is paginated on the server. luxel check also refuses a collection above policies.maxCollectionItems (LUXEL-E032), and a table (a row collection without inputs) showing more than policies.pageSize "}</Text>
-            <Text id="t-28" as="span">{"items per page (LUXEL-E048)."}</Text>
+            <Text id="t-28" as="span">{"Every list declares its bound. A longer list is paginated on the server. luxel check also refuses a collection above policies.maxCollectionItems (LUXEL-E032), and a table (a row collection without inputs) showing more than policies.pageSize "}</Text>
+            <Text id="t-29" as="span">{"items per page (LUXEL-E048)."}</Text>
           </Stack>
-          <Text id="t-29" as="h2" className="h3">{"A short, fixed list longer than the page size"}</Text>
+          <Text id="t-30" as="h2" className="h3">{"A short, fixed list longer than the page size"}</Text>
           <Stack as="p">
-            <Text id="t-30" as="span">{"policies.pageSize is one number for every table of the app. A table that is a short, fixed list and is never paginated (the 12 months of a year, with pageSize: 10) is exempted where the collection is declared, in the contract, together with "}</Text>
-            <Text id="t-31" as="span">{"its bound:"}</Text>
+            <Text id="t-31" as="span">{"policies.pageSize is one number for every table of the app. A table that is a short, fixed list and is never paginated (the 12 months of a year, with pageSize: 10) is exempted where the collection is declared, in the contract, together with "}</Text>
+            <Text id="t-32" as="span">{"its bound:"}</Text>
           </Stack>
-          <Text id="t-32" as="p" className="code">{"// server/contract.ts\ncobranza: {\n  months: collection({ key: 'id', fields: { month: text(), total: money() }, page: false, maxItems: 12 }),\n},"}</Text>
-          <Text id="t-33" as="p" className="code">{"‹Collection bind=\"cobranza.months\" itemKey=\"id\" maxItems={12} as=\"tbody\" label=\"Months\">\n  {(m) => (\n    ‹Stack as=\"tr\">\n      ‹Text as=\"td\">{m.month}‹/Text>\n      ‹Text as=\"td\">{m.total}‹/Text>\n    ‹/Stack>\n  )}\n‹/Collection>"}</Text>
+          <Text id="t-33" as="p" className="code">{"// server/contract.ts\ncobranza: {\n  months: collection({ key: 'id', fields: { month: text(), total: money() }, page: false, maxItems: 12 }),\n},"}</Text>
+          <Text id="t-34" as="p" className="code">{"‹Collection bind=\"cobranza.months\" itemKey=\"id\" maxItems={12} as=\"tbody\" label=\"Months\">\n  {(m) => (\n    ‹Stack as=\"tr\">\n      ‹Text as=\"td\">{m.month}‹/Text>\n      ‹Text as=\"td\">{m.total}‹/Text>\n    ‹/Stack>\n  )}\n‹/Collection>"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-34" as="li">{"page: false and maxItems go together. One without the other, or a maxItems that is not an integer from 1 to 512, is a build error (LUXEL-E029)."}</Text>
+            <Text id="t-35" as="li">{"page: false and maxItems go together. One without the other, or a maxItems that is not an integer from 1 to 512, is a build error (LUXEL-E029)."}</Text>
             <Stack as="li">
-              <Text id="t-35" as="span">{"The declared maxItems bounds every view of the list: a view writes the same maxItems or a smaller one, never a larger one (LUXEL-E029). In a screen (bind={state.months}) the view may leave it out: the accessor carries the declared bound. A "}</Text>
-              <Text id="t-36" as="span">{"view bound by a path string (bind=\"cobranza.months\") always writes it: the types require it and so does the build (LUXEL-E029)."}</Text>
+              <Text id="t-36" as="span">{"The declared maxItems bounds every view of the list: a view writes the same maxItems or a smaller one, never a larger one (LUXEL-E029). In a screen (bind={state.months}) the view may leave it out: the accessor carries the declared bound. A "}</Text>
+              <Text id="t-37" as="span">{"view bound by a path string (bind=\"cobranza.months\") always writes it: the types require it and so does the build (LUXEL-E029)."}</Text>
             </Stack>
-            <Text id="t-37" as="li">{"policies.maxCollectionItems still applies to it (LUXEL-E032), and so does the bound at run time (next section), exempt or not."}</Text>
+            <Text id="t-38" as="li">{"policies.maxCollectionItems still applies to it (LUXEL-E032), and so does the bound at run time (next section), exempt or not."}</Text>
             <Stack as="li">
-              <Text id="t-38" as="span">{"Only the page size is lifted, only for that collection. luxel check lists every declared exemption next to the pageSize policy, with its bound and whether the page size needed it (report/months ≤ 12 (needed: the view shows up to 12)), and "}</Text>
-              <Text id="t-39" as="span">{"the exemption stays on the server (.luxel/): no public file carries it."}</Text>
+              <Text id="t-39" as="span">{"Only the page size is lifted, only for that collection. luxel check lists every declared exemption next to the pageSize policy, with its bound and whether the page size needed it (report/months ≤ 12 (needed: the view shows up to 12)), and "}</Text>
+              <Text id="t-40" as="span">{"the exemption stays on the server (.luxel/): no public file carries it."}</Text>
             </Stack>
           </Stack>
-          <Text id="t-40" as="p">{"A table over the page size that is not exempt is refused with the two ways out:"}</Text>
+          <Text id="t-41" as="p">{"A table over the page size that is not exempt is refused with the two ways out:"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-41" as="span">{"manifests/cobranza.json:1:1 - error LUXEL-E048 (page-size-over-limit): Table \"months\" of \"cobranza\" shows up to 12 rows per page: over the policy (pageSize 10).\n"}</Text>
-            <Text id="t-42" as="span">{"  suggestion: Write maxItems={10} or less and paginate on the server. If it is a short, fixed list that is never paginated (the 12 months of a year), exempt it where it is declared, in the contract: collection({ …, page: false, maxItems: 12 "}</Text>
-            <Text id="t-43" as="span">{"}). maxItems still bounds it (at most 50, policies.maxCollectionItems) and the server refuses a state with more."}</Text>
+            <Text id="t-42" as="span">{"manifests/cobranza.json:1:1 - error LUXEL-E048 (page-size-over-limit): Table \"months\" of \"cobranza\" shows up to 12 rows per page: over the policy (pageSize 10).\n"}</Text>
+            <Text id="t-43" as="span">{"  suggestion: Write maxItems={10} or less and paginate on the server. If it is a short, fixed list that is never paginated (the 12 months of a year), exempt it where it is declared, in the contract: collection({ …, page: false, maxItems: 12 "}</Text>
+            <Text id="t-44" as="span">{"}). maxItems still bounds it (at most 50, policies.maxCollectionItems) and the server refuses a state with more."}</Text>
           </Stack>
-          <Text id="t-44" as="p">{"Do not use the exemption for a list that grows with the data (contacts, orders, movements): those are paginated on the server."}</Text>
-          <Text id="t-45" as="h2" className="h2">{"The bound at run time"}</Text>
-          <Text id="t-46" as="p">{"maxItems is checked by the server wherever a collection's state leaves it, for every collection and every adapter (handlers written with defineLoad / defineEvent, a screen, or an adapter written by hand in bindings.views):"}</Text>
+          <Text id="t-45" as="p">{"Do not use the exemption for a list that grows with the data (contacts, orders, movements): those are paginated on the server."}</Text>
+          <Text id="t-46" as="h2" className="h2">{"The bound at run time"}</Text>
+          <Text id="t-47" as="p">{"maxItems is checked by the server wherever a collection's state leaves it, for every collection and every adapter (handlers written with defineLoad / defineEvent, a screen, or an adapter written by hand in bindings.views):"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-47" as="li">{"a load: the filled page and the state read (GET /_luxel/view/‹view>);"}</Text>
-            <Text id="t-48" as="li">{"an event's answer: a list given whole (ctx.set, a screen's ctx.update, ctx.sync), the inserts of one answer, and an insert into a list the answer does not give (counted on the server, below)."}</Text>
+            <Text id="t-48" as="li">{"a load: the filled page and the state read (GET /_luxel/view/‹view>);"}</Text>
+            <Text id="t-49" as="li">{"an event's answer: a list given whole (ctx.set, a screen's ctx.update, ctx.sync), the inserts of one answer, and an insert into a list the answer does not give (counted on the server, below)."}</Text>
           </Stack>
-          <Text id="t-49" as="p">{"The browser decides none of this: it applies what the server answers."}</Text>
+          <Text id="t-50" as="p">{"The browser decides none of this: it applies what the server answers."}</Text>
           <Stack as="p">
-            <Text id="t-50" as="span">{"A list over its bound is never shortened (which rows to drop is a decision about your data): the request is refused with a server error (HTTP 500, the generic body), and luxel-host logs one error line with the code, the collection, the "}</Text>
-            <Text id="t-51" as="span">{"count, the bound and the fix:"}</Text>
+            <Text id="t-51" as="span">{"A list over its bound is never shortened (which rows to drop is a decision about your data): the request is refused with a server error (HTTP 500, the generic body), and luxel-host logs one error line with the code, the collection, the "}</Text>
+            <Text id="t-52" as="span">{"count, the bound and the fix:"}</Text>
           </Stack>
           <Stack as="p" className="code">
-            <Text id="t-52" as="span">{"LUXEL-E029 (collection-without-limit): view report: \"report.months\": collection \"months\" has 13 items; it allows at most 12 (maxItems). Return at most 12 items and paginate on the server, or raise the bound where it is declared: maxItems on "}</Text>
-            <Text id="t-53" as="span">{"‹Collection>, or collection({ …, page: false, maxItems }) for a short, fixed list."}</Text>
+            <Text id="t-53" as="span">{"LUXEL-E029 (collection-without-limit): view report: \"report.months\": collection \"months\" has 13 items; it allows at most 12 (maxItems). Return at most 12 items and paginate on the server, or raise the bound where it is declared: maxItems on "}</Text>
+            <Text id="t-54" as="span">{"‹Collection>, or collection({ …, page: false, maxItems }) for a short, fixed list."}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-54" as="span">{"The error is a CollectionBoundError (exported by @luxel-framework/server, with viewId, zoneId, count, maxItems and, where the adapter knows it, the state path). The rule is one (stateWithinBounds for a state, stepsWithinBounds for an "}</Text>
-            <Text id="t-55" as="span">{"answer, whose steps stepsOfOps reads from its ops; all in @luxel-framework/server), applied at two layers:"}</Text>
+            <Text id="t-55" as="span">{"The error is a CollectionBoundError (exported by @luxel-framework/server, with viewId, zoneId, count, maxItems and, where the adapter knows it, the state path). The rule is one (stateWithinBounds for a state, stepsWithinBounds for an "}</Text>
+            <Text id="t-56" as="span">{"answer, whose steps stepsOfOps reads from its ops; all in @luxel-framework/server), applied at two layers:"}</Text>
           </Stack>
           <Stack as="ul" className="list">
             <Stack as="li">
-              <Text id="t-56" as="span">{"The gateway applies it to what every adapter gives: each state before it is sent or fills a page, and the ops of each event's answer. This is the layer nothing bypasses. For an event it runs after the adapter has returned, so an adapter "}</Text>
-              <Text id="t-57" as="span">{"written by hand has already committed what it wrote, as with any other invalid answer it gives. Its log line names the zone, not the state path."}</Text>
+              <Text id="t-57" as="span">{"The gateway applies it to what every adapter gives: each state before it is sent or fills a page, and the ops of each event's answer. This is the layer nothing bypasses. For an event it runs after the adapter has returned, so an adapter "}</Text>
+              <Text id="t-58" as="span">{"written by hand has already committed what it wrote, as with any other invalid answer it gives. Its log line names the zone, not the state path."}</Text>
             </Stack>
             <Stack as="li">
-              <Text id="t-58" as="span">{"For handlers written with defineEvent or a screen, the same rule also runs inside the handler's transaction, after the handler: the refusal makes the store's work fail exactly as an error thrown by the handler does, so a store that runs the "}</Text>
-              <Text id="t-59" as="span">{"work in a database transaction rolls the write back, and no answer is kept for the event id (the same id can be sent again). Only this layer knows the list a ctx.sync gives. Effects outside that transaction (a call to another service) are "}</Text>
-              <Text id="t-60" as="span">{"not undone, as with any handler error."}</Text>
+              <Text id="t-59" as="span">{"For handlers written with defineEvent or a screen, the same rule also runs inside the handler's transaction, after the handler: the refusal makes the store's work fail exactly as an error thrown by the handler does, so a store that runs the "}</Text>
+              <Text id="t-60" as="span">{"work in a database transaction rolls the write back, and no answer is kept for the event id (the same id can be sent again). Only this layer knows the list a ctx.sync gives. Effects outside that transaction (a call to another service) are "}</Text>
+              <Text id="t-61" as="span">{"not undone, as with any handler error."}</Text>
             </Stack>
           </Stack>
-          <Text id="t-61" as="h2" className="h3">{"An insert into a list the answer does not give"}</Text>
+          <Text id="t-62" as="h2" className="h3">{"An insert into a list the answer does not give"}</Text>
           <Stack as="p">
-            <Text id="t-62" as="span">{"ctx.insert adds one item to the list the page already shows. The answer alone does not say how many items the list has afterwards, so the server finds out, in one of two ways. Which one is decided by the compiled view (its manifest), not by "}</Text>
-            <Text id="t-63" as="span">{"an option of yours."}</Text>
+            <Text id="t-63" as="span">{"ctx.insert adds one item to the list the page already shows. The answer alone does not say how many items the list has afterwards, so the server finds out, in one of two ways. Which one is decided by the compiled view (its manifest), not by "}</Text>
+            <Text id="t-64" as="span">{"an option of yours."}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-64" as="span">{"Form rows the event carries. A row collection with inputs holds the person's draft: the browser keeps the rows and sends them with every event that declares the collection as its rows input (fields={['lines']} on the action). For such an "}</Text>
-            <Text id="t-65" as="span">{"event the server has the list in the request (the decoder already refuses more rows than maxItems), so the count is exact and costs nothing: the rows received, plus the answer's inserts, minus its removes, step by step. Over maxItems the "}</Text>
-            <Text id="t-66" as="span">{"answer is refused. No load is run."}</Text>
+            <Text id="t-65" as="span">{"Form rows the event carries. A row collection with inputs holds the person's draft: the browser keeps the rows and sends them with every event that declares the collection as its rows input (fields={['lines']} on the action). For such an "}</Text>
+            <Text id="t-66" as="span">{"event the server has the list in the request (the decoder already refuses more rows than maxItems), so the count is exact and costs nothing: the rows received, plus the answer's inserts, minus its removes, step by step. Over maxItems the "}</Text>
+            <Text id="t-67" as="span">{"answer is refused. No load is run."}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-67" as="span">{"Every other list (the server holds it; the load returns it). After the handler, inside the same transaction, the server runs the view's load again (the same transaction handle, ctx.tx: the load sees what the handler just wrote) and checks "}</Text>
-            <Text id="t-68" as="span">{"two things against the state it gives:"}</Text>
+            <Text id="t-68" as="span">{"Every other list (the server holds it; the load returns it). After the handler, inside the same transaction, the server runs the view's load again (the same transaction handle, ctx.tx: the load sees what the handler just wrote) and checks "}</Text>
+            <Text id="t-69" as="span">{"two things against the state it gives:"}</Text>
           </Stack>
           <Stack as="ul" className="list">
             <Stack as="li">
-              <Text id="t-69" as="span">{"the answer is the state's: every key the answer inserts is in the list the load returns, and every key it removes is not. An answer that inserts a row the handler did not store, or removes one it did not delete, is refused (the log names "}</Text>
-              <Text id="t-70" as="span">{"the collection and how many keys disagree, never a key);"}</Text>
+              <Text id="t-70" as="span">{"the answer is the state's: every key the answer inserts is in the list the load returns, and every key it removes is not. An answer that inserts a row the handler did not store, or removes one it did not delete, is refused (the log names "}</Text>
+              <Text id="t-71" as="span">{"the collection and how many keys disagree, never a key);"}</Text>
             </Stack>
-            <Text id="t-71" as="li">{"the list is within its bound."}</Text>
+            <Text id="t-72" as="li">{"the list is within its bound."}</Text>
           </Stack>
-          <Text id="t-72" as="p">{"Either refusal is like the others: the transaction does not commit (a store that runs the work in a database transaction rolls the handler's write back), no answer is kept for the event id, HTTP 500."}</Text>
-          <Text id="t-73" as="p">{"What it costs, and when:"}</Text>
+          <Text id="t-73" as="p">{"Either refusal is like the others: the transaction does not commit (a store that runs the work in a database transaction rolls the handler's write back), no answer is kept for the event id, HTTP 500."}</Text>
+          <Text id="t-74" as="p">{"What it costs, and when:"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-74" as="li">{"one more run of the view's load per such event, and only for those: an answer with no insert, an answer whose inserts follow a ctx.set / ctx.sync of the same list, and an event that carries the rows of the collection never pay it;"}</Text>
-            <Text id="t-75" as="li">{"to avoid it, give the list: ctx.sync(path, before, now, seen) or ctx.set(path, list). The server then knows the list from the answer and counts its inserts and removes on it (a sync of 12 followed by an insert is 13: refused)."}</Text>
+            <Text id="t-75" as="li">{"one more run of the view's load per such event, and only for those: an answer with no insert, an answer whose inserts follow a ctx.set / ctx.sync of the same list, and an event that carries the rows of the collection never pay it;"}</Text>
+            <Text id="t-76" as="li">{"to avoid it, give the list: ctx.sync(path, before, now, seen) or ctx.set(path, list). The server then knows the list from the answer and counts its inserts and removes on it (a sync of 12 followed by an insert is 13: refused)."}</Text>
           </Stack>
-          <Text id="t-76" as="p">{"What this does and does not guarantee:"}</Text>
+          <Text id="t-77" as="p">{"What this does and does not guarantee:"}</Text>
           <Stack as="ul" className="list">
             <Stack as="li">
-              <Text id="t-77" as="span">{"The load must read through ctx.tx, as the handler writes through it, and must return the row the handler inserted. A list shown by pages, where the new row may not be on the page the load returns, uses ctx.sync or ctx.set; so does an event "}</Text>
-              <Text id="t-78" as="span">{"that adds a form row without carrying the rows (the load of form rows does not return them: the answer is refused; declare the rows in the action)."}</Text>
+              <Text id="t-78" as="span">{"The load must read through ctx.tx, as the handler writes through it, and must return the row the handler inserted. A list shown by pages, where the new row may not be on the page the load returns, uses ctx.sync or ctx.set; so does an event "}</Text>
+              <Text id="t-79" as="span">{"that adds a form row without carrying the rows (the load of form rows does not return them: the answer is refused; declare the rows in the action)."}</Text>
             </Stack>
             <Stack as="li">
-              <Text id="t-79" as="span">{"The server does not know the list the page holds. It guarantees that ITS list after the event is within the bound, and that the keys the answer names agree with it. It does not guarantee that applying the answer to the page's list gives the "}</Text>
-              <Text id="t-80" as="span">{"server's list. Two ways it can differ:"}</Text>
+              <Text id="t-80" as="span">{"The server does not know the list the page holds. It guarantees that ITS list after the event is within the bound, and that the keys the answer names agree with it. It does not guarantee that applying the answer to the page's list gives the "}</Text>
+              <Text id="t-81" as="span">{"server's list. Two ways it can differ:"}</Text>
             </Stack>
             <Stack as="li" className="depth-1">
-              <Text id="t-81" as="span">{"the page was stale before the event (a write from another tab, another page of a paginated list). The server checks the page's version only for a write that declares a lock (a version that does not match is refused with STATE_CONFLICT), and "}</Text>
-              <Text id="t-82" as="span">{"only as far as that version covers the rows of the list; a read event and a write without a lock are answered whatever version the page had;"}</Text>
+              <Text id="t-82" as="span">{"the page was stale before the event (a write from another tab, another page of a paginated list). The server checks the page's version only for a write that declares a lock (a version that does not match is refused with STATE_CONFLICT), and "}</Text>
+              <Text id="t-83" as="span">{"only as far as that version covers the rows of the list; a read event and a write without a lock are answered whatever version the page had;"}</Text>
             </Stack>
             <Stack as="li" className="depth-1">
-              <Text id="t-83" as="span">{"the answer omits a change the handler made. Example, with no stale page and no concurrent write: the page and the server both hold 12 rows; the handler deletes m12, stores x1, and returns only ctx.insert for x1. The reloaded list has 12 "}</Text>
-              <Text id="t-84" as="span">{"rows and includes x1, the answer names no removed key to check, so the answer is accepted; the page applies the insert and shows 13 rows, because the answer never removed m12."}</Text>
+              <Text id="t-84" as="span">{"the answer omits a change the handler made. Example, with no stale page and no concurrent write: the page and the server both hold 12 rows; the handler deletes m12, stores x1, and returns only ctx.insert for x1. The reloaded list has 12 "}</Text>
+              <Text id="t-85" as="span">{"rows and includes x1, the answer names no removed key to check, so the answer is accepted; the page applies the insert and shows 13 rows, because the answer never removed m12."}</Text>
             </Stack>
           </Stack>
-          <Text id="t-85" as="p">{"The page's list is corrected when it next reads the state. A page over its bound is not refused in the browser: the browser applies what the server answers and decides nothing. See GAPS.md."}</Text>
-          <Text id="t-86" as="p">{"Answer every change you make to a list (or use ctx.sync), because the page applies only what the answer says."}</Text>
+          <Text id="t-86" as="p">{"The page's list is corrected when it next reads the state. A page over its bound is not refused in the browser: the browser applies what the server answers and decides nothing. See GAPS.md."}</Text>
+          <Text id="t-87" as="p">{"Answer every change you make to a list (or use ctx.sync), because the page applies only what the answer says."}</Text>
           <Stack as="p">
-            <Text id="t-87" as="span">{"For every adapter exported through bindings.views, an insert into a collection of unknown size triggers a load after the adapter returns, including when the adapter returns a saved answer on replay. The gateway checks the resulting "}</Text>
-            <Text id="t-88" as="span">{"collection's keys and bound. A refused answer returns HTTP 500 and the gateway logs the error. Any committed write stays in place, and later loads of an over-bound collection are refused until the data is corrected. A hand-written adapter "}</Text>
-            <Text id="t-89" as="span">{"should enforce the bound before it commits. Adapters the host builds directly from event and load definitions use the in-transaction check described above."}</Text>
+            <Text id="t-88" as="span">{"For every adapter exported through bindings.views, an insert into a collection of unknown size triggers a load after the adapter returns, including when the adapter returns a saved answer on replay. The gateway checks the resulting "}</Text>
+            <Text id="t-89" as="span">{"collection's keys and bound. A refused answer returns HTTP 500 and the gateway logs the error. Any committed write stays in place, and later loads of an over-bound collection are refused until the data is corrected. A hand-written adapter "}</Text>
+            <Text id="t-90" as="span">{"should enforce the bound before it commits. Adapters the host builds directly from event and load definitions use the in-transaction check described above."}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-90" as="span">{"The functions are exported by @luxel-framework/server for an adapter written by hand that wants to check before it writes: rowsHeld (the rows an event carried), stepsWithinBounds, answerMatchesState (which throws a CollectionAnswerError for "}</Text>
-            <Text id="t-91" as="span">{"an answer that is not the state's)."}</Text>
+            <Text id="t-91" as="span">{"The functions are exported by @luxel-framework/server for an adapter written by hand that wants to check before it writes: rowsHeld (the rows an event carried), stepsWithinBounds, answerMatchesState (which throws a CollectionAnswerError for "}</Text>
+            <Text id="t-92" as="span">{"an answer that is not the state's)."}</Text>
           </Stack>
-          <Text id="t-92" as="h2" className="h2">{"Item templates"}</Text>
-          <Text id="t-93" as="p">{"The child of a Collection is a function of the item. It runs once, at build time, with placeholders instead of values. The result is the item template; the runtime stamps it per item."}</Text>
-          <Text id="t-94" as="p">{"The template is one of:"}</Text>
+          <Text id="t-93" as="h2" className="h2">{"Item templates"}</Text>
+          <Text id="t-94" as="p">{"The child of a Collection is a function of the item. It runs once, at build time, with placeholders instead of values. The result is the item template; the runtime stamps it per item."}</Text>
+          <Text id="t-95" as="p">{"The template is one of:"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-95" as="li">{"one ‹Action>;"}</Text>
-            <Text id="t-96" as="li">{"one ‹Text>;"}</Text>
-            <Text id="t-97" as="li">{"a row: a ‹Stack> or ‹Row> with ‹Text>s, ‹Field>s, ‹Select>s, ‹Bar>s and ‹Action>s."}</Text>
+            <Text id="t-96" as="li">{"one ‹Action>;"}</Text>
+            <Text id="t-97" as="li">{"one ‹Text>;"}</Text>
+            <Text id="t-98" as="li">{"a row: a ‹Stack> or ‹Row> with ‹Text>s, ‹Field>s, ‹Select>s, ‹Bar>s and ‹Action>s."}</Text>
           </Stack>
-          <Text id="t-98" as="h2" className="h3">{"What you can do with an item field"}</Text>
+          <Text id="t-99" as="h2" className="h3">{"What you can do with an item field"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-99" as="li">{"Place it as the text of a Text or the label of an Action: ‹Text as=\"td\">{c.name}‹/Text>."}</Text>
-            <Text id="t-100" as="li">{"Pass the item key as an action's param: param={c.id}."}</Text>
-            <Text id="t-101" as="li">{"Pass a status([...]) field as a Text's state, with the classes of each state:"}</Text>
+            <Text id="t-100" as="li">{"Place it as the text of a Text or the label of an Action: ‹Text as=\"td\">{c.name}‹/Text>."}</Text>
+            <Text id="t-101" as="li">{"Pass the item key as an action's param: param={c.id}."}</Text>
+            <Text id="t-102" as="li">{"Pass a status([...]) field as a Text's state, with the classes of each state:"}</Text>
           </Stack>
-          <Text id="t-102" as="p" className="code">{"‹Text as=\"span\" state={a.state} stateClasses={{ active: 'badge badge--on', inactive: 'badge badge--off' }}>\n  {a.stateLabel}\n‹/Text>"}</Text>
+          <Text id="t-103" as="p" className="code">{"‹Text as=\"span\" state={a.state} stateClasses={{ active: 'badge badge--on', inactive: 'badge badge--off' }}>\n  {a.stateLabel}\n‹/Text>"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-103" as="li">{"Pass number fields to a Bar (see Charts)."}</Text>
+            <Text id="t-104" as="li">{"Pass number fields to a Bar (see Charts)."}</Text>
           </Stack>
-          <Text id="t-104" as="h2" className="h3">{"What you cannot do"}</Text>
+          <Text id="t-105" as="h2" className="h3">{"What you cannot do"}</Text>
           <Stack as="ul" className="list">
-            <Text id="t-105" as="li">{"Compute with it: no ` ${c.name}! , no c.name.toUpperCase(), no c.total * 2 (LUXEL-E016`). The text belongs to the server: format it there."}</Text>
-            <Text id="t-106" as="li">{"Use it as an attribute: no className={c.state} (LUXEL-E028). The only dynamic attributes are the compiler's: the state class through state/stateClasses, disabled and the item key."}</Text>
-            <Text id="t-107" as="li">{"Use a field the contract does not declare, put static text alone in the template, or pass as param anything but the key (LUXEL-E015)."}</Text>
-            <Text id="t-108" as="li">{"Give an Action an id inside an item template: ids are per view, items repeat."}</Text>
-            <Text id="t-109" as="li">{"Branch on an item field (c.active && ‹X />): the template runs once, without values. Use a status field and stateClasses, or let the server send a different label."}</Text>
+            <Text id="t-106" as="li">{"Compute with it: no ` ${c.name}! , no c.name.toUpperCase(), no c.total * 2 (LUXEL-E016`). The text belongs to the server: format it there."}</Text>
+            <Text id="t-107" as="li">{"Use it as an attribute: no className={c.state} (LUXEL-E028). The only dynamic attributes are the compiler's: the state class through state/stateClasses, disabled and the item key."}</Text>
+            <Text id="t-108" as="li">{"Use a field the contract does not declare, put static text alone in the template, or pass as param anything but the key (LUXEL-E015)."}</Text>
+            <Text id="t-109" as="li">{"Give an Action an id inside an item template: ids are per view, items repeat."}</Text>
+            <Text id="t-110" as="li">{"Branch on an item field (c.active && ‹X />): the template runs once, without values. Use a status field and stateClasses, or let the server send a different label."}</Text>
           </Stack>
-          <Text id="t-110" as="h2" className="h3">{"Unavailable actions"}</Text>
-          <Text id="t-111" as="p">{"An item may carry disabled: true (a boolean) next to its fields. The page then writes the disabled attribute on the item's actions, for example a pager's \"Previous\" on the first page. The server decides; the page only writes the attribute."}</Text>
-          <Text id="t-112" as="p" className="code">{"'transactions.pager': [\n  { id: `a${Math.max(1, page - 1)}`, label: 'Previous', disabled: page <= 1 },\n  { id: `b${Math.min(pages, page + 1)}`, label: 'Next', disabled: page >= pages },\n],"}</Text>
-          <Text id="t-113" as="p">{"The generated types of item fields do not list disabled yet; the lab's code passes these values through an untyped object."}</Text>
-          <Text id="t-114" as="h2" className="h2">{"Tables"}</Text>
-          <Text id="t-115" as="p">{"A table is a Stack as=\"table\", a header written as static Text as=\"th\", and a Collection as=\"tbody\" whose item is a Stack as=\"tr\":"}</Text>
+          <Text id="t-111" as="h2" className="h3">{"Unavailable actions"}</Text>
+          <Text id="t-112" as="p">{"An item may carry disabled: true (a boolean) next to its fields. The page then writes the disabled attribute on the item's actions, for example a pager's \"Previous\" on the first page. The server decides; the page only writes the attribute."}</Text>
+          <Text id="t-113" as="p" className="code">{"'transactions.pager': [\n  { id: `a${Math.max(1, page - 1)}`, label: 'Previous', disabled: page <= 1 },\n  { id: `b${Math.min(pages, page + 1)}`, label: 'Next', disabled: page >= pages },\n],"}</Text>
+          <Text id="t-114" as="p">{"The generated types of item fields do not list disabled yet; the lab's code passes these values through an untyped object."}</Text>
+          <Text id="t-115" as="h2" className="h2">{"Tables"}</Text>
+          <Text id="t-116" as="p">{"A table is a Stack as=\"table\", a header written as static Text as=\"th\", and a Collection as=\"tbody\" whose item is a Stack as=\"tr\":"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-116" as="span">{"‹Stack as=\"table\" className=\"table\">\n  ‹Stack as=\"thead\">\n    ‹Stack as=\"tr\">\n      ‹Text id=\"h-name\" as=\"th\">Name‹/Text>\n      ‹Text id=\"h-email\" as=\"th\">Email‹/Text>\n      ‹Text id=\"h-actions\" as=\"th\">Actions‹/Text>\n    ‹/Stack>\n"}</Text>
-            <Text id="t-117" as="span">{"  ‹/Stack>\n  ‹Collection bind=\"contacts.rows\" itemKey=\"id\" maxItems={5} as=\"tbody\" label=\"Contacts\">\n    {(c) => (\n      ‹Stack as=\"tr\">\n        ‹Text as=\"td\">{c.name}‹/Text>\n        ‹Text as=\"td\">{c.email}‹/Text>\n        ‹Stack as=\"td\">\n"}</Text>
-            <Text id="t-118" as="span">{"          ‹Action event=\"contact.remove\" param={c.id} status=\"result\" className=\"button button--ghost\">\n            Remove\n          ‹/Action>\n        ‹/Stack>\n      ‹/Stack>\n    )}\n  ‹/Collection>\n‹/Stack>"}</Text>
+            <Text id="t-117" as="span">{"‹Stack as=\"table\" className=\"table\">\n  ‹Stack as=\"thead\">\n    ‹Stack as=\"tr\">\n      ‹Text id=\"h-name\" as=\"th\">Name‹/Text>\n      ‹Text id=\"h-email\" as=\"th\">Email‹/Text>\n      ‹Text id=\"h-actions\" as=\"th\">Actions‹/Text>\n    ‹/Stack>\n"}</Text>
+            <Text id="t-118" as="span">{"  ‹/Stack>\n  ‹Collection bind=\"contacts.rows\" itemKey=\"id\" maxItems={5} as=\"tbody\" label=\"Contacts\">\n    {(c) => (\n      ‹Stack as=\"tr\">\n        ‹Text as=\"td\">{c.name}‹/Text>\n        ‹Text as=\"td\">{c.email}‹/Text>\n        ‹Stack as=\"td\">\n"}</Text>
+            <Text id="t-119" as="span">{"          ‹Action event=\"contact.remove\" param={c.id} status=\"result\" className=\"button button--ghost\">\n            Remove\n          ‹/Action>\n        ‹/Stack>\n      ‹/Stack>\n    )}\n  ‹/Collection>\n‹/Stack>"}</Text>
           </Stack>
-          <Text id="t-119" as="p">{"An empty table shows no rows. Say so in a bound text the server fills, for example a summary that reads \"No contacts yet.\" when the list is empty."}</Text>
-          <Text id="t-120" as="h2" className="h2">{"Server-side pagination"}</Text>
-          <Text id="t-121" as="p">{"The pager is a second collection. Each item is a page; its key is the page id the server will read back, and its action sends that key as param:"}</Text>
+          <Text id="t-120" as="p">{"An empty table shows no rows. Say so in a bound text the server fills, for example a summary that reads \"No contacts yet.\" when the list is empty."}</Text>
+          <Text id="t-121" as="h2" className="h2">{"Server-side pagination"}</Text>
+          <Text id="t-122" as="p">{"The pager is a second collection. Each item is a page; its key is the page id the server will read back, and its action sends that key as param:"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-122" as="span">{"‹Collection bind=\"contacts.pages\" itemKey=\"id\" maxItems={10} label=\"Pages\" className=\"pager\">\n  {(p) => (\n    ‹Action event=\"contacts.page\" param={p.id} status=\"result\" className=\"pager__page\">\n      {p.label}\n    ‹/Action>\n  )}\n"}</Text>
-            <Text id="t-123" as="span">{"‹/Collection>"}</Text>
+            <Text id="t-123" as="span">{"‹Collection bind=\"contacts.pages\" itemKey=\"id\" maxItems={10} label=\"Pages\" className=\"pager\">\n  {(p) => (\n    ‹Action event=\"contacts.page\" param={p.id} status=\"result\" className=\"pager__page\">\n      {p.label}\n    ‹/Action>\n  )}\n"}</Text>
+            <Text id="t-124" as="span">{"‹/Collection>"}</Text>
           </Stack>
         </Stack>
         <Stack as="div" className="block">
-          <Text id="t-124" as="p" className="code">{"// contract\npages: collection({ key: 'id', fields: { label: text() } }),\n// ...\nevents: {\n  // A page key (\"p2\") names no record: LOCAL.\n  'contacts.page': allow(['user'], { effect: 'read', refs: { param: LOCAL } }),\n},"}</Text>
+          <Text id="t-125" as="p" className="code">{"// contract\npages: collection({ key: 'id', fields: { label: text() } }),\n// ...\nevents: {\n  // A page key (\"p2\") names no record: LOCAL.\n  'contacts.page': allow(['user'], { effect: 'read', refs: { param: LOCAL } }),\n},"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-125" as="span">{"// handler\nexport const contactsPage = defineEvent(events.contactsPage, async (_input, ctx) => {\n  const page = Number(/^p(\\d{1,2})$/.exec(ctx.param)?.[1] ?? 0);\n  const p = contactPage(ctx as Ctx, Math.max(1, page));\n"}</Text>
-            <Text id="t-126" as="span">{"  if (page < 1 || page > p.pages) return ctx.reject('NOT_FOUND', 'Page not available.');\n  return ctx\n    .set('contacts.rows', p.rows)\n    .set('contacts.pages', p.pager)\n    .set('contacts.summary', p.summary as never)\n"}</Text>
-            <Text id="t-127" as="span">{"    .version(p.version);\n});"}</Text>
+            <Text id="t-126" as="span">{"// handler\nexport const contactsPage = defineEvent(events.contactsPage, async (_input, ctx) => {\n  const page = Number(/^p(\\d{1,2})$/.exec(ctx.param)?.[1] ?? 0);\n  const p = contactPage(ctx as Ctx, Math.max(1, page));\n"}</Text>
+            <Text id="t-127" as="span">{"  if (page < 1 || page > p.pages) return ctx.reject('NOT_FOUND', 'Page not available.');\n  return ctx\n    .set('contacts.rows', p.rows)\n    .set('contacts.pages', p.pager)\n    .set('contacts.summary', p.summary as never)\n"}</Text>
+            <Text id="t-128" as="span">{"    .version(p.version);\n});"}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-128" as="span">{"(This is the paging handler of an app with a hand-written contract; contactPage and Ctx are helpers of its server/events.ts. The create-luxel template writes the same handler in a screen file: page: s.event({ policy: allow(USER, { effect: "}</Text>
-            <Text id="t-129" as="span">{"'read' }), param: local() }, …), see Screens.)"}</Text>
+            <Text id="t-129" as="span">{"(This is the paging handler of an app with a hand-written contract; contactPage and Ctx are helpers of its server/events.ts. The create-luxel template writes the same handler in a screen file: page: s.event({ policy: allow(USER, { effect: "}</Text>
+            <Text id="t-130" as="span">{"'read' }), param: local() }, …), see Screens.)"}</Text>
           </Stack>
           <Stack as="ul" className="list">
-            <Text id="t-130" as="li">{"The page count, the summary (\"6 contacts · page 2 of 2\") and the pager items are all computed by the server. The browser never adds one to a page number."}</Text>
-            <Text id="t-131" as="li">{"ctx.param is untrusted input: parse it strictly and refuse anything else."}</Text>
-            <Text id="t-132" as="li">{"A page change is a read (effect: 'read'): nothing is stored, and no idempotency key is claimed."}</Text>
+            <Text id="t-131" as="li">{"The page count, the summary (\"6 contacts · page 2 of 2\") and the pager items are all computed by the server. The browser never adds one to a page number."}</Text>
+            <Text id="t-132" as="li">{"ctx.param is untrusted input: parse it strictly and refuse anything else."}</Text>
+            <Text id="t-133" as="li">{"A page change is a read (effect: 'read'): nothing is stored, and no idempotency key is claimed."}</Text>
+            <Stack as="li">
+              <Text id="t-134" as="span">{"While the read is pending, the list that sent it (here the pager) carries aria-busy=\"true\", and aria-busy=\"false\" once it ends, however it ends. Nothing is disabled: another page can be pressed, and that press replaces the pending read. The "}</Text>
+              <Text id="t-135" as="span">{"framework adds no indicator of its own; style the mark in your stylesheet, for example .pager[aria-busy=\"true\"] { opacity: 0.6; }. A write marks no list."}</Text>
+            </Stack>
           </Stack>
-          <Text id="t-133" as="h2" className="h2">{"Search"}</Text>
-          <Text id="t-134" as="p">{"A search is a field, an action that sends it, and a handler that reads the matching page:"}</Text>
+          <Text id="t-136" as="h2" className="h2">{"Search"}</Text>
+          <Text id="t-137" as="p">{"A search is a field, an action that sends it, and a handler that reads the matching page:"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-135" as="span">{"‹Row className=\"sheet__search\">\n  ‹Field name=\"q\" label=\"Search\" maxLength={40} autoComplete=\"off\" placeholder=\"Code, name or city\" />\n"}</Text>
-            <Text id="t-136" as="span">{"  ‹Action id=\"search\" event=\"agencies.search\" fields={['q']} status=\"result\" className=\"button button--ghost\">\n    Search\n  ‹/Action>\n‹/Row>"}</Text>
+            <Text id="t-138" as="span">{"‹Row className=\"sheet__search\">\n  ‹Field name=\"q\" label=\"Search\" maxLength={40} autoComplete=\"off\" placeholder=\"Code, name or city\" />\n"}</Text>
+            <Text id="t-139" as="span">{"  ‹Action id=\"search\" event=\"agencies.search\" fields={['q']} status=\"result\" className=\"button button--ghost\">\n    Search\n  ‹/Action>\n‹/Row>"}</Text>
           </Stack>
-          <Text id="t-137" as="p">{"To keep the search when the person changes page, the pager's actions send the field too:"}</Text>
+          <Text id="t-140" as="p">{"To keep the search when the person changes page, the pager's actions send the field too:"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-138" as="span">{"‹Collection bind=\"agencies.pages\" itemKey=\"id\" maxItems={12} label=\"Pages\" className=\"pager\">\n  {(p) => (\n    ‹Action event=\"agencies.page\" param={p.id} fields={['q']} status=\"result\" className=\"pager__page\">\n      {p.label}\n    ‹/Action>\n"}</Text>
-            <Text id="t-139" as="span">{"  )}\n‹/Collection>"}</Text>
+            <Text id="t-141" as="span">{"‹Collection bind=\"agencies.pages\" itemKey=\"id\" maxItems={12} label=\"Pages\" className=\"pager\">\n  {(p) => (\n    ‹Action event=\"agencies.page\" param={p.id} fields={['q']} status=\"result\" className=\"pager__page\">\n      {p.label}\n    ‹/Action>\n"}</Text>
+            <Text id="t-142" as="span">{"  )}\n‹/Collection>"}</Text>
           </Stack>
-          <Text id="t-140" as="p">{"The handler of agencies.page receives { q } and ctx.param. Filtering, counting and sorting run on the server (in the lab, in one PostgreSQL statement per answer)."}</Text>
-          <Text id="t-141" as="h2" className="h2">{"Row actions and object authorization"}</Text>
-          <Text id="t-142" as="p">{"A row action sends the item key as param. Any id an event carries must name its resource kind in refs (LUXEL-E045), and the app must give a scope function for that kind:"}</Text>
-          <Text id="t-143" as="p" className="code">{"// contract\n'contact.remove': allow(['user'], { refs: { param: 'contact' } }),"}</Text>
-          <Text id="t-144" as="p" className="code">{"// server/bindings.mjs\nexport const scopes = {\n  // The ids among `ids` that belong to this session's user.\n  contact: async (_tx, session, ids) => contactOps.owned(session.userId, ids),\n};"}</Text>
+          <Text id="t-143" as="p">{"The handler of agencies.page receives { q } and ctx.param. Filtering, counting and sorting run on the server (in the lab, in one PostgreSQL statement per answer)."}</Text>
+          <Text id="t-144" as="h2" className="h2">{"Row actions and object authorization"}</Text>
+          <Text id="t-145" as="p">{"A row action sends the item key as param. Any id an event carries must name its resource kind in refs (LUXEL-E045), and the app must give a scope function for that kind:"}</Text>
+          <Text id="t-146" as="p" className="code">{"// contract\n'contact.remove': allow(['user'], { refs: { param: 'contact' } }),"}</Text>
+          <Text id="t-147" as="p" className="code">{"// server/bindings.mjs\nexport const scopes = {\n  // The ids among `ids` that belong to this session's user.\n  contact: async (_tx, session, ids) => contactOps.owned(session.userId, ids),\n};"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-145" as="span">{"// handler: ctx.param is one of this user's contacts; the scope function checked it first.\nexport const contactRemove = defineEvent(events.contactRemove, async (_input, ctx) => {\n  contactOps.remove(ctx.session.userId as string, ctx.param);\n"}</Text>
-            <Text id="t-146" as="span">{"  // ...read the page again into `p`\n  return ctx.set('contacts.rows', p.rows).success('removed').version(p.version);\n});"}</Text>
+            <Text id="t-148" as="span">{"// handler: ctx.param is one of this user's contacts; the scope function checked it first.\nexport const contactRemove = defineEvent(events.contactRemove, async (_input, ctx) => {\n  contactOps.remove(ctx.session.userId as string, ctx.param);\n"}</Text>
+            <Text id="t-149" as="span">{"  // ...read the page again into `p`\n  return ctx.set('contacts.rows', p.rows).success('removed').version(p.version);\n});"}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-147" as="span">{"Before the handler runs, the framework calls the scope function with every id the event carries, inside the event's transaction. An id not returned refuses the event with the generic VALIDATION answer: an id of another user is answered "}</Text>
-            <Text id="t-148" as="span">{"exactly like an id that does not exist. The page learns nothing about other scopes. A host whose contract names a kind without a scope function does not start."}</Text>
+            <Text id="t-150" as="span">{"Before the handler runs, the framework calls the scope function with every id the event carries, inside the event's transaction. An id not returned refuses the event with the generic VALIDATION answer: an id of another user is answered "}</Text>
+            <Text id="t-151" as="span">{"exactly like an id that does not exist. The page learns nothing about other scopes. A host whose contract names a kind without a scope function does not start."}</Text>
           </Stack>
-          <Text id="t-149" as="p">{"See Server for the details."}</Text>
+          <Text id="t-152" as="p">{"See Server for the details."}</Text>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="guide-collections-2" className="nav-link">{"Next: Collections (part 2)"}</Link>
