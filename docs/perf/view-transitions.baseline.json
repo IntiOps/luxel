@@ -95,12 +95,12 @@
   },
   "runtime": {
     "core": {
-      "raw": 23452,
-      "sha256": "b970e99efe468006c63f3a94af4853d1dc4df618b1a8ae32a7329b4f612a665b"
+      "raw": 23421,
+      "sha256": "55f2bf77b32bde6715063c52241fea048b579d35db33c3773e303bcb996ae928"
     },
     "collection": {
-      "raw": 1617,
-      "sha256": "81c520ecf300e7a58c1856ae1b43c7f812c3fbe5e78176c81a123bfcaf61ba1b"
+      "raw": 1665,
+      "sha256": "5484af0bb18e519343e0e94cddd9e15407aa10da2f41bb9871127dce2027d03f"
     },
     "forms": {
       "raw": 206,
@@ -111,12 +111,12 @@
       "sha256": "569225a84e86be3961304220352ec68dbb25eaa234cfc54acac91439672f922c"
     },
     "canvas": {
-      "raw": 19140,
-      "sha256": "a34e341aa89b2882dc7fed3b9e4db9067b84fec85cf50f4c3412bbf791f1f032"
+      "raw": 19144,
+      "sha256": "e611511c77be5c9ecc5867267fc79f4b2d422f9758110397735874d539c27dff"
     },
     "bridge": {
-      "raw": 3356,
-      "sha256": "e89faa4351727517c196eda3b843fd21ab0051afaa084aee3c22ce735d37e9ef"
+      "raw": 3499,
+      "sha256": "2e39880015d7b2537ae6754d761d4e34e9f602cb53d87bc7c9f8a434f55aa996"
     },
     "dynamic": {
       "raw": 1789,

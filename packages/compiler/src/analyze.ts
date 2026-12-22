@@ -1154,7 +1154,9 @@ export function analyzeView(
     const itemCls = compiled.plain ? classOf(item, 'className') : undefined;
     return {
       dom: { zone: zoneId, ...(cls ? { class: cls } : {}), ...(itemCls ? { itemClass: itemCls } : {}) },
-      html: `<${tag}${attrs([['class', cls], ['data-zone', zoneId], ['data-s', String(index)]])}></${tag}>`,
+      // The label is the list's accessible name (0.2.3; it was in the manifest only). A list, a table
+      // body and a group take a name; a plain <div> does not, so a labelled one is a group.
+      html: `<${tag}${attrs([['class', cls], ['role', label && tag === 'div' ? 'group' : undefined], ['aria-label', label || undefined], ['data-zone', zoneId], ['data-s', String(index)]])}></${tag}>`,
     };
   };
 

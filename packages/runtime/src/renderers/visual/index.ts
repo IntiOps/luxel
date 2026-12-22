@@ -432,7 +432,7 @@ class VisualRenderer implements Renderer {
       } else if (zone.decl.kind === 'collection' && zone.decl.collection?.itemKind === 'action' && slot.grid) {
         const grid = slot.grid;
         (zone.state.items ?? []).forEach((item, i) => {
-          out.push({ id: `${zoneId}#${item.key}`, zoneId, key: item.key, box: gridCell(slot.box, grid, i), label: typeof item.text === 'string' ? item.text : '', disabled: zone.busy || item.disabled === true, busy: false, slot });
+          out.push({ id: `${zoneId}#${item.key}`, zoneId, key: item.key, box: gridCell(slot.box, grid, i), label: typeof item.text === 'string' ? item.text : '', disabled: zone.disabled || item.disabled === true, busy: false, slot });
         });
       }
     }

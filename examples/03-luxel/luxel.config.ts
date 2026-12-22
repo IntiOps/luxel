@@ -29,7 +29,8 @@ export default defineConfig({
     'device-panel': { loginView: 'login', styles: ['../shared/device-panel/devices.css', 'src/styles/device-panel.css'] },
     // Sprint 7 views (inspired by the pilot application).
     guide: { loginView: 'login', styles: ['../shared/pilot/pilot.css'], variants: ['dom'] },
-    agencies: { loginView: 'login', styles: ['../shared/pilot/pilot.css'], variants: ['dom'] },
+    // 0.2.3: agencies adds a size container query of its own (src/styles/agencies.css).
+    agencies: { loginView: 'login', styles: ['../shared/pilot/pilot.css', 'src/styles/agencies.css'], variants: ['dom'] },
     cobranza: { loginView: 'login', styles: ['../shared/pilot/pilot.css'], variants: ['dom'] },
     // Sprint 8: Scenario B (polls every 5 s, like every baseline) and Scenario C.
     dashboard: { loginView: 'login', styles: ['../shared/ledger/ledger.css'], variants: ['dom'], pollMs: 5000 },

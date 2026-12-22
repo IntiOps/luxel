@@ -78,6 +78,11 @@ export function paint(list: HTMLElement, items: Map<string, HTMLElement>, zone: 
     }
   }
   // Items follow the template, in the server's order.
+  // Busy is not disabled (ADR-071 decision 11). The list whose read is pending says so, and its
+  // items stay usable: another page or tab can be pressed. A write makes the zone wait (busy and
+  // disabled); that is not this mark, and it changes nothing in the list (the context drops the
+  // presses), so a list painted while a write is pending looks the same when the write ends.
+  list.setAttribute('aria-busy', String(zone.busy && !zone.disabled));
   let previous: Element | null = template;
   for (const item of wanted) {
     let node = items.get(item.key);
@@ -89,7 +94,7 @@ export function paint(list: HTMLElement, items: Map<string, HTMLElement>, zone: 
     const expected: ChildNode | null = previous ? previous.nextSibling : list.firstChild;
     if (node !== expected) list.insertBefore(node, expected);
     write(node, item, zone);
-    for (const button of [node, ...node.querySelectorAll('button')]) if (button instanceof HTMLButtonElement) button.disabled = zone.busy || item.disabled === true;
+    for (const button of [node, ...node.querySelectorAll('button')]) if (button instanceof HTMLButtonElement) button.disabled = item.disabled === true;
     previous = node;
   }
 }

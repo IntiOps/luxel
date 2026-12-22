@@ -251,9 +251,27 @@ export default function GuideServer() {
           <Text id="t-124" as="span">{"Roles come from the session: the roles given to ctx.signIn, or those your session store returns. Handlers receive an opaque session.id in every identity mode. It stays stable for the lifetime of that session. A new session, including one "}</Text>
           <Text id="t-125" as="span">{"created by sign-in, gets a different ID. Hand-written view adapters under bindings.views and session bindings and hooks receive the raw session ID. Treat that ID as a secret. Never store it in application data or render it."}</Text>
         </Stack>
-        <Text id="t-126" as="h2" className="h3">{"authorize: an extra check"}</Text>
-        <Text id="t-127" as="p" className="code">{"defineEvent(events.agencyToggle, handler, {\n  authorize: ({ session, param }) => session.roles?.includes('operator') === true,\n});"}</Text>
-        <Text id="t-128" as="p">{"authorize runs after the policy and the input checks. It can only refuse more (answering FORBIDDEN), never allow more."}</Text>
+        <Text id="t-126" as="h2" className="h3">{"Reads must be idempotent"}</Text>
+        <Stack as="p">
+          <Text id="t-127" as="span">{"A read can be replaced before its answer is shown: when a person sends another read, the page aborts the pending one and discards whatever it still brings (Forms). The server may still run the replaced read to the end. So a read handler "}</Text>
+          <Text id="t-128" as="span">{"must give the same result however many times it runs, and must not move anything the next read depends on. Send the absolute target in the event's parameter or fields; never step or toggle relative to stored state in a read handler."}</Text>
+        </Stack>
+        <Stack as="p" className="code">
+          <Text id="t-129" as="span">{"// Before: the handler steps from a page it keeps on the server. A replaced \"next\" still moves it, the page\n// still shows the old one, and the following press skips a page. The same happens with a sort that toggles.\n"}</Text>
+          <Text id="t-130" as="span">{"export const listNext = defineEvent(events.listNext, async (_input, ctx) => {\n  const page = (await listOps.storedPage(ctx.tx as Db, ctx.session.userId as string)) + 1;\n"}</Text>
+          <Text id="t-131" as="span">{"  await listOps.storePage(ctx.tx as Db, ctx.session.userId as string, page);\n  return ctx.set('list.rows', await listOps.rows(ctx.tx as Db, page));\n});\n\n"}</Text>
+          <Text id="t-132" as="span">{"// After: each pager item carries the page it leads to (its key), and the handler shows exactly that page.\n// Run twice, or run and discarded, it changes nothing.\nexport const listPage = defineEvent(events.listPage, async (_input, ctx) => {\n"}</Text>
+          <Text id="t-133" as="span">{"  const page = Number(/^p(\\d{1,3})$/.exec(ctx.param)?.[1] ?? 0);\n  if (page < 1) return ctx.reject('NOT_FOUND', 'Page not available.');\n"}</Text>
+          <Text id="t-134" as="span">{"  return ctx.set('list.rows', await listOps.rows(ctx.tx as Db, page)).set('list.pages', await listOps.pager(ctx.tx as Db, page));\n});"}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-135" as="span">{"(listOps and Db are the app's own.) \"Previous\" and \"Next\" are items whose keys are the pages they lead to, computed by the server with each answer (Collections); a sort is a key or a field that names the order wanted (name-asc), not \"the "}</Text>
+          <Text id="t-136" as="span">{"other one\". If a press must change what is stored, it is a write: declare it without effect: 'read', and it is never replaced."}</Text>
+        </Stack>
+        <Text id="t-137" as="p">{"luxel check does not detect this. A candidate rule, not implemented: warn on a read event that is not a poll and carries neither a parameter nor a field, since such a read cannot name an absolute target."}</Text>
+        <Text id="t-138" as="h2" className="h3">{"authorize: an extra check"}</Text>
+        <Text id="t-139" as="p" className="code">{"defineEvent(events.agencyToggle, handler, {\n  authorize: ({ session, param }) => session.roles?.includes('operator') === true,\n});"}</Text>
+        <Text id="t-140" as="p">{"authorize runs after the policy and the input checks. It can only refuse more (answering FORBIDDEN), never allow more."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="guide-server-2" className="nav-link">{"Next: Server (part 2)"}</Link>
         </Stack>

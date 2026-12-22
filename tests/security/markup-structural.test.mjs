@@ -510,6 +510,40 @@ test('the allowlists: exactly what the compiler writes', () => {
   assert.equal(checkMarkup('<p role="alert">x</p>', { filled: true }), null);
 });
 
+// 0.2.3 (added, nothing above is changed): a <Collection label> is written as the list's accessible
+// name. The allowlist grew by exactly that: `aria-label` (text) on the four list elements, and
+// `role="group"`, the one role and on <div> only, for a labelled list that is a <div>.
+test('0.2.3, the accessible name of a list: aria-label on the list elements, role="group" on <div> only, no other role', () => {
+  const all = [...Object.entries(HTML_ELEMENTS), ...Object.entries(SVG_ELEMENTS)];
+  assert.deepEqual(
+    all.filter(([, e]) => Object.hasOwn(e.attrs, 'role')).map(([n, e]) => [n, e.attrs.role]),
+    [['div', ['group']], ['svg', ['img']]],
+  );
+  assert.deepEqual(
+    all.filter(([, e]) => Object.hasOwn(e.attrs, 'aria-label')).map(([n, e]) => [n, e.attrs['aria-label']]).sort(),
+    [['div', 'text'], ['input', 'text'], ['ol', 'text'], ['select', 'text'], ['svg', 'text'], ['tbody', 'text'], ['ul', 'text']],
+  );
+  // What the compiler writes is accepted.
+  assert.equal(checkMarkup('<div class="pager" role="group" aria-label="Pages" data-zone="pages" data-s="0"></div>'), null);
+  assert.equal(checkMarkup('<ul aria-label="Items" data-zone="items" data-s="0"></ul>'), null);
+  assert.equal(checkMarkup('<ol aria-label="Steps" data-zone="steps" data-s="0"></ol>'), null);
+  assert.equal(checkMarkup('<table><tbody aria-label="Agencies" data-zone="rows" data-s="0"></tbody></table>'), null);
+  assert.equal(checkMarkup('<div role="group" aria-label="Tom &amp; &quot;Jerry&quot; &gt; 1"></div>'), null);
+  // Any other role, and a role anywhere else, is refused.
+  for (const role of ['alert', 'button', 'link', 'dialog', 'application', 'presentation', 'none', 'group alert', 'GROUP', ' group', '']) {
+    assert.match(checkMarkup(`<div role="${role}"></div>`) ?? '', /role/, `div role="${role}"`);
+  }
+  for (const markup of ['<ul role="group"></ul>', '<ol role="group"></ol>', '<table><tbody role="group"></tbody></table>', '<section role="group"></section>', '<span role="group">x</span>', '<button type="button" role="group">x</button>']) {
+    assert.match(checkMarkup(markup) ?? '', /"role" is not allowed/, markup);
+  }
+  // A name is still refused where no list is.
+  for (const markup of ['<section aria-label="x"></section>', '<p aria-label="x">y</p>', '<span aria-label="x">y</span>', '<button type="button" aria-label="x">y</button>', '<table aria-label="x"></table>']) {
+    assert.match(checkMarkup(markup) ?? '', /"aria-label" is not allowed/, markup);
+  }
+  // The name is attribute text: an ambiguous character reference in it is refused as in any other.
+  assert.match(checkMarkup('<div role="group" aria-label="&ampacute;x"></div>') ?? '', /ambiguous character reference/);
+});
+
 test('the dependency boundary: the parser is never a dependency of the protocol or the runtime', () => {
   const pkg = (name) => JSON.parse(readFileSync(join(ROOT, 'packages', name, 'package.json'), 'utf8'));
   assert.deepEqual(pkg('protocol').dependencies ?? {}, {});

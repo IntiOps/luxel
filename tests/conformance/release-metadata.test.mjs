@@ -11,7 +11,9 @@ const read = (path) => readFileSync(join(root, path), 'utf8');
 const readJson = (path) => JSON.parse(read(path));
 const packages = readdirSync(join(root, 'packages')).map((dir) => `packages/${dir}`);
 const manifests = new Map(packages.map((path) => [path, readJson(`${path}/package.json`)]));
-const version = '0.2.2';
+const version = '0.2.3';
+// The patch release before this one: its notes and changelog section stay checked.
+const previous = '0.2.2';
 // The first stable release of the line: its notes, upgrade guide and changelog section stay checked.
 const stable = '0.2.0';
 
@@ -82,10 +84,14 @@ test('guide files pass the secret-exposure pattern', () => {
 
 test('the changelog dates 0.2.0 as the beta.2 code with security fixes and keeps the beta.2 entries', () => {
   const changelog = read('CHANGELOG.md');
-  // Nothing sits between the Unreleased heading and the 0.2.2 section, and that section is the only
-  // one before 0.2.0. Version 0.2.1 was never published: it has no section.
-  assert.ok(changelog.includes(`## [Unreleased]\n\n## [${version}] - 2026-12-21\n`), 'the 0.2.2 section follows the Unreleased heading');
-  const patch = changelog.split(`## [${version}] - 2026-12-21\n`)[1]?.split(`## [${stable}] - 2026-12-07\n`)[0] ?? '';
+  // Nothing sits between the Unreleased heading and the 0.2.3 section; the 0.2.3 and 0.2.2 sections are
+  // the only ones before 0.2.0. Version 0.2.1 was never published: it has no section.
+  assert.ok(changelog.includes(`## [Unreleased]\n\n## [${version}] - 2026-12-21\n`), 'the 0.2.3 section follows the Unreleased heading');
+  const current = changelog.split(`## [${version}] - 2026-12-21\n`)[1]?.split(`## [${previous}] - 2026-12-21\n`)[0] ?? '';
+  assert.ok(current.includes('ADR-071') && !current.includes('\n## '), 'the 0.2.3 section names ADR-071 and is the only one before 0.2.2');
+  assert.ok(current.includes('\n### Behaviour to review in an existing app\n'), 'the 0.2.3 section says what to review in an existing app');
+  assert.doesNotMatch(changelog, /\(unreleased\)/);
+  const patch = changelog.split(`## [${previous}] - 2026-12-21\n`)[1]?.split(`## [${stable}] - 2026-12-07\n`)[0] ?? '';
   assert.ok(patch.includes('ADR-071') && !patch.includes('\n## '), 'the 0.2.2 section names ADR-071 and is the only one before 0.2.0');
   assert.match(patch.replace(/\s+/g, ' '), /Version `0\.2\.1` was never published/);
   assert.doesNotMatch(changelog, /^## \[?0\.2\.1/m);
@@ -115,17 +121,28 @@ test('0.2.0 release notes and upgrade guide are discoverable and document the di
   assert.ok(upgrade.includes(`to \`${stable}\``));
 
   // 0.2.2, a patch release: its notes are listed, give the dist-tags and the install command.
-  assert.ok(index.includes(`(../release/notes-${version}.md)`));
-  const patchNotes = read(`docs/release/notes-${version}.md`);
-  assert.ok(patchNotes.includes(`| \`latest\` | \`${stable}\` | \`${version}\` |`));
-  assert.ok(patchNotes.includes(`\`npm create luxel@${version}\``));
+  assert.ok(index.includes(`(../release/notes-${previous}.md)`));
+  const patchNotes = read(`docs/release/notes-${previous}.md`);
+  assert.ok(patchNotes.includes(`| \`latest\` | \`${stable}\` | \`${previous}\` |`));
+  assert.ok(patchNotes.includes(`\`npm create luxel@${previous}\``));
   assert.ok(patchNotes.includes('(notes-0.2.0.md#known-limitations)'));
+
+  // 0.2.3, the current patch release: the same, and its upgrading notes say that reads must be idempotent
+  // since 0.2.2 and repeat the changelog's "Behaviour to review in an existing app".
+  assert.ok(index.includes(`(../release/notes-${version}.md)`));
+  const currentNotes = read(`docs/release/notes-${version}.md`);
+  assert.ok(currentNotes.includes(`| \`latest\` | \`${previous}\` | \`${version}\` |`));
+  assert.ok(currentNotes.includes(`\`npm create luxel@${version}\``));
+  assert.ok(currentNotes.includes('(notes-0.2.0.md#known-limitations)'));
+  assert.ok(currentNotes.includes('\n### Reads must be idempotent (since 0.2.2)\n'));
+  assert.ok(currentNotes.includes('a superseded read may still commit on the server'));
+  assert.ok(currentNotes.includes('\n### Behaviour to review in an existing app\n'));
   assert.ok(upgrade.includes('(upgrading-0.2.0-beta.1.md)'));
 
   for (const path of ['README.md', 'docs/guide/getting-started.md', 'docs/guide/getting-started.es.md', 'packages/create-luxel/README.md']) {
     const install = read(path);
     assert.ok(install.includes(version), path);
-    assert.match(install, /npm create luxel@(?:0\.2\.2|latest)(?![\w.-])/, path);
+    assert.match(install, /npm create luxel@(?:0\.2\.3|latest)(?![\w.-])/, path);
   }
 });
 

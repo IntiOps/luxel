@@ -14,9 +14,11 @@ architecture keeps its research name, SAVPA, and its protocol is VSA.
 
 ## The release 0.2.0: what it says about itself
 
-The current release is `0.2.2` (2026-12-21), a patch release of the 0.2.0 line: the code of `0.2.0` with
-superseding reads (ADR-071; [release notes](release/notes-0.2.2.md)). Version `0.2.1` was never published. What this
-section says about `0.2.0` holds for `0.2.2`. `0.2.0` (2026-12-07) is the first stable release of the 0.2.0 line. It adds security fixes
+The current release is `0.2.3` (2026-12-21), a patch release of the 0.2.0 line: the code of `0.2.0` with
+superseding reads (ADR-071, shipped in `0.2.2`; [release notes](release/notes-0.2.2.md)) and, new in `0.2.3`, a busy
+mark for the collection that sent a read, `<Collection label>` as the accessible name of its list, and tests and a
+guide for container size queries ([release notes](release/notes-0.2.3.md)). Version `0.2.1` was never published. What this
+section says about `0.2.0` holds for `0.2.3`. `0.2.0` (2026-12-07) is the first stable release of the 0.2.0 line. It adds security fixes
 found by an internal red-team exercise to the code of `0.2.0-beta.2`; see Security fixes in the
 [CHANGELOG](../CHANGELOG.md). The internal red team is not an external review. Each timing figure below says the
 code it was measured on. The authoring API (ADR-061) is still a
@@ -70,6 +72,13 @@ supersedes the read in flight). This is over the budget of 8 144 B that the crit
 the core budget to 8 264 B for this change (2026-12-21, ADR-071 decision 10) and accepted that the core is now above
 8 KiB (8 192 B), the limit H-RUNTIME-MODULES states. The other eight module files are
 byte-identical to 0.2.0. No timing figure was re-measured with this file.
+
+The 0.2.3 core is `luxel-core.55f2bf77b32b.js`, 23 421 B raw and 8 259 B Brotli:
+−31 B raw, −4 B Brotli against the file above, same method. The cause is ADR-071 decision 11 (the collection that
+sent a read is busy and is not disabled). The core budget is unchanged (8 264 B). Three other modules changed with
+it: collection, 1 665 B raw and 747 B Brotli (it was 726 B; budget 2 048 B); the experimental Canvas module,
+19 144 B raw and 6 639 B Brotli (it was 6 641 B); the semantic bridge, 3 499 B raw and 1 428 B Brotli (it was
+1 391 B). The other five module files are byte-identical. No timing figure was re-measured with these files.
 
 Claim 20 records the core sizes. A row marked
 "Rule 7" in its conditions was measured with the previous core file:

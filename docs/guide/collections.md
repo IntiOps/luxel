@@ -36,7 +36,7 @@ return ctx.snapshot(version, {
 | `maxItems` | Required, 1 to 512: the most items the state may carry (`LUXEL-E029`). In a screen, for a list declared with `page: false` (below), it may be left out: the accessor carries the declared bound. With a path string (`bind="view.list"`) it is always written |
 | `as` | `div` (default), `tbody`, `ul`, `ol` |
 | `id` | Zone id (default: the last segment of `bind`) |
-| `label` | Accessible name of the list |
+| `label` | Accessible name of the list: the compiler writes it as the list element's `aria-label`. A list that is a `div` (the default) also gets `role="group"`, because a plain `div` takes no name; `tbody`, `ul` and `ol` keep their own role. Without a label, the list has neither |
 | `className` | Class of the list element |
 | `changeEvent`, `changeStatus` | For rows with inputs (below) |
 
@@ -333,6 +333,10 @@ its `server/events.ts`. The `create-luxel` template writes the same handler in a
   the server. The browser never adds one to a page number.
 - `ctx.param` is untrusted input: parse it strictly and refuse anything else.
 - A page change is a read (`effect: 'read'`): nothing is stored, and no idempotency key is claimed.
+- While the read is pending, the list that sent it (here the pager) carries `aria-busy="true"`, and
+  `aria-busy="false"` once it ends, however it ends. Nothing is disabled: another page can be pressed, and
+  that press replaces the pending read. The framework adds no indicator of its own; style the mark in
+  your stylesheet, for example `.pager[aria-busy="true"] { opacity: 0.6; }`. A write marks no list.
 
 ## Search
 

@@ -81,7 +81,8 @@ export interface EffectiveZone {
   value: string;
   /**
    * An event is in flight. A write: every action, input and collection is busy and disabled. A read
-   * (ADR-071): only the action that sent it is busy, and nothing is disabled.
+   * (ADR-071): only the zone that sent it is busy (an action, or a collection: decision 11), and
+   * nothing is disabled. So `busy && !disabled` on a collection means "its own read is pending".
    */
   busy: boolean;
   disabled: boolean;

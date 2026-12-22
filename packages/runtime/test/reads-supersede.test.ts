@@ -6,7 +6,9 @@ import { test } from 'node:test';
 import { type DynamicState, type ErrorResponse, type EventResponse, type StaticManifest, type ZoneState, validateStaticManifest } from '@luxel-framework/protocol';
 import { Context } from '../src/core/context.js';
 import { type OutgoingEvent, type Renderer, type RendererModule, type Transport, TransportError } from '../src/core/types.js';
+import { paint } from '../src/modules/collection.js';
 import { domRenderer } from '../src/renderers/dom.js';
+import { createSemanticBridge } from '../src/renderers/visual/bridge.js';
 
 const TOKEN = 'v1.k1.eyJ2IjoidCJ9.c2lnbmF0dXJlLXBsYWNlaG9sZGVy';
 const VIEW = 'catalogue';
@@ -280,7 +282,7 @@ test('ADR-071 the same read again: dropped while it is in flight; changed inputs
   assert.equal(context.zone('list').state.text, 'page 2');
 });
 
-test('ADR-071 busy scoping: a read marks only the action that sent it and disables nothing', async () => {
+test('ADR-071 busy scoping: a read marks only the zone that sent it and disables nothing', async () => {
   const { context, call, updates } = await page();
   const before = Object.fromEntries(zoneIds.map((zoneId) => [zoneId, context.zone(zoneId)]));
   const a = context.submit('first');
@@ -298,10 +300,11 @@ test('ADR-071 busy scoping: a read marks only the action that sent it and disabl
   context.input('query', 'typed during the read');
   assert.equal(context.zone('query').value, 'typed during the read');
   // Superseded by a read of a collection: no action is busy, and the collection's items stay enabled.
+  // Decision 11 (0.2.3): the collection that sent the read is busy, as an action is.
   const b = context.submit('pages', 'p2');
   await settle();
   for (const zoneId of zoneIds) {
-    assert.equal(context.zone(zoneId).busy, false, `${zoneId}: busy`);
+    assert.equal(context.zone(zoneId).busy, zoneId === 'pages', `${zoneId}: busy`);
     assert.equal(context.zone(zoneId).disabled, false, `${zoneId}: disabled`);
   }
   assert.equal(context.zone('first').label, 'First');
@@ -515,4 +518,317 @@ test('ADR-071 DOM renderer: a click passes the poll mark of the button on, and n
   click({ zone: 'refresh', luxelPoll: '5000' });
   click({ zone: 'first' });
   assert.deepEqual(pressed, [['refresh', undefined, undefined, '5000'], ['first', undefined, undefined, undefined]]);
+});
+
+/* ── ADR-071 decision 11 (0.2.3): the collection that sent a read is busy, never disabled ── */
+
+/** The collection's busy and disabled, and whether the renderer's last call painted it. */
+const pagesNow = (context: Context, updates: string[][]) => ({
+  busy: context.zone('pages').busy,
+  disabled: context.zone('pages').disabled,
+  painted: (updates.at(-1) ?? []).includes('pages'),
+});
+const refusal = (recovery: ErrorResponse['recovery']): ErrorResponse => ({ vsa: '0.9.0', type: 'ErrorResponse', viewId: VIEW, code: 'RATE_LIMITED', message: 'Too many requests.', recovery });
+
+test('decision 11: a read sent by a collection marks it busy, disables nothing, and the renderer is told to paint it', async () => {
+  const { context, call, updates } = await page();
+  assert.deepEqual(pagesNow(context, updates), { busy: false, disabled: false, painted: false });
+  const read = context.submit('pages', 'p2');
+  await settle();
+  assert.deepEqual(pagesNow(context, updates), { busy: true, disabled: false, painted: true });
+  for (const zoneId of zoneIds) {
+    assert.equal(context.zone(zoneId).busy, zoneId === 'pages', `${zoneId}: busy`);
+    assert.equal(context.zone(zoneId).disabled, false, `${zoneId}: disabled`);
+  }
+  // Cleared by the answer, whether or not the answer names the collection.
+  call(0).answer(shows('page 2', 2));
+  await read;
+  assert.deepEqual(pagesNow(context, updates), { busy: false, disabled: false, painted: true });
+});
+
+test('decision 11: the mark is cleared by a refusal, with or without a refresh', async () => {
+  for (const recovery of ['none', 'refresh'] as const) {
+    const { context, call, updates, settled } = await page();
+    const read = context.submit('pages', 'p2');
+    await settle();
+    const before = updates.length;
+    call(0).answer(refusal(recovery));
+    await read;
+    assert.equal(context.zone('pages').busy, false, recovery);
+    assert.equal(context.zone('pages').disabled, false, recovery);
+    assert.ok(updates.slice(before).some((ids) => ids.includes('pages')), `${recovery}: the collection is painted when the refusal arrives`);
+    assert.deepEqual(settled.map((s) => s.outcome), ['RATE_LIMITED']);
+  }
+});
+
+test('decision 11: the mark is cleared by a network error and by an answer that cannot be decoded', async () => {
+  for (const [error, outcome] of [[new TransportError('network', 'offline'), 'network-error'], [new Error('not an answer'), 'protocol-error']] as const) {
+    const { context, call, updates, settled } = await page();
+    const read = context.submit('pages', 'p2');
+    await settle();
+    call(0).fail(error);
+    await read;
+    assert.deepEqual(pagesNow(context, updates), { busy: false, disabled: false, painted: true }, outcome);
+    assert.deepEqual(settled.map((s) => s.outcome), [outcome]);
+  }
+});
+
+test('decision 11: the mark is cleared by an answer the view cannot apply, before the state it asks for arrives', async () => {
+  const { context, call, updates, settled, gets, holdState } = await page();
+  const read = context.submit('pages', 'p2');
+  await settle();
+  const before = updates.length;
+  holdState();
+  // A delta that names a zone the view does not have: not applied, the view asks for its state.
+  call(0).answer(shows('page 2', 2, { unknown: { text: 'x' } }));
+  await settle();
+  assert.equal(gets.length, 1, 'the state is asked again');
+  assert.equal(context.zone('pages').busy, false);
+  assert.ok(updates.slice(before).some((ids) => ids.includes('pages')), 'painted when the answer arrives, not only with the state');
+  (gets[0] as { answer(state: DynamicState): void }).answer(structuredClone(initial));
+  await read;
+  assert.deepEqual(settled.map((s) => s.outcome), ['resync']);
+  assert.equal(context.zone('pages').busy, false);
+});
+
+test('decision 11: superseded by a read of another zone, the collection is no longer busy; by its own next item, it stays busy', async () => {
+  const { context, call, updates } = await page();
+  const a = context.submit('pages', 'p2');
+  await settle();
+  // Another item of the same collection: a second press supersedes, and the collection is still busy.
+  const b = context.submit('pages', 'p1');
+  await settle();
+  assert.equal(call(0).signal.aborted, true);
+  assert.deepEqual(pagesNow(context, updates), { busy: true, disabled: false, painted: true });
+  // A read of an action: the collection's mark goes, the action's comes.
+  const c = context.submit('first');
+  await settle();
+  assert.equal(call(1).signal.aborted, true);
+  assert.deepEqual(pagesNow(context, updates), { busy: false, disabled: false, painted: true });
+  assert.equal(context.zone('first').busy, true);
+  // What the superseded requests still bring changes nothing.
+  call(0).fail(aborted());
+  call(1).answer(shows('page 1', 2));
+  await Promise.all([a, b]);
+  assert.equal(context.zone('pages').busy, false);
+  assert.equal(context.zone('first').busy, true);
+  assert.equal(context.zone('list').state.text, 'start');
+  call(2).answer(shows('first page', 2));
+  await c;
+  assert.equal(context.zone('first').busy, false);
+});
+
+test('decision 11: superseded by a write, the collection waits like every zone, and is not busy when the write ends', async () => {
+  const { context, call, updates, settled } = await page();
+  const read = context.submit('pages', 'p2');
+  await settle();
+  const write = context.submit('save');
+  await settle();
+  assert.equal(call(0).signal.aborted, true);
+  // As for any write: the zone waits (busy and disabled). The page shows no read mark for it
+  // (`busy && !disabled`, see the collection module's test below).
+  assert.deepEqual(pagesNow(context, updates), { busy: true, disabled: true, painted: true });
+  call(0).fail(aborted());
+  await read;
+  call(1).answer(shows('saved', 2));
+  await write;
+  assert.equal(context.zone('pages').busy, false);
+  assert.equal(context.zone('pages').disabled, false);
+  assert.deepEqual(settled.map((s) => s.outcome), ['superseded', 'applied']);
+});
+
+test('decision 11: unmount clears the mark', async () => {
+  const { context, call } = await page();
+  const read = context.submit('pages', 'p2');
+  await settle();
+  assert.equal(context.zone('pages').busy, true);
+  context.unmount();
+  assert.equal(call(0).signal.aborted, true);
+  assert.equal(context.zone('pages').busy, false);
+  call(0).answer(shows('page 2', 2));
+  await read;
+  assert.equal(context.zone('pages').busy, false);
+});
+
+test('decision 11, writes as before: a write sent by an action marks no collection as the sender of a read', async () => {
+  const { context, call, updates } = await page();
+  const write = context.submit('save');
+  await settle();
+  // The zone waits, as before (busy and disabled together), and the renderer is not asked to paint it.
+  assert.deepEqual(pagesNow(context, updates), { busy: true, disabled: true, painted: false });
+  call(0).answer(shows('saved', 2));
+  await write;
+  assert.deepEqual(pagesNow(context, updates), { busy: false, disabled: false, painted: false });
+});
+
+/** The least of a list element the collection module's `paint` uses. */
+function fakeList(keys: string[]) {
+  class Button {
+    disabled = false;
+    dataset: Record<string, string> = {};
+    textContent = '';
+    nextSibling: Button | null = null;
+    querySelectorAll = () => [];
+  }
+  const saved = (globalThis as { HTMLButtonElement?: unknown }).HTMLButtonElement;
+  (globalThis as { HTMLButtonElement?: unknown }).HTMLButtonElement = Button;
+  const attributes = new Map<string, string>();
+  const items = new Map<string, HTMLElement>();
+  const buttons = keys.map((key) => {
+    const button = new Button();
+    button.dataset = { key, f: 't0' };
+    items.set(key, button as unknown as HTMLElement);
+    return button;
+  });
+  buttons.forEach((button, i) => {
+    button.nextSibling = buttons[i + 1] ?? null;
+  });
+  const template = { nextSibling: buttons[0] ?? null };
+  const list = {
+    querySelector: () => template,
+    setAttribute: (name: string, value: string) => void attributes.set(name, value),
+    insertBefore: () => assert.fail('the items are already in order'),
+    firstChild: template,
+  } as unknown as HTMLElement;
+  const restore = () => {
+    (globalThis as { HTMLButtonElement?: unknown }).HTMLButtonElement = saved;
+  };
+  return { list, items, buttons, attributes, restore };
+}
+
+test('decision 11, collection module: busy is aria-busy on the list; disabled is only what the server says of an item', () => {
+  const { list, items, buttons, attributes, restore } = fakeList(['p1', 'p2', 'p3']);
+  try {
+    const decl = manifest.zones.find((z) => z.zoneId === 'pages') as StaticManifest['zones'][number];
+    const state: ZoneState = { items: [{ key: 'p1', text: '1', disabled: true }, { key: 'p2', text: '2' }, { key: 'p3', text: '3' }] };
+    const zone = (busy: boolean, disabled: boolean) => ({ decl, state, value: '', busy, disabled, label: '' });
+    const shown = () => ({ busy: attributes.get('aria-busy'), disabled: buttons.map((b) => b.disabled) });
+    // Its own read is pending: marked, and every item the server left enabled can be pressed.
+    paint(list, items, zone(true, false));
+    assert.deepEqual(shown(), { busy: 'true', disabled: [true, false, false] });
+    // The read ended.
+    paint(list, items, zone(false, false));
+    assert.deepEqual(shown(), { busy: 'false', disabled: [true, false, false] });
+    // A write is pending (the zone waits): no read mark, and the list is as when nothing is pending,
+    // so it needs no paint when the write ends.
+    paint(list, items, zone(true, true));
+    assert.deepEqual(shown(), { busy: 'false', disabled: [true, false, false] });
+  } finally {
+    restore();
+  }
+});
+
+/* ── decision 11 on the semantic bridge (Luxel Visual, accessible profile) ── */
+
+/** The least of the DOM the semantic bridge uses for a collection of actions. */
+class BridgeNode {
+  readonly children: BridgeNode[] = [];
+  readonly dataset: Record<string, string> = {};
+  readonly style = { setProperty() {} };
+  readonly attributes = new Map<string, string>();
+  parentNode: BridgeNode | null = null;
+  textContent = '';
+  disabled = false;
+  type = '';
+  constructor(readonly tag: string) {}
+  setAttribute(name: string, value: string) {
+    this.attributes.set(name, value);
+  }
+  addEventListener() {}
+  append(node: BridgeNode) {
+    this.insertBefore(node, null);
+  }
+  insertBefore(node: BridgeNode, before: BridgeNode | null) {
+    node.remove();
+    this.children.splice(before ? this.children.indexOf(before) : this.children.length, 0, node);
+    node.parentNode = this;
+  }
+  remove() {
+    const parent = this.parentNode;
+    if (!parent) return;
+    parent.children.splice(parent.children.indexOf(this), 1);
+    this.parentNode = null;
+  }
+  replaceChildren() {
+    for (const child of [...this.children]) child.remove();
+  }
+  get firstChild(): BridgeNode | null {
+    return this.children[0] ?? null;
+  }
+  get nextSibling(): BridgeNode | null {
+    const parent = this.parentNode;
+    return parent?.children[parent.children.indexOf(this) + 1] ?? null;
+  }
+}
+class BridgeButton extends BridgeNode {
+  constructor() {
+    super('button');
+  }
+}
+
+test('decision 11, semantic bridge: a write that supersedes a collection\'s read leaves its items enabled and its busy mark cleared when the write ends', async (t) => {
+  const globals = { document: { createElement: (tag: string) => (tag === 'button' ? new BridgeButton() : new BridgeNode(tag)) }, HTMLButtonElement: BridgeButton };
+  for (const [name, value] of Object.entries(globals)) {
+    const before = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    t.after(() => {
+      if (before) Object.defineProperty(globalThis, name, before);
+      else Reflect.deleteProperty(globalThis, name);
+    });
+  }
+  const labelled: StaticManifest = { ...manifest, zones: manifest.zones.map((z) => (z.zoneId === 'pages' ? { ...z, label: 'Pages' } : z)) };
+  const calls: Call[] = [];
+  const transport: Transport = {
+    fetchManifest: async () => labelled,
+    fetchState: async () => ({ state: structuredClone(initial), csrfToken: 'csrf' }),
+    sendEvent: (_manifest, request, _csrf, signal) =>
+      new Promise((resolve, reject) => {
+        calls.push({ request, signal, answer: resolve, fail: reject });
+      }),
+  };
+  // A renderer that is only the bridge: the context's own busy changes and paints drive it.
+  const target = new BridgeNode('div');
+  const bridge = createSemanticBridge();
+  const cell = { x: 0, y: 0, w: 10, h: 10 };
+  const layout = { template: '/t.svg', width: 100, height: 100, slots: { pages: { box: cell, grid: { columns: 2, itemW: 10, itemH: 10, gapX: 0, gapY: 0 } }, save: { box: cell } } };
+  const renderer: RendererModule = {
+    capability: { name: 'render.dom', version: '1.0.0' },
+    available: () => true,
+    create: (): Renderer => ({
+      mount: (_host, view, actions) => bridge.mount(target as unknown as HTMLElement, view, layout as never, actions, { hover: () => {}, focus: () => {} }),
+      update: (ids) => bridge.update(ids),
+      unmount: () => bridge.unmount(),
+    }),
+  };
+  let id = 0;
+  const context = new Context(
+    { id: 'c1', host: { textContent: '' } as unknown as HTMLElement, viewId: VIEW, manifestUrl: '/m.json', manifestIntegrity: `sha256-${'A'.repeat(43)}=`, gateway: '/_luxel', renderer: 'render.dom' },
+    { transport, renderers: [renderer], navigate: () => undefined, randomId: () => { id += 1; return `event-id-${String(id).padStart(8, '0')}`; } },
+  );
+  await context.mount();
+  const layer = target.children.find((child) => child.attributes.get('aria-label') === 'Pages');
+  assert.ok(layer, 'the collection layer carries the label as its name');
+  assert.equal(layer.attributes.get('role'), 'group');
+  const shown = () => ({ busy: layer.attributes.get('aria-busy'), disabled: layer.children.map((b) => b.disabled) });
+  assert.deepEqual(shown(), { busy: 'false', disabled: [false, false] });
+  // A read from the collection: busy, nothing disabled.
+  const read = context.submit('pages', 'p2');
+  await settle();
+  assert.deepEqual(shown(), { busy: 'true', disabled: [false, false] });
+  // A write from an action supersedes it: the mark goes, and the items are not disabled.
+  context.input('query', 'x');
+  const write = context.submit('save');
+  await settle();
+  assert.equal((calls[0] as Call).signal.aborted, true);
+  assert.equal(context.zone('pages').disabled, true, 'the context still makes the collection wait');
+  assert.deepEqual(shown(), { busy: 'false', disabled: [false, false] });
+  (calls[0] as Call).fail(aborted());
+  await read;
+  // The write ends with an answer that does not name the collection: nothing is left disabled or busy.
+  (calls[1] as Call).answer(shows('saved', 2));
+  await write;
+  assert.equal(context.zone('pages').disabled, false);
+  assert.deepEqual(shown(), { busy: 'false', disabled: [false, false] });
+  const save = target.children.find((child) => child.dataset['zone'] === 'save');
+  assert.equal(save?.disabled, false, 'and the action that sent the write is enabled again');
 });

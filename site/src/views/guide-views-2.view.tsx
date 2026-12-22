@@ -47,151 +47,162 @@ export default function GuideViews2() {
           <Text id="t-20" as="span">{"LUXEL_CSS_INLINE_LIMIT and LUXEL_CSS_INLINE_MEASURE override the config (set them for luxel build and luxel-host alike)."}</Text>
         </Stack>
         <Text id="t-21" as="p">{"Hover, focus and other local presentation come from CSS. There is no JavaScript to toggle classes."}</Text>
-        <Text id="t-22" as="h2" className="h2">{"View Transitions (opt-in)"}</Text>
-        <Text id="t-23" as="p" className="code">{"// luxel.config.ts\ntransitions: true,"}</Text>
-        <Text id="t-24" as="p" className="code">{"‹Stack className=\"card\" transitionName=\"payment-card\">…‹/Stack>"}</Text>
+        <Text id="t-22" as="h2" className="h3">{"Container queries"}</Text>
         <Stack as="p">
-          <Text id="t-25" as="span">{"With transitions: true every page links one more hashed stylesheet. Inside @media (prefers-reduced-motion: no-preference) it opts the document into cross-document View Transitions (@view-transition { navigation: auto }) and gives each "}</Text>
-          <Text id="t-26" as="span">{"container that has a transitionName its view-transition-name. No JavaScript is added: the runtime modules and their hashes are the same with the flag on and off, and with the flag off the build's output does not change."}</Text>
+          <Text id="t-23" as="span">{"A part of a view can adapt to the width its container has, not the viewport's, with a CSS container size query. It is authored CSS and needs nothing from the framework: declare the container (container-type, container-name, or the container "}</Text>
+          <Text id="t-24" as="span">{"shorthand) on an element through its class, and write the rules inside @container:"}</Text>
+        </Stack>
+        <Text id="t-25" as="p" className="code">{".sheet { container-type: inline-size; container-name: sheet; }\n@container sheet (max-width: 30rem) {\n  .sheet__search { flex-direction: column; }\n}"}</Text>
+        <Stack as="p">
+          <Text id="t-26" as="span">{"The compiler treats @container like @media: it keeps the condition as written and, inside it, only the rules the view can use; the same holds for the first-paint part of the CSS. The browser does the layout, so nothing is measured or "}</Text>
+          <Text id="t-27" as="span">{"computed by JavaScript. The lab's agencies view does this (examples/03-luxel/src/styles/agencies.css)."}</Text>
+        </Stack>
+        <Text id="t-28" as="p">{"Only size queries are covered. Container style queries (@container style(...), if(style(...))) are not supported: a custom property that only such a query reads is removed as unused, so the query does not match."}</Text>
+        <Text id="t-29" as="h2" className="h2">{"View Transitions (opt-in)"}</Text>
+        <Text id="t-30" as="p" className="code">{"// luxel.config.ts\ntransitions: true,"}</Text>
+        <Text id="t-31" as="p" className="code">{"‹Stack className=\"card\" transitionName=\"payment-card\">…‹/Stack>"}</Text>
+        <Stack as="p">
+          <Text id="t-32" as="span">{"With transitions: true every page links one more hashed stylesheet. Inside @media (prefers-reduced-motion: no-preference) it opts the document into cross-document View Transitions (@view-transition { navigation: auto }) and gives each "}</Text>
+          <Text id="t-33" as="span">{"container that has a transitionName its view-transition-name. No JavaScript is added: the runtime modules and their hashes are the same with the flag on and off, and with the flag off the build's output does not change."}</Text>
         </Stack>
         <Stack as="ul" className="list">
           <Stack as="li">
-            <Text id="t-27" as="span">{"transitionName goes on a View, Stack or Row outside a collection's item template. It is a CSS custom identifier, unique on its page (a composite page counts as one). LUXEL-E069 reports an invalid, reserved or repeated name, with the flag on "}</Text>
-            <Text id="t-28" as="span">{"or off."}</Text>
+            <Text id="t-34" as="span">{"transitionName goes on a View, Stack or Row outside a collection's item template. It is a CSS custom identifier, unique on its page (a composite page counts as one). LUXEL-E069 reports an invalid, reserved or repeated name, with the flag on "}</Text>
+            <Text id="t-35" as="span">{"or off."}</Text>
           </Stack>
-          <Text id="t-29" as="li">{"The name is public text. A name that decodes to a server state path is LUXEL-E027."}</Text>
-          <Text id="t-30" as="li">{"In a browser with cross-document View Transitions, an element animates between two documents of the app when each gives one container the same name."}</Text>
-          <Text id="t-31" as="li">{"No pending feedback is compiled in this release: while a request is in flight the signals are the ones the runtime already gives (aria-busy, disabled controls, busyLabel, busyClassName), on every action of the view."}</Text>
+          <Text id="t-36" as="li">{"The name is public text. A name that decodes to a server state path is LUXEL-E027."}</Text>
+          <Text id="t-37" as="li">{"In a browser with cross-document View Transitions, an element animates between two documents of the app when each gives one container the same name."}</Text>
+          <Text id="t-38" as="li">{"No pending feedback is compiled in this release: while a request is in flight the signals are the ones the runtime already gives (aria-busy, disabled controls, busyLabel, busyClassName), on every action of the view."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-32" as="span">{"Browser support. When both pages opt in and the user has no reduced-motion preference, same-origin links use native cross-document transitions in browsers that support them. Links load the destination normally in other browsers and when the "}</Text>
-          <Text id="t-33" as="span">{"user prefers reduced motion."}</Text>
+          <Text id="t-39" as="span">{"Browser support. When both pages opt in and the user has no reduced-motion preference, same-origin links use native cross-document transitions in browsers that support them. Links load the destination normally in other browsers and when the "}</Text>
+          <Text id="t-40" as="span">{"user prefers reduced motion."}</Text>
         </Stack>
-        <Text id="t-34" as="p">{"Measured for 0.2.0-beta.2 with Playwright's engines (tests/browsers/view-transitions.spec.mjs):"}</Text>
+        <Text id="t-41" as="p">{"Measured for 0.2.0-beta.2 with Playwright's engines (tests/browsers/view-transitions.spec.mjs):"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-35" as="th">{"Engine"}</Text>
-              <Text id="t-36" as="th">{"Cross-document transition"}</Text>
-              <Text id="t-37" as="th">{"Reduced motion"}</Text>
-              <Text id="t-38" as="th">{"CSP and runtime module hashes"}</Text>
+              <Text id="t-42" as="th">{"Engine"}</Text>
+              <Text id="t-43" as="th">{"Cross-document transition"}</Text>
+              <Text id="t-44" as="th">{"Reduced motion"}</Text>
+              <Text id="t-45" as="th">{"CSP and runtime module hashes"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-39" as="td">{"Chromium 159"}</Text>
-              <Text id="t-40" as="td">{"Runs"}</Text>
-              <Text id="t-41" as="td">{"Plain page load"}</Text>
-              <Text id="t-42" as="td">{"Unchanged"}</Text>
+              <Text id="t-46" as="td">{"Chromium 159"}</Text>
+              <Text id="t-47" as="td">{"Runs"}</Text>
+              <Text id="t-48" as="td">{"Plain page load"}</Text>
+              <Text id="t-49" as="td">{"Unchanged"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-43" as="td">{"WebKit 27.2"}</Text>
-              <Text id="t-44" as="td">{"Runs"}</Text>
-              <Text id="t-45" as="td">{"Plain page load"}</Text>
-              <Text id="t-46" as="td">{"Unchanged"}</Text>
+              <Text id="t-50" as="td">{"WebKit 27.2"}</Text>
+              <Text id="t-51" as="td">{"Runs"}</Text>
+              <Text id="t-52" as="td">{"Plain page load"}</Text>
+              <Text id="t-53" as="td">{"Unchanged"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-47" as="td">{"Firefox 159"}</Text>
-              <Text id="t-48" as="td">{"Not supported: plain page load, no errors"}</Text>
-              <Text id="t-49" as="td">{"Plain page load"}</Text>
-              <Text id="t-50" as="td">{"Unchanged"}</Text>
+              <Text id="t-54" as="td">{"Firefox 159"}</Text>
+              <Text id="t-55" as="td">{"Not supported: plain page load, no errors"}</Text>
+              <Text id="t-56" as="td">{"Plain page load"}</Text>
+              <Text id="t-57" as="td">{"Unchanged"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-51" as="p">{"These are the engines Playwright ships, not every browser release; other versions are NOT TESTED."}</Text>
-        <Text id="t-52" as="h2" className="h2">{"Static data at build time"}</Text>
-        <Text id="t-53" as="p">{"Because the view runs in Node at build time, you can use anything the build can evaluate:"}</Text>
+        <Text id="t-58" as="p">{"These are the engines Playwright ships, not every browser release; other versions are NOT TESTED."}</Text>
+        <Text id="t-59" as="h2" className="h2">{"Static data at build time"}</Text>
+        <Text id="t-60" as="p">{"Because the view runs in Node at build time, you can use anything the build can evaluate:"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-54" as="li">{"imports of your own files and static data;"}</Text>
-          <Text id="t-55" as="li">{"constants;"}</Text>
-          <Text id="t-56" as="li">{"your own helper components (plain, synchronous functions);"}</Text>
-          <Text id="t-57" as="li">{".map() over arrays;"}</Text>
-          <Text id="t-58" as="li">{"fragments;"}</Text>
-          <Text id="t-59" as="li">{"cond && ‹X />, where cond is known at build time."}</Text>
+          <Text id="t-61" as="li">{"imports of your own files and static data;"}</Text>
+          <Text id="t-62" as="li">{"constants;"}</Text>
+          <Text id="t-63" as="li">{"your own helper components (plain, synchronous functions);"}</Text>
+          <Text id="t-64" as="li">{".map() over arrays;"}</Text>
+          <Text id="t-65" as="li">{"fragments;"}</Text>
+          <Text id="t-66" as="li">{"cond && ‹X />, where cond is known at build time."}</Text>
         </Stack>
-        <Text id="t-60" as="p">{"A real example, the month labels under a chart:"}</Text>
-        <Text id="t-61" as="p" className="code">{"const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n\n‹Row className=\"chart__labels\">\n  {MONTHS.map((m, i) => (\n    ‹Text id={`m${i + 1}`} as=\"span\">{m}‹/Text>\n  ))}\n‹/Row>"}</Text>
-        <Text id="t-62" as="p">{"Each generated Text gets its own id: static texts need one."}</Text>
-        <Text id="t-63" as="p">{"A helper component:"}</Text>
-        <Text id="t-64" as="p" className="code">{"// src/components/Notice.tsx\nimport { Status } from '@luxel-framework/ui';\n\nexport function Notice({ id }: { id: string }) {\n  return ‹Status id={id} errorClassName=\"notice notice--error\" successClassName=\"notice notice--success\" />;\n}"}</Text>
-        <Text id="t-65" as="p" className="code">{"‹Notice id=\"result\" />"}</Text>
-        <Text id="t-66" as="p">{"What you cannot do:"}</Text>
+        <Text id="t-67" as="p">{"A real example, the month labels under a chart:"}</Text>
+        <Text id="t-68" as="p" className="code">{"const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n\n‹Row className=\"chart__labels\">\n  {MONTHS.map((m, i) => (\n    ‹Text id={`m${i + 1}`} as=\"span\">{m}‹/Text>\n  ))}\n‹/Row>"}</Text>
+        <Text id="t-69" as="p">{"Each generated Text gets its own id: static texts need one."}</Text>
+        <Text id="t-70" as="p">{"A helper component:"}</Text>
+        <Text id="t-71" as="p" className="code">{"// src/components/Notice.tsx\nimport { Status } from '@luxel-framework/ui';\n\nexport function Notice({ id }: { id: string }) {\n  return ‹Status id={id} errorClassName=\"notice notice--error\" successClassName=\"notice notice--success\" />;\n}"}</Text>
+        <Text id="t-72" as="p" className="code">{"‹Notice id=\"result\" />"}</Text>
+        <Text id="t-73" as="p">{"What you cannot do:"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-67" as="li">{"read server state at build time (there is none: state arrives per request through bind);"}</Text>
-          <Text id="t-68" as="li">{"return a Promise from a component (LUXEL-E025);"}</Text>
-          <Text id="t-69" as="li">{"throw (LUXEL-E019), or import a module that does not exist (LUXEL-E020);"}</Text>
-          <Text id="t-70" as="li">{"compute with an item field of a collection (see Collections)."}</Text>
+          <Text id="t-74" as="li">{"read server state at build time (there is none: state arrives per request through bind);"}</Text>
+          <Text id="t-75" as="li">{"return a Promise from a component (LUXEL-E025);"}</Text>
+          <Text id="t-76" as="li">{"throw (LUXEL-E019), or import a module that does not exist (LUXEL-E020);"}</Text>
+          <Text id="t-77" as="li">{"compute with an item field of a collection (see Collections)."}</Text>
         </Stack>
-        <Text id="t-71" as="p">{"cond && ‹X /> decides once, at build time. A part that appears or disappears per user is decided by the server: an empty text, a collection with zero items, a state class, or an item marked unavailable."}</Text>
-        <Text id="t-72" as="h2" className="h2">{"Determinism"}</Text>
+        <Text id="t-78" as="p">{"cond && ‹X /> decides once, at build time. A part that appears or disappears per user is decided by the server: an empty text, a collection with zero items, a state class, or an item marked unavailable."}</Text>
+        <Text id="t-79" as="h2" className="h2">{"Determinism"}</Text>
         <Stack as="p">
-          <Text id="t-73" as="span">{"The compiler runs each view twice. If the two results differ, the build fails with LUXEL-E026. So no Date.now(), no Math.random(), nothing that changes between runs: the same input must give the same bytes. A date or a random id the page "}</Text>
-          <Text id="t-74" as="span">{"needs comes from the server."}</Text>
+          <Text id="t-80" as="span">{"The compiler runs each view twice. If the two results differ, the build fails with LUXEL-E026. So no Date.now(), no Math.random(), nothing that changes between runs: the same input must give the same bytes. A date or a random id the page "}</Text>
+          <Text id="t-81" as="span">{"needs comes from the server."}</Text>
         </Stack>
-        <Text id="t-75" as="h2" className="h2">{"Runtime messages"}</Text>
-        <Text id="t-76" as="p">{"The runtime shows two texts of its own: when the server cannot be reached, and on an unexpected error. The app owns them:"}</Text>
-        <Text id="t-77" as="p" className="code">{"// luxel.config.ts\nmessages: {\n  network: 'Could not reach the server. Check your connection and try again.',\n  unexpected: 'Something went wrong. Reload the page.',\n},"}</Text>
-        <Text id="t-78" as="p">{"‹View messages={{ … }}> overrides them for one view."}</Text>
-        <Text id="t-79" as="h2" className="h2">{"Two tabs and one session"}</Text>
+        <Text id="t-82" as="h2" className="h2">{"Runtime messages"}</Text>
+        <Text id="t-83" as="p">{"The runtime shows two texts of its own: when the server cannot be reached, and on an unexpected error. The app owns them:"}</Text>
+        <Text id="t-84" as="p" className="code">{"// luxel.config.ts\nmessages: {\n  network: 'Could not reach the server. Check your connection and try again.',\n  unexpected: 'Something went wrong. Reload the page.',\n},"}</Text>
+        <Text id="t-85" as="p">{"‹View messages={{ … }}> overrides them for one view."}</Text>
+        <Text id="t-86" as="h2" className="h2">{"Two tabs and one session"}</Text>
         <Stack as="p">
-          <Text id="t-80" as="span">{"Tabs share the session's selection. If tab 1 shows Alpha and tab 2 selects Bravo, a checked write in tab 1 still carries Alpha's key. The server compares that key to the locked selection inside the event transaction. A mismatch returns HTTP "}</Text>
-          <Text id="t-81" as="span">{"409 with STALE_VIEW, recovery none, and “This page is out of date. Reload the page.” The handler never runs and neither record changes."}</Text>
+          <Text id="t-87" as="span">{"Tabs share the session's selection. If tab 1 shows Alpha and tab 2 selects Bravo, a checked write in tab 1 still carries Alpha's key. The server compares that key to the locked selection inside the event transaction. A mismatch returns HTTP "}</Text>
+          <Text id="t-88" as="span">{"409 with STALE_VIEW, recovery none, and “This page is out of date. Reload the page.” The handler never runs and neither record changes."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-82" as="span">{"Declare the subject on each session view with writes, including public views that use a session. Use subject: { kind, resolve } for a shared selection or subject: 'none' for a view whose writes have no selection dependency. Classify each "}</Text>
-          <Text id="t-83" as="span">{"write by how it chooses its target."}</Text>
+          <Text id="t-89" as="span">{"Declare the subject on each session view with writes, including public views that use a session. Use subject: { kind, resolve } for a shared selection or subject: 'none' for a view whose writes have no selection dependency. Classify each "}</Text>
+          <Text id="t-90" as="span">{"write by how it chooses its target."}</Text>
         </Stack>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-84" as="th">{"Target"}</Text>
-              <Text id="t-85" as="th">{"Use"}</Text>
+              <Text id="t-91" as="th">{"Target"}</Text>
+              <Text id="t-92" as="th">{"Use"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-86" as="td">{"'subject'"}</Text>
-              <Text id="t-87" as="td">{"Acts on the current selection. Use ref(kind) of the declared resource kind, a keyed collection item action or row change, and a status zone with a slot in every projection built for the view."}</Text>
+              <Text id="t-93" as="td">{"'subject'"}</Text>
+              <Text id="t-94" as="td">{"Acts on the current selection. Use ref(kind) of the declared resource kind, a keyed collection item action or row change, and a status zone with a slot in every projection built for the view."}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-88" as="td">{"'select'"}</Text>
-              <Text id="t-89" as="td">{"Sets the selection to the absolute destination named by a scoped ref(kind). The ordinary version check still applies."}</Text>
+              <Text id="t-95" as="td">{"'select'"}</Text>
+              <Text id="t-96" as="td">{"Sets the selection to the absolute destination named by a scoped ref(kind). The ordinary version check still applies."}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-90" as="td">{"'own'"}</Text>
-              <Text id="t-91" as="td">{"Creates a record or changes an explicit scoped row. Its target must be independent of the selection."}</Text>
+              <Text id="t-97" as="td">{"'own'"}</Text>
+              <Text id="t-98" as="td">{"Creates a record or changes an explicit scoped row. Its target must be independent of the selection."}</Text>
             </Stack>
           </Stack>
         </Stack>
         <Stack as="p">
-          <Text id="t-92" as="span">{"Ordinary form buttons and Enter submit without an item key. Use a keyed action or row change for a selected-record edit. Row changes use changeEvent and changeStatus. Polls are reads and can repaint the key a later action sends. Standalone "}</Text>
-          <Text id="t-93" as="span">{"sign-out uses the request session. In an event-based mixed view, classify sign-out as 'own'. A static form can receive an existing session, so a write on that path must declare subject: 'none' and target: 'own'. Static sign-in can use a "}</Text>
-          <Text id="t-94" as="span">{"read event when it only checks credentials and asks the framework to open the session."}</Text>
+          <Text id="t-99" as="span">{"Ordinary form buttons and Enter submit without an item key. Use a keyed action or row change for a selected-record edit. Row changes use changeEvent and changeStatus. Polls are reads and can repaint the key a later action sends. Standalone "}</Text>
+          <Text id="t-100" as="span">{"sign-out uses the request session. In an event-based mixed view, classify sign-out as 'own'. A static form can receive an existing session, so a write on that path must declare subject: 'none' and target: 'own'. Static sign-in can use a "}</Text>
+          <Text id="t-101" as="span">{"read event when it only checks credentials and asks the framework to open the session."}</Text>
         </Stack>
         <Stack as="p" className="code">
-          <Text id="t-95" as="span">{"// detail.screen.tsx (excerpt)\nexport default s.define({\n  subject: {\n    kind: 'contact',\n    resolve: async ({ tx, session }) => lockSelectedContactKey(tx, session.userId),\n  },\n  lockScope: 'user',\n"}</Text>
-          <Text id="t-96" as="span">{"  // Include the selected record's stable key in the view's collection load.\n  load: detailLoad,\n  events: {\n    mark: s.event({ policy: allow(USER), target: 'subject', param: ref('contact') }, async (_input, ctx) => {\n"}</Text>
-          <Text id="t-97" as="span">{"      const contact = await markContact(ctx.tx, ctx.session.userId, ctx.target);\n      return ctx.update({ rec: [{ id: contact.id, name: contact.name }] });\n    }),\n  },\n  view: ({ state, events }) => (\n"}</Text>
-          <Text id="t-98" as="span">{"    ‹View title=\"Contact\" dataClass=\"internal\">\n      ‹Collection bind={state.rec} maxItems={1} label=\"Contact\">\n        {(c) => ‹Action event={events.mark} param={c.id} status=\"result\">{c.name}‹/Action>}\n      ‹/Collection>\n"}</Text>
-          <Text id="t-99" as="span">{"      ‹Status id=\"result\" />\n    ‹/View>\n  ),\n});"}</Text>
+          <Text id="t-102" as="span">{"// detail.screen.tsx (excerpt)\nexport default s.define({\n  subject: {\n    kind: 'contact',\n    resolve: async ({ tx, session }) => lockSelectedContactKey(tx, session.userId),\n  },\n  lockScope: 'user',\n"}</Text>
+          <Text id="t-103" as="span">{"  // Include the selected record's stable key in the view's collection load.\n  load: detailLoad,\n  events: {\n    mark: s.event({ policy: allow(USER), target: 'subject', param: ref('contact') }, async (_input, ctx) => {\n"}</Text>
+          <Text id="t-104" as="span">{"      const contact = await markContact(ctx.tx, ctx.session.userId, ctx.target);\n      return ctx.update({ rec: [{ id: contact.id, name: contact.name }] });\n    }),\n  },\n  view: ({ state, events }) => (\n"}</Text>
+          <Text id="t-105" as="span">{"    ‹View title=\"Contact\" dataClass=\"internal\">\n      ‹Collection bind={state.rec} maxItems={1} label=\"Contact\">\n        {(c) => ‹Action event={events.mark} param={c.id} status=\"result\">{c.name}‹/Action>}\n      ‹/Collection>\n"}</Text>
+          <Text id="t-106" as="span">{"      ‹Status id=\"result\" />\n    ‹/View>\n  ),\n});"}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-100" as="span">{"The resolver reads the selected key, or returns null when nothing is selected. Use the supplied transaction and take a lock that selection writers share, such as SELECT … FOR UPDATE on the selection row in PostgreSQL. Hold it until commit "}</Text>
-          <Text id="t-101" as="span">{"and leave all data changes to the handler. A thrown error rolls back the event. Luxel checks authorization and object scope first, checks the target under lock before checking the version, and checks the selection again just before commit. "}</Text>
-          <Text id="t-102" as="span">{"If the selection moved, Luxel rolls the transaction back. A matching target with a stale version returns STATE_CONFLICT under the usual version rules."}</Text>
+          <Text id="t-107" as="span">{"The resolver reads the selected key, or returns null when nothing is selected. Use the supplied transaction and take a lock that selection writers share, such as SELECT … FOR UPDATE on the selection row in PostgreSQL. Hold it until commit "}</Text>
+          <Text id="t-108" as="span">{"and leave all data changes to the handler. A thrown error rolls back the event. Luxel checks authorization and object scope first, checks the target under lock before checking the version, and checks the selection again just before commit. "}</Text>
+          <Text id="t-109" as="span">{"If the selection moved, Luxel rolls the transaction back. A matching target with a stale version returns STATE_CONFLICT under the usual version rules."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-103" as="span">{"Use ctx.target and the same transaction for the mutation. Luxel guarantees the comparison and the rollback, and supplies the checked target. The application is responsible for using that key in its queries and for sharing the selection lock "}</Text>
-          <Text id="t-104" as="span">{"across all writers. A multi-record or cross-kind operation that depends on the selection needs a 'subject' event anchored to the declared subject kind, plus explicit scoped references for its other records. Hand-written gateway adapters "}</Text>
-          <Text id="t-105" as="span">{"cannot serve 'subject' writes in 0.2.0."}</Text>
+          <Text id="t-110" as="span">{"Use ctx.target and the same transaction for the mutation. Luxel guarantees the comparison and the rollback, and supplies the checked target. The application is responsible for using that key in its queries and for sharing the selection lock "}</Text>
+          <Text id="t-111" as="span">{"across all writers. A multi-record or cross-kind operation that depends on the selection needs a 'subject' event anchored to the declared subject kind, plus explicit scoped references for its other records. Hand-written gateway adapters "}</Text>
+          <Text id="t-112" as="span">{"cannot serve 'subject' writes in 0.2.0."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-106" as="span">{"An exact retry of a committed write returns its stored acknowledgement and does not run the handler again. A stored stale refusal repeats the same 409, while a rolled-back attempt is checked again. A queued intent keeps its original key. If "}</Text>
-          <Text id="t-107" as="span">{"that key has already left the collection, the runtime drops the intent locally, so there is no server refusal to display."}</Text>
+          <Text id="t-113" as="span">{"An exact retry of a committed write returns its stored acknowledgement and does not run the handler again. A stored stale refusal repeats the same 409, while a rolled-back attempt is checked again. A queued intent keeps its original key. If "}</Text>
+          <Text id="t-114" as="span">{"that key has already left the collection, the runtime drops the intent locally, so there is no server refusal to display."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-108" as="span">{"DOM and Luxel Visual's experimental Canvas renderer can both have a scheduled frame between a state update and its visible paint. Canvas resolves activation against the current zone state during that interval. The server compares the key "}</Text>
-          <Text id="t-109" as="span">{"sent by the activation against the current selection."}</Text>
+          <Text id="t-115" as="span">{"DOM and Luxel Visual's experimental Canvas renderer can both have a scheduled frame between a state update and its visible paint. Canvas resolves activation against the current zone state during that interval. The server compares the key "}</Text>
+          <Text id="t-116" as="span">{"sent by the activation against the current selection."}</Text>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-views" className="nav-link">{"Previous: Views"}</Link>

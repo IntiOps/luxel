@@ -131,11 +131,22 @@ export function createSemanticBridge(): SemanticBridge {
           const grid = slot.grid;
           if (!grid) continue;
           const layer = document.createElement('div');
+          // The collection's label is the name of its group of items, as in a compiled page.
+          if (zone.decl.label) {
+            layer.setAttribute('role', 'group');
+            layer.setAttribute('aria-label', zone.decl.label);
+          }
           target.append(layer);
           const keyed = new Map<string, Item>();
           const isAction = zone.decl.collection?.itemKind === 'action';
           const sync = () => {
-            const { state, busy } = renderView.zone(zoneId);
+            // ADR-071 decision 11, as in the DOM collection module: the layer is busy only for the
+            // collection's own read (a write makes the zone busy and disabled), and an item is disabled
+            // only when the server says so. A pending write changes nothing here, so a collection
+            // synced while a write is pending (its read was superseded by it) needs no sync when the
+            // write ends; the context drops the presses.
+            const { state, busy, disabled: waits } = renderView.zone(zoneId);
+            layer.setAttribute('aria-busy', String(busy && !waits));
             const current = state.items ?? [];
             const keys = new Set(current.map((item) => item.key));
             for (const [key, item] of keyed) {
@@ -164,7 +175,7 @@ export function createSemanticBridge(): SemanticBridge {
               const { el } = item;
               item.box = box;
               el.textContent = typeof text === 'string' ? text : '';
-              if (el instanceof HTMLButtonElement) el.disabled = busy || disabled === true;
+              if (el instanceof HTMLButtonElement) el.disabled = disabled === true;
               if (scale !== null) place(el, box, scale);
               if (el !== before) layer.insertBefore(el, before);
               before = el.nextSibling;

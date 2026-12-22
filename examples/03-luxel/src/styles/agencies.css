@@ -1,0 +1,9 @@
+/* Luxel only (0.2.3): the agencies sheet is a size container, and two of its parts follow the width
+   the sheet is given, not the viewport's: the search row and each row's actions stack when the sheet
+   is narrow. Authored CSS, nothing from the framework (docs/guide/views.md, "Container queries").
+   At the widths the lab measures (a sheet wider than 30rem) the look is the shared one. */
+.sheet { container-type: inline-size; container-name: sheet; }
+@container sheet (max-width: 30rem) {
+  .sheet__search { flex-direction: column; align-items: stretch; }
+  .sheet__actions { flex-direction: column; }
+}

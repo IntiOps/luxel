@@ -228,6 +228,40 @@ that session. A new session, including one created by sign-in, gets a different 
 view adapters under `bindings.views` and session bindings and hooks receive the raw session ID.
 Treat that ID as a secret. Never store it in application data or render it.
 
+### Reads must be idempotent
+
+A read can be replaced before its answer is shown: when a person sends another read, the page aborts the
+pending one and discards whatever it still brings ([Forms](forms.md)). The server may still run the replaced
+read to the end. So a read handler must give the same result however many times it runs, and must not move
+anything the next read depends on. **Send the absolute target in the event's parameter or fields; never step
+or toggle relative to stored state in a read handler.**
+
+```ts
+// Before: the handler steps from a page it keeps on the server. A replaced "next" still moves it, the page
+// still shows the old one, and the following press skips a page. The same happens with a sort that toggles.
+export const listNext = defineEvent(events.listNext, async (_input, ctx) => {
+  const page = (await listOps.storedPage(ctx.tx as Db, ctx.session.userId as string)) + 1;
+  await listOps.storePage(ctx.tx as Db, ctx.session.userId as string, page);
+  return ctx.set('list.rows', await listOps.rows(ctx.tx as Db, page));
+});
+
+// After: each pager item carries the page it leads to (its key), and the handler shows exactly that page.
+// Run twice, or run and discarded, it changes nothing.
+export const listPage = defineEvent(events.listPage, async (_input, ctx) => {
+  const page = Number(/^p(\d{1,3})$/.exec(ctx.param)?.[1] ?? 0);
+  if (page < 1) return ctx.reject('NOT_FOUND', 'Page not available.');
+  return ctx.set('list.rows', await listOps.rows(ctx.tx as Db, page)).set('list.pages', await listOps.pager(ctx.tx as Db, page));
+});
+```
+
+(`listOps` and `Db` are the app's own.) "Previous" and "Next" are items whose keys are the pages they lead to,
+computed by the server with each answer ([Collections](collections.md#server-side-pagination)); a sort is a
+key or a field that names the order wanted (`name-asc`), not "the other one". If a press must change what is
+stored, it is a write: declare it without `effect: 'read'`, and it is never replaced.
+
+`luxel check` does not detect this. A candidate rule, not implemented: warn on a read event that is not a
+poll and carries neither a parameter nor a field, since such a read cannot name an absolute target.
+
 ### authorize: an extra check
 
 ```ts
