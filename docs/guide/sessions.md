@@ -294,7 +294,7 @@ export const login = defineEvent(events.sessionLogin, async ({ username, passwor
 
 | Binding | What it limits | Default |
 |---|---|---|
-| `rateLimiter` | Every event and logout, by session or client address; and, by client address, every request without a session on the routes listed below (`a:<address>`, one budget per address), plus route redirects in a bucket of their own (`r:<address>`); an address that is no route is not limited (Sprint 13.5, A8) | Memory: a burst of 30, refilling 10 per second |
+| `rateLimiter` | Every event and logout, by session or client address; a read answered in parts takes one token per pending value from a bucket of its own (`p:<session>`), is answered whole when they are missing and is never refused for it (0.3.1, ADR-072); and, by client address, every request without a session on the routes listed below (`a:<address>`, one budget per address), plus route redirects in a bucket of their own (`r:<address>`); an address that is no route is not limited (Sprint 13.5, A8) | Memory: a burst of 30, refilling 10 per second |
 | `publicRateLimiter` | Static events per address and sign-in attempts per account on static and non-static public views | Memory: 10 attempts, then one every 6 s |
 | `anonymousRateLimiter` | Events from anonymous sessions on public views, per address (IPv6 per /64) | Memory: a burst of 30, then one per second (RT-1) |
 | `sessionStartLimiter` | Anonymous sessions started, per address (IPv6 per /64) | Memory: a burst of 600, then 10 per second (RT-2) |

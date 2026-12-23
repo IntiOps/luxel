@@ -6,7 +6,7 @@
 // host.docker.internal). Shared by tests/e2e (LUXEL_E2E_CLUSTER=1), tests/cluster and the bench.
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -85,11 +85,30 @@ ${tls ? `https://localhost:${listen}` : `http://:${listen}`} {
 }
 
 /**
+ * On Linux, a second `-p` that publishes `listen` on the Docker bridge's gateway address as well, for a Caddy that
+ * another container must reach (`bridge: true`). A front that is itself a container (nginx from its image,
+ * startNginx) reaches Caddy at host.docker.internal, which is that address; a port published on 127.0.0.1 only is
+ * refused there (Docker Desktop forwards it, plain Linux Docker does not), and the cache tests ended with "did not
+ * become healthy". The gateway address is reachable from this machine and its containers only. Nothing is added
+ * off Linux, or when the address cannot be read. Not the default: the E2E suite in cluster mode starts many
+ * fronts beside servers that listen on every address, and a second published address collides with them.
+ */
+function bridgePublish(listen) {
+  if (process.platform !== 'linux') return [];
+  try {
+    const gateway = execFileSync('docker', ['network', 'inspect', 'bridge', '-f', '{{range .IPAM.Config}}{{.Gateway}} {{end}}'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split(/\s+/)[0];
+    return /^\d{1,3}(\.\d{1,3}){3}$/.test(gateway ?? '') ? ['-p', `${gateway}:${listen}:${listen}`] : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Starts Caddy listening on `listen` in front of `nodePorts`. Returns { stop(), kind }.
  * tls: HTTPS with Caddy's internal CA and HTTP/2 (the bench); otherwise plain HTTP/1.1 on loopback
  * (the E2E: browsers reject the internal CA unless told otherwise).
  */
-export function startCaddy({ listen, nodePorts, tls = false, protocols = 'h1 h2' }) {
+export function startCaddy({ listen, nodePorts, tls = false, protocols = 'h1 h2', bridge = false }) {
   const binary = process.env.CADDY_BIN ?? which('caddy');
   const dir = mkdtempSync(join(tmpdir(), 'luxel-caddy-'));
   const file = join(dir, 'Caddyfile');
@@ -100,7 +119,7 @@ export function startCaddy({ listen, nodePorts, tls = false, protocols = 'h1 h2'
   }
   writeFileSync(file, caddyfile({ listen, upstreams: nodePorts.map((p) => `host.docker.internal:${p}`), tls, protocols }));
   const name = `luxel-caddy-${listen}-${process.pid}`;
-  execFileSync('docker', ['run', '-d', '--rm', '--name', name, '--add-host', 'host.docker.internal:host-gateway', '-p', `127.0.0.1:${listen}:${listen}`, '-v', `${file}:/etc/caddy/Caddyfile:ro`, 'caddy:2-alpine'], { stdio: 'ignore' });
+  execFileSync('docker', ['run', '-d', '--rm', '--name', name, '--add-host', 'host.docker.internal:host-gateway', '-p', `127.0.0.1:${listen}:${listen}`, ...(bridge ? bridgePublish(listen) : []), '-v', `${file}:/etc/caddy/Caddyfile:ro`, 'caddy:2-alpine'], { stdio: 'ignore' });
   return {
     kind: 'docker caddy:2-alpine',
     stop: () => {
@@ -112,11 +131,17 @@ export function startCaddy({ listen, nodePorts, tls = false, protocols = 'h1 h2'
 }
 
 /**
+ * One set of 16 vCPUs per node on a machine that has them (the benchmark machine); on a smaller one (a CI runner,
+ * a laptop) the nodes are not pinned: `taskset -c 16-31` fails where those CPUs do not exist and the node never starts.
+ */
+const DEFAULT_CPU_SETS = availableParallelism() >= 48 ? ['0-15', '16-31', '32-47'] : [undefined];
+
+/**
  * A cluster: `nodes` luxel-host processes (ports listen+offset…) behind Caddy on `listen`.
  * Returns { origin, nodes: [{ port, child, requests }], restart(i, env), kill(i), stop() }.
  * `requests` counts the requests each node served (its access log), to show the spread.
  */
-export async function startCluster({ listen, env, nodes = 3, tls = false, nodePortBase = listen + 10_000, cpuSets = ['0-15', '16-31', '32-47'], config, deployment }) {
+export async function startCluster({ listen, env, nodes = 3, tls = false, nodePortBase = listen + 10_000, cpuSets = DEFAULT_CPU_SETS, config, deployment, bridge = false }) {
   // Sprint 9: the rate limit is shared too (ADR-040), and the nodes are declared (production checks).
   // A graceful stop keeps serving 1 s with /healthz at 503: Caddy's health check (every 250 ms) takes
   // the node out first (Sprint 9, H-RESTART).
@@ -134,7 +159,7 @@ export async function startCluster({ listen, env, nodes = 3, tls = false, nodePo
   for (let i = 0; i < nodes; i += 1) launch(i);
   // The first node migrates the shared schema; the others wait for it.
   for (const node of list) await waitHealthy(`http://127.0.0.1:${node.port}`);
-  const caddy = startCaddy({ listen, nodePorts: list.map((n) => n.port), tls });
+  const caddy = startCaddy({ listen, nodePorts: list.map((n) => n.port), tls, bridge });
   const origin = tls ? `https://localhost:${listen}` : `http://127.0.0.1:${listen}`;
   await waitHealthy(origin);
   const stopNode = (node, signal = 'SIGKILL') =>

@@ -26,6 +26,28 @@ export const DEFAULT_PART_LIMITS: PartLimits = Object.freeze({ max: 8, partMs: 1
 /** No adapter may hand over more parts than this, whatever the configuration says. */
 const HARD_MAX_PARTS = 64;
 
+/** What admission needs of a rate limiter: its `take` (support.ts `RateLimiter`). */
+export interface PartsTokenSource {
+  take(key: string): { ok: boolean } | Promise<{ ok: boolean }>;
+}
+
+/**
+ * ADR-072 admission (0.3.1, owner decision 2026-12-22): whether a read's answer may leave in parts. It takes
+ * one token per pending value from `key`, one at a time, and stops at the first that is missing. The caller
+ * gives a key of its own for parts (`p:<session binding>`), never the key that admits requests, so admission
+ * can only make an answer whole: it never costs a request its token. False means "answer whole", never
+ * "refuse". Tokens taken before the missing one stay taken (the contract has no way to give them back). A
+ * limiter that fails here counts as tokens that are missing.
+ */
+export async function admitParts(limiter: PartsTokenSource, key: string, pending: number): Promise<boolean> {
+  try {
+    for (let taken = 0; taken < pending; taken += 1) if (!(await limiter.take(key)).ok) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function partLimits(given: { [K in keyof PartLimits]?: PartLimits[K] | undefined } | undefined): PartLimits {
   const limits = { ...DEFAULT_PART_LIMITS, ...Object.fromEntries(Object.entries(given ?? {}).filter(([, value]) => value !== undefined)) } as PartLimits;
   const whole = (value: unknown, min: number, max: number) => typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max;

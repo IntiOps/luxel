@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { SERVICE_HARNESS_SKIP } from '../helpers/service-harness.mjs';
 import { HOST_PATH, SIGUSR1, serviceFixture, spawnService, viewEnv } from '../security/provenance-fixture.mjs';
 import { port } from './ports.mjs';
 import { appEnv, assembleBrowserApp } from './provenance-app.mjs';
@@ -19,6 +20,8 @@ let cleanup;
 let provenance;
 
 test.describe.configure({ mode: 'serial' });
+// The harness needs Linux and root (tests/helpers/service-harness.mjs); elsewhere the file is skipped with that reason.
+test.skip(SERVICE_HARNESS_SKIP !== false, SERVICE_HARNESS_SKIP || undefined);
 
 test.beforeAll(async () => {
   const parent = serviceFixture({ after: (remove) => { cleanup = remove; } });

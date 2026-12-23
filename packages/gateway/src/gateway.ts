@@ -51,7 +51,7 @@ import {
   type ZoneState,
 } from '@luxel-framework/protocol';
 import { answerMatchesState, checksSubjectWrites, countsInsertsItself, inputTextProblem, isResponseRefused, ownEventValue, rowsHeld, screenServedMessage, snapshotEventArray, snapshotEventData, stateWithinBounds, stepsOfOps, stepsWithinBounds, withoutEventId } from '@luxel-framework/server';
-import { type LatePart, mayBePending, type PartLimits, partLimits, pendingOp, snapshotLate, trackParts, type TrackedPart } from './parts.js';
+import { admitParts, type LatePart, mayBePending, type PartLimits, partLimits, pendingOp, snapshotLate, trackParts, type TrackedPart } from './parts.js';
 import { createSessionOpener, type SessionOpen } from './session-open.js';
 import { newSessionId, SESSION_COOKIE, type SessionPrincipal } from './session-store.js';
 import {
@@ -1075,7 +1075,7 @@ export function createGateway(options: GatewayOptions) {
       return error(res, status, result.code, result.message, result.recovery, { ...ctx, texts: manifest.texts ?? [], eventAnswer: true }, result.stateVersion === undefined ? {} : { stateVersion: result.stateVersion });
     }
     const { signIn: principal, endSession: ends } = result;
-    // ADR-072: the late parts of a read's answer. Their time starts here. A write never has any.
+    // ADR-072: the late parts of a read's answer. Their time starts at `trackParts`. A write never has any.
     let pendingParts: { tracked: TrackedPart[]; stop: () => void } | undefined;
     if (result.late) {
       const kinds = new Map(manifest.zones.map((zone) => [zone.zoneId, zone.kind]));
@@ -1084,10 +1084,21 @@ export function createGateway(options: GatewayOptions) {
       if (message.eventId || result.late.length > parts.max || zones.some((zoneId) => !mayBePending(kinds.get(zoneId) ?? '') || touched.has(zoneId))) {
         throw new Error(`adapter ${message.viewId} produced invalid late parts (a read only; at most ${parts.max}; a text, an amount or a collection of the view, each once, and not also in the answer)`);
       }
-      pendingParts = trackParts(result.late, parts.partMs);
       // One whole answer instead (decisions 8 and 12): the transport is off, or this response delivers the session
       // opened for its request (held whole by the gate until the store confirmed it: never in parts).
-      if (!parts.stream || isHeld(req)) {
+      let whole = !parts.stream || isHeld(req);
+      // Admission (0.3.1): one token per pending value from the session's parts bucket (`p:`, never the `s:` bucket
+      // that admits requests), or the answer is whole. It runs before the values' time starts, bounded by
+      // `totalMs`; a value that rejects meanwhile is consumed here and read again by `trackParts`.
+      if (!whole) {
+        for (const part of result.late) part.ops.then(undefined, () => {});
+        if ((await withinTotal(admitParts(limiter, `p:${sessionBinding(session.id)}`, result.late.length), parts.totalMs)) !== true) {
+          whole = true;
+          log('warn', 'luxel.parts', { reqId: ctx.reqId, reason: 'part-whole', parts: result.late.length });
+        }
+      }
+      pendingParts = trackParts(result.late, parts.partMs);
+      if (whole) {
         const waited = pendingParts;
         pendingParts = undefined;
         const all = await withinTotal(Promise.all(waited.tracked.map((part) => part.settled)), parts.totalMs).finally(waited.stop);

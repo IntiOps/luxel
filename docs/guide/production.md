@@ -327,10 +327,28 @@ each part is ready. It is one response of one node: nothing is shared between no
   `lastMs`; the page records a User Timing measure named `luxel-parts` (first line to last line as received).
   A measure near zero while `lastMs - firstMs` is large means the body was held on the way.
 - The proxy's read timeout for `/_luxel/event` must be above `LUXEL_PARTS_TOTAL_MS`.
-- **There is no limit on how many answers in parts are open at once.** One rate-limit token can hold a
-  connection for up to `LUXEL_PARTS_TOTAL_MS` and start up to `LUXEL_PARTS_MAX` computations that go on after
-  the handler returned. Size the connection limits of the proxy, the host and the data source for that, lower
-  the two settings, or set `LUXEL_PARTS=0`: it turns the feature off, and every read answers whole.
+- **Each pending value of a read in parts costs one rate-limit token** (since 0.3.1), from a bucket of its
+  own: the key `p:<session>` of `rateLimiter`, beside the `s:<session>` key every event takes from. It has the
+  limiter's burst and refill (by default 30 pending values, then 10 per second, per session). When the tokens
+  are not there the read is answered whole, waiting for its values, as with `LUXEL_PARTS=0`, and the host logs
+  `luxel.parts` with reason `part-whole`. **This never refuses a request**: the parts bucket is not the one
+  that admits requests, so no read or write gets a `429` because of it. Parts tokens taken before one was
+  missing are not returned. No setting is added; to give a session more or fewer reads in parts, size
+  `rateLimiter` in your bindings.
+- **Keep `LUXEL_PARTS_MAX` well below the limiter's burst.** A read with more pending values than the burst
+  (30 by default) can never be answered in parts. Reads of one session sent at the same moment can also both be
+  answered whole where one would have fitted. A page that logs `part-whole` in normal use asks for more
+  pending values per second than its parts bucket holds.
+- **A whole answer is all or nothing.** If one pending value fails, or is not there within
+  `LUXEL_PARTS_TOTAL_MS`, the event fails (500) and the settled values are not sent either; in parts, the
+  settled values would have been painted and only the failure announced. This holds for every answer made
+  whole: by admission, by `LUXEL_PARTS=0`, and for a response that delivers a session.
+- **There is still no limit on how many answers are open at once.** The parts bucket is a budget per session,
+  not a concurrency limit, and a read answered whole holds its connection until its values settle (at most
+  `LUXEL_PARTS_TOTAL_MS`). Size the connection limits of the proxy, the host and the data source for that,
+  lower the settings, or set `LUXEL_PARTS=0`: it turns the feature off, and every read answers whole.
+- An answer in parts is not compressed; a whole answer is. What that costs on a slow link, measured:
+  [ADR-072, first-line measurement](../adr/ADR-072-first-line-measurement.md).
 - Tested fronts (`npm run test:e2e:fronts`, in Chromium, Firefox and WebKit, over TLS): Caddy's
   `reverse_proxy` and nginx with its default buffering pass each part on as it is written (nginx because of the
   header above); nginx told to ignore that header delivers every part together, complete and correct. Three

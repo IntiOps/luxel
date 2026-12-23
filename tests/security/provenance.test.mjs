@@ -14,6 +14,7 @@ import { PROTOCOL_VERSION } from '@luxel-framework/protocol';
 import { freePorts } from '../helpers/free-port.mjs';
 import { CLASSIC, ROOT } from '../helpers/template-app.mjs';
 import { CLI_PATH, HOST_PATH, SIGUSR1, cleanEnv, command, copyDependencies, installFixture, launchService, protect, serviceFixture, spawnService } from './provenance-fixture.mjs';
+import { SERVICE_HARNESS_SKIP } from '../helpers/service-harness.mjs';
 
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://luxel:luxel_local_dev@127.0.0.1:54329/luxel';
 const VIEW_KEYS = `p11:${Buffer.alloc(32, 11).toString('base64')}`;
@@ -106,7 +107,7 @@ after(() => {
   writeFileSync(join(import.meta.dirname, '.results', 'provenance.json'), `${JSON.stringify(results, null, 2)}\n`);
 });
 
-test('H-PROVENANCE: a signed build starts in production, and serves exactly the bytes its provenance names', async (t) => {
+test('H-PROVENANCE: a signed build starts in production, and serves exactly the bytes its provenance names', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const signedApp = noticeApp(t);
   prepare(signedApp.dir);
   const signed = cli(signedApp.dir, ['sign'], { LUXEL_SIGNING_KEY: pair.signing });
@@ -146,7 +147,7 @@ test('H-PROVENANCE: a signed build starts in production, and serves exactly the 
   }
 });
 
-test('H-PROVENANCE: the host does not start with a changed, removed or added build file', async (t) => {
+test('H-PROVENANCE: the host does not start with a changed, removed or added build file', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const cases = {
     'an asset changed': (dir) => appendFileSync(join(dir, 'assets', readdirSync(join(dir, 'assets')).find((f) => f.endsWith('.css'))), '\n/* x */'),
     'a manifest removed': (dir) => rmSync(join(dir, 'manifests', readdirSync(join(dir, 'manifests'))[0])),
@@ -177,7 +178,7 @@ test('H-PROVENANCE: the host does not start with a changed, removed or added bui
   }
 });
 
-test('H-PROVENANCE: a static page that fills differently at start-up stops the host (no build file changed)', async (t) => {
+test('H-PROVENANCE: a static page that fills differently at start-up stops the host (no build file changed)', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const app = noticeApp(t);
   try {
     prepare(app.dir);
@@ -194,7 +195,7 @@ test('H-PROVENANCE: a static page that fills differently at start-up stops the h
   }
 });
 
-test('H-PROVENANCE: another key, an edited provenance, no provenance or no key → the host does not start', async (t) => {
+test('H-PROVENANCE: another key, an edited provenance, no provenance or no key → the host does not start', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const app = noticeApp(t);
   try {
     // B1: the host prints LUXEL-S060; luxel verify names the reason.
@@ -245,7 +246,7 @@ test('H-PROVENANCE: signing refuses a build changed since luxel build', (t) => {
 });
 
 /** Three nodes of one build on PostgreSQL, and a fourth of another build. */
-test('H-PROVENANCE: a revoked build stops accepting its view and form tokens on every node; another build refuses them', async (t) => {
+test('H-PROVENANCE: a revoked build stops accepting its view and form tokens on every node; another build refuses them', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const app = noticeApp(t, { shared: true });
   const other = noticeApp(t, { shared: true });
   const { default: pg } = await import(PG);

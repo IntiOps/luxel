@@ -98,7 +98,7 @@ function vocabularyOf(parts: ViewParts, into: ViewVocabulary = emptyVocabulary()
   return into;
 }
 
-export const COMPILER_VERSION = '0.3.0';
+export const COMPILER_VERSION = '0.3.1';
 
 export interface BuildOptions {
   /** Project directory (where luxel.config.ts is). */

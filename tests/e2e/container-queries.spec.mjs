@@ -15,17 +15,21 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import pg from '../../examples/node_modules/pg/lib/index.js';
 import { port } from './ports.mjs';
+import { originFor } from './tls-front.mjs';
 import { spawnLuxel } from './luxel-host.mjs';
 
 const EXAMPLES = join(import.meta.dirname, '..', '..', 'examples');
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://luxel:luxel_local_dev@127.0.0.1:54329/luxel';
 const SCHEMA = `e2e_cq_${randomBytes(3).toString('hex')}`;
 const PORT = port(184);
-const ORIGIN = `http://127.0.0.1:${PORT}`;
+const DIRECT = `http://127.0.0.1:${PORT}`;
+// The origin the browser uses: the host itself, or in WebKit a TLS front before it (tests/e2e/tls-front.mjs).
+let ORIGIN = DIRECT;
+let front;
 let host;
 let db;
 
-test.beforeAll(async () => {
+test.beforeAll(async ({ browserName }) => {
   db = new pg.Client({ connectionString: DATABASE_URL });
   await db.connect();
   host = spawnLuxel(process.execPath, ['node_modules/@luxel-framework/gateway/dist/src/cli.js', '03-luxel/luxel.config.json'], {
@@ -35,20 +39,23 @@ test.beforeAll(async () => {
   });
   for (let i = 0; i < 100; i += 1) {
     try {
-      if ((await fetch(`${ORIGIN}/healthz`)).ok) break;
+      if ((await fetch(`${DIRECT}/healthz`)).ok) break;
     } catch {}
     await new Promise((r) => setTimeout(r, 100));
   }
+  front = await originFor(browserName, PORT, port(183));
+  ORIGIN = front.origin;
 });
 
 test.afterAll(async () => {
+  front?.stop();
   host?.kill();
   await db.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
   await db.end();
 });
 
 test('container size queries: the agencies sheet adapts to the width of its container, not of the viewport', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ ...front.contextOptions, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const violations = [];
   page.on('console', (message) => {

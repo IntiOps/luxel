@@ -36,7 +36,9 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
 2. **A read sent while a read is in flight supersedes it.** The older request is aborted (each read has its own
    `AbortController`) and the newer read is sent at once, with the version the page shows. Whatever the older
    request still brings (an answer, a refusal, a network error) is not applied: an answer is applied only while
-   the event that asked for it is the one in flight. The superseded read's status zone shows the server's state
+   the event that asked for it is the one in flight. (Corrected in 0.3.1: from 0.2.2 to 0.3.0 the abort did not
+   always reach the network in WebKit; see "Correction (2026-12-23, 0.3.1)" under Tests. What is applied was
+   never affected.) The superseded read's status zone shows the server's state
    again, and listeners get `event:settled` with the outcome `superseded` under its id.
 3. **The same read again is dropped, as before.** A read with the same event, inputs and item key as the read in
    flight asks nothing new: the request in flight is kept. Changed inputs (another search text) supersede.
@@ -237,7 +239,7 @@ read. No latency figure is claimed: the read is held by the test, not timed.
   - `tests/e2e/sprint6.spec.mjs`: H-RUNTIME-MODULES, the core on the wire, 8 KiB (8 192 B) to 8 264 B.
   - `tests/conformance/readme-claims.test.mjs` and `docs/perf/view-transitions.baseline.json`: the core's file
     name, size and hash.
-  - `tests/conformance/release-metadata.test.mjs`: the changelog holds the sections `[0.3.0]`, `[0.2.3]` and `[0.2.2]`
+  - `tests/conformance/release-metadata.test.mjs`: the changelog holds the sections `[0.3.1]`, `[0.3.0]`, `[0.2.3]` and `[0.2.2]`
     between `[Unreleased]` and `[0.2.0]`, and nothing else there.
 - Decision 11 (0.2.3):
   - `packages/runtime/test/reads-supersede.test.ts`, 10 tests more (24 in all; the last one drives the semantic
@@ -264,3 +266,33 @@ read. No latency figure is claimed: the read is held by the test, not timed.
 - Unchanged and passing: the runtime's existing context tests (double submit, retry id, `STATE_CONFLICT`, queued
   intents), `tests/conformance/write-idempotency.test.mjs`, `tests/e2e/write-idempotency.spec.mjs` and the
   security suites. The protocol package and every security test are byte-identical to 0.2.0.
+
+### Correction (2026-12-23, 0.3.1): the abort reaches the network in WebKit
+
+Decision 2 says that the older request is aborted, and decision 9 that unmounting aborts the read in flight.
+From 0.2.2 to 0.3.0 that was true of the page's own `AbortController` in every engine, but not always of the
+request: the transport gave `fetch` a signal made with `AbortSignal.any()` from the caller's signal and the
+request's timeout, and kept no reference to it. WebKit can collect such a signal while the request is pending,
+and its abort is then lost. A superseded read stayed open until the server answered (its answer was discarded,
+as decision 2 requires), and a request that passed the 15 s timeout was not ended, so no network error was
+reported for it. Chromium and Firefox were not affected.
+
+- The fix (`packages/runtime/src/transport/http.ts`): one variable holds the signal given to `fetch` and is
+  read again when the request fails, so the transport holds it until the request ends. No listener and no
+  controller were added; the core is 1 B larger raw and 12 B smaller in Brotli (8 433 B).
+- The test (`tests/e2e/reads-cancel.spec.mjs`, Chromium with the E2E suite, Firefox and WebKit with
+  `playwright.engines.config.mjs`): a proxy between the browser and the host holds a read and records when the
+  browser closes it. 24 superseded reads in a row must all be closed; 4 reads that nobody answers must each be
+  closed when the timeout passes, and their pages must report a network error. In Playwright's WebKit 27.2 (Playwright 1.65.1) on
+  macOS, before the fix: 24 of 60 superseded reads were not closed, and none of the 4 timed-out reads; after
+  it: 0 of 100 and 0 of 4.
+  On Linux (the same build, HTTP/1.1) the test fails before the fix and passes after it; there, before the
+  fix, the reads that were not cancelled ended up holding every connection to the host and the next read waited.
+- The WebKit run of that test goes through a TLS front that offers HTTP/1.1 only. Playwright's WebKit on
+  Linux does not reset an HTTP/2 stream when a fetch is aborted, even with the controller's own signal and no
+  Luxel code (a page without Luxel: 0 of 8 aborts reached a held request over HTTP/2, 15 of 15 over HTTP/1.1;
+  Chromium 8 of 8 over HTTP/2). That is the engine's network layer on Linux and nothing the runtime can change;
+  on macOS the same build cancelled over HTTP/2.
+- NOT TESTED: Safari on a device; WebKit on Linux over HTTP/2 (see above). `tests/e2e/reads-supersede.spec.mjs`
+  is still skipped in WebKit; the reason it gives (no `requestfailed` for a request the page aborts) may be this
+  defect or the HTTP/2 behaviour above, and was not re-examined.

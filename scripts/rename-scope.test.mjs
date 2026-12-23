@@ -3,7 +3,7 @@
 // scripts/scope-history.txt.)
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve, sep } from 'node:path';
 import { test } from 'node:test';
@@ -188,7 +188,9 @@ test('semver precedence and the ranges the version check knows', () => {
 
 /** A small repository shaped like this one, renamed: the ten packages, an app, the list. */
 function tree(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'rename-scope-'));
+  // The real path of the temporary directory: where it is itself a link (macOS: /var -> /private/var), the copy of
+  // the script started from the linked path does not see itself as the entry point and exits 0 having done nothing.
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'rename-scope-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const git = (...args) => execFileSync('git', args, { cwd: dir, stdio: 'pipe' });
   const write = (path, content) => {

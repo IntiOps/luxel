@@ -41,8 +41,8 @@ export const LOG_REASONS: readonly string[] = Object.freeze([
   ...['response-gate', 'response-gate-write', 'undo-unacknowledged', 'undo-retried', 'gone-at-confirmation', 'confirm-unacknowledged'],
   ...['confirm-unsettled', 'stream-after-start', 'policy', 'credential-in-body', 'protected-value'],
   ...['clock-skew', 'clock-timeout', 'clock-failed', 'clock-invalid', 'clock-undecided'],
-  // ADR-072: how an answer in parts ended, and why a part was refused.
-  ...['parts', 'part', 'part-complete', 'part-failed', 'part-limit', 'part-refused', 'part-session', 'part-head-refused', 'part-client-left', 'part-failure'],
+  // ADR-072: how an answer in parts ended, why a part was refused, and an answer sent whole for want of tokens.
+  ...['parts', 'part', 'part-complete', 'part-failed', 'part-limit', 'part-refused', 'part-session', 'part-head-refused', 'part-client-left', 'part-failure', 'part-whole'],
 ]);
 
 /** The matched route of a request: a framework template, a key of the app's route table (registerRoutes), or "unmatched". */

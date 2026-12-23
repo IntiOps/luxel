@@ -34,6 +34,7 @@ const PAGES = ['/dom/dashboard', '/dom/transactions', '/dom/secure-transfer', '/
 before(async () => {
   cluster = await startCluster({
     listen: CLUSTER_PORT,
+    bridge: true, // nginx, when it runs from its image, reaches this Caddy from another container (infra.mjs)
     env: { DATABASE_URL, LUXEL_PG_SCHEMA: SCHEMA, LUXEL_PG_POOL: '6', LUXEL_VIEW_KEYS: `c:${randomBytes(32).toString('base64')}`, LUXEL_GATEWAY_LOG: '0', LOGIN_LATENCY_MS: '0', TRANSFER_LATENCY_MS: '0' },
   });
   db = new pg.Client({ connectionString: DATABASE_URL });

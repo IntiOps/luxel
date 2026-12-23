@@ -25,6 +25,13 @@ let host;
 let db;
 
 test.describe.configure({ mode: 'serial' });
+// Not in WebKit, for two reasons. (1) Signing in over http://127.0.0.1 does not work there (tls-front.mjs). (2) Served
+// to WebKit behind TLS, the sign-in works and the page behaves the same (the newer answer is shown, and the page's
+// own AbortSignal fires for the older read), but Playwright's WebKit reported no `requestfailed` for a request the
+// page aborts while this spec holds it with page.route, and that event is how four of the five tests here see
+// that a read was superseded. Chromium and Firefox report it. Until the spec observes the abort another way it
+// runs in those two engines.
+test.skip(({ browserName }) => browserName === 'webkit', 'Playwright WebKit reports no requestfailed for a request aborted while page.route holds it, which is how this spec observes a superseded read; runs in Chromium and Firefox');
 
 test.beforeAll(async () => {
   db = new pg.Client({ connectionString: DATABASE_URL });
@@ -44,8 +51,9 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   host?.kill();
-  await db.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
-  await db.end();
+  // When every test is skipped (WebKit), beforeAll does not run and there is no connection to close.
+  await db?.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
+  await db?.end();
 });
 
 /** A signed-in page on the agencies table, with its event requests recorded and a way to hold them. */

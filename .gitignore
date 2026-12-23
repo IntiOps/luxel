@@ -18,3 +18,6 @@ dist-release/
 
 # docs/perf (Sprint 12.6, E7): the measurement scripts build their app here and remove it after the run
 /docs/perf/.tmp-*/
+
+# scripts/gate.mjs: the logs and the summary of a run
+.gate/

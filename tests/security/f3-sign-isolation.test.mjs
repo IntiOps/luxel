@@ -13,6 +13,9 @@ import { bundleRuntime } from '../../packages/runtime/build.mjs';
 import { classicApp, ROOT } from '../helpers/template-app.mjs';
 
 const app = classicApp({ build: false });
+// The app's real path: `luxel sign` reports and compares real paths, and the temporary directory may itself be
+// reached through a link (macOS: /var -> /private/var). On Linux this changes nothing.
+app.dir = realpathSync(app.dir);
 const tools = mkdtempSync(`${app.dir}-signing-`);
 const installed = (root) => join(root, 'node_modules');
 const cliIn = (root) => join(installed(root), '@luxel-framework/cli/dist/src/cli.js');

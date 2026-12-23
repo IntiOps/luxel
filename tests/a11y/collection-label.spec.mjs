@@ -7,15 +7,19 @@ import { expect, test } from '@playwright/test';
 import pg from '../../examples/node_modules/pg/lib/index.js';
 import { spawnLuxel } from '../e2e/luxel-host.mjs';
 import { port } from '../e2e/ports.mjs';
+import { originFor } from '../e2e/tls-front.mjs';
 import { DATABASE_URL, EXAMPLES } from './helpers.mjs';
 
 const SCHEMA = `a11y_label_${randomBytes(3).toString('hex')}`;
 const PORT = port(188);
-const ORIGIN = `http://127.0.0.1:${PORT}`;
+const DIRECT = `http://127.0.0.1:${PORT}`;
+// The origin the browser uses: the host itself, or in WebKit a TLS front before it (tests/e2e/tls-front.mjs).
+let ORIGIN = DIRECT;
+let front;
 let host;
 let db;
 
-test.beforeAll(async () => {
+test.beforeAll(async ({ browserName }) => {
   db = new pg.Client({ connectionString: DATABASE_URL });
   await db.connect();
   host = spawnLuxel(process.execPath, ['node_modules/@luxel-framework/gateway/dist/src/cli.js', '03-luxel/luxel.config.json'], {
@@ -25,13 +29,16 @@ test.beforeAll(async () => {
   });
   for (let i = 0; i < 100; i += 1) {
     try {
-      if ((await fetch(`${ORIGIN}/healthz`)).ok) break;
+      if ((await fetch(`${DIRECT}/healthz`)).ok) break;
     } catch {}
     await new Promise((r) => setTimeout(r, 100));
   }
+  front = await originFor(browserName, PORT, port(180));
+  ORIGIN = front.origin;
 });
 
 test.afterAll(async () => {
+  front?.stop();
   host?.kill();
   await db.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
   await db.end();
@@ -47,12 +54,12 @@ async function agencies(page) {
 }
 
 test('collection label: the lists of the agencies view have their label as accessible name, before and after the runtime', async ({ browser }) => {
-  const context = await browser.newContext();
+  const context = await browser.newContext(front.contextOptions);
   const page = await context.newPage();
   await agencies(page);
   await expect(page.locator('[data-luxel-context]').first()).toHaveAttribute('data-luxel-phase', 'mounted');
   // Without JavaScript (the same session): the names are in the page the server sent.
-  const plain = await browser.newContext({ javaScriptEnabled: false, storageState: await context.storageState() });
+  const plain = await browser.newContext({ ...front.contextOptions, javaScriptEnabled: false, storageState: await context.storageState() });
   const first = await plain.newPage();
   await first.goto(`${ORIGIN}/dom/agencies`);
   await expect(first.getByRole('group', { name: 'Páginas', exact: true })).toHaveCount(1);

@@ -1,8 +1,17 @@
-# CI: lint, unit, conformance, security and E2E on every push to main and to a working branch
+# CI: lint, unit, conformance, security, E2E, cluster, accessibility and tamper on every push to main and to a working branch
 # (feat/**, claude/**), with or without a pull request, and on every pull request.
 # Actions are pinned by commit SHA (the tag is in the comment). Node is pinned to the version the
 # reproducible build was verified with (Sprint 11); package.json requires >= 22.12.0.
 # Local check of this file: docs/release/ci-local-check.md.
+#
+# Runner: GitHub's hosted ubuntu-24.04. The repository variable `CI_RUNNER` can name another runner, and is
+# read only when the repository is not public: a public repository always runs on hosted runners, even if the
+# variable reaches it by mistake (a pull request from a fork would run its code there). release.yml is not
+# affected (always hosted). What the jobs do so that they also hold on a minimal runner image whose Docker
+# daemon runs in a container of its own:
+#   - PostgreSQL through scripts/ci-postgres.sh (no Compose plugin there);
+#   - TMPDIR under runner.temp where a job bind-mounts a file into a container (Caddy, nginx): that daemon sees the
+#     runner's work directory, not its /tmp.
 name: CI
 
 on:
@@ -27,7 +36,7 @@ env:
 jobs:
   lint:
     name: lint
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,7 +52,7 @@ jobs:
 
   unit:
     name: unit
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,7 +68,7 @@ jobs:
 
   conformance:
     name: conformance
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,10 +87,17 @@ jobs:
           npm run build
       - run: npm run test:conformance
 
-  security:
-    name: security
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
+  # The security suite, one file after another (never two at once: files share fixed ports and scratch
+  # directories), split over four runners. `--test-shard=k/4` deals the sorted file list round-robin, so every file
+  # is in exactly one shard and a new file needs no entry here.
+  security-shard:
+    name: security shard ${{ matrix.shard }}/4
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -99,15 +115,38 @@ jobs:
       # The mXSS test parses hostile values in Chromium, Firefox and WebKit.
       - name: Playwright browsers (the version in package-lock.json)
         run: npx playwright install --with-deps chromium firefox webkit
-      - name: PostgreSQL (docker compose, 127.0.0.1:54329)
-        run: npm run db:up
+      - name: PostgreSQL (127.0.0.1:54329)
+        run: bash scripts/ci-postgres.sh
       # Every security file except tests/security/provenance*.test.mjs. Root (some files use the provenance harness);
       # Firefox needs a root-owned HOME and no runner-owned XDG runtime; use the runner's browser cache.
-      - name: security (all but the provenance files)
-        timeout-minutes: 35
+      - name: security (all but the provenance files), shard ${{ matrix.shard }} of 4
+        timeout-minutes: 30
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           files=$(find tests/security -name '*.test.mjs' ! -name 'provenance*.test.mjs' | LC_ALL=C sort)
-          sudo -E env -u XDG_RUNTIME_DIR "PATH=$PATH" HOME=/root "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" node --test --test-concurrency=1 $files
+          sudo -E env -u XDG_RUNTIME_DIR "PATH=$PATH" HOME=/root "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" node --test --test-concurrency=1 "--test-shard=$SHARD/4" $files
+
+  security-rest:
+    name: security (provenance files)
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      - name: build (framework, then the lab)
+        run: |
+          npx tsc -b
+          npm run bundle -w @luxel-framework/runtime
+          npm --prefix examples ci --no-audit --no-fund
+          npm run build
+      - name: PostgreSQL (127.0.0.1:54329)
+        run: bash scripts/ci-postgres.sh
       # The provenance files: the harness (tests/security/provenance-fixture.mjs) runs as root to start the host as a
       # non-root service user under /var/lib, as in production. They need the runner's environment kept (with
       # HOME=/root the host saw NODE_ENV as development; run 48255527259), and launch no browser.
@@ -116,14 +155,55 @@ jobs:
         run: |
           files=$(find tests/security -name 'provenance*.test.mjs' | LC_ALL=C sort)
           sudo -E env "PATH=$PATH" node --test --test-concurrency=1 $files
-      - run: sudo -E env "PATH=$PATH" npm run test:sessions # after a root step: same user for its files
+
+  # Sessions and consistency (about 7 minutes, most of it the consistency suite): a runner of their own, so that
+  # they do not wait behind the provenance files. Root, as in the job they were part of.
+  sessions-consistency:
+    name: sessions, consistency
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      - name: build (framework, then the lab)
+        run: |
+          npx tsc -b
+          npm run bundle -w @luxel-framework/runtime
+          npm --prefix examples ci --no-audit --no-fund
+          npm run build
+      - name: PostgreSQL (127.0.0.1:54329)
+        run: bash scripts/ci-postgres.sh
+      - run: sudo -E env "PATH=$PATH" npm run test:sessions
         timeout-minutes: 10
-      - run: sudo -E env "PATH=$PATH" npm run test:consistency # after a root step: same user for its files
-        timeout-minutes: 10
+      - run: sudo -E env "PATH=$PATH" npm run test:consistency
+        timeout-minutes: 15
+
+  # The check named "security" (a required check of the public repository): green only when every shard, the
+  # provenance files, sessions and consistency are green. `if: always()`: a job skipped because a need failed would count as passed.
+  security:
+    name: security
+    needs: [security-shard, security-rest, sessions-consistency]
+    if: always()
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    steps:
+      - name: every security job succeeded
+        env:
+          SHARDS: ${{ needs.security-shard.result }}
+          PROVENANCE: ${{ needs.security-rest.result }}
+          SESSIONS: ${{ needs.sessions-consistency.result }}
+        run: |
+          echo "shards: $SHARDS; provenance files: $PROVENANCE; sessions and consistency: $SESSIONS"
+          test "$SHARDS" = success && test "$PROVENANCE" = success && test "$SESSIONS" = success
 
   e2e:
     name: e2e
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -141,8 +221,8 @@ jobs:
           npm run build
       - name: Playwright browsers (the version in package-lock.json)
         run: npx playwright install --with-deps chromium firefox webkit
-      - name: PostgreSQL (docker compose, 127.0.0.1:54329)
-        run: npm run db:up
+      - name: PostgreSQL (127.0.0.1:54329)
+        run: bash scripts/ci-postgres.sh
       # The provenance harness (tests/security/provenance-fixture.mjs) runs as root to start the host as a non-root
       # service user under /var/lib, as in production; the runner's passwordless sudo gives it root.
       - run: sudo -E env "PATH=$PATH" npm run test:e2e
@@ -162,9 +242,132 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # The jobs below ran only by hand before a release. They are not required checks
+  # of the public repository; the six above are.
+  a11y-tamper:
+    name: a11y + tamper (Chromium)
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      - name: build (framework, then the lab)
+        run: |
+          npx tsc -b
+          npm run bundle -w @luxel-framework/runtime
+          npm --prefix examples ci --no-audit --no-fund
+          npm run build
+      - name: Playwright browsers (the version in package-lock.json)
+        run: npx playwright install --with-deps chromium
+      - name: PostgreSQL (127.0.0.1:54329)
+        run: bash scripts/ci-postgres.sh
+      - run: npm run test:tamper
+        timeout-minutes: 15
+      # The site crawler of tests/a11y/site.spec.mjs serves the documentation site built here.
+      - run: npm run site:build
+      - run: npm run test:a11y
+        timeout-minutes: 15
+      - name: Playwright reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a11y-tamper-reports
+          path: |
+            test-results/
+            playwright-report/
+            tests/**/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  cluster:
+    name: cluster (3 nodes behind Caddy)
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      - name: build (framework, then the lab)
+        run: |
+          npx tsc -b
+          npm run bundle -w @luxel-framework/runtime
+          npm --prefix examples ci --no-audit --no-fund
+          npm run build
+      - name: PostgreSQL (127.0.0.1:54329)
+        run: bash scripts/ci-postgres.sh
+      # Caddy and nginx run from their Docker images (tests/cluster/infra.mjs); pulled here so that no test waits.
+      - name: the proxies' images
+        run: docker pull -q caddy:2-alpine && docker pull -q nginx:alpine
+      # Root: tests/cluster/production.test.mjs uses the provenance harness (see the e2e job).
+      # TMPDIR: the Caddyfile and nginx.conf are written to a temporary directory and bind-mounted into the containers.
+      - run: sudo -E env "PATH=$PATH" "TMPDIR=$RUNNER_TEMP" npm run test:cluster
+        timeout-minutes: 15
+      # `npm run test:e2e:cluster` (the E2E suite with each host as three nodes behind Caddy) is NOT run here yet.
+      # Its one run on a hosted runner failed H-RESUME in tests/e2e/sprint5-slots.spec.mjs: a layout
+      # shift of 0.015 on /dom/secure-transfer during mount, where the same commit gives 0 on the two other
+      # machines it was run on. Until that is understood it stays in the release gate (scripts/gate.mjs,
+      # suite e2e-cluster) and is not a per-push check.
+
+  # The specs written for every engine (tests/e2e/playwright.engines.config.mjs), one engine per runner. WebKit
+  # stores no Secure cookie over http://127.0.0.1, so its specs sign in through a TLS front (tests/e2e/tls-front.mjs).
+  e2e-engines:
+    name: e2e in ${{ matrix.engine }}
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      - name: build (framework, then the lab)
+        run: |
+          npx tsc -b
+          npm run bundle -w @luxel-framework/runtime
+          npm --prefix examples ci --no-audit --no-fund
+          npm run build
+      - name: Playwright browser (the version in package-lock.json)
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: PostgreSQL (127.0.0.1:54329)
+        run: bash scripts/ci-postgres.sh
+      - name: the TLS front's image (WebKit)
+        if: matrix.engine == 'webkit'
+        run: docker pull -q caddy:2-alpine
+      - run: npm run test:e2e:engines -- "--project=$ENGINE"
+        timeout-minutes: 20
+        env:
+          ENGINE: ${{ matrix.engine }}
+          TMPDIR: ${{ runner.temp }} # the TLS front's Caddyfile is bind-mounted into its container
+      - name: Playwright reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-${{ matrix.engine }}-reports
+          path: |
+            test-results/
+            playwright-report/
+            tests/**/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
   create-luxel:
     name: create-luxel (H-CREATE from packed tarballs)
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

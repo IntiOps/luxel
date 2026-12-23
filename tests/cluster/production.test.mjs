@@ -13,6 +13,7 @@ import { EXAMPLES, startCluster, waitHealthy } from './infra.mjs';
 import { eventRequest } from './wire.mjs';
 import { canonicalJson, parseSigningKey, signProvenance, snapshotTree } from '../../packages/gateway/dist/src/provenance.js';
 import { CLI_PATH, HOST_PATH, SERVICE, SIGUSR1, cleanEnv, command, copyDependencies, installFixture, protect, serviceFixture, spawnService, startupMedians, success } from '../security/provenance-fixture.mjs';
+import { SERVICE_HARNESS_SKIP } from '../helpers/service-harness.mjs';
 
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://luxel:luxel_local_dev@127.0.0.1:54329/luxel';
 const SCHEMA = `prod_${randomBytes(3).toString('hex')}`;
@@ -78,7 +79,9 @@ export const eventStore = createMemoryEventStore({ snapshot: () => () => {} });
   protect(dir);
 }
 
+// Every test here uses the provenance harness (Linux and root: tests/helpers/service-harness.mjs).
 before(async () => {
+  if (SERVICE_HARNESS_SKIP) return;
   const parent = serviceFixture({ after: (cleanup) => scratch.push(cleanup) });
   tools = join(parent, 'tools');
   release = join(parent, 'release');
@@ -91,6 +94,7 @@ before(async () => {
   await assemble(release, baseEnv);
 });
 after(async () => {
+  if (SERVICE_HARNESS_SKIP) return;
   try {
     await db?.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
     await db?.end();
@@ -101,7 +105,7 @@ after(async () => {
   }
 });
 
-test('A5/A6: the standalone copy starts with PostgreSQL and the workspace member is refused', async (t) => {
+test('A5/A6: the standalone copy starts with PostgreSQL and the workspace member is refused', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const env = { ...baseEnv, PORT: '0', LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_SESSION_STORE: 'postgres', LUXEL_RATE_STORE: 'postgres' };
   // The workspace refusal happens before touching the app or connecting to PostgreSQL.
   const member = command([...SIGUSR1, join(ROOT, 'packages/gateway/dist/src/cli.js'), 'luxel.config.json'], LAB, env);
@@ -150,7 +154,7 @@ const refresh = (origin, cookie, p) => {
   return fetch(`${origin}/_luxel/event`, { method: 'POST', headers, body });
 };
 
-test('H-PROD-CONFIG: production refuses to start unsafe, with a clear reason and no secret', async (t) => {
+test('H-PROD-CONFIG: production refuses to start unsafe, with a clear reason and no secret', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const secretUrl = `postgres://luxel:${'S3cr3t'.repeat(4)}@127.0.0.1:54329/luxel`;
   const sharedEnv = { ...baseEnv, LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_NODES: '3', LUXEL_SESSION_STORE: 'postgres', LUXEL_RATE_STORE: 'postgres' };
   // Build and sign a separate copy of the lab with just the event binding replaced.
@@ -202,7 +206,7 @@ test('H-PROD-CONFIG: production refuses to start unsafe, with a clear reason and
   results.sharedStarts = true;
 });
 
-test('H-PROD-CONFIG: the logs of a session (login, page, events, logout) carry no token, cookie or body', async () => {
+test('H-PROD-CONFIG: the logs of a session (login, page, events, logout) carry no token, cookie or body', { skip: SERVICE_HARNESS_SKIP }, async () => {
   const port = 12_811;
   const child = spawnService(CLI, release, { ...baseEnv, PORT: String(port), LUXEL_ENV: 'production', LUXEL_VIEW_KEYS: K1, LUXEL_SESSION_STORE: 'postgres', LUXEL_RATE_STORE: 'postgres', LUXEL_ACCESS_LOG: '1' });
   let out = '';
@@ -232,7 +236,7 @@ test('H-PROD-CONFIG: the logs of a session (login, page, events, logout) carry n
   }
 });
 
-test('H-PROD-CONFIG: the rate limit is global over 3 nodes (and per node with the in-memory limiter)', async () => {
+test('H-PROD-CONFIG: the rate limit is global over 3 nodes (and per node with the in-memory limiter)', { skip: SERVICE_HARNESS_SKIP }, async () => {
   const measure = async (store, listen) => {
     const cluster = await startCluster({ deployment: deployment(), listen, env: { ...baseEnv, LUXEL_PG_SCHEMA: `${SCHEMA}_${store}`, LUXEL_VIEW_KEYS: K1, LUXEL_GATEWAY_LOG: '0', LUXEL_RATE_STORE: store, LUXEL_RATE_CAPACITY: '6', LUXEL_RATE_REFILL: '0.01', ...(store === 'memory' ? { LUXEL_ENV: 'development', LUXEL_PROVENANCE_KEYS: undefined } : { LUXEL_ENV: 'production' }) } });
     try {
@@ -255,7 +259,7 @@ test('H-PROD-CONFIG: the rate limit is global over 3 nodes (and per node with th
   results.rateLimit = { capacity: 6, requests: 18, nodes: 3, shared, inMemoryInformative: perNode };
 });
 
-test('SEC-S12 (RT-6): page and state loads are limited, globally over 3 nodes with the shared limiter', async () => {
+test('SEC-S12 (RT-6): page and state loads are limited, globally over 3 nodes with the shared limiter', { skip: SERVICE_HARNESS_SKIP }, async () => {
   const measure = async (store, listen) => {
     const cluster = await startCluster({ deployment: deployment(), listen, env: { ...baseEnv, LUXEL_PG_SCHEMA: `${SCHEMA}_load_${store}`, LUXEL_VIEW_KEYS: K1, LUXEL_GATEWAY_LOG: '0', LUXEL_RATE_STORE: store, LUXEL_RATE_CAPACITY: '6', LUXEL_RATE_REFILL: '0.01', ...(store === 'memory' ? { LUXEL_ENV: 'development', LUXEL_PROVENANCE_KEYS: undefined } : { LUXEL_ENV: 'production' }) } });
     try {
@@ -284,7 +288,7 @@ test('SEC-S12 (RT-6): page and state loads are limited, globally over 3 nodes wi
   results.loadLimit = { capacity: 6, requests: 18, nodes: 3, shared, inMemoryInformative: perNode };
 });
 
-test('H-RESTART: restarting every node one by one during traffic, then rotating the key, loses no session and fails no valid event', async () => {
+test('H-RESTART: restarting every node one by one during traffic, then rotating the key, loses no session and fails no valid event', { skip: SERVICE_HARNESS_SKIP }, async () => {
   const env = { ...baseEnv, LUXEL_VIEW_KEYS: K1, LUXEL_GATEWAY_LOG: '0', LUXEL_ENV: 'production' };
   const cluster = await startCluster({ deployment: deployment(), listen: 12_891, env });
   const failures = [];

@@ -7,8 +7,8 @@
 // reaches every page and every view from the home page. Any failure fails the test (unlike the Phase 0 checklist, which records findings).
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { contrast, parseColor, ROOT, tabTo } from './helpers.mjs';
 
@@ -128,6 +128,25 @@ const config = JSON.parse(readFileSync(join(SITE, 'luxel.config.json'), 'utf8'))
 const VIEWS = Object.keys(config.views);
 /** A page's first view has the page's id; its other parts are "<page>-<n>" (site/scripts/generate.mjs). */
 const PAGE_IDS = VIEWS.filter((id) => !(/-\d+$/.test(id) && VIEWS.includes(id.replace(/-\d+$/, ''))));
+/**
+ * The pages the site must have, from the generator's inputs and not from its output (site/scripts/generate.mjs):
+ * its eight fixed pages and one "guide-<topic>" page per topic file of docs/guide. A count pinned here went
+ * stale with every new guide topic (it said 22 when the site had 32 pages).
+ */
+const GUIDE_INDEX_FILES = ['README.md', 'getting-started.md', 'getting-started.es.md'];
+const EXPECTED_PAGE_IDS = [
+  'home',
+  'getting-started',
+  'primeros-pasos',
+  'guide',
+  'reference',
+  'claims',
+  'security',
+  'not',
+  ...readdirSync(join(ROOT, 'docs', 'guide'))
+    .filter((f) => f.endsWith('.md') && !GUIDE_INDEX_FILES.includes(f))
+    .map((f) => `guide-${basename(f, '.md').replace(/\./g, '-')}`),
+].sort();
 
 test('site: with JavaScript disabled, a link moves to its page (H-LINK)', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
@@ -142,7 +161,8 @@ test('site: with JavaScript disabled, a link moves to its page (H-LINK)', async 
 });
 
 test(`site: a crawler that runs no JavaScript reaches all ${PAGE_IDS.length} pages and all ${VIEWS.length} views from the home page (H-LINK)`, async () => {
-  expect(PAGE_IDS.length).toBe(22);
+  // The built site holds exactly the pages its sources call for: none missing, none left over.
+  expect([...PAGE_IDS].sort()).toEqual(EXPECTED_PAGE_IDS);
   const seen = new Set();
   const queue = [`${ORIGIN}/`];
   let fetched = 0;
