@@ -52,6 +52,13 @@ function pendingValue(ctx: AnyContext, value: Promise<unknown>): Promise<unknown
   return wired;
 }
 
+function pendingFn(ctx: AnyContext, source: () => unknown): () => unknown {
+  return () => {
+    const returned = Reflect.apply(source, undefined, []);
+    return isPromise(returned) ? pendingValue(ctx, returned) : wireValue(ctx, returned);
+  };
+}
+
 /**
  * Every native promise in a values tree is consumed before anything is validated (review finding 5): whatever is
  * refused afterwards (an unknown key, a group given as pending, a write, a load), a value that fails later is never
@@ -75,8 +82,10 @@ function flatten(ctx: AnyContext, tree: StateTree, values: unknown, prefix: stri
     const path = prefix ? `${prefix}.${key}` : key;
     const node = Object.hasOwn(tree, key) ? tree[key] : undefined;
     if (node === undefined) throw new TypeError(`"${path}" is not in the screen's state`);
-    if (isLeaf(node)) out.push([path, isPromise(value) ? pendingValue(ctx, value) : wireValue(ctx, value)]);
-    else if (isPromise(value)) throw new TypeError(`"${path}" is a group of the screen's state: a pending value is given for one value, not for a group`);
+    // ADR-073: a pending value given as a function stays a function for the view adapter, which decides whether
+    // this pass calls it; when it does, what it returns has the conversion of a settled value.
+    if (isLeaf(node)) out.push([path, typeof value === 'function' ? pendingFn(ctx, value as () => unknown) : isPromise(value) ? pendingValue(ctx, value) : wireValue(ctx, value)]);
+    else if (isPromise(value) || typeof value === 'function') throw new TypeError(`"${path}" is a group of the screen's state: a pending value is given for one value, not for a group`);
     else flatten(ctx, node, value, path, out);
   }
 }
@@ -208,7 +217,7 @@ function definitionsOf(id: string, screen: ScreenDeclaration): Definition[] {
             return { [RESULT]: fill === undefined ? ctx.snapshot(version, Object.fromEntries(flat)) : ctx.snapshot(version, Object.fromEntries(flat), Object.fromEntries(filled)), [KIND]: 'load' };
           },
         };
-        passThrough(context, ctx, ['tx', 'lang']);
+        passThrough(context, ctx, ['tx', 'lang', 'signal']);
         // A static load's context throws when its session is read: read through, so it still does.
         if (screen.load.static) passThrough(context, ctx, ['session']);
         else Object.defineProperty(context, 'session', { enumerable: true, get: () => withRequestIdentity({ id: ctx.session.id, userId: ctx.session.userId, roles: ctx.session.roles ?? [], ...(ctx.session.displayName ? { displayName: ctx.session.displayName } : {}) }, ctx.session.identity) });

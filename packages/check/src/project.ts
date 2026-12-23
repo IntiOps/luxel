@@ -7,16 +7,16 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
-import { MAX_ITEMS, type StaticManifest, validateStaticManifest } from '@luxel-framework/protocol';
+import { hasLoadAgain, MAX_ITEMS, type StaticManifest, validateStaticManifest } from '@luxel-framework/protocol';
 import { PROJECTION_SLOTS_KEY, type Slot, validateSlotMap } from '@luxel-framework/protocol/ext/projection-slots';
 import { type Code, type Diagnostic, diagnostic, sortDiagnostics } from './diagnostics.js';
 import { findExposuresIn, lineColumn } from './exposure.js';
 import { checkIdentityConfig } from './identity-config.js';
 import { checkProjectionTemplate, linkTargets, logoutZones } from './markup.js';
 import { checkMessageTemplate } from './message-template.js';
-import { modulesFor, type RuntimeShipment, type VariantSettings } from './layout.js';
+import { holdsPending, modulesFor, type RuntimeShipment, type VariantSettings } from './layout.js';
 import { COMPONENT_OF_KIND, DATA_CLASS_RANK, DEFAULT_POLICIES, POLICY_KINDS, type Policies, type PolicyResult } from './policies.js';
-import { checkReadHandlers, checkSignInLimits, checkStaticLoads, eventRefs, viewRefs } from './read-check.js';
+import { checkReadHandlers, checkSignInLimits, checkStaticLoads, eventRefs, pendingLoadViews, viewRefs } from './read-check.js';
 import { lockScopeProblem } from './lock-scope.js';
 import { linkProblems, type RouteDecl, routeProblemCode, routeTable } from './routes.js';
 import { checkTargetDeclarations, checkTargetDispatches } from './targets.js';
@@ -163,6 +163,8 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
   }
   // Sprint 11 (SEC-READ, ADR-050): the read events' handlers in the built bundle must not write
   // (the same rule as luxel build, LUXEL-E055, on what will run).
+  // 0.4.0 (ADR-073): the views whose load declares a pending value, read from the bundle (LUXEL-W006 below).
+  let pendingViews = new Set<string>();
   const bundle = join(dir, '.luxel', 'events.mjs');
   const types = join(dir, '.luxel', 'server.ts');
   if (existsSync(bundle) && existsSync(types)) {
@@ -172,6 +174,7 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
     const generated = readFileSync(types, 'utf8');
     diagnostics.push(...checkReadHandlers('.luxel/events.mjs', code, eventRefs(generated), isRead));
     diagnostics.push(...checkStaticLoads('.luxel/events.mjs', code, viewRefs(generated), (view) => config.views[view]?.static === true));
+    pendingViews = pendingLoadViews(code, viewRefs(generated));
     diagnostics.push(...checkSignInLimits('.luxel/events.mjs', code, eventRefs(generated), (view) => config.views[view]));
   }
   const serverPaths = [...new Set(Object.values(contract).flatMap((v) => [...Object.values(v.zones).flatMap((z) => (z.bind?.includes('.') ? [z.bind] : [])), ...Object.keys(v.paths ?? {}).filter((p) => p.includes('.'))]))];
@@ -190,6 +193,15 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
       pages.push({ page: pageId, variant: variantId, modules: [...load], executableBrotli: brotli });
       if (policies.jsBudgetKiB !== undefined && variant.projection === 'slots' && brotli > policies.jsBudgetKiB * 1024) {
         report('LUXEL-E030', view.page, `Page "${pageId}" (${variantId}) downloads ${(brotli / 1024).toFixed(2)} KiB of executable JavaScript (Brotli): over the budget of ${policies.jsBudgetKiB} KiB.`, `Modules: ${[...load].join(', ')}. Remove a capability the view does not need, or raise jsBudgetKiB.`);
+      }
+      // ADR-073 (amendment 2): a page whose load leaves values pending loads the parts module at start. With no room
+      // for the module the host answers such a page whole, and the feature would be off without a word. A warning,
+      // never an error, and only for a page with a view whose load declares a pending value in the bundle (a
+      // function written as a value: `pendingLoadViews`); a page that never uses the feature is not warned about.
+      const partsModule = runtime.parts;
+      const partsBrotli = partsModule && !load.has(partsModule) ? runtime.modules[partsModule]?.brotli : undefined;
+      if (policies.jsBudgetKiB !== undefined && partsModule && partsBrotli !== undefined && holdsPending(variant, runtime) && brotli <= policies.jsBudgetKiB * 1024 && brotli + partsBrotli > policies.jsBudgetKiB * 1024 && mounted.some((id) => { const m = manifests.get(id); return m !== undefined && hasLoadAgain(m.manifest) && pendingViews.has(id); })) {
+        report('LUXEL-W006', view.page, `Page "${pageId}" (${variantId}) has no room in jsBudgetKiB (${policies.jsBudgetKiB} KiB) for the module "${partsModule}" (${partsBrotli} B Brotli; the page would download ${((brotli + partsBrotli) / 1024).toFixed(2)} KiB): its load declares a pending value (a function as a value), so the page is answered whole, waiting for it.`, `Give the value settled, or raise jsBudgetKiB to at least ${(Math.ceil(((brotli + partsBrotli) / 1024) * 100) / 100).toFixed(2)}.`);
       }
     }
   }

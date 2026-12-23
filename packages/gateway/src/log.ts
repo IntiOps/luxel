@@ -43,6 +43,8 @@ export const LOG_REASONS: readonly string[] = Object.freeze([
   ...['clock-skew', 'clock-timeout', 'clock-failed', 'clock-invalid', 'clock-undecided'],
   // ADR-072: how an answer in parts ended, why a part was refused, and an answer sent whole for want of tokens.
   ...['parts', 'part', 'part-complete', 'part-failed', 'part-limit', 'part-refused', 'part-session', 'part-head-refused', 'part-client-left', 'part-failure', 'part-whole'],
+  // ADR-073 (amendment A1): a document answered whole because its page's JavaScript budget has no room for the parts module.
+  'part-budget',
 ]);
 
 /** The matched route of a request: a framework template, a key of the app's route table (registerRoutes), or "unmatched". */

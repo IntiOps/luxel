@@ -316,6 +316,71 @@ Nothing else changes: no component, no property, no declaration in the view or i
 - Behind a proxy that holds whole response bodies the person sees everything at once, as before
   ([Production](production.md#answers-in-parts)).
 
+### A load may leave values pending
+
+Since `0.4.0` ([ADR-073](../adr/ADR-073-load-in-parts.md)).
+
+The first paint of a page waits for its whole load. When one value of the load is slow, give it as a
+**function** that returns the value or a promise of it. The page arrives with the settled values; the pending
+ones are asked for by the page itself, at once, in one read answered in parts
+([above](#a-read-may-answer-in-parts)), and painted as they arrive.
+
+```ts
+load: s.load(anyone(), async (ctx) =>
+  ctx.snapshot(version, {
+    rows: await rows(ctx.tx), // settled: in the document
+    total: () => countText(pool, ctx.signal), // pending: painted when it arrives
+  })),
+```
+
+With `defineView` it is the same shape: a function as a value of `ctx.snapshot`. A read accepts it too:
+`ctx.set('list.total', () => countText(pool, ctx.signal))` is a promise the framework starts for you. Nothing
+else changes: no component, no property, no declaration in the view or in the contract.
+
+- **Why a function and not a promise.** A load runs more than once: for the document, for the read that
+  follows it, for the version of a write. The framework calls the function only in the pass that sends the
+  value, so the slow query does not run for the document or for a write.
+- **Only for a path bound to a text, an amount or a collection**, at most `LUXEL_PARTS_MAX` (8) per load. In a
+  write a function is refused (and is a type error in a screen file). A static public view (`staticLoad`)
+  cannot have one: the host refuses to start (`LUXEL-S043`).
+- **The function runs outside the load's transaction** (`ctx.tx` is closed): use a pool, and pass `ctx.signal`
+  so the work stops when the request ends. It may run more than once and may be abandoned; keep it a read.
+- **In the document** a pending zone is empty and carries no mark. From the first line of the read that follows
+  it is `aria-busy="true"`, as any pending value of a read.
+- **The read that follows is the load again**: authorized by the load's policy, with the page's session, CSRF
+  token and view token; it costs one request and, per pending value, one token of the session's parts budget.
+  Your load runs twice for such a page (document and read): keep the settled part cheap.
+- **If it fails** (a value fails or takes longer than `LUXEL_PART_MS`, the session ended, the network is down),
+  the page shows the event failure message in an alert at the end of the view (`role="alert"`, the page's text
+  style, no class of its own), the settled values stay and the zones still pending are empty and not busy. There
+  is no retry control: a reload asks again.
+- **Three cases leave the pending zones empty without a message**, because the read was replaced, not failed:
+  a write the person sends before the first line of that read arrives; a read of the page (a search, a page of
+  rows) sent while it is in flight. In both, the zones stay empty until an answer sets them or the page is
+  reloaded. If a person can press a control in the first moments of the page, have its handler set those values
+  too. A write sent after the first line is different: the read is asked again when the write has settled.
+- **If the module `late` cannot be loaded** while JavaScript is on (the network fails for that one file, or its
+  integrity check fails), nothing asks for the pending values: the zones stay empty, with no message, and the
+  no-JavaScript refresh does not apply. A reload asks again.
+- **Do not leave pending a collection that an event inserts into.** To bound the list after an insert the
+  framework runs the load inside the write and calls that collection's function, once per insert, waiting at most
+  `LUXEL_PARTS_TOTAL_MS` (past it the write fails and is rolled back). The function runs on its own connection, so
+  it does not see the row the handler has just written and the write is refused. Give such a collection settled.
+- **A whole answer stops when its client leaves**: `ctx.signal` aborts when the request of a whole page or of a
+  state read is closed, and when the time limit passes.
+- **Without JavaScript** the browser is sent once to the same address with the mark `?whole`, and receives the
+  complete page (the load waits for every function). `whole` is a reserved query entry on a page address.
+- **The page is answered whole, as before 0.4.0**, when: `LUXEL_PARTS=0`; the request carries `?whole`; the page
+  is streamed (`stream: true` without gateway identity); the variant is Luxel Visual (the experimental Canvas renderer); or the page's
+  `jsBudgetKiB` has no room for the module `late` (368 B Brotli), which such a page loads at start. In the last
+  case the host logs `luxel.parts` with reason `part-budget` once, and `luxel check` warns beforehand
+  (`LUXEL-W006`: a page with a view whose load declares a pending value, a function written as a value in the
+  load's own text, and no room; a function given by name is not seen by the check) ([Production](production.md#answers-in-parts)).
+- **Reserved names.** The framework declares one action zone `luxel-load`, one status zone `luxel-load-status`
+  and one read event `luxel.load` in the manifest of every view that is not static and has a bound text, amount
+  or collection. Naming a zone or an event so is `LUXEL-E078`. A page whose load has no pending value carries
+  nothing of them: its document and its manifest are byte for byte those of 0.3.x.
+
 ### authorize: an extra check
 
 ```ts

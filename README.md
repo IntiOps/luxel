@@ -12,9 +12,10 @@ resumes the page that is already painted, writes the values the server sends and
 back. **The browser computes nothing and decides nothing, and it receives no code of your app**
 (ASEF = 0: zero app-specific executable bytes).
 
-> **Status: 0.3.1, a patch release of the 0.3.0 line, with no external security review.**
-> `0.3.1` is `0.3.0` with a rule of admission for reads answered in parts
-> ([release notes](docs/release/notes-0.3.1.md)). `0.3.0` is `0.2.3` with a read's answer in parts
+> **Status: 0.4.0, a minor release after the 0.3.0 line, with no external security review.**
+> `0.4.0` is `0.3.1` with an initial load that may arrive in parts
+> ([release notes](docs/release/notes-0.4.0.md)). `0.3.1` is `0.3.0` with a rule of admission for reads answered
+> in parts ([release notes](docs/release/notes-0.3.1.md)). `0.3.0` is `0.2.3` with a read's answer in parts
 > ([release notes](docs/release/notes-0.3.0.md)). `0.2.3` is
 > `0.2.0` with superseding reads (`0.2.2`) and a busy mark and an accessible name for collections
 > ([release notes](docs/release/notes-0.2.3.md)). `0.2.0`, the first
@@ -80,7 +81,7 @@ change or search is a round trip (about 165 ms on the 4G profile, Sprint 7) <!--
 ## Start
 
 ```sh
-npm create luxel@0.3.1 my-app
+npm create luxel@0.4.0 my-app
 cd my-app
 npm install
 npm run dev          # http://localhost:4321  (development user: demo / demo-password)
@@ -135,7 +136,9 @@ The internal red team is not an external review. See the
 [release notes](docs/release/notes-0.2.0.md) (npm dist-tags, what changed) and
 [Upgrading to 0.2.0](docs/guide/upgrading-0.2.0.md).
 
-The current release is `0.3.1` (2026-12-23), a patch release: the code of `0.3.0` with one change in the host, a
+The current release is `0.4.0` (2026-12-23), a minor release: the code of `0.3.1` with one addition, a value of
+a page's load may be left pending and asked for by the page itself (ADR-073); a page whose load gives no pending
+value gets the document of `0.3.1`. `0.3.1` (2026-12-23) is a patch release: the code of `0.3.0` with one change in the host, a
 read answered in parts takes one rate-limit token per pending value from a bucket of its own and is answered
 whole when they are missing (ADR-072, amendment); no request is refused because of it. `0.3.0` (2026-12-22) is a
 minor release: the code of `0.2.3` with one addition, a read's
@@ -144,8 +147,9 @@ answer may arrive in parts (ADR-072); an app that does not use it gets the answe
 collection that sent a read, `<Collection label>` as the accessible name of its list, and tests and a guide for
 container size queries. `0.2.2` (2026-12-21) is the code of `0.2.0` with one runtime change, a
 newer read supersedes the read in flight and a read does not lock the view (ADR-071). Version `0.2.1` was never
-published. Everything this section says about `0.2.0` holds for `0.3.1`. Install it with
-`npm create luxel@0.3.1`. See the [0.3.1 release notes](docs/release/notes-0.3.1.md) (what to review in an app that
+published. Everything this section says about `0.2.0` holds for `0.4.0`. Install it with
+`npm create luxel@0.4.0`. See the [0.4.0 release notes](docs/release/notes-0.4.0.md) (what to review in an existing
+app and the known limitations of a load in parts), the [0.3.1 release notes](docs/release/notes-0.3.1.md) (what to review in an app that
 uses answers in parts), the [0.3.0 release notes](docs/release/notes-0.3.0.md) (what to review in an existing
 app, the reverse proxy and the new host settings), the [0.2.3 release notes](docs/release/notes-0.2.3.md) (they say
 what to review in an existing app, and that reads must be idempotent since `0.2.2`) and the
@@ -204,6 +208,7 @@ parameters and record links (C3) are still open: a row opens its record by an ac
   its budget is 8 530 B (owner decision, 2026-12-21).
   The 0.3.1 core (a fix: a read that is given up is cancelled in WebKit) is `luxel-core.273520893cdd.js`, 23 964 B raw and 8 433 B Brotli;
   the budget is unchanged.
+  The 0.4.0 core is the same file, byte for byte (ADR-073 changes the lazy module late: 650 B raw, 368 B Brotli).
 - **Historical measurements of the core runtime module change on 2026-12-03** (criteria rule 7).
   `luxel-core.c20fb96ded81.js`,
   23 360 B raw and 8 106 B Brotli, became `luxel-core.3973d6ba74c7.js`, 23 421 B raw and 8 111 B

@@ -26,6 +26,7 @@ import {
   TOKEN,
 } from './grammar.js';
 import { parseJson, placeholderCount } from './codes.js';
+import { reservedProblem } from './reserved.js';
 import { ERROR_CODES, errorRecoveryProblem } from './error-codes.js';
 import type { Delta, DynamicState, ErrorResponse, StaticManifest, VsaMessage } from './messages.js';
 import { type DecodedAnswer, decodeEventAnswer, type WireView } from './wire.js';
@@ -405,6 +406,9 @@ function manifestSchema(): Check {
           if (!kindOf.has(zoneId)) fail(errors, `${path}.addresses[${index}]`, 'is not a zone of this view');
         });
       }
+      // 0.10.0 (ADR-073): the reserved names of "the load again" are declared together, in their one shape.
+      const reserved = reservedProblem(m as unknown as StaticManifest);
+      if (reserved) fail(errors, `${path}.zones`, reserved);
     },
 );
   return manifestSchemaCache;

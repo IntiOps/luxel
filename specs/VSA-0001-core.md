@@ -351,6 +351,14 @@ the charge in one transaction**. The reference implementation is
 
 ## 11. Changelog
 
+### 0.10.0 (ADR-073, accepted 2026-12-23; shipped in `0.4.0`, 2026-12-23)
+
+- **The load again.** Three reserved names in a manifest: the read event `luxel.load`, the action zone
+  `luxel-load` and the status zone `luxel-load-status`, declared together and in one shape, or not at all. The
+  event's handler is the view's load; its answer may be in parts. A document may hold a pending value of the
+  load as the zone's empty value, with one hidden button that sends the event. Messages are unchanged and keep
+  `vsa: "0.9.0"`. Normative text: `docs/spec/vsa-0.9.md` §16. Fixtures: `valid/34`, `invalid/94` to `97`.
+
 ### 0.9.1 (ADR-072, proposed; shipped in `0.3.0`, 2026-12-22)
 
 - **A read's answer may arrive in parts.** Transport only; bodies keep `vsa: "0.9.0"`. One `200` response of

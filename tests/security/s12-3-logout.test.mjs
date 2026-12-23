@@ -573,7 +573,8 @@ test('SEC-C15 compile: <Logout> builds to the form, with nothing but the fixed a
   // A text zone: nothing in the manifest says where the form goes or that it signs out.
   const manifest = JSON.parse(result.files.get('manifests/probe.json').toString('utf8'));
   assert.deepEqual(manifest.zones.find((z) => z.zoneId === 'out'), { zoneId: 'out', kind: 'text', label: 'Leave' });
-  assert.deepEqual(manifest.events, []);
+  // No event of the view: the only one is the read the compiler generates for a load's pending values (ADR-073).
+  assert.deepEqual(manifest.events, [{ event: 'luxel.load', fields: [], read: true }]);
 });
 
 test('SEC-C15 compile: a destination the build cannot fix does not build (each with its control)', async () => {

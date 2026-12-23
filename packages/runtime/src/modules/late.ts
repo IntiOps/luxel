@@ -47,3 +47,10 @@ export const lines = async <A extends object>(response: Response, parts: string,
   };
   return next();
 };
+
+// ADR-073 (VSA 0.10.0): a document whose load left values pending carries this module as a script and, in each
+// such view, one hidden button: the generated action zone of the read "the load again". Pressing it once sends
+// that read through the path every event uses (the core queues a press made before the view is mounted), and its
+// answer, in parts, is read by `lines` above. A page without the button (this module fetched for a person's read)
+// presses nothing. No state, no decision, no arithmetic. (Under a test runner there is no document.)
+for (const button of globalThis.document?.querySelectorAll<HTMLButtonElement>('button[data-zone=luxel-load]') ?? []) button.click();

@@ -102,6 +102,8 @@ export const CODES = {
   'LUXEL-E075': ['invalid-write-target', 'error'],
   'LUXEL-E076': ['invalid-subject-declaration', 'error'],
   'LUXEL-E077': ['overlapping-canvas-activation-areas', 'error'],
+  // 0.4.0 (ADR-073): the names the framework declares for the pending values of a load.
+  'LUXEL-E078': ['reserved-name', 'error'],
   'LUXEL-E069': ['view-transition-name', 'error'],
   'LUXEL-E045': ['id-without-scope', 'error'],
   'LUXEL-E046': ['rows-over-limit', 'error'],
@@ -126,6 +128,8 @@ export const CODES = {
   'LUXEL-W004': ['sign-in-without-identity', 'warning'],
   // Sprint 8: a page whose first-paint CSS alone is above the inline limit (linked whole).
   'LUXEL-W003': ['critical-css-over-limit', 'warning'],
+  // 0.4.0 (ADR-073 amendment 2): a page whose load may leave values pending has no room in jsBudgetKiB for the parts module.
+  'LUXEL-W006': ['no-room-for-pending-load', 'warning'],
 } as const satisfies Record<string, readonly [string, Severity]>;
 
 export type Code = keyof typeof CODES;

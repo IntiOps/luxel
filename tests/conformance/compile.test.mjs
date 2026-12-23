@@ -2,7 +2,8 @@
 //   H-COMPILE-EQ  the generated manifests are semantically equal to the hand-written ones
 //                 (tests/fixtures/handwritten), except for the documented additions of slot
 //                 projection (Sprint 5) and of the 0.6 wire (Sprint 6: the address table, the
-//                 message templates); the generated boot pages are byte-identical;
+//                 message templates) and of the reserved read of 0.4.0 (ADR-073); the generated boot pages
+//                 are byte-identical;
 //   H-COMPILE-DET two clean builds from different directories give the same bytes and hashes
 //                 in every output (templates and slot maps included), equal to the repo's build.
 import assert from 'node:assert/strict';
@@ -12,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
 import { compareManifests } from '@luxel-framework/compiler';
+import { hasLoadAgain, loadAgain } from '@luxel-framework/protocol';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const EXAMPLES = join(ROOT, 'examples');
@@ -35,6 +37,24 @@ const slotZones = (viewId) => {
 };
 
 /**
+ * 0.4.0 (ADR-073 decision 8, VSA 0.10.0): a view whose load may leave a value pending gets, after its own zones
+ * and events, the generated action zone, its status zone and the reserved read, and requires their kinds.
+ */
+const generatedRead = (viewId) => {
+  const generated = read(join(APP, 'manifests', `${viewId}.json`));
+  if (!hasLoadAgain(generated)) return [];
+  const hand = read(join(HANDWRITTEN, `${viewId}.json`));
+  const { zones, events } = loadAgain();
+  const capability = (kind) => ({ name: `zone.${kind}`, version: '^1.0.0' });
+  const sorted = (value) => JSON.stringify(Object.fromEntries(Object.keys(value).sort().map((k) => [k, value[k]])));
+  return [
+    ...zones.map((zone, i) => [`$.zones[${hand.zones.length + i}]`, { expected: undefined, actual: zone }]),
+    ...events.map((event, i) => [`$.events[${hand.events.length + i}]`, { expected: undefined, actual: event }]),
+    ...zones.filter((zone) => !hand.requires.some((c) => c.name === `zone.${zone.kind}`)).map((zone) => [`$.requires[${sorted(capability(zone.kind))}]`, { expected: undefined, actual: capability(zone.kind) }]),
+  ];
+};
+
+/**
  * The additions slot projection (ADR-011) and the 0.6 wire (ADR-016) make to every manifest;
  * nothing else may differ.
  */
@@ -48,6 +68,7 @@ const DOCUMENTED = (viewId) =>
     ['$.extensions.projection.slots@1', { expected: undefined, actual: { template: `asset:${viewId}.html`, map: `asset:${viewId}.slots.json` } }],
     ['$.addresses', { expected: undefined, actual: slotZones(viewId) }],
     ...(TEXTS[viewId] ? [['$.texts', { expected: undefined, actual: TEXTS[viewId] }]] : []),
+    ...generatedRead(viewId),
   ]);
 
 test('H-COMPILE-EQ: generated manifests = hand-written, plus the documented slot additions', () => {

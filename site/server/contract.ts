@@ -133,6 +133,11 @@ export default defineContract({
     load: publicLoad(),
     events: {},
   },
+  "guide-server-3": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
   "guide-sessions": {
     state: {},
     load: publicLoad(),

@@ -398,3 +398,27 @@ describes what the reference gateway and runtime of the `0.3.0` branch do.
 - An answer without parts is exactly the 0.9.0 answer. A write's answer and a view's state are never in parts.
 - A gateway checks every line as it checks an answer, and checks the session again before each later line.
 
+## 16. The load again (0.10.0, ADR-073)
+
+Reserved names and the meaning of one event; the grammar of every message is unchanged and bodies keep
+`vsa: "0.9.0"` (a 0.9 peer and a 0.10 peer exchange the same messages). Conformance vectors:
+`specs/fixtures/valid/34-manifest-load-again.json`, `specs/fixtures/invalid/94` to `97`.
+
+- Three names are **reserved** in a manifest: the event `luxel.load`, the zone `luxel-load` and the zone
+  `luxel-load-status`. A manifest declares none of them, or all three in exactly this shape: the zone
+  `luxel-load` of kind `action` with `action: { event: "luxel.load", statusZone: "luxel-load-status" }` and no
+  other member; the zone `luxel-load-status` of kind `status` and no other member; the event
+  `{ event: "luxel.load", fields: [], read: true }`. No other zone names the event or the status zone. Any other
+  use is an invalid manifest.
+- Neither zone has a slot, so neither is in `addresses`: no answer sets them. A client shows the failure of the
+  event in the status zone as it does for any action.
+- `luxel.load` is a **read** whose handler is the view's load. Its answer is the view's state as `set` ops, and may
+  be in parts (§15): line 1 holds the values the load gave settled and marks the others pending; later lines
+  set them. A server refuses it for a static view and authorizes it as it authorizes the view's state.
+- A **document** of a view may hold a zone whose value the load left pending as its empty value with no status.
+  Such a document carries, inside the view's context element, one hidden `button` with `data-zone="luxel-load"`
+  and one empty element with `data-zone="luxel-load-status"`; a client presses the button once at start. A
+  document without them holds every value.
+- A document asked with the query entry `whole` holds every value and none of the above.
+- A server may give a client that received a document without pending values the manifest without the three
+  declarations (and without a `zone.action` or `zone.status` requirement only they caused).

@@ -34,14 +34,14 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { brotliCompressSync, createBrotliCompress, createGzip, constants as zlib } from 'node:zlib';
-import { checkTargetDeclarations, checkSurface, fitsInline, identitySessionStoreRefusal, identityStreamRefusal, inlineBudget, linkProblems, modulesFor, opensWithoutSession, type Policies, projectSurface, type RouteDecl, type RouteProblem, type RouteTable, type RuntimeLayout, readRoutes, resolveRoute, routeProblemCode, routeTable, surfaceContractNeedsSignIn, type SurfaceContractView, surfaceHandlerProof, type SurfaceStyle } from '@luxel-framework/check';
+import { checkTargetDeclarations, checkSurface, fitsInline, holdsPending, identitySessionStoreRefusal, identityStreamRefusal, inlineBudget, linkProblems, modulesFor, opensWithoutSession, type Policies, projectSurface, type RouteDecl, type RouteProblem, type RouteTable, type RuntimeLayout, readRoutes, resolveRoute, routeProblemCode, routeTable, surfaceContractNeedsSignIn, type SurfaceContractView, surfaceHandlerProof, type SurfaceStyle } from '@luxel-framework/check';
 import { hasLogoutForm, linkTargets } from '@luxel-framework/check/markup';
-import { type Capability, encodeErrorResponse, negotiate, PROTOCOL_VERSION, readExtension, type StaticManifest, validateDynamicState, validateExtensions, validateStaticManifest } from '@luxel-framework/protocol';
+import { type Capability, encodeErrorResponse, hasLoadAgain, negotiate, PROTOCOL_VERSION, readExtension, type StaticManifest, validateDynamicState, validateExtensions, validateStaticManifest, withoutLoadAgain } from '@luxel-framework/protocol';
 import { KNOWN_EXTENSIONS, projectionSlots, validateSlotMap } from '@luxel-framework/protocol/ext';
 import { createAdapterFactory, type Definition, type EventStore, EventStoreCapabilityError, intlFormatters, LockScopeError, opaqueSessionId, type ScopeFn, screenEventHandler, type ServerViewAdapter, type ServerViewContract, stateWithinBounds } from '@luxel-framework/server';
 import { boundedWait, createGateway, DEFAULT_MAX_EVENT_BYTES, fetchMetadataAllows, type GatewaySession, logoutFormAllowed, logoutRedirectTarget, type SessionResolver, type SessionStarter, STATIC_SESSION, type ViewAdapter } from './gateway.js';
 import { createGatewayIdentity, type GatewayIdentity, type IdentityConfig, type IdentityPrincipalFn, parseIdentityConfig, readIdentityToken, type ResolvedIdentityConfig } from './identity.js';
-import { type CompiledProjection, compileProjection, fillProjection } from './projector.js';
+import { type CompiledProjection, compileProjection, fillProjection, LOAD_AGAIN_MARKUP } from './projector.js';
 import { checkGit, deployedAtStart, inspectTree, provenanceLevel, startEnvironment, takeBootstrapCheck, verifiesAtStart } from './cli.js';
 import { buildDigest, checkServed, type Provenance, parseProvenanceKeys, sha256 } from './provenance.js';
 import { type ClockCheck, startClockCheck } from './clock-check.js';
@@ -351,6 +351,7 @@ interface RuntimeModuleInfo {
   file: string;
   integrity: string;
   provides: Capability[];
+  brotli?: number;
 }
 
 
@@ -360,6 +361,8 @@ export interface HostModule {
   url: string;
   integrity: string;
   provides: Capability[];
+  /** Its size as served (Brotli), for the page's JavaScript budget (ADR-073, amendment A1). */
+  brotli: number;
 }
 
 export interface BuiltApp {
@@ -370,7 +373,7 @@ export interface BuiltApp {
   assets: Map<string, Served>;
   assetUrls: Map<string, string>;
   /** `integrity`: the SRI of the exact bytes served (the runtime fetches the manifest with it). */
-  manifests: Map<string, { url: string; integrity: string; manifest: StaticManifest }>;
+  manifests: Map<string, { url: string; integrity: string; manifest: StaticManifest; plain?: { url: string; integrity: string } }>;
   pages: Map<string, string>;
   /** Views compiled for slot projection: template split at its slots, and the slot map's URL. */
   projections: Map<string, { projection: CompiledProjection; mapUrl: string }>;
@@ -396,7 +399,7 @@ export function buildApp(config: HostConfig, dir: string): BuiltApp {
     // B1: named only when it is one of the framework's modules (start-codes.ts); any other manifest key is omitted.
     if (integrity !== info.integrity) throw new HostStartError('LUXEL-S021', { module: name });
     const url = `/_luxel/r/${info.file}`;
-    modules.set(name, { name, url, integrity, provides: info.provides });
+    modules.set(name, { name, url, integrity, provides: info.provides, brotli: typeof info.brotli === 'number' ? info.brotli : body.length });
     moduleFiles.set(url, served(body, TYPES['.js'] as string));
   }
 
@@ -429,7 +432,7 @@ export function buildApp(config: HostConfig, dir: string): BuiltApp {
     return value;
   };
 
-  const manifests = new Map<string, { url: string; integrity: string; manifest: StaticManifest }>();
+  const manifests = new Map<string, { url: string; integrity: string; manifest: StaticManifest; plain?: { url: string; integrity: string } }>();
   for (const [viewId, view] of Object.entries(config.views)) {
     if (view.manifest === undefined) continue;
     const manifest = resolveAssets(JSON.parse(readFileSync(resolve(dir, view.manifest), 'utf8')));
@@ -441,7 +444,12 @@ export function buildApp(config: HostConfig, dir: string): BuiltApp {
     const body = Buffer.from(JSON.stringify(checked.value));
     const url = `/_luxel/m/${viewId}.${sha(body, 'hex').slice(0, 12)}.json`;
     assets.set(url, served(body, TYPES['.json'] as string, MANIFEST_CACHE));
-    manifests.set(viewId, { url, integrity: `sha256-${sha(body, 'base64')}`, manifest: checked.value });
+    // ADR-073: a page that holds no pending value is given the manifest without the generated declarations
+    // (it carries nothing of them); the full one is named only by a document whose values are pending.
+    const plainBody = hasLoadAgain(checked.value) ? Buffer.from(JSON.stringify(withoutLoadAgain(checked.value))) : undefined;
+    const plain = plainBody && { url: `/_luxel/m/${viewId}.${sha(plainBody, 'hex').slice(0, 12)}.json`, integrity: `sha256-${sha(plainBody, 'base64')}` };
+    if (plain && plainBody) assets.set(plain.url, served(plainBody, TYPES['.json'] as string, MANIFEST_CACHE));
+    manifests.set(viewId, { url, integrity: `sha256-${sha(body, 'base64')}`, manifest: checked.value, ...(plain ? { plain } : {}) });
   }
 
   const pages = new Map<string, string>();
@@ -511,11 +519,14 @@ export interface RenderedPage {
  * template and resume block, written inside its context element; then the page carries what the
  * first paint needs (content, per-view CSS) before anything else.
  */
-export function renderBootPage(app: BuiltApp, config: HostConfig, viewId: string, variant: string, filled?: ReadonlyMap<string, string>): RenderedPage {
+export function renderBootPage(app: BuiltApp, config: HostConfig, viewId: string, variant: string, filled?: ReadonlyMap<string, string>, pending?: PendingPage): RenderedPage {
   const view = config.views[viewId] as HostView;
-  const mounted = (view.contexts ?? [viewId]).map((id) => ({ id, ...(app.manifests.get(id) as { url: string; integrity: string; manifest: StaticManifest }) }));
+  const mounted = (view.contexts ?? [viewId]).map((id) => {
+    const { url, integrity, manifest, plain } = app.manifests.get(id) as { url: string; integrity: string; manifest: StaticManifest; plain?: { url: string; integrity: string } };
+    return { id, manifest, ...(plain && !pending?.views.has(id) ? plain : { url, integrity }) };
+  });
   const styleNames = [...new Set([...(config.styles ?? []), ...(view.contexts ?? [viewId]).flatMap((id) => config.views[id]?.styles ?? []), ...(view.styles ?? [])])];
-  return assemblePage(app, config, { template: app.pages.get(viewId) as string, mounted, variant, styleNames, ...(view.css ? { css: view.css } : {}), ...(view.criticalCss ? { criticalCss: view.criticalCss } : {}), ...(filled ? { filled } : {}) });
+  return assemblePage(app, config, { template: app.pages.get(viewId) as string, mounted, variant, styleNames, ...(view.css ? { css: view.css } : {}), ...(view.criticalCss ? { criticalCss: view.criticalCss } : {}), ...(filled ? { filled } : {}), ...(pending ? { pending } : {}) });
 }
 
 /**
@@ -526,6 +537,29 @@ export function renderSurfacePage(app: BuiltApp, config: HostConfig, surfaceId: 
   const settings = config.variants[variant] as HostVariant;
   return assemblePage(app, config, { template: app.pages.get(surfaceId) as string, mounted: [entry], variant, styleNames: config.styles ?? [], settings: { renderer: settings.renderer, ...(settings.profile ? { profile: settings.profile } : {}) } });
 }
+
+/**
+ * ADR-073: what a document whose load left values pending carries besides its fill. `views`: the mounted views
+ * with pending zones (each gets the generated button and status element, decision 8). `refresh`: where a browser
+ * without JavaScript is sent for the whole answer (decision 16): a route address and the constant mark.
+ */
+/**
+ * ADR-073 amendment 2 (F7): the address of the no-JavaScript refresh is safe because a page's address is a fixed
+ * path of the route table, with nothing of the request in it (routes have no parameters: check/src/routes.ts). The
+ * day an address can carry a parameter, a refresh must not repeat it unexamined: anything but a fixed path plus
+ * the mark is refused here, so that change cannot pass unnoticed.
+ */
+export function refreshAddress(address: string): string {
+  if (!/^(?:\/|(?:\/[a-z0-9][a-z0-9-]{0,62}){1,8})\?whole$/.test(address)) throw new Error('the refresh of a page with pending values needs a fixed address (ADR-073)');
+  return address;
+}
+
+export interface PendingPage {
+  views: ReadonlySet<string>;
+  refresh: string;
+}
+/** ADR-073 decision 16: the query mark of a whole answer. A wire name, not a setting. */
+export const WHOLE_MARK = 'whole';
 
 function assemblePage(
   app: BuiltApp,
@@ -539,9 +573,10 @@ function assemblePage(
     criticalCss?: string;
     filled?: ReadonlyMap<string, string>;
     settings?: HostVariant;
+    pending?: PendingPage;
   },
 ): RenderedPage {
-  const { template, mounted, variant, filled } = page;
+  const { template, mounted, variant, filled, pending } = page;
   const settings = page.settings ?? (config.variants[variant] as HostVariant);
   const projected = settings.projection === 'slots';
 
@@ -581,6 +616,10 @@ function assemblePage(
     }
   }
 
+  // ADR-073 decision 16: without JavaScript the read that brings the pending values is never sent, so the browser is
+  // sent once to the same page answered whole. The host writes it; nothing of the request is in it.
+  if (pending) head += `<noscript><meta http-equiv="refresh" content="0;url=${escapeAttr(refreshAddress(pending.refresh))}"></noscript>`;
+
   /* ── content ── */
   const context = mounted
     .map(
@@ -588,7 +627,7 @@ function assemblePage(
         `<div data-luxel-context data-luxel-view="${escapeAttr(id)}" data-luxel-manifest="${escapeAttr(url)}" data-luxel-manifest-integrity="${escapeAttr(integrity)}"` +
         ` data-luxel-renderer="${escapeAttr(settings.renderer)}"${settings.profile ? ` data-luxel-profile="${escapeAttr(settings.profile)}"` : ''}` +
         ` data-luxel-gateway="/_luxel" data-luxel-route="/${escapeAttr(variant)}/{view}"` +
-        `${config.transportTimeoutMs ? ` data-luxel-timeout-ms="${config.transportTimeoutMs}"` : ''}>${filled?.get(id) ?? ''}</div>`,
+        `${config.transportTimeoutMs ? ` data-luxel-timeout-ms="${config.transportTimeoutMs}"` : ''}>${filled?.get(id) ?? ''}${pending?.views.has(id) ? LOAD_AGAIN_MARKUP : ''}</div>`,
     )
     .join('');
 
@@ -600,6 +639,8 @@ function assemblePage(
     for (const m of needs.load) load.add(m);
     for (const m of needs.onDemand) onDemand.add(m);
   }
+  // ADR-073 decision 5: a document with pending zones loads the module that asks for them, as a script of the page.
+  if (pending && app.layout.parts) load.add(app.layout.parts);
   const module = (name: string) => {
     const m = app.modules.get(name);
     if (!m) throw new Error(`runtime module "${name}" is not available`);
@@ -729,7 +770,7 @@ function snapshotAdapter(view: ViewAdapter): ViewAdapter {
     ...(isPublic === undefined ? {} : { public: isPublic }),
     ...(checksSessionInTransaction === undefined ? {} : { checksSessionInTransaction }),
     ...(subjectWrites === undefined ? {} : { subjectWrites: Object.freeze([...subjectWrites]) }),
-    load: (session) => Reflect.apply(load, view, [session]),
+    load: (session, options) => Reflect.apply(load, view, options === undefined ? [session] : [session, options]),
     handleEvent: (session, event) => Reflect.apply(handleEvent, view, [session, event]),
     ...(mayLoad ? { mayLoad: (session: GatewaySession) => Reflect.apply(mayLoad, view, [session]) } : {}),
   };
@@ -2127,13 +2168,32 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
     // read after the head (the seventh set, item 1, forbids it).
     if (identity === undefined && streaming(view) && req.method !== 'HEAD' && !gateway.isHeld(req)) return streamPage(req, res, viewId, variant, mounted, { session: access.session, ...own });
     const filled = new Map<string, string>();
+    // ADR-073 decisions 5, 6 and 16: the document holds the pending values of its loads (the read that follows it
+    // brings them) unless it must be whole: the request carries the no-JavaScript mark, or the variant's renderer
+    // does not paint them (the runtime's layout says which do). The gateway also answers whole when answers in parts are off.
+    // A page already found to have pending values and no room for the module in its budget is asked whole at once
+    // (its load runs once). The first such request finds it out, below.
+    let hold = holdsPending(config.variants[variant] as HostVariant, app.layout) && !(req.url ?? '').split('?')[1]?.split('&').includes(WHOLE_MARK) && budgetFits.get(`${variant}/${viewId}`) !== false;
+    // The work behind a whole document stops when its client left (the load's `ctx.signal`).
+    const left = new AbortController();
+    res.once('close', () => left.abort());
+    const pending = new Set<string>();
     for (const [index, id] of mounted.entries()) {
       const { projection } = app.projections.get(id) as { projection: CompiledProjection };
-      const { fill, ...state } = await gateway.viewState(access.session, id);
+      let { fill, pending: zones, ...state } = await gateway.viewState(access.session, id, { hold, signal: left.signal });
       if (!(await pageHeld(req, res))) return;
+      // Amendment A1: the module that asks for the pending values is JavaScript of this page and counts in its
+      // budget. A page whose `policies.jsBudgetKiB` has no room for it never sends it: its document is whole (the
+      // load runs again, awaited), and the host says so once per page.
+      if (zones && !fitsBudget(viewId, variant, mounted)) {
+        hold = false;
+        ({ fill, pending: zones, ...state } = await gateway.viewState(access.session, id, { signal: left.signal }));
+        if (!(await pageHeld(req, res))) return;
+      }
+      if (zones) pending.add(id);
       filled.set(id, timing().span('projection', () => fillProjection(projection, state, access.session.csrfToken, index === 0 ? 'luxel-resume' : `luxel-resume-${index}`, fill)));
     }
-    const page = timing().span('projection', () => renderBootPage(app, config, viewId, variant, filled));
+    const page = timing().span('projection', () => renderBootPage(app, config, viewId, variant, filled, pending.size ? { views: pending, refresh: `${addressOf(viewId, variant)}?${WHOLE_MARK}` } : undefined));
     sendDynamic(res, 200, Buffer.from(page.html), TYPES['.html'] as string, {
       ...pageHeaders(page),
       'Cache-Control': 'no-store',
@@ -2141,6 +2201,28 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
       ...(own.setCookie ? { 'Set-Cookie': own.setCookie } : {}),
     });
   }
+
+  /**
+   * ADR-073 amendment A1: whether the start modules of a page plus the parts module fit its JavaScript budget
+   * (`policies.jsBudgetKiB`, Brotli, the figure `luxel check` enforces without that module). Without a budget: yes.
+   */
+  const budgetFits = new Map<string, boolean>();
+  const fitsBudget = (viewId: string, variant: string, mounted: readonly string[]): boolean => {
+    const key = `${variant}/${viewId}`;
+    const known = budgetFits.get(key);
+    if (known !== undefined) return known;
+    const budget = config.policies?.jsBudgetKiB;
+    const load = new Set<string>(app.layout.parts ? [app.layout.parts] : []);
+    for (const id of mounted) {
+      const manifest = app.manifests.get(id)?.manifest;
+      if (manifest) for (const name of modulesFor(manifest, config.variants[variant] as HostVariant, app.layout).load) load.add(name);
+    }
+    const brotli = [...load].reduce((sum, name) => sum + (app.modules.get(name)?.brotli ?? 0), 0);
+    const fits = budget === undefined || brotli <= budget * 1024;
+    budgetFits.set(key, fits);
+    if (!fits) jsonLogger('warn', 'luxel.parts', { reason: 'part-budget', reqId: requestScope()?.id });
+    return fits;
+  };
 
   /** Early send (Sprint 8). Sprint 9: per view, off by default; LUXEL_STREAM=0|1 overrides (measurements). */
   const streaming = (view: HostView) => {

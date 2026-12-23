@@ -90,7 +90,9 @@ export const MODULES = [
  * per profile, its module.
  */
 export const RENDERERS = {
-  dom: { capability: 'render.dom', module: 'core', zones: { collection: 'collection', number: 'numeric' }, inputs: { select: 'forms' }, unfilled: 'dynamic', capabilities: { 'refresh.poll': 'poll' } },
+  // `pending` (0.4.0, ADR-073): a page this renderer resumes may arrive with the pending values of its load still
+  // to come (the generated button and status element are its markup); any other renderer gets a whole document.
+  dom: { capability: 'render.dom', module: 'core', zones: { collection: 'collection', number: 'numeric' }, inputs: { select: 'forms' }, unfilled: 'dynamic', capabilities: { 'refresh.poll': 'poll' }, pending: true },
   visual: { capability: 'render.canvas', module: 'canvas', zones: {} },
 };
 export const PROFILES = { accessible: { module: 'bridge' } };

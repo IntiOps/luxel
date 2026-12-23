@@ -29,6 +29,9 @@ import { type IncomingMessage, type ServerResponse, validateHeaderValue } from '
 import type { DynamicState, EventRequest, TextValue, WireView } from '@luxel-framework/protocol';
 import { checkTargetDispatches, isGatewaySignOutPath } from '@luxel-framework/check';
 import {
+  hasLoadAgain,
+  LOAD_EVENT,
+  type StaticManifest as LoadManifest,
   checkEventAnswer,
   decodeEventRequest,
   type ErrorCode,
@@ -160,6 +163,8 @@ export interface ViewEvent {
   payload: Record<string, PayloadValue>;
   /** The event's parameter (0.4): an item key, grammar-checked; the adapter checks it exists. */
   param?: string;
+  /** ADR-073: the most time a pending value of the view's load may take when this event's answer needs it (LUXEL_PARTS_TOTAL_MS). */
+  withinMs?: number;
   /**
    * Sprint 13.5 (S1 review round 2): present when the host binds sessions to a gateway's token. Whether
    * the session is still open; an adapter asks it last before the app's handler, inside its transaction,
@@ -334,11 +339,25 @@ export type ViewEventResult =
 /** Sprint 7: what only the filled page shows (e.g. the options every row select lists). */
 export type FillData = Record<string, { options: { key: string; text: string }[] }>;
 
+/** ADR-073: what the gateway tells a load about its pending values (the limits are ADR-072 decision 8's). */
+export interface LoadOptions {
+  hold?: boolean;
+  max?: number;
+  withinMs?: number;
+  /** Aborts when the answer this load is for is no longer wanted (the client left): the load's `ctx.signal`. */
+  signal?: AbortSignal;
+}
+
 export interface ViewAdapter {
   viewId: string;
   /** A public view accepts anonymous sessions (e.g. login). Default: authenticated only. */
   public?: boolean;
-  load(session: GatewaySession): Promise<{ stateVersion: number; zones: Record<string, ZoneState>; fill?: FillData }>;
+  /**
+   * ADR-073: `options.hold` asks for the state of a document: a pending value of the load is not started, its
+   * zones come empty and `pending` lists them (one list per pending value). Without it the state is whole. An
+   * adapter that knows no pending value ignores the options.
+   */
+  load(session: GatewaySession, options?: LoadOptions): Promise<{ stateVersion: number; zones: Record<string, ZoneState>; fill?: FillData; pending?: string[][] }>;
   handleEvent(session: GatewaySession, event: ViewEvent): Promise<ViewEventResult>;
   /** Sprint 12 (SEC-S12): whether this session may load the view (its load policy); asked before every load. */
   mayLoad?(session: GatewaySession): boolean | Promise<boolean>;
@@ -782,6 +801,14 @@ export function createGateway(options: GatewayOptions) {
   const publicLimiter: RateLimiter = options.publicRateLimiter ?? createRateLimiter(bounded({ capacity: 10, refillPerSecond: 1 / 6 }));
   const formTtl = options.formTokenTtlMs ?? 120_000;
   const parts = partLimits(options.parts);
+  /** ADR-073 decision 6: a whole load waits for its pending values within the limits of an answer in parts. */
+  const wholeLoad: LoadOptions = Object.freeze({ max: parts.max, withinMs: parts.totalMs });
+  /** A signal that aborts when the response closes, however it ended: the work behind a whole answer stops when its client left. */
+  const closedSignal = (res: ServerResponse): AbortSignal => {
+    const wanted = new AbortController();
+    res.once('close', () => wanted.abort());
+    return wanted.signal;
+  };
   const anonymousLimiter: RateLimiter = options.anonymousRateLimiter ?? createRateLimiter(bounded({ capacity: 30, refillPerSecond: 1 }));
   const sessionStarts: RateLimiter = options.sessionStartLimiter ?? createRateLimiter(bounded({ capacity: 600, refillPerSecond: 10 }));
   /**
@@ -934,7 +961,8 @@ export function createGateway(options: GatewayOptions) {
     // Sprint 12 (SEC-S12): the view's load policy (roles), before its load runs.
     if (known.mayLoad && !(await known.mayLoad(session))) return error(res, 403, 'FORBIDDEN', 'Vista no permitida.', 'none', { ...context, session });
     if (!(await held(req, res, { ...context, session }))) return;
-    const { stateVersion, zones } = await known.load(session);
+    // ADR-073 decision 6: a state read is always whole (it replaces every zone of the page).
+    const { stateVersion, zones } = await known.load(session, { ...wholeLoad, signal: closedSignal(res) });
     const body: DynamicState = { vsa: PROTOCOL_VERSION, type: 'DynamicState', viewId, stateVersion, viewToken: mint(session, viewId), zones };
     withinBounds(viewId, checkedViewState(body).zones);
     // The CSRF token travels in a header of this same-origin, no-store response, so no
@@ -1059,8 +1087,13 @@ export function createGateway(options: GatewayOptions) {
       const again = await fixedFailure(() => recheck(req, session), 'the session recheck failed');
       if (!again.ok) return refuseRecheck(res, again, ctx);
     }
+    // ADR-073 decision 7: "the load again" is allowed exactly when the view's load is. The adapters of
+    // @luxel-framework/server ask this themselves; asked here too, so no other adapter can answer it for a session
+    // its load refuses.
+    if (message.event === LOAD_EVENT && view.mayLoad && !(await view.mayLoad(session))) return error(res, 403, 'FORBIDDEN', 'Vista no permitida.', 'none', ctx);
     const forbidden = noSignIn || surface !== undefined || noSignInViews.has(message.viewId);
     const { event, readAnswer } = liveEvent(adapterEvent(message, throttled), req, session, manifest, forbidden);
+    Object.defineProperty(event, 'withinMs', { value: parts.totalMs, enumerable: false });
     // ADR-072: a read learns when its answer is no longer wanted (the response ended, however it ended).
     if (!message.eventId) {
       const wanted = new AbortController();
@@ -1488,6 +1521,7 @@ export function createGateway(options: GatewayOptions) {
     const session = cookieSession ?? STATIC_SESSION;
     const forbidden = noSignIn || noSignInViews.has(message.viewId);
     const { event, readAnswer } = liveEvent(adapterEvent(message, throttled), req, session, manifest, forbidden, true);
+    Object.defineProperty(event, 'withinMs', { value: parts.totalMs, enumerable: false });
     // ADR-072: a read of a static view has the signal too (its work stops when the response ended)...
     if (!message.eventId) {
       const wanted = new AbortController();
@@ -2309,14 +2343,32 @@ export function createGateway(options: GatewayOptions) {
      * The DynamicState of one view for a session, with a fresh viewToken (same checks as GET
      * /_luxel/view), and (Sprint 7) the fill data only the page shows.
      */
-    async viewState(session: GatewaySession, viewId: string) {
+    async viewState(session: GatewaySession, viewId: string, options: { hold?: boolean; signal?: AbortSignal } = {}) {
       const view = views.get(viewId);
       if (!view || (!view.public && !session.userId) || (view.mayLoad && !(await view.mayLoad(session)))) throw new Error(`view ${viewId} is not available to this session`);
-      const { stateVersion, zones, fill } = await view.load(adapterSession(session));
+      // ADR-073 decisions 5 and 6: a document may hold the pending values of its load (they arrive in the read that
+      // follows it) only when answers in parts are on and the view can ask for them; else the state is whole.
+      const manifest = manifestOf(viewId);
+      const hold = options.hold === true && parts.stream && manifest !== undefined && hasLoadAgain(manifest);
+      const loaded = await view.load(adapterSession(session), hold ? { hold: true, max: parts.max } : options.signal ? { ...wholeLoad, signal: options.signal } : wholeLoad);
+      const { stateVersion, zones, fill } = loaded;
       const body = { vsa: PROTOCOL_VERSION, type: 'DynamicState' as const, viewId, stateVersion, viewToken: mint(session, viewId), zones };
       const state = checkedViewState(body);
       withinBounds(viewId, state.zones);
-      return Object.assign(state, fill ? { fill } : {}) as DynamicState & { fill?: FillData };
+      // What the adapter lists as pending is read once and checked: zones of this view that may be pending, each
+      // once, and empty in this state. Anything else fails the page (an adapter must not leave a zone unexplained).
+      let pending: string[] | undefined;
+      const listed = ownEventValue(loaded, 'pending');
+      if (hold && listed !== undefined) {
+        const kinds = new Map((manifest as LoadManifest).zones.map((zone) => [zone.zoneId, zone.kind]));
+        const groups = snapshotEventArray(listed, parts.max, (group) => snapshotEventArray(group, LIMITS.maxZones, (zoneId) => String(zoneId)));
+        pending = groups.flat();
+        const empty = (zone: ZoneState | undefined) => zone !== undefined && Object.keys(zone).length === 1 && (zone.text === '' || (Array.isArray(zone.items) && zone.items.length === 0));
+        if (new Set(pending).size !== pending.length || pending.some((zoneId) => !mayBePending(kinds.get(zoneId) ?? '') || !empty(state.zones[zoneId]))) {
+          throw new Error(`adapter ${viewId} listed invalid pending zones (a text, an amount or a collection of the view, each once, empty)`);
+        }
+      } else if (listed !== undefined) throw new Error(`adapter ${viewId} left zones pending in a whole state`);
+      return Object.assign(state, fill ? { fill } : {}, pending?.length ? { pending } : {}) as DynamicState & { fill?: FillData; pending?: string[] };
     },
 
     /**

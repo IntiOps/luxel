@@ -12,7 +12,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { type DataClass, ID, plainTextProblem, type StaticManifest, validateStaticManifest, type ZoneDecl } from '@luxel-framework/protocol';
+import { type DataClass, ID, LOAD_STATUS_ZONE, LOAD_ZONE, plainTextProblem, type StaticManifest, validateStaticManifest, type ZoneDecl } from '@luxel-framework/protocol';
 import { type Code, type Diagnostic, diagnostic } from './diagnostics.js';
 import { findExposures } from './exposure.js';
 import { DATA_CLASS_RANK, DEFAULT_POLICIES, type Policies } from './policies.js';
@@ -183,6 +183,9 @@ export function checkSurface(value: unknown, ctx: SurfaceContext): SurfaceCheck 
       if (problem) report(/markup/.test(problem) ? 'LUXEL-E041' : 'LUXEL-E040', index, `Component ${index} (${type}): "${key}" ${problem}.`, 'Text is plain text: HTML never travels in VSA.');
     }
     for (const key of ['id', 'status']) if (Object.hasOwn(component, key) && (typeof component[key] !== 'string' || !ID.test(component[key] as string))) report('LUXEL-E040', index, `Component ${index}: "${key}" must be an id.`, 'Lowercase letters, digits and dashes.');
+    // 0.4.0 (ADR-073, VSA 0.10.0): the framework's own zone ids; a surface that names one is refused here, as a
+    // policy refusal, not later as a manifest that fails its grammar.
+    for (const key of ['id', 'status']) if (component[key] === LOAD_ZONE || component[key] === LOAD_STATUS_ZONE) report('LUXEL-E040', index, `Component ${index}: "${key}" is a reserved id.`, 'Choose another id.');
     const c = component as unknown as SurfaceComponent;
     if (type === 'Text' && component['as'] !== undefined && !['h1', 'h2', 'p'].includes(component['as'] as string)) report('LUXEL-E040', index, 'Text "as" must be h1, h2 or p.', 'Choose h1, h2 or p.');
     if (type === 'Value' || type === 'List') {

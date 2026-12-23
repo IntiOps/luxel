@@ -19,7 +19,7 @@
 // and once with hostile values must be allowed and keep one shape. The Sprint 11 regular expressions
 // are gone.
 import { checkProjectionTemplate, inspectMarkup, markupShape, PROBE } from '@luxel-framework/check/markup';
-import { type DynamicState, ITEM_KEY, type ItemState, type ZoneState } from '@luxel-framework/protocol';
+import { type DynamicState, ITEM_KEY, type ItemState, LOAD_STATUS_ZONE, LOAD_ZONE, type ZoneState } from '@luxel-framework/protocol';
 import type { CollectionSlot, ItemPart, NumbersSlot, NumberSlot, Slot, SlotMap, StatusSlot } from '@luxel-framework/protocol/ext/projection-slots';
 
 type Hole = { slot: Slot; part: 'attrs' } | { slot: Slot; part: 'content'; fallback: string };
@@ -37,6 +37,15 @@ export type Fill = Record<string, { options: { key: string; text: string }[] }>;
 // Locates the holes (not a security check): every split point it gives is cross-checked against the
 // element the parser built (verifyStructure).
 const MARKER = / data-s="(\d+)"/g;
+
+/**
+ * ADR-073 decision 8 and amendment A2: what a document with pending zones carries after a view's markup, inside
+ * its context element. The hidden button is the generated action zone (the module `late` presses it once: the
+ * read that brings the pending values); the empty element is its status zone (a failure of that read is painted
+ * there as an alert). Constants: nothing of a request or of the data is in them. They have no slot index, so the
+ * runtime binds them by zone and reads nothing back from them.
+ */
+export const LOAD_AGAIN_MARKUP = `<button type="button" hidden data-zone="${LOAD_ZONE}"></button><div data-zone="${LOAD_STATUS_ZONE}"></div>`;
 
 export const escapeText = (value: string): string => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const escapeAttr = (value: string): string => escapeText(value).replaceAll('"', '&quot;');
@@ -125,9 +134,10 @@ function verifyStructure(projection: CompiledProjection, template: string, split
       throw new Error(`template ${map.viewId}: forbidden markup: slot ${split.index}: the projector's split point is not the parsed element's`);
     }
   }
-  const sample = inspectMarkup(fillBody(projection, sampleZones(map, null), sampleFill(map, null)), { filled: true, values: false });
+  // ADR-073: the sample is the filled page of a document with pending zones too (the two generated elements).
+  const sample = inspectMarkup(`${fillBody(projection, sampleZones(map, null), sampleFill(map, null))}${LOAD_AGAIN_MARKUP}`, { filled: true, values: false });
   if (sample.problem) throw new Error(`template ${map.viewId}: forbidden markup: the filled page: ${sample.problem}`);
-  const hostile = inspectMarkup(fillBody(projection, sampleZones(map, PROBE), sampleFill(map, PROBE)), { filled: true, values: false });
+  const hostile = inspectMarkup(`${fillBody(projection, sampleZones(map, PROBE), sampleFill(map, PROBE))}${LOAD_AGAIN_MARKUP}`, { filled: true, values: false });
   if (hostile.problem || markupShape(hostile.fragment) !== markupShape(sample.fragment)) {
     throw new Error(`template ${map.viewId}: forbidden markup: hostile data changes the filled page's tree${hostile.problem ? ` (${hostile.problem})` : ''}`);
   }
