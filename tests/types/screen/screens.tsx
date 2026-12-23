@@ -230,3 +230,30 @@ export const pendingCases = [
     // @ts-expect-error T36 (ADR-072) a pending value of the wrong type
     ctx.update({ filter: Promise.resolve(5) })),
 ];
+
+// ADR-073: a load and a read may give a pending value as a function; a load has a signal; a write may not.
+export const loadPending = orders.define({
+  load: orders.load(allow(USER), async (ctx) => {
+    const stopped: boolean = ctx.signal.aborted;
+    return ctx.snapshot(1, { filter: '', total: () => (stopped ? 0 : 1250), rows: async () => [{ id: 'o1', customer: 'Ana', amount: 1250, state: 'open' as const }] });
+  }),
+  events: {
+    recount: orders.event({ policy: allow(USER, { effect: 'read' }) }, async (_input, ctx) => ctx.update({ total: () => Promise.resolve(1250) })),
+  },
+  view: ({ state }) => (
+    <View title="Orders" dataClass="internal">
+      <Text bind={state.filter} />
+    </View>
+  ),
+});
+export const loadPendingCases = [
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T37 (ADR-073) a function as a value in a write
+    ctx.update({ filter: () => 'x' })),
+  orders.load(allow(USER), async (ctx) =>
+    // @ts-expect-error T38 (ADR-073) a function that returns the wrong type
+    ctx.snapshot(1, { filter: () => 5, total: 0, rows: [] })),
+  orders.load(allow(USER), async (ctx) =>
+    // @ts-expect-error T39 (ADR-073) a function that takes a parameter
+    ctx.snapshot(1, { filter: (page: number) => String(page), total: 0, rows: [] })),
+];

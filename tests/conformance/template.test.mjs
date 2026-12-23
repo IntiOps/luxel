@@ -88,8 +88,8 @@ test('the build: luxel check passes, the app type-checks, and the route table is
   assert.equal(config.logout, '/dom/login', 'the sign-out destination is the sign-in view (its id address redirects to /sign-in)');
   assert.deepEqual(
     manifestOf('contacts').events.map((e) => e.event).sort(),
-    ['add', 'page', 'remove'],
-    'the sign-out is the form of <Logout>, not an event',
+    ['add', 'luxel.load', 'page', 'remove'],
+    'the sign-out is the form of <Logout>, not an event; the reserved read is the framework\'s (ADR-073)',
   );
   assert.deepEqual(manifestOf('login').events.map((e) => e.event), ['sign.in']);
 });

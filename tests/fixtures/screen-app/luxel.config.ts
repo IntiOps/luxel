@@ -22,7 +22,9 @@ export default defineConfig({
   home: '/dom/contacts',
   // Checked by `luxel check` on every build (docs/guide/security.md).
   policies: {
-    jsBudgetKiB: 9,
+    // 9.35 KiB: the heaviest page (core + collection, 9 189 B) plus the module a page loads at start when its
+    // load leaves a value pending (368 B): 9 557 B. With less, such a page is answered whole (ADR-073).
+    jsBudgetKiB: 9.35,
     maxCollectionItems: 50,
     pageSize: 10,
     maxPayloadBytes: 16 * 1024,

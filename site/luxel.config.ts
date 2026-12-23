@@ -42,6 +42,7 @@ export default defineConfig({
     "guide-security-2": { public: true, static: true },
     "guide-server": { public: true, static: true },
     "guide-server-2": { public: true, static: true },
+    "guide-server-3": { public: true, static: true },
     "guide-sessions": { public: true, static: true },
     "guide-sessions-2": { public: true, static: true },
     "guide-support-matrix": { public: true, static: true },

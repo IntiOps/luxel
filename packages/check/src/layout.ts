@@ -1,13 +1,13 @@
 // Decision 15: which universal runtime modules a view needs in a variant, from the runtime's own
 // layout (runtime-manifest.json). Shared by the host (what a page loads) and luxel check (the JS
 // budget of each page): one function, so what is checked is what is served.
-import type { Capability, StaticManifest } from '@luxel-framework/protocol';
+import { type Capability, LOAD_EVENT, type StaticManifest } from '@luxel-framework/protocol';
 
 /** The framework's universal runtime modules (packages/runtime/build.mjs MODULES; a test checks they agree). */
 export const RUNTIME_MODULES: readonly string[] = Object.freeze(['core', 'collection', 'forms', 'numeric', 'canvas', 'bridge', 'dynamic', 'poll', 'styles', 'late']);
 
 export interface RuntimeLayout {
-  renderers: Record<string, { capability: string; module: string; zones: Record<string, string>; inputs?: Record<string, string>; unfilled?: string; capabilities?: Record<string, string> }>;
+  renderers: Record<string, { capability: string; module: string; zones: Record<string, string>; inputs?: Record<string, string>; unfilled?: string; capabilities?: Record<string, string>; pending?: boolean }>;
   profiles: Record<string, { module: string }>;
   /** 0.3.0 (ADR-072): the module that reads an answer in parts; mapped for a view that declares a read event. */
   parts?: string;
@@ -32,6 +32,12 @@ export interface VariantSettings {
   profile?: string;
   projection?: 'slots';
 }
+
+/**
+ * 0.4.0 (ADR-073 decisions 5 and 6): whether a document of this variant may hold the pending values of a load (a
+ * page the server fills, for a renderer that paints them, with the module that asks for them). Else it is whole.
+ */
+export const holdsPending = (variant: VariantSettings, layout: RuntimeLayout): boolean => variant.projection === 'slots' && layout.parts !== undefined && layout.renderers[variant.renderer]?.pending === true;
 
 /**
  * `load`: the modules in the page (core first); `onDemand`: only through the import map, for the
@@ -62,6 +68,8 @@ export function modulesFor(manifest: Pick<StaticManifest, 'zones' | 'fallbacks'>
   }
   // 0.3.0 (ADR-072): the answer of a read may arrive in parts, whatever renders the view. The module that reads
   // them is fetched on the first such answer, never at start: it is mapped, not loaded.
-  if (layout.parts && manifest.events?.some((event) => event.read)) onDemand.add(layout.parts);
+  // 0.4.0 (ADR-073): the generated read "the load again" is sent only by a document with pending zones, which
+  // loads the module itself (see `pendingModules`); a page without them is exactly the page it was.
+  if (layout.parts && manifest.events?.some((event) => event.read && event.event !== LOAD_EVENT)) onDemand.add(layout.parts);
   return { load, onDemand: [...onDemand] };
 }

@@ -245,7 +245,13 @@ export type Values<S, M> = { readonly [K in keyof S]?: S[K] extends { readonly t
  * collection values only. Only a read's context accepts it: in a write `update` takes settled values, so a
  * promise there is a type error (and fails the event at run time).
  */
-export type Updates<S, M> = { readonly [K in keyof S]?: S[K] extends { readonly type: string } ? LeafValue<S[K], M> | Promise<LeafValue<S[K], M>> : Updates<S[K], M> };
+export type Updates<S, M> = { readonly [K in keyof S]?: S[K] extends { readonly type: string } ? LeafValue<S[K], M> | Promise<LeafValue<S[K], M>> | Pending<LeafValue<S[K], M>> : Updates<S[K], M> };
+/**
+ * 0.4.0 (ADR-073): a pending value as a function with no parameters that returns the value or a promise of it. A
+ * load takes it (the page is sent without calling it; the value arrives in one automatic read that follows the
+ * page) and so does a read's `update`. Text, money and collection values only; never in a static screen.
+ */
+export type Pending<T> = () => T | Promise<T>;
 
 /* ------------------------------------------------------------------ */
 /* Accessors (what the view and the handlers use instead of strings)   */
@@ -324,7 +330,7 @@ export interface Result<Kind extends 'load' | 'event', S, M> {
   readonly [RESULT]: { kind: Kind; screen: (s: S, m: M) => [S, M] };
 }
 /** The whole state of a screen as values: every declared part is required (a load shows all of it). */
-export type Complete<S, M> = [keyof S] extends [never] ? Readonly<Record<string, never>> : { readonly [K in keyof S]: S[K] extends { readonly type: string } ? LeafValue<S[K], M> : Complete<S[K], M> };
+export type Complete<S, M> = [keyof S] extends [never] ? Readonly<Record<string, never>> : { readonly [K in keyof S]: S[K] extends { readonly type: string } ? LeafValue<S[K], M> | Pending<LeafValue<S[K], M>> : Complete<S[K], M> };
 
 /** Changes to what the page shows. Each call returns a new value; the last one is returned from the handler. */
 export interface Changes<S, M, U = Values<S, M>> extends Result<'event', S, M> {
@@ -360,6 +366,8 @@ interface ContextBase<S extends StateTree, M extends MessagesDecl, P> {
 export interface LoadContext<S extends StateTree, M extends MessagesDecl, P> extends ContextBase<S, M, P> {
   /** `values`: the whole state. `fill`: data only the page shows and nothing updates (the options every row select lists). */
   snapshot(version: number, values: Complete<S, M>, fill?: Values<S, M>): Result<'load', S, M>;
+  /** 0.4.0 (ADR-073): aborts when nobody waits for a pending value of this load any more; pass it to its source. */
+  readonly signal: AbortSignal;
 }
 /** A static screen's load: it runs once, at start-up, for everyone. There is no session. */
 export type StaticLoadContext<S extends StateTree, M extends MessagesDecl> = Omit<LoadContext<S, M, PublicPolicy>, 'session'>;

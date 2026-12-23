@@ -343,6 +343,15 @@ each part is ready. It is one response of one node: nothing is shared between no
   `LUXEL_PARTS_TOTAL_MS`, the event fails (500) and the settled values are not sent either; in parts, the
   settled values would have been painted and only the failure announced. This holds for every answer made
   whole: by admission, by `LUXEL_PARTS=0`, and for a response that delivers a session.
+- **A page whose load leaves values pending** (since 0.4.0, [Server](server.md#a-load-may-leave-values-pending))
+  sends one more request right after the document: a `POST /_luxel/event` answered in parts, admitted and
+  budgeted like any read in parts. Everything in this section applies to it. The document itself stays one
+  whole response, `no-store`. Such a page loads the module `late` at start, so it counts in the page's
+  `jsBudgetKiB`: when it does not fit, the host answers the document whole and logs `luxel.parts` with reason
+  `part-budget` once (the first request of such a page runs its load twice; raise the budget or remove the pending
+  values). `luxel check` warns about a page whose load declares a pending value and that has no room (`LUXEL-W006`). A browser
+  without JavaScript is sent to the same address with `?whole` and gets the whole page, which holds its request
+  at most `LUXEL_PARTS_TOTAL_MS`.
 - **There is still no limit on how many answers are open at once.** The parts bucket is a budget per session,
   not a concurrency limit, and a read answered whole holds its connection until its values settle (at most
   `LUXEL_PARTS_TOTAL_MS`). Size the connection limits of the proxy, the host and the data source for that,

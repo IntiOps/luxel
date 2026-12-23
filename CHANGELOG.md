@@ -7,6 +7,57 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
+A minor release: the initial load of a page may arrive in parts. A value of a load given as a function is left
+out of the document and asked for by the page itself, in one read answered in parts. The core of the runtime is
+byte-identical to `0.3.1`; the lazy module `late` and the compiled manifest change. See the
+[release notes](docs/release/notes-0.4.0.md): they repeat "Behaviour to review in an existing app" and list the
+known limitations. Install it with `npm create luxel@0.4.0`.
+
+### Added
+
+- **A load may leave values pending** ([ADR-073](docs/adr/ADR-073-load-in-parts.md), accepted by the owner
+  2026-12-23; [guide](docs/guide/server.md#a-load-may-leave-values-pending)). A value of `ctx.snapshot` given
+  as a function is not computed for the document: the page arrives with its settled values and asks for the
+  pending ones itself, in one read answered in parts. A read's `ctx.set` / `ctx.update` accepts a function too,
+  and a load's context has `ctx.signal`. No component, property or declaration is added. Specification:
+  VSA 0.10.0 (reserved names `luxel.load`, `luxel-load`, `luxel-load-status`); messages keep `vsa: "0.9.0"`.
+- Sizes: the core is byte-identical to `0.3.1` (`luxel-core.273520893cdd.js`, 8 433 B Brotli). The lazy module
+  `late` is 650 B raw and 368 B Brotli (it was 553 B and 320 B). The other module files are unchanged.
+- New diagnostics: `LUXEL-E078` (a zone or an event with a reserved name) and the warning `LUXEL-W006` (a page
+  whose load declares a pending value has no room in `jsBudgetKiB` for `late`). New log reason `luxel.parts` /
+  `part-budget`.
+
+  **Behaviour to review in an existing app:**
+  - A page whose load gives no function is unchanged: the same document, the same manifest bytes, the same
+    requests. A page that already fetched `late` (it receives a read in parts) fetches 48 B more.
+  - **An app that already has a zone `luxel-load` or `luxel-load-status`, or an event `luxel.load`, no longer
+    builds** (`LUXEL-E078`): rename it. A manifest registered at run time with those names is refused too.
+  - **`?whole` is reserved** on a page address: it asks for the page with every value. A page ignored its query
+    string before; a dynamic surface that reads a parameter named `whole` should rename it.
+  - `luxel check` prints `LUXEL-W006` only for a page with a view whose load declares a pending value (a
+    function written as a value in the load's own text) and that fits its `jsBudgetKiB` by less than 368 B. It
+    is a warning. A page whose loads declare none is not warned about; a function given by name is not seen by
+    the check, and the host then logs `luxel.parts` / `part-budget`.
+  - `ctx.signal` of a load aborts when the client of a whole page or of a state read leaves.
+  - The compiled manifest of a view that is not static and has a bound text, amount or collection declares two
+    zones and one event more; a tool that reads `manifests/*.json` sees them. The browser is sent them only on a
+    page with pending values.
+  - A hand-written `ViewAdapter.load` is called with a second argument (the pass); ignoring it is correct.
+  - A page with pending values runs its load twice, loads `late` at start (it counts in `jsBudgetKiB`; a page
+    without room for it is answered whole) and, when the automatic read is replaced by a write sent before its
+    first line or by a read of the page, keeps those zones empty with no message (`GAPS.md`).
+  - The starter's `jsBudgetKiB` is 9.35 (it was 9): its heaviest page with `late` is 9 557 B.
+
+  **Known limitations** (accepted for this release; [release notes](docs/release/notes-0.4.0.md#known-limitations),
+  `GAPS.md`):
+  - The pending zones of a load stay empty with no message when the automatic read is replaced by a write sent
+    before its first line or by a read of the page sent meanwhile, and when the module `late` fails to load with
+    JavaScript on. There is no retry control: after a failed read the alert is shown and a reload asks again.
+  - A collection that an event inserts into should not be given pending: the write would be refused.
+  - `LUXEL-W006` reads the load's own text in the built bundle; a pending value given by name is not seen.
+
 ## [0.3.1] - 2026-12-23
 
 A patch release: the code of `0.3.0` with one change in the host, the admission of reads answered in parts, and

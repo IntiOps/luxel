@@ -29,7 +29,7 @@
 // belong together; an event's `lock` reads the current version of what it changes, under lock.
 import { createHash } from 'node:crypto';
 import { isPromise } from 'node:util/types';
-import { type ErrorCode, ITEM_KEY, plainTextProblem, type SourceItem, type SourceItemState, type SourceOp, type SourceState, type StaticManifest, type TextValue, type ZoneState } from '@luxel-framework/protocol';
+import { type ErrorCode, ITEM_KEY, LOAD_EVENT, PENDING_KINDS, plainTextProblem, type SourceItem, type SourceItemState, type SourceOp, type SourceState, type StaticManifest, type TextValue, type ZoneState } from '@luxel-framework/protocol';
 import { ownEventValue, snapshotEventArray, snapshotEventData } from './event-data.js';
 import { inputTextProblem } from './input-text.js';
 import { replaceServedText, screenServedMessage } from './served-text.js';
@@ -213,6 +213,26 @@ export interface LateValue {
   value: Promise<unknown>;
 }
 const LATE = { __proto__: null, kind: 'late' } as unknown as Change;
+/**
+ * ADR-073: a pending value given as a function (a load, a read). Recognised by `typeof` alone: nothing of it is
+ * read. It is called ONCE, here, and only by a pass that sends its value; what it returns is a native promise of
+ * the value, or the value. Its throw and its rejection become one handled rejection: whatever is refused later
+ * (a limit, a kind, a client that left), it is never an unhandled rejection.
+ */
+type PendingFn = () => unknown;
+function callPending(source: PendingFn): Promise<unknown> {
+  let value: Promise<unknown>;
+  try {
+    const returned = Reflect.apply(source, undefined, []);
+    // A native promise is taken as it is (no `then` of the author's value is called). Anything else is data:
+    // copied as data, so an object with a `then` of its own is never treated as a promise.
+    value = isPromise(returned) ? returned : Promise.resolve(snapshotEventData(returned));
+  } catch (error) {
+    value = Promise.reject(error);
+  }
+  promiseThen.call(value, undefined, () => undefined);
+  return value;
+}
 /** The intrinsic `then`: a property named `then` on a handler's promise is never read. */
 const promiseThen = Promise.prototype.then as <T, R>(this: Promise<T>, onFulfilled?: ((value: T) => R) | null, onRejected?: ((reason: unknown) => R) | null) => Promise<R>;
 
@@ -229,9 +249,14 @@ function snapshotChanges(source: unknown, refuseSignIn: () => void, late?: LateV
     if (kind === 'set') {
       // The value is read once, here. A native promise is consumed at once (its failure never becomes an unhandled
       // rejection, whatever is refused below), with the intrinsic `then`: no `then` of the handler's value runs.
-      const value = own('value');
+      const given = own('value');
+      // ADR-073 decision 2: the same shape a load accepts. In a read the function is called here, once; a write
+      // never calls it (it is refused below, as a promise is).
+      const pendingFn = typeof given === 'function';
+      const value = pendingFn && late ? callPending(given as PendingFn) : given;
+      if (pendingFn && !late) throw new Error('invalid event output: a pending value is allowed only in a read event');
       if (!isPromise(value)) return { __proto__: null, kind, path: eventString(own('path')), value: snapshotEventData(value) } as Change;
-      promiseThen.call(value, undefined, () => undefined);
+      if (!pendingFn) promiseThen.call(value, undefined, () => undefined);
       if (!late) throw new Error('invalid event output: a pending value is allowed only in a read event');
       late.push({ path: eventString(own('path')), value });
       return LATE;
@@ -291,8 +316,10 @@ export interface Changes<V extends ViewSpec> {
    * 0.3.0 (ADR-072), in a READ only: the value may be a promise of it. The answer is sent without waiting; the zones
    * bound to the path are shown as pending and get the value when it settles, in the same response. The promise runs
    * outside the handler's transaction (use `ctx.signal` to stop its work when nobody waits). A write refuses it.
+   * 0.4.0 (ADR-073): the pending value may also be a function that returns the value or a promise of it, the
+   * shape a load takes; it is called once, when the answer is built.
    */
-  set<P extends StatePath<V>>(path: P, value: ValueOf<V, V['state'][P]> | Promise<ValueOf<V, V['state'][P]>>): Changes<V>;
+  set<P extends StatePath<V>>(path: P, value: ValueOf<V, V['state'][P]> | Promise<ValueOf<V, V['state'][P]>> | Pending<ValueOf<V, V['state'][P]>>): Changes<V>;
   /** One item of a collection, by key (only the fields given). */
   item<P extends CollectionPath<V>>(path: P, key: string, fields: ItemFields<V, P>): Changes<V>;
   /** Sprint 7: a new item, right after the item `after` ("" = first). */
@@ -532,8 +559,20 @@ export type StaticLoadContext<V extends ViewSpec, Tx = unknown> = Omit<LoadConte
 export interface LoadContext<V extends ViewSpec, Tx = unknown> extends ContextBase<V, Tx> {
   /** The state and the version read with it, in the same statement (Sprint 7). */
   snapshot(version: number, values: LoadValues<V>, fill?: FillValues<V>): Snapshot<V>;
+  /**
+   * 0.4.0 (ADR-073): the signal a read has. It aborts when the answer a pending value of this load was called for
+   * is no longer wanted. Pass it to the slow source of a pending value; a load without one never needs it.
+   */
+  readonly signal: AbortSignal;
 }
-export type LoadValues<V extends ViewSpec> = { readonly [P in StatePath<V>]?: ValueOf<V, V['state'][P]> };
+export type LoadValues<V extends ViewSpec> = { readonly [P in StatePath<V>]?: ValueOf<V, V['state'][P]> | Pending<ValueOf<V, V['state'][P]>> };
+/**
+ * 0.4.0 (ADR-073): a pending value, as a function with no parameters that returns the value or a promise of it.
+ * In a load the page is sent without calling it: the zones bound to the path are painted empty and get the value
+ * in one automatic read that follows the page (text, money and collection values only; never in a static view).
+ * The function runs outside the load's transaction: it uses its own connection, and `ctx.signal` to stop.
+ */
+export type Pending<T> = () => T | Promise<T>;
 /** Data only the page shows and nothing updates (Sprint 7): the options every row select lists. */
 export type FillValues<V extends ViewSpec> = { readonly [P in StatePath<V>]?: V['state'][P] extends OptionsLeaf ? ValueOf<V, V['state'][P]> : never };
 
@@ -936,6 +975,11 @@ export class LockScopeError extends Error {
 }
 
 /** Sprint 13.5 (S1 review round 2): thrown inside an event's transaction when its session closed (rolls it back). */
+/** ADR-073 decision 7: what stands for the definition and the contract entry of "the load again" (it has neither). */
+const LOAD_AGAIN: EventDefinition = Object.freeze({ kind: 'event', view: '', event: LOAD_EVENT, handler: () => Promise.reject(new Error('the load again has no handler')) });
+const LOAD_AGAIN_SPEC: ServerViewContract['events'][string] = Object.freeze({ fields: [], policy: Object.freeze({ effect: 'read' }) as PolicyContract });
+/** ADR-073 decision 1: a load gave a pending value where none is allowed. The load fails closed. */
+class PendingRefused extends Error {}
 class SessionClosed extends Error {
   constructor() {
     super('the session closed before the handler ran');
@@ -1128,11 +1172,32 @@ type AdapterEventResult =
   | { ok: true; stateVersion: number; ops: SourceOp[]; replayed: boolean; navigate?: string; signIn?: SignInPrincipal; endSession?: true; late?: LatePart[] }
   | { ok: false; code: ErrorCode; message: TextValue; recovery: 'none' | 'refresh'; stateVersion?: number };
 
+/** ADR-073: how a caller wants the pending values of a load (see `ServerViewAdapter.load`). */
+export interface LoadOptions {
+  hold?: boolean;
+  max?: number;
+  withinMs?: number;
+  signal?: AbortSignal;
+}
+/** The pass a load runs in (ADR-073 decision 4): which of its pending values are called, and how. */
+type LoadPass =
+  | { mode: 'whole'; max?: number | undefined; withinMs?: number | undefined; signal?: AbortSignal | undefined; only?: ReadonlySet<string> }
+  | { mode: 'hold'; max?: number | undefined }
+  | { mode: 'version' }
+  | { mode: 'parts'; signal?: AbortSignal | undefined };
+const WHOLE: LoadPass = { mode: 'whole' };
+
 /** The gateway's ViewAdapter shape (kept structural: @luxel-framework/server does not depend on the gateway). */
 export interface ServerViewAdapter {
   viewId: string;
   public?: boolean;
-  load(session: AdapterSession): Promise<{ stateVersion: number; zones: Record<string, ZoneState>; fill?: Record<string, { options: { key: string; text: string }[] }> }>;
+  /**
+   * ADR-073: `options.hold` asks for the state of a DOCUMENT: a pending value of the load is not called, its zones
+   * come empty and are listed in `pending` (one list of zones per pending value). Without it every pending value is
+   * called and awaited (within `withinMs` when given), so a caller that says nothing never gets an empty zone.
+   * `max`: the most pending values a load may give.
+   */
+  load(session: AdapterSession, options?: LoadOptions): Promise<{ stateVersion: number; zones: Record<string, ZoneState>; fill?: Record<string, { options: { key: string; text: string }[] }>; pending?: string[][] }>;
   /** Sprint 12 (SEC-S12): whether this session may load the view (its load policy), asked before any load. */
   mayLoad?(session: AdapterSession): boolean;
   handleEvent(
@@ -1149,6 +1214,8 @@ export interface ServerViewAdapter {
       noSignIn?: true;
       /** ADR-072: aborts when the answer of this read is no longer wanted. */
       signal?: AbortSignal;
+      /** ADR-073: the most time, in milliseconds, a pending value of the load may take when this event's answer needs it. */
+      withinMs?: number;
     },
   ): Promise<AdapterEventResult>;
 }
@@ -1521,6 +1588,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
     /** Status zones of the actions that send `event` (manifest). */
     const statusZones = (event: string): string[] => {
       const zones = new Set<string>();
+      // ADR-073: the reserved event's status zone has no slot, so no address on the wire; only the page writes it.
+      if (event === LOAD_EVENT) return [];
       for (const z of manifest().zones) {
         if (z.action?.event === event && z.action.statusZone) zones.add(z.action.statusZone);
         if (z.collection?.action?.event === event && z.collection.action.statusZone) zones.add(z.collection.action.statusZone);
@@ -1625,15 +1694,24 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
     };
     requireWriteRollback();
 
-    /** The view's state as its load gives it inside the transaction `tx` (the mapping to zones included). */
-    const loadIn = async (session: AdapterSession, tx: unknown): Promise<{ stateVersion: number; zones: Record<string, ZoneState>; fill?: Record<string, { options: { key: string; text: string }[] }> }> => {
+    /**
+     * The view's state as its load gives it inside the transaction `tx` (the mapping to zones included).
+     * ADR-073: `pass` says what happens to a pending value (a function): called and awaited (`whole`, the default;
+     * with `only`, just those of the zones named), not called and its zones empty (`hold`: a document), not called
+     * and absent (`version`: only the version is used), or called and handed back still pending (`parts`).
+     */
+    const loadIn = async (session: AdapterSession, tx: unknown, pass: LoadPass = WHOLE, text: (v: unknown) => TextValue = plainText): Promise<{ stateVersion: number; zones: Record<string, ZoneState>; fill?: Record<string, { options: { key: string; text: string }[] }>; pending?: string[][]; late?: LatePart[] }> => {
         const isStatic = options.isStatic?.(scopeView) === true;
         // Decision 22: read BEFORE the load's data, so never newer than them (old data under a new version would
         // pass the next write; new data under an old one is only a conflict).
         const key = moved ? lockKey(session) : undefined;
         const last = key ? await (options.store as Required<EventStore<Tx>>).appliedVersion(tx as Tx, key) : undefined;
+          // ADR-073 decision 3: the signal of the answer this pass serves. A pass that calls nothing never aborts it.
+          const stop = new AbortController();
+          const wanted = 'signal' in pass && pass.signal ? AbortSignal.any([pass.signal, stop.signal]) : stop.signal;
           const ctx: Record<string, unknown> = {
             ...contextBase(session, tx),
+            signal: wanted,
             snapshot: (version: number, values: LoadValues<ViewSpec>, fill?: FillValues<ViewSpec>) => ({ [SNAPSHOT]: { version, values, ...(fill ? { fill } : {}) } }),
           };
           // Sprint 11 (ADR-049): a static view's load has no session at all, not even an anonymous one.
@@ -1650,9 +1728,70 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
         const version = last === undefined || loaded > last ? loaded : last + (last === Number.MAX_SAFE_INTEGER ? 0 : 1);
         if (!Number.isSafeInteger(version) || version < 0) throw new Error(`view ${viewId}: a version is a non-negative safe integer`);
         const zones: Record<string, ZoneState> = {};
-        for (const [path, v] of Object.entries(values as Record<string, unknown>)) {
-          if (v === undefined) continue;
-          for (const [zoneId, state] of stateFor(path, v, plainText)) zones[zoneId] = state as ZoneState;
+        const pending: string[][] = [];
+        const late: LatePart[] = [];
+        const waiting: Promise<void>[] = [];
+        const given = Object.entries(values as Record<string, unknown>).filter(([, v]) => v !== undefined);
+        // ADR-073 decision 1: a pending value. Every one is checked before any is called: refused in a static view
+        // (its page is built once and may be stored by any cache), for a zone that has no empty state, over the limit.
+        const max = 'max' in pass ? pass.max : undefined;
+        let functions = 0;
+        for (const [path, v] of given) {
+          if (typeof v !== 'function') continue;
+          if (isStatic) throw new PendingRefused(`view ${viewId} is static: its load cannot give "${path}" as a pending value (ADR-073)`);
+          if (zonesOf(path).some(([, zone]) => !PENDING_KINDS.includes(zone.kind ?? 'text'))) throw new PendingRefused(`view ${viewId}: "${path}" cannot be pending (ADR-073: a text, an amount or a collection)`);
+          functions += 1;
+          if (max !== undefined && functions > max) throw new PendingRefused(`view ${viewId}: its load gives more than ${max} pending values (ADR-073)`);
+        }
+        // Every settled value is mapped before any function is called: a settled value that is refused fails the
+        // load with nothing started, so no work runs for an answer that will not be sent.
+        for (const [path, v] of given) {
+          if (typeof v === 'function') continue;
+          for (const [zoneId, state] of stateFor(path, v, text)) zones[zoneId] = state as ZoneState;
+        }
+        for (const [path, v] of given) {
+          if (typeof v !== 'function') continue;
+          const bound = zonesOf(path);
+          pending.push(bound.map(([zoneId]) => zoneId));
+          if (!bound.length || pass.mode === 'version') continue;
+          if (pass.mode === 'hold') {
+            for (const [zoneId, zone] of bound) zones[zoneId] = zone.kind === 'collection' ? { items: [] } : { text: '' };
+            continue;
+          }
+          if (pass.mode === 'whole' && pass.only && !bound.some(([zoneId]) => pass.only?.has(zoneId))) continue;
+          const value = callPending(v as PendingFn);
+          if (pass.mode === 'parts') {
+            const ops = promiseThen.call(value, (data: unknown) => stateFor(path, data, text).map(([zoneId, state]): SourceOp => ({ op: 'set', zoneId, state }))) as Promise<SourceOp[]>;
+            promiseThen.call(ops, undefined, () => undefined);
+            late.push({ zones: bound.map(([zoneId]) => zoneId), ops });
+          } else {
+            const mapped = promiseThen.call(value, (data: unknown) => {
+              for (const [zoneId, state] of stateFor(path, data, text)) zones[zoneId] = state as ZoneState;
+            }) as Promise<void>;
+            // Never without a handler: whatever happens between here and the wait below (or to the wait itself, which
+            // a time limit may win), a value that fails later is a failed load, never an unhandled rejection.
+            promiseThen.call(mapped, undefined, () => undefined);
+            waiting.push(mapped);
+          }
+        }
+        if (waiting.length) {
+          // Decision 6: a whole answer waits for every pending value together, within the caller's limit. One that
+          // fails or is late fails the load, and the others are told to stop.
+          const withinMs = pass.mode === 'whole' ? pass.withinMs : undefined;
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          const all = Promise.all(waiting);
+          try {
+            await (withinMs === undefined
+              ? all
+              : Promise.race([all, new Promise<never>((_, reject) => {
+                  timer = setTimeout(() => reject(new Error(`view ${viewId}: a pending value of its load did not settle in ${withinMs} ms`)), withinMs);
+                })]));
+          } catch (error) {
+            stop.abort();
+            throw error;
+          } finally {
+            clearTimeout(timer);
+          }
         }
         // Fill data: the options every row select of a collection lists (fixed for the page).
         const filled: Record<string, { options: { key: string; text: string }[] }> = {};
@@ -1663,7 +1802,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           if (!Array.isArray(list)) throw new Error(`view ${viewId}: the load must give ctx.snapshot(…, …, { "${path}": options }) for the selects of "${zoneId}"`);
           filled[zoneId] = { options: list.map((o: { key: unknown; label: unknown }) => ({ key: optionKey(o.key, path), text: plainText(o.label) })) };
         }
-        return { stateVersion: version, zones, ...(Object.keys(filled).length ? { fill: filled } : {}) };
+        return { stateVersion: version, zones, ...(Object.keys(filled).length ? { fill: filled } : {}), ...(pass.mode === 'hold' && pending.length ? { pending } : {}), ...(late.length ? { late } : {}) };
     };
 
     const resolveSubject = subjects.get(scopeView)?.resolve;
@@ -1674,12 +1813,21 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
       ...(options.isPublic?.(scopeView) ? { public: true } : {}),
       mayLoad,
 
-      async load(session) {
+      async load(session, given) {
+        // ADR-073: the caller's options, read once as own data properties (a hand-built call gives none: whole).
+        const option = (name: string) => (given === undefined ? undefined : ownEventValue(given, name));
+        const hold = option('hold') === true;
+        const number = (name: string) => {
+          const value = option(name);
+          return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
+        };
+        const signal = option('signal');
+        const pass: LoadPass = hold ? { mode: 'hold', max: number('max') } : { mode: 'whole', max: number('max'), withinMs: number('withinMs'), ...(signal instanceof AbortSignal ? { signal } : {}) };
         if (contract.load !== undefined) {
           if (!mayLoad(session)) throw new Error(`view ${viewId}: this session may not load it (its load policy)`);
         } else if (!session.userId && !options.isPublic?.(scopeView)) throw new Error(`view ${viewId} needs a signed-in session`);
         const scope = { viewId: scopeView, userId: session.userId ?? anonymousScope(session.id) };
-        return options.store.read(scope, (tx) => loadIn(session, tx));
+        return options.store.read(scope, (tx) => loadIn(session, tx, pass));
       },
 
       async handleEvent(session, event) {
@@ -1688,11 +1836,20 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
         const refuseSignIn = () => {
           if (noSignIn) throw new Error(`defineEvent ${viewId}/${event.event}: ctx.signIn is not available for this event`);
         };
-        const definition = defined.events.get(event.event);
-        const spec = contract.events[event.event];
+        // ADR-073 decision 7: the reserved read "the load again". No contract declares it and no author handles it:
+        // its handler is the view's load, and it is allowed exactly when the load is (`mayLoad`, never the event
+        // policy, which denies by default). It carries nothing and names no object. A static view has none.
+        const again = event.event === LOAD_EVENT;
+        const definition = again ? LOAD_AGAIN : defined.events.get(event.event);
+        const spec = again ? LOAD_AGAIN_SPEC : contract.events[event.event];
         if (!definition || !spec) return { ok: false, code: 'VALIDATION', message: framework('unsupported'), recovery: 'none' };
-        if (!session.userId && !options.isPublic?.(scopeView) && spec.policy?.public !== true) return { ok: false, code: 'UNAUTHENTICATED', message: framework('forbidden'), recovery: 'none' };
-        if (!allowedBy(spec.policy, session)) return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: 'none' };
+        if (again) {
+          if (options.isStatic?.(scopeView) === true || 'eventId' in event) return { ok: false, code: 'VALIDATION', message: framework('unsupported'), recovery: 'none' };
+          if (!mayLoad(session)) return { ok: false, code: session.userId ? 'FORBIDDEN' : 'UNAUTHENTICATED', message: framework('forbidden'), recovery: 'none' };
+        } else {
+          if (!session.userId && !options.isPublic?.(scopeView) && spec.policy?.public !== true) return { ok: false, code: 'UNAUTHENTICATED', message: framework('forbidden'), recovery: 'none' };
+          if (!allowedBy(spec.policy, session)) return { ok: false, code: 'FORBIDDEN', message: framework('forbidden'), recovery: 'none' };
+        }
         const param = event.param;
         const names = spec.fields.map((f) => f.name);
         // The gateway decoded the inputs by field index; check them against the contract again.
@@ -1781,6 +1938,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
         let commitChecked = false;
         /** ADR-072: the late parts of this read's answer (none for a write, a refusal or a replay). */
         let lateParts: LatePart[] = [];
+        /** ADR-073: the settled state of "the load again", as the ops of its first line. */
+        let loadOps: SourceOp[] | undefined;
         // ADR-072 (review finding 6): each run of a read's handler has its own signal. It aborts when the answer is no
         // longer wanted (the caller's signal: the gateway aborts it when the response ended, a failed one too) and when the
         // store runs the handler again (a retried transaction): the pending values of an abandoned run are told to stop.
@@ -1809,7 +1968,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
         };
         // A load run for a write's version: the store undoes whatever it writes (decisions 18, 20).
         const store = options.store as Required<EventStore<Tx>>;
-        const versionLoad = (tx: unknown) => store.discardEffects(tx as Tx, (t) => loadIn(session, t));
+        // ADR-073 decision 4: only the version is used, so no pending value of the load is called.
+        const versionLoad = (tx: unknown, pass: LoadPass = { mode: 'version' }) => store.discardEffects(tx as Tx, (t) => loadIn(session, t, pass));
         const runIn = async (tx: unknown, write: boolean): Promise<StoredResult> => {
           if (!(await scoped(tx))) return outOfScope;
           // P4 (ADR-068; VSA M-RW-2): EVERY write is compared with the current version under the lock scope its view
@@ -1863,6 +2023,19 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           // stored under the event id) and the event is UNAUTHENTICATED.
           if (!(await liveIn(tx, write))) throw new SessionClosed();
           handlerRan = true;
+          if (again) {
+            // The load, in the pass that hands its pending values back still pending (decision 4). Its settled
+            // zones are the first line: one `set` per zone the load gives, a `clear` for a zone that may be pending
+            // and that the load no longer gives. A zone of another kind the load leaves out keeps what the page shows.
+            const state = await loadIn(session, tx, { mode: 'parts', signal: (ctx as { signal?: AbortSignal }).signal }, wireText);
+            lateParts = state.late ?? [];
+            const late = new Set(lateParts.flatMap((part) => part.zones));
+            loadOps = [
+              ...Object.entries(state.zones).map(([zoneId, zone]): SourceOp => ({ op: 'set', zoneId, state: zone as SourceState })),
+              ...Object.entries(contract.zones).flatMap(([zoneId, zone]): SourceOp[] => (zone.bind !== undefined && PENDING_KINDS.includes(zone.kind ?? 'text') && !Object.hasOwn(state.zones, zoneId) && !late.has(zoneId) ? [{ op: 'clear', zoneId }] : [])),
+            ];
+            return { __proto__: null, ok: true, changes: [], version: eventVersion(state.stateVersion) } as StoredResult;
+          }
           const output = await definition.handler(input, handlerCtx as unknown as EventContext<ViewSpec, string, unknown>);
           const returned = typeof output === 'object' && output !== null ? output : {};
           const refusal = ownEventValue(returned, REJECTION);
@@ -1883,7 +2056,12 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           // removed ones not) and the state its bound. Refused before anything is committed. A mixed write also
           // uses this load to check its version, so it runs without load effects.
           const pending = changesWithinBound(list, rowsHeld(manifest(), event.event, event.payload));
-          const after = pending.size ? await (write && mixed ? versionLoad(tx) : loadIn(session, tx)) : undefined;
+          // ADR-073 decision 4: this pass calls a pending value of the load only for a collection being counted.
+          // Amendment 2 (F2): bounded by the caller's limit (`withinMs`, the gateway's LUXEL_PARTS_TOTAL_MS); past it the
+          // write fails and rolls back, and the load's `ctx.signal` aborts.
+          const within = ownEventValue(event, 'withinMs');
+          const counted: LoadPass = { mode: 'whole', only: new Set(pending.keys()), ...(typeof within === 'number' && Number.isSafeInteger(within) && within > 0 ? { withinMs: within } : {}) };
+          const after = pending.size ? await (write && mixed ? versionLoad(tx, counted) : loadIn(session, tx, counted)) : undefined;
           if (after) answerMatchesState(manifest(), pending, after.zones);
           // Decisions 21, 23, 25: the answer carries the version the next write will check. If a mixed write
           // did not advance the version, throw inside the store's write callback so it rolls back the handler's
@@ -1911,7 +2089,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
             if (result.code === 'STATE_CONFLICT') return { ok: false, code: 'STATE_CONFLICT', message: framework('conflict'), recovery: 'refresh', stateVersion: result.version };
             return { ok: false, code: result.code, message: servedTextValue(result.message, 512), recovery: 'none', ...(result.version !== undefined ? { stateVersion: result.version } : {}) };
           }
-          const { ops, navigate, signIn, signOut } = toOps(event.event, result.changes);
+          const { ops, navigate, signIn, signOut } = again && loadOps ? { ops: [...loadOps], navigate: undefined, signIn: undefined, signOut: undefined } : toOps(event.event, result.changes);
           if (ops.length === 0) ops.push(...statusZones(event.event).map((zoneId) => ({ op: 'clear' as const, zoneId })));
           if (signIn !== undefined) {
             refuseSignIn();
@@ -1935,7 +2113,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           const value = await run(tx, write);
           const answer = eventResult(value, false);
           const mayHaveWritten = write && options.store.rollsBackOnThrow !== true;
-          if (storedResultHoldsCredential(value, false)) throw new ResponseRefused(mayHaveWritten, 'the event result held a credential');
+          // ADR-073: the load's settled state is not in the stored result (a read stores nothing): it is examined too.
+          if (storedResultHoldsCredential(again ? ({ value, ops: loadOps } as unknown as StoredResult) : value, false)) throw new ResponseRefused(mayHaveWritten, 'the event result held a credential');
           if (screen) {
             let refused: boolean;
             try {
@@ -1953,7 +2132,8 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
         let replayed = false;
         try {
           if (spec.policy?.effect === 'read') {
-            result = await options.store.read(scope, (tx) => checked(tx, false), { readOnly: true });
+            // ADR-073: "the load again" runs the load as a page does: on the store's read, not on a READ ONLY one.
+            result = await options.store.read(scope, (tx) => checked(tx, false), again ? undefined : { readOnly: true });
           } else if (!event.eventId) {
             // The decoder never lets a write through without an id; a hand-built call could.
             return { ok: false, code: 'VALIDATION', message: framework('invalid'), recovery: 'none' };

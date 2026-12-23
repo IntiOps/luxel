@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { basename, dirname, extname, join, posix, relative, resolve } from 'node:path';
 import { checkHandlerText, checkIdentityConfig, checkMessageTemplate, checkReadHandlers, checkSignInLimits, checkStaticLoads, checkStaticLoadText, eventRefs, fitsInline, identityStreamRefusal, type InlineBudget, inlineBudget, inlineSize, linkHref, opensWithoutSession, type RouteConfig, type RouteDecl, routePathProblem, routeTable, viewRefs } from '@luxel-framework/check';
 import { checkProjectionTemplate } from '@luxel-framework/check/markup';
-import { PROTOCOL_VERSION, type StaticManifest, validateExtensions, validateStaticManifest } from '@luxel-framework/protocol';
+import { LOAD_EVENT, LOAD_STATUS_ZONE, LOAD_ZONE, loadAgain, PENDING_KINDS, PROTOCOL_VERSION, type StaticManifest, validateExtensions, validateStaticManifest } from '@luxel-framework/protocol';
 import { KNOWN_EXTENSIONS, validateSlotMap } from '@luxel-framework/protocol/ext';
 import type { ItemPart } from '@luxel-framework/protocol/ext/projection-slots';
 import { type DomChild, MAX_DOM_DEPTH } from '@luxel-framework/protocol/ext/render-dom';
@@ -98,7 +98,7 @@ function vocabularyOf(parts: ViewParts, into: ViewVocabulary = emptyVocabulary()
   return into;
 }
 
-export const COMPILER_VERSION = '0.3.1';
+export const COMPILER_VERSION = '0.4.0';
 
 export interface BuildOptions {
   /** Project directory (where luxel.config.ts is). */
@@ -847,6 +847,16 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
     // Sprint 7: every id an event carries is scoped (refs), or explicitly local.
     if (!translation) checkRefs(id, parts.server.events, (contract[id]?.events ?? {}) as Record<string, EventPolicy>, parts.viewAt);
     const selects = parts.zones.some((z) => z.input?.inputType === 'select');
+    // ADR-073 decision 8 (VSA 0.10.0): a view whose load may leave a value pending (it is not static and has a
+    // text, an amount or a collection bound to its state) gets the generated action zone, its status zone and the
+    // reserved read event. They have no markup and no slot; an author may not declare a zone or an event so named.
+    if (parts.zones.some((z) => z.zoneId === LOAD_ZONE || z.zoneId === LOAD_STATUS_ZONE) || parts.events.some((e: { event: string }) => e.event === LOAD_EVENT)) {
+      diagnostics.push(diagnostic('LUXEL-E078', parts.viewAt, `"${LOAD_EVENT}", "${LOAD_ZONE}" and "${LOAD_STATUS_ZONE}" are reserved names: the framework declares them for the pending values of a load.`, 'Rename the zone or the event.'));
+      continue;
+    }
+    const mayPend = config.views?.[base]?.static !== true && Object.values(parts.server.zones).some((z) => z.bind !== undefined && PENDING_KINDS.includes(z.kind));
+    const generated = mayPend ? loadAgain() : { zones: [], events: [] };
+    const kinds = [...parts.kinds, ...new Set(generated.zones.map((z) => z.kind as string))].filter((k, i, all) => all.indexOf(k) === i);
     const manifest = {
       vsa: PROTOCOL_VERSION,
       type: 'StaticManifest' as const,
@@ -854,7 +864,7 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
       viewId: id,
       title: parts.title,
       requires: [
-        ...parts.kinds.map((k) => ({ name: `zone.${k}`, version: '^1.0.0' })),
+        ...kinds.map((k) => ({ name: `zone.${k}`, version: '^1.0.0' })),
         ...(selects ? [{ name: 'input.select', version: '^1.0.0' }] : []),
         // Sprint 8: an <Action poll> needs the poll module (the host loads it from this).
         ...(parts.polls ? [{ name: 'refresh.poll', version: '^1.0.0' }] : []),
@@ -862,9 +872,9 @@ export async function buildProject(options: BuildOptions): Promise<BuildResult> 
       optional,
       trustDomain: parts.trustDomain,
       dataClass: parts.dataClass,
-      zones: parts.zones,
+      zones: [...parts.zones, ...generated.zones],
       // 0.9 (Sprint 11, ADR-050): a read event says so; its requests carry no event id.
-      events: parts.events.map((e: { event: string }) => ((contract[baseOf(id)]?.events as Record<string, EventPolicy> | undefined)?.[e.event]?.effect === 'read' ? { ...e, read: true } : e)),
+      events: parts.events.map((e: { event: string }) => ((contract[baseOf(id)]?.events as Record<string, EventPolicy> | undefined)?.[e.event]?.effect === 'read' ? { ...e, read: true } : e)).concat(generated.events as never[]),
       ...(canvas ? { fallbacks: [{ capability: 'render.canvas', use: 'render.dom' }] } : {}),
       ...(messages ? { messages } : {}),
       ...(addresses.length ? { addresses } : {}),

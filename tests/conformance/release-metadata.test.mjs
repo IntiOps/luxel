@@ -11,8 +11,10 @@ const read = (path) => readFileSync(join(root, path), 'utf8');
 const readJson = (path) => JSON.parse(read(path));
 const packages = readdirSync(join(root, 'packages')).map((dir) => `packages/${dir}`);
 const manifests = new Map(packages.map((path) => [path, readJson(`${path}/package.json`)]));
-const version = '0.3.1';
-// The minor release this patch follows: its notes and changelog section stay checked.
+const version = '0.4.0';
+// The patch release before this minor: its notes and changelog section stay checked.
+const lastPatch = '0.3.1';
+// The minor release that patch follows: its notes and changelog section stay checked.
 const minorRelease = '0.3.0';
 // The patch releases before that one: their notes and changelog sections stay checked.
 const patchRelease = '0.2.3';
@@ -87,20 +89,26 @@ test('guide files pass the secret-exposure pattern', () => {
 
 test('the changelog dates 0.2.0 as the beta.2 code with security fixes and keeps the beta.2 entries', () => {
   const changelog = read('CHANGELOG.md');
-  // Between the Unreleased heading and the 0.3.1 section sits only what is not released yet (the entries of the
-  // next version), never another version's section; the 0.3.1, 0.3.0, 0.2.3 and 0.2.2 sections are the only ones
-  // before 0.2.0. Version 0.2.1 was never published: it has no section.
+  // Between the Unreleased heading and the 0.4.0 section sits only what is not released yet (the entries of the
+  // next version), never another version's section; the 0.4.0, 0.3.1, 0.3.0, 0.2.3 and 0.2.2 sections are the
+  // only ones before 0.2.0. Version 0.2.1 was never published: it has no section.
   const unreleased = changelog.split('## [Unreleased]\n')[1]?.split(`## [${version}] - 2026-12-23\n`)[0];
-  assert.ok(unreleased?.startsWith('\n') && !unreleased.includes('\n## '), 'the 0.3.1 section follows the Unreleased heading');
-  const latest = changelog.split(`## [${version}] - 2026-12-23\n`)[1]?.split(`## [${minorRelease}] - 2026-12-22\n`)[0] ?? '';
+  assert.ok(unreleased?.startsWith('\n') && !unreleased.includes('\n## '), 'the 0.4.0 section follows the Unreleased heading');
+  const newest = changelog.split(`## [${version}] - 2026-12-23\n`)[1]?.split(`## [${lastPatch}] - 2026-12-23\n`)[0] ?? '';
+  assert.ok(newest.includes('ADR-073') && !newest.includes('\n## '), 'the 0.4.0 section names ADR-073 and is the only one before 0.3.1');
+  assert.ok(newest.includes('**Behaviour to review in an existing app:**'), 'the 0.4.0 section says what to review in an existing app');
+  assert.ok(newest.includes(`(docs/release/notes-${version}.md)`), 'the 0.4.0 section links its release notes');
+  assert.doesNotMatch(newest, /Planned as|pending the owner/, 'the 0.4.0 section no longer describes a planned version');
+  assert.ok(newest.includes('messages keep `vsa: "0.9.0"`'), 'the 0.4.0 section states the wire value');
+  const latest = changelog.split(`## [${lastPatch}] - 2026-12-23\n`)[1]?.split(`## [${minorRelease}] - 2026-12-22\n`)[0] ?? '';
   assert.ok(latest.includes('ADR-072') && !latest.includes('\n## '), 'the 0.3.1 section names ADR-072 and is the only one before 0.3.0');
   assert.ok(latest.includes('**Behaviour to review in an existing app:**'), 'the 0.3.1 section says what to review in an existing app');
-  assert.ok(latest.includes(`(docs/release/notes-${version}.md)`), 'the 0.3.1 section links its release notes');
+  assert.ok(latest.includes(`(docs/release/notes-${lastPatch}.md)`), 'the 0.3.1 section links its release notes');
   assert.doesNotMatch(latest, /Planned as/, 'the 0.3.1 section no longer describes a planned version');
   const minor = changelog.split(`## [${minorRelease}] - 2026-12-22\n`)[1]?.split(`## [${patchRelease}] - 2026-12-21\n`)[0] ?? '';
   assert.ok(minor.includes('ADR-072') && !minor.includes('\n## '), 'the 0.3.0 section names ADR-072 and is the only one before 0.2.3');
   assert.ok(minor.includes('\n### Behaviour to review in an existing app\n'), 'the 0.3.0 section says what to review in an existing app');
-  assert.doesNotMatch(changelog, /^## 0\.3\.[01]|not released/m);
+  assert.doesNotMatch(changelog, /^## 0\.(?:3\.[01]|4\.0)|not released/m);
   const current = changelog.split(`## [${patchRelease}] - 2026-12-21\n`)[1]?.split(`## [${previous}] - 2026-12-21\n`)[0] ?? '';
   assert.ok(current.includes('ADR-071') && !current.includes('\n## '), 'the 0.2.3 section names ADR-071 and is the only one before 0.2.2');
   assert.ok(current.includes('\n### Behaviour to review in an existing app\n'), 'the 0.2.3 section says what to review in an existing app');
@@ -163,12 +171,12 @@ test('0.2.0 release notes and upgrade guide are discoverable and document the di
   assert.ok(minorNotes.includes('\n### Behaviour to review in an existing app\n'));
   assert.ok(minorNotes.includes('`LUXEL_PARTS=0`'));
 
-  // 0.3.1, the current release: the same, and its notes say that admission refuses no request, name the log
-  // reason of a read answered whole and what was not tested.
-  assert.ok(index.includes(`(../release/notes-${version}.md)`));
-  const latestNotes = read(`docs/release/notes-${version}.md`);
-  assert.ok(latestNotes.includes(`| \`latest\` | \`${minorRelease}\` | \`${version}\` |`));
-  assert.ok(latestNotes.includes(`\`npm create luxel@${version}\``));
+  // 0.3.1, the patch release before this one: the same, and its notes say that admission refuses no request, name
+  // the log reason of a read answered whole and what was not tested.
+  assert.ok(index.includes(`(../release/notes-${lastPatch}.md)`));
+  const latestNotes = read(`docs/release/notes-${lastPatch}.md`);
+  assert.ok(latestNotes.includes(`| \`latest\` | \`${minorRelease}\` | \`${lastPatch}\` |`));
+  assert.ok(latestNotes.includes(`\`npm create luxel@${lastPatch}\``));
   assert.ok(latestNotes.includes('(notes-0.2.0.md#known-limitations)'));
   assert.ok(latestNotes.includes('\n### Behaviour to review in an existing app\n'));
   assert.ok(latestNotes.includes('`LUXEL_PARTS=0`'));
@@ -176,10 +184,37 @@ test('0.2.0 release notes and upgrade guide are discoverable and document the di
   assert.ok(latestNotes.includes('No request is refused'));
   assert.ok(latestNotes.includes('NOT TESTED: admission with the shared PostgreSQL limiter'));
 
+  // 0.4.0, the current release: listed, with the dist-tags and the install command; its notes repeat what to
+  // review, say how the feature is turned off, state each known limitation the owner accepted (2026-12-23) and
+  // the wire value, and claim neither an external review nor readiness for production.
+  assert.ok(index.includes(`(../release/notes-${version}.md)`));
+  const newNotes = read(`docs/release/notes-${version}.md`);
+  const flat = newNotes.replace(/\s+/g, ' ');
+  assert.ok(newNotes.includes(`| \`latest\` | \`${lastPatch}\` | \`${version}\` |`));
+  assert.ok(newNotes.includes(`\`npm create luxel@${version}\``));
+  assert.ok(newNotes.includes('(notes-0.2.0.md#known-limitations)'));
+  assert.ok(newNotes.includes('\n### Behaviour to review in an existing app\n'));
+  assert.ok(newNotes.includes('\n## Known limitations\n'));
+  assert.ok(newNotes.includes('`LUXEL_PARTS=0`'));
+  for (const stated of [
+    'A write sent before the first line of that read arrives.',
+    'A read of the page sent by the person while that read is in flight',
+    'The module `late` fails to load',
+    'There is no retry control.',
+    'Do not give as pending a collection that an event inserts into.',
+    'Every message keeps `vsa: "0.9.0"` on the wire.',
+    'The specification is VSA 0.10.0',
+    'There is no external security review',
+    'not "production ready"',
+    'NOT TESTED:',
+  ]) {
+    assert.ok(flat.includes(stated), stated);
+  }
+
   for (const path of ['README.md', 'docs/guide/getting-started.md', 'docs/guide/getting-started.es.md', 'packages/create-luxel/README.md']) {
     const install = read(path);
     assert.ok(install.includes(version), path);
-    assert.match(install, /npm create luxel@(?:0\.3\.1|latest)(?![\w.-])/, path);
+    assert.match(install, /npm create luxel@(?:0\.4\.0|latest)(?![\w.-])/, path);
   }
 });
 

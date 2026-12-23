@@ -6,13 +6,15 @@
 // sessionLive, sessionsFrozen, credentialNow): the head, each later line, a session revoked or a token expired
 // between parts, an outage, a response that delivers a session, and the store calls made after the head.
 // The full host with a real token and a real store is tests/security/parts-gateway-jwt.test.mjs.
+// ADR-073 (0.4.0), at the end: the reserved read "the load again" on the same gateway (its authorization, its
+// lines, its admission), the state a document may hold, and the reserved names in a manifest.
 import assert from 'node:assert/strict';
 import { createServer, request } from 'node:http';
 import { after, before, test } from 'node:test';
 import { createGateway } from '../../packages/gateway/dist/src/gateway.js';
 import { createRateLimiter } from '../../packages/gateway/dist/src/support.js';
 import { mintViewToken, parseViewKeys, sessionBinding } from '../../packages/gateway/dist/src/view-token.js';
-import { decodeEventAnswer, PROTOCOL_VERSION, parseJson } from '../../packages/protocol/dist/src/index.js';
+import { decodeEventAnswer, loadAgain, PROTOCOL_VERSION, parseJson, validateStaticManifest } from '../../packages/protocol/dist/src/index.js';
 
 const keys = parseViewKeys(`g1:${Buffer.alloc(32, 4).toString('base64')}`);
 const EID = 'UYxlmyqh64e3Hycwz5NSjA';
@@ -68,6 +70,7 @@ function host(options = {}) {
   const h = {
     next: null,
     events: [],
+    loads: [],
     resolve: (cookie) => SESSIONS[/sid=(\w+)/.exec(cookie ?? '')?.[1]] ?? null,
     live: true,
     frozen: false,
@@ -80,9 +83,11 @@ function host(options = {}) {
     views: [
       {
         viewId: 'acct',
-        async load() {
-          return { stateVersion: 3, zones: {} };
+        async load(_session, given) {
+          h.loads.push(given);
+          return h.loadState?.(given) ?? { stateVersion: 3, zones: {} };
         },
+        ...(options.mayLoad ? { mayLoad: (session) => options.mayLoad(session) } : {}),
         async handleEvent(_session, event) {
           h.events.push(event);
           const r = h.next ?? h.always?.() ?? base();
@@ -91,7 +96,7 @@ function host(options = {}) {
         },
       },
     ],
-    manifests: () => MANIFEST,
+    manifests: () => options.manifest ?? MANIFEST,
     resolveSession: (cookie, req) => {
       h.storeCalls.push('resolve');
       return h.resolve(cookie, req);
@@ -929,3 +934,193 @@ for (const identity of [true, false]) {
     }
   });
 }
+
+/* ── ADR-073 (0.4.0): the load again ── */
+
+// The same view as a compiled view that may pend carries it: the three generated declarations after its own.
+const PENDING_MANIFEST = { ...MANIFEST, zones: [...ZONES, ...loadAgain().zones], events: [...MANIFEST.events, ...loadAgain().events] };
+const LOAD_AGAIN = [PROTOCOL_VERSION, 'acct', 2, 3, []];
+const pendingHost = (t, tokens = { s: 10, p: 10 }, options = {}) => limited(t, tokens, { manifest: PENDING_MANIFEST, ...options });
+
+test('ADR-073 the load again: a read without an event id, answered in parts like any read (G5): each line is guarded', async (t) => {
+  const { h } = await pendingHost(t);
+  h.next = twoParts();
+  const response = await send(h, { body: LOAD_AGAIN });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers['x-luxel-parts'], '2');
+  assert.equal(response.headers['cache-control'], 'no-store', 'nothing of it is storable');
+  assert.match(response.headers['content-type'], /application\/x-ndjson/);
+  assert.equal(h.events[0].event, 'luxel.load');
+  assert.ok(!('eventId' in h.events[0]), 'a read: no event id reaches the adapter');
+  assert.deepEqual(byZone(ops(response.lines[0])), { rows: { text: 'the rows' }, count: { status: 'processing', text: '' }, total: { status: 'processing', text: '' } });
+  assert.deepEqual([...ops(response.lines[1]), ...ops(response.lines[2])].map((op) => op.zoneId).sort(), ['count', 'total']);
+  // A line of it that holds the request's credential is the terminal refusal, as for any answer in parts.
+  const leak = deferred();
+  h.next = base([{ zones: ['count'], ops: leak.promise }]);
+  const refused = await send(h, { body: LOAD_AGAIN, onLine: (index) => index === 0 && leak.resolve([setText('count', SESSIONS.alice.id)]) });
+  assert.ok(!refused.raw().includes(SESSIONS.alice.id), 'the credential never leaves');
+  refusedWith(refused.lines.at(-1), INTERNAL);
+});
+
+test('ADR-073 gateway identity (decision 14): the load again passes the response gate line by line; a session revoked, a token expired or a key-set outage between lines sends no further state', async (t) => {
+  const { h } = await pendingHost(t, { s: 50, p: 50 }, { identity: true });
+  const run = async (act) => {
+    const count = deferred();
+    const total = deferred();
+    Object.assign(h, { live: true, frozen: false, credential: 'holds' });
+    h.next = base([{ zones: ['count'], ops: count.promise }, { zones: ['total'], ops: total.promise }]);
+    let afterHead = 0;
+    const response = await send(h, {
+      body: LOAD_AGAIN,
+      onLine: (index) => {
+        if (index === 0) {
+          afterHead = h.storeCalls.length;
+          act?.first?.();
+          count.resolve([setText('count', 'secret count')]);
+        }
+        if (index === 1) {
+          act?.second?.();
+          total.resolve([setText('total', 'secret total')]);
+        }
+      },
+    });
+    Object.assign(h, { live: true, frozen: false, credential: 'holds' });
+    return { response, afterHead: h.storeCalls.slice(afterHead) };
+  };
+  const whole = await run();
+  assert.equal(whole.response.status, 200);
+  assert.equal(whole.response.headers['x-luxel-parts'], '2');
+  assert.equal(h.events.at(-1).event, 'luxel.load');
+  assert.equal(whole.response.lines.length, 3);
+  assert.deepEqual(whole.afterHead, ['live', 'live'], 'after the head: one session read per later line, nothing opened, confirmed or ended');
+  const revoked = await run({ first: () => (h.live = false) });
+  assert.equal(revoked.response.lines.length, 2);
+  refusedWith(revoked.response.lines[1], { code: 'UNAUTHENTICATED', recovery: 'none' });
+  assert.equal(revoked.response.raw().includes('secret'), false, 'no pending value of the load left');
+  const later = await run({ second: () => (h.live = false) });
+  assert.equal(later.response.raw().includes('secret count'), true);
+  assert.equal(later.response.raw().includes('secret total'), false);
+  refusedWith(later.response.lines[2], { code: 'UNAUTHENTICATED', recovery: 'none' });
+  const expired = await run({ first: () => (h.credential = 'invalid') });
+  refusedWith(expired.response.lines[1], { code: 'UNAUTHENTICATED', recovery: 'none' });
+  assert.equal(expired.response.raw().includes('secret'), false);
+  const outage = await run({ first: () => (h.frozen = true) });
+  assert.equal(outage.response.lines.length, 2);
+  assert.equal(outage.response.raw().includes('secret'), false);
+});
+
+test('ADR-073 authorization (G4): the load again asks the load policy before any adapter; a session the load refuses gets 403 and nothing runs', async (t) => {
+  const { h } = await pendingHost(t, undefined, { mayLoad: (session) => session.userId === 'u-alice' });
+  h.next = twoParts();
+  const allowed = await send(h, { body: LOAD_AGAIN });
+  assert.equal(allowed.status, 200);
+  const before = h.events.length;
+  const refused = await send(h, { who: 'bob', body: LOAD_AGAIN });
+  assert.equal(refused.status, 403);
+  assert.equal(h.events.length, before, 'the adapter is never asked');
+  // The view's own read is not the load's business: it keeps the event's policy (the adapter's).
+  h.next = base();
+  assert.equal((await send(h, { who: 'bob' })).status, 200);
+});
+
+test('ADR-073 the load again passes what every event passes: no session, a foreign origin, a missing CSRF token, another session\'s view token', async (t) => {
+  const { h } = await pendingHost(t, { s: 10, p: 10, a: 10 });
+  const before = () => h.events.length;
+  const none = before();
+  h.resolve = () => null;
+  assert.equal((await send(h, { body: LOAD_AGAIN })).status, 401);
+  h.resolve = (cookie) => SESSIONS[/sid=(\w+)/.exec(cookie ?? '')?.[1]] ?? null;
+  assert.equal((await send(h, { body: LOAD_AGAIN, headers: { Origin: 'https://evil.example' } })).status, 403);
+  assert.equal((await send(h, { body: LOAD_AGAIN, headers: { 'X-CSRF-Token': 'wrong' } })).status, 403);
+  assert.equal((await send(h, { body: LOAD_AGAIN, headers: { Cookie: 'sid=bob', 'X-CSRF-Token': SESSIONS.bob.csrfToken } })).status, 403, 'alice\'s view token under bob\'s session');
+  assert.equal(before(), none, 'none of them reached the adapter');
+  // A view that does not declare the reserved read does not have it.
+  const plainView = await limited(t, { s: 10, p: 10 });
+  const unknown = await send(plainView.h, { body: LOAD_AGAIN });
+  assert.equal(unknown.status, 400);
+  assert.equal(plainView.h.events.length, 0);
+});
+
+test('ADR-073 admission (decision 15): the load again takes one parts token per pending value; without them it is answered whole, never refused', async (t) => {
+  const admitted = await pendingHost(t, { s: 10, p: 10 });
+  admitted.h.next = twoParts();
+  assert.equal((await send(admitted.h, { body: LOAD_AGAIN })).headers['x-luxel-parts'], '2');
+  assert.deepEqual(admitted.limiter.takes, [REQUESTS, PARTS, PARTS], 'its request token, then one per pending value from the parts bucket');
+  const spent = await pendingHost(t, { s: 10, p: 1 });
+  spent.h.next = twoParts();
+  const whole = await send(spent.h, { body: LOAD_AGAIN });
+  assert.equal(whole.status, 200);
+  assert.equal(whole.headers['x-luxel-parts'], undefined);
+  assert.deepEqual(byZone(decode(whole.raw()).delta.ops), { rows: { text: 'the rows' }, count: { text: '42', status: 'idle' }, total: { text: '9', status: 'idle' } }, 'one whole answer with every value, none left pending');
+  assert.ok(spent.logs.some((entry) => entry.event === 'luxel.parts' && entry.reason === 'part-whole'));
+  // Its own request token missing: refused like any event (429); the page shows the failure (amendment A2).
+  const none = await pendingHost(t, { s: 0, p: 10 });
+  assert.equal((await send(none.h, { body: LOAD_AGAIN })).status, 429);
+  assert.equal(none.h.events.length, 0);
+});
+
+test('ADR-073 the state of a document: held only when asked, with the limits; what the adapter lists as pending is checked', async (t) => {
+  const { h } = await pendingHost(t, undefined, { parts: { max: 3, partMs: 500, totalMs: 900 } });
+  const held = { stateVersion: 3, zones: { rows: { text: 'the rows' }, count: { text: '' }, facets: { items: [] } }, pending: [['count'], ['facets']] };
+  h.loadState = (given) => (given?.hold ? held : { stateVersion: 3, zones: { rows: { text: 'the rows' }, count: { text: '42' }, facets: { items: [] } } });
+  const document = await h.gateway.viewState(SESSIONS.alice, 'acct', { hold: true });
+  assert.deepEqual(h.loads.at(-1), { hold: true, max: 3 }, 'a document: held, with the limit on pending values');
+  assert.deepEqual(document.pending, ['count', 'facets']);
+  assert.deepEqual(document.zones.count, { text: '' }, 'no value and no status');
+  // A caller that says nothing gets a whole state (G8), and so does a state read.
+  const whole = await h.gateway.viewState(SESSIONS.alice, 'acct');
+  assert.deepEqual(h.loads.at(-1), { max: 3, withinMs: 900 });
+  assert.ok(!('pending' in whole));
+  const read = await fetch(`${h.origin}/_luxel/view/acct`, { headers: { ...meta, Cookie: 'sid=alice' } });
+  assert.equal(read.status, 200);
+  // Whole, with the signal of its response (amendment 2, F3: it aborts when the response closes).
+  const { signal, ...limits } = h.loads.at(-1);
+  assert.deepEqual(limits, { max: 3, withinMs: 900 }, 'GET /_luxel/view/<id> is always whole');
+  assert.ok(signal instanceof AbortSignal);
+  assert.equal(read.headers.get('cache-control'), 'no-store');
+  // What an adapter may list: zones of the view that may be pending, each once, empty in this state.
+  const invalid = [
+    ['a zone that holds a value', { ...held, zones: { ...held.zones, count: { text: 'stale' } } }],
+    ['a zone with a status', { ...held, zones: { ...held.zones, count: { text: '', status: 'processing' } } }],
+    ['a zone that cannot be pending', { ...held, zones: { ...held.zones, amount: { text: '' } }, pending: [['amount']] }],
+    ['a zone the view does not have', { ...held, pending: [['nowhere']] }],
+    ['a zone listed twice', { ...held, pending: [['count'], ['count']] }],
+    ['more pending values than the limit', { ...held, pending: [['count'], ['facets'], ['total'], ['rows']] }],
+    ['a list that is not data', { ...held, pending: Object.defineProperty([], 0, { get: () => ['count'], enumerable: true }) }],
+  ];
+  for (const [name, state] of invalid) {
+    h.loadState = () => state;
+    await assert.rejects(h.gateway.viewState(SESSIONS.alice, 'acct', { hold: true }), undefined, name);
+  }
+  // Pending zones in a state nobody asked to hold: refused, never an unexplained empty zone.
+  h.loadState = () => held;
+  await assert.rejects(h.gateway.viewState(SESSIONS.alice, 'acct'), /pending in a whole state/);
+});
+
+test('ADR-073 whole answers: with the transport off, or for a view without the reserved read, a document is never held', async (t) => {
+  const offHost = await pendingHost(t, undefined, { parts: { stream: false } });
+  await offHost.h.gateway.viewState(SESSIONS.alice, 'acct', { hold: true });
+  assert.equal(offHost.h.loads.at(-1).hold, undefined, 'LUXEL_PARTS=0: the load is asked whole');
+  const plainView = await limited(t, { s: 10, p: 10 });
+  await plainView.h.gateway.viewState(SESSIONS.alice, 'acct', { hold: true });
+  assert.equal(plainView.h.loads.at(-1).hold, undefined, 'a view that cannot ask for its pending values');
+});
+
+test('ADR-073 reserved names (VSA 0.10.0): a manifest declares the three together, in their one shape, or not at all', () => {
+  const ok = (manifest) => validateStaticManifest(manifest).ok;
+  assert.equal(ok(MANIFEST), true, 'none of them');
+  assert.equal(ok(PENDING_MANIFEST), true, 'the generated shape');
+  const [action, status] = loadAgain().zones;
+  const [event] = loadAgain().events;
+  const variants = {
+    'the event alone': { ...MANIFEST, events: [...MANIFEST.events, event] },
+    'the zones alone': { ...MANIFEST, zones: [...ZONES, action, status] },
+    'the event as a write': { ...PENDING_MANIFEST, events: [...MANIFEST.events, { event: event.event, fields: [] }] },
+    'the event with an input': { ...PENDING_MANIFEST, events: [...MANIFEST.events, { ...event, fields: [{ name: 'amount', type: 'text' }] }] },
+    'the action with a label': { ...PENDING_MANIFEST, zones: [...ZONES, { ...action, label: 'Reload' }, status] },
+    'the action without its status zone': { ...PENDING_MANIFEST, zones: [...ZONES, { ...action, action: { event: event.event } }, status] },
+    'another zone sends the reserved event': { ...PENDING_MANIFEST, zones: [{ ...ZONES[1], action: { event: event.event, statusZone: 'result' } }, ...ZONES.filter((_, i) => i !== 1), action, status] },
+    'another zone uses the reserved status zone': { ...PENDING_MANIFEST, zones: [{ ...ZONES[1], action: { event: 'acct.look', statusZone: status.zoneId } }, ...ZONES.filter((_, i) => i !== 1), action, status] },
+  };
+  for (const [name, manifest] of Object.entries(variants)) assert.equal(ok(manifest), false, name);
+});

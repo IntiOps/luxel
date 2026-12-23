@@ -14,7 +14,9 @@ architecture keeps its research name, SAVPA, and its protocol is VSA.
 
 ## The release 0.2.0: what it says about itself
 
-The current release is `0.3.1` (2026-12-23), a patch release: the code of `0.3.0` with one change in the host, the
+The current release is `0.4.0` (2026-12-23), a minor release: the code of `0.3.1` with one addition, a value of a
+page's load may be left pending and asked for by the page itself (ADR-073;
+[release notes](release/notes-0.4.0.md)). `0.3.1` (2026-12-23) is a patch release: the code of `0.3.0` with one change in the host, the
 admission of reads answered in parts (ADR-072, amendment; [release notes](release/notes-0.3.1.md)). `0.3.0`
 (2026-12-22) is a minor release: the code of `0.2.3` with one addition, a read's answer
 may arrive in parts (ADR-072; [release notes](release/notes-0.3.0.md)). `0.2.3` (2026-12-21) is a patch release of the
@@ -22,7 +24,7 @@ may arrive in parts (ADR-072; [release notes](release/notes-0.3.0.md)). `0.2.3` 
 superseding reads (ADR-071, shipped in `0.2.2`; [release notes](release/notes-0.2.2.md)) and, new in `0.2.3`, a busy
 mark for the collection that sent a read, `<Collection label>` as the accessible name of its list, and tests and a
 guide for container size queries ([release notes](release/notes-0.2.3.md)). Version `0.2.1` was never published. What this
-section says about `0.2.0` holds for `0.3.1`. `0.2.0` (2026-12-07) is the first stable release of the 0.2.0 line. It adds security fixes
+section says about `0.2.0` holds for `0.4.0`. `0.2.0` (2026-12-07) is the first stable release of the 0.2.0 line. It adds security fixes
 found by an internal red-team exercise to the code of `0.2.0-beta.2`; see Security fixes in the
 [CHANGELOG](../CHANGELOG.md). The internal red team is not an external review. Each timing figure below says the
 code it was measured on. The authoring API (ADR-061) is still a
@@ -89,7 +91,8 @@ The 0.3.0 core is `luxel-core.6552548662cb.js`, 23 963 B raw and 8 445 B Brotli:
 arrive in parts). The core budget is 8 530 B (owner decision, 2026-12-21; it was 8 264 B). Two other modules
 changed with it: collection, 1 696 B raw and 756 B Brotli (it was 747 B; budget 2 048 B); and a new lazy
 module, late, 553 B raw and 320 B Brotli (budget 2 048 B), fetched only by a page that receives an answer in
-parts. The other seven module files are byte-identical. No timing figure of this table was re-measured with
+parts. (In `0.4.0`: late is 650 B raw and 368 B Brotli, ADR-073; the core is the 0.3.1
+file, below.) The other seven module files are byte-identical. No timing figure of this table was re-measured with
 these files.
 
 The 0.3.1 core is `luxel-core.273520893cdd.js`, 23 964 B raw and 8 433 B Brotli:

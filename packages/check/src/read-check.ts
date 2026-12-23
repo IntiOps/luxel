@@ -657,6 +657,51 @@ export function checkStaticLoads(file: string, source: string, refs: ReadonlyMap
   return out;
 }
 
+/** A function written as the value of a property: `total: () => …`, `total: async (x) => …`, `total: function …`. */
+const PENDING_VALUE = /:\s*(?:async\s*)?(?:\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>|:\s*(?:async\s+)?function\b/;
+
+/** The load of each bundled screen (ADR-061): the text of `load: <builder>.load(…)` in its `define`. */
+function* screenLoadSources(source: string): Iterable<{ view: string; text: string }> {
+  const registration = /^var __luxelScreens = ([\w$]+)\((\{[^\n]*\})\);$/m.exec(source);
+  if (!registration || !importedNames(source, '@luxel-framework/server', 'screenDefinitions').has(registration[1] ?? '')) return;
+  const registered = handlerTokens(registration[2] ?? '');
+  if (!registered) return;
+  const declarations = [...source.matchAll(/^var ([\w$]+) = ([\w$]+)\.define\(\{/gm)];
+  for (const [view, [start, end]] of properties(registered, 0) ?? []) {
+    const declaration = registered[start]?.value ?? '';
+    if (end !== start + 1 || !IDENTIFIER.test(declaration)) continue;
+    const screen = declarations.filter((match) => match[1] === declaration);
+    const match = screen[0];
+    if (!match || screen.length !== 1) continue;
+    const open = match.index + match[0].length - 1;
+    const text = source.slice(open, closing(source, open) + 1);
+    const load = new RegExp(`(?<![.\\w$])load\\s*:\\s*${(match[2] as string).replace(/\$/g, '\\$')}\\s*\\.\\s*load\\s*\\(`).exec(text);
+    if (!load) continue;
+    const from = load.index + load[0].length - 1;
+    yield { view, text: text.slice(from, closing(text, from) + 1) };
+  }
+}
+
+/**
+ * 0.4.0 (ADR-073, owner decision of 2026-12-23): the views whose load, in the built bundle, declares a pending
+ * value: a function written as a value in the load's own text (`total: () => count(pool)`), for `defineLoad` and
+ * for a screen's `load`. `LUXEL-W006` is printed for these views only. A function given by name
+ * (`total: slowTotal`) or built by a helper outside the load is not seen here: the host still finds it at run time
+ * and logs `luxel.parts` / `part-budget`.
+ */
+export function pendingLoadViews(source: string, refs: ReadonlyMap<string, string>): Set<string> {
+  const masked = withoutComments(source);
+  const views = new Set<string>();
+  for (const m of masked.matchAll(/(?<![.\w$])defineLoad\s*\(\s*views\.([A-Za-z_$][\w$]*)\s*,/g)) {
+    const view = refs.get(m[1] as string);
+    if (!view) continue;
+    const open = m.index + m[0].indexOf('(');
+    if (PENDING_VALUE.test(masked.slice(m.index + m[0].length, closing(masked, open)))) views.add(view);
+  }
+  for (const { view, text } of screenLoadSources(masked)) if (PENDING_VALUE.test(text)) views.add(view);
+  return views;
+}
+
 /**
  * Sprint 11 (red team RT-4, RT-1): sign-in handlers and their limits, from their own text.
  *   - a view whose accountLimit is "handler" must read `ctx.throttled` in every handler that signs

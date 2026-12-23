@@ -62,11 +62,13 @@ test('a valid view: imports, constants, helper components, .map() over static da
   const manifest = JSON.parse(result.files.get('manifests/features.json')?.toString('utf8') ?? '{}');
   assert.deepEqual(
     manifest.zones.map((z: { zoneId: string; kind: string }) => `${z.zoneId}:${z.kind}`),
-    ['money:text', 'balance:money', 'recipient:input', 'amount:input', 'pay:action', 'devices:collection', 'hint:text', 'result:status'],
+    // ADR-073: the last two are the framework's (the read that brings the pending values of a load).
+    ['money:text', 'balance:money', 'recipient:input', 'amount:input', 'pay:action', 'devices:collection', 'hint:text', 'result:status', 'luxel-load:action', 'luxel-load-status:status'],
   );
   assert.deepEqual(manifest.events, [
     { event: 'transfer.submit', fields: [{ name: 'recipient', type: 'text' }, { name: 'amount', type: 'text' }] },
     { event: 'device.select', fields: [], param: { type: 'key', collection: 'devices' } },
+    { event: 'luxel.load', fields: [], read: true },
   ]);
   assert.deepEqual(manifest.zones[4].action.onSuccess, { clear: ['recipient', 'amount'], focus: 'recipient' });
   // The server contract stays server-side; its bind paths never reach a public output.

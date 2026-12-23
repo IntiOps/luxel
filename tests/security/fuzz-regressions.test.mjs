@@ -35,6 +35,17 @@ test('fuzz regressions: a numeric "bind" in an untrusted surface is refused, not
   assert.equal(checked.ok, false, JSON.stringify(checked.diagnostics.map((d) => d.code)));
 });
 
+test('fuzz regressions (ADR-073): a surface that names a reserved zone id is refused by the check, not a manifest that fails its grammar', async () => {
+  const { checkSurface } = await import('@luxel-framework/check');
+  const manifest = { vsa: '0.9.0', type: 'StaticManifest', manifestVersion: '1.0.0', viewId: 'v', title: 'V', requires: [], optional: [], trustDomain: 'app', dataClass: 'internal', zones: [], events: [] };
+  const ctx = { contract: { v: { paths: { 'a.b': { type: 'text' } }, events: {} } }, manifest: () => manifest };
+  for (const component of [{ type: 'Status', id: 'luxel-load-status' }, { type: 'Text', id: 'luxel-load', text: 'x' }]) {
+    const checked = checkSurface({ surface: 's', contract: 'v', title: 'T', dataClass: 'internal', components: [component] }, ctx);
+    assert.equal(checked.ok, false, JSON.stringify(component));
+    assert.ok(checked.diagnostics.some((d) => d.code === 'LUXEL-E040' && /reserved id/.test(d.message)), JSON.stringify(checked.diagnostics.map((d) => d.message)));
+  }
+});
+
 test('SEC-FUZZ-DIFF smoke: 50 000 inputs, no discrepancy between the reference, the gateway and the runtime', () => {
   const run = spawnSync(process.execPath, [join(FUZZ, 'diff.mjs'), '--inputs', '50000', '--workers', '2', '--seed', String(Date.now() % 100000), '--out', join(FUZZ, '.results', 'diff-smoke.json')], { encoding: 'utf8', timeout: 300_000 });
   assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);

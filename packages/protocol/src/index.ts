@@ -7,5 +7,6 @@ export * from './version.js';
 export * from './wire.js';
 export * from './lean.js';
 export * from './codes.js';
+export * from './reserved.js';
 
 export { ERROR_CODES, errorRecoveryProblem, isErrorCode } from './error-codes.js';
