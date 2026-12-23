@@ -33,17 +33,20 @@ export function createHttpTransport(gateway: string, options: HttpTransportOptio
   /**
    * The caller's signal (the context unmounting) or the timeout, whichever comes first.
    * A timeout is a network error: same message, same eventId on retry (VSA-0001 §9).
+   * The one signal given to fetch is read again in the catch, so this function holds it until the request ends:
+   * WebKit collects a signal made by AbortSignal.any() that nothing holds, and the abort is then lost
+   * (tests/e2e/reads-cancel.spec.mjs). Do not go back to a signal used only in the fetch call.
    */
   const request = async <T>(url: string, init: RequestInit, read: (response: Response) => Promise<T>): Promise<T> => {
-    const timeout = AbortSignal.timeout(timeoutMs);
-    const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+    let signal = AbortSignal.timeout(timeoutMs);
+    if (init.signal) signal = AbortSignal.any([init.signal, signal]);
     try {
       const response = await fetchImpl(url, { credentials: 'same-origin', ...init, signal });
       return await read(response);
     } catch (error) {
       if (init.signal?.aborted) throw error;
       if (error instanceof TransportError) throw error;
-      throw new TransportError('network', timeout.aborted ? 'timeout' : 'network error');
+      throw new TransportError('network', signal.aborted ? 'timeout' : 'network error');
     }
   };
 

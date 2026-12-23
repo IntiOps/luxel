@@ -7,6 +7,50 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-23
+
+A patch release: the code of `0.3.0` with one change in the host, the admission of reads answered in parts, and
+one fix in the runtime, a request that is given up is cancelled in WebKit. No new feature; the protocol, the
+authoring API and the settings are those of `0.3.0`. See the [release notes](docs/release/notes-0.3.1.md): they
+repeat "Behaviour to review in an existing app". Install it with `npm create luxel@0.3.1`.
+
+### Changed
+
+- **Admission of reads answered in parts** ([ADR-072](docs/adr/ADR-072-answer-in-parts.md), "Amendment
+  (2026-12-22, 0.3.1): admission"; owner decision 2026-12-22). Each pending value of a read that answers in
+  parts takes one rate-limit token from a bucket of its own (`p:<session>` of `rateLimiter`, with the limiter's
+  burst and refill: by default 30 pending values, then 10 per second). When the tokens are missing the read is
+  answered whole, waiting for its values as with `LUXEL_PARTS=0`. Host only: no change in the runtime, the
+  protocol, the authoring API or the settings. New log reason: `luxel.parts` with `part-whole`.
+
+  **Behaviour to review in an existing app:** no request is refused because of this: the bucket that admits
+  requests is untouched, so nothing gets a `429` it did not get in 0.3.0. What can change is painting: once a
+  session has spent its parts budget (for example more than 30 pending values in a burst with the default
+  limiter), its reads answer whole, so all their values paint at once instead of settled first, and such a
+  read fails entirely if one of its pending values fails. Keep `LUXEL_PARTS_MAX` well below the burst of
+  `rateLimiter`; size `rateLimiter` in your bindings if you need a larger parts budget.
+
+### Fixed
+
+- **A request that is given up is cancelled in WebKit (Safari).** Since `0.2.2` the runtime gives each request
+  one abort signal made of two: the caller's (a newer read, a write, the view unmounting) and the request's
+  timeout of 15 s. WebKit could discard that signal while the request was pending, and the abort was then lost:
+  a superseded read ([ADR-071](docs/adr/ADR-071-reads-supersede.md)) stayed open on the network until the server
+  answered, and a request that passed its timeout was not ended, so the page reported no network error for it.
+  Nothing wrong was painted: the answer of a superseded read was discarded as before. The runtime now holds the
+  signal until the request ends. Chromium and Firefox were not affected. Measured in Playwright's WebKit before
+  the fix: 24 of 60 superseded reads were not cancelled, and 4 of 4 requests left unanswered were not ended by
+  the timeout; after it, 0 of 100 and 0 of 4 (`tests/e2e/reads-cancel.spec.mjs`, in the three engines).
+- Core runtime module: `luxel-core.273520893cdd.js`, 23 964 B raw and 8 433 B Brotli (`0.3.0`: 23 963 B and
+  8 445 B). The other nine runtime module files are byte-identical to `0.3.0`. The starter's heaviest page
+  (core and collection) is 9 189 B, 27 B under its budget of 9 KiB. No budget changed.
+
+### Documentation
+
+- The uncompressed first line of an answer in parts, measured against the compressed whole answer:
+  [ADR-072-first-line-measurement.md](docs/adr/ADR-072-first-line-measurement.md). Compression of parts is not
+  implemented.
+
 ## [0.3.0] - 2026-12-22
 
 A minor release: the code of `0.2.3` with one addition, a read's answer may arrive in parts

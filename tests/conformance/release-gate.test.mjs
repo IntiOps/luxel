@@ -236,7 +236,12 @@ test('no secret is read anywhere in the workflow (the bootstrap token path is go
 // The canonical check, run (review A3d): its own shell text from the workflow, against a scratch repository
 // whose commit holds a list, and a folder of ten tarballs. It passes on the listed tarballs and fails on a
 // changed tarball, an extra file, a symbolic link, a missing tarball, and a commit without a list.
-test('the canonical check, executed, passes only on exactly the listed tarballs', (t) => {
+// The check's text is the workflow's, written for its runner (ubuntu-24.04): it uses `find -printf`, which GNU
+// findutils has and BSD find (macOS) does not. The text is pinned byte for byte above, so it is run only where the
+// `find` on PATH is the runner's kind; on Linux and in CI it always runs.
+const GNU_FIND = spawnSync('find', ['.', '-maxdepth', '0', '-printf', ''], { encoding: 'utf8' }).status === 0;
+const NEEDS_GNU_FIND = GNU_FIND || process.platform === 'linux' ? false : 'the workflow\'s check uses GNU `find -printf` (its runner is ubuntu-24.04); the `find` on PATH here is not GNU findutils';
+test('the canonical check, executed, passes only on exactly the listed tarballs', { skip: NEEDS_GNU_FIND }, (t) => {
   const version = '9.9.9-test.1';
   const names = ['check', 'cli', 'compiler', 'gateway', 'postgres', 'protocol', 'runtime', 'server', 'ui'].map((p) => `luxel-framework-${p}-${version}.tgz`).concat(`create-luxel-${version}.tgz`);
   // Each check step's whole run body, as the runner executes it (review A3g): an early exit anywhere in it shows.

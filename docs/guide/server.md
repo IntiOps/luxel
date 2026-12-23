@@ -288,6 +288,11 @@ Nothing else changes: no component, no property, no declaration in the view or i
   write, in a load, in an event of a static public view, or bound to another kind of zone fails the event (500).
   In a screen file a promise in a write's `ctx.update` is also a type error. At most 8 pending values per answer
   (`LUXEL_PARTS_MAX`).
+- **Each pending value costs one token of the session's parts budget** (apart from the budget that admits
+  requests: it never refuses one). When too few are left, the read still answers, whole: every value arrives
+  together, as if none had been pending. A whole answer is all or nothing: if one pending value fails or is too
+  late, the event fails and the settled values are not shown either. Nothing changes in your handler. See
+  ["Answers in parts"](production.md#answers-in-parts).
 - **While it is pending** the zone is empty and `aria-busy="true"`; style it from your stylesheet
   (`[aria-busy='true']`). A text or an amount is announced by assistive technology when it arrives. The control
   that sent the read stays busy until the last value.

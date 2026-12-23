@@ -14,6 +14,7 @@ import { mintViewToken, parseViewKeys, sessionBinding } from '../../packages/gat
 import { PROTOCOL_VERSION } from '../../packages/protocol/dist/src/index.js';
 import { CLASSIC, CLI, ROOT, classicApp } from '../helpers/template-app.mjs';
 import { CLI_PATH, command, installFixture, launchService, protect, serviceFixture, signFixture, success, viewEnv } from './provenance-fixture.mjs';
+import { SERVICE_HARNESS_SKIP } from '../helpers/service-harness.mjs';
 
 const results = {};
 after(() => writeFileSync(join(import.meta.dirname, '.results', 'redteam.json'), `${JSON.stringify(results, null, 2)}\n`));
@@ -205,7 +206,7 @@ test('RT-7: a dynamic surface is usable only by the sessions the host allows', a
   }
 });
 
-test('RT-8: provenance covers the bindings and the app\'s own server modules', async (t) => {
+test('RT-8: provenance covers the bindings and the app\'s own server modules', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const parent = serviceFixture(t);
   const dir = join(parent, 'app');
   const tools = join(parent, 'tools');

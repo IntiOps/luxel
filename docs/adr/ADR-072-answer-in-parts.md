@@ -126,6 +126,8 @@ prototype's: **a read handler may give `ctx.set(path, value)` a value that is st
    | `LUXEL_PART_MS` (`partMs`) | 10 000 | Most time one part may take, from the first line |
    | `LUXEL_PARTS_TOTAL_MS` (`totalMs`) | 12 000 | Most time from the first line to the last. Must stay below the browser's transport timeout (15 000 ms by default, `data-luxel-timeout-ms`), which covers the whole response |
    | `LUXEL_PARTS` | on | `0` turns the transport off: the gateway awaits every pending value (bounded by `totalMs`) and sends one whole 0.9.0 answer |
+   (0.3.1) No setting for admission: a read in parts takes one token of the event limiter per pending value,
+   from the session's parts bucket, and is answered whole when they are missing ("Amendment (2026-12-22, 0.3.1): admission").
    Each part is bounded in size by what bounds any answer (ops, collection bounds). Start-up refuses a value out of
    range (`max` 1..64, the times 1..600 000 ms) and `totalMs < partMs`.
 9. **What replaces "no store calls after the head is written" (S1u).** For a response in parts the rule is:
@@ -331,15 +333,92 @@ tested with the gate's hooks stubbed).
   last line in a later chunk are not read; the response is simply dropped.
 - **`Updates` type.** `ctx.update` accepts a promise only in a read's context; in a write it is a type error
   (type corpus T34 to T36).
-- **Open point (finding 3), proposal, not implemented: admission.** A read in parts holds a connection up to
-  `totalMs` and up to `max` detached computations for one rate-limit token; there is no concurrency limit in the
-  gateway to reuse. Proposal that adds no setting: a read that answers in parts takes, from the existing
-  per-session limiter, one more token per pending value when its answer is accepted, and is answered whole
-  (waiting, as with `LUXEL_PARTS=0`) when the tokens are not there, so a burst degrades to 0.2.3 behaviour
-  instead of holding more connections. It changes what a rate-limit token means, so it is the owner's to decide.
+- **Admission (finding 3): decided on 2026-12-22, implemented in 0.3.1.** It was an open point of this review:
+  a read in parts holds a connection up to `totalMs` and up to `max` detached computations for one rate-limit
+  token. The owner accepted the proposal as written; see "Amendment (2026-12-22, 0.3.1): admission" below.
 
 ## Amendments (2026-12-21, with the implementation)
 
 Decisions 1, 2, 3, 4, 6, 8, 10, 11, 14 and 16 were amended; each amended sentence is marked. The ones that
 change a guarantee stated by the first draft: the split-credential claim of decision 6 is withdrawn (S1l is
 unchanged); a response in parts is not compressed (decision 4); the lab's 9 KiB page budget does not hold and was raised to 9.25 by the owner (decision 16).
+
+## Amendment (2026-12-22, 0.3.1): admission
+
+Decided by the owner on 2026-12-22 (decision 13 of the plan after 0.3.0), as proposed in the review above.
+Server side only: no protocol, runtime, authoring or configuration change.
+
+**The rule.** When a read's answer is accepted with pending values and would leave in parts (the transport is on
+and the response does not deliver a session), the gateway takes **one token per pending value** from the event
+limiter (`rateLimiter`) under a key of its own, `p:<session binding>`: the session's *parts bucket*. The request
+itself was admitted, as always, by one token of `s:<session binding>`; admission never takes from that key. A
+pending value is one late part, whatever the number of zones it fills.
+
+- All N tokens there: the answer leaves in parts, as in 0.3.0.
+- A token missing: the read is **answered whole**. The gateway awaits every pending value, bounded by `totalMs`,
+  and sends one ordinary answer (`application/json`, no `X-Luxel-Parts`, compressed like any answer), exactly as
+  with `LUXEL_PARTS=0`. The final state of every zone is the same; only settled-first painting is lost.
+- **Admission never causes a `429`.** The two keys are separate buckets of the same limiter, so a spent parts
+  bucket cannot cost a read, a write or any other request its token: every request that 0.3.0 admitted is
+  admitted. (The first form of this change, reviewed on 2026-12-22, took the extra tokens from `s:` and kept
+  them on a miss: 12 concurrent reads of 2 pending values on the default limiter got two `429` and so did the
+  next request, where 0.3.0 answered all 13. That was a regression and is the reason for the separate key.)
+- The tokens are taken one at a time and the taking stops at the first that is missing. Tokens taken before it
+  are **not given back** (the `RateLimiter` contract has `take` only): they are parts tokens, so the cost is
+  only that later reads of that session are whole until the parts bucket refills.
+- Admission runs **before the values' time starts**: `partMs` is counted from the moment admission is decided,
+  so a slow shared limiter is not charged to the values. Admission itself is bounded by `totalMs`; a limiter
+  that fails or does not answer in that time counts as tokens that are missing: a whole answer.
+- An answer that is whole for another reason (`LUXEL_PARTS=0`, a response that delivers a session) takes no
+  parts token. Reads without pending values, writes and loads are unchanged.
+- A whole answer fails as it does with `LUXEL_PARTS=0`: if one pending value rejects or passes `totalMs`, the
+  whole event fails (500) and the settled values are not sent either.
+- Logged as `luxel.parts`, level `warn`, reason `part-whole`, with `parts` (the number of pending values).
+
+**Settings.** None is added. The parts bucket has the capacity and refill of the event limiter: by default a
+burst of 30 pending values per session, then 10 per second (`rateLimiter` in the bindings; shared across nodes
+when it is a shared one, which a cluster already requires). With the defaults: 3 reads of 8 pending values in a
+burst, then 1.25 per second; 15 reads of 2; 30 reads of 1. The limiter holds one more key per session that has
+used parts (a memory limiter's `maxKeys`, a row of the PostgreSQL one).
+
+**Known limits.**
+- **`LUXEL_PARTS_MAX` against the limiter's burst.** A read with more pending values than the limiter's burst
+  can never be admitted: it always answers whole, and each try empties the parts bucket. Keep `LUXEL_PARTS_MAX`
+  (8 by default) well below the burst of `rateLimiter` (30 by default). The host cannot warn at start-up: the
+  `RateLimiter` contract does not expose the burst.
+- **Concurrent reads of one session interleave** between their takes, so two reads that ask at once may both
+  miss where one of them would have fitted. Both are answered whole; nothing is refused. Not fixed: an atomic
+  take of N would need a new method in the limiter contract.
+- **Not a limit on concurrency.** Nothing counts the answers open at once, across sessions or within one, and
+  a read answered whole still holds its connection until its values settle and still runs their computations,
+  for the request's one token, like a 0.2.3 handler that awaits N queries. A burst therefore degrades to 0.2.3
+  behaviour; it does not become cheaper than 0.2.3. What is bounded is how many pending values a session can
+  have painted settled-first in a window: by its parts bucket instead of by `max` times its request tokens.
+
+The same rule is meant to cover the held connections of push and of a load in parts when those are designed
+(0.4.0, 0.5.0); nothing of that is built here.
+
+**Tests.** `packages/gateway/test/parts-admission.test.ts` (the token accounting: one per pending value, the
+stop at the first missing token, an awaited shared limiter, a failing limiter, the parts key apart from the
+requests key); `tests/security/parts-guard.test.mjs`, "ADR-072 admission" (the keys taken; an exhausted parts
+bucket gives a whole answer with the same final content; a spent parts budget refuses no read and no write; the
+regression above, 12 concurrent reads of 2 pending values and one more request on the default limiter: thirteen
+`200`; a failing pending value; a failing, a slow and a hanging limiter; ordinary reads, writes,
+`LUXEL_PARTS=0` and a session-delivering response take no parts token). NOT TESTED: admission with the
+PostgreSQL limiter (the contract is the same `take`), and in a browser (the runtime already paints a whole
+answer; nothing in it changed).
+
+**The 0.3.0 list of what was not tested, re-run for 0.3.1** (2026-12-22, macOS arm64, Docker):
+`tests/e2e/parts-fronts.spec.mjs` (`npm run test:e2e:fronts`; with `--browser=firefox` and `--browser=webkit`
+for the other two engines) passed 5 of 5 in Chromium, Firefox and WebKit: Caddy and nginx over TLS, the nginx
+that buffers whole bodies, and three hosts behind Caddy without affinity with sessions in PostgreSQL, where a
+read was answered by a node other than the one that served its page. So of the "NOT TESTED" list under "Tests",
+nginx, Caddy, a buffering front, the cluster without affinity and Firefox and WebKit (Playwright's builds) are
+covered by that opt-in suite; it is not part of `test:e2e` or of CI. `tests/e2e/parts.spec.mjs` itself cannot
+run on the three-node harness (`LUXEL_E2E_CLUSTER=1`): it starts its own host for its own app, and that
+harness serves only the lab, which has no page that answers in parts. Still NOT TESTED: assistive technology
+itself, the Canvas renderer with a pending zone, `parts.spec.mjs` in WebKit (it needs the suite served over
+TLS), admission with the shared PostgreSQL limiter across nodes.
+
+**The uncompressed first line** was measured in 0.3.1:
+[ADR-072-first-line-measurement.md](ADR-072-first-line-measurement.md).

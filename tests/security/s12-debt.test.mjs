@@ -10,6 +10,7 @@ import { productionProblems } from '../../packages/gateway/dist/src/host.js';
 import { hostName, parseAllowedHosts } from '../../packages/gateway/dist/src/support.js';
 import { classicApp } from '../helpers/template-app.mjs';
 import { createAdapterFactory, createMemoryEventStore, defineEvent, defineLoad, eventRef, viewRef, withoutEventId } from '../../packages/server/dist/src/index.js';
+import { SERVICE_HARNESS_SKIP } from '../helpers/service-harness.mjs';
 
 const alice = { id: 's-a', userId: 'u-a', csrfToken: 'c', roles: ['user'] };
 const manifest = { viewId: 'v', zones: [{ zoneId: 'out', kind: 'text' }], events: [] };
@@ -300,7 +301,7 @@ test('loads need a policy at run time: roles are checked before the load, by the
   assert.equal(loads, 2, 'only the admin\'s loads ran (adapter, then the state endpoint)');
 });
 
-test('provenance: the installed production dependencies are signed file by file; luxel-host refuses a changed, added or removed one', async (t) => {
+test('provenance: the installed production dependencies are signed file by file; luxel-host refuses a changed, added or removed one', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } = await import('node:fs');
   const { CLASSIC, ROOT } = await import('../helpers/template-app.mjs');
   const { CLI_PATH, command, installFixture, launchService, protect, serviceFixture, viewEnv } = await import('./provenance-fixture.mjs');

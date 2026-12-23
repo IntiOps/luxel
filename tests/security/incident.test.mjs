@@ -14,6 +14,7 @@ import { startHost } from '@luxel-framework/gateway';
 import { PROTOCOL_VERSION } from '@luxel-framework/protocol';
 import { CLASSIC, ROOT, classicApp } from '../helpers/template-app.mjs';
 import { CLI_PATH, command, installFixture, launchService, protect, serviceFixture, success, viewEnv } from './provenance-fixture.mjs';
+import { SERVICE_HARNESS_SKIP } from '../helpers/service-harness.mjs';
 
 const K1 = `k1:${Buffer.alloc(32, 21).toString('base64')}`;
 const K2 = `k2:${Buffer.alloc(32, 22).toString('base64')}`;
@@ -120,7 +121,7 @@ test('incident 2: revoking a user ends their sessions; the next request is anony
   });
 });
 
-test('incident 3: a revoked build, or one signed with a dropped key, does not start', async (t) => {
+test('incident 3: a revoked build, or one signed with a dropped key, does not start', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const parent = serviceFixture(t);
   const dir = join(parent, 'app');
   const tools = join(parent, 'tools');

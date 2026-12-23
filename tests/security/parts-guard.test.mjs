@@ -85,7 +85,7 @@ function host(options = {}) {
         },
         async handleEvent(_session, event) {
           h.events.push(event);
-          const r = h.next ?? base();
+          const r = h.next ?? h.always?.() ?? base();
           h.next = null;
           return typeof r === 'function' ? r(event) : r;
         },
@@ -99,7 +99,7 @@ function host(options = {}) {
     viewKeys: keys,
     viewTokenTtlMs: 900_000,
     buildId: (id) => `build-${id}`,
-    rateLimiter: createRateLimiter({ capacity: 10_000, refillPerSecond: 10_000 }),
+    rateLimiter: options.rateLimiter ?? createRateLimiter({ capacity: 10_000, refillPerSecond: 10_000 }),
     signIn: async () => {
       h.storeCalls.push('signIn');
       return 'sid=new; Path=/; HttpOnly';
@@ -493,6 +493,198 @@ test('ADR-072 adapter answer: the late list is read as data: an accessor on it i
   plain.next = base([part]);
   assert.equal((await send(plain)).status, 500);
   assert.equal(invoked, 0);
+});
+
+/* ── admission (0.3.1): one rate-limit token per pending value, from a bucket of its own, or the answer is whole ── */
+
+/**
+ * A limiter with one bucket per key that never refills; it records every take. `tokens` is what each bucket starts
+ * with (`{ s, p }` by key prefix). `fail`: takes from a `p:` bucket throw. `slowMs`: they answer after that long.
+ */
+const budget = (tokens) => {
+  const limiter = {
+    kind: 'test',
+    shared: false,
+    left: new Map(),
+    takes: [],
+    fail: false,
+    slowMs: 0,
+    of: (key) => limiter.left.get(key) ?? tokens[key[0]] ?? 0,
+    take(key) {
+      limiter.takes.push(key);
+      const answer = () => {
+        if (limiter.of(key) < 1) return { ok: false, retryAfterMs: 1000 };
+        limiter.left.set(key, limiter.of(key) - 1);
+        return { ok: true };
+      };
+      if (key[0] !== 'p') return answer();
+      if (limiter.fail) throw new Error('limiter down');
+      return limiter.slowMs ? new Promise((done) => setTimeout(() => done(answer()), limiter.slowMs)) : answer();
+    },
+  };
+  return limiter;
+};
+/** A host with that limiter (or `options.rateLimiter`), started and stopped by the test; `logs` holds its log lines. */
+async function limited(t, tokens, options = {}) {
+  const limiter = options.rateLimiter ?? budget(tokens);
+  const h = host({ ...options, rateLimiter: limiter });
+  const logs = [];
+  h.log = (level, event, fields) => logs.push({ level, event, ...fields });
+  await h.start();
+  t.after(() => h.stop());
+  return { h, limiter, logs };
+}
+const pendingValues = (count, after = 20) => {
+  const zones = ['count', 'total'].slice(0, count);
+  return base(
+    zones.map((zoneId, index) => {
+      const value = deferred();
+      setTimeout(() => value.resolve([setText(zoneId, zoneId === 'count' ? '42' : '9')]), after * (zones.length - index));
+      return { zones: [zoneId], ops: value.promise };
+    }),
+  );
+};
+const twoParts = () => pendingValues(2);
+const byZone = (list) => Object.fromEntries(list.map((op) => [op.zoneId, op.state]));
+const REQUESTS = `s:${sessionBinding(SESSIONS.alice.id)}`;
+const PARTS = `p:${sessionBinding(SESSIONS.alice.id)}`;
+const WRITE = [PROTOCOL_VERSION, 'acct', 0, EID, 3, ['10']];
+
+test('ADR-072 admission: a read in parts takes one token per pending value from the parts bucket, not from the requests bucket', async (t) => {
+  const { h, limiter, logs } = await limited(t, { s: 10, p: 10 });
+  h.next = twoParts();
+  const response = await send(h);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers['x-luxel-parts'], '2');
+  assert.deepEqual(limiter.takes, [REQUESTS, PARTS, PARTS], 'the request, then one per pending value under the parts key');
+  assert.equal(limiter.of(REQUESTS), 9, 'the requests bucket paid for the request only');
+  assert.equal(limiter.of(PARTS), 8);
+  assert.ok(!logs.some((entry) => entry.reason === 'part-whole'));
+});
+
+test('ADR-072 admission: tokens missing: the read is answered whole, with the same final content, and is not refused', async (t) => {
+  // What the same read leaves on the page when it is answered in parts.
+  const rich = await limited(t, { s: 10, p: 10 });
+  rich.h.next = twoParts();
+  const inParts = await send(rich.h);
+  const final = { ...byZone(ops(inParts.lines[0])), ...byZone(ops(inParts.lines[1])), ...byZone(ops(inParts.lines[2])) };
+  // One token in the parts bucket: one of the two pending values.
+  const { h, limiter, logs } = await limited(t, { s: 10, p: 1 });
+  h.next = twoParts();
+  const response = await send(h);
+  assert.equal(response.status, 200, 'never refused for want of the parts tokens');
+  assert.equal(response.headers['content-type'], 'application/json; charset=utf-8', 'an ordinary single answer');
+  assert.equal(response.headers['x-luxel-parts'], undefined);
+  const whole = decode(response.raw());
+  assert.deepEqual(byZone(whole.delta.ops), final, 'the same final state of every zone');
+  assert.equal(whole.stateVersion, decode(inParts.lines[0]).stateVersion);
+  assert.ok(!response.raw().includes('processing'), 'no pending mark in a whole answer');
+  assert.deepEqual(limiter.takes, [REQUESTS, PARTS, PARTS], 'it stops at the first missing token');
+  assert.equal(limiter.of(PARTS), 0, 'parts tokens taken before the missing one are not given back');
+  assert.equal(limiter.of(REQUESTS), 9, 'the requests bucket is untouched by admission');
+  assert.deepEqual(logs.filter((entry) => entry.event === 'luxel.parts').map(({ level, reason, parts }) => ({ level, reason, parts })), [{ level: 'warn', reason: 'part-whole', parts: 2 }]);
+});
+
+test('ADR-072 admission: a spent parts budget never refuses a request: the next read and a write are admitted', async (t) => {
+  const { h, limiter } = await limited(t, { s: 10, p: 0 });
+  h.next = twoParts();
+  const first = await send(h);
+  assert.equal(first.status, 200);
+  assert.equal(first.headers['x-luxel-parts'], undefined, 'whole: no parts token at all');
+  assert.equal((await send(h, { body: WRITE })).status, 200, 'a write right after an exhausted parts budget');
+  h.next = twoParts();
+  assert.equal((await send(h)).status, 200, 'and the next read, whole again');
+  assert.equal((await send(h)).status, 200, 'and an ordinary read');
+  assert.equal(limiter.of(REQUESTS), 6, 'four requests, four tokens: what 0.3.0 took');
+});
+
+test('ADR-072 admission, regression against 0.3.0: 12 concurrent reads of 2 pending values and one more request get no 429 from the default limiter', async (t) => {
+  // The gateway's own default: a burst of 30, then 10 per second.
+  const { h } = await limited(t, null, { rateLimiter: createRateLimiter({ capacity: 30, refillPerSecond: 10 }) });
+  h.always = () => pendingValues(2);
+  const burst = await Promise.all(Array.from({ length: 12 }, () => send(h)));
+  h.always = null;
+  const after = await send(h);
+  assert.deepEqual([...burst, after].map((response) => response.status), Array(13).fill(200), 'thirteen requests, thirteen answers, as in 0.3.0');
+  // The same with more pending values than the parts bucket holds (12 reads of 2, then 12 more of 2 at once):
+  // some answers are whole, none is refused, and every one holds the same values.
+  h.always = () => pendingValues(2);
+  const more = await Promise.all(Array.from({ length: 12 }, () => send(h)));
+  h.always = null;
+  assert.deepEqual(more.map((response) => response.status), Array(12).fill(200));
+  assert.ok(more.some((response) => response.headers['x-luxel-parts'] === undefined), 'past the parts budget some answers are whole');
+  for (const response of more) {
+    const lines = response.headers['x-luxel-parts'] ? response.lines : [response.raw()];
+    assert.deepEqual(Object.assign({}, ...lines.map((line) => byZone(ops(line)))), { rows: { text: 'the rows' }, count: { text: '42', status: 'idle' }, total: { text: '9', status: 'idle' } });
+  }
+  assert.equal((await send(h, { body: WRITE })).status, 200, 'a write after the parts budget is spent');
+});
+
+test('ADR-072 admission: an answer made whole fails as with the transport off when a pending value fails', async (t) => {
+  const { h } = await limited(t, { s: 10, p: 0 });
+  const bad = deferred();
+  h.next = base([{ zones: ['count'], ops: bad.promise }]);
+  setTimeout(() => bad.reject(new Error('boom')), 20);
+  const response = await send(h);
+  assert.equal(response.status, 500);
+  assert.equal(response.headers['x-luxel-parts'], undefined);
+});
+
+test('ADR-072 admission: a limiter that fails while the parts tokens are taken gives a whole answer', async (t) => {
+  const { h, limiter } = await limited(t, { s: 10, p: 10 });
+  limiter.fail = true;
+  h.next = twoParts();
+  const response = await send(h);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers['x-luxel-parts'], undefined);
+  assert.deepEqual(byZone(decode(response.raw()).delta.ops), { rows: { text: 'the rows' }, count: { text: '42', status: 'idle' }, total: { text: '9', status: 'idle' } });
+});
+
+test('ADR-072 admission: its time is not charged to the values, a value that fails meanwhile is handled, and a limiter that hangs gives a whole answer', async (t) => {
+  // Two takes of 60 ms each: longer than partMs. The values settle 150 ms after the handler returned.
+  const { h, limiter } = await limited(t, { s: 10, p: 10 }, { parts: { partMs: 100, totalMs: 400 } });
+  limiter.slowMs = 60;
+  h.next = pendingValues(2, 75);
+  const slow = await send(h);
+  assert.equal(slow.headers['x-luxel-parts'], '2');
+  assert.deepEqual(ops(slow.lines[2]).at(-1), late('count', '42'), 'the value that settled after partMs of admission time was sent');
+  // A value that rejects while the tokens are still being taken.
+  const bad = deferred();
+  h.next = base([{ zones: ['count'], ops: bad.promise }]);
+  setTimeout(() => bad.reject(new Error('boom')), 10);
+  const failed = await send(h);
+  assert.equal(failed.headers['x-luxel-parts'], '1');
+  refusedWith(failed.lines[1], INTERNAL);
+  await tick();
+  assert.deepEqual(unhandled, []);
+  // A limiter that does not answer within totalMs: the answer is whole.
+  limiter.slowMs = 600;
+  h.next = pendingValues(1, 20);
+  const hung = await send(h);
+  assert.equal(hung.status, 200);
+  assert.equal(hung.headers['x-luxel-parts'], undefined);
+  assert.deepEqual(byZone(decode(hung.raw()).delta.ops).count, { text: '42', status: 'idle' });
+});
+
+test('ADR-072 admission: ordinary reads, writes and whole answers take one token, as before', async (t) => {
+  const { h, limiter } = await limited(t, { s: 3, p: 10 });
+  assert.equal((await send(h)).status, 200, 'a read without a pending value');
+  assert.equal((await send(h, { body: WRITE })).status, 200, 'a write');
+  assert.deepEqual(limiter.takes, [REQUESTS, REQUESTS]);
+  assert.equal((await send(h)).status, 200);
+  assert.equal((await send(h)).status, 429, 'the requests bucket alone decides a refusal, as in 0.3.0');
+  // Transport off: the answer is whole by configuration, so no parts token is taken.
+  const off2 = await limited(t, { s: 5, p: 5 }, { parts: { stream: false } });
+  off2.h.next = twoParts();
+  assert.equal((await send(off2.h)).status, 200);
+  assert.deepEqual(off2.limiter.takes, [REQUESTS]);
+  // A response that delivers a session is whole by rule (decision 12): no parts token either.
+  const held = await limited(t, { s: 5, p: 5 }, { identity: true });
+  held.h.next = twoParts();
+  const delivered = await send(held.h, { headers: { 'X-Test-Open': '1' } });
+  assert.equal(delivered.status, 200);
+  assert.equal(delivered.headers['x-luxel-parts'], undefined);
+  assert.deepEqual(held.limiter.takes, [REQUESTS]);
 });
 
 /* ── the session between parts, cookie sessions ── */

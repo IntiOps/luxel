@@ -45,7 +45,13 @@ test('D13: signed in, a handler is edited, the host restarts with the new code a
     await printed(/built in \d+ ms .*host restarted\)/, mark);
 
     // Still signed in: the contacts screen answers, with no redirect to the login.
-    await page.goto(`${origin}/dom/contacts`);
+    // `luxel dev` reloads the open page after the rebuild. On a slow machine that reload can start while
+    // this navigation is in flight; Playwright then rejects the goto as interrupted by a navigation to
+    // the same address. Both end on the same page, and every assertion below reads that page.
+    await page.goto(`${origin}/dom/contacts`).catch((error) => {
+      if (!/interrupted by another navigation/.test(String(error))) throw error;
+    });
+    await page.waitForLoadState('load');
     await expect(page).toHaveURL(/\/dom\/contacts$/);
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
     expect((await page.context().cookies()).find((c) => c.name.startsWith('__Host-'))?.value).toBe(cookieBefore);

@@ -23,13 +23,13 @@ export default function PrimerosPasos() {
           <Text id="t-3" as="p">{"Esta página te lleva de cero a una app de Luxel en marcha y luego por un cambio de cada tipo: una vista, una ruta de estado y un evento validado en el servidor. Al final compilas, pruebas y ejecutas la app como se ejecuta en producción."}</Text>
           <Text id="t-4" as="p">{"Necesitas Node.js 22.12 o posterior."}</Text>
           <Text id="t-5" as="h2" className="h2">{"1. Crea la app"}</Text>
-          <Text id="t-6" as="p">{"Usa npm para crear una aplicación con la versión actual de Luxel, 0.3.0."}</Text>
-          <Text id="t-7" as="p" className="code">{"npm create luxel@0.3.0 my-app"}</Text>
+          <Text id="t-6" as="p">{"Usa npm para crear una aplicación con la versión actual de Luxel, 0.3.1."}</Text>
+          <Text id="t-7" as="p" className="code">{"npm create luxel@0.3.1 my-app"}</Text>
           <Text id="t-8" as="p">{"Los paquetes del framework se instalan desde el registro de npm en el paso 3."}</Text>
           <Text id="t-9" as="p">{"create-luxel rechaza un directorio de destino que existe y no está vacío. --name fija el nombre del paquete (por defecto sale del nombre del directorio)."}</Text>
           <Text id="t-10" as="h2" className="h2">{"2. O bien: créala desde una copia del código fuente"}</Text>
           <Stack as="p">
-            <Text id="t-11" as="span">{"Sáltate este paso si usaste npm create luxel@0.3.0. Cuando trabajas desde una copia del repositorio de Luxel (para probar un cambio del framework, por ejemplo), empaquetas sus paquetes en tarballs y la app nueva los instala desde ahí. Nada "}</Text>
+            <Text id="t-11" as="span">{"Sáltate este paso si usaste npm create luxel@0.3.1. Cuando trabajas desde una copia del repositorio de Luxel (para probar un cambio del framework, por ejemplo), empaquetas sus paquetes en tarballs y la app nueva los instala desde ahí. Nada "}</Text>
             <Text id="t-12" as="span">{"de Luxel se descarga del registro."}</Text>
           </Stack>
           <Text id="t-13" as="p" className="code">{"cd ‹ruta-a-luxel>\nnpm install\nnpm run build          # los tarballs llevan el dist/ compilado\nnpm run pack:local     # escribe .packs/luxel-framework-*.tgz y .packs/create-luxel-‹versión>.tgz"}</Text>

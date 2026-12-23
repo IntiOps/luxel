@@ -286,28 +286,32 @@ export default function GuideServer() {
             <Text id="t-146" as="span">{"in a write's ctx.update is also a type error. At most 8 pending values per answer (LUXEL_PARTS_MAX)."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-147" as="span">{"While it is pending the zone is empty and aria-busy=\"true\"; style it from your stylesheet ([aria-busy='true']). A text or an amount is announced by assistive technology when it arrives. The control that sent the read stays busy until the "}</Text>
-            <Text id="t-148" as="span">{"last value."}</Text>
+            <Text id="t-147" as="span">{"Each pending value costs one token of the session's parts budget (apart from the budget that admits requests: it never refuses one). When too few are left, the read still answers, whole: every value arrives together, as if none had been "}</Text>
+            <Text id="t-148" as="span">{"pending. A whole answer is all or nothing: if one pending value fails or is too late, the event fails and the settled values are not shown either. Nothing changes in your handler. See \"Answers in parts\"."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-149" as="span">{"A pending value is computed outside the handler's transaction. ctx.tx is closed when the handler returns: use your own connection (above, the app's pool), not ctx.tx. So a late value is not read from the same snapshot as the settled ones. "}</Text>
-            <Text id="t-150" as="span">{"Use it for values that are safe to show beside the settled state whatever was written in between: a count, a summary, facets."}</Text>
+            <Text id="t-149" as="span">{"While it is pending the zone is empty and aria-busy=\"true\"; style it from your stylesheet ([aria-busy='true']). A text or an amount is announced by assistive technology when it arrives. The control that sent the read stays busy until the "}</Text>
+            <Text id="t-150" as="span">{"last value."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-151" as="span">{"Reads must be idempotent, more than before. A read whose answer is still arriving is replaced by a newer read exactly like a read that has not answered, and a write sent meanwhile asks the read again when the write has settled. Your "}</Text>
-            <Text id="t-152" as="span">{"handler, and the work behind each pending value, may run more than once and may be discarded."}</Text>
+            <Text id="t-151" as="span">{"A pending value is computed outside the handler's transaction. ctx.tx is closed when the handler returns: use your own connection (above, the app's pool), not ctx.tx. So a late value is not read from the same snapshot as the settled ones. "}</Text>
+            <Text id="t-152" as="span">{"Use it for values that are safe to show beside the settled state whatever was written in between: a count, a summary, facets."}</Text>
           </Stack>
           <Stack as="li">
-            <Text id="t-153" as="span">{"ctx.signal (an AbortSignal, in read handlers) aborts when nobody waits for the answer any more: the person moved on, a limit passed, a part was refused, or the response ended. Pass it to your source to stop the work; ignoring it only wastes "}</Text>
-            <Text id="t-154" as="span">{"the work."}</Text>
+            <Text id="t-153" as="span">{"Reads must be idempotent, more than before. A read whose answer is still arriving is replaced by a newer read exactly like a read that has not answered, and a write sent meanwhile asks the read again when the write has settled. Your "}</Text>
+            <Text id="t-154" as="span">{"handler, and the work behind each pending value, may run more than once and may be discarded."}</Text>
           </Stack>
-          <Text id="t-155" as="li">{"A pending value that fails, or takes longer than LUXEL_PART_MS (10 s), ends the answer: the page shows the event's failure message, empties the zones still pending, and the next read asks again. The values already painted stay."}</Text>
-          <Text id="t-156" as="li">{"Every part is checked like an answer: the same output checks, bounds and credential guard, and the session is checked again before each part is sent, in every identity mode. A session that ended meanwhile receives nothing more."}</Text>
-          <Text id="t-157" as="li">{"Behind a proxy that holds whole response bodies the person sees everything at once, as before (Production)."}</Text>
+          <Stack as="li">
+            <Text id="t-155" as="span">{"ctx.signal (an AbortSignal, in read handlers) aborts when nobody waits for the answer any more: the person moved on, a limit passed, a part was refused, or the response ended. Pass it to your source to stop the work; ignoring it only wastes "}</Text>
+            <Text id="t-156" as="span">{"the work."}</Text>
+          </Stack>
+          <Text id="t-157" as="li">{"A pending value that fails, or takes longer than LUXEL_PART_MS (10 s), ends the answer: the page shows the event's failure message, empties the zones still pending, and the next read asks again. The values already painted stay."}</Text>
+          <Text id="t-158" as="li">{"Every part is checked like an answer: the same output checks, bounds and credential guard, and the session is checked again before each part is sent, in every identity mode. A session that ended meanwhile receives nothing more."}</Text>
+          <Text id="t-159" as="li">{"Behind a proxy that holds whole response bodies the person sees everything at once, as before (Production)."}</Text>
         </Stack>
-        <Text id="t-158" as="h2" className="h3">{"authorize: an extra check"}</Text>
-        <Text id="t-159" as="p" className="code">{"defineEvent(events.agencyToggle, handler, {\n  authorize: ({ session, param }) => session.roles?.includes('operator') === true,\n});"}</Text>
-        <Text id="t-160" as="p">{"authorize runs after the policy and the input checks. It can only refuse more (answering FORBIDDEN), never allow more."}</Text>
+        <Text id="t-160" as="h2" className="h3">{"authorize: an extra check"}</Text>
+        <Text id="t-161" as="p" className="code">{"defineEvent(events.agencyToggle, handler, {\n  authorize: ({ session, param }) => session.roles?.includes('operator') === true,\n});"}</Text>
+        <Text id="t-162" as="p">{"authorize runs after the policy and the input checks. It can only refuse more (answering FORBIDDEN), never allow more."}</Text>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="guide-server-2" className="nav-link">{"Next: Server (part 2)"}</Link>
         </Stack>

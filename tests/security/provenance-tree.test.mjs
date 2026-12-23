@@ -115,7 +115,16 @@ test('A1/A3: verify accounts for every path, including installed copies, cache, 
     await t.test(name, (t) => {
       const app = fixture(t);
       writeFileSync(join(dirname(app), 'outside'), 'outside');
-      change(app);
+      try {
+        change(app);
+      } catch (error) {
+        // A file name that is not valid UTF-8 cannot be created on a file system that stores names as Unicode
+        // (APFS on macOS answers EILSEQ), so there is no such tree to verify there. On Linux this never skips.
+        if (name === 'odd name' && error.code === 'EILSEQ' && process.platform !== 'linux') {
+          return t.skip('this file system refuses a file name that is not valid UTF-8 (EILSEQ), so the hostile name cannot exist here; runs on Linux');
+        }
+        throw error;
+      }
       const result = verify(app);
       assert.equal(result.status, 1, result.stdout + result.stderr);
       assert.match(result.stderr, reason);

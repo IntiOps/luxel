@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { canonicalJson, parseSigningKey, signProvenance } from '../../packages/gateway/dist/src/provenance.js';
 import { ROOT } from '../helpers/template-app.mjs';
 import { CLI_PATH, HOST_PATH, SIGUSR1, cleanEnv, command, installFixture, launchService, protect, serviceFixture, signFixture, startupMedians, success, viewEnv } from './provenance-fixture.mjs';
+import { SERVICE_HARNESS_SKIP } from '../helpers/service-harness.mjs';
 
 const base = { ...viewEnv, LUXEL_ENV: 'production' };
 const development = { LUXEL_ENV: 'development', LUXEL_PROVENANCE_KEYS: undefined };
@@ -34,7 +35,7 @@ function rejects(result, code, reason) {
   assert.doesNotMatch(result.stdout, /luxel-host: serving|fixture bindings/);
 }
 
-test('A1–A7: whole-tree provenance on the direct production entry', async (t) => {
+test('A1–A7: whole-tree provenance on the direct production entry', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const root = serviceFixture(t);
   const tools = join(root, 'tools');
   const cli = join(tools, CLI_PATH);

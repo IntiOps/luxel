@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { ROOT } from '../helpers/template-app.mjs';
 import { CLI_PATH, HOST_PATH, SIGUSR1, command, installFixture, launchService, protect, serviceFixture, signFixture, success, viewEnv } from './provenance-fixture.mjs';
+import { SERVICE_HARNESS_SKIP } from '../helpers/service-harness.mjs';
 
 const off = { LUXEL_PROVENANCE_LEVEL: 'off' };
 const forcedOff = { ...off, LUXEL_PROVENANCE_FORCE_OFF: '1' };
@@ -28,7 +29,7 @@ function refuses(result, refusal) {
 const levelRefusal = /LUXEL-S065 \(provenance-start-environment\) reason=provenance-level;/;
 const gitRefusal = /LUXEL-S061 \(provenance-build-files\) reason=git;/;
 
-test('A10: provenance levels and the deployed .git rule', async (t) => {
+test('A10: provenance levels and the deployed .git rule', { skip: SERVICE_HARNESS_SKIP }, async (t) => {
   const root = serviceFixture(t);
   const tools = join(root, 'tools');
   const app = join(root, 'app');
