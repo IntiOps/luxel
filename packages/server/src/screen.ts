@@ -329,8 +329,14 @@ declare const RESULT: unique symbol;
 export interface Result<Kind extends 'load' | 'event', S, M> {
   readonly [RESULT]: { kind: Kind; screen: (s: S, m: M) => [S, M] };
 }
-/** The whole state of a screen as values: every declared part is required (a load shows all of it). */
-export type Complete<S, M> = [keyof S] extends [never] ? Readonly<Record<string, never>> : { readonly [K in keyof S]: S[K] extends { readonly type: string } ? LeafValue<S[K], M> | Pending<LeafValue<S[K], M>> : Complete<S[K], M> };
+/**
+ * The whole state of a screen as settled values: every declared part is required (a load shows all of it) and
+ * none is a function. It is what `types.complete` names, so a value of this type goes to `snapshot` and to
+ * any `update`, a write's included (0.4.1: as in 0.3.1).
+ */
+export type Complete<S, M> = [keyof S] extends [never] ? Readonly<Record<string, never>> : { readonly [K in keyof S]: S[K] extends { readonly type: string } ? LeafValue<S[K], M> : Complete<S[K], M> };
+/** What `snapshot` takes: the whole state, where a part may be given as a pending function (ADR-073). Not exported. */
+type Loaded<S, M> = [keyof S] extends [never] ? Readonly<Record<string, never>> : { readonly [K in keyof S]: S[K] extends { readonly type: string } ? LeafValue<S[K], M> | Pending<LeafValue<S[K], M>> : Loaded<S[K], M> };
 
 /** Changes to what the page shows. Each call returns a new value; the last one is returned from the handler. */
 export interface Changes<S, M, U = Values<S, M>> extends Result<'event', S, M> {
@@ -365,7 +371,7 @@ interface ContextBase<S extends StateTree, M extends MessagesDecl, P> {
 /** A load's context. Return `ctx.snapshot(version, values)`: the state and the version it was read with. */
 export interface LoadContext<S extends StateTree, M extends MessagesDecl, P> extends ContextBase<S, M, P> {
   /** `values`: the whole state. `fill`: data only the page shows and nothing updates (the options every row select lists). */
-  snapshot(version: number, values: Complete<S, M>, fill?: Values<S, M>): Result<'load', S, M>;
+  snapshot(version: number, values: Loaded<S, M>, fill?: Values<S, M>): Result<'load', S, M>;
   /** 0.4.0 (ADR-073): aborts when nobody waits for a pending value of this load any more; pass it to its source. */
   readonly signal: AbortSignal;
 }

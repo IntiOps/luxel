@@ -257,3 +257,28 @@ export const loadPendingCases = [
     // @ts-expect-error T39 (ADR-073) a function that takes a parameter
     ctx.snapshot(1, { filter: (page: number) => String(page), total: 0, rows: [] })),
 ];
+
+// 0.4.1 (regression of 0.4.0): `types.complete` is the settled state, as in 0.3.1, so a value of that type
+// goes to a write's `update`, to a read's `update` and to `snapshot`, with text, money and collection parts.
+// A 0.3.1 application casts its own values to it once and passes them to all three.
+type OrdersComplete = typeof orders.types.complete;
+const asOrders = (values: { filter: string; total: number; rows: { id: string; customer: string; amount: number }[] }) => values as unknown as OrdersComplete;
+const settledOrders = asOrders({ filter: '', total: 1250, rows: [{ id: 'o1', customer: 'Ana', amount: 1250 }] });
+export const completeControl = orders.define({
+  load: orders.load(allow(USER), async (ctx) => ctx.snapshot(1, settledOrders)),
+  events: {
+    save: orders.event({ policy: allow(USER) }, async (_input, ctx) => ctx.update(settledOrders).version(2).success(ctx.message.saved('o1'))),
+    recount: orders.event({ policy: allow(USER, { effect: 'read' }) }, async (_input, ctx) => ctx.update(settledOrders).version(2)),
+  },
+  view: ({ state }) => (
+    <View title="Orders" dataClass="internal">
+      <Text bind={state.filter} />
+    </View>
+  ),
+});
+// The settled state has no function in it: each part reads as its value, with no narrowing.
+export const completeParts: { filter: string | object; total: number; rows: readonly unknown[] } = settledOrders;
+export const completeCases = [
+  // @ts-expect-error T40 (0.4.1) a pending function where the settled state is asked for
+  { filter: '', total: () => 1250, rows: [] } satisfies OrdersComplete,
+];
