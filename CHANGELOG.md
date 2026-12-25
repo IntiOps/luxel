@@ -7,6 +7,43 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-25
+
+A patch release: one fix, in the types of `@luxel-framework/server`. `0.4.0` shipped a typing regression that
+its notes did not state and its release gate did not catch, because no type test passed a value of
+`types.complete` to a write. The JavaScript of every package is byte-identical to `0.4.0`, apart from the
+version the compiler stamps. See the [release notes](docs/release/notes-0.4.1.md): they repeat "Behaviour to
+review in an existing app". Install it with `npm create luxel@0.4.1`.
+
+### Fixed
+
+- **`types.complete` is the settled state again** (`@luxel-framework/server/screen`; a regression of `0.4.0`,
+  not in its notes). In `0.4.0` the type `Complete<S, M>`, which a screen's `types.complete` names, also admitted
+  a function for each part, so a program that passed a value of that type to a write's `ctx.update` stopped
+  compiling (TS2345, "Type 'Pending<…>' is not assignable to …"), though it used no pending value. The type is
+  as in `0.3.1`: every part required, none a function. `ctx.snapshot` still takes a function for a part
+  (ADR-073): its parameter has its own type, which is not exported. Types only. A type test now passes a value
+  of `types.complete` to a write's `update`, to a read's `update` and to `snapshot`
+  (`tests/types/screen/screens.tsx`).
+
+  **Behaviour to review in an existing app:**
+  - **A program written for `0.4.0` that typed a pending function against `types.complete` no longer
+    compiles**: an object that holds a function for a part does not pass `satisfies typeof s.types.complete`,
+    nor an annotation with that type. Give the object to `ctx.snapshot` directly. No document, example or
+    template of Luxel does this.
+  - A program that compiled on `0.3.1` and stopped on `0.4.0` at a write's or a read's `ctx.update` with a value
+    of `types.complete` compiles again, unchanged.
+  - **Not changed by `0.4.1`, and missing from the `0.4.0` notes** (source compatibility of `0.4.0` with
+    `0.3.1`, read from the type declarations; no type test covers these three):
+    - `LoadValues<V>` (`@luxel-framework/server`, the lower-level API) admits a function for each path since
+      `0.4.0`, so a `0.3.1` program that reads a value back from an object of that type may need a narrowing
+      (`typeof value === 'function'`). It stays as in `0.4.0`, and no type is added.
+    - `LoadContext.signal` is required since `0.4.0`, in both APIs. It affects only a load context built by
+      hand, for example in an app's own tests: add `signal: new AbortController().signal`.
+    - The `brotli` field of a runtime module's record (the values of `modules` in what `buildApp` of
+      `@luxel-framework/gateway` returns) is required since `0.4.0`. It affects only such an object built by
+      hand; `buildApp` fills it.
+
 ## [0.4.0] - 2026-12-23
 
 A minor release: the initial load of a page may arrive in parts. A value of a load given as a function is left
