@@ -29,180 +29,182 @@ export default function Reference6() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"ScopeFn"}</Text>
+              <Text id="t-5" as="td">{"RejectCode"}</Text>
               <Text id="t-6" as="td">{"type"}</Text>
-              <Stack as="td">
-                <Text id="t-7" as="span">{"Object authorization (Sprint 7): for each resource kind the contract's refs name, the ids the session may use. Called with every id an event carries, inside its transaction (or connection, for a read); any id not returned refuses the event "}</Text>
-                <Text id="t-8" as="span">{"(VALIDATION with the generic message: the same answer for an id that does not exist and one of another scope). /"}</Text>
-              </Stack>
+              <Text id="t-7" as="td">{"Business refusals a handler may return; the protocol's other codes are the framework's. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-9" as="td">{"screenDefinitions"}</Text>
-              <Text id="t-10" as="td">{"function"}</Text>
-              <Text id="t-11" as="td">{"Every definition of the app's screens: { ‹view id>: ‹the screen file's default export> }. */"}</Text>
+              <Text id="t-8" as="td">{"Rejection"}</Text>
+              <Text id="t-9" as="td">{"interface"}</Text>
+              <Text id="t-10" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-12" as="td">{"screenEventHandler"}</Text>
-              <Text id="t-13" as="td">{"function"}</Text>
-              <Text id="t-14" as="td">{"The original handler captured by a framework screen wrapper, for the host's surface proof. */"}</Text>
+              <Text id="t-11" as="td">{"replaceServedText"}</Text>
+              <Text id="t-12" as="td">{"function"}</Text>
+              <Text id="t-13" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-15" as="td">{"screenServedMessage"}</Text>
-              <Text id="t-16" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-17" as="span">{"A stored message as it may be served (P0.3). Served text is never partially stripped: an argument that fails the input rule (markup, controls, length, or a trailing \"<\") becomes U+FFFD, and a composed text that fails the served-text rule "}</Text>
-                <Text id="t-18" as="span">{"(markup formed across the boundaries, or over the text limit) is replaced whole by U+FFFD. One onTextReplaced call per replaced string. A structural error (a missing or unused argument, an unknown message) is returned as it is, for the "}</Text>
-                <Text id="t-19" as="span">{"caller to refuse. /"}</Text>
-              </Stack>
+              <Text id="t-14" as="td">{"RequestIdentity"}</Text>
+              <Text id="t-15" as="td">{"interface"}</Text>
+              <Text id="t-16" as="td">{"Sprint 13.5 (ADR-065): the verified token of the request (structural copy of @luxel-framework/gateway's type). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-20" as="td">{"ServerColumnContract"}</Text>
+              <Text id="t-17" as="td">{"rowsHeld"}</Text>
+              <Text id="t-18" as="td">{"function"}</Text>
+              <Text id="t-19" as="td">{"The rows an event carried, per collection zone: a rows input is named after its collection (the compiler's rule), so the compiled manifest alone says which collection an event holds whole. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-20" as="td">{"Scope"}</Text>
               <Text id="t-21" as="td">{"interface"}</Text>
               <Text id="t-22" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-23" as="td">{"ServerFieldContract"}</Text>
-              <Text id="t-24" as="td">{"interface"}</Text>
-              <Text id="t-25" as="td">{"—"}</Text>
+              <Text id="t-23" as="td">{"ScopeFn"}</Text>
+              <Text id="t-24" as="td">{"type"}</Text>
+              <Stack as="td">
+                <Text id="t-25" as="span">{"Object authorization (Sprint 7): for each resource kind the contract's refs name, the ids the session may use. Called with every id an event carries, inside its transaction (or connection, for a read); any id not returned refuses the event "}</Text>
+                <Text id="t-26" as="span">{"(VALIDATION with the generic message: the same answer for an id that does not exist and one of another scope). /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-26" as="td">{"ServerRowContract"}</Text>
-              <Text id="t-27" as="td">{"interface"}</Text>
-              <Text id="t-28" as="td">{"—"}</Text>
+              <Text id="t-27" as="td">{"screenDefinitions"}</Text>
+              <Text id="t-28" as="td">{"function"}</Text>
+              <Text id="t-29" as="td">{"Every definition of the app's screens: { ‹view id>: ‹the screen file's default export> }. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-29" as="td">{"ServerViewAdapter"}</Text>
-              <Text id="t-30" as="td">{"interface"}</Text>
-              <Text id="t-31" as="td">{"The gateway's ViewAdapter shape (kept structural: @luxel-framework/server does not depend on the gateway). */"}</Text>
+              <Text id="t-30" as="td">{"screenEventHandler"}</Text>
+              <Text id="t-31" as="td">{"function"}</Text>
+              <Text id="t-32" as="td">{"The original handler captured by a framework screen wrapper, for the host's surface proof. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-32" as="td">{"ServerViewContract"}</Text>
-              <Text id="t-33" as="td">{"interface"}</Text>
-              <Text id="t-34" as="td">{"The server-only contract the compiler writes (.luxel/events.json), per view. */"}</Text>
+              <Text id="t-33" as="td">{"screenServedMessage"}</Text>
+              <Text id="t-34" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-35" as="span">{"A stored message as it may be served (P0.3). Served text is never partially stripped: an argument that fails the input rule (markup, controls, length, or a trailing \"<\") becomes U+FFFD, and a composed text that fails the served-text rule "}</Text>
+                <Text id="t-36" as="span">{"(markup formed across the boundaries, or over the text limit) is replaced whole by U+FFFD. One onTextReplaced call per replaced string. A structural error (a missing or unused argument, an unknown message) is returned as it is, for the "}</Text>
+                <Text id="t-37" as="span">{"caller to refuse. /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-35" as="td">{"Session"}</Text>
-              <Text id="t-36" as="td">{"interface"}</Text>
-              <Text id="t-37" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-38" as="td">{"SignInPrincipal"}</Text>
+              <Text id="t-38" as="td">{"ServerColumnContract"}</Text>
               <Text id="t-39" as="td">{"interface"}</Text>
-              <Text id="t-40" as="td">{"Sprint 10: who signs in (the session store keeps it; the page never sees it). */"}</Text>
+              <Text id="t-40" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-41" as="td">{"Snapshot"}</Text>
+              <Text id="t-41" as="td">{"ServerFieldContract"}</Text>
               <Text id="t-42" as="td">{"interface"}</Text>
-              <Text id="t-43" as="td">{"A load's answer (Sprint 7): the state and the version it was read with, from one statement. */"}</Text>
+              <Text id="t-43" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-44" as="td">{"snapshotEventArray"}</Text>
-              <Text id="t-45" as="td">{"function"}</Text>
+              <Text id="t-44" as="td">{"ServerRowContract"}</Text>
+              <Text id="t-45" as="td">{"interface"}</Text>
               <Text id="t-46" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-47" as="td">{"snapshotEventData"}</Text>
-              <Text id="t-48" as="td">{"function"}</Text>
-              <Text id="t-49" as="td">{"Copy JSON-shaped data without invoking accessors, iterators, or serialization hooks. */"}</Text>
+              <Text id="t-47" as="td">{"ServerViewAdapter"}</Text>
+              <Text id="t-48" as="td">{"interface"}</Text>
+              <Text id="t-49" as="td">{"The gateway's ViewAdapter shape (kept structural: @luxel-framework/server does not depend on the gateway). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-50" as="td">{"stateWithinBounds"}</Text>
-              <Text id="t-51" as="td">{"function"}</Text>
+              <Text id="t-50" as="td">{"ServerViewContract"}</Text>
+              <Text id="t-51" as="td">{"interface"}</Text>
+              <Text id="t-52" as="td">{"The server-only contract the compiler writes (.luxel/events.json), per view. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-53" as="td">{"Session"}</Text>
+              <Text id="t-54" as="td">{"interface"}</Text>
+              <Text id="t-55" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-56" as="td">{"SignInPrincipal"}</Text>
+              <Text id="t-57" as="td">{"interface"}</Text>
+              <Text id="t-58" as="td">{"Sprint 10: who signs in (the session store keeps it; the page never sees it). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-59" as="td">{"Snapshot"}</Text>
+              <Text id="t-60" as="td">{"interface"}</Text>
+              <Text id="t-61" as="td">{"A load's answer (Sprint 7): the state and the version it was read with, from one statement. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-62" as="td">{"snapshotEventArray"}</Text>
+              <Text id="t-63" as="td">{"function"}</Text>
+              <Text id="t-64" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-65" as="td">{"snapshotEventData"}</Text>
+              <Text id="t-66" as="td">{"function"}</Text>
+              <Text id="t-67" as="td">{"Copy JSON-shaped data without invoking accessors, iterators, or serialization hooks. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-68" as="td">{"stateWithinBounds"}</Text>
+              <Text id="t-69" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-52" as="span">{"THE rule (one place, every adapter): a state never leaves the server with a collection over its declared bound. The gateway calls it on every state it is about to send or fill a page with, whoever wrote the adapter (defineLoad, a screen, or "}</Text>
-                <Text id="t-53" as="span">{"a hand-written one in bindings.views). /"}</Text>
+                <Text id="t-70" as="span">{"THE rule (one place, every adapter): a state never leaves the server with a collection over its declared bound. The gateway calls it on every state it is about to send or fill a page with, whoever wrote the adapter (defineLoad, a screen, or "}</Text>
+                <Text id="t-71" as="span">{"a hand-written one in bindings.views). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-54" as="td">{"StaticLoadContext"}</Text>
-              <Text id="t-55" as="td">{"type"}</Text>
+              <Text id="t-72" as="td">{"StaticLoadContext"}</Text>
+              <Text id="t-73" as="td">{"type"}</Text>
               <Stack as="td">
-                <Text id="t-56" as="span">{"Sprint 11 (SEC-STATIC-REVIEW, ADR-049): the context of a STATIC view's load. It runs once, at start-up, and what it returns is shown to everyone: there is no session (no user, roles or scopes). Reading ctx.session throws; luxel build "}</Text>
-                <Text id="t-57" as="span">{"refuses a static load that reads it (LUXEL-E056). /"}</Text>
+                <Text id="t-74" as="span">{"Sprint 11 (SEC-STATIC-REVIEW, ADR-049): the context of a STATIC view's load. It runs once, at start-up, and what it returns is shown to everyone: there is no session (no user, roles or scopes). Reading ctx.session throws; luxel build "}</Text>
+                <Text id="t-75" as="span">{"refuses a static load that reads it (LUXEL-E056). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-58" as="td">{"stepsOfOps"}</Text>
-              <Text id="t-59" as="td">{"function"}</Text>
-              <Text id="t-60" as="td">{"The steps of an answer's ops (what the gateway is about to encode), for stepsWithinBounds. */"}</Text>
+              <Text id="t-76" as="td">{"stepsOfOps"}</Text>
+              <Text id="t-77" as="td">{"function"}</Text>
+              <Text id="t-78" as="td">{"The steps of an answer's ops (what the gateway is about to encode), for stepsWithinBounds. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-61" as="td">{"stepsWithinBounds"}</Text>
-              <Text id="t-62" as="td">{"function"}</Text>
+              <Text id="t-79" as="td">{"stepsWithinBounds"}</Text>
+              <Text id="t-80" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-63" as="span">{"The same rule for an event's answer, step by step. Per collection, the keys the list holds as far as the server knows: all of them when the list is KNOWN, and then every insert and remove applies to that known list and the count is exact. A "}</Text>
-                <Text id="t-64" as="span">{"list is known when the answer gives it whole (set, sync), or when the event carried it (held: the rows of a row collection with inputs, sent by the browser as the event's rows input and already limited to maxItems by the decoder). For a "}</Text>
-                <Text id="t-65" as="span">{"list that is not known, only the inserted keys are counted (the least the page's list holds), and the function returns what the answer inserts into and removes from it: the caller settles those against the view's state after the event "}</Text>
-                <Text id="t-66" as="span">{"(answerMatchesState). /"}</Text>
+                <Text id="t-81" as="span">{"The same rule for an event's answer, step by step. Per collection, the keys the list holds as far as the server knows: all of them when the list is KNOWN, and then every insert and remove applies to that known list and the count is exact. A "}</Text>
+                <Text id="t-82" as="span">{"list is known when the answer gives it whole (set, sync), or when the event carried it (held: the rows of a row collection with inputs, sent by the browser as the event's rows input and already limited to maxItems by the decoder). For a "}</Text>
+                <Text id="t-83" as="span">{"list that is not known, only the inserted keys are counted (the least the page's list holds), and the function returns what the answer inserts into and removes from it: the caller settles those against the view's state after the event "}</Text>
+                <Text id="t-84" as="span">{"(answerMatchesState). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-67" as="td">{"StoredResult"}</Text>
-              <Text id="t-68" as="td">{"type"}</Text>
-              <Text id="t-69" as="td">{"What is stored for a replay (JSON): the changes and the version, a refusal, or a conflict. */"}</Text>
+              <Text id="t-85" as="td">{"StoredResult"}</Text>
+              <Text id="t-86" as="td">{"type"}</Text>
+              <Text id="t-87" as="td">{"What is stored for a replay (JSON): the changes and the version, a refusal, or a conflict. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-70" as="td">{"SubjectDefinition"}</Text>
-              <Text id="t-71" as="td">{"interface"}</Text>
-              <Text id="t-72" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-73" as="td">{"SubjectResolver"}</Text>
-              <Text id="t-74" as="td">{"type"}</Text>
-              <Text id="t-75" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-76" as="td">{"TextLeaf"}</Text>
-              <Text id="t-77" as="td">{"interface"}</Text>
-              <Text id="t-78" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-79" as="td">{"ValueOf"}</Text>
-              <Text id="t-80" as="td">{"type"}</Text>
-              <Text id="t-81" as="td">{"What a path takes. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-82" as="td">{"VersionedItem"}</Text>
-              <Text id="t-83" as="td">{"interface"}</Text>
-              <Text id="t-84" as="td">{"An item of a versioned collection: its key, the version of the row behind it, its fields. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-85" as="td">{"VersionNotAdvancedError"}</Text>
-              <Text id="t-86" as="td">{"class"}</Text>
-              <Text id="t-87" as="td">{"P4 (decisions 19, 23, fail closed): in a view with writes with and without lock, a write found the version not raised. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-88" as="td">{"viewRef"}</Text>
-              <Text id="t-89" as="td">{"const"}</Text>
+              <Text id="t-88" as="td">{"SubjectDefinition"}</Text>
+              <Text id="t-89" as="td">{"interface"}</Text>
               <Text id="t-90" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-91" as="td">{"ViewRef"}</Text>
-              <Text id="t-92" as="td">{"interface"}</Text>
-              <Text id="t-93" as="td">{"A view, as the generated views object exposes it. */"}</Text>
+              <Text id="t-91" as="td">{"SubjectResolver"}</Text>
+              <Text id="t-92" as="td">{"type"}</Text>
+              <Text id="t-93" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-94" as="td">{"ViewSpec"}</Text>
+              <Text id="t-94" as="td">{"TextLeaf"}</Text>
               <Text id="t-95" as="td">{"interface"}</Text>
               <Text id="t-96" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-97" as="td">{"withoutEventId"}</Text>
-              <Text id="t-98" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-99" as="span">{"Sprint 12 (LUXEL-E055 at run time, ADR-050): a read has no event id. The build refuses a read handler whose own text reads it; code it calls (a helper, hand-written bindings) is caught here instead: reading eventId throws a clear error, "}</Text>
-                <Text id="t-100" as="span">{"while 'eventId' in x stays false and spreads never see it. /"}</Text>
-              </Stack>
+              <Text id="t-97" as="td">{"ValueOf"}</Text>
+              <Text id="t-98" as="td">{"type"}</Text>
+              <Text id="t-99" as="td">{"What a path takes. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-101" as="td">{"withRequestIdentity"}</Text>
-              <Text id="t-102" as="td">{"function"}</Text>
-              <Text id="t-103" as="td">{"Sprint 13.5 (ADR-065): a session copy for a handler, with the request's identity when it has one (not enumerable). */"}</Text>
+              <Text id="t-100" as="td">{"VersionedItem"}</Text>
+              <Text id="t-101" as="td">{"interface"}</Text>
+              <Text id="t-102" as="td">{"An item of a versioned collection: its key, the version of the row behind it, its fields. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-104" as="td">{"WriteOutcome"}</Text>
-              <Text id="t-105" as="td">{"type"}</Text>
-              <Text id="t-106" as="td">{"—"}</Text>
+              <Text id="t-103" as="td">{"VersionNotAdvancedError"}</Text>
+              <Text id="t-104" as="td">{"class"}</Text>
+              <Text id="t-105" as="td">{"P4 (decisions 19, 23, fail closed): in a view with writes with and without lock, a write found the version not raised. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-106" as="td">{"viewRef"}</Text>
+              <Text id="t-107" as="td">{"const"}</Text>
+              <Text id="t-108" as="td">{"—"}</Text>
             </Stack>
           </Stack>
         </Stack>

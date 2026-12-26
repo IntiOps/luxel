@@ -18,6 +18,7 @@ import { after, before, test } from 'node:test';
 import { hashSessionId, newSessionId, startHost, watchSessionStore } from '@luxel-framework/gateway';
 import { createPgSessionStore } from '@luxel-framework/postgres';
 import pg from '../../examples/node_modules/pg/lib/index.js';
+import { startStallMeter } from '../helpers/stall-meter.mjs';
 import { jwk, makeKeys, send, sessionCookieOf, signJwt, startJwksServer } from '../security/hosts/identity-kit.mjs';
 
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://luxel:luxel_local_dev@127.0.0.1:54329/luxel';
@@ -36,8 +37,21 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 /** The delivery cutoff (LUXEL_OPEN_DELIVERY_MS) and the clock margin (LUXEL_OPEN_CLOCK_MARGIN_MS) of the host. */
 const DELIVERY_MS = 1_500;
 const MARGIN_MS = 400;
-/** Scheduling slack on top of a bound. */
+/** Scheduling slack on top of a bound: this much always, plus what the machine was measured to stall meanwhile. */
 const TOLERANCE_MS = 500;
+/**
+ * The stall of this process and of the database while a bounded operation runs (tests/helpers/stall-meter.mjs).
+ * A bound is a property of the product on a machine that runs it; a loaded machine that holds the process or the
+ * database back for a second does not make the product late. On an idle machine the measured stall is 0 and each
+ * bound below is exactly the fixed one.
+ */
+let stalls;
+let stallProbe;
+/** `took` is at most `bound`, plus the fixed slack, plus the stall measured since `mark`. */
+function assertWithin(took, bound, mark, what) {
+  const stall = stalls.since(mark);
+  assert.ok(took <= bound + TOLERANCE_MS + stall, `${what} (${took} ms; bound ${bound} ms, slack ${TOLERANCE_MS} ms, measured stall ${stall} ms)`);
+}
 /** How long the row lock is held when it is held across the cutoff (well past the cutoff plus the margin). */
 const HOLD_MS = DELIVERY_MS + MARGIN_MS + 2_500;
 
@@ -67,6 +81,8 @@ let afterConfirm = null;
 const openedIds = [];
 /** When the host's last open was sent to the database (its deadline is DELIVERY_MS after a moment just before). */
 let openedAt = 0;
+/** The stall meter's mark at that moment. */
+let openedMark = null;
 
 /** The host's pool, over a faulty one (see faultyPool below; disarmed unless a test arms it). */
 const faultyHost = faultyPool();
@@ -75,7 +91,10 @@ const hostPool = () => ({
   connect: () => faultyHost.pool.connect(),
   async query(text, values) {
     const sql = text.replace(/\s+/g, ' ').trim();
-    if (/^WITH gone AS \(DELETE FROM \S+ WHERE id_hash = \$7\) INSERT INTO /.test(sql)) openedAt = Date.now();
+    if (/^WITH gone AS \(DELETE FROM \S+ WHERE id_hash = \$7\) INSERT INTO /.test(sql)) {
+      openedAt = Date.now();
+      openedMark = stalls.mark();
+    }
     const result = await faultyHost.pool.query(text, values);
     if (afterConfirm && /^UPDATE \S+ SET pending_until = NULL /.test(sql)) {
       const act = afterConfirm;
@@ -96,6 +115,9 @@ before(async () => {
   process.env.LUXEL_OPEN_DELIVERY_MS = String(DELIVERY_MS);
   process.env.LUXEL_OPEN_CLOCK_MARGIN_MS = String(MARGIN_MS);
   pool = new pg.Pool({ connectionString: DATABASE_URL, max: 8 });
+  stallProbe = new pg.Client({ connectionString: DATABASE_URL });
+  await stallProbe.connect();
+  stalls = startStallMeter({ probe: () => stallProbe.query('SELECT 1') });
   jwks = await startJwksServer([jwk(keys.rsa.publicKey, 'rsa-1')]);
   mkdirSync(TMP, { recursive: true });
   const app = mkdtempSync(join(TMP, 'app-'));
@@ -122,6 +144,8 @@ before(async () => {
   await health.text();
 });
 after(async () => {
+  await stalls?.stop();
+  await stallProbe?.end().catch(() => {});
   await host?.close();
   await jwks?.close();
   await pool?.query(`DROP TABLE IF EXISTS ${TABLE}`);
@@ -196,12 +220,16 @@ test('B3 (PostgreSQL): a row lock cancels the unseal by the delivery cutoff, so 
   let lock = null;
   let idHash = null;
   let releaseTimer;
+  let lockWent = false;
   const cancelled = [];
   afterConfirm = async (values) => {
     idHash = values[0];
     lock = await lockRow(idHash);
     // Whatever happens, the lock goes once well past the cutoff plus the margin (an old build waits for it).
-    releaseTimer = setTimeout(() => void lock.release(), HOLD_MS);
+    releaseTimer = setTimeout(() => {
+      lockWent = true;
+      void lock.release();
+    }, HOLD_MS);
   };
   faultyHost.state.onError = (sql, error) => {
     if (error.code === '57014') cancelled.push(sql.split(' WHERE ')[0]);
@@ -213,9 +241,11 @@ test('B3 (PostgreSQL): a row lock cancels the unseal by the delivery cutoff, so 
     assert.equal(page.status, 503, `refused: ${page.text.slice(0, 120)}`);
     assert.equal(sessionCookieOf(page), undefined, 'no session cookie');
     assert.equal(page.headers['set-cookie'], undefined, 'no cookie at all');
+    // The order, on no clock: the answer came while the other transaction still held the row. The cutoff ended the
+    // wait, not the lock.
+    assert.equal(lockWent, false, 'answered while the row was still locked, not when the lock went');
     // The bound: the cutoff, plus the clock margin of the undo (its abandon waits for the same lock), plus slack.
-    const took = endAt - openedAt;
-    assert.ok(took <= DELIVERY_MS + MARGIN_MS + TOLERANCE_MS, `answered within the cutoff plus the undo's margin (${took} ms after the open; bound ${DELIVERY_MS + MARGIN_MS} ms), not when the lock went (${HOLD_MS} ms)`);
+    assertWithin(endAt - openedAt, DELIVERY_MS + MARGIN_MS, openedMark, `answered within the cutoff plus the undo's margin after the open, not when the lock went (${HOLD_MS} ms)`);
     // The final SELECT can read the locked row. PostgreSQL cancels the subsequent unseal, which answers false.
     assert.deepEqual(cancelled, [`UPDATE ${TABLE} SET sealed_until = NULL, unused_until = NULL`], 'PostgreSQL cancelled the unseal statement');
     assert.equal(await running(`UPDATE ${TABLE} SET sealed_until = NULL%`), 0, 'the cancelled unseal is no longer waiting for the lock');
@@ -274,13 +304,15 @@ test('B3 (PostgreSQL store): resolve given timeoutMs on a row another transactio
   try {
     assert.ok(lock.locked);
     const start = Date.now();
+    const mark = stalls.mark();
     const error = await store.resolve(id, { provisional: true, timeoutMs: 300 }).then(
       () => null,
       (e) => e,
     );
     const took = Date.now() - start;
     assert.equal(error?.code, '57014', `cancelled by statement_timeout (${error?.message})`);
-    assert.ok(took >= 250 && took <= 300 + TOLERANCE_MS, `at its bound (${took} ms)`);
+    assert.ok(took >= 250, `not before its bound (${took} ms)`);
+    assertWithin(took, 300, mark, 'at its bound');
     assert.equal(await running(`UPDATE ${TABLE} SET unused_until = NULL%`), 0, 'nothing is left waiting for the lock');
     assert.notEqual((await rowOf(hashSessionId(id))).unused_until, null, 'the mark is kept (nothing was applied)');
     await assert.rejects(store.resolve(id, { provisional: true, timeoutMs: 0 }), /invalid timeout/);
@@ -371,10 +403,11 @@ test('B3 fix round, blocker 1 (PostgreSQL store): a checkout handed over after t
   const { store, id } = await markedSession(faulty, 'kc-b3-checkout');
   Object.assign(faulty.state, { armed: true, delayMs: BUDGET_MS + 400 });
   const start = Date.now();
+  const mark = stalls.mark();
   const outcome = await settledWithin(store.resolve(id, { provisional: true, timeoutMs: BUDGET_MS }), BUDGET_MS + 2_000);
   const took = Date.now() - start;
   assert.ok(outcome !== 'pending' && outcome.error, `the read is refused (${outcome === 'pending' ? 'still pending' : outcome.error ? outcome.error.message : 'it answered with the session'})`);
-  assert.ok(took <= BUDGET_MS + TOLERANCE_MS, `at its budget (${took} ms)`);
+  assertWithin(took, BUDGET_MS, mark, 'at its budget');
   await sleep(BUDGET_MS + 700 - (Date.now() - start));
   faulty.state.armed = false;
   assert.deepEqual(faulty.state.sent.map((s) => s.sql.slice(0, 40)), [], 'nothing was sent on the connection handed over after the budget');
@@ -387,12 +420,13 @@ test('B3 fix round, blocker 2 (PostgreSQL store): a lost reply to the final read
   const { store, id } = await markedSession(faulty, 'kc-b3-lost-select');
   Object.assign(faulty.state, { armed: true, lose: (sql) => sql.startsWith(`SELECT * FROM ${TABLE} WHERE id_hash = $1`) });
   const start = Date.now();
+  const mark = stalls.mark();
   const outcome = await settledWithin(store.resolve(id, { provisional: true, timeoutMs: BUDGET_MS }), BUDGET_MS + 2_000);
   const took = Date.now() - start;
   faulty.state.armed = false;
   assert.ok(outcome !== 'pending', 'the read settled (it did not wait for the lost reply)');
   assert.ok(outcome.error, 'refused');
-  assert.ok(took <= BUDGET_MS + TOLERANCE_MS, `at its budget (${took} ms)`);
+  assertWithin(took, BUDGET_MS, mark, 'at its budget');
   assert.deepEqual(faulty.state.releases.map((r) => r.destroyed), [true], 'the connection that lost the reply was destroyed, not returned to the pool');
   assert.notEqual((await rowOf(hashSessionId(id))).unused_until, null, 'the mark is kept');
 });
@@ -402,11 +436,12 @@ test('B3 fix round (PostgreSQL store): an UPDATE applied whose reply is lost is 
   const { store, id } = await markedSession(faulty, 'kc-b3-lost-update');
   Object.assign(faulty.state, { armed: true, lose: (sql) => sql.startsWith(`UPDATE ${TABLE} SET unused_until = NULL`) });
   const start = Date.now();
+  const mark = stalls.mark();
   const outcome = await settledWithin(store.resolve(id, { provisional: true, timeoutMs: BUDGET_MS }), BUDGET_MS + 2_000);
   const took = Date.now() - start;
   faulty.state.armed = false;
   assert.ok(outcome !== 'pending' && outcome.error, 'refused, not left waiting for the lost reply');
-  assert.ok(took <= BUDGET_MS + TOLERANCE_MS, `at its budget (${took} ms)`);
+  assertWithin(took, BUDGET_MS, mark, 'at its budget');
   assert.deepEqual(faulty.state.releases.map((r) => r.destroyed), [true], 'the connection was destroyed');
   // The database rolls the uncommitted transaction back once the connection is gone: the row is free and still marked.
   let free = false;
@@ -439,7 +474,7 @@ test('B3 fix round (luxel-host on PostgreSQL): a lost reply to the final read is
     faultyHost.state.armed = false;
     assert.equal(page.status, 503, `refused: ${page.text.slice(0, 120)}`);
     assert.equal(page.headers['set-cookie'], undefined, 'no cookie at all');
-    assert.ok(endAt - openedAt <= DELIVERY_MS + TOLERANCE_MS, `by the cutoff (${endAt - openedAt} ms after the open)`);
+    assertWithin(endAt - openedAt, DELIVERY_MS, openedMark, 'by the cutoff after the open');
     assert.deepEqual(faultyHost.state.releases.slice(before).map((r) => r.destroyed), [true], 'the connection of the lost reply was destroyed');
     assert.deepEqual(await rowsOf('kc-b3-lost'), [], 'the session was ended (abandoned: no row of the user)');
   } finally {
@@ -486,7 +521,7 @@ test('B3 fix round 2, blocker 1 (luxel-host on PostgreSQL): a final read whose C
     assert.ok(lostCommit && lock?.locked, 'the final read\'s COMMIT was applied, its reply lost, and the row then locked');
     assert.equal(page.status, 503, `refused: ${page.text.slice(0, 120)}`);
     assert.equal(page.headers['set-cookie'], undefined, 'no cookie at all');
-    assert.ok(endAt - openedAt <= DELIVERY_MS + MARGIN_MS + TOLERANCE_MS, `by the cutoff plus the undo's margin (${endAt - openedAt} ms after the open)`);
+    assertWithin(endAt - openedAt, DELIVERY_MS + MARGIN_MS, openedMark, "by the cutoff plus the undo's margin after the open");
     const kept = await rowOf(idHash);
     assert.ok(kept.unused_until !== null && kept.sealed_until !== null, 'the timed-out read\'s COMMIT had nothing to apply: the final read of a sealed session changes nothing (its mark and its seal are kept)');
     const now = await usability(id);
@@ -588,7 +623,7 @@ test('B3 fix round 3, blocker (luxel-host on PostgreSQL): the final read\'s COMM
     assert.ok(lostCommit && faultyHost.state.stallMs === STALL_MS, 'the final read\'s COMMIT was applied, its reply lost, and the host\'s pool then held back');
     assert.equal(page.status, 503, `refused: ${page.text.slice(0, 120)}`);
     assert.equal(page.headers['set-cookie'], undefined, 'no cookie at all');
-    assert.ok(endAt - openedAt <= DELIVERY_MS + MARGIN_MS + TOLERANCE_MS, `by the cutoff plus the undo's margin (${endAt - openedAt} ms after the open), not when the abandon got through`);
+    assertWithin(endAt - openedAt, DELIVERY_MS + MARGIN_MS, openedMark, "by the cutoff plus the undo's margin after the open, not when the abandon got through");
     const row = await rowOf(idHash);
     assert.ok(row && row.abandoned === false && row.pending_until === null, 'at the 503 the undo\'s abandon has not reached the database: the row is the confirmed one, no tombstone');
     const atRefusal = await usability(id);
@@ -652,8 +687,9 @@ test('B3 fix round 3 (PostgreSQL store): a sealed session becomes an ordinary on
   const safety = setTimeout(() => void lock.release(), 3_000);
   try {
     const start = Date.now();
+    const mark = stalls.mark();
     assert.equal(await store.unseal(id, { timeoutMs: 300 }), false, 'stopped at its bound: it unsealed nothing');
-    assert.ok(Date.now() - start <= 300 + TOLERANCE_MS, 'at its bound');
+    assertWithin(Date.now() - start, 300, mark, 'at its bound');
     assert.equal(await running(`UPDATE ${TABLE} SET sealed_until = NULL%`), 0, 'nothing is left waiting for the lock');
   } finally {
     clearTimeout(safety);

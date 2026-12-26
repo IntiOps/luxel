@@ -117,7 +117,8 @@ export const HTML_ELEMENTS: Readonly<Record<string, ElementRule>> = {
   output: plain,
   li: plain,
   td: plain,
-  th: plain,
+  // 0.5.0: a header cell says what it heads (the compiler writes it from where the cell is: `thead`, a row).
+  th: { attrs: { ...COMMON, scope: ['col', 'row'] } },
   ul: { attrs: NAMED, noText: true },
   ol: { attrs: NAMED, noText: true },
   table: { attrs: COMMON, noText: true },

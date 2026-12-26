@@ -1,6 +1,7 @@
 // ADR-073 (VSA 0.10.0): the read "the load again", sent by a press of the generated action zone. The core is
-// unchanged: these tests state what its existing paths do with that press, including the three windows the
-// ADR's amendment A2 leaves open (asserted as they are, so a change of them is noticed).
+// unchanged: these tests state what its existing paths do with that press, including the windows the
+// ADR's amendment A2 leaves open (asserted as they are, so a change of them is noticed). Window (3), a person's
+// read during the follow-up, is closed since 0.5.0 by the amendment of ADR-071: that read waits.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { type DynamicState, type ErrorResponse, type EventResponse, LOAD_EVENT, LOAD_STATUS_ZONE, LOAD_ZONE, loadAgain, type SourceOp, type StaticManifest, validateStaticManifest } from '@luxel-framework/protocol';
@@ -167,18 +168,28 @@ test('ADR-073 A2 (1), open window: a write sent before the follow-up\'s first li
   assert.deepEqual(after.events(), [LOAD_EVENT, 'ledger.save', LOAD_EVENT], 'asked again, once');
 });
 
-test('ADR-073 A2 (3), open window: a person\'s read supersedes the follow-up; it is not asked again and the zone it marked is emptied', async () => {
+test('ADR-073 A2 (3), closed in 0.5.0 (ADR-071 amendment): a person\'s read waits for the follow-up; the load\'s zones are filled, then the read is sent', async () => {
+  let give: (line: Answer) => void = () => undefined;
   const { context, calls, events } = page();
   await Promise.all([context.mount(), context.submit(LOAD_ZONE)]);
   await settle();
-  calls[0]?.answer(firstLine, new Promise<Answer>(() => undefined));
+  // Before the follow-up's first line, and again after it: the person's read does not replace it.
+  void context.submit('quick');
+  await settle();
+  calls[0]?.answer(firstLine, new Promise<Answer>((ok) => { give = ok; }));
   await settle();
   void context.submit('quick');
   await settle();
+  assert.deepEqual(events(), [LOAD_EVENT]);
+  assert.equal(calls[0]?.signal.aborted, false);
+  assert.equal(total(context).status, 'processing');
+  give(lastLine);
+  await settle();
+  assert.equal(total(context).text, '42', 'the load\'s pending zone is filled');
+  assert.deepEqual(events(), [LOAD_EVENT, 'ledger.quick'], 'the person\'s read is sent once, after the last line');
   calls[1]?.answer(answer(1, [{ op: 'set', zoneId: 'line', state: { text: 'quick' } }]));
   await settle();
-  assert.deepEqual(events(), [LOAD_EVENT, 'ledger.quick']);
-  assert.equal(calls[0]?.signal.aborted, true);
-  assert.ok(!total(context).text && total(context).status !== 'processing');
+  assert.equal(context.zone('line').state.text, 'quick');
+  assert.equal(total(context).text, '42');
   assert.ok(!status(context).text);
 });

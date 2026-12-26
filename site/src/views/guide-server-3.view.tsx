@@ -19,14 +19,42 @@ export default function GuideServer3() {
       </Stack>
       <Stack as="main" className="content">
         <Text id="t-1" as="h1">{"Server (part 3)"}</Text>
+        <Stack as="table" className="table">
+          <Stack as="thead">
+            <Stack as="tr">
+              <Text id="t-2" as="th">{"Export"}</Text>
+              <Text id="t-3" as="th">{"Needed"}</Text>
+              <Text id="t-4" as="th">{"What it is"}</Text>
+            </Stack>
+          </Stack>
+          <Stack as="tbody">
+            <Stack as="tr">
+              <Text id="t-5" as="td">{"views"}</Text>
+              <Text id="t-6" as="td">{"Only for hand-written adapters"}</Text>
+              <Text id="t-7" as="td">{"Low-level view adapters (below)"}</Text>
+            </Stack>
+          </Stack>
+        </Stack>
+        <Text id="t-8" as="p">{"The template's bindings:"}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-9" as="span">{"import { createMemorySessionStore } from '@luxel-framework/gateway';\nimport { createMemoryEventStore } from '@luxel-framework/server';\nimport { contactOps } from './contacts.mjs';\n\nexport const sessionStore = createMemorySessionStore();\n"}</Text>
+          <Text id="t-10" as="span">{"export const eventStore = createMemoryEventStore();\nexport const formatMoney = (cents) => {\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(cents);\n"}</Text>
+          <Text id="t-11" as="span">{"  return `${sign}${(abs - (abs % 100)) / 100}.${String(abs % 100).padStart(2, '0')}`;\n};\nexport const scopes = {\n  contact: async (_tx, session, ids) => contactOps.owned(session.userId, ids),\n};"}</Text>
+        </Stack>
+        <Text id="t-12" as="h2" className="h3">{"Hand-written adapters"}</Text>
         <Stack as="p">
-          <Text id="t-2" as="span">{"For session events and static forms, the gateway passes event.screen to handleEvent. Call event.screen?.(result) with the result you intend to return, including any app-supplied cookies, inside the transaction that holds the write and its "}</Text>
-          <Text id="t-3" as="span">{"event ID claim. If the screen returns true or throws, abort the transaction. Factory-built adapters do this automatically. Screen before you commit: an error your adapter throws after its write has committed still answers retry, and the "}</Text>
-          <Text id="t-4" as="span">{"client would send the event again."}</Text>
+          <Text id="t-13" as="span">{"views in the bindings takes low-level view adapters that speak the gateway's zone protocol directly. The internal pilot used them to delegate everything to an existing backend. You give up the framework's typed paths, policies, scopes, "}</Text>
+          <Text id="t-14" as="span">{"idempotency and version checks, and must do each yourself. A view cannot have both a hand-written adapter and defineEvent handlers. Prefer defineEvent."}</Text>
+        </Stack>
+        <Text id="t-15" as="p">{"Hand-written adapters are responsible for checking the text they serve. The gateway still refuses their invalid text. Automatic replacement for these adapters is deferred to a later 0.2.x release."}</Text>
+        <Stack as="p">
+          <Text id="t-16" as="span">{"For session events and static forms, the gateway passes event.screen to handleEvent. Call event.screen?.(result) with the result you intend to return, including any app-supplied cookies, inside the transaction that holds the write and its "}</Text>
+          <Text id="t-17" as="span">{"event ID claim. If the screen returns true or throws, abort the transaction. Factory-built adapters do this automatically. Screen before you commit: an error your adapter throws after its write has committed still answers retry, and the "}</Text>
+          <Text id="t-18" as="span">{"client would send the event again."}</Text>
         </Stack>
         <Stack as="p">
-          <Text id="t-5" as="span">{"The gateway also screens answers when sending them, including replays and answers from adapters that manage their own transactions. If the gateway refuses an event answer at that point, or the factory's store cannot guarantee rollback after "}</Text>
-          <Text id="t-6" as="span">{"a refusal, the client receives INTERNAL with refresh. The client reloads the view because the change may already have been saved."}</Text>
+          <Text id="t-19" as="span">{"The gateway also screens answers when sending them, including replays and answers from adapters that manage their own transactions. If the gateway refuses an event answer at that point, or the factory's store cannot guarantee rollback after "}</Text>
+          <Text id="t-20" as="span">{"a refusal, the client receives INTERNAL with refresh. The client reloads the view because the change may already have been saved."}</Text>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-server-2" className="nav-link">{"Previous: Server (part 2)"}</Link>

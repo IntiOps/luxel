@@ -14,7 +14,11 @@ architecture keeps its research name, SAVPA, and its protocol is VSA.
 
 ## The release 0.2.0: what it says about itself
 
-The current release is `0.4.1` (2026-12-25), a patch release: the code of `0.4.0` with one fix in the types of the
+The current release is `0.5.0` (2026-12-26), a minor release: the code of `0.4.1` with a link to load the page
+again in the pending zones of a load in parts (ADR-073, amendments 4 and 5), reads of different zones that wait for
+each other instead of superseding (ADR-071, amendment), `scope` on table header cells and the public type
+`CompleteOrPending`, with two source-breaking changes ([release notes](release/notes-0.5.0.md)). `0.4.1`
+(2026-12-25) is a patch release: the code of `0.4.0` with one fix in the types of the
 server package, and the JavaScript of `0.4.0` ([release notes](release/notes-0.4.1.md)). `0.4.0` (2026-12-23) is a
 minor release: the code of `0.3.1` with one addition, a value of a
 page's load may be left pending and asked for by the page itself (ADR-073;
@@ -26,7 +30,7 @@ may arrive in parts (ADR-072; [release notes](release/notes-0.3.0.md)). `0.2.3` 
 superseding reads (ADR-071, shipped in `0.2.2`; [release notes](release/notes-0.2.2.md)) and, new in `0.2.3`, a busy
 mark for the collection that sent a read, `<Collection label>` as the accessible name of its list, and tests and a
 guide for container size queries ([release notes](release/notes-0.2.3.md)). Version `0.2.1` was never published. What this
-section says about `0.2.0` holds for `0.4.1`. `0.2.0` (2026-12-07) is the first stable release of the 0.2.0 line. It adds security fixes
+section says about `0.2.0` holds for `0.5.0`. `0.2.0` (2026-12-07) is the first stable release of the 0.2.0 line. It adds security fixes
 found by an internal red-team exercise to the code of `0.2.0-beta.2`; see Security fixes in the
 [CHANGELOG](../CHANGELOG.md). The internal red team is not an external review. Each timing figure below says the
 code it was measured on. The authoring API (ADR-061) is still a
@@ -102,6 +106,13 @@ The 0.3.1 core is `luxel-core.273520893cdd.js`, 23 964 B raw and 8 433 B Brotli:
 given to a request is held until the request ends, so that a read that is given up, or that passes its
 timeout, is cancelled in WebKit too ([ADR-071](adr/ADR-071-reads-supersede.md)). The other nine module files
 are byte-identical to 0.3.0. No timing figure of this table was re-measured with this file.
+
+The 0.5.0 core is `luxel-core.915e99a189c8.js`, 23 977 B raw and 8 445 B Brotli:
++13 B raw, +12 B Brotli against the 0.3.1 file, same method. The cause is a rule in the context: a read sent
+by another zone than the read in flight waits for it and is no longer lost
+([ADR-071](adr/ADR-071-reads-supersede.md), amendment 0.5.0). The module late changed too, for another
+reason: 654 B raw and 372 B Brotli (it was 650 B and 368 B; ADR-073 amendment 4). The other eight module files
+are byte-identical to 0.4.1, and no budget changed. No timing figure of this table was re-measured with this file.
 
 Claim 20 records the core sizes. A row marked
 "Rule 7" in its conditions was measured with the previous core file:

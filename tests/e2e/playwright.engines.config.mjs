@@ -8,7 +8,7 @@
 // Docker or a `caddy` binary). A spec that cannot hold in an engine says so itself, at its test.skip.
 import { defineConfig } from '@playwright/test';
 
-export const ENGINE_SPECS = ['e2e/container-queries.spec.mjs', 'e2e/reads-supersede.spec.mjs', 'e2e/reads-cancel.spec.mjs', 'e2e/load-parts.spec.mjs', 'a11y/collection-label.spec.mjs'];
+export const ENGINE_SPECS = ['e2e/container-queries.spec.mjs', 'e2e/reads-supersede.spec.mjs', 'e2e/reads-cancel.spec.mjs', 'e2e/reads-zones.spec.mjs', 'e2e/load-parts.spec.mjs', 'a11y/collection-label.spec.mjs'];
 
 export default defineConfig({
   testDir: '..',

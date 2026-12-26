@@ -8,7 +8,8 @@
 //            again asks nothing new; changed inputs supersede
 //   write    a write pressed while a read is pending is sent at once and applied; the read is aborted
 //   busy     decision 11 (0.2.3): the collection that sent a read says it is busy (aria-busy) and
-//            stays usable; the mark goes with the answer, a newer press, a network error and a write
+//            stays usable; the mark goes with the answer, a network error and a write; it stays while a
+//            read of another zone waits for it (amendment 0.5.0; in every engine: reads-zones.spec.mjs)
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -232,7 +233,7 @@ test('ADR-071 decision 11: a slow read marks its collection busy without disabli
   await context.close();
 });
 
-test('ADR-071 decision 11: the mark goes with a network error, with a read of another zone and with a write; a write marks no collection', async ({ browser }) => {
+test('ADR-071 decision 11: the mark goes with a network error and with a write, and stays while a read of another zone waits; a write marks no collection', async ({ browser }) => {
   const { context, page, sent, hold, release, drop, summary, rows, pager, pages, table, search, query } = await agencies(browser);
   // A network error.
   hold();
@@ -242,15 +243,24 @@ test('ADR-071 decision 11: the mark goes with a network error, with a read of an
   await expect(page.locator('[data-zone="result"] [role="alert"]')).toHaveCount(1);
   await expect(pages).toHaveAttribute('aria-busy', 'false');
   await expect(summary).toHaveText('32 agencias · página 1 de 4');
-  // Superseded by a read of an action: the action is busy, the list is not.
+  // A read of an action pressed meanwhile (amendment 0.5.0): it waits. The list's read goes on and the list
+  // stays busy; the action that waits is not marked. When the page arrives, the action's read is sent: then
+  // the action is busy and the list is not.
   hold();
   await pager('2').click();
   await expect(pages).toHaveAttribute('aria-busy', 'true');
+  const whileWaiting = sent.length;
   await query.fill('Cusco');
   hold();
   await search.click();
+  await expect(pages).toHaveAttribute('aria-busy', 'true');
+  await expect(search).toHaveAttribute('aria-busy', 'false');
+  expect(sent.length, 'the read of the other zone is not sent yet').toBe(whileWaiting);
+  await release();
   await expect(search).toHaveAttribute('aria-busy', 'true');
   await expect(pages).toHaveAttribute('aria-busy', 'false');
+  await expect(summary, 'the page change was applied, not lost').toHaveText('32 agencias · página 2 de 4');
+  expect(sent.length).toBe(whileWaiting + 1);
   await release();
   await expect(summary).toContainText('página 1 de 1');
   await expect(search).toHaveAttribute('aria-busy', 'false');

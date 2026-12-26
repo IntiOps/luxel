@@ -273,6 +273,11 @@ export default defineContract({
     load: publicLoad(),
     events: {},
   },
+  "reference-15": {
+    state: {},
+    load: publicLoad(),
+    events: {},
+  },
   "claims": {
     state: {},
     load: publicLoad(),

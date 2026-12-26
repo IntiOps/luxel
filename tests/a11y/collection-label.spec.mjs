@@ -65,6 +65,11 @@ test('collection label: the lists of the agencies view have their label as acces
   await expect(first.getByRole('group', { name: 'Páginas', exact: true })).toHaveCount(1);
   await expect(first.getByRole('rowgroup', { name: 'Agencias', exact: true })).toHaveCount(1);
   await expect(first.getByRole('rowgroup', { name: 'Agencias', exact: true }).getByRole('row')).toHaveCount(10);
+  // 0.5.0: each header cell says it heads a column (`scope="col"`), in the page the server sent.
+  await expect(first.getByRole('columnheader')).toHaveCount(6);
+  await expect(first.locator('thead th[scope="col"]')).toHaveCount(6);
+  await expect(first.locator('th:not([scope])')).toHaveCount(0);
+  await expect(first.getByRole('columnheader', { name: 'Saldo', exact: true })).toHaveAttribute('scope', 'col');
   await plain.close();
 
   const pages = page.getByRole('group', { name: 'Páginas', exact: true });
@@ -84,6 +89,9 @@ test('collection label: the lists of the agencies view have their label as acces
   await expect(rows.getByRole('row')).toHaveCount(2);
   await expect(page.getByRole('group', { name: 'Páginas', exact: true })).toHaveCount(1);
   await expect(page.getByRole('rowgroup', { name: 'Agencias', exact: true })).toHaveCount(1);
+  // 0.5.0: the header cells keep their scope after the runtime changed the rows under them.
+  await expect(page.getByRole('columnheader')).toHaveCount(6);
+  await expect(page.locator('thead th[scope="col"]')).toHaveCount(6);
   // While a read is pending the list is busy and keeps its name (ADR-071 decision 11).
   let held;
   await page.route('**/_luxel/event', (route) => {

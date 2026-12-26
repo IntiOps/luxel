@@ -7,6 +7,151 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
+A minor release: a link for the pending zones of a load in parts and a wider `LUXEL-W006`, the public type
+`CompleteOrPending`, reads of different zones that wait for each other instead of superseding (ADR-071
+amendment), `scope` on table header cells, and a release gate that checks the public types and the packed
+packages. **Two source-breaking changes** (`LoadValues<V>`, the `brotli` of `buildApp`'s modules) are under
+"Behaviour to review in an existing app", and the visible changes of reads under "Behaviour that changes for
+existing apps". A document with pending values
+has one more source expression in `style-src`. See the [release notes](docs/release/notes-0.5.0.md). Install it
+with `npm create luxel@0.5.0`.
+
+### Fixed
+
+- **A program written for `0.3.1` compiles again in two places that `0.4.0` broke without a note.**
+  - **`LoadValues<V>`** (`@luxel-framework/server`, the lower-level API) is the settled values of a load again:
+    each path with its value, none a function, so a value read back from an object of that type is the value
+    itself. Types only.
+  - **A runtime module's `brotli` is optional again** in the description the host keeps (`BuiltApp.modules`,
+    the result of `buildApp` in `@luxel-framework/gateway`), so an object written by hand without it is accepted.
+    `buildApp` still always sets it. When a page has a JavaScript budget (`policies.jsBudgetKiB`) and the size of
+    a module it would load is not known, the host answers the page whole: the module of a load in parts is never
+    assumed to fit. This is the only change to emitted JavaScript: `dist/src/host.js` and `dist/src/parts.js` of
+    `@luxel-framework/gateway`. The browser runtime's modules are byte-identical.
+
+  `LoadContext.signal` stays a required member, as `0.4.0` made it: a load's context built by hand needs one.
+
+  **Behaviour to review in an existing app:**
+  - **A program written for `0.4.x` that annotated pending values with `LoadValues<V>` no longer compiles**
+    (TS2322 where the function is given; TS2349 where a value read back is called). Annotate them with
+    **`CompleteOrPending<V>`** instead. Values given directly to `ctx.snapshot`, or returned from a load without an
+    annotation, need no change.
+  - **A program written for `0.4.x` that reads `brotli` of a module of `buildApp`'s result as a number** now gets
+    `number | undefined`. For an app built by `buildApp` it is always a number.
+
+### Added
+
+- **`CompleteOrPending`: a name for the values of a load where a part may be pending.** The whole state, where
+  each part is its value or a function that gives it later: what `ctx.snapshot` takes and, in the lower-level
+  API, what a load may return. `CompleteOrPending<S, M>` of `@luxel-framework/server/screen` and
+  `CompleteOrPending<V>` of `@luxel-framework/server`. Every `types.complete` and every `LoadValues` is one;
+  it does not go to a write's `update`. Types only.
+- **The release gate checks the public types against the previous release** (suite `types-compat`,
+  `tests/types-compat/README.md`). `0.4.0` changed `types.complete` without a note and no suite saw it.
+  Now (1) for every export of the ten packages the type checker is asked whether the previous release's (from
+  its npm tarball) and the tree's are assignable to each other, with the same type arguments; an added, changed
+  or removed export fails unless `tests/types-compat/allowlist.json` lists it with its reason and whether a
+  program written for the previous release can stop compiling, and an entry cannot say "no" where the checker
+  computed a break; (2) consumer programs frozen per released version (`0.3.1`, `0.4.0`) are type-checked against
+  their own version and against the tree, a known break being recorded, never hidden by editing the program;
+  (3) the `create-luxel` check type-checks the starter and builds a second, richer app from the ten packed
+  tarballs. Run against the `0.4.0` code, (1) computes 24 breaks, `Complete`, `LoadValues` and the required
+  `brotli` among them, (2) fails on `ctx.update` given a value of `types.complete`, and (3) fails on the same
+  call in the consumer app.
+- The frozen programs record the source break of `0.4.0` that stays: `LoadContext.signal` is a required member
+  (an object built by hand as a `LoadContext` needs it).
+
+- **A page with pending values of its load no longer stays empty without a word when the read that brings them
+  was never sent or failed** (ADR-073 amendment 4). A document with pending values carries, in each view that
+  has them, a link to the same page with `?whole` (the address the no-JavaScript refresh uses), inside a polite
+  live region, and one constant `<style>` that decides when it is seen:
+  - **the read failed or was refused**: the alert, and under it the link, at once. The link is the retry
+    (0.4.0 had none);
+  - **the read was never sent** (the module `late` failed to load, the runtime did not start, a press was
+    dropped): the link, 8 seconds after the document. It stays after the person uses the page;
+  - **in flight, or ended without a failure**: not rendered, however long a value takes.
+
+  The link's text is the framework's, in the page's language: "Reload the page", or "Volver a cargar la página"
+  on a Spanish page. An app declares nothing for it. No new component, property or message key. The delay is a
+  constant (8 s) and holds under `prefers-reduced-motion`, also in an app that shortens every animation for it.
+  **Content-Security-Policy**: a document with pending values is sent with one more source expression in
+  `style-src`, the hash of that constant style (`'sha256-YK0XaWSg8CbdDXBRfPu5U9y9ZJy6KNBU/YTY8Qigp54='`); no directive is
+  added or removed and `script-src` is the same. A document without pending values has neither. A page
+  without pending values is byte for byte the page of 0.4.1 (document, manifest, policy and core compared by
+  hash with the released build). Not closed: a read that was replaced and not asked again still leaves its
+  zones empty with no message (`GAPS.md`).
+- **A header cell says what it heads.** `as="th"` gets `scope="col"` inside `as="thead"` and `scope="row"` in a
+  row of an `as="tbody"` or of a collection's item. The compiler writes it; there is no prop. The markup
+  allowlist accepts `scope` on `th` only, with those two values.
+
+### Changed
+
+- **The E2E suite's ports can start elsewhere** (`LUXEL_E2E_PORT_BASE`, default 9800), so two checkouts on one
+  machine can run it at the same time. A run owns the 2000 ports from its base and listens on no fixed port
+  outside them, in single mode and in cluster mode: a base is 1800 + 2000 × k, so two bases never share a port,
+  and its block is outside the kernel's ephemeral range (1800 to 29800 and 61800 with Linux's default range).
+  Any other value is refused when the suite is loaded, with the list (`tests/e2e/ports.mjs`). In cluster mode
+  the three nodes of a host were at `port + 10000 + i × 1000`, inside the ephemeral range for every base from
+  19969 up, where a node failed to start now and then with `address-in-use`; they are now inside the block.
+  At most 4 workers in cluster mode, 10 otherwise. `LUXEL_E2E_HOST_LOGS=<directory>` keeps the hosts' access
+  logs of a run (`tests/e2e/luxel-host.mjs`). A cluster that does not start now stops the nodes it had started
+  (`startCluster`, `tests/cluster/infra.mjs`); they used to outlive the run and hold their ports. Tests only.
+- **The E2E suite in cluster mode no longer changes the machine's network under its own browsers.** On Linux
+  every Caddy front started from the Docker image joined Docker's bridge: an interface is added to the machine
+  when the container starts and removed when it stops, and each time Chromium fails the requests that are
+  waiting for a connection (`net::ERR_NETWORK_CHANGED`) in the pages the other workers are loading. The fronts
+  of cluster mode now share the machine's network (`hostNetwork`, `tests/cluster/infra.mjs`); `tests/cluster`
+  and the bench keep the bridge. Tests only; what is left is in `GAPS.md`.
+- **A read is no longer lost to an unrelated read** (`@luxel-framework/runtime`, the core; ADR-071, "Amendment
+  (0.5.0): reads of different zones"). Since `0.2.2` any newer read aborted the read in flight. A person who
+  pressed "next page" and then a control that opens a panel lost the page change without a sign. Now:
+  - a read sent by **the same zone** as the read in flight (another page or tab of the same collection, the same
+    action with other field values) supersedes it, as before;
+  - a read sent by **another zone** waits and is sent when the read in flight has ended, however it ends, with the
+    field values and the version of that moment. Both answers are applied, in the order the controls were
+    pressed. One read waits per zone, the latest press.
+  - A person's read sent during the automatic read of a load in parts (ADR-073) waits for it, so the load's
+    pending zones are filled: case (2) of the `0.4.0` limitation is closed. Case (1), a write sent before that
+    read's first line, is unchanged.
+  - **Behaviour that changes for existing apps.** Two actions that mean one choice (tabs written as separate
+    `<Action>`s) are each sent and applied in turn instead of the newer aborting the older. A person's read sent
+    while a poll's read is in flight waits for the poll instead of aborting it. A read that waits shows no busy
+    mark until it is sent. Reads are sent one at a time per view, so a slow read delays the reads pressed after
+    it. Writes, row changes, polls' own presses and the outcomes of `event:settled` are unchanged.
+  - No protocol, manifest, server, gateway or authoring change. The server never compared a read's version; the
+    waiting read carries the version the answer before it left.
+  - Sizes: the core is 8 445 B Brotli (8 433 B in `0.4.1`; ceiling 8 530 B); this change leaves the other nine
+    runtime module files as they are in `0.4.1` (`late` changes for another reason, below). The starter's heaviest page with `late` (368 B) would be 9 569 B of 9 574 B; with this release's `late`
+    (372 B, below) it is 9 573 B, 1 B to spare. The lab's is
+    9 391 B of 9 472 B. No budget changed.
+
+- **`late` is 372 B Brotli (was 368 B)** and its file is `luxel-late.8fdbde6ae0c2.js` (was
+  `luxel-late.731935a81d45.js`; SHA-256 `8fdbde6ae0c26cffa6b1134539888ea83e61cd30b49c0f4fdf0ae613bd42b79f`,
+  pinned in `docs/perf/view-transitions.baseline.json`): it gives its generated button a `name` before pressing it, which is
+  how the document's style tells a page where the module ran from one where it never did. The core is the same
+  file this release ships for other reasons (8 445 B, above). The starter's heaviest page with `late` is 9 573 B of
+  9 574 B (1 B to spare, was 17 B).
+- **`LUXEL-W006` reads the shape of what the load gives, not its text.** `luxel check` walks the syntax tree of
+  the built bundle: a pending value is seen when it is a function written in place, a name bound to a function
+  (in the load, at the top of the bundle, or exported by a JavaScript file of the app the bundle imports), a
+  call of a bundled function that returns a function, a member of an object written in the bundle, either side
+  of a condition, a nested object, an object given by name, a spread; the load itself may be given by name.
+  `0.4.x` saw only a function written in the load's own text. Whether a value is pending is decided when the
+  load runs, so a value from any other expression is still not seen, and the host's log line
+  (`luxel.parts` / `part-budget`) is then the only notice.
+- A document with pending values is larger: on the fixture page of the tests, 2 661 B raw and 1 027 B Brotli
+  (was 2 262 B and 885 B). A compiled template grows by 12 B raw per header cell (the lab's five pages with a
+  table: between 3 B less and 10 B more each, Brotli).
+- **Two tests assert what they mean instead of a wall-clock bound that a loaded machine misses.**
+  `tests/e2e/load-parts.spec.mjs` asserted that the settled value was on screen within 3 400 ms of the test's
+  start, browser start-up included; it now reads the page's own timeline: the first pending value appears at
+  least the server's delay after the settled one, and the document started arriving in less time than that.
+  `tests/sessions/pg-final-read-cutoff.test.mjs` keeps every bound and its fixed 500 ms slack, adds the stall of
+  the process and of the database measured meanwhile (`tests/helpers/stall-meter.mjs`), and asserts the order on
+  no clock: the 503 arrives while the row is still locked.
+
 ## [0.4.1] - 2026-12-25
 
 A patch release: one fix, in the types of `@luxel-framework/server`. `0.4.0` shipped a typing regression that

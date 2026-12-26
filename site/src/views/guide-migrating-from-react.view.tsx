@@ -92,7 +92,7 @@ export default function GuideMigratingFromReact() {
             <Stack as="tr">
               <Text id="t-42" as="td">{"Loading spinners, disabled={saving}"}</Text>
               <Text id="t-43" as="td">{"busyLabel, busyClassName on Action"}</Text>
-              <Text id="t-44" as="td">{"The runtime drops a second click while a write is in flight; a newer read replaces a pending read"}</Text>
+              <Text id="t-44" as="td">{"The runtime drops a second click while a write is in flight; a newer read of the same zone replaces a pending read, and a read of another zone waits for it"}</Text>
             </Stack>
             <Stack as="tr">
               <Text id="t-45" as="td">{"Error banners from catch"}</Text>

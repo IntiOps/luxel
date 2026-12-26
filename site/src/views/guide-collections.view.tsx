@@ -229,58 +229,60 @@ export default function GuideCollections() {
             <Text id="t-119" as="span">{"          ‹Action event=\"contact.remove\" param={c.id} status=\"result\" className=\"button button--ghost\">\n            Remove\n          ‹/Action>\n        ‹/Stack>\n      ‹/Stack>\n    )}\n  ‹/Collection>\n‹/Stack>"}</Text>
           </Stack>
           <Text id="t-120" as="p">{"An empty table shows no rows. Say so in a bound text the server fills, for example a summary that reads \"No contacts yet.\" when the list is empty."}</Text>
-          <Text id="t-121" as="h2" className="h2">{"Server-side pagination"}</Text>
-          <Text id="t-122" as="p">{"The pager is a second collection. Each item is a page; its key is the page id the server will read back, and its action sends that key as param:"}</Text>
-          <Stack as="p" className="code">
-            <Text id="t-123" as="span">{"‹Collection bind=\"contacts.pages\" itemKey=\"id\" maxItems={10} label=\"Pages\" className=\"pager\">\n  {(p) => (\n    ‹Action event=\"contacts.page\" param={p.id} status=\"result\" className=\"pager__page\">\n      {p.label}\n    ‹/Action>\n  )}\n"}</Text>
-            <Text id="t-124" as="span">{"‹/Collection>"}</Text>
+          <Text id="t-121" as="h2" className="h3">{"What the table says to assistive technology"}</Text>
+          <Stack as="ul" className="list">
+            <Stack as="li">
+              <Text id="t-122" as="span">{"A header cell says what it heads (since 0.5.0). as=\"th\" is the only way a view writes one, and the compiler writes its scope from where the cell is: scope=\"col\" inside as=\"thead\", scope=\"row\" in a row of an as=\"tbody\" or of a collection's "}</Text>
+              <Text id="t-123" as="span">{"item (write the row's first cell as ‹Text as=\"th\">{c.name}‹/Text> to make it the row's header). There is no prop for it. A row is only accepted inside one of the two, so every header cell has a scope."}</Text>
+            </Stack>
+            <Text id="t-124" as="li">{"The table body named with label is a row group with that name (above)."}</Text>
+            <Text id="t-125" as="li">{"Pages projected in the browser by the dynamic module (a surface, a page the server did not fill) build their elements from the manifest and do not write scope; the browser's own rule for header cells applies there."}</Text>
           </Stack>
+          <Text id="t-126" as="h2" className="h3">{"Tabs are a group of buttons, not role=\"tab\""}</Text>
         </Stack>
         <Stack as="div" className="block">
-          <Text id="t-125" as="p" className="code">{"// contract\npages: collection({ key: 'id', fields: { label: text() } }),\n// ...\nevents: {\n  // A page key (\"p2\") names no record: LOCAL.\n  'contacts.page': allow(['user'], { effect: 'read', refs: { param: LOCAL } }),\n},"}</Text>
-          <Stack as="p" className="code">
-            <Text id="t-126" as="span">{"// handler\nexport const contactsPage = defineEvent(events.contactsPage, async (_input, ctx) => {\n  const page = Number(/^p(\\d{1,2})$/.exec(ctx.param)?.[1] ?? 0);\n  const p = contactPage(ctx as Ctx, Math.max(1, page));\n"}</Text>
-            <Text id="t-127" as="span">{"  if (page < 1 || page > p.pages) return ctx.reject('NOT_FOUND', 'Page not available.');\n  return ctx\n    .set('contacts.rows', p.rows)\n    .set('contacts.pages', p.pager)\n    .set('contacts.summary', p.summary as never)\n"}</Text>
-            <Text id="t-128" as="span">{"    .version(p.version);\n});"}</Text>
+          <Stack as="p">
+            <Text id="t-127" as="span">{"A row of tabs (or a pager, or a filter bar) is a collection of actions: the compiler writes a list of ‹button> elements, and with label the list is a named group. A screen reader therefore says the group's name and then each control as a "}</Text>
+            <Text id="t-128" as="span">{"button (\"Sections, group\", \"Orders, button\"), and each button is a stop of the Tab key. Which one is current is not announced by itself: say it in what the server sends, for example make the current item unavailable (disabled: true, above), "}</Text>
+            <Text id="t-129" as="span">{"or put it in the item's text."}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-129" as="span">{"(This is the paging handler of an app with a hand-written contract; contactPage and Ctx are helpers of its server/events.ts. The create-luxel template writes the same handler in a screen file: page: s.event({ policy: allow(USER, { effect: "}</Text>
-            <Text id="t-130" as="span">{"'read' }), param: local() }, …), see Screens.)"}</Text>
+            <Text id="t-130" as="span">{"Luxel does not write role=\"tab\" on these buttons, on purpose. The role is a promise about behaviour, not a label: a tab list is one stop of the Tab key, the arrow keys move between tabs, Home and End go to the first and the last, the "}</Text>
+            <Text id="t-131" as="span">{"selected tab carries aria-selected=\"true\", and each tab names the panel it controls (aria-controls, a role=\"tabpanel\" labelled by its tab). None of that exists today, and a button that says it is a tab while the arrow keys do nothing is "}</Text>
+            <Text id="t-132" as="span">{"worse for the person than a button that says it is a button. What the full pattern would need, for the owner to decide later:"}</Text>
           </Stack>
           <Stack as="ul" className="list">
-            <Text id="t-131" as="li">{"The page count, the summary (\"6 contacts · page 2 of 2\") and the pager items are all computed by the server. The browser never adds one to a page number."}</Text>
-            <Text id="t-132" as="li">{"ctx.param is untrusted input: parse it strictly and refuse anything else."}</Text>
-            <Text id="t-133" as="li">{"A page change is a read (effect: 'read'): nothing is stored, and no idempotency key is claimed."}</Text>
-            <Stack as="li">
-              <Text id="t-134" as="span">{"While the read is pending, the list that sent it (here the pager) carries aria-busy=\"true\", and aria-busy=\"false\" once it ends, however it ends. Nothing is disabled: another page can be pressed, and that press replaces the pending read. The "}</Text>
-              <Text id="t-135" as="span">{"framework adds no indicator of its own; style the mark in your stylesheet, for example .pager[aria-busy=\"true\"] { opacity: 0.6; }. A write marks no list."}</Text>
-            </Stack>
+            <Text id="t-133" as="li">{"keyboard handling in the runtime (arrow keys, Home, End, one tab stop with a moving tabindex): code in the DOM renderer or a module of its own, counted in a page's JavaScript budget;"}</Text>
+            <Text id="t-134" as="li">{"focus kept on the tab while the server's answer replaces the list (the selection is server state: choosing a tab is a read);"}</Text>
+            <Text id="t-135" as="li">{"aria-selected written from an item field, and the tab-to-panel relation (ids the compiler would generate), both new entries in the markup allowlist;"}</Text>
+            <Text id="t-136" as="li">{"a decision on activation: moving with the arrows either selects at once (one read per key press) or only moves focus until Enter or Space."}</Text>
           </Stack>
-          <Text id="t-136" as="h2" className="h2">{"Search"}</Text>
-          <Text id="t-137" as="p">{"A search is a field, an action that sends it, and a handler that reads the matching page:"}</Text>
+          <Text id="t-137" as="h2" className="h2">{"Server-side pagination"}</Text>
+          <Text id="t-138" as="p">{"The pager is a second collection. Each item is a page; its key is the page id the server will read back, and its action sends that key as param:"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-138" as="span">{"‹Row className=\"sheet__search\">\n  ‹Field name=\"q\" label=\"Search\" maxLength={40} autoComplete=\"off\" placeholder=\"Code, name or city\" />\n"}</Text>
-            <Text id="t-139" as="span">{"  ‹Action id=\"search\" event=\"agencies.search\" fields={['q']} status=\"result\" className=\"button button--ghost\">\n    Search\n  ‹/Action>\n‹/Row>"}</Text>
+            <Text id="t-139" as="span">{"‹Collection bind=\"contacts.pages\" itemKey=\"id\" maxItems={10} label=\"Pages\" className=\"pager\">\n  {(p) => (\n    ‹Action event=\"contacts.page\" param={p.id} status=\"result\" className=\"pager__page\">\n      {p.label}\n    ‹/Action>\n  )}\n"}</Text>
+            <Text id="t-140" as="span">{"‹/Collection>"}</Text>
           </Stack>
-          <Text id="t-140" as="p">{"To keep the search when the person changes page, the pager's actions send the field too:"}</Text>
+          <Text id="t-141" as="p" className="code">{"// contract\npages: collection({ key: 'id', fields: { label: text() } }),\n// ...\nevents: {\n  // A page key (\"p2\") names no record: LOCAL.\n  'contacts.page': allow(['user'], { effect: 'read', refs: { param: LOCAL } }),\n},"}</Text>
           <Stack as="p" className="code">
-            <Text id="t-141" as="span">{"‹Collection bind=\"agencies.pages\" itemKey=\"id\" maxItems={12} label=\"Pages\" className=\"pager\">\n  {(p) => (\n    ‹Action event=\"agencies.page\" param={p.id} fields={['q']} status=\"result\" className=\"pager__page\">\n      {p.label}\n    ‹/Action>\n"}</Text>
-            <Text id="t-142" as="span">{"  )}\n‹/Collection>"}</Text>
-          </Stack>
-          <Text id="t-143" as="p">{"The handler of agencies.page receives { q } and ctx.param. Filtering, counting and sorting run on the server (in the lab, in one PostgreSQL statement per answer)."}</Text>
-          <Text id="t-144" as="h2" className="h2">{"Row actions and object authorization"}</Text>
-          <Text id="t-145" as="p">{"A row action sends the item key as param. Any id an event carries must name its resource kind in refs (LUXEL-E045), and the app must give a scope function for that kind:"}</Text>
-          <Text id="t-146" as="p" className="code">{"// contract\n'contact.remove': allow(['user'], { refs: { param: 'contact' } }),"}</Text>
-          <Text id="t-147" as="p" className="code">{"// server/bindings.mjs\nexport const scopes = {\n  // The ids among `ids` that belong to this session's user.\n  contact: async (_tx, session, ids) => contactOps.owned(session.userId, ids),\n};"}</Text>
-          <Stack as="p" className="code">
-            <Text id="t-148" as="span">{"// handler: ctx.param is one of this user's contacts; the scope function checked it first.\nexport const contactRemove = defineEvent(events.contactRemove, async (_input, ctx) => {\n  contactOps.remove(ctx.session.userId as string, ctx.param);\n"}</Text>
-            <Text id="t-149" as="span">{"  // ...read the page again into `p`\n  return ctx.set('contacts.rows', p.rows).success('removed').version(p.version);\n});"}</Text>
+            <Text id="t-142" as="span">{"// handler\nexport const contactsPage = defineEvent(events.contactsPage, async (_input, ctx) => {\n  const page = Number(/^p(\\d{1,2})$/.exec(ctx.param)?.[1] ?? 0);\n  const p = contactPage(ctx as Ctx, Math.max(1, page));\n"}</Text>
+            <Text id="t-143" as="span">{"  if (page < 1 || page > p.pages) return ctx.reject('NOT_FOUND', 'Page not available.');\n  return ctx\n    .set('contacts.rows', p.rows)\n    .set('contacts.pages', p.pager)\n    .set('contacts.summary', p.summary as never)\n"}</Text>
+            <Text id="t-144" as="span">{"    .version(p.version);\n});"}</Text>
           </Stack>
           <Stack as="p">
-            <Text id="t-150" as="span">{"Before the handler runs, the framework calls the scope function with every id the event carries, inside the event's transaction. An id not returned refuses the event with the generic VALIDATION answer: an id of another user is answered "}</Text>
-            <Text id="t-151" as="span">{"exactly like an id that does not exist. The page learns nothing about other scopes. A host whose contract names a kind without a scope function does not start."}</Text>
+            <Text id="t-145" as="span">{"(This is the paging handler of an app with a hand-written contract; contactPage and Ctx are helpers of its server/events.ts. The create-luxel template writes the same handler in a screen file: page: s.event({ policy: allow(USER, { effect: "}</Text>
+            <Text id="t-146" as="span">{"'read' }), param: local() }, …), see Screens.)"}</Text>
           </Stack>
-          <Text id="t-152" as="p">{"See Server for the details."}</Text>
+          <Stack as="ul" className="list">
+            <Text id="t-147" as="li">{"The page count, the summary (\"6 contacts · page 2 of 2\") and the pager items are all computed by the server. The browser never adds one to a page number."}</Text>
+            <Text id="t-148" as="li">{"ctx.param is untrusted input: parse it strictly and refuse anything else."}</Text>
+            <Text id="t-149" as="li">{"A page change is a read (effect: 'read'): nothing is stored, and no idempotency key is claimed."}</Text>
+            <Stack as="li">
+              <Text id="t-150" as="span">{"While the read is pending, the list that sent it (here the pager) carries aria-busy=\"true\", and aria-busy=\"false\" once it ends, however it ends. Nothing is disabled: another page can be pressed, and that press replaces the pending read. A "}</Text>
+              <Text id="t-151" as="span">{"read sent by another zone (a search button, a control that opens a panel) does not replace it: it waits and is sent when the page has arrived (since 0.5.0; see Forms). The framework adds no indicator of its own; style the mark in your "}</Text>
+              <Text id="t-152" as="span">{"stylesheet, for example .pager[aria-busy=\"true\"] { opacity: 0.6; }. A write marks no list."}</Text>
+            </Stack>
+          </Stack>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-next" to="guide-collections-2" className="nav-link">{"Next: Collections (part 2)"}</Link>

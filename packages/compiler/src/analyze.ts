@@ -356,18 +356,27 @@ export function analyzeView(
     report('LUXEL-E011', view.at, '"messages" must be an object { network?, unexpected? }.', 'Write messages={{ network: "...", unexpected: "..." }}.');
   }
 
+  // 0.5.0: a header cell says what it heads. `as="th"` inside `as="thead"` is a column header (`scope="col"`);
+  // inside `as="tbody"`, or in the item of a collection (a row repeated per item), a row header (`scope="row"`).
+  // (A row is only accepted inside one of the two, so a header cell that builds has a scope; anywhere else the
+  // element would be written as before.)
+  const within: string[] = [];
+  const scopeOf = (tag: string | undefined, item = false): string | undefined => (tag !== 'th' ? undefined : within.includes('thead') ? 'col' : item || within.includes('tbody') ? 'row' : undefined);
+
   const container = (node: ComponentNode, form: FormScope | null, offset: number): { dom: DomNode; html: string } => {
     const el = oneOf(node, 'as', CONTAINER_TAGS) ?? (node.name === 'View' ? 'main' : 'div');
     const cls = classOf(node, 'className');
     registerTransition(node, offset);
     const open = `<${el}${attrs([
       ['class', cls],
+      ['scope', scopeOf(el)],
       ['novalidate', el === 'form' ? true : undefined],
       ['method', el === 'form' ? 'post' : undefined],
     ])}>`;
     const scope = el === 'form' ? { fields: [] } : form;
     const children: DomChild[] = [];
     let inner = '';
+    within.push(el);
     for (const child of node.children) {
       const out = walk(child, scope, offset + open.length + inner.length);
       if (out) {
@@ -375,6 +384,7 @@ export function analyzeView(
         inner += out.html;
       }
     }
+    within.pop();
     const dom: DomNode = { el: el as DomNode['el'], ...(cls ? { class: cls } : {}), children };
     return { dom, html: `${open}${inner}</${el}>` };
   };
@@ -473,9 +483,9 @@ export function analyzeView(
     const tag = el ?? 'p';
     if (bound) {
       const index = slot({ zone: zone.zoneId, kind: 'text', path: `${zone.zoneId}.text`, escape: 'text' });
-      return { dom: ref, html: `<${tag}${attrs([['class', cls], ['data-zone', zone.zoneId], ['data-s', String(index)]])}>${escapeText(label ?? '')}</${tag}>` };
+      return { dom: ref, html: `<${tag}${attrs([['class', cls], ['scope', scopeOf(tag)], ['data-zone', zone.zoneId], ['data-s', String(index)]])}>${escapeText(label ?? '')}</${tag}>` };
     }
-    return { dom: ref, html: `<${tag}${attrs([['class', cls], ['data-zone', zone.zoneId]])}>${escapeText(label ?? '')}</${tag}>` };
+    return { dom: ref, html: `<${tag}${attrs([['class', cls], ['scope', scopeOf(tag)], ['data-zone', zone.zoneId]])}>${escapeText(label ?? '')}</${tag}>` };
   };
 
   /**
@@ -858,7 +868,7 @@ export function analyzeView(
             report('LUXEL-E069', node.at, 'An item template can repeat a container with the same transitionName.', 'Place transitionName on a container outside the item template.');
           }
           const tag = oneOf(node, 'as', ROW_TAGS) ?? 'div';
-          emit(`<${tag}${attrs([['class', classOf(node, 'className')], ...rootAttrs])}`);
+          emit(`<${tag}${attrs([['class', classOf(node, 'className')], ['scope', scopeOf(tag, true)], ...rootAttrs])}`);
           if (root) {
             emit(' data-key="');
             emit({ h: 'key' });
@@ -899,7 +909,7 @@ export function analyzeView(
             if (!hole) { fail(); return; }
             marks.push(`t${(hole as { i: number }).i}`);
           }
-          emit(open(tag, [['class', enumPart ? undefined : classOf(node, 'className')], ...rootAttrs], plain ? [] : marks));
+          emit(open(tag, [['class', enumPart ? undefined : classOf(node, 'className')], ['scope', scopeOf(tag, true)], ...rootAttrs], plain ? [] : marks));
           if (enumPart) {
             emit(' class="');
             emit(enumPart);

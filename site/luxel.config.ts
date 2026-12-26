@@ -70,6 +70,7 @@ export default defineConfig({
     "reference-12": { public: true, static: true },
     "reference-13": { public: true, static: true },
     "reference-14": { public: true, static: true },
+    "reference-15": { public: true, static: true },
     "claims": { public: true, static: true },
     "claims-2": { public: true, static: true },
     "claims-3": { public: true, static: true },

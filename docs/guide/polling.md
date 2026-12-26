@@ -98,8 +98,9 @@ versions it reads.
 - **Background tabs keep polling.** The module uses a timer and does not pause on hidden tabs (browsers
   may throttle background timers).
 - **A press while another event is in flight is dropped**, like a double click; the next interval tries
-  again. A poll never replaces a read a person sent, and a read a person sends replaces a pending poll
-  (see [Forms](forms.md)).
+  again. A poll never replaces a read a person sent and never waits behind one. A read a person
+  sends from another control waits for a pending poll and is sent when the poll has answered (since `0.5.0`;
+  until `0.4.1` it replaced the pending poll). See [Forms](forms.md).
 
 When something did change, only the changed values travel. In the project's dashboard measurement this
 cost fewer bytes than the baselines' ETag-based refreshes.
@@ -143,9 +144,10 @@ What this costs, and what it does not do:
 - A poll is a request per interval per open page for as long as the page is open, also after the slow part
   has arrived ("What it costs", above): the poll does not stop on its own.
 - Keep the second read **fast**: it should return a result the server already has. A read that computes
-  the slow part itself can be replaced before it answers, because any read the person sends replaces the
-  pending one (and a poll is dropped while another event is in flight). The work would then be done and its
-  answer never shown.
+  the slow part itself can be replaced before it answers: a write the person sends replaces the pending read,
+  and so does a newer read of the same control (a poll is dropped while another event is in flight). The work
+  would then be done and its answer never shown. Since `0.5.0` a read sent by another control waits for the
+  pending one, so a slow read also delays the other reads of the page.
 - The placeholder is ordinary state. Nothing marks a zone as "pending" for assistive technology except the
   busy state of the action or the list that sent a read.
 - Two answers are two requests: both count for the rate limit, and each is checked whole, like any answer.

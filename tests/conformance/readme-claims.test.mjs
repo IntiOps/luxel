@@ -98,7 +98,7 @@ test("the published core filename and sizes match the runtime build", () => {
   const { modules: { core: { file, bytes, brotli } } } = JSON.parse(
     readFileSync(join(root, "packages/runtime/dist/runtime-manifest.json"), "utf8"),
   );
-  assert.deepEqual({ file, bytes, brotli }, { file: "luxel-core.273520893cdd.js", bytes: 23964, brotli: 8433 });
+  assert.deepEqual({ file, bytes, brotli }, { file: "luxel-core.915e99a189c8.js", bytes: 23977, brotli: 8445 });
   const grouped = (value) => value.toLocaleString("en-US").replaceAll(",", " ");
   const measurement = `${file}, ${grouped(bytes)} B raw and ${grouped(brotli)} B Brotli`;
   for (const path of ["README.md", "docs/claims.md", "site/src/views/claims.view.tsx"]) {

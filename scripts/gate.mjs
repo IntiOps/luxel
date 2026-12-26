@@ -8,6 +8,7 @@
 //   node scripts/gate.mjs --skip cluster        all but these
 //   node scripts/gate.mjs --no-build            the tree is already built (CI jobs build in their own step)
 //   node scripts/gate.mjs --out <dir>           where the logs and the summary go (default .gate/<UTC time>)
+//   node scripts/gate.mjs --site-committed      only the check of the a11y suite: site/ is the committed one
 //
 // It changes no check: each suite is the npm script CI runs. It needs what the suites need (CONTRIBUTING.md):
 // `npm ci`, `npm --prefix examples ci` after the first build, Docker for PostgreSQL, the Playwright browsers.
@@ -28,16 +29,24 @@ const MINUTE = 60_000;
 const show = (path) => (relative(ROOT, path).startsWith('..') ? path : relative(ROOT, path) || '.');
 
 const npm = (script, env) => ({ run: ['npm', 'run', '-s', script], env });
+const luxel = (...args) => ({ run: ['node', 'packages/cli/dist/src/cli.js', ...args] });
 
 /**
  * The suites, in the documented order. `tests: false`: a step with no test count (its exit status is its result).
- * `root`: needs root on Linux. `browserHome`: Firefox as root needs a root-owned HOME and no user XDG runtime.
+ * `root`: needs root on Linux (a step with `root: false` never goes through sudo). `browserHome`: Firefox as root
+ * needs a root-owned HOME and no user XDG runtime.
+ *
+ * a11y checks the documentation site AS COMMITTED: it builds and checks the tracked sources of site/ (the build
+ * writes only ignored outputs) and fails if site/ differs from the commit. It never runs site/scripts/generate.mjs,
+ * which rewrites the tracked views from the working tree's docs/: regenerating the site is a publishing step
+ * (`npm run site:build`), made and committed on purpose, not something a verification run does to the tree.
  */
 export const SUITES = [
   { name: 'build', tests: false, timeout: 20 * MINUTE, steps: [{ run: ['npx', 'tsc', '-b'] }, { run: ['npm', 'run', '-s', 'bundle', '-w', '@luxel-framework/runtime'] }, npm('build')] },
   { name: 'lint', tests: false, timeout: 10 * MINUTE, steps: [npm('lint')] },
   { name: 'unit', timeout: 20 * MINUTE, steps: [npm('test:unit')] },
   { name: 'conformance', timeout: 30 * MINUTE, steps: [npm('test:conformance')] },
+  { name: 'types-compat', timeout: 15 * MINUTE, steps: [npm('test:types-compat')] },
   { name: 'create-luxel', tests: false, timeout: 30 * MINUTE, steps: [{ run: ['npm', 'run', '-s', 'pack:local', '--', '--out', '{tmp}/packs'] }, { run: ['node', 'examples/bench/create-luxel-check.mjs', '--packs', '{tmp}/packs', '--work', '{tmp}/create-luxel', '--out', '{out}/create-luxel.json'] }] },
   { name: 'security', root: true, timeout: 60 * MINUTE, steps: 'security' },
   { name: 'sessions', root: true, timeout: 15 * MINUTE, steps: [npm('test:sessions')] },
@@ -49,7 +58,12 @@ export const SUITES = [
   { name: 'e2e-firefox', root: true, browserHome: true, timeout: 20 * MINUTE, steps: [{ run: ['npm', 'run', '-s', 'test:e2e:engines', '--', '--project=firefox'] }] },
   { name: 'e2e-webkit', root: true, browserHome: true, timeout: 20 * MINUTE, steps: [{ run: ['npm', 'run', '-s', 'test:e2e:engines', '--', '--project=webkit'] }] },
   { name: 'tamper', root: true, timeout: 30 * MINUTE, steps: [npm('test:tamper')] },
-  { name: 'a11y', root: true, timeout: 40 * MINUTE, steps: [npm('site:build'), npm('test:a11y')] },
+  {
+    name: 'a11y',
+    root: true,
+    timeout: 40 * MINUTE,
+    steps: [luxel('build', '--root', 'site'), luxel('check', '--root', 'site'), { run: ['node', 'scripts/gate.mjs', '--site-committed'], root: false }, npm('test:a11y')],
+  },
 ];
 
 /** The security suite: one run as root; through sudo, the two runs of ci.yml (the provenance files keep the caller's environment). */
@@ -82,7 +96,7 @@ function rootMode() {
 }
 
 function command(step, suite, mode) {
-  if (!suite.root || mode !== 'sudo') return step.run;
+  if (!suite.root || step.root === false || mode !== 'sudo') return step.run;
   const browserHome = step.browserHome ?? suite.browserHome;
   const env = browserHome
     ? ['env', '-u', 'XDG_RUNTIME_DIR', `PATH=${process.env.PATH}`, 'HOME=/root', `PLAYWRIGHT_BROWSERS_PATH=${process.env.PLAYWRIGHT_BROWSERS_PATH ?? join(homedir(), '.cache', 'ms-playwright')}`]
@@ -139,6 +153,33 @@ export function counts(text) {
   return total;
 }
 
+/**
+ * What differs between site/ and the commit, as `git status` prints it: changed, staged, deleted and untracked
+ * paths (ignored build outputs are not listed). Throws when the tree cannot be compared with a commit: a check
+ * that passes because it compared nothing is not a check.
+ */
+export function siteChanges(root = ROOT) {
+  const status = spawnSync('git', ['status', '--porcelain', '--untracked-files=all', '--', 'site'], { cwd: root, encoding: 'utf8' });
+  if (status.error || status.status !== 0) {
+    throw new Error(`site/ cannot be compared with the commit: ${(status.error?.message ?? status.stderr.trim()) || `git status exit ${status.status}`}`);
+  }
+  return status.stdout.split('\n').filter((entry) => entry !== '');
+}
+
+/** The a11y suite's check, as a command: 0 when site/ is the committed one; 1 with the paths that differ. */
+function siteCommitted() {
+  const changes = siteChanges();
+  if (changes.length === 0) {
+    console.log('site/ is the committed one: no tracked file changed, no file added');
+    return 0;
+  }
+  console.error(`site/ differs from the commit in ${changes.length} path(s):`);
+  for (const entry of changes.slice(0, 40)) console.error(`  ${entry}`);
+  if (changes.length > 40) console.error(`  … and ${changes.length - 40} more (git status --porcelain -- site)`);
+  console.error('The a11y suite checks the site as committed. Commit the regenerated site (npm run site:build) or restore it (git checkout -- site, git clean -n site), then run the suite again.');
+  return 1;
+}
+
 function parseArgs(argv) {
   const options = { only: null, skip: [], build: true, list: false, out: null };
   for (let i = 0; i < argv.length; i += 1) {
@@ -161,6 +202,7 @@ function parseArgs(argv) {
 }
 
 async function main() {
+  if (process.argv.length === 3 && process.argv[2] === '--site-committed') return siteCommitted();
   const options = parseArgs(process.argv.slice(2));
   const mode = rootMode();
   const selected = SUITES.filter((s) => (options.only ? options.only.includes(s.name) : true) && !options.skip.includes(s.name) && (options.build || s.name !== 'build'));

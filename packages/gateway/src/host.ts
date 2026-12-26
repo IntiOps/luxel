@@ -41,7 +41,7 @@ import { KNOWN_EXTENSIONS, projectionSlots, validateSlotMap } from '@luxel-frame
 import { createAdapterFactory, type Definition, type EventStore, EventStoreCapabilityError, intlFormatters, LockScopeError, opaqueSessionId, type ScopeFn, screenEventHandler, type ServerViewAdapter, type ServerViewContract, stateWithinBounds } from '@luxel-framework/server';
 import { boundedWait, createGateway, DEFAULT_MAX_EVENT_BYTES, fetchMetadataAllows, type GatewaySession, logoutFormAllowed, logoutRedirectTarget, type SessionResolver, type SessionStarter, STATIC_SESSION, type ViewAdapter } from './gateway.js';
 import { createGatewayIdentity, type GatewayIdentity, type IdentityConfig, type IdentityPrincipalFn, parseIdentityConfig, readIdentityToken, type ResolvedIdentityConfig } from './identity.js';
-import { type CompiledProjection, compileProjection, fillProjection, LOAD_AGAIN_MARKUP } from './projector.js';
+import { type CompiledProjection, compileProjection, fillProjection, loadAgainMarkup, loadAgainText, PENDING_STYLE } from './projector.js';
 import { checkGit, deployedAtStart, inspectTree, provenanceLevel, startEnvironment, takeBootstrapCheck, verifiesAtStart } from './cli.js';
 import { buildDigest, checkServed, type Provenance, parseProvenanceKeys, sha256 } from './provenance.js';
 import { type ClockCheck, startClockCheck } from './clock-check.js';
@@ -50,6 +50,7 @@ import { hashSessionId, isMemorySessionStore, newSessionId, type SessionPrincipa
 import { failureFields, jsonLogger, kindOf, methodOf, registerRoutes } from './log.js';
 import { addCredential, addSessionCookieCredential, API_HEADERS, BUILD_DIGEST, clientAddressGroup, createMemoryRevocationList, createRateLimiter, holdsRequestSecret, hostName, isSameOrigin, markRoute, parseAllowedHosts, parseTrustedProxies, protectSession, type RateLimiter, type ReplayGuard, requestScope, type RevocationList, securityHeaders, sendDynamic, withRequest } from './support.js';
 import { formatRefusal, isStartCode, START_CODES_DOC, type StartCode, type StartParams, type StartRefusal, safeParams } from './start-codes.js';
+import { modulesFitBudget } from './parts.js';
 import { handleTimingRequest, timing } from './timing.js';
 import { parseViewKeys } from './view-token.js';
 
@@ -361,8 +362,12 @@ export interface HostModule {
   url: string;
   integrity: string;
   provides: Capability[];
-  /** Its size as served (Brotli), for the page's JavaScript budget (ADR-073, amendment A1). */
-  brotli: number;
+  /**
+   * Its size as served (Brotli), for the page's JavaScript budget (ADR-073, amendment A1). `buildApp` always sets
+   * it. Optional in the type, as before 0.4.0: an app described by hand without it has modules of unknown size,
+   * and a page with a JavaScript budget is then answered whole (the parts module is never assumed to fit).
+   */
+  brotli?: number;
 }
 
 export interface BuiltApp {
@@ -554,6 +559,9 @@ export function refreshAddress(address: string): string {
   return address;
 }
 
+/** What the host writes for an unexpected failure when the app declares no `messages.unexpected`. */
+const UNEXPECTED_MESSAGE = 'Ocurrió un error inesperado. Vuelve a cargar la página.';
+
 export interface PendingPage {
   views: ReadonlySet<string>;
   refresh: string;
@@ -618,7 +626,13 @@ function assemblePage(
 
   // ADR-073 decision 16: without JavaScript the read that brings the pending values is never sent, so the browser is
   // sent once to the same page answered whole. The host writes it; nothing of the request is in it.
-  if (pending) head += `<noscript><meta http-equiv="refresh" content="0;url=${escapeAttr(refreshAddress(pending.refresh))}"></noscript>`;
+  // Amendment 4: the same address is the link each such view carries, and one constant style says when it is seen.
+  const whole = pending ? refreshAddress(pending.refresh) : '';
+  const linkText = pending ? loadAgainText(/<html lang="([^"]*)"/.exec(template)?.[1] ?? '') : '';
+  if (pending) {
+    head += `<noscript><meta http-equiv="refresh" content="0;url=${escapeAttr(whole)}"></noscript>`;
+    inlineStyle(PENDING_STYLE);
+  }
 
   /* ── content ── */
   const context = mounted
@@ -627,7 +641,7 @@ function assemblePage(
         `<div data-luxel-context data-luxel-view="${escapeAttr(id)}" data-luxel-manifest="${escapeAttr(url)}" data-luxel-manifest-integrity="${escapeAttr(integrity)}"` +
         ` data-luxel-renderer="${escapeAttr(settings.renderer)}"${settings.profile ? ` data-luxel-profile="${escapeAttr(settings.profile)}"` : ''}` +
         ` data-luxel-gateway="/_luxel" data-luxel-route="/${escapeAttr(variant)}/{view}"` +
-        `${config.transportTimeoutMs ? ` data-luxel-timeout-ms="${config.transportTimeoutMs}"` : ''}>${filled?.get(id) ?? ''}${pending?.views.has(id) ? LOAD_AGAIN_MARKUP : ''}</div>`,
+        `${config.transportTimeoutMs ? ` data-luxel-timeout-ms="${config.transportTimeoutMs}"` : ''}>${filled?.get(id) ?? ''}${pending?.views.has(id) ? loadAgainMarkup(whole, linkText) : ''}</div>`,
     )
     .join('');
 
@@ -743,7 +757,7 @@ export function pageShape(app: BuiltApp, config: HostConfig, viewId: string, var
   const inside = contextAt < 0 ? [] : stack.slice(contextAt + 1);
   const outside = contextAt < 0 ? stack : stack.slice(0, contextAt + 1);
   const manifest = app.manifests.get(mounted[0] as string)?.manifest;
-  const message = manifest?.messages?.unexpected ?? 'Ocurrió un error inesperado. Vuelve a cargar la página.';
+  const message = manifest?.messages?.unexpected ?? UNEXPECTED_MESSAGE;
   const errorClass = findErrorClass(manifest);
   const close = (list: { tag: string }[]) => list.map((e) => `</${e.tag}>`).reverse().join('');
   const errorTail = `${close(inside)}<p role="alert"${errorClass ? ` class="${escapeAttr(errorClass)}"` : ''}>${escapeAttr(message)}</p>${close(outside)}`;
@@ -2217,8 +2231,7 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
       const manifest = app.manifests.get(id)?.manifest;
       if (manifest) for (const name of modulesFor(manifest, config.variants[variant] as HostVariant, app.layout).load) load.add(name);
     }
-    const brotli = [...load].reduce((sum, name) => sum + (app.modules.get(name)?.brotli ?? 0), 0);
-    const fits = budget === undefined || brotli <= budget * 1024;
+    const fits = modulesFitBudget(app.modules, load, budget);
     budgetFits.set(key, fits);
     if (!fits) jsonLogger('warn', 'luxel.parts', { reason: 'part-budget', reqId: requestScope()?.id });
     return fits;

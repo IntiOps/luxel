@@ -337,6 +337,15 @@ With `defineView` it is the same shape: a function as a value of `ctx.snapshot`.
 `ctx.set('list.total', () => countText(pool, ctx.signal))` is a promise the framework starts for you. Nothing
 else changes: no component, no property, no declaration in the view or in the contract.
 
+**`CompleteOrPending`** is the type of those values: the whole state of the page, where each part is either
+its value (complete) or a function that gives it later (pending). It is what `ctx.snapshot` takes. Use it to
+annotate values built outside the handler: in a screen file `CompleteOrPending<S, M>` of
+`@luxel-framework/server/screen` (`S` and `M` are the screen's state and messages:
+`typeof s extends ScreenBuilder<infer S, infer M> ? CompleteOrPending<S, M> : never`), with `defineView`
+`CompleteOrPending<V>` of `@luxel-framework/server`. `types.complete` and `LoadValues<V>` are the settled
+values, with no function in them: a value of those types is a `CompleteOrPending` too, goes to a write's
+`update`, and reads back as the value itself. A `CompleteOrPending` does not go to a write's `update`.
+
 - **Why a function and not a promise.** A load runs more than once: for the document, for the read that
   follows it, for the version of a write. The framework calls the function only in the pass that sends the
   value, so the slow query does not run for the document or for a write.
@@ -352,16 +361,34 @@ else changes: no component, no property, no declaration in the view or in the co
   Your load runs twice for such a page (document and read): keep the settled part cheap.
 - **If it fails** (a value fails or takes longer than `LUXEL_PART_MS`, the session ended, the network is down),
   the page shows the event failure message in an alert at the end of the view (`role="alert"`, the page's text
-  style, no class of its own), the settled values stay and the zones still pending are empty and not busy. There
-  is no retry control: a reload asks again.
-- **Three cases leave the pending zones empty without a message**, because the read was replaced, not failed:
-  a write the person sends before the first line of that read arrives; a read of the page (a search, a page of
-  rows) sent while it is in flight. In both, the zones stay empty until an answer sets them or the page is
-  reloaded. If a person can press a control in the first moments of the page, have its handler set those values
-  too. A write sent after the first line is different: the read is asked again when the write has settled.
-- **If the module `late` cannot be loaded** while JavaScript is on (the network fails for that one file, or its
-  integrity check fails), nothing asks for the pending values: the zones stay empty, with no message, and the
-  no-JavaScript refresh does not apply. A reload asks again.
+  style, no class of its own), the settled values stay and the zones still pending are empty and not busy.
+  Since 0.5.0 a **link to the whole page** appears under the alert at once: it is the retry. It asks for the
+  same address with `?whole`, which waits for every value.
+- **The link is in the document from the start**, in each view with pending values, and a style the host adds to
+  such a document decides when it is seen. Its text is the framework's and says what the link does: "Reload the page",
+  or "Volver a cargar la página" on a page whose language is Spanish (`<html lang>`). You declare nothing for it
+  and cannot change it. It is seen:
+  - at once, when the read failed or was refused (above);
+  - 8 seconds after the document, when the read was never sent: the module `late` could not be loaded (the
+    network failed for that one file, or its integrity check failed), the runtime did not start, or JavaScript
+    is off and the browser does not follow the refresh below.
+
+  It is not seen while the read is in flight, however long a value takes, nor after a read that ended without a
+  failure. It is an ordinary link inside a polite live region: it needs no script, it takes the page's link
+  style, and it has no class of its own. A page that takes more than 8 seconds to start its runtime shows it
+  until the read is sent. The 8 seconds are a constant of the framework, not a setting. They hold for a
+  person who asks for less motion too: a reset such as `* { animation-duration: 0.01ms !important }` under
+  `prefers-reduced-motion` does not shorten them (nothing moves; the link only appears).
+- **One case leaves the pending zones empty without a message**, because the read was replaced, not failed:
+  a write the person sends before the first line of that read arrives. The zones stay empty until an answer
+  sets them or the page is reloaded, and the link is not shown: the page cannot tell a read that was replaced
+  from one that completed. If a person can send a write in the first moments of the page, have its
+  handler set those values too. A write sent after the first line is different: the read is asked again when
+  the write has settled.
+- **A read of the page (a search, a page of rows) sent while that read is in flight waits for it** (since
+  `0.5.0`): the pending values arrive, and then the person's read is sent. It waits for the last pending value,
+  at most `LUXEL_PARTS_TOTAL_MS`. In `0.4.0` and `0.4.1` such a read replaced the page's own read and the
+  pending zones stayed empty.
 - **Do not leave pending a collection that an event inserts into.** To bound the list after an insert the
   framework runs the load inside the write and calls that collection's function, once per insert, waiting at most
   `LUXEL_PARTS_TOTAL_MS` (past it the write fails and is rolled back). The function runs on its own connection, so
@@ -372,14 +399,22 @@ else changes: no component, no property, no declaration in the view or in the co
   complete page (the load waits for every function). `whole` is a reserved query entry on a page address.
 - **The page is answered whole, as before 0.4.0**, when: `LUXEL_PARTS=0`; the request carries `?whole`; the page
   is streamed (`stream: true` without gateway identity); the variant is Luxel Visual (the experimental Canvas renderer); or the page's
-  `jsBudgetKiB` has no room for the module `late` (368 B Brotli), which such a page loads at start. In the last
+  `jsBudgetKiB` has no room for the module `late` (372 B Brotli), which such a page loads at start. In the last
   case the host logs `luxel.parts` with reason `part-budget` once, and `luxel check` warns beforehand
-  (`LUXEL-W006`: a page with a view whose load declares a pending value, a function written as a value in the
-  load's own text, and no room; a function given by name is not seen by the check) ([Production](production.md#answers-in-parts)).
+  (`LUXEL-W006`: a page with a view whose load declares a pending value, and no room). The check reads the shape
+  of what the load gives to `ctx.snapshot` in the built bundle: a function written in place, given by name,
+  imported from a file of the app, or returned by a function of the app. Whether a value is pending is only
+  decided when the load runs, so a value that comes from any other expression is not seen by the check, and the
+  log line is then the only notice ([Production](production.md#answers-in-parts)).
 - **Reserved names.** The framework declares one action zone `luxel-load`, one status zone `luxel-load-status`
   and one read event `luxel.load` in the manifest of every view that is not static and has a bound text, amount
   or collection. Naming a zone or an event so is `LUXEL-E078`. A page whose load has no pending value carries
-  nothing of them: its document and its manifest are byte for byte those of 0.3.x.
+  nothing of them: its document and its manifest are byte for byte those of 0.3.x. A document that does hold
+  pending values carries, besides the generated button and status element, the link above and one constant
+  `<style>` for it. **Its policy differs from the page's other documents by one value**: `style-src` has one more
+  source expression, the SHA-256 of that style (`'sha256-YK0XaWSg8CbdDXBRfPu5U9y9ZJy6KNBU/YTY8Qigp54='` in this version; the same for every app,
+  page and request). No directive is added or removed, `script-src` is the same, and there is no
+  `'unsafe-inline'`. A document without pending values has neither the style nor the hash.
 
 ### authorize: an extra check
 

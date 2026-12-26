@@ -1,5 +1,5 @@
-// ADR-071: a newer read supersedes the read in flight; a read does not lock the view; writes are
-// as before. The transport here answers only when the test says so, so the order of answers is
+// ADR-071: a newer read of the same zone supersedes the read in flight; a read of another zone waits
+// for it (amendment 0.5.0); a read does not lock the view; writes are as before. The transport here answers only when the test says so, so the order of answers is
 // the test's.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -32,6 +32,7 @@ const manifest: StaticManifest = {
     { zoneId: 'refresh', kind: 'action', label: 'Refresh', action: { event: 'list.refresh' } },
     { zoneId: 'save', kind: 'action', label: 'Save', action: { event: 'list.save', statusZone: 'saved', busyLabel: 'Saving…' } },
     { zoneId: 'pages', kind: 'collection', collection: { itemKind: 'action', maxItems: 5, action: { event: 'list.page' } } },
+    { zoneId: 'rows', kind: 'collection', collection: { itemKind: 'row', maxItems: 5, row: { texts: 1, inputs: [{ inputType: 'text', maxLength: 8, required: false }], numbers: [], enums: [], actions: [{ event: 'list.open' }], change: { event: 'list.change' } } } },
     { zoneId: 'note', kind: 'status' },
     { zoneId: 'saved', kind: 'status' },
   ],
@@ -42,6 +43,8 @@ const manifest: StaticManifest = {
     { event: 'list.refresh', read: true, fields: [] },
     { event: 'list.page', read: true, fields: [], param: { type: 'key', collection: 'pages' } },
     { event: 'list.save', fields: [{ name: 'query', type: 'text' }] },
+    { event: 'list.open', read: true, fields: [], param: { type: 'key', collection: 'rows' } },
+    { event: 'list.change', fields: [], param: { type: 'key', collection: 'rows' } },
   ],
   fallbacks: [],
   messages: { network: 'No network.' },
@@ -53,7 +56,7 @@ const initial: DynamicState = {
   viewId: VIEW,
   stateVersion: 1,
   viewToken: TOKEN,
-  zones: { list: { text: 'start' }, pages: { items: [{ key: 'p1', text: '1' }, { key: 'p2', text: '2' }] }, note: { status: 'success', text: 'Found 3.' } },
+  zones: { list: { text: 'start' }, pages: { items: [{ key: 'p1', text: '1' }, { key: 'p2', text: '2' }] }, rows: { items: [{ key: 'r1' }, { key: 'r2' }] }, note: { status: 'success', text: 'Found 3.' } },
 };
 
 /** An answer that shows `text` in the list at `version`. */
@@ -143,14 +146,14 @@ test('the fixture manifest is a valid manifest', () => {
   assert.deepEqual(checked.ok ? [] : checked.errors, []);
 });
 
-test('ADR-071 supersede: a newer read aborts the read in flight and only its answer is applied', async () => {
+test('ADR-071 supersede: a newer read of the same zone aborts the read in flight and only its answer is applied', async () => {
   const { context, call, events, settled, sent } = await page();
-  const a = context.submit('first');
+  const a = context.submit('pages', 'p1');
   await settle();
   assert.equal(call(0).signal.aborted, false);
-  const b = context.submit('second');
+  const b = context.submit('pages', 'p2');
   await settle();
-  assert.deepEqual(events(), ['list.first', 'list.second'], 'the second press is sent at once, not dropped');
+  assert.deepEqual(events(), ['list.page', 'list.page'], 'the second press is sent at once, not dropped');
   assert.equal(call(0).signal.aborted, true, 'the older request is aborted');
   assert.equal(call(1).signal.aborted, false);
   assert.notEqual(call(0).signal, call(1).signal, 'each read has its own signal');
@@ -158,13 +161,13 @@ test('ADR-071 supersede: a newer read aborts the read in flight and only its ans
   // The transport rejects an aborted request, as fetch does.
   call(0).fail(aborted());
   await a;
-  assert.equal(context.zone('second').busy, true, 'the newer read is still in flight');
+  assert.equal(context.zone('pages').busy, true, 'the newer read is still in flight');
   assert.equal(context.zone('list').state.text, 'start');
   call(1).answer(shows('second page', 3));
   await b;
   assert.equal(context.zone('list').state.text, 'second page');
   assert.equal(context.stateVersion, 3);
-  assert.equal(context.zone('second').busy, false);
+  assert.equal(context.zone('pages').busy, false);
   assert.deepEqual(settled.map((s) => s.outcome), ['superseded', 'applied']);
   assert.deepEqual(settled.map((s) => s.eventId), sent.map((s) => s.eventId), 'every event sent is settled once, under its own id');
 });
@@ -173,9 +176,9 @@ test('ADR-071 late answer: the answer of a superseded read is discarded, before 
   // Before the newer answer: a transport that does not honour the abort delivers the old answer.
   {
     const { context, call, updates } = await page();
-    const a = context.submit('first');
+    const a = context.submit('pages', 'p1');
     await settle();
-    const b = context.submit('second');
+    const b = context.submit('pages', 'p2');
     await settle();
     updates.length = 0;
     call(0).answer(shows('first page', 2, { query: { value: 'set by the old answer' } }));
@@ -183,7 +186,7 @@ test('ADR-071 late answer: the answer of a superseded read is discarded, before 
     assert.equal(context.zone('list').state.text, 'start', 'nothing of the old answer is shown');
     assert.equal(context.stateVersion, 1, 'nor its version adopted');
     assert.equal(context.zone('query').value, '', 'nor its input value');
-    assert.equal(context.zone('second').busy, true, 'and the newer read stays in flight');
+    assert.equal(context.zone('pages').busy, true, 'and the newer read stays in flight');
     assert.deepEqual(updates, [], 'the renderer is not called for it');
     call(1).answer(shows('second page', 3));
     await b;
@@ -193,9 +196,9 @@ test('ADR-071 late answer: the answer of a superseded read is discarded, before 
   // After the newer answer, with a higher version than the one applied.
   {
     const { context, call } = await page();
-    const a = context.submit('first');
+    const a = context.submit('pages', 'p1');
     await settle();
-    const b = context.submit('second');
+    const b = context.submit('pages', 'p2');
     await settle();
     call(1).answer(shows('second page', 3));
     await b;
@@ -203,7 +206,7 @@ test('ADR-071 late answer: the answer of a superseded read is discarded, before 
     await a;
     assert.equal(context.zone('list').state.text, 'second page');
     assert.equal(context.stateVersion, 3);
-    assert.equal(context.zone('first').busy, false);
+    assert.equal(context.zone('pages').busy, false);
   }
   // A refusal or a network error of a superseded read shows no message and asks for no refresh.
   for (const late of [
@@ -213,40 +216,55 @@ test('ADR-071 late answer: the answer of a superseded read is discarded, before 
     const { context, call, settled } = await page();
     const a = context.submit('search');
     await settle();
-    const b = context.submit('second');
+    // Changed inputs: the same zone asks something else.
+    context.input('query', 'b');
+    const b = context.submit('search');
     await settle();
     late(call(0));
     await a;
-    assert.deepEqual(context.zone('note').state, { status: 'success', text: 'Found 3.' }, 'the status zone shows the server\'s state');
-    assert.equal(context.zone('second').busy, true);
+    assert.equal(context.zone('note').state.status, 'processing', 'the status zone shows nothing of the superseded read: no message');
+    assert.equal(context.zone('search').busy, true);
     assert.deepEqual(settled.map((s) => s.outcome), ['superseded']);
-    call(1).answer(shows('second page', 3));
+    call(1).answer(shows('found b', 3));
     await b;
-    assert.equal(context.zone('list').state.text, 'second page');
+    assert.equal(context.zone('list').state.text, 'found b');
+    assert.deepEqual(context.zone('note').state, { status: 'success', text: 'Found 3.' }, 'the status zone shows the server\'s state');
   }
 });
 
-test('ADR-071 supersede: three reads in a row leave only the last; the status zone of a superseded read shows the server\'s state again', async () => {
+test('ADR-071 supersede: three reads of one zone in a row leave only the last; a superseded read leaves no message', async () => {
   const { context, call, events } = await page();
-  context.input('query', 'a');
-  const a = context.submit('search');
+  const a = context.submit('pages', 'p1');
   await settle();
-  assert.equal(context.zone('note').state.status, 'processing', 'in flight: the status zone shows no message of an earlier event');
-  const b = context.submit('first');
+  const b = context.submit('pages', 'p2');
   await settle();
-  assert.deepEqual(context.zone('note').state, { status: 'success', text: 'Found 3.' }, 'superseded: the server\'s state again');
-  const c = context.submit('pages', 'p2');
+  const c = context.submit('pages', 'p1');
   await settle();
-  assert.deepEqual(events(), ['list.search', 'list.first', 'list.page']);
+  assert.deepEqual(events(), ['list.page', 'list.page', 'list.page']);
   assert.deepEqual([call(0).signal.aborted, call(1).signal.aborted, call(2).signal.aborted], [true, true, false]);
-  assert.equal(call(2).request.param, 'p2');
+  assert.equal(call(2).request.param, 'p1');
   call(0).fail(aborted());
-  call(1).fail(aborted());
-  call(2).answer(shows('page 2', 4));
+  call(1).fail(new TransportError('network', 'offline'));
+  call(2).answer(shows('page 1', 4));
   await Promise.all([a, b, c]);
-  assert.equal(context.zone('list').state.text, 'page 2');
+  assert.equal(context.zone('list').state.text, 'page 1');
   assert.equal(context.stateVersion, 4);
   for (const zoneId of zoneIds) assert.equal(context.zone(zoneId).busy, false, zoneId);
+  // With a status zone: while its read is in flight the zone shows no message of an earlier event, and
+  // the server's state again once the last read of the zone is answered.
+  context.input('query', 'a');
+  const d = context.submit('search');
+  await settle();
+  assert.equal(context.zone('note').state.status, 'processing');
+  context.input('query', 'ab');
+  const e = context.submit('search');
+  await settle();
+  assert.equal(call(3).signal.aborted, true);
+  assert.equal(context.zone('note').state.status, 'processing');
+  call(3).fail(aborted());
+  call(4).answer(shows('found ab', 5));
+  await Promise.all([d, e]);
+  assert.deepEqual(context.zone('note').state, { status: 'success', text: 'Found 3.' });
 });
 
 test('ADR-071 the same read again: dropped while it is in flight; changed inputs supersede it', async () => {
@@ -299,21 +317,31 @@ test('ADR-071 busy scoping: a read marks only the zone that sent it and disables
   // What the person types during a read is kept and sent by the next event.
   context.input('query', 'typed during the read');
   assert.equal(context.zone('query').value, 'typed during the read');
-  // Superseded by a read of a collection: no action is busy, and the collection's items stay enabled.
-  // Decision 11 (0.2.3): the collection that sent the read is busy, as an action is.
+  // A read of a collection pressed meanwhile waits (amendment 0.5.0): the action's read goes on and is
+  // still the only busy zone. Nothing is disabled, the collection's items included.
   const b = context.submit('pages', 'p2');
   await settle();
+  assert.equal(call(0).signal.aborted, false);
+  for (const zoneId of zoneIds) {
+    assert.equal(context.zone(zoneId).busy, zoneId === 'first', `${zoneId}: busy`);
+    assert.equal(context.zone(zoneId).disabled, false, `${zoneId}: disabled`);
+  }
+  // The renderer was told to repaint the sender each time its busy state changed.
+  assert.ok(updates.every((ids) => ids.includes('first')));
+  call(0).answer(shows('first page', 2));
+  await a;
+  await settle();
+  // Decision 11 (0.2.3): the collection that sent the read is busy, as an action is.
   for (const zoneId of zoneIds) {
     assert.equal(context.zone(zoneId).busy, zoneId === 'pages', `${zoneId}: busy`);
     assert.equal(context.zone(zoneId).disabled, false, `${zoneId}: disabled`);
   }
   assert.equal(context.zone('first').label, 'First');
-  call(0).fail(aborted());
-  call(1).answer(shows('page 2', 2));
-  await Promise.all([a, b]);
+  call(1).answer(shows('page 2', 3));
+  await b;
+  await settle();
+  assert.equal(context.zone('list').state.text, 'page 2');
   assert.equal(context.zone('query').value, 'typed during the read');
-  // The renderer was told to repaint the sender each time its busy state changed.
-  assert.ok(updates.every((ids) => ids.includes('first')));
 });
 
 test('ADR-071 writes unchanged: a write locks the view, drops every press and is never aborted', async () => {
@@ -356,9 +384,9 @@ test('ADR-071 writes unchanged: a lost answer keeps the event id and the version
   call(0).fail(new TransportError('network', 'answer lost'));
   await lost;
   assert.equal(context.zone('saved').state.text, 'No network.');
-  const a = context.submit('first');
+  const a = context.submit('pages', 'p1');
   await settle();
-  const b = context.submit('second');
+  const b = context.submit('pages', 'p2');
   await settle();
   call(1).fail(aborted());
   call(2).answer(shows('second page', 5));
@@ -366,7 +394,7 @@ test('ADR-071 writes unchanged: a lost answer keeps the event id and the version
   assert.equal(context.stateVersion, 5);
   const retry = context.submit('save');
   await settle();
-  assert.deepEqual(events(), ['list.save', 'list.first', 'list.second', 'list.save']);
+  assert.deepEqual(events(), ['list.save', 'list.page', 'list.page', 'list.save']);
   assert.equal(call(3).request.eventId, call(0).request.eventId, 'the retry reuses the unanswered write\'s id');
   assert.equal(call(3).request.stateVersion, call(0).request.stateVersion, 'and its first version');
   call(3).answer({ ...shows('saved', 6), replayed: true });
@@ -407,7 +435,7 @@ test('ADR-071 a write while a read is pending: the read is superseded and the wr
   for (const zoneId of zoneIds) assert.equal(context.zone(zoneId).busy, false, zoneId);
 });
 
-test('ADR-071 poll: a poll\'s press never supersedes; a person\'s read supersedes a poll\'s read', async () => {
+test('ADR-071 poll: a poll\'s press never supersedes and never waits; a person\'s read of another zone waits for a poll\'s read', async () => {
   const { context, call, events } = await page();
   const a = context.submit('first');
   await settle();
@@ -425,12 +453,25 @@ test('ADR-071 poll: a poll\'s press never supersedes; a person\'s read supersede
   await context.submit('refresh', undefined, undefined, '5000');
   assert.deepEqual(events(), ['list.first', 'list.refresh']);
   assert.equal(call(1).signal.aborted, false);
+  // Amendment 0.5.0: a person's read of another zone waits for the poll's read; it does not abort it.
   const b = context.submit('second');
   await settle();
-  assert.equal(call(1).signal.aborted, true, 'a person\'s read supersedes the poll\'s');
-  call(1).fail(aborted());
-  call(2).answer(shows('second page', 3));
-  await Promise.all([poll, b]);
+  assert.equal(call(1).signal.aborted, false, 'the poll\'s read goes on');
+  assert.deepEqual(events(), ['list.first', 'list.refresh']);
+  // A person's press of the poll's own control asks what the poll already asks: dropped (decision 3).
+  await context.submit('refresh');
+  assert.deepEqual(events(), ['list.first', 'list.refresh']);
+  call(1).answer(shows('refreshed', 3));
+  await poll;
+  await settle();
+  assert.deepEqual(events(), ['list.first', 'list.refresh', 'list.second']);
+  assert.equal(call(2).request.stateVersion, 3);
+  // A poll's press while the person's read is in flight is dropped: it never waits.
+  await context.submit('refresh', undefined, undefined, '5000');
+  call(2).answer(shows('second page', 4));
+  await b;
+  await settle();
+  assert.deepEqual(events(), ['list.first', 'list.refresh', 'list.second']);
   assert.equal(context.zone('list').state.text, 'second page');
 });
 
@@ -591,7 +632,7 @@ test('decision 11: the mark is cleared by an answer the view cannot apply, befor
   assert.equal(context.zone('pages').busy, false);
 });
 
-test('decision 11: superseded by a read of another zone, the collection is no longer busy; by its own next item, it stays busy', async () => {
+test('decision 11: a read of another zone waits and the collection stays busy; superseded by its own next item, it stays busy', async () => {
   const { context, call, updates } = await page();
   const a = context.submit('pages', 'p2');
   await settle();
@@ -600,22 +641,30 @@ test('decision 11: superseded by a read of another zone, the collection is no lo
   await settle();
   assert.equal(call(0).signal.aborted, true);
   assert.deepEqual(pagesNow(context, updates), { busy: true, disabled: false, painted: true });
-  // A read of an action: the collection's mark goes, the action's comes.
+  // A read of an action (amendment 0.5.0): it waits; the collection's read goes on and its mark stays.
   const c = context.submit('first');
   await settle();
-  assert.equal(call(1).signal.aborted, true);
-  assert.deepEqual(pagesNow(context, updates), { busy: false, disabled: false, painted: true });
-  assert.equal(context.zone('first').busy, true);
-  // What the superseded requests still bring changes nothing.
+  assert.equal(call(1).signal.aborted, false);
+  assert.equal(context.zone('pages').busy, true);
+  assert.equal(context.zone('first').busy, false, 'a waiting read marks nothing');
+  // What the superseded request still brings changes nothing.
   call(0).fail(aborted());
+  await a;
+  assert.equal(context.zone('pages').busy, true);
+  // The collection's answer: its mark goes and it is painted; the action's read is sent and marks the action.
+  updates.length = 0;
   call(1).answer(shows('page 1', 2));
-  await Promise.all([a, b]);
-  assert.equal(context.zone('pages').busy, false);
+  await b;
+  await settle();
+  assert.ok(updates[0]?.includes('pages'), 'the collection is painted when its read ends');
+  assert.deepEqual([context.zone('pages').busy, context.zone('pages').disabled], [false, false]);
+  assert.equal(context.zone('list').state.text, 'page 1');
   assert.equal(context.zone('first').busy, true);
-  assert.equal(context.zone('list').state.text, 'start');
-  call(2).answer(shows('first page', 2));
+  call(2).answer(shows('first page', 3));
   await c;
+  await settle();
   assert.equal(context.zone('first').busy, false);
+  assert.equal(context.zone('list').state.text, 'first page');
 });
 
 test('decision 11: superseded by a write, the collection waits like every zone, and is not busy when the write ends', async () => {
@@ -831,4 +880,225 @@ test('decision 11, semantic bridge: a write that supersedes a collection\'s read
   assert.deepEqual(shown(), { busy: 'false', disabled: [false, false] });
   const save = target.children.find((child) => child.dataset['zone'] === 'save');
   assert.equal(save?.disabled, false, 'and the action that sent the write is enabled again');
+});
+
+/* ── Amendment (0.5.0): reads of different zones ─────────────────────────────────────────────── */
+
+test('amendment 0.5.0: a read of another zone does not abort the read in flight; both are applied, in the order they were pressed', async () => {
+  const { context, call, events, settled, sent } = await page();
+  const a = context.submit('pages', 'p2');
+  await settle();
+  const b = context.submit('first');
+  await b;
+  assert.deepEqual(events(), ['list.page'], 'the second read is not sent while the first is in flight');
+  assert.equal(call(0).signal.aborted, false, 'and the first is not aborted');
+  assert.deepEqual(sent.map((s) => s.event), ['list.page'], 'a waiting read has sent nothing');
+  assert.equal(settled.length, 0);
+  call(0).answer(shows('page 2', 7));
+  await a;
+  await settle();
+  assert.equal(context.zone('list').state.text, 'page 2', 'the first read is applied');
+  assert.deepEqual(events(), ['list.page', 'list.first'], 'then the waiting read is sent');
+  assert.equal(call(1).request.stateVersion, 7, 'with the version the first answer left, not the one shown when it was pressed');
+  assert.equal(context.zone('first').busy, true);
+  call(1).answer(shows('first page', 7, { note: { status: 'success', text: 'Panel open.' } }));
+  await settle();
+  assert.equal(context.zone('list').state.text, 'first page');
+  assert.equal(context.zone('note').state.text, 'Panel open.');
+  assert.equal(context.stateVersion, 7, 'the version never goes back');
+  assert.deepEqual(settled.map((s) => s.outcome), ['applied', 'applied'], 'nothing is superseded');
+  assert.deepEqual(settled.map((s) => s.eventId), sent.map((s) => s.eventId));
+  for (const zoneId of zoneIds) assert.equal(context.zone(zoneId).busy, false, zoneId);
+});
+
+test('amendment 0.5.0: one waiting read per zone, the latest; reads of different zones wait in the order they were pressed', async () => {
+  const { context, call, events } = await page();
+  void context.submit('first');
+  await settle();
+  // Three zones wait: a search, the pages (pressed twice: the later press takes the place of the earlier), an action.
+  context.input('query', 'a');
+  void context.submit('search');
+  void context.submit('pages', 'p1');
+  void context.submit('second');
+  void context.submit('pages', 'p2');
+  // The search again, with other inputs: still one waiting read of that zone, sent with the inputs of the moment.
+  context.input('query', 'ab');
+  void context.submit('search');
+  await settle();
+  assert.deepEqual(events(), ['list.first']);
+  call(0).answer(shows('first page', 2));
+  await settle();
+  call(1).answer(shows('second page', 3));
+  await settle();
+  call(2).answer(shows('page 2', 4));
+  await settle();
+  call(3).answer(shows('found ab', 5));
+  await settle();
+  assert.deepEqual(events(), ['list.first', 'list.second', 'list.page', 'list.search'], 'each zone once; a zone pressed again goes to the end');
+  assert.equal(call(2).request.param, 'p2', 'the latest press of the pages');
+  assert.deepEqual(call(3).request.payload, { query: 'ab' });
+  assert.deepEqual([0, 1, 2, 3].map((i) => call(i).signal.aborted), [false, false, false, false], 'no request was aborted');
+  assert.deepEqual([0, 1, 2, 3].map((i) => call(i).request.stateVersion), [1, 2, 3, 4], 'each carries the version the answer before it left');
+  assert.equal(context.zone('list').state.text, 'found ab');
+});
+
+test('amendment 0.5.0: the waiting read is sent after a refusal, a network error, and an answer the view cannot apply', async () => {
+  for (const end of [
+    (c: Call) => c.answer({ vsa: '0.9.0', type: 'ErrorResponse', viewId: VIEW, code: 'RATE_LIMITED', message: 'Too many requests.', recovery: 'none' } as ErrorResponse),
+    (c: Call) => c.answer({ vsa: '0.9.0', type: 'ErrorResponse', viewId: VIEW, code: 'STATE_CONFLICT', message: 'Changed.', recovery: 'refresh' } as ErrorResponse),
+    (c: Call) => c.fail(new TransportError('network', 'offline')),
+    (c: Call) => c.answer({ ...shows('x', 2), delta: { ...shows('x', 2).delta, ops: [{ op: 'set', zoneId: 'unknown', state: {} }] } }),
+  ]) {
+    const { context, call, events } = await page();
+    void context.submit('search');
+    await settle();
+    void context.submit('pages', 'p2');
+    await settle();
+    assert.deepEqual(events(), ['list.search'], 'the read of the other zone waits');
+    assert.equal(call(0).signal.aborted, false);
+    end(call(0));
+    await settle();
+    await settle();
+    assert.deepEqual(events(), ['list.search', 'list.page']);
+    call(1).answer(shows('page 2', 3));
+    await settle();
+    assert.equal(context.zone('list').state.text, 'page 2');
+  }
+});
+
+test('amendment 0.5.0: while a read waits, a newer read of the zone in flight still supersedes it; the waiting read is sent after the newer one', async () => {
+  const { context, call, events, settled } = await page();
+  const a = context.submit('pages', 'p1');
+  await settle();
+  void context.submit('first');
+  const c = context.submit('pages', 'p2');
+  await settle();
+  assert.deepEqual(events(), ['list.page', 'list.page']);
+  assert.equal(call(0).signal.aborted, true, 'the same line of intent: page 1 is superseded by page 2');
+  call(0).fail(aborted());
+  await a;
+  assert.deepEqual(events(), ['list.page', 'list.page'], 'the superseded read sends nothing after it');
+  call(1).answer(shows('page 2', 2));
+  await c;
+  await settle();
+  assert.deepEqual(events(), ['list.page', 'list.page', 'list.first']);
+  call(2).answer(shows('first page', 3));
+  await settle();
+  assert.deepEqual(settled.map((s) => s.outcome), ['superseded', 'applied', 'applied']);
+});
+
+test('amendment 0.5.0: a write pressed while a read waits aborts the read in flight, as before; the waiting read is sent after the write', async () => {
+  const { context, call, events } = await page();
+  void context.submit('pages', 'p2');
+  await settle();
+  void context.submit('first');
+  context.input('query', 'x');
+  const write = context.submit('save');
+  await settle();
+  assert.deepEqual(events(), ['list.page', 'list.save'], 'the write is sent at once');
+  assert.equal(call(0).signal.aborted, true);
+  assert.equal(call(1).request.stateVersion, 1, 'with the version the person saw');
+  // While the write is in flight a read is dropped, as before: it does not wait.
+  await context.submit('second');
+  call(1).answer(shows('saved', 2));
+  await write;
+  await settle();
+  assert.deepEqual(events(), ['list.page', 'list.save', 'list.first'], 'the read that was already waiting is sent; the one pressed during the write is not');
+  assert.equal(call(2).request.stateVersion, 2);
+  call(2).answer(shows('first page', 2));
+  await settle();
+  assert.equal(context.zone('list').state.text, 'first page');
+});
+
+test('amendment 0.5.0: a waiting read whose item the answer no longer gives, or gives disabled, is dropped', async () => {
+  for (const pages of [{ items: [{ key: 'p1', text: '1' }] }, { items: [{ key: 'p1', text: '1' }, { key: 'p2', text: '2', disabled: true }] }]) {
+    const { context, call, events, sent } = await page();
+    void context.submit('first');
+    await settle();
+    void context.submit('pages', 'p2');
+    await settle();
+    call(0).answer(shows('first page', 2, { pages }));
+    await settle();
+    assert.deepEqual(events(), ['list.first'], 'the key must be one the server sent, and enabled, when the read is sent');
+    assert.equal(sent.length, 1);
+    for (const zoneId of zoneIds) assert.equal(context.zone(zoneId).busy, false, zoneId);
+  }
+});
+
+test('amendment 0.5.0: a waiting read touches no status zone and marks nothing busy until it is sent (a known gap)', async () => {
+  const { context, call, updates } = await page();
+  void context.submit('first');
+  await settle();
+  updates.length = 0;
+  void context.submit('search');
+  await settle();
+  assert.deepEqual(context.zone('note').state, { status: 'success', text: 'Found 3.' }, 'its status zone keeps the earlier message');
+  assert.equal(context.zone('search').busy, false);
+  assert.equal(context.zone('search').label, 'Search');
+  assert.deepEqual(updates, [], 'nothing is painted for it');
+  call(0).answer(shows('first page', 2));
+  await settle();
+  assert.equal(context.zone('note').state.status, 'processing', 'sent: the status zone shows nothing of an earlier event');
+  assert.equal(context.zone('search').label, 'Searching…');
+  call(1).answer(shows('found', 3));
+  await settle();
+  assert.equal(context.zone('search').busy, false);
+});
+
+test('amendment 0.5.0: a row\'s change event keeps its place in the queue; a waiting read of that row collection does not remove it', async () => {
+  const { context, call, events } = await page();
+  void context.submit('first');
+  await settle();
+  // The row's change (a write, decision 8) waits; then a read sent by the same collection waits behind it, twice.
+  void context.submit('rows', 'r1', 'c');
+  void context.submit('rows', 'r1', '0');
+  void context.submit('rows', 'r2', '0');
+  await settle();
+  assert.deepEqual(events(), ['list.first']);
+  call(0).answer(shows('first page', 2));
+  await settle();
+  assert.deepEqual(events(), ['list.first', 'list.change'], 'the change is sent first');
+  assert.equal(call(1).request.param, 'r1');
+  call(1).answer(shows('changed', 3));
+  await settle();
+  assert.deepEqual(events(), ['list.first', 'list.change', 'list.open']);
+  assert.equal(call(2).request.param, 'r2', 'one waiting read of the zone: the latest');
+  call(2).answer(shows('open', 3));
+  await settle();
+  assert.deepEqual(events(), ['list.first', 'list.change', 'list.open']);
+});
+
+test('amendment 0.5.0: unmounting with a read waiting sends nothing more', async () => {
+  const { context, call, events, settled } = await page();
+  void context.submit('first');
+  await settle();
+  void context.submit('pages', 'p2');
+  context.unmount();
+  call(0).answer(shows('first page', 2));
+  await settle();
+  assert.deepEqual(events(), ['list.first']);
+  assert.deepEqual(settled, []);
+});
+
+test('amendment 0.5.0: presses made before the view is mounted are still coalesced by intent, in the order of their first press', async () => {
+  const calls: OutgoingEvent[] = [];
+  const transport: Transport = {
+    fetchManifest: async () => manifest,
+    fetchState: async () => ({ state: structuredClone(initial), csrfToken: 'csrf' }),
+    sendEvent: async (_manifest, request) => {
+      calls.push(request);
+      return shows(`answer ${calls.length}`, calls.length + 1);
+    },
+  };
+  const renderer: RendererModule = { capability: { name: 'render.dom', version: '1.0.0' }, available: () => true, create: (): Renderer => ({ mount: () => undefined, update: () => undefined, unmount: () => undefined }) };
+  const context = new Context(
+    { id: 'c1', host: { textContent: '' } as unknown as HTMLElement, viewId: VIEW, manifestUrl: '/m.json', manifestIntegrity: `sha256-${'A'.repeat(43)}=`, gateway: '/_luxel', renderer: 'render.dom' },
+    { transport, renderers: [renderer], navigate: () => undefined, randomId: () => 'event-id-00000001' },
+  );
+  const mounting = context.mount();
+  // The same press three times, another twice, a page once and again with another key.
+  for (const press of [['first'], ['second'], ['first'], ['pages', 'p2'], ['second'], ['first'], ['pages', 'p1'], ['pages', 'p2']] as [string, string?][]) void context.submit(...press);
+  await mounting;
+  for (let i = 0; i < 8; i += 1) await settle();
+  assert.deepEqual(calls.map((c) => [c.event, c.param]), [['list.first', undefined], ['list.second', undefined], ['list.page', 'p2'], ['list.page', 'p1']]);
 });

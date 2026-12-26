@@ -1,0 +1,89 @@
+{
+  "what": "Added, changed or removed public exports since the baseline release, each reviewed by a person. `declaration` is the key the tool prints: `<entry point> <export>`. Rules: tests/types-compat/README.md. See the changes: node scripts/types-compat.mjs.",
+  "baseline": "0.4.1",
+  "entries": [
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". buildApp",
+      "kind": "changed",
+      "hash": "8f9bd48128f31170",
+      "reason": "The built app's module description has brotli optional again (as in 0.3.1): a 0.4.x program that reads module.brotli as a number must handle undefined.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner, decision of 2026-12-25 (0.5.0: restore the 0.3.1 meaning)"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". fillStaticPages",
+      "kind": "changed",
+      "hash": "2a489aa28e9651a8",
+      "reason": "Takes a BuiltApp whose modules may lack brotli (optional again): it accepts everything it accepted in 0.4.1 (as in 0.4.0).",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". loadViews",
+      "kind": "changed",
+      "hash": "d44f534fabb9c797",
+      "reason": "Takes a BuiltApp whose modules may lack brotli (optional again): it accepts everything it accepted in 0.4.1 (as in 0.4.0).",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". renderBootPage",
+      "kind": "changed",
+      "hash": "701532cf5f92fdf1",
+      "reason": "Takes a BuiltApp whose modules may lack brotli (optional again): it accepts everything it accepted in 0.4.1 (as in 0.4.0).",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". servedHashes",
+      "kind": "changed",
+      "hash": "f818665539fbec81",
+      "reason": "Takes a BuiltApp whose modules may lack brotli (optional again): it accepts everything it accepted in 0.4.1 (as in 0.4.0).",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/server",
+      "declaration": ". LoadValues",
+      "kind": "changed",
+      "hash": "1861888a36b80faf",
+      "reason": "LoadValues is the settled values again (as in 0.3.1): a 0.4.x program that annotates a pending function with it uses CompleteOrPending instead.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner, decision of 2026-12-25 (0.5.0: restore the 0.3.1 meaning)"
+    },
+    {
+      "package": "@luxel-framework/server",
+      "declaration": ". CompleteOrPending",
+      "kind": "added",
+      "hash": "a33ef1c8d1cd6b73",
+      "reason": "New name for what a load gives: the values of LoadValues, where a value may be a pending function (ADR-073).",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/server",
+      "declaration": ". defineLoad",
+      "kind": "changed",
+      "hash": "d16df022ec2d6666",
+      "reason": "The load's result is written CompleteOrPending<V> instead of LoadValues<V>: the same type it had in 0.4.1 (and 0.4.0) under its new name.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/server",
+      "declaration": "./screen CompleteOrPending",
+      "kind": "added",
+      "hash": "4aa0e1731ec69b11",
+      "reason": "What snapshot takes, now exported: the whole state where a part may be a pending function (ADR-073); the 0.4.1 internal type.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/server",
+      "declaration": "dist/src/screen.d.ts Loaded",
+      "kind": "removed",
+      "hash": "eb341305560b0008",
+      "reason": "False positive: Loaded was a type alias that no 0.4.1 entry point exported (no program could import it); it is now the exported ./screen CompleteOrPending, which snapshot takes. The tool requires yes for any removed name.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: a false positive, an internal alias no 0.4.1 entry point exported)"
+    }
+  ]
+}

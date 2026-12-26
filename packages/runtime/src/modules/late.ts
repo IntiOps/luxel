@@ -53,4 +53,10 @@ export const lines = async <A extends object>(response: Response, parts: string,
 // that read through the path every event uses (the core queues a press made before the view is mounted), and its
 // answer, in parts, is read by `lines` above. A page without the button (this module fetched for a person's read)
 // presses nothing. No state, no decision, no arithmetic. (Under a test runner there is no document.)
-for (const button of globalThis.document?.querySelectorAll<HTMLButtonElement>('button[data-zone=luxel-load]') ?? []) button.click();
+// Amendment 4: the button is given a `name` first (an empty one: the attribute is the mark). It is how the
+// document's own style tells a page where this module ran from one where it never did (that page keeps its link
+// to the whole answer). The zone's name is reserved, so only that button carries it.
+for (const button of globalThis.document?.querySelectorAll<HTMLButtonElement>('[data-zone=luxel-load]') ?? []) {
+  button.name = '';
+  button.click();
+}
