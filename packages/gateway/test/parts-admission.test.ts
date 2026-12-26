@@ -3,7 +3,7 @@
 // missing token means "answer whole", never a refusal.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { admitParts } from '../src/parts.js';
+import { admitParts, modulesFitBudget } from '../src/parts.js';
 import { createRateLimiter } from '../src/support.js';
 
 /** A bucket that never refills, and records every take. */
@@ -81,4 +81,25 @@ test("admission: with the gateway's own limiter, the parts key is a bucket of it
   assert.equal(limiter.take('s:one').ok, false);
   assert.equal(await admitParts(limiter, 'p:two', 5), true, 'another session has its own parts bucket');
   assert.equal(await admitParts(limiter, 'p:two', 6), false, 'more pending values than the burst never fit');
+});
+
+// ADR-073 amendment A1, and 0.5.0: `brotli` is optional in a module's description again (as in 0.3.1). The parts
+// module is never assumed to fit a budget: a size that is not known means "answer whole".
+test('budget: modules of known size fit or do not; an unknown size never fits a budget; no budget, no question', () => {
+  const modules = new Map<string, { brotli?: number }>([
+    ['core', { brotli: 8000 }],
+    ['late', { brotli: 368 }],
+    ['byHand', {}],
+  ]);
+  assert.equal(modulesFitBudget(modules, ['core', 'late'], 9.35), true, '8 368 B in 9.35 KiB');
+  assert.equal(modulesFitBudget(modules, ['core', 'late'], 8), false, '8 368 B in 8 KiB');
+  assert.equal(modulesFitBudget(modules, ['core', 'late'], 8368 / 1024), true, 'exactly the budget');
+  // A description built by hand, without the size (a 0.3.1 program): no room is known.
+  assert.equal(modulesFitBudget(modules, ['core', 'byHand'], 100), false, 'a module without a size');
+  assert.equal(modulesFitBudget(modules, ['core', 'missing'], 100), false, 'a module the app does not have');
+  assert.equal(modulesFitBudget(new Map([['odd', { brotli: Number.NaN }]]), ['odd'], 100), false, 'a size that is not a number of bytes');
+  assert.equal(modulesFitBudget(new Map([['odd', { brotli: -1 }]]), ['odd'], 100), false);
+  // Without a budget there is nothing to fit, as before.
+  assert.equal(modulesFitBudget(modules, ['core', 'byHand', 'missing'], undefined), true);
+  assert.equal(modulesFitBudget(modules, [], 0), true, 'nothing to load fits any budget');
 });

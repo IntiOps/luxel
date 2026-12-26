@@ -52,6 +52,13 @@ const COUNTED = screenOf('counted', FS, `{ line: 'settled', rows: [], total: () 
 // The same page with every value settled: its load declares no pending value (LUXEL-W006 is not for it).
 const PLAIN = screenOf('plain', FS, `{ line: 'settled', rows: [], total: 'now' }`);
 
+// 0.5.0 (amendment 4): the same pending value given by name, imported from a file of the app, and read from where
+// nothing in the bundle says it is a function (an element of a list).
+const NAMED = screenOf('named', `${FS}\nconst laterTotal = () => 'later by name';`, `{ line: 'settled', rows: [], total: laterTotal }`);
+const IMPORTED = screenOf('imported', `${FS}\nimport { importedTotal } from '../../server/slow-total.mjs';`, `{ line: 'settled', rows: [], total: importedTotal }`);
+const SLOW_TOTAL = `export const importedTotal = () => 'later, imported';\n`;
+const OPAQUE = screenOf('opaque', `${FS}\nconst sources: (() => string)[] = [() => 'later, opaque'];`, `{ line: 'settled', rows: [], total: sources[0] as () => string }`);
+
 const freePort = () =>
   new Promise((resolve) => {
     const probe = createServer();
@@ -62,7 +69,8 @@ const freePort = () =>
   });
 function build(budget) {
   const app = screenApp({ build: false });
-  for (const [name, text] of Object.entries({ broken: BROKEN, refused: REFUSED, slow: SLOW, counted: COUNTED, plain: PLAIN })) writeFileSync(join(app.dir, 'src', 'screens', `${name}.screen.tsx`), text);
+  for (const [name, text] of Object.entries({ broken: BROKEN, refused: REFUSED, slow: SLOW, counted: COUNTED, plain: PLAIN, named: NAMED, imported: IMPORTED, opaque: OPAQUE })) writeFileSync(join(app.dir, 'src', 'screens', `${name}.screen.tsx`), text);
+  writeFileSync(join(app.dir, 'server', 'slow-total.mjs'), SLOW_TOTAL);
   if (budget !== undefined) {
     const file = join(app.dir, 'luxel.config.ts');
     const config = readFileSync(file, 'utf8');
@@ -196,17 +204,30 @@ test('ADR-073 amendments 2 (F4) and 3: `luxel check` warns (LUXEL-W006, never an
   const warned = JSON.parse(tightCheck.stdout).diagnostics.filter((d) => d.code === 'LUXEL-W006');
   assert.ok(warned.length >= 1 && warned.every((d) => d.severity === 'warning'));
   assert.ok(warned.some((d) => /Page "counted" \(dom\) has no room in jsBudgetKiB \(9 KiB\) for the module "late" \(\d+ B Brotli/.test(d.message)), JSON.stringify(warned[0]));
-  assert.match(warned[0].suggestion, /raise jsBudgetKiB to at least 9\.34/);
+  assert.match(warned[0].suggestion, /raise jsBudgetKiB to at least 9\.35/);
   // A static view (no pending value possible) and a page with room are not warned about.
   assert.ok(!warned.some((d) => /Page "login"/.test(d.message)));
   // Amendment 3 (owner, 2026-12-23): only the views whose load gives a function. `plain` loads the same modules
   // as `counted` and has no more room, and so do the fixture's own pages: none of them is warned about.
   const pagesWarned = [...new Set(warned.map((d) => /^Page "([^"]+)"/.exec(d.message)?.[1]))].sort();
-  assert.deepEqual(pagesWarned, ['broken', 'counted', 'refused', 'slow']);
+  // 0.5.0: read from the shape of what the load gives (the bundle's syntax tree), so a function given by name
+  // (`named`) and one imported from a file of the app (`imported`) are seen like one written in place.
+  assert.deepEqual(pagesWarned, ['broken', 'counted', 'imported', 'named', 'refused', 'slow']);
   const tightPages = JSON.parse(tightCheck.stdout).pages;
   const bytes = (page) => tightPages.find((p) => p.page === page && p.variant === 'dom')?.executableBrotli;
   assert.ok(bytes('plain') > 0 && bytes('plain') === bytes('counted'), 'the control page is as close to the budget as the warned one');
   const roomy = luxel(['check', '--json'], app.dir);
   assert.equal(roomy.status, 0);
   assert.deepEqual(JSON.parse(roomy.stdout).diagnostics.filter((d) => d.code === 'LUXEL-W006'), []);
+});
+
+test('LUXEL-W006 (0.5.0): a pending value nothing in the bundle shows is not warned about, and the host still finds it: the page is answered whole', async () => {
+  const warned = JSON.parse(luxel(['check', '--json'], tightApp.dir).stdout).diagnostics.filter((d) => d.code === 'LUXEL-W006');
+  assert.ok(!warned.some((d) => /Page "opaque"/.test(d.message)), 'not guessed');
+  for (const [page, value] of [['opaque', 'later, opaque'], ['named', 'later by name'], ['imported', 'later, imported']]) {
+    const html = await (await fetch(`${tight.origin}/dom/${page}`)).text();
+    assert.ok(html.includes(value) && !html.includes('luxel-load'), `${page}: with no room it is answered whole`);
+    const held = await (await fetch(`${main.origin}/dom/${page}`)).text();
+    assert.ok(held.includes('luxel-load') && !held.includes(value), `${page}: with room its value is pending`);
+  }
 });

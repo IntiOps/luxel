@@ -23,8 +23,8 @@ export default defineConfig({
   // There is no `home`: the screen that declares the path "/" (contacts) is the home page.
   // Checked by `luxel check` on every build (docs/guide/security.md).
   policies: {
-    // 9.35 KiB: the heaviest page (core + collection, 9 189 B) plus the module a page loads at start when its
-    // load leaves a value pending (368 B): 9 557 B. With less, such a page is answered whole (ADR-073).
+    // 9.35 KiB: the heaviest page (core + collection, 9 201 B) plus the module a page loads at start when its
+    // load leaves a value pending (372 B): 9 573 B. With less, such a page is answered whole (ADR-073).
     jsBudgetKiB: 9.35,
     maxCollectionItems: 50,
     pageSize: 10,

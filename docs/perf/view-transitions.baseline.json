@@ -95,8 +95,8 @@
   },
   "runtime": {
     "core": {
-      "raw": 23964,
-      "sha256": "273520893cdd80a89de5b8e19075607344c6fdb7eb4f3a3cae7c84913212c2a9"
+      "raw": 23977,
+      "sha256": "915e99a189c85fc81a51a957461cb25d152baa255d58a3e261bf8d466c122182"
     },
     "collection": {
       "raw": 1696,
@@ -131,8 +131,8 @@
       "sha256": "240ee530331ce1c55a0f56861ce7cc9a23941dccf492f7ecfdbf1b7710c5bbff"
     },
     "late": {
-      "raw": 650,
-      "sha256": "731935a81d45e0bef46757656a4dbc5d154aaef9e252ee85eff00875c8dbe93e"
+      "raw": 654,
+      "sha256": "8fdbde6ae0c26cffa6b1134539888ea83e61cd30b49c0f4fdf0ae613bd42b79f"
     }
   }
 }

@@ -1,0 +1,69 @@
+{
+  "what": "Breaks of source compatibility that are known and accepted: a frozen program (programs/<version>/) that no longer compiles against the current tree. Rules: tests/types-compat/README.md.",
+  "entries": [
+    {
+      "program": "0.3.1/low-level.ts",
+      "line": 52,
+      "code": "TS2741",
+      "brokenIn": "0.4.0",
+      "reason": "LoadContext.signal became a required member (ADR-073): an object built by hand as a LoadContext, in a test helper, needs a signal.",
+      "approvedBy": "owner (named as accepted in the 0.5.0 gate brief, 2026-12-25)"
+    },
+    {
+      "program": "0.4.0/low-level.ts",
+      "line": 24,
+      "code": "TS2322",
+      "brokenIn": "0.5.0",
+      "reason": "LoadValues<V> is the settled values again (as in 0.3.1): values with a pending function are annotated with CompleteOrPending<V>.",
+      "approvedBy": "owner (decision of 2026-12-25: fix the 0.4.0 break in 0.5.0; CHANGELOG 0.5.0, Behaviour to review)"
+    },
+    {
+      "program": "0.4.0/low-level.ts",
+      "line": 37,
+      "code": "TS2349",
+      "brokenIn": "0.5.0",
+      "reason": "The same change, read back: a value of LoadValues<V> is no longer narrowed to a function; a program that expects pending values takes CompleteOrPending<V>.",
+      "approvedBy": "owner (decision of 2026-12-25: fix the 0.4.0 break in 0.5.0; CHANGELOG 0.5.0, Behaviour to review)"
+    },
+    {
+      "program": "0.4.0/parts-typed.screen.tsx",
+      "line": 16,
+      "code": "TS2322",
+      "brokenIn": "0.4.1",
+      "reason": "types.complete is the settled state again: a pending function is given to ctx.snapshot directly, not typed as types.complete.",
+      "approvedBy": "owner (released in 0.4.1; CHANGELOG 0.4.1, Behaviour to review)"
+    },
+    {
+      "program": "0.4.1/host.ts",
+      "line": 38,
+      "code": "TS2322",
+      "brokenIn": "0.5.0",
+      "reason": "brotli of a module of what buildApp returns is optional again (as in 0.3.1): a program that reads it as a number handles undefined.",
+      "approvedBy": "owner (decision of 2026-12-25, 0.5.0: restore the 0.3.1 meaning; CHANGELOG 0.5.0, Behaviour to review)"
+    },
+    {
+      "program": "0.4.1/host.ts",
+      "line": 43,
+      "code": "TS2345",
+      "brokenIn": "0.5.0",
+      "reason": "The same change, where brotli of a module is passed to a function that takes a number.",
+      "approvedBy": "owner (decision of 2026-12-25, 0.5.0: restore the 0.3.1 meaning; CHANGELOG 0.5.0, Behaviour to review)"
+    },
+    {
+      "program": "0.4.1/low-level.ts",
+      "line": 51,
+      "code": "TS2322",
+      "brokenIn": "0.5.0",
+      "reason": "LoadValues<V> is the settled values again (as in 0.3.1): values with a pending function are annotated with CompleteOrPending<V>.",
+      "approvedBy": "owner (decision of 2026-12-25: fix the 0.4.0 break in 0.5.0; CHANGELOG 0.5.0, Behaviour to review)"
+    },
+    {
+      "program": "0.4.1/low-level.ts",
+      "line": 68,
+      "code": "TS2349",
+      "brokenIn": "0.5.0",
+      "reason": "The same change, read back: a value of LoadValues<V> is no longer narrowed to a function; a program that expects pending values takes CompleteOrPending<V>.",
+      "approvedBy": "owner (decision of 2026-12-25: fix the 0.4.0 break in 0.5.0; CHANGELOG 0.5.0, Behaviour to review)"
+    }
+  ]
+}

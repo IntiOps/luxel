@@ -149,3 +149,19 @@ export function trackParts(parts: readonly LatePart[], partMs: number): { tracke
     },
   };
 }
+
+/**
+ * ADR-073 amendment A1: whether these modules together fit a page's JavaScript budget (`jsBudgetKiB`, Brotli).
+ * Without a budget: yes. With one, a module whose size is not known (it is not in the app, or its description
+ * has no `brotli`) has no known room: the answer is no, and the page is answered whole.
+ */
+export function modulesFitBudget(modules: ReadonlyMap<string, { readonly brotli?: number }>, names: Iterable<string>, budgetKiB: number | undefined): boolean {
+  if (budgetKiB === undefined) return true;
+  let total = 0;
+  for (const name of names) {
+    const size = modules.get(name)?.brotli;
+    if (typeof size !== 'number' || !Number.isFinite(size) || size < 0) return false;
+    total += size;
+  }
+  return total <= budgetKiB * 1024;
+}

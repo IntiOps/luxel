@@ -201,16 +201,18 @@ test('ADR-072 onSuccess: local transitions run once, with the first answer, neve
   assert.equal(context.zone('query').value, 'typed meanwhile', 'a part does not clear what the person typed since');
 });
 
-test('ADR-072 supersede by a read: the response is closed, its later part is never applied, a zone it left pending is emptied', async () => {
+test('ADR-072 supersede by a read of the same zone: the response is closed, its later part is never applied, a zone it left pending is emptied', async () => {
   const { context, call, settled, events } = await page();
   const a = context.submit('search');
   await settle();
   const part = call(0).answer(first('rows of search'), false);
   await settle();
-  const b = context.submit('other');
+  // The same zone asks something else (changed inputs): the same line of intent, so it supersedes.
+  context.input('query', 'newer');
+  const b = context.submit('search');
   await settle();
   assert.equal(call(0).signal.aborted, true, 'the older response is closed');
-  assert.deepEqual(events(), ['list.search', 'list.other']);
+  assert.deepEqual(events(), ['list.search', 'list.search']);
   // A transport that does not honour the abort still gives the part: it is not applied.
   part.give(answer(2, filled('count', 'stale')));
   await a;
@@ -223,17 +225,45 @@ test('ADR-072 supersede by a read: the response is closed, its later part is nev
   assert.deepEqual(settled.map((s) => s.outcome), ['superseded', 'applied']);
 });
 
-test('ADR-072 supersede by a read that carries the zone: the newer value stays', async () => {
+test('ADR-072 supersede by a read of the same zone that carries the zone: the newer value stays', async () => {
   const { context, call } = await page();
   const a = context.submit('search');
   await settle();
   call(0).answer(first('rows'), false);
   await settle();
-  const b = context.submit('other');
+  // The same zone asks something else (changed inputs): the same line of intent, so it supersedes.
+  context.input('query', 'newer');
+  const b = context.submit('search');
   await settle();
   call(1).answer(answer(3, [{ op: 'set', zoneId: 'list', state: { text: 'other rows' } }, ...filled('count', '9')]));
   await Promise.all([a, b]);
   assert.deepEqual(context.zone('count').state, { text: '9', status: 'idle' });
+});
+
+test('ADR-071 amendment (0.5.0): a read of another zone waits for the last part; nothing is closed, emptied or lost', async () => {
+  const { context, call, settled, events } = await page();
+  const a = context.submit('search');
+  await settle();
+  const part = call(0).answer(first('rows of search'), false);
+  await settle();
+  const b = context.submit('other');
+  await settle();
+  assert.equal(call(0).signal.aborted, false, 'the response in parts stays open');
+  assert.deepEqual(events(), ['list.search'], 'the other read is not sent yet');
+  assert.equal(context.zone('count').state.status, 'processing', 'the pending zone is still pending');
+  assert.equal(context.zone('search').busy, true);
+  part.give(answer(2, filled('count', '12')));
+  await a;
+  await settle();
+  assert.deepEqual(context.zone('count').state, { text: '12', status: 'idle' }, 'the late value arrived');
+  assert.deepEqual(events(), ['list.search', 'list.other'], 'then the waiting read is sent');
+  assert.equal(call(1).request.stateVersion, 2, 'with the version the first read left');
+  call(1).answer(answer(3, [{ op: 'set', zoneId: 'list', state: { text: 'other rows' } }]));
+  await b;
+  await settle();
+  assert.equal(context.zone('list').state.text, 'other rows');
+  assert.deepEqual(context.zone('count').state, { text: '12', status: 'idle' }, 'and the late value is still there');
+  assert.deepEqual(settled.map((s) => s.outcome), ['applied', 'applied']);
 });
 
 test('ADR-072 supersede by a newer read that sets the pending zone itself: its value is shown, not emptied, not pending', async () => {

@@ -657,48 +657,227 @@ export function checkStaticLoads(file: string, source: string, refs: ReadonlyMap
   return out;
 }
 
-/** A function written as the value of a property: `total: () => …`, `total: async (x) => …`, `total: function …`. */
-const PENDING_VALUE = /:\s*(?:async\s*)?(?:\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>|:\s*(?:async\s+)?function\b/;
-
-/** The load of each bundled screen (ADR-061): the text of `load: <builder>.load(…)` in its `define`. */
-function* screenLoadSources(source: string): Iterable<{ view: string; text: string }> {
-  const registration = /^var __luxelScreens = ([\w$]+)\((\{[^\n]*\})\);$/m.exec(source);
-  if (!registration || !importedNames(source, '@luxel-framework/server', 'screenDefinitions').has(registration[1] ?? '')) return;
-  const registered = handlerTokens(registration[2] ?? '');
-  if (!registered) return;
-  const declarations = [...source.matchAll(/^var ([\w$]+) = ([\w$]+)\.define\(\{/gm)];
-  for (const [view, [start, end]] of properties(registered, 0) ?? []) {
-    const declaration = registered[start]?.value ?? '';
-    if (end !== start + 1 || !IDENTIFIER.test(declaration)) continue;
-    const screen = declarations.filter((match) => match[1] === declaration);
-    const match = screen[0];
-    if (!match || screen.length !== 1) continue;
-    const open = match.index + match[0].length - 1;
-    const text = source.slice(open, closing(source, open) + 1);
-    const load = new RegExp(`(?<![.\\w$])load\\s*:\\s*${(match[2] as string).replace(/\$/g, '\\$')}\\s*\\.\\s*load\\s*\\(`).exec(text);
-    if (!load) continue;
-    const from = load.index + load[0].length - 1;
-    yield { view, text: text.slice(from, closing(text, from) + 1) };
-  }
-}
-
 /**
- * 0.4.0 (ADR-073, owner decision of 2026-12-23): the views whose load, in the built bundle, declares a pending
- * value: a function written as a value in the load's own text (`total: () => count(pool)`), for `defineLoad` and
- * for a screen's `load`. `LUXEL-W006` is printed for these views only. A function given by name
- * (`total: slowTotal`) or built by a helper outside the load is not seen here: the host still finds it at run time
- * and logs `luxel.parts` / `part-budget`.
+ * 0.5.0 (ADR-073 amendment 4): the views whose load declares a pending value, read from the syntax tree of the
+ * built bundle. `LUXEL-W006` is printed for these views only.
+ *
+ * Whether a value is pending is decided when the load runs (`typeof value === 'function'`): no manifest, contract
+ * or type the framework writes says it. What can be known without running the app is the shape of the object the
+ * load gives to `ctx.snapshot`, and that is what is read here, for `defineLoad(views.x, …)` and for a screen's
+ * `load`. A view is named when a value of that object is:
+ *   - a function written in place (an arrow, a `function`, a method);
+ *   - a name bound to a function: declared in the load, or at the top of the bundle (a function imported from a
+ *     TypeScript file of the app is such a binding once bundled), or exported by a JavaScript file of the app that
+ *     the bundle imports by a relative path (`read` gives its text; one step, never further);
+ *   - a call of a bundled function that returns a function, or a member of an object written in the bundle;
+ *   - either side of a `?:`, `||`, `&&` or `??` that is one of the above; or the same inside a nested object, an
+ *     object given by name, or an object spread into it.
+ * The load itself may be given by name. Not seen, because nothing in the bundle says it: a value produced by any
+ * other call or expression, a function of a package, an object built by a
+ * helper, a call of a function of another file. For those the host finds the pending value when the page is asked for and logs
+ * `luxel.parts` / `part-budget`.
  */
-export function pendingLoadViews(source: string, refs: ReadonlyMap<string, string>): Set<string> {
-  const masked = withoutComments(source);
+export function pendingLoadViews(source: string, refs: ReadonlyMap<string, string>, read: (specifier: string) => string | undefined = () => undefined): Set<string> {
   const views = new Set<string>();
-  for (const m of masked.matchAll(/(?<![.\w$])defineLoad\s*\(\s*views\.([A-Za-z_$][\w$]*)\s*,/g)) {
-    const view = refs.get(m[1] as string);
-    if (!view) continue;
-    const open = m.index + m[0].indexOf('(');
-    if (PENDING_VALUE.test(masked.slice(m.index + m[0].length, closing(masked, open)))) views.add(view);
+  let program: AnyNode;
+  try {
+    program = parse(source, { ecmaVersion: 'latest', sourceType: 'module' });
+  } catch {
+    // A bundle that is not JavaScript is not one the host can run: nothing is said about it here.
+    return views;
   }
-  for (const { view, text } of screenLoadSources(masked)) if (PENDING_VALUE.test(text)) views.add(view);
+  type Node = AnyNode;
+  const each = (root: unknown, visit: (node: Node) => void) => {
+    const walk = (value: unknown) => {
+      if (Array.isArray(value)) for (const child of value) walk(child);
+      else if (typeof value === 'object' && value !== null && 'type' in value) {
+        visit(value as Node);
+        for (const child of Object.values(value)) walk(child);
+      }
+    };
+    walk(root);
+  };
+  /** What a name is bound to: a function declaration, or the initial value of a variable. */
+  const bindingsIn = (root: unknown) => {
+    const found = new Map<string, Node[]>();
+    const add = (name: string, node: Node) => found.set(name, [...(found.get(name) ?? []), node]);
+    each(root, (node) => {
+      if (node.type === 'FunctionDeclaration' && node.id) add(node.id.name, node);
+      if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier' && node.init) add(node.id.name, node.init);
+    });
+    return found;
+  };
+  const top = new Map<string, Node[]>();
+  if (program.type === 'Program') {
+    for (const statement of program.body) {
+      if (statement.type === 'FunctionDeclaration' && statement.id) top.set(statement.id.name, [statement]);
+      if (statement.type === 'VariableDeclaration') for (const d of statement.declarations) if (d.id.type === 'Identifier' && d.init) top.set(d.id.name, [d.init]);
+    }
+  }
+  /**
+   * A file of the app that the bundle imports by a relative path and does not hold (`../server/x.mjs`): the
+   * functions it exports under a name, read one step away. A file that is not JavaScript exports nothing here.
+   */
+  const exportsOf = new Map<string, Map<string, Node>>();
+  const exported = (specifier: string): Map<string, Node> => {
+    const known = exportsOf.get(specifier);
+    if (known) return known;
+    const names = new Map<string, Node>();
+    exportsOf.set(specifier, names);
+    const text = read(specifier);
+    if (text === undefined) return names;
+    let module: AnyNode;
+    try {
+      module = parse(text, { ecmaVersion: 'latest', sourceType: 'module' });
+    } catch {
+      return names;
+    }
+    if (module.type !== 'Program') return names;
+    const local = new Map<string, Node>();
+    const declare = (statement: Node) => {
+      if (statement.type === 'FunctionDeclaration' && statement.id) local.set(statement.id.name, statement);
+      if (statement.type === 'VariableDeclaration') for (const d of statement.declarations) if (d.id.type === 'Identifier' && d.init) local.set(d.id.name, d.init);
+    };
+    for (const statement of module.body) declare(statement.type === 'ExportNamedDeclaration' && statement.declaration ? statement.declaration : statement);
+    for (const statement of module.body) {
+      if (statement.type === 'ExportNamedDeclaration' && statement.declaration) {
+        const d = statement.declaration;
+        if (d.type === 'FunctionDeclaration' && d.id) names.set(d.id.name, d);
+        if (d.type === 'VariableDeclaration') for (const v of d.declarations) if (v.id.type === 'Identifier' && v.init) names.set(v.id.name, v.init);
+      } else if (statement.type === 'ExportNamedDeclaration' && !statement.source) {
+        for (const spec of statement.specifiers) {
+          const to = spec.exported.type === 'Identifier' ? spec.exported.name : String(spec.exported.value);
+          const from = spec.local.type === 'Identifier' ? local.get(spec.local.name) : undefined;
+          if (from) names.set(to, from);
+        }
+      } else if (statement.type === 'ExportDefaultDeclaration') {
+        const d = statement.declaration;
+        names.set('default', d.type === 'Identifier' ? (local.get(d.name) ?? d) : d);
+      }
+    }
+    return names;
+  };
+  const imports = new Map<string, { from: string; name: string }>();
+  if (program.type === 'Program') {
+    for (const statement of program.body) {
+      if (statement.type !== 'ImportDeclaration' || typeof statement.source.value !== 'string' || !statement.source.value.startsWith('.')) continue;
+      for (const spec of statement.specifiers) {
+        if (spec.type === 'ImportSpecifier') imports.set(spec.local.name, { from: statement.source.value, name: spec.imported.type === 'Identifier' ? spec.imported.name : String(spec.imported.value) });
+        if (spec.type === 'ImportDefaultSpecifier') imports.set(spec.local.name, { from: statement.source.value, name: 'default' });
+      }
+    }
+  }
+  /**
+   * The one thing a name stands for inside `scope` (the load), else at the top of the bundle, else a function a
+   * file of the app exports; undefined when it is not one.
+   */
+  const bound = (name: string, scope: Map<string, Node[]>): Node | undefined => {
+    const candidates = scope.get(name) ?? top.get(name);
+    if (candidates) return candidates.length === 1 ? candidates[0] : undefined;
+    const origin = imports.get(name);
+    const found = origin ? exported(origin.from).get(origin.name) : undefined;
+    // Only a function written there: a name of another file is not followed further.
+    return found && (found.type === 'ArrowFunctionExpression' || found.type === 'FunctionExpression' || found.type === 'FunctionDeclaration') ? found : undefined;
+  };
+  const isFunction = (node: Node | undefined): boolean => node?.type === 'ArrowFunctionExpression' || node?.type === 'FunctionExpression' || node?.type === 'FunctionDeclaration';
+  /** A name followed through `var a = b` to what it is bound to. */
+  const follow = (node: Node | undefined, scope: Map<string, Node[]>, seen = new Set<string>()): Node | undefined => {
+    if (node?.type !== 'Identifier') return node;
+    if (seen.has(node.name)) return undefined;
+    seen.add(node.name);
+    return follow(bound(node.name, scope), scope, seen);
+  };
+  const propertyNamed = (object: Node | undefined, name: string): Node | undefined => {
+    if (object?.type !== 'ObjectExpression') return undefined;
+    for (const property of object.properties) {
+      if (property.type !== 'Property' || property.computed) continue;
+      const key = property.key.type === 'Identifier' ? property.key.name : property.key.type === 'Literal' ? String(property.key.value) : undefined;
+      if (key === name) return property.value;
+    }
+    return undefined;
+  };
+  const memberName = (node: Node | undefined): string | undefined => (node?.type === 'MemberExpression' && !node.computed && node.property.type === 'Identifier' ? node.property.name : undefined);
+
+  /** A function whose every result is a function written in place. */
+  const returnsFunction = (fn: Node): boolean => {
+    if (fn.type !== 'ArrowFunctionExpression' && fn.type !== 'FunctionExpression' && fn.type !== 'FunctionDeclaration') return false;
+    if (fn.body.type !== 'BlockStatement') return isFunction(fn.body);
+    const results: Node[] = [];
+    const walk = (value: unknown) => {
+      if (Array.isArray(value)) for (const child of value) walk(child);
+      else if (typeof value === 'object' && value !== null && 'type' in value) {
+        const node = value as Node;
+        if (node !== fn.body && isFunction(node)) return;
+        if (node.type === 'ReturnStatement') results.push(node);
+        for (const child of Object.values(node)) walk(child);
+      }
+    };
+    walk(fn.body);
+    return results.length > 0 && results.every((r) => r.type === 'ReturnStatement' && isFunction(r.argument ?? undefined));
+  };
+  /** Whether a value of the snapshot may be a function when the load runs. */
+  const pends = (value: Node | undefined, scope: Map<string, Node[]>, depth = 0): boolean => {
+    if (!value || depth > 8) return false;
+    if (isFunction(value)) return true;
+    switch (value.type) {
+      case 'Identifier':
+        return pends(follow(value, scope), scope, depth + 1);
+      case 'ConditionalExpression':
+        return pends(value.consequent, scope, depth + 1) || pends(value.alternate, scope, depth + 1);
+      case 'LogicalExpression':
+        return pends(value.left, scope, depth + 1) || pends(value.right, scope, depth + 1);
+      case 'CallExpression': {
+        const callee = follow(value.callee, scope);
+        return callee !== undefined && returnsFunction(callee);
+      }
+      case 'MemberExpression': {
+        // `sources.total`, where `sources` is an object written in the bundle.
+        const name = memberName(value);
+        return name !== undefined && pends(propertyNamed(follow(value.object, scope), name), scope, depth + 1);
+      }
+      case 'ObjectExpression':
+        return value.properties.some((property) => pends(property.type === 'SpreadElement' ? property.argument : property.value, scope, depth + 1));
+      default:
+        return false;
+    }
+  };
+  /** A load: the function, in place or by name; pending when a `snapshot` it calls is given such a value. */
+  const loadPends = (handler: Node | undefined): boolean => {
+    const fn = follow(handler, new Map());
+    if (!fn || !isFunction(fn)) return false;
+    const scope = bindingsIn(fn);
+    let found = false;
+    each(fn, (node) => {
+      if (found || node.type !== 'CallExpression' || node.callee.type !== 'MemberExpression' || node.callee.computed) return;
+      if (node.callee.property.type !== 'Identifier' || node.callee.property.name !== 'snapshot') return;
+      found = pends(node.arguments[1], scope);
+    });
+    return found;
+  };
+  // defineLoad(views.<key>, <load>)
+  each(program, (node) => {
+    if (node.type !== 'CallExpression' || node.callee.type !== 'Identifier' || node.callee.name !== 'defineLoad') return;
+    const [target, handler] = node.arguments;
+    if (target?.type !== 'MemberExpression' || target.object.type !== 'Identifier' || target.object.name !== 'views') return;
+    const view = refs.get(memberName(target) ?? '');
+    if (view && loadPends(handler)) views.add(view);
+  });
+  // Screens (ADR-061): `var __luxelScreens = screenDefinitions({ "<view>": <declaration> })`, each declaration
+  // `<builder>.define({ load: <builder>.load(<policy>, <load>) })`. Only the registration the generated entry writes.
+  const screens = importedNames(source, '@luxel-framework/server', 'screenDefinitions');
+  const registration = top.get('__luxelScreens')?.[0];
+  if (registration?.type === 'CallExpression' && registration.callee.type === 'Identifier' && screens.has(registration.callee.name)) {
+    const table = registration.arguments[0];
+    for (const entry of table?.type === 'ObjectExpression' ? table.properties : []) {
+      if (entry.type !== 'Property' || entry.computed || entry.value.type !== 'Identifier') continue;
+      const view = entry.key.type === 'Literal' ? String(entry.key.value) : entry.key.type === 'Identifier' ? entry.key.name : undefined;
+      const declaration = top.get(entry.value.name)?.[0];
+      if (!view || declaration?.type !== 'CallExpression' || memberName(declaration.callee) !== 'define') continue;
+      const load = propertyNamed(declaration.arguments[0], 'load');
+      if (load?.type !== 'CallExpression' || memberName(load.callee) !== 'load') continue;
+      if (loadPends(load.arguments.at(-1))) views.add(view);
+    }
+  }
   return views;
 }
 

@@ -61,7 +61,7 @@ export function startNode({ port, env, cpus, onLine, config, deployment }) {
 }
 
 /** A Caddyfile: round-robin over the nodes, no affinity; plain HTTP or TLS (internal CA) + HTTP/2. */
-function caddyfile({ listen, upstreams, tls, protocols = 'h1 h2' }) {
+function caddyfile({ listen, upstreams, tls, protocols = 'h1 h2', bind }) {
   return `{
 \tadmin off
 \tauto_https ${tls ? 'disable_redirects' : 'off'}
@@ -71,6 +71,7 @@ function caddyfile({ listen, upstreams, tls, protocols = 'h1 h2' }) {
 \t}
 }
 ${tls ? `https://localhost:${listen}` : `http://:${listen}`} {
+\t${bind ? `bind ${bind}` : ''}
 \t${tls ? 'tls internal' : ''}
 \treverse_proxy ${upstreams.join(' ')} {
 \t\tlb_policy round_robin
@@ -107,8 +108,16 @@ function bridgePublish(listen) {
  * Starts Caddy listening on `listen` in front of `nodePorts`. Returns { stop(), kind }.
  * tls: HTTPS with Caddy's internal CA and HTTP/2 (the bench); otherwise plain HTTP/1.1 on loopback
  * (the E2E: browsers reject the internal CA unless told otherwise).
+ * `hostNetwork` (the Docker image on Linux; a `caddy` binary is on this machine's network already): the container
+ * shares this machine's network (`--network host`) and reaches the nodes on 127.0.0.1, instead of joining Docker's
+ * bridge. A bridged container gets a network interface on this machine. When that interface's address becomes
+ * usable (a second or two after the start) and when it is removed, Chromium takes it as a change of network and
+ * fails every request that is waiting for a connection with net::ERR_NETWORK_CHANGED, in every browser on the
+ * machine. For a caller that starts fronts while pages are loading: the E2E suite in cluster mode, four workers,
+ * one front per host (tests/e2e/luxel-host.mjs). Not the default: tests/cluster and the bench keep the bridge
+ * they were measured with.
  */
-export function startCaddy({ listen, nodePorts, tls = false, protocols = 'h1 h2', bridge = false }) {
+export function startCaddy({ listen, nodePorts, tls = false, protocols = 'h1 h2', bridge = false, hostNetwork = false }) {
   const binary = process.env.CADDY_BIN ?? which('caddy');
   const dir = mkdtempSync(join(tmpdir(), 'luxel-caddy-'));
   const file = join(dir, 'Caddyfile');
@@ -117,11 +126,15 @@ export function startCaddy({ listen, nodePorts, tls = false, protocols = 'h1 h2'
     const child = spawn(binary, ['run', '--config', file, '--adapter', 'caddyfile'], { stdio: ['ignore', 'ignore', 'ignore'], env: { ...process.env, XDG_DATA_HOME: dir, XDG_CONFIG_HOME: dir } });
     return { kind: `binary ${binary}`, stop: () => child.kill('SIGTERM') };
   }
-  writeFileSync(file, caddyfile({ listen, upstreams: nodePorts.map((p) => `host.docker.internal:${p}`), tls, protocols }));
+  // `hostNetwork` on Linux: the container uses this machine's network, as a `caddy` binary would, and listens on
+  // loopback only (on every address with `bridge`, for a front in another container).
+  const shared = hostNetwork && process.platform === 'linux';
+  writeFileSync(file, caddyfile({ listen, upstreams: nodePorts.map((p) => `${shared ? '127.0.0.1' : 'host.docker.internal'}:${p}`), tls, protocols, ...(shared && !bridge ? { bind: '127.0.0.1' } : {}) }));
   const name = `luxel-caddy-${listen}-${process.pid}`;
-  execFileSync('docker', ['run', '-d', '--rm', '--name', name, '--add-host', 'host.docker.internal:host-gateway', '-p', `127.0.0.1:${listen}:${listen}`, ...(bridge ? bridgePublish(listen) : []), '-v', `${file}:/etc/caddy/Caddyfile:ro`, 'caddy:2-alpine'], { stdio: 'ignore' });
+  const network = shared ? ['--network', 'host'] : ['--add-host', 'host.docker.internal:host-gateway', '-p', `127.0.0.1:${listen}:${listen}`, ...(bridge ? bridgePublish(listen) : [])];
+  execFileSync('docker', ['run', '-d', '--rm', '--name', name, ...network, '-v', `${file}:/etc/caddy/Caddyfile:ro`, 'caddy:2-alpine'], { stdio: 'ignore' });
   return {
-    kind: 'docker caddy:2-alpine',
+    kind: shared ? 'docker caddy:2-alpine (host network)' : 'docker caddy:2-alpine',
     stop: () => {
       try {
         execFileSync('docker', ['rm', '-f', name], { stdio: 'ignore' });
@@ -140,34 +153,49 @@ const DEFAULT_CPU_SETS = availableParallelism() >= 48 ? ['0-15', '16-31', '32-47
  * A cluster: `nodes` luxel-host processes (ports listen+offset…) behind Caddy on `listen`.
  * Returns { origin, nodes: [{ port, child, requests }], restart(i, env), kill(i), stop() }.
  * `requests` counts the requests each node served (its access log), to show the spread.
+ * `nodePorts`: the port of each node, for a caller with a port plan of its own (the E2E suite: tests/e2e/ports.mjs).
+ * Otherwise node i listens on `nodePortBase + i × 1000`, by default `listen + 10000 + i × 1000`: tests/cluster and the
+ * bench, whose fixed `listen` (11861 to 12908) keeps every node below the ephemeral range (32768 and up).
+ * `onNodeLine(port, line)`: every line a node prints on its standard output (its access log), for a caller that keeps it.
+ * `hostNetwork`: see startCaddy.
  */
-export async function startCluster({ listen, env, nodes = 3, tls = false, nodePortBase = listen + 10_000, cpuSets = DEFAULT_CPU_SETS, config, deployment, bridge = false }) {
+export async function startCluster({ listen, env, nodes = 3, tls = false, nodePortBase = listen + 10_000, nodePorts, cpuSets = DEFAULT_CPU_SETS, config, deployment, bridge = false, hostNetwork = false, onNodeLine }) {
   // Sprint 9: the rate limit is shared too (ADR-040), and the nodes are declared (production checks).
   // A graceful stop keeps serving 1 s with /healthz at 503: Caddy's health check (every 250 ms) takes
   // the node out first (Sprint 9, H-RESTART).
   const clusterEnv = { LUXEL_SESSION_STORE: 'postgres', LUXEL_RATE_STORE: 'postgres', LUXEL_NODES: String(nodes), LUXEL_SHUTDOWN_DELAY_MS: '1000', LUXEL_ACCESS_LOG: '1', ...env };
   const list = [];
   const launch = (i, extra = {}) => {
-    const node = list[i] ?? { port: nodePortBase + i * 1000, requests: 0 };
+    const node = list[i] ?? { port: nodePorts?.[i] ?? nodePortBase + i * 1000, requests: 0 };
     node.child = startNode({ port: node.port, config, deployment, env: { ...clusterEnv, ...extra }, cpus: cpuSets[i % cpuSets.length], onLine: (line) => {
         if (line.includes('"msg":"luxel.access"')) node.requests += 1;
+        onNodeLine?.(node.port, line);
       },
     });
     list[i] = node;
     return node;
   };
-  for (let i = 0; i < nodes; i += 1) launch(i);
-  // The first node migrates the shared schema; the others wait for it.
-  for (const node of list) await waitHealthy(`http://127.0.0.1:${node.port}`);
-  const caddy = startCaddy({ listen, nodePorts: list.map((n) => n.port), tls, bridge });
-  const origin = tls ? `https://localhost:${listen}` : `http://127.0.0.1:${listen}`;
-  await waitHealthy(origin);
   const stopNode = (node, signal = 'SIGKILL') =>
     new Promise((resolve) => {
       if (!node.child || node.child.exitCode !== null || node.child.signalCode !== null) return resolve();
       node.child.once('exit', resolve);
       node.child.kill(signal);
     });
+  for (let i = 0; i < nodes; i += 1) launch(i);
+  const origin = tls ? `https://localhost:${listen}` : `http://127.0.0.1:${listen}`;
+  let caddy;
+  try {
+    // The first node migrates the shared schema; the others wait for it.
+    for (const node of list) await waitHealthy(`http://127.0.0.1:${node.port}`);
+    caddy = startCaddy({ listen, nodePorts: list.map((n) => n.port), tls, bridge, hostNetwork });
+    await waitHealthy(origin);
+  } catch (error) {
+    // A cluster that does not start leaves nothing running. Without this, the nodes that did start (two of
+    // three when one port was taken) outlived the run, and the next run of the same spec found their ports held.
+    caddy?.stop();
+    await Promise.all(list.map((n) => stopNode(n)));
+    throw error;
+  }
   return {
     origin,
     caddy: caddy.kind,

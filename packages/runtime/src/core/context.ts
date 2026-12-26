@@ -98,8 +98,9 @@ export class Context {
   #busy: boolean | Read = false;
   #pending: { eventId: string; fingerprint: string; stateVersion?: number } | null = null;
   /**
-   * Intents of a person who acted before the view was mounted, or (Sprint 7) changed a row while an
-   * event was in flight. Sent one by one, in order, each with the values of the moment it is sent.
+   * Intents of a person who acted before the view was mounted, (Sprint 7) changed a row while an
+   * event was in flight, or (0.5.0, ADR-071 amendment) sent a read from another zone than the read
+   * in flight. Sent one by one, in order, each with the values of the moment it is sent.
    */
   #queue: Parameters<Context['submit']>[] = [];
 
@@ -323,11 +324,11 @@ export class Context {
    * the poll module's and not a person's (ADR-071).
    */
   async submit(actionZoneId: string, key?: string, act?: string, poll?: string): Promise<void> {
-    // While busy only row changes wait. Their values are read when they are sent.
+    // While busy only row changes wait here (a read of another zone waits further down, once its
+    // event is known). Their values are read when they are sent. Before the view is mounted every
+    // press waits; `mount` coalesces them once the manifest says which presses are the same intent.
     if (this.phase === 'loading' || (this.#busy && act === 'c')) {
-      const args: Parameters<Context['submit']> = [actionZoneId, key, act];
-      const intent = this.#intentKey(args);
-      if (this.phase !== 'loading' || !this.#queue.some((other) => this.#intentKey(other) === intent)) this.#queue.push(args);
+      this.#queue.push([actionZoneId, key, act]);
       return;
     }
     const manifest = this.manifest;
@@ -355,6 +356,14 @@ export class Context {
     // ADR-071. Dropped, as before: any press while a write is in flight, a poll's press while
     // anything is, and a read that asks what the read in flight already asks.
     if (inFlight === true || (inFlight && (poll || inFlight.asks === fingerprint))) return;
+    // ADR-071 amendment (0.5.0): a read of another zone is another line of intent. It does not abort
+    // the read in flight and it is not dropped: it waits in the queue (one waiting read per zone, the
+    // latest press; a row's change event of that zone keeps its place) and is sent when what is in
+    // flight has settled, with the values and the version of that moment.
+    if (inFlight && eventDecl.read && inFlight.from !== actionZoneId) {
+      this.#queue = [...this.#queue.filter((other) => other[0] !== actionZoneId || other[2] === 'c'), [actionZoneId, key, act]];
+      return;
+    }
     // What is left in flight is a read, and this event supersedes it: its request is aborted and
     // its status zone shows the server's state again. Its answer, if it still comes, is not applied.
     const superseded = inFlight ? inFlight.status : [];

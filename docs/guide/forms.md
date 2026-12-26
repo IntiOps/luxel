@@ -128,9 +128,12 @@ and a second click is dropped, like a double click.
 While a **read** is in flight (an event whose policy declares `effect: 'read'`) nothing is disabled.
 Only the zone that sent it is busy: an action shows `aria-busy` and its `busyLabel`; a collection whose
 item sent it (a page, a tab) carries `aria-busy="true"` on its list, and its items stay enabled (see
-[Collections](collections.md#server-side-pagination)). Another read pressed meanwhile is
-sent at once and replaces the pending one, whose request is aborted and whose answer is not shown. A
-click that asks the same thing again (the same event, fields and item) is dropped. A write pressed
+[Collections](collections.md#server-side-pagination)). Another read pressed meanwhile by
+the **same zone** (another page of the same collection, the same action with other field values) is sent at
+once and replaces the pending one, whose request is aborted and whose answer is not shown. A read pressed
+by **another zone** (since `0.5.0`) waits and is sent when the pending read has ended: both answers are
+applied, in the order pressed, and the control that waits shows no busy mark until then. Two actions are two
+zones, so write a choice between views (tabs) as a collection if a change of mind should replace the read. A click that asks the same thing again (the same event, fields and item) is dropped. A write pressed
 while a read is pending is sent at once, with what the person saw, and the read is aborted. Before
 the runtime file has run (or without JavaScript), a submit is a plain browser POST to the page, which
 answers `405 Method Not Allowed` and loses what was typed. This is a known limitation of 0.2.0.

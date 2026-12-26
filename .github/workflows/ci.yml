@@ -65,6 +65,17 @@ jobs:
       - name: build the framework
         run: npx tsc -b && npm run bundle -w @luxel-framework/runtime
       - run: npm run test:unit
+      # Never fails the job: a file the runner does not have is skipped.
+      - name: runner pressure (was this runner stalled?)
+        if: always()
+        run: |
+          uptime || true
+          nproc || true
+          for f in /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure \
+                   /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/memory.events /proc/pressure/cpu /proc/pressure/io; do
+            if [ -r "$f" ]; then echo "== $f"; cat "$f" || true; fi
+          done
+          exit 0
 
   conformance:
     name: conformance
@@ -86,6 +97,47 @@ jobs:
           npm --prefix examples ci --no-audit --no-fund
           npm run build
       - run: npm run test:conformance
+      # Never fails the job: a file the runner does not have is skipped.
+      - name: runner pressure (was this runner stalled?)
+        if: always()
+        run: |
+          uptime || true
+          nproc || true
+          for f in /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure \
+                   /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/memory.events /proc/pressure/cpu /proc/pressure/io; do
+            if [ -r "$f" ]; then echo "== $f"; cat "$f" || true; fi
+          done
+          exit 0
+
+  # Public types (tests/types-compat/README.md): the built declarations against the previous release's tarballs from npm,
+  # and the frozen consumer programs of each released version against this tree. It needs the registry: a tarball
+  # that cannot be fetched fails the job. The tarballs are not cached between runs (ten small downloads per version).
+  types-compat:
+    name: types-compat (public types against the previous release)
+    runs-on: ${{ (github.event.repository.private && vars.CI_RUNNER) || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+      - name: build the framework
+        run: npx tsc -b && npm run bundle -w @luxel-framework/runtime
+      - run: npm run test:types-compat
+      # Never fails the job: a file the runner does not have is skipped.
+      - name: runner pressure (was this runner stalled?)
+        if: always()
+        run: |
+          uptime || true
+          nproc || true
+          for f in /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure \
+                   /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/memory.events /proc/pressure/cpu /proc/pressure/io; do
+            if [ -r "$f" ]; then echo "== $f"; cat "$f" || true; fi
+          done
+          exit 0
 
   # The security suite, one file after another (never two at once: files share fixed ports and scratch
   # directories), split over four runners. `--test-shard=k/4` deals the sorted file list round-robin, so every file
@@ -126,6 +178,17 @@ jobs:
         run: |
           files=$(find tests/security -name '*.test.mjs' ! -name 'provenance*.test.mjs' | LC_ALL=C sort)
           sudo -E env -u XDG_RUNTIME_DIR "PATH=$PATH" HOME=/root "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" node --test --test-concurrency=1 "--test-shard=$SHARD/4" $files
+      # Never fails the job: a file the runner does not have is skipped.
+      - name: runner pressure (was this runner stalled?)
+        if: always()
+        run: |
+          uptime || true
+          nproc || true
+          for f in /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure \
+                   /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/memory.events /proc/pressure/cpu /proc/pressure/io; do
+            if [ -r "$f" ]; then echo "== $f"; cat "$f" || true; fi
+          done
+          exit 0
 
   security-rest:
     name: security (provenance files)
@@ -155,6 +218,17 @@ jobs:
         run: |
           files=$(find tests/security -name 'provenance*.test.mjs' | LC_ALL=C sort)
           sudo -E env "PATH=$PATH" node --test --test-concurrency=1 $files
+      # Never fails the job: a file the runner does not have is skipped.
+      - name: runner pressure (was this runner stalled?)
+        if: always()
+        run: |
+          uptime || true
+          nproc || true
+          for f in /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure \
+                   /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/memory.events /proc/pressure/cpu /proc/pressure/io; do
+            if [ -r "$f" ]; then echo "== $f"; cat "$f" || true; fi
+          done
+          exit 0
 
   # Sessions and consistency (about 7 minutes, most of it the consistency suite): a runner of their own, so that
   # they do not wait behind the provenance files. Root, as in the job they were part of.
@@ -182,6 +256,17 @@ jobs:
         timeout-minutes: 10
       - run: sudo -E env "PATH=$PATH" npm run test:consistency
         timeout-minutes: 15
+      # Never fails the job: a file the runner does not have is skipped.
+      - name: runner pressure (was this runner stalled?)
+        if: always()
+        run: |
+          uptime || true
+          nproc || true
+          for f in /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure \
+                   /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/memory.events /proc/pressure/cpu /proc/pressure/io; do
+            if [ -r "$f" ]; then echo "== $f"; cat "$f" || true; fi
+          done
+          exit 0
 
   # The check named "security" (a required check of the public repository): green only when every shard, the
   # provenance files, sessions and consistency are green. `if: always()`: a job skipped because a need failed would count as passed.
@@ -241,6 +326,17 @@ jobs:
             tests/**/test-results/
           retention-days: 7
           if-no-files-found: ignore
+      # Never fails the job: a file the runner does not have is skipped.
+      - name: runner pressure (was this runner stalled?)
+        if: always()
+        run: |
+          uptime || true
+          nproc || true
+          for f in /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure \
+                   /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/memory.events /proc/pressure/cpu /proc/pressure/io; do
+            if [ -r "$f" ]; then echo "== $f"; cat "$f" || true; fi
+          done
+          exit 0
 
   # The jobs below ran only by hand before a release. They are not required checks
   # of the public repository; the six above are.
@@ -268,8 +364,12 @@ jobs:
         run: bash scripts/ci-postgres.sh
       - run: npm run test:tamper
         timeout-minutes: 15
-      # The site crawler of tests/a11y/site.spec.mjs serves the documentation site built here.
-      - run: npm run site:build
+      # The site crawler of tests/a11y/site.spec.mjs serves the documentation site built here: the committed one.
+      - name: the documentation site, as committed (never regenerated here)
+        run: |
+          node packages/cli/dist/src/cli.js build --root site
+          node packages/cli/dist/src/cli.js check --root site
+          node scripts/gate.mjs --site-committed
       - run: npm run test:a11y
         timeout-minutes: 15
       - name: Playwright reports
@@ -283,6 +383,17 @@ jobs:
             tests/**/test-results/
           retention-days: 7
           if-no-files-found: ignore
+      # Never fails the job: a file the runner does not have is skipped.
+      - name: runner pressure (was this runner stalled?)
+        if: always()
+        run: |
+          uptime || true
+          nproc || true
+          for f in /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure \
+                   /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/memory.events /proc/pressure/cpu /proc/pressure/io; do
+            if [ -r "$f" ]; then echo "== $f"; cat "$f" || true; fi
+          done
+          exit 0
 
   cluster:
     name: cluster (3 nodes behind Caddy)
@@ -316,6 +427,17 @@ jobs:
       # shift of 0.015 on /dom/secure-transfer during mount, where the same commit gives 0 on the two other
       # machines it was run on. Until that is understood it stays in the release gate (scripts/gate.mjs,
       # suite e2e-cluster) and is not a per-push check.
+      # Never fails the job: a file the runner does not have is skipped.
+      - name: runner pressure (was this runner stalled?)
+        if: always()
+        run: |
+          uptime || true
+          nproc || true
+          for f in /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure \
+                   /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/memory.events /proc/pressure/cpu /proc/pressure/io; do
+            if [ -r "$f" ]; then echo "== $f"; cat "$f" || true; fi
+          done
+          exit 0
 
   # The specs written for every engine (tests/e2e/playwright.engines.config.mjs), one engine per runner. WebKit
   # stores no Secure cookie over http://127.0.0.1, so its specs sign in through a TLS front (tests/e2e/tls-front.mjs).
@@ -364,6 +486,17 @@ jobs:
             tests/**/test-results/
           retention-days: 7
           if-no-files-found: ignore
+      # Never fails the job: a file the runner does not have is skipped.
+      - name: runner pressure (was this runner stalled?)
+        if: always()
+        run: |
+          uptime || true
+          nproc || true
+          for f in /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure \
+                   /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/memory.events /proc/pressure/cpu /proc/pressure/io; do
+            if [ -r "$f" ]; then echo "== $f"; cat "$f" || true; fi
+          done
+          exit 0
 
   create-luxel:
     name: create-luxel (H-CREATE from packed tarballs)
@@ -391,3 +524,14 @@ jobs:
       - name: the check's record
         if: always()
         run: cat "$RUNNER_TEMP/create-luxel.json" || true
+      # Never fails the job: a file the runner does not have is skipped.
+      - name: runner pressure (was this runner stalled?)
+        if: always()
+        run: |
+          uptime || true
+          nproc || true
+          for f in /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure /sys/fs/cgroup/io.pressure \
+                   /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/memory.events /proc/pressure/cpu /proc/pressure/io; do
+            if [ -r "$f" ]; then echo "== $f"; cat "$f" || true; fi
+          done
+          exit 0

@@ -9,8 +9,8 @@
 //   failed          a pending value that fails: an alert at the end of the view, the settled values stay, the
 //                   pending zone is empty and not busy (ADR-073 amendment A2)
 //   write           a write pressed after the follow-up's first line: applied at once, the follow-up asked again
-//   read (limit)    a person's read supersedes the follow-up: the pending zones stay empty, no message (the limit
-//                   amendment A2 states, asserted as it is)
+//   read            a person's read waits for the follow-up: the pending zones are filled, then the read is applied
+//                   (until 0.4.1 it superseded the follow-up and the zones stayed empty; ADR-071 amendment, 0.5.0)
 //   no JavaScript   one refresh to the same page with the mark `?whole`: complete, no pending zone, no second
 //                   refresh; with JavaScript the refresh is ignored
 //   whole           `?whole` and LUXEL_PARTS=0 answer the document whole: no button, no module, no refresh
@@ -82,7 +82,12 @@ export default s.define({
 });
 `;
 const LEDGER = screenFile(`() => wait(${DELAY}).then(() => 'total of the load')`);
+// Amendment 4: a value slower than the 8 s after which a page whose read was never sent shows its link (and
+// inside the limit of one part, 10 s).
+const SLOW_MS = 9000;
+const SLOW = screenFile(`() => wait(${SLOW_MS}).then(() => 'slow total')`);
 const FAULTY = screenFile(`() => wait(300).then(() => { throw new Error('source down'); })`);
+const REDUCED_MOTION_RESET = '@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }';
 const PLAIN = `import { anyone, screen, text } from '@luxel-framework/server/screen';
 import { Text, View } from '@luxel-framework/ui';
 const s = screen({ state: { line: text() } });
@@ -121,13 +126,18 @@ test.describe.configure({ mode: 'serial' });
 /** A copy of the fixture app with the three screens, built. `budget`: its `policies.jsBudgetKiB` (KiB). */
 function build(budget) {
   const copy = screenApp({ build: false });
-  for (const [name, text] of [['ledger', LEDGER], ['second', LEDGER.replace('title="Ledger"', 'title="Second"')], ['faulty', FAULTY], ['plain', PLAIN]]) writeFileSync(join(copy.dir, 'src', 'screens', `${name}.screen.tsx`), text);
+  for (const [name, text] of [['ledger', LEDGER], ['second', LEDGER.replace('title="Ledger"', 'title="Second"')], ['faulty', FAULTY], ['slow', SLOW], ['plain', PLAIN]]) writeFileSync(join(copy.dir, 'src', 'screens', `${name}.screen.tsx`), text);
   // A composite page: two views, each with pending values of its own load (decision 10).
   {
     const file = join(copy.dir, 'luxel.config.ts');
     const config = readFileSync(file, 'utf8');
     if (!config.includes('  variants: {')) throw new Error('the fixture app has no variants');
     writeFileSync(file, config.replace('  variants: {', "  pages: { both: { title: 'Both', contexts: ['ledger', 'second'], loginView: 'login' } },\n  variants: {"));
+  }
+  // The reset many apps carry for people who ask for less motion. It must not end the delay of the link.
+  {
+    const file = join(copy.dir, 'src', 'styles.css');
+    writeFileSync(file, `${readFileSync(file, 'utf8')}\n${REDUCED_MOTION_RESET}\n`);
   }
   if (budget !== undefined) {
     const file = join(copy.dir, 'luxel.config.ts');
@@ -164,11 +174,47 @@ test.afterAll(() => {
 const isEvent = (url) => new URL(url).pathname === '/_luxel/event';
 const BUTTON = 'button[data-zone="luxel-load"]';
 const STATUS = '[data-zone="luxel-load-status"]';
+/** Amendment 4: the generated link to the whole page (the framework's fixed text for an English page). */
+const LINK = `${STATUS} + div[aria-live="polite"] > a`;
+const LINK_TEXT = 'Reload the page';
+/** The delay of the generated style, and what is allowed on top of it for the engine to paint. */
+const LINK_DELAY = 8000;
+/** Milliseconds since the page's navigation started, on the page's clock. */
+const pageClock = (page) => page.evaluate(() => performance.now());
+/** The link as assistive technology is given it: by role and name. */
+const linkByRole = (page) => page.getByRole('link', { name: LINK_TEXT });
+
+/**
+ * Runs in the page before any of its scripts: the page's own record of when each zone first showed each text and
+ * when it was first busy, on the page's clock (`performance.now()`: milliseconds since the navigation started, so
+ * neither the browser's start-up nor the test process is in it). A zone seen busy keeps what it then was: its
+ * `aria-live` and its text.
+ */
+function recordTimeline() {
+  const timeline = { text: {}, busy: {} };
+  window.__timeline = timeline;
+  const note = () => {
+    for (const zone of document.querySelectorAll('[data-zone]:not([data-key])')) {
+      const id = zone.getAttribute('data-zone');
+      const text = zone.textContent ?? '';
+      if (text !== '' && timeline.text[`${id}=${text}`] === undefined) timeline.text[`${id}=${text}`] = performance.now();
+      if (zone.getAttribute('aria-busy') === 'true' && timeline.busy[id] === undefined) timeline.busy[id] = { at: performance.now(), live: zone.getAttribute('aria-live'), text };
+    }
+  };
+  new MutationObserver(note).observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
+}
+/** The page's record, with how long its document took to start arriving once it was asked for. */
+const timelineOf = (page) =>
+  page.evaluate(() => {
+    const [navigation] = performance.getEntriesByType('navigation');
+    return { ...window.__timeline, documentWait: navigation.responseStart - navigation.requestStart };
+  });
 
 /** A page of the app, with its document and event requests recorded. `hold`: stop the event requests until released. */
-async function open(browser, path, { origin = front, options = {}, mounted = true, context: given } = {}) {
+async function open(browser, path, { origin = front, options = {}, mounted = true, context: given, timeline = false } = {}) {
   const context = given ?? (await browser.newContext({ ...origin.contextOptions, ...options }));
   const page = await context.newPage();
+  if (timeline) await page.addInitScript(recordTimeline);
   const events = [];
   const answers = [];
   const documents = [];
@@ -186,8 +232,7 @@ async function open(browser, path, { origin = front, options = {}, mounted = tru
 }
 
 test('document and follow-up: the page arrives with its settled values, the pending ones in one automatic read in parts', async ({ browser }) => {
-  const opened = Date.now();
-  const p = await open(browser, '/dom/ledger', { mounted: false });
+  const p = await open(browser, '/dom/ledger', { mounted: false, timeline: true });
   // The document itself: whole, private, the settled values in it, the pending zones empty and unmarked.
   const html = await p.response.text();
   expect(p.response.headers()['cache-control']).toBe('no-store');
@@ -196,17 +241,27 @@ test('document and follow-up: the page arrives with its settled values, the pend
   expect(html).not.toContain('total of the load');
   expect(html).not.toContain('first row');
   expect(html).not.toContain('aria-busy="true"');
-  expect(html).toContain('<button type="button" hidden data-zone="luxel-load"></button><div data-zone="luxel-load-status"></div></div>');
+  expect(html).toContain(`<button type="button" hidden data-zone="luxel-load"></button><div data-zone="luxel-load-status"></div><div aria-live="polite"><a href="/dom/ledger?whole">${LINK_TEXT}</a></div></div>`);
   expect(html).toMatch(/<noscript><meta http-equiv="refresh" content="0;url=\/dom\/ledger\?whole"><\/noscript>/);
   expect(html).toMatch(/<script type="module" src="\/_luxel\/r\/luxel-late\.[0-9a-f]{12}\.js"/);
-  // The settled value is on screen well before the first pending value exists.
   await expect(p.zone('line')).toHaveText('settled');
-  expect(Date.now() - opened).toBeLessThan(DELAY * 2 + 2000);
-  // Line 1 of the follow-up: the pending zones are busy; a text is a polite live region.
-  await expect(p.zone('total')).toHaveAttribute('aria-busy', 'true');
-  await expect(p.zone('total')).toHaveAttribute('aria-live', 'polite');
-  await expect(p.zone('total')).toHaveText('');
   await expect(p.zone('total')).toHaveText('total of the load');
+  // What the page itself saw, on its own clock (no browser start-up, no test process in it).
+  const seen = await timelineOf(p.page);
+  const settledAt = seen.text['line=settled'];
+  const totalAt = seen.text['total=total of the load'];
+  expect(settledAt, 'the page showed the settled value').toEqual(expect.any(Number));
+  expect(totalAt, 'the page showed the pending value').toEqual(expect.any(Number));
+  // The settled value is on screen well before the first pending value exists: the first pending value takes the
+  // server DELAY from the follow-up, which the page sends after it showed the document. A document held back for
+  // its pending values, or pending values computed before the document left, would close this gap.
+  expect(totalAt - settledAt, `settled at ${settledAt} ms, the first pending value at ${totalAt} ms`).toBeGreaterThanOrEqual(DELAY * 0.9);
+  // The document did not wait for a pending value: it started to arrive in less time than that value took.
+  expect(seen.documentWait, `the document started arriving after ${seen.documentWait} ms`).toBeLessThan(totalAt - settledAt);
+  // Line 1 of the follow-up: the pending zone was busy before its value came, as a polite live region, empty.
+  expect(seen.busy.total, 'the pending zone was seen busy').toMatchObject({ live: 'polite', text: '' });
+  expect(seen.busy.total.at).toBeGreaterThanOrEqual(settledAt);
+  expect(seen.busy.total.at).toBeLessThan(totalAt);
   await expect(p.list.getByRole('listitem')).toHaveCount(0);
   await expect(p.list.getByText('first row')).toBeVisible();
   // Afterwards nothing is busy, the status element is empty, and the button is not in the accessibility tree.
@@ -214,6 +269,11 @@ test('document and follow-up: the page arrives with its settled values, the pend
   await expect(p.page.locator(STATUS)).toBeEmpty();
   await expect(p.page.locator(BUTTON)).toBeHidden();
   await expect(p.page.getByRole('button')).toHaveCount(2);
+  // Amendment 4: the link to the whole page is in the document, not rendered and not in the accessibility tree.
+  await expect(p.page.locator(LINK)).toHaveCount(1);
+  await expect(p.page.locator(LINK)).toBeHidden();
+  await expect(p.page.locator(BUTTON)).toHaveAttribute('name', '');
+  await expect(p.page.getByRole('link')).toHaveCount(0);
   // One request, sent by the page; one response in parts; the page did not navigate again.
   expect(p.events).toHaveLength(1);
   expect(p.answers[0].status()).toBe(200);
@@ -222,6 +282,138 @@ test('document and follow-up: the page arrives with its settled values, the pend
   expect(p.answers[0].headers()['cache-control']).toBe('no-store');
   expect(p.documents).toHaveLength(1);
   expect(new URL(p.page.url()).search).toBe('');
+  await p.context.close();
+});
+
+test('amendment 4, a slow load that succeeds: the link is in the document and is never seen, before the value, when it arrives or after', async ({ browser }) => {
+  const p = await open(browser, '/dom/slow');
+  await expect(p.page.locator(LINK)).toHaveAttribute('href', '/dom/slow?whole');
+  await expect(p.page.locator(LINK)).toHaveText(LINK_TEXT);
+  // In flight: the read was sent, so the link is not rendered, whatever the time.
+  await expect(p.zone('total')).toHaveAttribute('aria-busy', 'true');
+  await expect(p.page.locator(BUTTON)).toHaveAttribute('aria-busy', 'true');
+  const seen = [];
+  const look = async () => seen.push({ at: Math.round(await pageClock(p.page)), visible: await p.page.locator(LINK).isVisible(), role: await linkByRole(p.page).count() });
+  await look();
+  // Past the delay and still in flight: a page whose read was never sent would show the link now.
+  await p.page.waitForFunction((ms) => performance.now() > ms, LINK_DELAY + 400);
+  await expect(p.zone('total')).toHaveAttribute('aria-busy', 'true');
+  await look();
+  await expect(p.zone('total')).toHaveText('slow total', { timeout: 15_000 });
+  await look();
+  await p.page.waitForTimeout(1000);
+  await look();
+  expect(seen.filter((s) => s.visible || s.role), JSON.stringify(seen)).toEqual([]);
+  expect(seen.at(1).at).toBeGreaterThan(LINK_DELAY);
+  await expect(p.page.locator(STATUS)).toBeEmpty();
+  expect(p.events).toHaveLength(1);
+  await p.context.close();
+});
+
+test('amendment 4, window (c): the module `late` fails to load; nothing is asked, and after the delay the page shows a link that loads it whole', async ({ browser }) => {
+  const context = await browser.newContext({ ...front.contextOptions });
+  // The one file fails: the network, as a person with JavaScript on would have it.
+  await context.route(/\/luxel-late\.[0-9a-f]+\.js$/, (route) => route.abort('failed'));
+  const p = await open(browser, '/dom/ledger', { context });
+  await expect(p.zone('line')).toHaveText('settled');
+  // Not at once: a page that is only slow to start must not flash it.
+  await p.page.waitForFunction((ms) => performance.now() > ms, 3000);
+  await expect(p.page.locator(LINK)).toBeHidden();
+  await expect(linkByRole(p.page)).toHaveCount(0);
+  expect(await pageClock(p.page)).toBeLessThan(LINK_DELAY);
+  // After the delay: seen, an ordinary link, named, reachable by keyboard.
+  await expect(p.page.locator(LINK)).toBeVisible({ timeout: LINK_DELAY });
+  expect(await pageClock(p.page)).toBeGreaterThanOrEqual(LINK_DELAY);
+  await expect(linkByRole(p.page)).toHaveCount(1);
+  await expect(p.zone('total')).toHaveText('');
+  await expect(p.page.locator('[aria-busy="true"]')).toHaveCount(0);
+  await expect(p.page.locator(STATUS)).toBeEmpty();
+  expect(p.events).toHaveLength(0);
+  // The person uses the page: an event of the view paints the generated button like any action (not busy). The
+  // link stays, because the module never ran (the button has no `name`).
+  await p.button('Quick').click();
+  await expect(p.zone('line')).toHaveText('quick');
+  await expect(p.page.locator(BUTTON)).toHaveAttribute('aria-busy', 'false');
+  expect(await p.page.locator(BUTTON).getAttribute('name')).toBeNull();
+  await expect(p.page.locator(LINK)).toBeVisible();
+  await linkByRole(p.page).focus();
+  await expect(linkByRole(p.page)).toBeFocused();
+  // It loads the page whole: every value, nothing generated, no second link.
+  await linkByRole(p.page).click();
+  await p.page.waitForURL(/\/dom\/ledger\?whole$/);
+  await expect(p.zone('total')).toHaveText('total of the load');
+  await expect(p.list.getByText('first row')).toBeVisible();
+  await expect(p.page.locator(LINK)).toHaveCount(0);
+  await expect(p.page.locator(BUTTON)).toHaveCount(0);
+  await p.context.close();
+});
+
+test('amendment 4, prefers-reduced-motion: an app that shortens every animation for it does not shorten the delay of the link', async ({ browser }) => {
+  // The page that loads well: the link is never seen, although the app's reset would end its animation at once.
+  const watched = await browser.newContext({ ...front.contextOptions, reducedMotion: 'reduce' });
+  // The page's own record, every frame from before its scripts: was the link ever given a box that is seen?
+  await watched.addInitScript((selector) => {
+    window.__linkSeen = 0;
+    const look = () => {
+      const link = document.querySelector(selector);
+      if (link && getComputedStyle(link).visibility === 'visible' && link.getBoundingClientRect().height > 0) window.__linkSeen += 1;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  }, LINK);
+  const good = await open(browser, '/dom/ledger', { context: watched });
+  expect(await good.page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+  // The reset is in the page and applies to an ordinary element; the link keeps its 8 s.
+  const durations = await good.page.evaluate((selector) => {
+    const probe = document.body.appendChild(document.createElement('p'));
+    probe.style.animation = 'x 5s';
+    const got = { probe: getComputedStyle(probe).animationDuration, link: getComputedStyle(document.querySelector(selector)).animationDuration };
+    probe.remove();
+    return got;
+  }, LINK);
+  expect(durations.probe).toMatch(/^(0\.01ms|1e-0?5s|0\.00001s)$/);
+  await expect(good.zone('total')).toHaveText('total of the load');
+  await good.page.waitForTimeout(500);
+  expect(await good.page.evaluate(() => window.__linkSeen)).toBe(0);
+  await expect(good.page.locator(LINK)).toBeHidden();
+  await good.context.close();
+
+  // The module fails to load: still not at once, and seen after the delay.
+  const context = await browser.newContext({ ...front.contextOptions, reducedMotion: 'reduce' });
+  await context.route(/\/luxel-late\.[0-9a-f]+\.js$/, (route) => route.abort('failed'));
+  const p = await open(browser, '/dom/ledger', { context });
+  expect(await p.page.evaluate((selector) => getComputedStyle(document.querySelector(selector)).animationDuration, LINK)).toBe('8s');
+  await p.page.waitForFunction((ms) => performance.now() > ms, 3000);
+  await expect(p.page.locator(LINK)).toBeHidden();
+  expect(await pageClock(p.page)).toBeLessThan(LINK_DELAY);
+  await expect(p.page.locator(LINK)).toBeVisible({ timeout: LINK_DELAY });
+  expect(await pageClock(p.page)).toBeGreaterThanOrEqual(LINK_DELAY);
+  await expect(linkByRole(p.page)).toHaveCount(1);
+  await p.context.close();
+});
+
+test('amendment 4, window (d): the read that follows the document fails; the alert says so and the link is under it at once, in a polite live region', async ({ browser }) => {
+  const context = await browser.newContext({ ...front.contextOptions });
+  // The follow-up's request fails on the network (the first event request of the page).
+  await context.route('**/_luxel/event', (route) => route.abort('failed'));
+  const p = await open(browser, '/dom/ledger', { context });
+  const alert = p.page.locator(`${STATUS} [role="alert"]`);
+  await expect(alert).toBeVisible();
+  await expect(alert).not.toBeEmpty();
+  // At once: far inside the delay of a page whose read was never sent.
+  await expect(p.page.locator(LINK)).toBeVisible();
+  expect(await pageClock(p.page)).toBeLessThan(LINK_DELAY - 2000);
+  await expect(linkByRole(p.page)).toHaveCount(1);
+  await expect(p.page.locator(`${STATUS} + div`)).toHaveAttribute('aria-live', 'polite');
+  // The alert comes first, the link after it.
+  expect(await p.page.evaluate(([status, link]) => Boolean(document.querySelector(status).compareDocumentPosition(document.querySelector(link)) & Node.DOCUMENT_POSITION_FOLLOWING), [`${STATUS} [role="alert"]`, LINK])).toBe(true);
+  await expect(p.zone('total')).toHaveText('');
+  await expect(p.page.locator('[aria-busy="true"]')).toHaveCount(0);
+  // The retry is the link: the whole page (a document request, which the route above does not touch).
+  await linkByRole(p.page).click();
+  await p.page.waitForURL(/\/dom\/ledger\?whole$/);
+  await expect(p.zone('total')).toHaveText('total of the load');
+  await expect(p.page.locator(LINK)).toHaveCount(0);
   await p.context.close();
 });
 
@@ -275,6 +467,10 @@ test('a pending value that fails: an alert in the view, the settled values stay,
   await expect(p.zone('total')).not.toHaveAttribute('aria-busy', 'true');
   await expect(p.page.locator('[aria-busy="true"]')).toHaveCount(0);
   expect(p.events).toHaveLength(1);
+  // Amendment 4: a value that fails is a failed read; the link is under the alert, at once.
+  await expect(p.page.locator(LINK)).toBeVisible();
+  await expect(p.page.locator(LINK)).toHaveAttribute('href', '/dom/faulty?whole');
+  expect(await pageClock(p.page)).toBeLessThan(LINK_DELAY - 2000);
   await p.context.close();
 });
 
@@ -291,20 +487,18 @@ test('a write pressed after the first line of the follow-up is applied at once; 
   await p.context.close();
 });
 
-test('known limit (amendment A2, 3): a person\'s read supersedes the follow-up; the pending zones stay empty, with no message', async ({ browser }) => {
+test('a person\'s read during the follow-up waits for it: the pending zones are filled, then the read is applied (closed in 0.5.0, ADR-071 amendment)', async ({ browser }) => {
   const p = await open(browser, '/dom/ledger');
   await expect(p.zone('total')).toHaveAttribute('aria-busy', 'true');
   await p.button('Quick').click();
+  await expect(p.zone('total')).toHaveText('total of the load');
+  await expect(p.list.getByText('first row')).toBeVisible();
   await expect(p.zone('line')).toHaveText('quick');
-  await p.page.waitForTimeout(DELAY * 2 + 500);
-  await expect(p.zone('total')).toHaveText('');
-  await expect(p.list.getByRole('listitem')).toHaveCount(0);
   await expect(p.page.locator('[aria-busy="true"]')).toHaveCount(0);
   await expect(p.page.locator(STATUS)).toBeEmpty();
   expect(p.events).toHaveLength(2);
-  // A reload asks again.
-  await p.page.reload();
-  await expect(p.zone('total')).toHaveText('total of the load');
+  // The link of amendment 4 is never shown for it.
+  await expect(p.page.locator(LINK)).toBeHidden();
   await p.context.close();
 });
 

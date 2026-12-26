@@ -7,11 +7,15 @@
 //      header and cookie checks after signing in through the static form's protocol over loopback HTTP.
 //      tests/conformance/starter-deploy.test.mjs covers the production npm start launcher.
 //   6. ASEF = 0 (luxel check --json: the asef policy passes) and no app file in what is served
-// The script never writes into the app: every file there comes from create-luxel, npm or the build.
+//   7. npm run typecheck                  (the starter's own script: its sources against the packed declarations)
+//   8. The consumer app: a second app from create-luxel, with tests/fixtures/consumer-app copied over it and the
+//      tenth tarball (@luxel-framework/postgres) installed: npm run typecheck, npm run build (0 errors).
+//      It names the public types as an application does (tests/types-compat/README.md).
+// The script never writes into the first app: every file there comes from create-luxel, npm or the build.
 //   node bench/create-luxel-check.mjs --packs <dir> --work <dir> [--out file.json]
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -31,6 +35,9 @@ function snapshot(app) {
   walk(app);
   return out;
 }
+
+/** The consumer app's sources: copied over a second app made by create-luxel (step 8). */
+const FIXTURE = resolve(import.meta.dirname, '..', '..', 'tests', 'fixtures', 'consumer-app');
 
 const csp = (h) => h.get('content-security-policy') ?? '';
 const CHECKS = {
@@ -143,14 +150,28 @@ async function main() {
     const json = JSON.parse(spawnSync('npx', ['luxel', 'check', '--json'], { cwd: app, encoding: 'utf8' }).stdout);
     result.asef = json.policies.find((p) => p.policy === 'asef') ?? null;
     result.headers = await served(app, Number(values.port));
+    step('npm run typecheck', 'npm', ['run', 'typecheck'], { cwd: app });
     const after = snapshot(app);
     result.edits = { changedFiles: Object.keys({ ...before, ...after }).filter((f) => before[f] !== after[f]) };
-    result.ok = result.check?.[0] === 'ok' && result.check?.[1] === '0' && result.asef?.verdict === 'pass' && result.headers.count === 10 && result.edits.changedFiles.length === 0;
+    // The consumer app: what the starter does not use of the public types, from the same tarballs (all ten).
+    const consumer = join(work, 'consumer-app');
+    const packOf = (name) => join(packs, readdirSync(packs).find((f) => f.startsWith(`${name}-`) && f.endsWith('.tgz')));
+    step('create-luxel (consumer app)', 'npx', ['--yes', `--package=${join(packs, tarball)}`, 'create-luxel', 'consumer-app', '--packages', packs], { cwd: work });
+    cpSync(FIXTURE, consumer, { recursive: true });
+    step('npm install (consumer app)', 'npm', ['install', '--no-audit', '--no-fund'], { cwd: consumer });
+    step('npm install the postgres tarball (consumer app)', 'npm', ['install', '--no-audit', '--no-fund', packOf('luxel-framework-postgres')], { cwd: consumer });
+    const installed = readdirSync(join(consumer, 'node_modules', '@luxel-framework')).sort();
+    step('npm run typecheck (consumer app)', 'npm', ['run', 'typecheck'], { cwd: consumer });
+    const consumerBuild = step('npm run build (consumer app)', 'npm', ['run', 'build'], { cwd: consumer });
+    result.consumer = { fixture: readdirSync(FIXTURE, { recursive: true }).filter((f) => /\.tsx?$/.test(f)).sort(), installed, check: /luxel check: (\w+) — (\d+) error\(s\), (\d+) warning\(s\)/.exec(consumerBuild.stdout)?.slice(1) ?? null };
+    const consumerOk = result.consumer.check?.[0] === 'ok' && result.consumer.check?.[1] === '0' && installed.length === 9 && result.consumer.fixture.length >= 2;
+    result.ok = consumerOk && result.check?.[0] === 'ok' && result.check?.[1] === '0' && result.asef?.verdict === 'pass' && result.headers.count === 10 && result.edits.changedFiles.length === 0;
   } catch (error) {
     result.ok = false;
     result.error = error instanceof Error ? error.message : String(error);
   }
-  console.log(JSON.stringify({ ok: result.ok, check: result.check, asef: result.asef?.verdict, headers: result.headers.count, edits: result.edits }));
+  if (result.error) console.error(`${result.error}\n${result.steps.at(-1)?.output ?? ''}`);
+  console.log(JSON.stringify({ ok: result.ok, check: result.check, asef: result.asef?.verdict, headers: result.headers.count, edits: result.edits, consumer: result.consumer?.check ?? null }));
   if (values.out) {
     mkdirSync(dirname(resolve(values.out)), { recursive: true });
     writeFileSync(resolve(values.out), `${JSON.stringify(result, null, 2)}\n`);

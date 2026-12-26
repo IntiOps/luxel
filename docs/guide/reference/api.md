@@ -152,10 +152,14 @@ defineLoad, defineEvent and the handler context.
 | `isResponseRefused` | function | — |
 | `keyedDelta` | function | The operations that turn the list `before` (keys, in order, as the page showed them at `seen`) into `now` (Sprint 9, ADR-043). Applied in order by the browser's collection module, they give exactly `now`: removals first, then each item of `now` in order is placed after its predecessor (inserted if new, moved if it was elsewhere, replaced if its version is above `seen`). / |
 | `KeyedOp` | type | — |
+| `LatePart` | interface | ADR-072: one late part of a read's answer: the zones it will fill, and their `set` ops once its value settles. */ |
+| `LateValue` | interface | ADR-072: a value a read handler gave while it was still pending (a native promise), by state path. */ |
 | `Leaf` | type | — |
 | `LoadContext` | interface | — |
 | `LoadDefinition` | interface | — |
-| `LoadValues` | type | — |
+| `Loaded` | type | What a load gives (to `ctx.snapshot`, or as its plain result): the values of `LoadValues`, where a value may instead be given as a pending function (ADR-073). Every `LoadValues` is a `Loaded`. The screen API has the same name for the same thing (`Loaded<S, M>` of `@luxel-framework/server/screen`, a screen's `types.loaded`). / |
+| `LoadOptions` | interface | ADR-073: how a caller wants the pending values of a load (see `ServerViewAdapter.load`). */ |
+| `LoadValues` | type | The values of a load, settled: each path with its value, none a function. A value read back from an object of this type is the value itself (0.5.0: as in 0.3.1; `0.4.0` and `0.4.1` also admitted a pending function here, which is what `Loaded` names). / |
 | `LOCK_SCOPES` | const | — |
 | `Locked` | type | What a lock reads: the current version, or (for "not-newer") the current version and `max`, the highest version ever issued (e.g. the shared sequence's last value): a version above it was never seen by anyone and is a conflict. / |
 | `LockFn` | type | The current version of what an event changes, read under lock in the event's transaction. */ |
@@ -169,6 +173,7 @@ defineLoad, defineEvent and the handler context.
 | `opaqueSessionId` | function | The stable identifier handlers see in every identity mode. An empty id still means no session. */ |
 | `OptionsLeaf` | interface | Sprint 7: the options of a select. */ |
 | `ownEventValue` | function | — |
+| `Pending` | type | 0.4.0 (ADR-073): a pending value, as a function with no parameters that returns the value or a promise of it. In a load the page is sent without calling it: the zones bound to the path are painted empty and get the value in one automatic read that follows the page (text, money and collection values only; never in a static view). The function runs outside the load's transaction: it uses its own connection, and `ctx.signal` to stop. / |
 | `PendingKeys` | type | What an answer does to a collection it did not give whole: the keys it leaves inserted and removed. */ |
 | `PolicyContract` | interface | An event's authorization policy, as the compiler copies it from the contract (Sprint 7). */ |
 | `QuantityLeaf` | interface | Sprint 7: a number shown as text, formatted by the host. */ |
@@ -321,6 +326,8 @@ luxel-host, sessions, rate limits (what bindings use).
 | `keyPart` | const | — |
 | `KeySource` | interface | Where a verifier gets its keys. The JWKS cache below is one; a test may give another. */ |
 | `kindOf` | const | A store or limiter kind as logged: a bundled one by name, anything else "custom". */ |
+| `LOAD_AGAIN_MARKUP` | const | ADR-073 decision 8 and amendment A2: what a document with pending zones carries after a view's markup, inside its context element. The hidden button is the generated action zone (the module `late` presses it once: the read that brings the pending values); the empty element is its status zone (a failure of that read is painted there as an alert). Constants: nothing of a request or of the data is in them. They have no slot index, so the runtime binds them by zone and reads nothing back from them. / |
+| `LoadOptions` | interface | ADR-073: what the gateway tells a load about its pending values (the limits are ADR-072 decision 8's). */ |
 | `loadViews` | function | The views a host serves: the bindings' adapters plus, for handlers written with defineEvent/defineLoad (ADR-018), the adapters @luxel-framework/server builds with the framework's idempotency, transaction, version control and authorization. Shared with the security tests. / |
 | `LOG_EVENTS` | const | Every event a framework line may name. */ |
 | `LOG_REASONS` | const | Every `reason` a line may give: fixed words of the framework. */ |
@@ -357,6 +364,7 @@ luxel-host, sessions, rate limits (what bindings use).
 | `parseSigningKey` | function | LUXEL_SIGNING_KEY: "kid:<base64url 32-byte ed25519 seed>" (kept out of the repository). */ |
 | `parseTrustedProxies` | function | Sprint 12.6 (E1): the hops `LUXEL_TRUST_PROXY` lists, addresses or CIDRs separated by commas. Unset, empty or `0` trusts nothing. Mapped addresses and subnets count as IPv4. Zone identifiers are refused. There is no "trust all": `1`, a CIDR wider than /8 (IPv4) or /16 (IPv6), an IPv6 subnet covering the mapped range, and a list whose entries of one family together cover more addresses than four of the widest entries would (a /6 for IPv4, a /14 for IPv6; overlaps counted once), so that no list adds up to everything, are errors, as is anything that is not an address or a CIDR. Throws, without the value in the message. / |
 | `parseViewKeys` | function | Parses LUXEL_VIEW_KEYS: "kid:base64secret[,kid:base64secret...]"; the first one signs. */ |
+| `PendingPage` | interface | — |
 | `productionProblems` | function | Everything that keeps a host from starting in production, without any value in the text. */ |
 | `ProductionRefusal` | interface | A problem of the environment: its coded refusal and its `productionProblems` text. */ |
 | `productionRefusals` | function | The same problems as coded refusals (B1): what a refused start prints. */ |
@@ -378,6 +386,7 @@ luxel-host, sessions, rate limits (what bindings use).
 | `readIdentityToken` | function | The token in the configured header: absent (no header), or present. A present header that does not hold one well-formed token (another scheme, two values joined, empty, the field sent twice) gives `token: null`, which is refused like an invalid token: a gateway that sends the header always sends one token in it. Node keeps only the first of two Authorization fields, so the raw fields are counted. / |
 | `readSessionCookie` | function | The session id the Cookie header names, or null (only a well-formed id is returned). */ |
 | `readStartConfig` | function | B1, the configuration as luxel-host reads it (a start and --check): an unreadable file or invalid JSON is LUXEL-S010, anything else readHostConfig refuses LUXEL-S011 (or its own code: routes, the support matrix). / |
+| `refreshAddress` | function | ADR-073 amendment 2 (F7): the address of the no-JavaScript refresh is safe because a page's address is a fixed path of the route table, with nothing of the request in it (routes have no parameters: check/src/routes.ts). The day an address can carry a parameter, a refresh must not repeat it unexamined: anything but a fixed path plus the mark is refused here, so that change cannot pass unnoticed. / |
 | `registerRoutes` | function | The keys of an app's route table (configuration): a route is logged only when it IS a known key, never a path. */ |
 | `renderBootPage` | function | Fills a page shell's placeholders: {{luxel:styles}} (head), {{luxel:context}} (content), {{luxel:runtime}} (end of body). `filled` (slot projection): each mounted view's filled template and resume block, written inside its context element; then the page carries what the first paint needs (content, per-view CSS) before anything else. / |
 | `RenderedPage` | interface | — |
@@ -448,6 +457,7 @@ luxel-host, sessions, rate limits (what bindings use).
 | `ViewTokenClaims` | interface | — |
 | `watchedSessionStore` | function | The store under every watchSessionStore layer of `store` (itself when it is not a watched store), or null when a layer does not stand for the store beneath it as that store is NOW: a method the layer took when it was made is not the one the store holds (replaced while the layer was made and put back since, or replaced since), or the layer's `kind`, `shared` or set of properties differ. So what is judged at the bottom (the factory's own methods) is what every layer above it calls. / |
 | `watchSessionStore` | function | Ninth owner set (stage S1-A, docs/guide/support-matrix.md): the one way to wrap a bundled session store that luxel-host still admits under gateway-jwt (instrumentation, fault injection in tests). The wrapper has the store's methods, each calling the store's own method with the arguments it was given and returning its answer unchanged; the watcher only sees, delays or fails calls. luxel-host judges the store it wraps: a watched delegated or third-party store is refused like the store itself. The functions the wrapper calls are the ones the store held when it was wrapped, and luxel-host compares them with the store as it is when judged (watchedSessionStore): a store altered while it was wrapped is refused, whatever it looks like afterwards. / |
+| `WHOLE_MARK` | const | ADR-073 decision 16: the query mark of a whole answer. A wire name, not a setting. */ |
 | `wireView` | const | What the decoder needs from a manifest. */ |
 | `withLogSecrets` | function | S1k (ADR-065 §16), kept for callers that set the request's credentials themselves (tests, an embedding server). */ |
 | `withRequest` | function | Runs `fn` as one request (a nested call keeps the outer scope); `req` registers what it carries. */ |

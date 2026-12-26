@@ -20,6 +20,7 @@
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "test:conformance": "node --test tests/conformance/",
+    "test:types-compat": "node --test tests/types-compat/",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.mjs && playwright test -c tests/e2e/playwright.serial.config.mjs",
     "test:tamper": "playwright test -c tests/tamper/playwright.config.mjs",
     "test:a11y": "playwright test -c tests/a11y/playwright.config.mjs",

@@ -669,3 +669,208 @@ it would be 9 747 B, over the budget, so it would be answered whole. No budget c
    The release notes and `GAPS.md` state each, together with: a collection that an event inserts into should not
    be given pending (F2), and the specification number is VSA 0.10.0 while every message keeps `vsa: "0.9.0"`
    (A6, F7).
+
+## Amendment 4 (0.5.0): a pending zone does not stay empty without a word
+
+Amendment 3 accepted four windows in which pending zones stay empty and the page says nothing. This amendment
+is the design for them, written before the code. Two branches share the work: the read queue (which read
+supersedes which, and whether a superseded follow-up is asked again) is changed on the other branch; this
+amendment is what the page **shows**, and it changes no rule of ADR-071.
+
+### What the code allows (read before designing)
+
+- **The byte pool is 17 B.** The starter's heaviest page with `late` is 9 557 B of 9 574 B. Core and `late` both
+  count in it, so every byte of JavaScript added by 0.5.0, on either branch, comes out of the same 17 B.
+- **What the page can see without JavaScript of its own.** The DOM renderer already writes three facts
+  (`packages/runtime/src/renderers/dom.ts`): the generated button gets `aria-busy="true"` exactly while the
+  follow-up is the read in flight (`Context.zone`: only the sender of a read is busy) and `aria-busy="false"`
+  after any event of the view has been painted; the button has no `aria-busy` at all until the core paints it
+  (a resumed page is not painted at mount); the status zone holds `<p role="alert">` after a failed or refused
+  follow-up and is empty otherwise.
+- **What the page cannot see.** A follow-up that completed and one that was superseded leave the same DOM: the
+  button not busy, the status zone empty, each zone not busy. An empty text is a valid value, so "the zone is
+  empty" does not mean "the value did not arrive". Telling the two apart needs a fact that only the server or
+  the module that reads the lines has (see "Not closed here").
+- **`onerror` on the script stays forbidden** (F5): `script-src` holds hashes only.
+- **Generated text.** The framework has one mechanism for the text of generated UI: `messages.network` and
+  `messages.unexpected` (`luxel.config.ts`, `<View messages>`), translated with the view, carried by the view's
+  manifest. The runtime writes them into a status zone; the host already writes `messages.unexpected` into
+  markup of its own (`host.ts`, the error tail of a streamed page). No third message exists.
+
+### Decision
+
+1. **A link to the whole page is in the document from the start.** The page fill of a document with pending
+   zones appends, in each view that has them, after the two generated elements of A2:
+   `<div aria-live="polite"><a href="{the page's address}?whole">{messages.unexpected}</a></div>`.
+   - The address is the refresh's (`refreshAddress`, decision 16): the route table's, a constant mark, nothing of
+     the request. A request with the mark is answered whole (decision 6), so that document has no link.
+   - The text is the view's `messages.unexpected` as its manifest carries it (so it is translated with the
+     view), or the host's default when the app declares none: the same lookup as the streamed page's error tail.
+     (Replaced by amendment 5, 2: a fixed text of the framework in the page's language.)
+   - `div`, `aria-live="polite"`, `a` and `href` are in the markup allowlist; the start-up sample fill covers the
+     three generated elements.
+   - It is an ordinary link: it works with the runtime absent, broken or not yet mounted.
+2. **CSS decides when the link is seen; the document carries the rules.** A document with pending zones gets one
+   constant `<style>` in its head, written by the host next to the `<noscript>` refresh; its hash is added to
+   `style-src` the way the page's own inline CSS is. The policy's directives do not change, and a document
+   without pending zones carries neither the style nor the hash.
+
+   | State of the view | What marks it | The link |
+   |---|---|---|
+   | The follow-up was never sent | the button has no `aria-busy` (the core never painted it), or no `name` (the module `late` never ran: decision 3) | appears 8 s after the document was parsed |
+   | The follow-up is in flight | `aria-busy="true"` | not rendered |
+   | The follow-up ended and nothing failed | `aria-busy="false"`, status zone empty | not rendered |
+   | The follow-up failed or was refused | the status zone is not empty | appears at once, below the alert |
+
+   - The delay is a CSS animation that keeps the link at `max-height: 0` and `visibility: hidden` for 8 s (no
+     box, not focusable, not in the accessibility tree) and then ends. No script, no timer.
+   - A slow load that succeeds never shows it: from the press on, the button is busy, and that rule does not
+     depend on time. The 8 s only bound the time from the document to the mount (the press is sent at mount).
+     A page that takes longer than 8 s to mount shows the link until it mounts.
+   - Not chosen: a transition with a very long delay used as memory ("the button was busy once"). It needs no
+     byte of JavaScript and closes the same window as decision 3, but it shows the link on a healthy page
+     wherever transitions are skipped (a screenshot tool that fast-forwards them, a user style sheet).
+3. **`late` marks its button when it runs.** One assignment before the press: the button gets an empty
+   `name` attribute. A page where `late` never ran keeps a button without it, so the link stays after the person uses
+   the page (an event paints the button, which would otherwise read as "the core is alive, nothing failed").
+   This is the only JavaScript of the amendment. It is its own commit: without it the design still holds, with
+   one window open (`late` failed to load **and** the person then sent an event of that view).
+4. **A failed follow-up says so and offers the link.** Unchanged: the alert of A2, with the event path's text.
+   New: the status zone is no longer empty, so the link appears at once under it. The link is the retry: it asks
+   for the page whole, which waits for every value. The alert is announced as any event failure is; the link is
+   inside a polite live region that is in the page from the start, so its appearance is an addition to it.
+5. **No new authoring surface.** No component, property, message key or manifest field. `messages.unexpected`
+   is the link's text; an app whose message does not tell the person to reload reads less well, and a text of
+   its own would be a third message key (owner decision, below).
+
+### Per window
+
+| Window (amendment 3) | What the person sees | In the HTML | The runtime | Bytes |
+|---|---|---|---|---|
+| (c) `late` fails to load | after 8 s, the link; it loads the page whole | the link, the style | nothing (`late` did not run, so the button has no `name`) | document only |
+| (d) the read fails or is refused | the alert, and under it the link, at once | the same | the existing error path writes the alert | 0 B |
+| a press that was dropped, the core failing to load, JavaScript off with refreshes blocked | after 8 s, the link | the same | nothing | 0 B |
+| (a) a write before the first line, (b) a person's read | **nothing new from this branch** unless the follow-up, asked again, fails (then (d)) | — | the reads branch asks the follow-up again | 0 B here |
+
+### Not closed here, with the figures
+
+A follow-up that ends superseded, is not asked again and did not fail is still silent. Showing the link for it
+needs a positive fact, "this view's load is complete", and there are two places it can come from:
+
+- **`late` says it** (it reads the last line): on the last line of an answer whose view has its generated
+  button busy, remove that button; the link is then shown whenever a button that is not busy remains. Precise
+  per view (the answer's `delta.viewId`), no core change. Measured on the built module: **+37 B** with the
+  test-runner guard removed, **+50 B** with it (`late` 405 or 418 B). The starter's page would be 9 594 or
+  9 607 B against 9 574 B: it does not fit. It would need `jsBudgetKiB` 9.37 (9 594 B exactly) or 9.39.
+- **The server says it** (0 B in the browser): the last line of the follow-up sets a state on the generated
+  action zone, which the renderer paints as an attribute. A manifest's `addresses` may already name a zone
+  without a slot (`validate.ts`), but the state read, which is whole, must then carry the same mark for a page
+  that has the declarations and not for one that does not, and the gateway's rule that a part holds one `set`
+  for the zone it named gets an exception. A wire change (VSA 0.10.1), with its own review.
+
+Neither is built. If the reads branch asks a superseded follow-up again in every case, each follow-up ends
+complete or failed, and nothing is left for this.
+
+### Constants
+
+| Name | Value | Where |
+|---|---|---|
+| the delay before the link of a view whose follow-up was never sent | 8 s | the generated style (`PENDING_STYLE`, `packages/gateway/src/projector.ts`) |
+
+### What was built (2026-12-25)
+
+Decisions 1 to 5, as written. Files: `packages/gateway/src/projector.ts` (`loadAgainMarkup`, `PENDING_STYLE`),
+`packages/gateway/src/host.ts` (the link's address and text, the style and its hash),
+`packages/runtime/src/modules/late.ts` (the mark). No file of the core, of the read queue or of the DOM
+renderer changed.
+
+| | 0.4.1 | This branch | Limit |
+|---|---|---|---|
+| core | 8 433 B (`273520893cdd`) | the same file | 8 530 B |
+| `late` | 368 B, 650 B raw (`731935a81d45`) | **372 B**, 654 B raw (`8fdbde6ae0c2`): the mark +7 B, the selector without `button` -3 B | 2 048 B |
+| collection | 756 B | the same file | |
+| starter, heaviest page (core + collection) with `late` | 9 557 B | **9 561 B** | 9 574 B (`jsBudgetKiB` 9.35): 13 B to spare |
+| lab, heaviest page (core + collection + numeric) | 9 379 B | 9 379 B (its pages have no pending value; no `LUXEL-W006`) | 9 472 B |
+| a document with pending values (fixture of `tests/security/load-parts-host.test.mjs`) | 2 262 B raw, 885 B Brotli | 2 661 B raw, 1 027 B Brotli (the style element 299 B raw, the link 100 B raw) | none |
+
+**A page without pending values, by hash against the released 0.4.1 build** (the screen fixture plus a screen
+with one bound text and no event, built and served by each tree): the document is 1 207 B in both and its
+SHA-256 is the same once the per-request tokens of the resume block are taken out (`5536ba67836f233e…`); the
+same `Content-Security-Policy`; the same manifest (`plain.15192097fa29.json`), template, slot map and page CSS
+(same file names, which carry their hashes); the same core file. A page that has a read of its own maps `late`
+in its import map, so that one line names the new file (same length), as after any change to `late`.
+
+Tests: `tests/e2e/load-parts.spec.mjs` in Chromium, Firefox and WebKit: a load slower than the delay that
+succeeds (the link is never seen, sampled before the delay, after it while still in flight, at completion and
+after), window (c) with the module's address blocked (not seen at 3 s, seen after 8 s, kept after an event of
+the view, focusable, loads the page whole), window (d) with the read failing on the network (alert and link at
+once, the link after the alert, polite live region, the link loads the page whole), a value that fails (the
+link at once), and the window that stays open (a person's read: no link). `tests/security/load-parts-host.test.mjs`:
+the link's address is a route address and the mark whatever the request carries, its text is the view's
+message, escaped; the style is one constant, allowed by its hash; the other directives are those of the whole
+page; the whole page carries neither.
+
+NOT TESTED: a screen reader's speech (the accessibility tree is asserted: the link is absent from it while
+hidden and present by role and name when shown). NOT MEASURED: the cost of the style on first paint.
+
+## Amendment 5 (0.5.0): owner decisions on amendment 4 (2026-12-25)
+
+The owner read the report of amendment 4 and decided the five points below. Where this amendment and amendment 4
+differ, this one holds: decision 1's text bullet, decision 2's sentence on the policy and decision 5's sentence
+on `messages.unexpected` are replaced.
+
+1. **The write before the follow-up's first line stays open in 0.5.0**, documented (`GAPS.md`). The option that
+   costs no byte in the browser (the server says "this view's load is complete") is designed for 0.5.1 in
+   [ADR-076](ADR-076-load-complete-mark.md). No code here.
+2. **The link's text is the framework's, not the app's.** Amendment 4 wrote the view's `messages.unexpected`.
+   That text is the app's to write, so nothing made it say what the link does, and in the failure window it
+   repeated the alert above it word for word. The link now reads:
+
+   | Page language (`<html lang>`) | Text | Where |
+   |---|---|---|
+   | Spanish (`es`, `es-PE`, …) | `Volver a cargar la página` | `loadAgainText`, `packages/gateway/src/projector.ts` |
+   | any other | `Reload the page` | the same |
+
+   It is chosen as the framework's other own texts are (Spanish for a Spanish page, English otherwise:
+   `docs/guide/i18n.md`, "The framework's own messages"). No key for the author, no catalog entry, no manifest
+   field. An app cannot change it; a page in a third language reads English (`GAPS.md`).
+3. **The policy is described exactly, not as "unchanged".** A document that holds pending values is sent with
+   one more source expression in `style-src`: the SHA-256 of the constant style of decision 2. With this
+   version's style the directive of the fixture page goes from `style-src 'self' '<page CSS hash>'` to
+   `style-src 'self' '<page CSS hash>' 'sha256-YK0XaWSg8CbdDXBRfPu5U9y9ZJy6KNBU/YTY8Qigp54='`. The value is the
+   same for every app, page, session and request of one framework version, and holds nothing of them. No
+   directive is added or removed, `script-src` is the same, and neither `'unsafe-inline'` nor
+   `'unsafe-hashes'` appears. A document without pending values (no pending value in the load, `?whole`,
+   `LUXEL_PARTS=0`, no room for the module) carries neither the style nor the hash: its policy is 0.4.1's.
+
+   **Why the rule is not in the compiled stylesheet.** The compiler writes one stylesheet per page
+   (`<page>.page.css`, `build.ts` `pageCss`), kept to the rules the page's views can show, and the host sends
+   that same file with every document of the page: inline with its hash in `style-src`, or linked. Whether a
+   document holds pending values is not known at build time. It is decided per request, by what the load
+   returned (a function), by `?whole`, by `LUXEL_PARTS` and by the page's budget; `LUXEL-W006` is the build's
+   best reading of it and says itself what it cannot see. So the compiler could only put the rule (a) in every
+   page, which changes the bytes and, for inline CSS, the `style-src` hash of pages that never hold a pending
+   value (the 0.4.1 comparison by hash would no longer hold), or (b) in the pages W006 names, where a page it
+   misses would show the link from the first paint on every load, and a page it names would carry the rule in
+   its whole answers too. Neither removes a hash for the common case: an inline page stylesheet is already
+   allowed by hash, so the rule would change that hash instead of adding one.
+
+   Not built, for the owner: the style as a constant file of the host, linked only from documents with pending
+   values (`style-src 'self'` already allows it, so the policy would be byte for byte 0.4.1's). It costs one
+   more request that blocks the first paint of exactly the pages that load in parts to paint sooner, and a
+   failed request shows the link at once.
+4. **The 8 s are a fixed constant**, documented here, in the guide and in `PENDING_STYLE`. No setting.
+5. **The starter's budget is not raised.** This branch and the reads branch are measured together on a local
+   integration branch before anything is decided. Pending numbers and charts do not enter 0.5.0 unless as a
+   module only the page that declares them loads: proposed apart, in
+   [ADR-074](ADR-074-pending-numbers-and-charts.md).
+
+### Found while writing the reduced-motion test
+
+An app's stylesheet often carries the reset `@media (prefers-reduced-motion: reduce) { * { animation-duration:
+0.01ms !important } }`. With amendment 4's style it ended the link's delay at once: for a person who asks for
+less motion the link was painted on every load of a healthy page until the read was sent (8 frames in the
+test). Both animation declarations of the generated style are now `!important`; the rule's selector is more
+specific than `*`, so the delay holds. Nothing moves in it: the animation holds one state and ends. An app that
+writes an `!important` animation rule in a cascade layer, or with a more specific selector on that link, can
+still end the delay (`GAPS.md`).

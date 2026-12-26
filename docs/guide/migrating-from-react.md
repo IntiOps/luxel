@@ -25,7 +25,7 @@ For the mistakes React developers typically make in Luxel, each with its diagnos
 | `items.map(...)` over a constant array | `.map()` in the view | Fine: it runs at build time |
 | `key` | `itemKey` on `Collection` | `LUXEL-E008` without it |
 | `{cond && <X />}` on data | The server decides: an empty text, an empty collection, a `status` field with `stateClasses`, `disabled: true` on an item, or another view | `cond && <X />` works only for conditions known at build time |
-| Loading spinners, `disabled={saving}` | `busyLabel`, `busyClassName` on `Action` | The runtime drops a second click while a write is in flight; a newer read replaces a pending read |
+| Loading spinners, `disabled={saving}` | `busyLabel`, `busyClassName` on `Action` | The runtime drops a second click while a write is in flight; a newer read of the same zone replaces a pending read, and a read of another zone waits for it |
 | Error banners from `catch` | `<Status>` + `ctx.reject` | The server's message, in the action's status zone |
 | Client-side validation | `ctx.reject('VALIDATION', ctx.message(…))` in the handler | `required`, `maxLength`, integer bounds and dates are also re-checked by the framework |
 | `Intl.NumberFormat` / `toLocaleString` in the component | `money()`, `date()`, `quantity()` leaves | The host formats; money is integer cents |

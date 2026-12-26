@@ -286,6 +286,42 @@ whose item is a `Stack as="tr"`:
 An empty table shows no rows. Say so in a bound text the server fills, for example a summary that
 reads "No contacts yet." when the list is empty.
 
+### What the table says to assistive technology
+
+- **A header cell says what it heads** (since 0.5.0). `as="th"` is the only way a view writes one, and the
+  compiler writes its `scope` from where the cell is: `scope="col"` inside `as="thead"`, `scope="row"` in a row
+  of an `as="tbody"` or of a collection's item (write the row's first cell as `<Text as="th">{c.name}</Text>`
+  to make it the row's header). There is no prop for it. A row is only accepted inside one of the two, so every
+  header cell has a scope.
+- The table body named with `label` is a row group with that name (above).
+- Pages projected in the browser by the `dynamic` module (a surface, a page the server did not fill) build
+  their elements from the manifest and do not write `scope`; the browser's own rule for header cells applies
+  there.
+
+### Tabs are a group of buttons, not `role="tab"`
+
+A row of tabs (or a pager, or a filter bar) is a collection of actions: the compiler writes a list of
+`<button>` elements, and with `label` the list is a named group. A screen reader therefore says the group's
+name and then each control as a button ("Sections, group", "Orders, button"), and each button is a stop of
+the Tab key. Which one is current is not announced by itself: say it in what the server sends, for example
+make the current item unavailable (`disabled: true`, above), or put it in the item's text.
+
+Luxel does not write `role="tab"` on these buttons, on purpose. The role is a promise about behaviour, not a
+label: a tab list is one stop of the Tab key, the arrow keys move between tabs, `Home` and `End` go to the
+first and the last, the selected tab carries `aria-selected="true"`, and each tab names the panel it controls
+(`aria-controls`, a `role="tabpanel"` labelled by its tab). None of that exists today, and a button that says
+it is a tab while the arrow keys do nothing is worse for the person than a button that says it is a button.
+What the full pattern would need, for the owner to decide later:
+
+- keyboard handling in the runtime (arrow keys, `Home`, `End`, one tab stop with a moving `tabindex`): code in
+  the DOM renderer or a module of its own, counted in a page's JavaScript budget;
+- focus kept on the tab while the server's answer replaces the list (the selection is server state: choosing a
+  tab is a read);
+- `aria-selected` written from an item field, and the tab-to-panel relation (ids the compiler would generate),
+  both new entries in the markup allowlist;
+- a decision on activation: moving with the arrows either selects at once (one read per key press) or only
+  moves focus until Enter or Space.
+
 ## Server-side pagination
 
 The pager is a second collection. Each item is a page; its **key is the page id** the server will
@@ -335,7 +371,9 @@ its `server/events.ts`. The `create-luxel` template writes the same handler in a
 - A page change is a read (`effect: 'read'`): nothing is stored, and no idempotency key is claimed.
 - While the read is pending, the list that sent it (here the pager) carries `aria-busy="true"`, and
   `aria-busy="false"` once it ends, however it ends. Nothing is disabled: another page can be pressed, and
-  that press replaces the pending read. The framework adds no indicator of its own; style the mark in
+  that press replaces the pending read. A read sent by another zone (a search button, a control that opens a
+  panel) does not replace it: it waits and is sent when the page has arrived (since `0.5.0`; see
+  [Forms](forms.md)). The framework adds no indicator of its own; style the mark in
   your stylesheet, for example `.pager[aria-busy="true"] { opacity: 0.6; }`. A write marks no list.
 
 ## Search

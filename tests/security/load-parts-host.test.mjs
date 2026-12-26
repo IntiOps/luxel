@@ -10,13 +10,13 @@
 //
 // The gateway's side with stubbed hooks is tests/security/parts-guard.test.mjs (ADR-073 section).
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { HOST, luxel, screenApp } from '../helpers/screen-app.mjs';
+import { CLI, HOST, screenApp } from '../helpers/screen-app.mjs';
 
 const LEDGER = `import { anyone, collection, screen, text } from '@luxel-framework/server/screen';
 import { Collection, Text, View } from '@luxel-framework/ui';
@@ -41,6 +41,9 @@ export default s.define({
   ),
 });
 `;
+// Amendment 4: the same page in Spanish, with a message of its own for an unexpected failure. The link's text is the
+// framework's, in the page's language; the view's message is not in it.
+const WORDED = LEDGER.replace('<View title="Ledger" dataClass="public">', `<View title="Worded" dataClass="public" messages={{ unexpected: 'Fallo "grave" & raro. Recarga.' }}>`);
 const FIXED = `import { screen, text } from '@luxel-framework/server/screen';
 import { Text, View } from '@luxel-framework/ui';
 const s = screen({ state: { line: text() } });
@@ -67,10 +70,39 @@ const hostEnv = () => {
   const { LUXEL_ENV: _unset, ...env } = process.env;
   return { ...env, LUXEL_VIEW_KEYS: `load:${randomBytes(32).toString('base64')}`, LUXEL_GATEWAY_LOG: '0' };
 };
-function build(screens) {
+/**
+ * Runs a command to its end WITHOUT blocking this process (what spawnSync returns: status, stdout, stderr).
+ * fetch keeps its connection to the host between requests, and the host closes an idle connection after five
+ * seconds (Node's keep-alive timeout). A process that waits in spawnSync sees none of it: when a build and a start
+ * took those five seconds (a loaded machine), the next request left on the connection the host had closed and
+ * failed with "fetch failed: other side closed" (ECONNRESET on macOS). With its event loop running, this process
+ * closes the idle connection itself, first.
+ */
+function run(args, { cwd, env, timeout }) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const output = { stdout: '', stderr: '' };
+    for (const name of ['stdout', 'stderr']) {
+      child[name].setEncoding('utf8').on('data', (text) => {
+        output[name] += text;
+      });
+    }
+    const timer = timeout ? setTimeout(() => child.kill('SIGKILL'), timeout) : undefined;
+    child.once('error', reject);
+    child.once('close', (status) => {
+      clearTimeout(timer);
+      resolve({ status, ...output });
+    });
+  });
+}
+async function build(screens, lang = 'en') {
   const app = screenApp({ build: false });
+  const config = join(app.dir, 'luxel.config.ts');
+  writeFileSync(config, readFileSync(config, 'utf8').replace("  lang: 'en',", `  lang: '${lang}',`));
   for (const [name, text] of Object.entries(screens)) writeFileSync(join(app.dir, 'src', 'screens', `${name}.screen.tsx`), text);
-  const built = luxel(['build'], app.dir);
+  // The environment of the helper's `luxel` (tests/helpers/screen-app.mjs): this process's, without LUXEL_ENV.
+  const { LUXEL_ENV: _unset, ...env } = process.env;
+  const built = await run([CLI, 'build'], { cwd: app.dir, env });
   assert.equal(built.status, 0, `${built.stdout}\n${built.stderr}`);
   return app;
 }
@@ -78,18 +110,22 @@ function build(screens) {
 let app;
 let host;
 let origin;
-before(async () => {
-  app = build({ ledger: LEDGER });
+async function serve(built) {
   const port = await freePort();
-  origin = `http://127.0.0.1:${port}`;
-  host = spawn(process.execPath, [HOST, join(app.dir, 'luxel.config.json')], { cwd: app.dir, env: { ...hostEnv(), PORT: String(port) }, stdio: ['ignore', 'ignore', 'inherit'] });
+  const at = `http://127.0.0.1:${port}`;
+  const child = spawn(process.execPath, [HOST, join(built.dir, 'luxel.config.json')], { cwd: built.dir, env: { ...hostEnv(), PORT: String(port) }, stdio: ['ignore', 'ignore', 'inherit'] });
   for (let i = 0; i < 300; i += 1) {
     try {
-      if ((await fetch(`${origin}/healthz`)).ok) return;
+      if ((await fetch(`${at}/healthz`)).ok) return { child, at };
     } catch {}
     await new Promise((r) => setTimeout(r, 100));
   }
+  child.kill('SIGKILL');
   throw new Error('host did not start');
+}
+before(async () => {
+  app = await build({ ledger: LEDGER, worded: WORDED });
+  ({ child: host, at: origin } = await serve(app));
 });
 after(() => {
   host?.kill();
@@ -125,6 +161,13 @@ test('ADR-073 cache: the document with pending zones is no-store and varies by c
   }
 });
 
+/** Amendment 4: the three generated elements of the fixture page; the link's text is the framework's, in the page's language (`en`). */
+const GENERATED =
+  '<button type="button" hidden data-zone="luxel-load"></button><div data-zone="luxel-load-status"></div>' +
+  '<div aria-live="polite"><a href="/dom/ledger?whole">Reload the page</a></div>';
+const sha256 = (text) => `sha256-${createHash('sha256').update(text).digest('base64')}`;
+const stylesOf = (html) => [...html.matchAll(/<style>(.*?)<\/style>/gs)].map((m) => m[1]);
+
 test('ADR-073 request data: nothing of the request reaches the refresh address or the generated elements', async () => {
   const hostile = ['next=//evil.example/', 'x="><script>alert(1)</script>', 'url=javascript:alert(1)', 'whole=1', 'WHOLE', 'wholesome', '%77hole'];
   for (const query of hostile) {
@@ -132,8 +175,45 @@ test('ADR-073 request data: nothing of the request reaches the refresh address o
     assert.equal(response.status, 200, query);
     const refreshes = html.match(/<noscript>.*?<\/noscript>/g) ?? [];
     assert.deepEqual(refreshes, ['<noscript><meta http-equiv="refresh" content="0;url=/dom/ledger?whole"></noscript>'], `${query}: one refresh, a route address and the mark`);
-    assert.ok(html.includes('<button type="button" hidden data-zone="luxel-load"></button><div data-zone="luxel-load-status"></div></div>'), query);
+    assert.ok(html.includes(`${GENERATED}</div>`), query);
     assert.ok(!html.includes('evil.example') && !html.includes('alert(1)'), query);
+  }
+});
+
+test('ADR-073 amendment 4: the link to the whole page is a route address and the mark, its text the framework\'s in the page\'s language; one constant style, allowed by its hash', async () => {
+  const { response, html } = await page('/dom/ledger');
+  const pendingStyle = stylesOf(html).filter((css) => css.includes('luxel-load'));
+  assert.equal(pendingStyle.length, 1, 'one generated style');
+  // Constant: no value of the app, the request or the session is in it.
+  assert.equal(pendingStyle[0], '@keyframes luxel-load{from,to{max-height:0;visibility:hidden}}[data-zone=luxel-load-status]+div>a{display:block;overflow:hidden;animation:luxel-load 8s!important}[data-zone=luxel-load][name][aria-busy]+div:empty+div>a{display:none}[data-zone=luxel-load-status]:not(:empty)+div>a{animation:none!important}');
+  const csp = response.headers.get('content-security-policy') ?? '';
+  assert.ok(csp.includes(`'${sha256(pendingStyle[0])}'`), 'the style is allowed by its hash');
+  assert.ok(!/unsafe-inline|unsafe-hashes/.test(csp), csp);
+  // Every other directive is the one of a page without pending values.
+  const whole = await page('/dom/ledger?whole');
+  const directives = (policy) => policy.split('; ').map((d) => (d.startsWith('style-src') ? 'style-src' : d.startsWith('script-src') ? 'script-src' : d));
+  assert.deepEqual(directives(csp), directives(whole.response.headers.get('content-security-policy') ?? ''));
+  assert.ok(!(whole.response.headers.get('content-security-policy') ?? '').includes(sha256(pendingStyle[0])), 'the whole document does not allow a style it does not carry');
+  assert.equal(stylesOf(whole.html).filter((css) => css.includes('luxel-load')).length, 0);
+  assert.ok(!whole.html.includes('aria-live') && !whole.html.includes('?whole'), 'the whole document has no link to itself');
+
+  // A view with a message of its own for a failure: that message is not the link's text (it is in the manifest).
+  const worded = await page('/dom/worded');
+  assert.ok(worded.html.includes('<div aria-live="polite"><a href="/dom/worded?whole">Reload the page</a></div></div>'), worded.html.slice(-700));
+  assert.ok(!worded.html.includes('Recarga.'));
+  assert.deepEqual(stylesOf(worded.html).filter((css) => css.includes('luxel-load')), pendingStyle);
+
+  // The same app built in Spanish: the framework's Spanish text, the same style.
+  const spanish = await build({ ledger: LEDGER }, 'es-PE');
+  const second = await serve(spanish);
+  try {
+    const html = await (await fetch(`${second.at}/dom/ledger`)).text();
+    assert.ok(html.includes('<html lang="es-PE">'), html.slice(0, 120));
+    assert.ok(html.includes('<div aria-live="polite"><a href="/dom/ledger?whole">Volver a cargar la página</a></div></div>'), html.slice(-700));
+    assert.deepEqual(stylesOf(html).filter((css) => css.includes('luxel-load')), pendingStyle);
+  } finally {
+    second.child.kill('SIGKILL');
+    spanish.remove();
   }
 });
 
@@ -181,14 +261,14 @@ test('ADR-073 follow-up: refused without the session, with another session, with
 });
 
 test('ADR-073 static public view: a load that gives a pending value does not start (a start code, not a request error)', async () => {
-  const fixed = build({ fixed: FIXED });
+  const fixed = await build({ fixed: FIXED });
   try {
     const manifest = JSON.parse(readFileSync(join(fixed.dir, 'manifests', 'fixed.json'), 'utf8'));
     assert.ok(!manifest.events.some((event) => event.event === 'luxel.load'), 'a static view has no reserved read');
     const port = await freePort();
-    const run = spawnSync(process.execPath, [HOST, join(fixed.dir, 'luxel.config.json')], { cwd: fixed.dir, encoding: 'utf8', timeout: 30_000, env: { ...hostEnv(), PORT: String(port) } });
-    assert.equal(run.status, 1, run.stdout + run.stderr);
-    assert.match(run.stdout + run.stderr, /not starting: LUXEL-S043 \(static-page-failed\)/);
+    const start = await run([HOST, join(fixed.dir, 'luxel.config.json')], { cwd: fixed.dir, timeout: 30_000, env: { ...hostEnv(), PORT: String(port) } });
+    assert.equal(start.status, 1, start.stdout + start.stderr);
+    assert.match(start.stdout + start.stderr, /not starting: LUXEL-S043 \(static-page-failed\)/);
   } finally {
     fixed.remove();
   }

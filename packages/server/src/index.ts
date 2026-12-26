@@ -422,7 +422,7 @@ export interface Rejection {
 
 /** A load's answer (Sprint 7): the state and the version it was read with, from one statement. */
 export interface Snapshot<V extends ViewSpec> {
-  readonly [SNAPSHOT]: { version: number; values: LoadValues<V>; fill?: FillValues<V> };
+  readonly [SNAPSHOT]: { version: number; values: CompleteOrPending<V>; fill?: FillValues<V> };
 }
 
 export interface Session {
@@ -558,14 +558,25 @@ export type StaticLoadContext<V extends ViewSpec, Tx = unknown> = Omit<LoadConte
 
 export interface LoadContext<V extends ViewSpec, Tx = unknown> extends ContextBase<V, Tx> {
   /** The state and the version read with it, in the same statement (Sprint 7). */
-  snapshot(version: number, values: LoadValues<V>, fill?: FillValues<V>): Snapshot<V>;
+  snapshot(version: number, values: CompleteOrPending<V>, fill?: FillValues<V>): Snapshot<V>;
   /**
    * 0.4.0 (ADR-073): the signal a read has. It aborts when the answer a pending value of this load was called for
    * is no longer wanted. Pass it to the slow source of a pending value; a load without one never needs it.
    */
   readonly signal: AbortSignal;
 }
-export type LoadValues<V extends ViewSpec> = { readonly [P in StatePath<V>]?: ValueOf<V, V['state'][P]> | Pending<ValueOf<V, V['state'][P]>> };
+/**
+ * The values of a load, settled: each path with its value, none a function. A value read back from an object
+ * of this type is the value itself (0.5.0: as in 0.3.1; `0.4.0` and `0.4.1` also admitted a pending function
+ * here, which is what `CompleteOrPending` names).
+ */
+export type LoadValues<V extends ViewSpec> = { readonly [P in StatePath<V>]?: ValueOf<V, V['state'][P]> };
+/**
+ * What a load gives (to `ctx.snapshot`, or as its plain result): the values of `LoadValues`, where a value may
+ * instead be given as a pending function (ADR-073). Every `LoadValues` is a `CompleteOrPending`. The screen API has the same
+ * name for the same thing (`CompleteOrPending<S, M>` of `@luxel-framework/server/screen`).
+ */
+export type CompleteOrPending<V extends ViewSpec> = { readonly [P in StatePath<V>]?: ValueOf<V, V['state'][P]> | Pending<ValueOf<V, V['state'][P]>> };
 /**
  * 0.4.0 (ADR-073): a pending value, as a function with no parameters that returns the value or a promise of it.
  * In a load the page is sent without calling it: the zones bound to the path are painted empty and get the value
@@ -598,7 +609,7 @@ export interface EventDefinition {
 export interface LoadDefinition {
   readonly kind: 'load';
   readonly view: string;
-  readonly load: (ctx: LoadContext<ViewSpec, unknown>) => Promise<LoadValues<ViewSpec> | Snapshot<ViewSpec>>;
+  readonly load: (ctx: LoadContext<ViewSpec, unknown>) => Promise<CompleteOrPending<ViewSpec> | Snapshot<ViewSpec>>;
 }
 export type WriteTarget = 'subject' | 'select' | 'own';
 export type SubjectResolver<Tx = unknown> = (ctx: { readonly session: Session; readonly tx: Tx }) => string | null | Promise<string | null>;
@@ -650,7 +661,7 @@ export function defineEvent<V extends ViewSpec, E extends keyof V['events'] & st
   });
 }
 
-export function defineLoad<V extends ViewSpec, Tx = unknown>(ref: ViewRef<V>, load: (ctx: V extends { static: true } ? StaticLoadContext<V, Tx> : LoadContext<V, Tx>) => Promise<LoadValues<V> | Snapshot<V>>): LoadDefinition {
+export function defineLoad<V extends ViewSpec, Tx = unknown>(ref: ViewRef<V>, load: (ctx: V extends { static: true } ? StaticLoadContext<V, Tx> : LoadContext<V, Tx>) => Promise<CompleteOrPending<V> | Snapshot<V>>): LoadDefinition {
   return Object.freeze({ kind: 'load', view: ref.view, load: load as unknown as LoadDefinition['load'] });
 }
 
@@ -1712,7 +1723,7 @@ export function createAdapterFactory<Tx>(options: AdapterOptions<Tx>): {
           const ctx: Record<string, unknown> = {
             ...contextBase(session, tx),
             signal: wanted,
-            snapshot: (version: number, values: LoadValues<ViewSpec>, fill?: FillValues<ViewSpec>) => ({ [SNAPSHOT]: { version, values, ...(fill ? { fill } : {}) } }),
+            snapshot: (version: number, values: CompleteOrPending<ViewSpec>, fill?: FillValues<ViewSpec>) => ({ [SNAPSHOT]: { version, values, ...(fill ? { fill } : {}) } }),
           };
           // Sprint 11 (ADR-049): a static view's load has no session at all, not even an anonymous one.
           if (isStatic)

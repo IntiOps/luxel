@@ -4,9 +4,9 @@
 // or load are reported as NOT VERIFIABLE STATICALLY, with a static bound where one exists.
 
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { hasLoadAgain, MAX_ITEMS, type StaticManifest, validateStaticManifest } from '@luxel-framework/protocol';
 import { PROJECTION_SLOTS_KEY, type Slot, validateSlotMap } from '@luxel-framework/protocol/ext/projection-slots';
 import { type Code, type Diagnostic, diagnostic, sortDiagnostics } from './diagnostics.js';
@@ -163,7 +163,9 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
   }
   // Sprint 11 (SEC-READ, ADR-050): the read events' handlers in the built bundle must not write
   // (the same rule as luxel build, LUXEL-E055, on what will run).
-  // 0.4.0 (ADR-073): the views whose load declares a pending value, read from the bundle (LUXEL-W006 below).
+  // 0.4.0 (ADR-073): the views whose load declares a pending value (LUXEL-W006 below). 0.5.0: from the shape of
+  // what the load gives to `ctx.snapshot`, in the bundle's syntax tree; whether a value is pending is only decided
+  // when the load runs, so what the tree does not show is left to the host's log.
   let pendingViews = new Set<string>();
   const bundle = join(dir, '.luxel', 'events.mjs');
   const types = join(dir, '.luxel', 'server.ts');
@@ -174,7 +176,18 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
     const generated = readFileSync(types, 'utf8');
     diagnostics.push(...checkReadHandlers('.luxel/events.mjs', code, eventRefs(generated), isRead));
     diagnostics.push(...checkStaticLoads('.luxel/events.mjs', code, viewRefs(generated), (view) => config.views[view]?.static === true));
-    pendingViews = pendingLoadViews(code, viewRefs(generated));
+    // The bundle imports the app's own JavaScript files by a relative path: their text, when they are files of
+    // this project (never one outside it, never a large one).
+    const appFile = (specifier: string): string | undefined => {
+      const file = resolve(dir, '.luxel', specifier);
+      if (relative(resolve(dir), file).startsWith('..') || isAbsolute(relative(resolve(dir), file))) return undefined;
+      try {
+        return statSync(file).isFile() && statSync(file).size <= 1024 * 1024 ? readFileSync(file, 'utf8') : undefined;
+      } catch {
+        return undefined;
+      }
+    };
+    pendingViews = pendingLoadViews(code, viewRefs(generated), appFile);
     diagnostics.push(...checkSignInLimits('.luxel/events.mjs', code, eventRefs(generated), (view) => config.views[view]));
   }
   const serverPaths = [...new Set(Object.values(contract).flatMap((v) => [...Object.values(v.zones).flatMap((z) => (z.bind?.includes('.') ? [z.bind] : [])), ...Object.keys(v.paths ?? {}).filter((p) => p.includes('.'))]))];
@@ -197,7 +210,8 @@ export function checkProject(options: { dir: string; env?: Readonly<Record<strin
       // ADR-073 (amendment 2): a page whose load leaves values pending loads the parts module at start. With no room
       // for the module the host answers such a page whole, and the feature would be off without a word. A warning,
       // never an error, and only for a page with a view whose load declares a pending value in the bundle (a
-      // function written as a value: `pendingLoadViews`); a page that never uses the feature is not warned about.
+      // function as a value, in place or by name: `pendingLoadViews`); a page that never uses the feature is not
+      // warned about.
       const partsModule = runtime.parts;
       const partsBrotli = partsModule && !load.has(partsModule) ? runtime.modules[partsModule]?.brotli : undefined;
       if (policies.jsBudgetKiB !== undefined && partsModule && partsBrotli !== undefined && holdsPending(variant, runtime) && brotli <= policies.jsBudgetKiB * 1024 && brotli + partsBrotli > policies.jsBudgetKiB * 1024 && mounted.some((id) => { const m = manifests.get(id); return m !== undefined && hasLoadAgain(m.manifest) && pendingViews.has(id); })) {

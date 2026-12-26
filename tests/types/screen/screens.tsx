@@ -5,7 +5,7 @@
 //
 // The five cases the criterion names: T1 a wrong path, T2 a value of the wrong type, T3 an unknown
 // event, T4 a missing field, T5 a handler returning another screen's state.
-import { allow, anyone, collection, input, local, money, plural, ref, screen, status, text } from '@luxel-framework/server/screen';
+import { allow, type CompleteOrPending, type ScreenBuilder, anyone, collection, input, local, money, plural, ref, screen, status, text } from '@luxel-framework/server/screen';
 import { Action, Collection, Field, Text, View } from '@luxel-framework/ui';
 
 const USER = ['user'];
@@ -281,4 +281,19 @@ export const completeParts: { filter: string | object; total: number; rows: read
 export const completeCases = [
   // @ts-expect-error T40 (0.4.1) a pending function where the settled state is asked for
   { filter: '', total: () => 1250, rows: [] } satisfies OrdersComplete,
+];
+
+// 0.5.0: `CompleteOrPending` names what `snapshot` takes: the whole state, where a part may be a pending function.
+// It goes to `snapshot`; it does not go to a write's `update`. Every `types.complete` is one.
+type OrdersInParts = typeof orders extends ScreenBuilder<infer S, infer M> ? CompleteOrPending<S, M> : never;
+const partsOfOrders: OrdersInParts = { filter: '', total: () => 1250, rows: () => Promise.resolve([{ id: 'o1', customer: 'Ana', amount: 1250, state: 'open' as const }]) };
+export const inPartsFromComplete: OrdersInParts = settledOrders;
+export const inPartsControl = orders.load(allow(USER), async (ctx) => ctx.snapshot(1, partsOfOrders));
+export const inPartsCases = [
+  orders.event({ policy: allow(USER) }, async (_input, ctx) =>
+    // @ts-expect-error T41 (0.5.0) the values of a load in parts given to a write
+    ctx.update(partsOfOrders),
+  ),
+  // @ts-expect-error T42 (0.5.0) a load in parts still shows the whole state: a missing part
+  { filter: '', total: () => 1250 } satisfies OrdersInParts,
 ];

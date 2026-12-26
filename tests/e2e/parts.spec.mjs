@@ -9,7 +9,8 @@
 //                   and is not busy
 //   write           a write pressed while a part is pending is sent at once and applied; the read is asked again
 //                   afterwards and its pending zones end filled (prototype defect (a))
-//   newer read      a newer read supersedes a read whose parts are still arriving; no part of the old one is painted
+//   other zone      a read of another zone waits for the parts still arriving, then it is applied (0.5.0)
+//   same read       the same read again is dropped while its parts arrive; every part is painted once
 //   operator        the page records the User Timing measure "luxel-parts"
 //   LUXEL_PARTS=0   the same press answers whole (one JSON body), as 0.2.3
 import { spawn } from 'node:child_process';
@@ -206,18 +207,34 @@ test('a write pressed while a part is pending is applied at once, and the read i
   await b.context.close();
 });
 
-test('a newer read supersedes a read whose parts are still arriving: no part of the old one is painted', async ({ browser }) => {
+test('a read of another zone waits for the parts still arriving: every part is painted, then that read is applied (ADR-071 amendment, 0.5.0)', async ({ browser }) => {
   const b = await board(browser);
   await b.button('Refresh').click();
   await expect(b.zone('total')).toHaveAttribute('aria-busy', 'true');
   await b.button('Quick').click();
+  // Nothing of the read in parts is closed or emptied: its parts arrive.
+  await expect(b.zone('total')).toHaveText(/^total of read \d+$/);
+  await expect(b.list.getByText(/row of read/)).toHaveCount(1);
+  // Then the read that waited is sent and applied: it sets the line and the total.
   await expect(b.zone('line')).toHaveText('quick');
   await expect(b.zone('total')).toHaveText('quick total');
   // A zone that is no longer pending does not stay a live region (review finding 7).
   expect(await b.zone('total').getAttribute('aria-live')).toBeNull();
-  await b.page.waitForTimeout(DELAY * 2 + 300);
-  await expect(b.zone('total')).toHaveText('quick total');
-  await expect(b.list.getByText(/row of read/)).toHaveCount(0);
+  await expect(b.list.getByText(/row of read/)).toHaveCount(1);
+  await expect(b.page.locator('[aria-busy="true"]')).toHaveCount(0);
+  await b.context.close();
+});
+
+test('the same read again is dropped while its parts arrive: the answer in flight is kept and every part is painted', async ({ browser }) => {
+  const b = await board(browser);
+  await b.button('Refresh').click();
+  await expect(b.zone('total')).toHaveAttribute('aria-busy', 'true');
+  const line = await b.zone('line').textContent();
+  // The same control again asks what the read in flight already asks (ADR-071 decision 3; ADR-072 decision 10).
+  await b.button('Refresh').click();
+  await expect(b.zone('total')).toHaveText(line.replace('settled', 'total of read'));
+  await expect(b.list.getByText(line.replace('settled', 'row of read'))).toHaveCount(1);
+  await expect(b.zone('line')).toHaveText(line);
   await expect(b.page.locator('[aria-busy="true"]')).toHaveCount(0);
   await b.context.close();
 });

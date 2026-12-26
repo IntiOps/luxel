@@ -4,6 +4,9 @@
   planned as 0.2.1, a version that was never published).
   Decision 11 was added for `0.2.3` and shipped in it (2026-12-21; public issue #14, item 2), approved by the owner
   on 2026-12-21.
+  **Amended for `0.5.0` (proposed, 2026-12-25, not released)**: a read of another zone no longer supersedes the
+  read in flight; it waits for it. See "Amendment (0.5.0): reads of different zones" at the end; it changes
+  decisions 2, 4 and 11 where they say so.
   Owner decisions on the pull request: decision 6 (a
   write sent while a read is pending), the one the issue left open, is **accepted**; the first form of decision 10
   (folding refusal reasons to make room in the core) is **rejected**, and the core budget is raised instead; a core
@@ -33,7 +36,8 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
 1. **What decides.** Only what the framework already has: the event's `read` in the compiled manifest, the zone
    that sent the event, the event's inputs and item key, and the poll mark of decision 4. No event name, zone id,
    view, route or timing is known to the runtime, and nothing is configurable.
-2. **A read sent while a read is in flight supersedes it.** The older request is aborted (each read has its own
+2. **A read sent while a read is in flight supersedes it.** (Since the 0.5.0 amendment: only a read sent by
+   the same zone; a read of another zone waits, decision 14.) The older request is aborted (each read has its own
    `AbortController`) and the newer read is sent at once, with the version the page shows. Whatever the older
    request still brings (an answer, a refusal, a network error) is not applied: an answer is applied only while
    the event that asked for it is the one in flight. (Corrected in 0.3.1: from 0.2.2 to 0.3.0 the abort did not
@@ -45,7 +49,8 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
 4. **A press of the poll module never supersedes.** The DOM renderer passes on the `data-luxel-poll` attribute of
    the button that was pressed (the compiler's mark for `<Action poll>`). Such a press is dropped while anything is
    in flight, as before: a person's read is not lost to a refresh, and a poll that answers slower than its interval
-   is not aborted by the next one. A person's read does supersede a poll's read.
+   is not aborted by the next one. A person's read does supersede a poll's read. (Changed by the 0.5.0
+   amendment, decision 16: a person's read of another zone waits for the poll's read.)
 5. **A read does not lock the view.** While a read is in flight only the action that sent it is busy (`aria-busy`,
    its `busyLabel`, its busy indicator). Nothing is disabled by a read, the sender included: decision 3 covers a
    second press of it. A collection has no busy presentation in the DOM renderer and gets none here; its items
@@ -104,7 +109,8 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
       compiler keeps it for a view that has a collection.
     - **When it goes.** With the read's answer (applied, or not applicable and followed by the state), with a
       refusal, with a network error or an answer that cannot be decoded, when another event supersedes the
-      read (a read of another zone, or a write), and when the view is unmounted (the page's elements are
+      read (a read of another zone, or a write; since the 0.5.0 amendment only a write: a read of another
+      zone waits and the collection stays busy), and when the view is unmounted (the page's elements are
       removed). A read of another item of the same collection supersedes the request and the collection stays
       busy, now with the newer read.
     - **How it is painted.** The zones an event paints when it starts and when it ends now begin with the zone
@@ -159,6 +165,7 @@ one-slot queue for reads) is open and frozen. This ADR does not claim it: see "W
 Known gaps:
 
 - P15 stays open: a read (a poll's press included) sent while a **write** is in flight is still dropped.
+  (The 0.5.0 amendment closes the other half: a read sent while a read of another zone is in flight.)
 - ~~No busy presentation for a collection that sent a read.~~ Closed in 0.2.3 by decision 11, for the DOM
   renderer and for the semantic bridge's layer. Luxel Visual's canvas draws none.
 - The mark of decision 11 is an attribute for assistive technology and for the app's CSS. The framework adds
@@ -296,3 +303,225 @@ reported for it. Chromium and Firefox were not affected.
 - NOT TESTED: Safari on a device; WebKit on Linux over HTTP/2 (see above). `tests/e2e/reads-supersede.spec.mjs`
   is still skipped in WebKit; the reason it gives (no `requestfailed` for a request the page aborts) may be this
   defect or the HTTP/2 behaviour above, and was not re-examined.
+
+## Amendment (0.5.0): reads of different zones
+
+- Status: **ACCEPTED** by the owner (2026-12-26), for `0.5.0`. The owner's answers to the four points are under
+  "Decisions for the owner".
+- Package: `@luxel-framework/runtime` (the core module: `packages/runtime/src/core/context.ts`). No authoring,
+  compiler, manifest, protocol, wire, server, gateway or host change, and no new module.
+- It claims criterion P15 of `docs/criteria-12.3.md` for a read sent while a **read** is in flight. A read sent
+  while a **write** is in flight is still dropped (decision 7), so P15 as written ("a refresh pressed during an
+  event") stays open for that half.
+
+### Context
+
+Decision 2 treats every read as the same line of intent: any newer read aborts the read in flight. That is
+right for page 2 then page 3 of one collection. It is wrong for two reads that have nothing to do with each
+other. Confirmed on a back-office screen: a person presses "next page" and, 300 ms later, a control that opens a
+filter panel, which is also a read, sent by another zone. The page change is aborted and never applied, and
+nothing says so: the table stays on page 1.
+
+Since 0.4.0 the same rule has a second effect (ADR-073 decision 9, amendment 3; `GAPS.md`): the automatic read
+of a load in parts is sent by a generated zone, so any read a person sends while it is in flight supersedes it,
+and the load's pending zones stay empty, not busy and with no message.
+
+### Decision
+
+12. **What decides: the zone that sent the read, and nothing else.** Of what decision 1 lists, two reads are
+    the same line of intent when the same zone sent them. Two pages or two tabs of one collection are items of
+    one zone, so "the same collection" and "the same zone" are the same test, and no manifest field is read
+    for it beyond the event's `read`. The inputs and the item key still decide only whether a read asks the
+    same thing again (decision 3). No event name, zone id, target zone, timing or setting is used, and there is
+    no authoring API for it. The runtime cannot use "the zones the read will change": it learns them from the
+    answer.
+13. **A read of the same zone supersedes, as before** (decisions 2 and 3, unchanged): the older request is
+    aborted, its answer is never applied, it is settled as `superseded`, and the newer read is sent at once.
+14. **A read of another zone does not abort the read in flight and is not dropped: it waits.** It is sent when
+    what is in flight has settled (an answer applied, its last part included; a refusal; a network error; an
+    answer that cannot be applied, after the state it asks for), through the queue the context already has for
+    a row's change event and for a press made before the view is mounted. So:
+    - **Order.** Answers are applied in the order the reads were pressed. One request is in flight per view, as
+      before; nothing is applied out of order and nothing is merged.
+    - **One waiting read per zone, the latest.** A newer read of a zone that already has a read waiting takes
+      its place (page 3 pressed while page 2 waits): it is the same line of intent, superseded before it was
+      sent. Reads of different zones wait in the order they were pressed. A row's change event of that zone
+      keeps its place (decision 8).
+    - **Sent with the values, the items and the version of the moment it is sent**, like every queued intent.
+      If the answer that settled meanwhile no longer gives the item that was pressed, or gives it disabled, the
+      waiting read is dropped by the check every press passes ("the key must be one the server sent").
+    - **Events.** A waiting read has no request and no correlation id yet: `event:sent` is emitted when it is
+      sent, and `event:settled` when it ends, with the outcomes that exist. No outcome is added. A waiting read
+      that is replaced by a newer read of its zone was never sent and settles nothing.
+    - **Status zones.** The waiting read's status zone keeps what it shows until the read is sent; then it is
+      emptied and shows that read's outcome, as for any read. The status zone of the read in flight is not
+      touched by the read that waits.
+    - **Busy.** Decision 11 is unchanged: the zone whose read is in flight is busy. With this amendment a
+      read of another zone no longer ends that (the case "a read of another zone" of decision 11, "When it
+      goes", is gone). The waiting zone is not marked busy until its read is sent: see "What this does not do".
+15. **Writes are unchanged.** As today: a write pressed while a read is in flight is sent at once and aborts
+    that read (decision 6), and asks it again afterwards if its first part had been applied (ADR-072 decision
+    10); while a write is in flight every press is dropped, a read included, and a row's change event waits
+    (decisions 7 and 8). Added by the queue, with no new code: a read that was already waiting when the write
+    was pressed is sent after the write has settled.
+16. **Polls.** A press of the poll module is still dropped while anything is in flight (decision 4), so a
+    poll's press never waits and polls do not pile up. Changed: a person's read of another zone no longer
+    supersedes a poll's read; it waits for it, like behind any read. A person's press of the poll's own control
+    asks what the poll's read already asks and is dropped by decision 3, as before. The context does not record that the read in flight is a poll's; recording it
+    was measured at 16 B more in the core, which does not fit the starter's budget (see "Size").
+17. **Answers in parts and the load in parts.** A read stays the read in flight until its last part (ADR-072
+    decision 10). A read of another zone waits until then; a read of the same zone supersedes it, and its late
+    zones are emptied, as before. The automatic read of a load in parts (ADR-073) is sent by its own generated
+    zone, which no person can press, so every read a person sends while it is in flight waits, and the load's
+    zones are filled. This closes case (2) of the 0.4.0 limitation. Case (1), a write sent before the first
+    line of that read, is not changed.
+
+### How the second read is carried: two requests at once, or a queue
+
+What the server does with a read's version (read in `packages/server/src/index.ts`, `runIn`):
+
+- A read is **never compared** with the current version. Both comparisons are inside `write &&`
+  (`definition.lock`, lines 1989-1993) or need the lock key that only a write has (lines 1977, 1994-1998). A read
+  that carries a version older than the server's is not refused: it runs.
+- The version it carried is given to the handler as `ctx.seen` (line 2013).
+- The answer's version is the handler's own, if its changes give one, and otherwise **the version the request
+  carried, echoed** (line 2082: `reloaded ?? chosen?.version ?? event.stateVersion`; `reloaded` is set only
+  for a write). The read "the load again" answers the load's version (line 2037). Every later line of an
+  answer in parts carries the first line's version (`packages/gateway/src/gateway.ts`, `sendParts`, line 1257).
+- The page adopts the version of every answer it applies and never compares (`view-state.ts`).
+
+| | (a) two requests at once | (b) the second read waits (chosen) |
+|---|---|---|
+| Version | Both carry the version the page shows. If the first answer brings a newer version (its handler gave one) and the second, which echoes the old one, is applied after it, the page goes **back** to the old version. The next write is refused with `STATE_CONFLICT` and the page is refreshed. Avoiding it needs the page to compare versions, which VSA 0.7 says it never does, or the server to stop echoing: a protocol change either way | The second read is sent after the first has settled, with the version that answer left. Its echo is that version. No version goes back |
+| Order of answers | The order they arrive. Two reads that set the same zone (a search and a page of one table) end in the state of the slower one, not of the last one pressed | The order they were pressed |
+| Answers in parts | A second read would have to be applied between the parts of the first: two reads in flight, each with its own late zones, and a part applied after a newer version (the same going back) | One read in flight; the second waits for the last part, at most `LUXEL_PARTS_TOTAL_MS` (12 s by default) |
+| Load in parts (ADR-073) | Filled, at once | Filled; a person's read waits for the load's last part |
+| Writes | A write would have to abort a set of reads and ask again those in parts | As today: it aborts the one read in flight |
+| Rate limit | One token per request, both at once; a read in parts takes one per pending value from the parts bucket | The same tokens, one request after the other. No request is aborted, so none is paid for and thrown away |
+| Latency of the second read | Its own | The rest of the first read, then its own |
+| `event:settled`, status zones | As today, per read | As today, per read; `event:sent` is later |
+| `aria-busy` | Both zones | The zone in flight; the waiting zone when its read is sent |
+| Core bytes | A set of reads in flight where there is one value: not built; it cannot fit in the 17 B the starter's page has left | +12 B (see "Size") |
+| Protocol | Needs a change to be correct | None |
+
+(b) is chosen: it is the only one of the two that is correct with the protocol as it is, and it is P15's
+planned fix (a one-slot queue for reads; here one slot per zone). Its cost is latency: the second read is not
+sent until the first has settled.
+
+### What this does not do
+
+- **A read sent while a write is in flight is still dropped** (decision 7). P15's criterion names that case.
+- **No busy mark and no message for a read that waits.** Between the press and the moment the read is sent,
+  the control shows nothing. Marking it needs the zone to be painted when it starts to wait and again if the
+  waiting read is dropped (decision 14, third point), which is more core bytes than the starter's page has.
+- **Two reads at once.** A slow read delays the reads of other zones pressed after it, by up to its own
+  duration (the transport's timeout, 15 s by default; 12 s for an answer in parts).
+- **Different zones that mean the same intent.** Tabs or filters built as separate actions, each a zone, used
+  to supersede one another; now each is sent and applied, in order, and the last one pressed is what the page
+  shows at the end. Nothing is lost, but a change of mind between such controls is no longer aborted: it
+  costs one request more and the intermediate answer is shown. A collection (`tabs`, `pages`) is one zone and
+  supersedes as before. The runtime has nothing that says two zones are one intent.
+- **A person's read no longer supersedes a poll's read of another zone** (decision 16): it waits for it.
+- **A waiting read whose item is gone when it is sent is dropped without a sign** (decision 14). It asked for
+  something the page no longer offers.
+- **Case (1) of the 0.4.0 limitation**: a write sent before the first line of a load's automatic read still
+  leaves the load's zones empty (ADR-073 amendment 3).
+- **A row's change event** still waits behind a read (decision 8), now in the same queue as waiting reads,
+  in the order they were made.
+- **Luxel Visual (Canvas)** uses the same context, so the same rule holds there. NOT TESTED in a browser.
+
+### Size
+
+Measured with `packages/runtime/build.mjs` (Brotli quality 11), against the 0.5.0 development tree at `19b65701`.
+
+| | Before | After | Limit |
+|---|---|---|---|
+| core | 23 964 B raw, 8 433 B Brotli | 23 977 B raw, 8 445 B Brotli (+12 B) | 8 530 B |
+| collection | 756 B | 756 B (byte-identical) | 2 048 B |
+| late | 368 B | 368 B (byte-identical) | 2 048 B |
+| starter's heaviest page (core, collection, late) | 9 557 B | 9 569 B | 9 574 B (5 B to spare; it was 17 B) |
+| lab's heaviest page (core, collection, numeric) | 9 379 B | 9 391 B | 9 472 B |
+
+No budget and no limit changes. The limit that binds is the starter's page, not the core's: the core had 97 B
+to its ceiling but the starter's heaviest page had 17 B.
+
+- The rule alone costs 39 B (8 472 B): the starter's page would be 9 596 B, 22 B over.
+- 27 B are recovered in the same function with no change of behaviour: a press made before the view is
+  mounted was compared with the presses already waiting when it was queued, and `mount` coalesces the queue
+  again once the manifest is known. The first comparison is dropped; the second gives the same queue (the same
+  presses, in the order of their first occurrence). The existing tests of presses made before mounting pass
+  unchanged.
+- Recording that the read in flight is a poll's (to keep decision 4's last sentence) measured 8 461 B, 11 B
+  over the starter's limit. Not taken.
+- As in the measurements above, Brotli sizes do not move in small steps: five spellings of the same rule gave
+  8 472 B to 8 489 B.
+
+### Tests
+
+Run on macOS arm64, Node.js 26.13.1, Playwright 1.65.1, 2026-12-25.
+
+- `packages/runtime/test/reads-supersede.test.ts`: 34 tests (24 before). Ten new, titled "amendment 0.5.0":
+  both reads applied in the order pressed, the first not aborted, the second sent with the version the first
+  left, nothing settled as `superseded`; one waiting read per zone and the order of zones; the waiting read
+  sent after a refusal with and without a refresh, a network error and an answer that cannot be applied; a
+  newer read of the zone in flight still supersedes while another waits; a write pressed while a read waits;
+  a waiting read whose item is gone or disabled; no busy mark and no status change while it waits; a row's
+  change event keeps its place; unmounting with a read waiting; presses made before mounting are still
+  coalesced. Seven existing tests pinned superseding across zones: four now use one zone (another item of the
+  collection, or the same action with other inputs), and "busy scoping", "poll" and "decision 11: a read of
+  another zone" assert the new rule. A row collection was added to the fixture manifest.
+- `packages/runtime/test/parts.test.ts`: 17 tests (16 before). One new (a read of another zone waits for the
+  last part; the late value is applied and stays); two changed to supersede from the same zone.
+- `packages/runtime/test/load-again.test.ts`: the test of window (3) of ADR-073 amendment A2 now asserts that
+  the window is closed (the person's read waits, before and after the first line; the pending zone is filled).
+- `tests/e2e/reads-zones.spec.mjs`, new, 5 tests, in Chromium, Firefox and WebKit (added to
+  `playwright.engines.config.mjs`), 15 of 15 passed. The reads are slow on the server and each handler
+  records whether its request was still open when its answer was ready, so nothing depends on how an engine
+  reports an aborted request: next page then another zone's read 60 ms later (both applied, table on page 2,
+  one request in flight, neither aborted, the second sent after the first ended); page 2 then page 3 (page 2
+  superseded, and the server saw its request closed); a read during the load's automatic read; a read during
+  an answer in parts; a read during a poll's read.
+- Changed, because they pinned superseding across zones: `tests/e2e/reads-supersede.spec.mjs` (decision 11's
+  second test: the list stays busy while a read of another zone waits, then the page change is applied and the
+  action's read is sent), `tests/e2e/parts.spec.mjs` ("a newer read supersedes a read whose parts are still
+  arriving" is now "a read of another zone waits for the parts", and a test that the same read again is dropped
+  while its parts arrive was added: 7 tests), `tests/e2e/load-parts.spec.mjs` ("known limit (amendment A2, 3)"
+  is now "a person's read during the follow-up waits for it").
+- `tests/e2e/reads-cancel.spec.mjs` is unchanged and passes in the three engines (the abort of a superseded
+  read reaches the network). In the WebKit run of the four specs together its first test timed out once at
+  the sign-in, before any read; alone it passed (2 of 2).
+- `tests/conformance/readme-claims.test.mjs` and `docs/perf/view-transitions.baseline.json` carry the new
+  core file (`luxel-core.915e99a189c8.js`); `README.md`, `docs/claims.md` and the site's generated views
+  state it. The budget checks (`sprint6`, `sprint7`, `sprint8`) are unchanged.
+- **Mutation.** With the rule removed from `context.ts` (the four lines that make a read of another zone
+  wait), 13 of the 91 runtime unit tests fail: the nine "amendment 0.5.0" tests of the rule (the test of
+  presses made before mounting does not depend on it; the test of refusals was made stricter afterwards and
+  was not run again without the rule), the parts test, the load-again test, "busy scoping", "poll" and
+  "decision 11: a read of another zone". In Chromium, 7 browser tests fail: four of the five in
+  `reads-zones.spec.mjs` ("the same zone" passes, as it must: that behaviour is not changed), and the changed
+  tests of `reads-supersede.spec.mjs`, `parts.spec.mjs` and `load-parts.spec.mjs`.
+- NOT TESTED: Luxel Visual (Canvas); Safari on a device; a view with more than one context (each context has
+  its own queue, as before); the starter app itself (the specs use the lab and the screen fixture app).
+
+### Decisions for the owner
+
+1. **Accept the rule** (the zone decides; another zone waits) and the changes it makes to decisions 2, 4
+   and 11 of this ADR, including the two that existing apps can notice: separate actions that mean one choice
+   no longer supersede each other, and a person's read waits for a poll's read.
+2. **Latency against server work for answers in parts.** A read of another zone waits for the last part of a
+   read in parts and of a load in parts (at most `LUXEL_PARTS_TOTAL_MS`, 12 s by default). The alternative for
+   that case only: the person's read aborts the read in parts at once and that read is asked again afterwards,
+   as a write already does. It is immediate, but the slow values are computed twice, their zones are emptied
+   meanwhile, and a person who keeps pressing keeps restarting them. Not taken; it costs about the same bytes.
+3. **A busy mark for a control whose read waits**, and **keeping "a person's read supersedes a poll's read"**
+   (16 B measured): neither fits while the starter's heaviest page has 5 B left. Each needs room in the
+   starter's `jsBudgetKiB` or bytes recovered elsewhere.
+4. **The starter's page is 5 B under its budget** (it was 17 B). The next change to the core, to `collection`
+   or to `late` will need that decision in any case (`GAPS.md`).
+
+**Owner's answers (2026-12-26).** 1: accepted, with the two changes existing apps can notice. 2: accepted as
+built: a read of another zone waits (at most `LUXEL_PARTS_TOTAL_MS`); the abort-and-ask-again alternative is
+not taken. 3: not in `0.5.0`: neither the busy mark for a waiting control nor "a person's read supersedes a
+poll's read"; both stay as known gaps (`GAPS.md`). 4: noted; with zones and reads together the starter's
+heaviest page is 1 B under its budget in `0.5.0` (9 573 B of 9 574 B), not the 5 B measured on this branch
+alone, and the budget is not raised.

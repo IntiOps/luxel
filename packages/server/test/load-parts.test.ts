@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadAgain, type StaticManifest } from '@luxel-framework/protocol';
-import { type CollectionLeaf, type LoadValues, createAdapterFactory, createMemoryEventStore, defineEvent, defineLoad, eventRef, type MoneyLeaf, type OptionsLeaf, type TextLeaf, viewRef } from '../src/index.js';
+import { type CollectionLeaf, type CompleteOrPending, createAdapterFactory, createMemoryEventStore, defineEvent, defineLoad, eventRef, type MoneyLeaf, type OptionsLeaf, type TextLeaf, viewRef } from '../src/index.js';
 
 interface Board {
   state: {
@@ -67,7 +67,7 @@ const contract = {
   },
 };
 const SESSION = { id: 's1', userId: 'u1', csrfToken: 'c'.repeat(43), roles: ['customer'] };
-type Values = LoadValues<Board>;
+type Values = CompleteOrPending<Board>;
 
 /** A source that counts its calls and settles when told. */
 function source<T>(value: T) {

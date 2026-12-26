@@ -19,104 +19,129 @@ export default function GuideCollections2() {
       </Stack>
       <Stack as="main" className="content">
         <Text id="t-1" as="h1">{"Collections (part 2)"}</Text>
-        <Text id="t-2" as="h2" className="h2">{"Rows with inputs"}</Text>
-        <Text id="t-3" as="p">{"A collection whose rows contain Fields and Selects is a form with lines: an order, a delivery guide. Each input of a row is a value() field of the item, named like the input:"}</Text>
+        <Text id="t-2" as="h2" className="h2">{"Search"}</Text>
+        <Text id="t-3" as="p">{"A search is a field, an action that sends it, and a handler that reads the matching page:"}</Text>
         <Stack as="p" className="code">
-          <Text id="t-4" as="span">{"// contract\nguide: {\n  // guide.submit is a write: the view declares its lock scope (the guide is the operator's own).\n  lockScope: 'user',\n  state: {\n    guide: {\n      products: options({ max: 30 }),\n"}</Text>
-          <Text id="t-5" as="span">{"      lines: collection({ key: 'id', fields: { product: value(), qty: value(), amount: money() } }),\n      total: money(),\n    },\n  },\n  events: {\n"}</Text>
-          <Text id="t-6" as="span">{"    'guide.line-change': allow(OPERATOR, { effect: 'read', refs: { param: LOCAL, 'lines.product': 'product' } }),\n    'guide.line-add': allow(OPERATOR, { effect: 'read', refs: { 'lines.product': 'product' } }),\n"}</Text>
-          <Text id="t-7" as="span">{"    'guide.submit': allow(OPERATOR, { refs: { agency: 'agency', 'lines.product': 'product' } }),\n  },\n},"}</Text>
+          <Text id="t-4" as="span">{"‹Row className=\"sheet__search\">\n  ‹Field name=\"q\" label=\"Search\" maxLength={40} autoComplete=\"off\" placeholder=\"Code, name or city\" />\n"}</Text>
+          <Text id="t-5" as="span">{"  ‹Action id=\"search\" event=\"agencies.search\" fields={['q']} status=\"result\" className=\"button button--ghost\">\n    Search\n  ‹/Action>\n‹/Row>"}</Text>
+        </Stack>
+        <Text id="t-6" as="p">{"To keep the search when the person changes page, the pager's actions send the field too:"}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-7" as="span">{"‹Collection bind=\"agencies.pages\" itemKey=\"id\" maxItems={12} label=\"Pages\" className=\"pager\">\n  {(p) => (\n    ‹Action event=\"agencies.page\" param={p.id} fields={['q']} status=\"result\" className=\"pager__page\">\n      {p.label}\n    ‹/Action>\n"}</Text>
+          <Text id="t-8" as="span">{"  )}\n‹/Collection>"}</Text>
+        </Stack>
+        <Text id="t-9" as="p">{"The handler of agencies.page receives { q } and ctx.param. Filtering, counting and sorting run on the server (in the lab, in one PostgreSQL statement per answer)."}</Text>
+        <Text id="t-10" as="h2" className="h2">{"Row actions and object authorization"}</Text>
+        <Text id="t-11" as="p">{"A row action sends the item key as param. Any id an event carries must name its resource kind in refs (LUXEL-E045), and the app must give a scope function for that kind:"}</Text>
+        <Text id="t-12" as="p" className="code">{"// contract\n'contact.remove': allow(['user'], { refs: { param: 'contact' } }),"}</Text>
+        <Text id="t-13" as="p" className="code">{"// server/bindings.mjs\nexport const scopes = {\n  // The ids among `ids` that belong to this session's user.\n  contact: async (_tx, session, ids) => contactOps.owned(session.userId, ids),\n};"}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-14" as="span">{"// handler: ctx.param is one of this user's contacts; the scope function checked it first.\nexport const contactRemove = defineEvent(events.contactRemove, async (_input, ctx) => {\n  contactOps.remove(ctx.session.userId as string, ctx.param);\n"}</Text>
+          <Text id="t-15" as="span">{"  // ...read the page again into `p`\n  return ctx.set('contacts.rows', p.rows).success('removed').version(p.version);\n});"}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-16" as="span">{"Before the handler runs, the framework calls the scope function with every id the event carries, inside the event's transaction. An id not returned refuses the event with the generic VALIDATION answer: an id of another user is answered "}</Text>
+          <Text id="t-17" as="span">{"exactly like an id that does not exist. The page learns nothing about other scopes. A host whose contract names a kind without a scope function does not start."}</Text>
+        </Stack>
+        <Text id="t-18" as="p">{"See Server for the details."}</Text>
+        <Text id="t-19" as="h2" className="h2">{"Rows with inputs"}</Text>
+        <Text id="t-20" as="p">{"A collection whose rows contain Fields and Selects is a form with lines: an order, a delivery guide. Each input of a row is a value() field of the item, named like the input:"}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-21" as="span">{"// contract\nguide: {\n  // guide.submit is a write: the view declares its lock scope (the guide is the operator's own).\n  lockScope: 'user',\n  state: {\n    guide: {\n      products: options({ max: 30 }),\n"}</Text>
+          <Text id="t-22" as="span">{"      lines: collection({ key: 'id', fields: { product: value(), qty: value(), amount: money() } }),\n      total: money(),\n    },\n  },\n  events: {\n"}</Text>
+          <Text id="t-23" as="span">{"    'guide.line-change': allow(OPERATOR, { effect: 'read', refs: { param: LOCAL, 'lines.product': 'product' } }),\n    'guide.line-add': allow(OPERATOR, { effect: 'read', refs: { 'lines.product': 'product' } }),\n"}</Text>
+          <Text id="t-24" as="span">{"    'guide.submit': allow(OPERATOR, { refs: { agency: 'agency', 'lines.product': 'product' } }),\n  },\n},"}</Text>
         </Stack>
         <Stack as="p" className="code">
-          <Text id="t-8" as="span">{"‹Collection bind=\"guide.lines\" itemKey=\"id\" maxItems={50} as=\"tbody\" label=\"Lines\"\n            changeEvent=\"guide.line-change\" changeStatus=\"result\">\n  {(line) => (\n    ‹Stack as=\"tr\">\n"}</Text>
-          <Text id="t-9" as="span">{"      ‹Stack as=\"td\">‹Select name=\"product\" label=\"Product\" options=\"guide.products\" />‹/Stack>\n      ‹Stack as=\"td\">‹Field name=\"qty\" label=\"Quantity\" type=\"integer\" min={1} max={9999} maxLength={4} />‹/Stack>\n"}</Text>
-          <Text id="t-10" as="span">{"      ‹Text as=\"td\" className=\"table__amount\">{line.amount}‹/Text>\n    ‹/Stack>\n  )}\n‹/Collection>\n‹Action id=\"add\" event=\"guide.line-add\" fields={['lines']} status=\"result\">Add line‹/Action>\n‹Text bind=\"guide.total\" label=\"Total\" />"}</Text>
+          <Text id="t-25" as="span">{"‹Collection bind=\"guide.lines\" itemKey=\"id\" maxItems={50} as=\"tbody\" label=\"Lines\"\n            changeEvent=\"guide.line-change\" changeStatus=\"result\">\n  {(line) => (\n    ‹Stack as=\"tr\">\n"}</Text>
+          <Text id="t-26" as="span">{"      ‹Stack as=\"td\">‹Select name=\"product\" label=\"Product\" options=\"guide.products\" />‹/Stack>\n      ‹Stack as=\"td\">‹Field name=\"qty\" label=\"Quantity\" type=\"integer\" min={1} max={9999} maxLength={4} />‹/Stack>\n"}</Text>
+          <Text id="t-27" as="span">{"      ‹Text as=\"td\" className=\"table__amount\">{line.amount}‹/Text>\n    ‹/Stack>\n  )}\n‹/Collection>\n‹Action id=\"add\" event=\"guide.line-add\" fields={['lines']} status=\"result\">Add line‹/Action>\n‹Text bind=\"guide.total\" label=\"Total\" />"}</Text>
         </Stack>
         <Stack as="ul" className="list">
-          <Text id="t-11" as="li">{"changeEvent is sent when a field of a row is left or a select changes, never per keystroke. It carries the rows of the collection and the key of the row that changed (ctx.param)."}</Text>
-          <Text id="t-12" as="li">{"The rows as an input. Any action can send the rows with fields={['‹collection id>']} (the id is the last segment of bind, here lines). The handler gets them typed: ReadonlyArray<{ key: string; product: string; qty: string }>."}</Text>
+          <Text id="t-28" as="li">{"changeEvent is sent when a field of a row is left or a select changes, never per keystroke. It carries the rows of the collection and the key of the row that changed (ctx.param)."}</Text>
+          <Text id="t-29" as="li">{"The rows as an input. Any action can send the rows with fields={['‹collection id>']} (the id is the last segment of bind, here lines). The handler gets them typed: ReadonlyArray<{ key: string; product: string; qty: string }>."}</Text>
           <Stack as="li">
-            <Text id="t-13" as="span">{"Saving stored prefills. In 0.2.0, an invalid text prefill is displayed as U+FFFD (�). Each rows event sends every row, including unchanged cells. Saving all submitted values can overwrite the original stored cell with U+FFFD. Skip unchanged "}</Text>
-            <Text id="t-14" as="span">{"rows or treat U+FFFD as unchanged. A later 0.2.x release will mark replaced cells. A handler for rows with a text note column can save each note conditionally."}</Text>
+            <Text id="t-30" as="span">{"Saving stored prefills. In 0.2.0, an invalid text prefill is displayed as U+FFFD (�). Each rows event sends every row, including unchanged cells. Saving all submitted values can overwrite the original stored cell with U+FFFD. Skip unchanged "}</Text>
+            <Text id="t-31" as="span">{"rows or treat U+FFFD as unchanged. A later 0.2.x release will mark replaced cells. A handler for rows with a text note column can save each note conditionally."}</Text>
           </Stack>
         </Stack>
-        <Text id="t-15" as="p" className="code">{"for (const row of rows) {\n  if (row.note !== '\\uFFFD') await saveNote(ctx.tx, row.key, row.note);\n}"}</Text>
+        <Text id="t-32" as="p" className="code">{"for (const row of rows) {\n  if (row.note !== '\\uFFFD') await saveNote(ctx.tx, row.key, row.note);\n}"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-16" as="li">{"Ids inside rows. A select column carries ids: name its kind in refs as '‹rows>.‹column>', here 'lines.product': 'product'. Every row's value is re-checked by the scope function."}</Text>
-          <Text id="t-17" as="li">{"Row select options are fixed for the page. They come from the third argument of ctx.snapshot (the \"fill\"), and answers do not change them:"}</Text>
+          <Text id="t-33" as="li">{"Ids inside rows. A select column carries ids: name its kind in refs as '‹rows>.‹column>', here 'lines.product': 'product'. Every row's value is re-checked by the scope function."}</Text>
+          <Text id="t-34" as="li">{"Row select options are fixed for the page. They come from the third argument of ctx.snapshot (the \"fill\"), and answers do not change them:"}</Text>
         </Stack>
         <Stack as="p" className="code">
-          <Text id="t-18" as="span">{"export const guideLoad = defineLoad(views.guide, async (ctx) => {\n  const products = await productOps.list(ctx.tx as Db);\n  return ctx.snapshot(\n    0, // a new form shows no versioned resource\n"}</Text>
-          <Text id="t-19" as="span">{"    { 'guide.lines': [{ id: 'l1', product: '', qty: '', amount: 0 }], 'guide.total': 0 },\n    { 'guide.products': products.map((p) => ({ key: p.id, label: p.name })) },\n  );\n});"}</Text>
+          <Text id="t-35" as="span">{"export const guideLoad = defineLoad(views.guide, async (ctx) => {\n  const products = await productOps.list(ctx.tx as Db);\n  return ctx.snapshot(\n    0, // a new form shows no versioned resource\n"}</Text>
+          <Text id="t-36" as="span">{"    { 'guide.lines': [{ id: 'l1', product: '', qty: '', amount: 0 }], 'guide.total': 0 },\n    { 'guide.products': products.map((p) => ({ key: p.id, label: p.name })) },\n  );\n});"}</Text>
         </Stack>
         <Stack as="ul" className="list">
-          <Text id="t-20" as="li">{"Every recalculation is a round trip. The line amount and the total come back from the server:"}</Text>
+          <Text id="t-37" as="li">{"Every recalculation is a round trip. The line amount and the total come back from the server:"}</Text>
         </Stack>
         <Stack as="p" className="code">
-          <Text id="t-21" as="span">{"export const guideLineChange = defineEvent(events.guideLineChange, async ({ lines }, ctx) => {\n  const { amounts, total } = await guideOps.price(ctx.tx as Db, lines);\n"}</Text>
-          <Text id="t-22" as="span">{"  return ctx.item('guide.lines', ctx.param, { amount: amounts.get(ctx.param) ?? 0 }).set('guide.total', total);\n});"}</Text>
+          <Text id="t-38" as="span">{"export const guideLineChange = defineEvent(events.guideLineChange, async ({ lines }, ctx) => {\n  const { amounts, total } = await guideOps.price(ctx.tx as Db, lines);\n"}</Text>
+          <Text id="t-39" as="span">{"  return ctx.item('guide.lines', ctx.param, { amount: amounts.get(ctx.param) ?? 0 }).set('guide.total', total);\n});"}</Text>
         </Stack>
         <Stack as="ul" className="list">
-          <Text id="t-23" as="li">{"policies.maxRows bounds a row collection with inputs (LUXEL-E046)."}</Text>
+          <Text id="t-40" as="li">{"policies.maxRows bounds a row collection with inputs (LUXEL-E046)."}</Text>
         </Stack>
-        <Text id="t-24" as="h2" className="h2">{"Changing a list from a handler"}</Text>
+        <Text id="t-41" as="h2" className="h2">{"Changing a list from a handler"}</Text>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-25" as="th">{"Call"}</Text>
-              <Text id="t-26" as="th">{"Effect"}</Text>
+              <Text id="t-42" as="th">{"Call"}</Text>
+              <Text id="t-43" as="th">{"Effect"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-27" as="td">{"ctx.set(path, items)"}</Text>
-              <Text id="t-28" as="td">{"Replaces the whole list"}</Text>
+              <Text id="t-44" as="td">{"ctx.set(path, items)"}</Text>
+              <Text id="t-45" as="td">{"Replaces the whole list"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-29" as="td">{"ctx.item(path, key, fields)"}</Text>
-              <Text id="t-30" as="td">{"Changes one item: only the fields given"}</Text>
+              <Text id="t-46" as="td">{"ctx.item(path, key, fields)"}</Text>
+              <Text id="t-47" as="td">{"Changes one item: only the fields given"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-31" as="td">{"ctx.insert(path, key, fields, after)"}</Text>
-              <Text id="t-32" as="td">{"Adds an item right after the item after ('' = first)"}</Text>
+              <Text id="t-48" as="td">{"ctx.insert(path, key, fields, after)"}</Text>
+              <Text id="t-49" as="td">{"Adds an item right after the item after ('' = first)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-33" as="td">{"ctx.remove(path, key)"}</Text>
-              <Text id="t-34" as="td">{"Removes one item"}</Text>
+              <Text id="t-50" as="td">{"ctx.remove(path, key)"}</Text>
+              <Text id="t-51" as="td">{"Removes one item"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-35" as="td">{"ctx.move(path, key, after)"}</Text>
-              <Text id="t-36" as="td">{"Moves one item right after after ('' = first)"}</Text>
+              <Text id="t-52" as="td">{"ctx.move(path, key, after)"}</Text>
+              <Text id="t-53" as="td">{"Moves one item right after after ('' = first)"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-37" as="td">{"ctx.sync(path, before, now, seen)"}</Text>
-              <Text id="t-38" as="td">{"Brings a versioned list from what the page showed to what it is now (below)"}</Text>
+              <Text id="t-54" as="td">{"ctx.sync(path, before, now, seen)"}</Text>
+              <Text id="t-55" as="td">{"Brings a versioned list from what the page showed to what it is now (below)"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-39" as="p" className="code">{"return ctx\n  .insert('guide.lines', key, { product: '', qty: '', amount: 0 }, lines.at(-1)?.key ?? '')\n  .set('guide.total', total);"}</Text>
+        <Text id="t-56" as="p" className="code">{"return ctx\n  .insert('guide.lines', key, { product: '', qty: '', amount: 0 }, lines.at(-1)?.key ?? '')\n  .set('guide.total', total);"}</Text>
         <Stack as="p">
-          <Text id="t-40" as="span">{"In a row, fields are written by kind: texts (text, money, date, quantity), input values, numbers and states. When a handler changes one field of a kind, it must give every field of that kind for that item, or the server throws. ctx.set on a "}</Text>
-          <Text id="t-41" as="span">{"list needs every field of every item. In the example above, amount is the row's only text field, so ctx.item(..., { amount }) is complete."}</Text>
+          <Text id="t-57" as="span">{"In a row, fields are written by kind: texts (text, money, date, quantity), input values, numbers and states. When a handler changes one field of a kind, it must give every field of that kind for that item, or the server throws. ctx.set on a "}</Text>
+          <Text id="t-58" as="span">{"list needs every field of every item. In the example above, amount is the row's only text field, so ctx.item(..., { amount }) is complete."}</Text>
         </Stack>
-        <Text id="t-42" as="h2" className="h2">{"Versioned lists: ctx.sync"}</Text>
-        <Text id="t-43" as="p">{"A list that other people change (annulments, corrections, new rows) can drift from what a page showed. ctx.sync brings it back exactly, whatever version the page holds:"}</Text>
-        <Text id="t-44" as="p" className="code">{"ctx.sync('corrections.rows', before, now, ctx.seen)"}</Text>
+        <Text id="t-59" as="h2" className="h2">{"Versioned lists: ctx.sync"}</Text>
+        <Text id="t-60" as="p">{"A list that other people change (annulments, corrections, new rows) can drift from what a page showed. ctx.sync brings it back exactly, whatever version the page holds:"}</Text>
+        <Text id="t-61" as="p" className="code">{"ctx.sync('corrections.rows', before, now, ctx.seen)"}</Text>
         <Stack as="ul" className="list">
-          <Text id="t-45" as="li">{"before: the keys, in order, that the page showed at its version ctx.seen. The server computes them (for example, rows created up to that version and not annulled by then)."}</Text>
-          <Text id="t-46" as="li">{"now: the list as it is now, each item as { key, version, fields }, where version is the row's version."}</Text>
-          <Text id="t-47" as="li">{"A key gone is removed; a key kept whose version is above seen is replaced whole (a correction); a new key is inserted where it goes; a key whose place changed is moved."}</Text>
+          <Text id="t-62" as="li">{"before: the keys, in order, that the page showed at its version ctx.seen. The server computes them (for example, rows created up to that version and not annulled by then)."}</Text>
+          <Text id="t-63" as="li">{"now: the list as it is now, each item as { key, version, fields }, where version is the row's version."}</Text>
+          <Text id="t-64" as="li">{"A key gone is removed; a key kept whose version is above seen is replaced whole (a correction); a new key is inserted where it goes; a key whose place changed is moved."}</Text>
         </Stack>
         <Stack as="p" className="code">
-          <Text id="t-48" as="span">{"export const movementVoid = defineEvent(\n  events.movementVoid,\n  async (_input, ctx) => {\n    const userId = ctx.session.userId as string;\n    const done = await ledgerOps.void(ctx.tx as Db, userId, ctx.param);\n"}</Text>
-          <Text id="t-49" as="span">{"    if (!done) return ctx.reject('VALIDATION', 'The movement is no longer available.');\n    // What the page showed at its version → what is there now (this annulment and anything else).\n"}</Text>
-          <Text id="t-50" as="span">{"    const l = await ledgerOps.latest(ctx.tx as Db, userId, { seen: ctx.seen });\n    return ctx\n      .sync('corrections.rows', l.before, l.rows.map((m) => ({ key: m.id, version: m.version, fields: correctionItem(m) })), ctx.seen)\n"}</Text>
-          <Text id="t-51" as="span">{"      .version(l.version);\n  },\n  { lock: (ctx) => ledgerOps.lock(ctx.tx as Db, ctx.session.userId as string, ctx.param as string), compare: 'not-newer' },\n);"}</Text>
+          <Text id="t-65" as="span">{"export const movementVoid = defineEvent(\n  events.movementVoid,\n  async (_input, ctx) => {\n    const userId = ctx.session.userId as string;\n    const done = await ledgerOps.void(ctx.tx as Db, userId, ctx.param);\n"}</Text>
+          <Text id="t-66" as="span">{"    if (!done) return ctx.reject('VALIDATION', 'The movement is no longer available.');\n    // What the page showed at its version → what is there now (this annulment and anything else).\n"}</Text>
+          <Text id="t-67" as="span">{"    const l = await ledgerOps.latest(ctx.tx as Db, userId, { seen: ctx.seen });\n    return ctx\n      .sync('corrections.rows', l.before, l.rows.map((m) => ({ key: m.id, version: m.version, fields: correctionItem(m) })), ctx.seen)\n"}</Text>
+          <Text id="t-68" as="span">{"      .version(l.version);\n  },\n  { lock: (ctx) => ledgerOps.lock(ctx.tx as Db, ctx.session.userId as string, ctx.param as string), compare: 'not-newer' },\n);"}</Text>
         </Stack>
-        <Text id="t-52" as="p">{"ledgerOps, correctionItem and Db are the lab's own (examples/03-luxel/server/events.ts)."}</Text>
+        <Text id="t-69" as="p">{"ledgerOps, correctionItem and Db are the lab's own (examples/03-luxel/server/events.ts)."}</Text>
         <Stack as="p">
-          <Text id="t-53" as="span">{"The browser applies remove, item, insert and move operations and computes nothing. For before to be exact, one scope's writes must commit in version order; the lab takes a per-user transaction lock before each write (ADR-043). See Server "}</Text>
-          <Text id="t-54" as="span">{"for lock and compare."}</Text>
+          <Text id="t-70" as="span">{"The browser applies remove, item, insert and move operations and computes nothing. For before to be exact, one scope's writes must commit in version order; the lab takes a per-user transaction lock before each write (ADR-043). See Server "}</Text>
+          <Text id="t-71" as="span">{"for lock and compare."}</Text>
         </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-collections" className="nav-link">{"Previous: Collections"}</Link>

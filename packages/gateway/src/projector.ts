@@ -39,13 +39,39 @@ export type Fill = Record<string, { options: { key: string; text: string }[] }>;
 const MARKER = / data-s="(\d+)"/g;
 
 /**
- * ADR-073 decision 8 and amendment A2: what a document with pending zones carries after a view's markup, inside
+ * ADR-073 decision 8, amendments A2 and 4: what a document with pending zones carries after a view's markup, inside
  * its context element. The hidden button is the generated action zone (the module `late` presses it once: the
  * read that brings the pending values); the empty element is its status zone (a failure of that read is painted
- * there as an alert). Constants: nothing of a request or of the data is in them. They have no slot index, so the
- * runtime binds them by zone and reads nothing back from them.
+ * there as an alert); the link asks for the page whole and is the control a person is left with when that read
+ * was never sent or failed (`PENDING_STYLE` says when it is seen). `whole` is the page's address with the constant
+ * mark (the host validates it: nothing of a request is in it); `text` is the framework's own fixed text in the
+ * page's language (`loadAgainText`). The three have no slot index, so the runtime binds the two zones by name and
+ * reads nothing back.
  */
-export const LOAD_AGAIN_MARKUP = `<button type="button" hidden data-zone="${LOAD_ZONE}"></button><div data-zone="${LOAD_STATUS_ZONE}"></div>`;
+export const loadAgainMarkup = (whole: string, text: string): string =>
+  `<button type="button" hidden data-zone="${LOAD_ZONE}"></button><div data-zone="${LOAD_STATUS_ZONE}"></div><div aria-live="polite"><a href="${escapeAttr(whole)}">${escapeText(text)}</a></div>`;
+
+/**
+ * The text of that link: what pressing it does, in the page's language. A fixed text of the framework, chosen as
+ * its other own texts are (Spanish for a Spanish page, English otherwise); an app declares nothing for it.
+ */
+export const loadAgainText = (lang: string): string => (/^es\b/i.test(lang) ? 'Volver a cargar la página' : 'Reload the page');
+
+/**
+ * ADR-073 amendment 4: when the link of `loadAgainMarkup` is seen. One constant style in the head of a document
+ * with pending zones (its hash goes in `style-src`). The link is not rendered once the module `late` has run (it
+ * gives the generated button a `name`), the core has painted that button (it has `aria-busy`: the read was sent)
+ * and nothing failed (the status zone is empty). Until then an animation keeps it without a box, invisible and
+ * out of the accessibility tree for 8 s, and then ends: a page whose read was never sent shows it. A failure (the
+ * status zone holds its alert) shows it at once. The delay is a constant (8 s) and both animation rules are
+ * `!important`: the usual reduced-motion reset of an app's stylesheet (`*{animation-duration:.01ms!important}`)
+ * would otherwise end the delay at once and show the link on every load. Nothing moves in it.
+ */
+export const PENDING_STYLE =
+  `@keyframes luxel-load{from,to{max-height:0;visibility:hidden}}` +
+  `[data-zone=${LOAD_STATUS_ZONE}]+div>a{display:block;overflow:hidden;animation:luxel-load 8s!important}` +
+  `[data-zone=${LOAD_ZONE}][name][aria-busy]+div:empty+div>a{display:none}` +
+  `[data-zone=${LOAD_STATUS_ZONE}]:not(:empty)+div>a{animation:none!important}`;
 
 export const escapeText = (value: string): string => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const escapeAttr = (value: string): string => escapeText(value).replaceAll('"', '&quot;');
@@ -134,10 +160,12 @@ function verifyStructure(projection: CompiledProjection, template: string, split
       throw new Error(`template ${map.viewId}: forbidden markup: slot ${split.index}: the projector's split point is not the parsed element's`);
     }
   }
-  // ADR-073: the sample is the filled page of a document with pending zones too (the two generated elements).
-  const sample = inspectMarkup(`${fillBody(projection, sampleZones(map, null), sampleFill(map, null))}${LOAD_AGAIN_MARKUP}`, { filled: true, values: false });
+  // ADR-073: the sample is the filled page of a document with pending zones too (the three generated elements;
+  // the link's text is the app's message, so the hostile fill puts the probe there as well).
+  const generated = loadAgainMarkup('/?whole', 'x');
+  const sample = inspectMarkup(`${fillBody(projection, sampleZones(map, null), sampleFill(map, null))}${generated}`, { filled: true, values: false });
   if (sample.problem) throw new Error(`template ${map.viewId}: forbidden markup: the filled page: ${sample.problem}`);
-  const hostile = inspectMarkup(`${fillBody(projection, sampleZones(map, PROBE), sampleFill(map, PROBE))}${LOAD_AGAIN_MARKUP}`, { filled: true, values: false });
+  const hostile = inspectMarkup(`${fillBody(projection, sampleZones(map, PROBE), sampleFill(map, PROBE))}${loadAgainMarkup('/?whole', PROBE)}`, { filled: true, values: false });
   if (hostile.problem || markupShape(hostile.fragment) !== markupShape(sample.fragment)) {
     throw new Error(`template ${map.viewId}: forbidden markup: hostile data changes the filled page's tree${hostile.problem ? ` (${hostile.problem})` : ''}`);
   }
