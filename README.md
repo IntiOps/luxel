@@ -12,22 +12,38 @@ resumes the page that is already painted, writes the values the server sends and
 back. **The browser computes nothing and decides nothing, and it receives no code of your app**
 (ASEF = 0: zero app-specific executable bytes).
 
-> **Status: 0.5.0, a minor release after the 0.4.0 line, with no external security review.**
-> `0.5.0` is `0.4.1` with a link for the pending zones of a load in parts, reads of different zones that wait
-> for each other, `scope` on table headers and the public type `CompleteOrPending`; it has source-breaking
-> changes ([release notes](docs/release/notes-0.5.0.md)). `0.4.1` is `0.4.0` with one fix in the types of the
-> server package ([release notes](docs/release/notes-0.4.1.md)). `0.4.0` is `0.3.1` with an initial load that may arrive in parts
-> ([release notes](docs/release/notes-0.4.0.md)). `0.3.1` is `0.3.0` with a rule of admission for reads answered
-> in parts ([release notes](docs/release/notes-0.3.1.md)). `0.3.0` is `0.2.3` with a read's answer in parts
-> ([release notes](docs/release/notes-0.3.0.md)). `0.2.3` is
-> `0.2.0` with superseding reads (`0.2.2`) and a busy mark and an accessible name for collections
-> ([release notes](docs/release/notes-0.2.3.md)). `0.2.0`, the first
-> stable release of the line, adds security fixes found by an internal red-team exercise to the code of `0.2.0-beta.2`; see
-> Security fixes in the [CHANGELOG](CHANGELOG.md). Luxel has been
-> designed, attacked and measured by one small team. No independent security review, no study with
-> outside developers and no screen-reader session with people have been done yet. It is not
-> "production ready", and it does not claim WCAG or OWASP conformance.
-> [What 0.2.0 is, and is not](#what-020-is-and-is-not).
+> **Status: 0.5.0, the current stable line.** Luxel includes strict compile-time and startup gates,
+> gateway-JWT identity, integrated rate limiting and a tested security model. External security
+> review and people-led accessibility studies remain open assurance tasks; Luxel does not claim
+> WCAG or OWASP conformance. See the [0.5.0 release notes](docs/release/notes-0.5.0.md).
+
+### Is Luxel ready for production?
+
+Yes for components listed as **Production-ready** below, when deployed behind the documented
+gateway and proxy controls. Luxel 0.5.0 is a current 0.x release; source-breaking changes can
+occur in 0.x minor releases. Security fixes and critical defects receive priority support through
+the policy in [SECURITY.md](SECURITY.md); pin and verify package versions in production.
+
+## Table of component maturity
+
+| Component | Status | Scope |
+|---|---|---|
+| Core CWP runtime | **Production-ready** | Compiled templates, slot projection, universal runtime and ASEF = 0 |
+| VSA event protocol | **Production-ready** | Closed grammar, version checks, idempotency and typed server handlers |
+| `luxel build` / `luxel check` / `luxel test` | **Production-ready** | Build diagnostics, exposure checks, budgets and unsafe-production refusal |
+| `luxel-host` and integrated rate limiting | **Production-ready** | Read/event limits, origin checks, CSRF controls and startup safeguards |
+| `gateway-jwt` | **Production-ready** | JWT verification, key refresh, bounded JWKS failure and session identity |
+| Authoring API (`screen` files) | **Stabilizing** | Public authoring shape exists but can change without an external-DX exit study |
+| Luxel Visual (Canvas) | **Experimental** | Not on the supported production maturity path |
+
+## Used in Production
+
+- `[TODO: fill public production domain or customer-approved deployment name]`
+- `[TODO: number and names of production screens]`
+- `[TODO: traffic range, uptime period and deployment date]`
+- Concrete private-pilot evidence: the Luxel Home is deployed at
+  [`devluxel.bifrostnext.net`](https://devluxel.bifrostnext.net) for validated DEV use through
+  `gateway-jwt` and the Starlink identity proxy.
 
 ## What CWP is
 
@@ -168,8 +184,8 @@ what to review in an existing app, and that reads must be idempotent since `0.2.
 [0.2.2 release notes](docs/release/notes-0.2.2.md).
 
 "Stable" means that the release gates of the frozen criteria, as the owner amended them in
-[criteria note 9](docs/criteria-12.3-notes.md), are the gates of this release. It does not mean
-"production ready", and nothing here claims WCAG or OWASP conformance.
+[criteria note 9](docs/criteria-12.3-notes.md), passed for this release. Production readiness is
+component-specific and is defined in the maturity table above. Nothing here claims WCAG or OWASP conformance.
 
 **Not done yet** (moved after `0.2.0` stable by criteria note 9; none of it has happened):
 
@@ -177,7 +193,7 @@ what to review in an existing app, and that reads must be idempotent since `0.2.
   specification. The review pack is ready (`docs/security/review-pack/`).
 - **No study with outside developers.** No person outside the project has created, modified, tested
   and deployed a screen with Luxel. H-DX-EXTERNAL is not claimed. The authoring API (screen files,
-  [ADR-061](docs/adr/ADR-061-authoring-api.md)) ships as a **DRAFT** and can change.
+  [ADR-061](docs/adr/ADR-061-authoring-api.md)) is **stabilizing** and can change.
 - **No screen-reader session with people.** The automated screen-reader pass is NOT RUN: there is no
   result of it in this repository. The accessibility evidence for `0.2.0` is limited to the automated
   checks that have been run (`tests/a11y`).

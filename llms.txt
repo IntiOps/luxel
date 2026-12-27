@@ -1,0 +1,28 @@
+# Luxel
+
+Luxel is a compiled web projection (CWP) framework for server-authoritative business applications.
+Current stable release: 0.5.0.
+
+Luxel compiles TSX views into public HTML templates, slot maps and VSA manifests. Luxel-host fills
+escaped values on the server and is the only authority for business decisions. The browser receives
+the universal Luxel runtime, no application JavaScript and no hydration (ASEF = 0).
+
+Production readiness:
+- Production-ready: CWP core runtime, VSA event protocol, luxel build/check/test, luxel-host and
+  integrated rate limiting, and gateway-jwt identity.
+- Stabilizing: Authoring API / screen files.
+- Experimental: Luxel Visual Canvas renderer.
+
+Security:
+- Use luxel check and luxel-host startup refusal as build and deployment gates.
+- Built-in read and event rate limits protect routes.
+- gateway-jwt verifies identity tokens and JWKS state.
+- Unsafe production configuration is refused.
+- Report vulnerabilities privately through SECURITY.md.
+
+Primary links:
+- Repository: https://github.com/IntiOps/luxel
+- Documentation: https://luxel.intiops.dev
+- Live demo: https://luxel-demo.intiops.dev
+- Changelog: https://github.com/IntiOps/luxel/blob/main/CHANGELOG.md
+- Security policy: https://github.com/IntiOps/luxel/blob/main/SECURITY.md

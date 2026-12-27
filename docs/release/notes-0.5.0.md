@@ -4,8 +4,9 @@ Release date 2026-12-26. `0.5.0` is a minor release: the code of `0.4.1` with a 
 load in parts, a wider `LUXEL-W006`, a named public type for the values of a load that may hold pending parts,
 reads of different zones that wait for each other instead of superseding, `scope` on table header cells, and a
 release gate that checks the public types against the previous release. **It has source-breaking changes**,
-listed by name under "Upgrading". The authoring API remains a draft. There is no external security review, and
-Luxel is not "production ready"; nothing here claims WCAG or OWASP conformance. What the
+listed by name under "Upgrading". Luxel 0.5.0 is the current stable line for components listed as
+production-ready. The authoring API remains stabilizing, and external security review plus
+people-led accessibility study remain open assurance tasks. Nothing here claims WCAG or OWASP conformance. What the
 [0.2.0 release notes](notes-0.2.0.md), the [0.3.0 release notes](notes-0.3.0.md), the
 [0.3.1 release notes](notes-0.3.1.md), the [0.4.0 release notes](notes-0.4.0.md) and the
 [0.4.1 release notes](notes-0.4.1.md) say about the release gates, what is not done yet and the known

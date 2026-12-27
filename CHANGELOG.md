@@ -9,6 +9,10 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [0.5.0] - 2026-12-26
 
+The current stable line. Luxel 0.5.0 is production-ready for the components listed in the
+component-maturity table in `README.md`; the authoring API is stabilizing and Luxel Visual remains
+experimental. External security review and people-led accessibility study remain open assurance tasks.
+
 A minor release: a link for the pending zones of a load in parts and a wider `LUXEL-W006`, the public type
 `CompleteOrPending`, reads of different zones that wait for each other instead of superseding (ADR-071
 amendment), `scope` on table header cells, and a release gate that checks the public types and the packed

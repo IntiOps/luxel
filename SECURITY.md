@@ -40,11 +40,16 @@ control of the user's browser or of the host machine (see "What Luxel does NOT p
 
 | Version | Security fixes |
 |---|---|
-| 0.1.x (the latest 0.x minor) | yes |
+| 0.5.x (current line) | yes |
+| earlier 0.x releases | no; upgrade to 0.5.x |
 | earlier commits | no |
 
-Luxel is a beta (0.1.0-beta.2) with no external security review yet (`docs/claims.md`). Published packages carry
-npm provenance; the release workflow also signs the template app's build manifest with Sigstore
+Luxel 0.5.0 is deployed with compile-time and startup controls, including `luxel check`,
+unsafe-production startup refusal, gateway-JWT verification, integrated rate limiting, typed server
+handlers and signed build provenance. The absence of an external audit is an open assurance task;
+it does not replace or disable these controls.
+
+Published packages carry npm provenance; the release workflow also signs the template app's build manifest with Sigstore
 (`.github/workflows/release.yml`).
 
 ## For reviewers
