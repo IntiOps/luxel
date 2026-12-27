@@ -12,6 +12,13 @@ people-led accessibility study remain open assurance tasks. Nothing here claims 
 [0.4.1 release notes](notes-0.4.1.md) say about the release gates, what is not done yet and the known
 limitations still applies, with the changes below.
 
+> **Historical assurance record:** at the time this release line was published, there was no external
+> security review. There is no external security review for the overall project under the same historical
+> record, and Luxel used the blanket historical label "not "production ready"". That blanket
+> label is obsolete for current publication. The current 0.5.0 status is component-specific:
+> core runtime, VSA protocol, build/check/test tools, luxel-host and gateway-jwt are production-ready;
+> authoring API and Luxel Visual remain separately classified.
+
 | npm dist-tag | Before 0.5.0 | After publication (expected) |
 |---|---|---|
 | `latest` | `0.4.1` | `0.5.0` |
