@@ -1037,6 +1037,54 @@ for (const { variant, target: t } of DMINI) {
   });
 }
 
+/* ── ADR-078 (0.6.0): the link for a start that fails, per Luxel variant ───── */
+
+// Unlike the checklist items above, these are rules of the framework and are asserted: the link every document
+// carries is out of the accessibility tree while the page is healthy, and is an ordinary named link, inside a
+// polite live region that was in the document from the start, once it is shown. What a screen reader says when it
+// appears is NOT TESTED (no screen reader is run here; see item 9).
+const START_AGAIN = '[data-luxel-context] ~ [aria-live="polite"] > a';
+const START_AGAIN_TEXT = 'Volver a cargar la página';
+
+for (const { variant, target: t } of DMINI) {
+  test.describe(`start again ${variant}`, () => {
+    test(`ADR-078 ${variant}: the link is absent from the accessibility tree while hidden, present by role and name when shown, in a live region of the document`, async ({ browser }) => {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      // The harness reads the Pure profile's balance from the painted text: its recorder, as in the items above.
+      await page.addInitScript(INIT);
+      await login(page, t);
+      // Healthy page: in the document, not rendered, and not in the tree by role or in the snapshot.
+      await expect(page.locator(START_AGAIN)).toHaveCount(1);
+      await expect(page.locator(START_AGAIN)).toBeHidden();
+      expect(await page.getByRole('link', { name: START_AGAIN_TEXT }).count()).toBe(0);
+      expect(await page.locator('body').ariaSnapshot()).not.toContain(START_AGAIN_TEXT);
+      await page.close();
+
+      // The same page with the core module failing to load: nothing of the framework runs.
+      const broken = await context.newPage();
+      await broken.route(/\/_luxel\/r\/luxel-core\.[0-9a-f]+\.js$/, (route) => route.abort('failed'));
+      const response = await broken.goto(`${t.origin}${t.page}`);
+      // The live region and the link are the server's markup: there before any script could add them.
+      expect(await response.text()).toContain(`<div aria-live="polite"><a href="${t.page}">${START_AGAIN_TEXT}</a></div>`);
+      expect(await broken.getByRole('link', { name: START_AGAIN_TEXT }).count()).toBe(0);
+      expect(await broken.locator('body').ariaSnapshot()).not.toContain(START_AGAIN_TEXT);
+      const link = broken.getByRole('link', { name: START_AGAIN_TEXT, exact: true });
+      await expect(link).toHaveCount(1, { timeout: 12_000 });
+      expect(await broken.evaluate(() => performance.now())).toBeGreaterThanOrEqual(8000);
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', t.page);
+      expect(await link.evaluate((a) => a.parentElement.getAttribute('aria-live'))).toBe('polite');
+      expect(await broken.locator('body').ariaSnapshot()).toContain(`link "${START_AGAIN_TEXT}"`);
+      expect(await broken.locator('[data-luxel-context]').first().getAttribute('data-luxel-phase')).toBeNull();
+      // Reachable by keyboard like any link.
+      await link.focus();
+      await expect(link).toBeFocused();
+      await context.close();
+    });
+  });
+}
+
 test('results file is complete', () => {
   const results = JSON.parse(readFileSync(RESULTS_FILE, 'utf8'));
   for (const t of TARGETS) {

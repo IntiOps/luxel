@@ -11,11 +11,15 @@ import { ERROR_CODES as BASE_CODES, errorRecoveryProblem as baseRecoveryProblem 
 import type { ErrorCode } from './messages.js';
 
 /** Every error code of the protocol (VSA-0001 §7). STALE_VIEW (0.2.0): the action's tab no longer shows the current view; recovery "none". */
-export const ERROR_CODES = [...BASE_CODES, 'STALE_VIEW'] as const satisfies readonly ErrorCode[];
+// 0.6.0 (ADR-075, A1.2 and A2.2): CONTAINED, the refusal of an action an operator has contained. Additive, here and not
+// in codes.ts for the reason above; no PROTOCOL_VERSION change (the runtime modules keep their hashes: ADR-075 A2.7).
+export const ERROR_CODES = [...BASE_CODES, 'STALE_VIEW', 'CONTAINED'] as const satisfies readonly ErrorCode[];
 
 export const isErrorCode = (code: string): code is ErrorCode => (ERROR_CODES as readonly string[]).includes(code);
 
 export function errorRecoveryProblem(code: string, recovery: string, hasRetryAfter: boolean): string | null {
   if (code === 'STALE_VIEW' && recovery !== 'none') return 'must be "none" for STALE_VIEW';
+  // The person's next identical send carries the same event id; nothing retries by itself, and no time is promised.
+  if (code === 'CONTAINED' && recovery !== 'retry') return 'must be "retry" for CONTAINED';
   return baseRecoveryProblem(code, recovery, hasRetryAfter);
 }

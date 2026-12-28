@@ -5,7 +5,7 @@ its view.
 
 ## Install
 
-Create an app with the current release, `0.5.0`.
+Create an app with the current release, `0.6.0`.
 
 ```sh
 npm create luxel@latest my-app

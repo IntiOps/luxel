@@ -4,7 +4,9 @@
 // what an adapter receives (reads without an event id), token re-issue, sign-in and sign-out
 // cookies, and the static form's own checks (form token, limits, accountLimit, replay).
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import { createServer, request } from 'node:http';
+import { syncBuiltinESMExports } from 'node:module';
 import { after, before, test } from 'node:test';
 import { createGateway, fetchMetadataAllows, STATIC_SESSION } from '../../../packages/gateway/dist/src/gateway.js';
 import { createMemoryReplayGuard, createRateLimiter } from '../../../packages/gateway/dist/src/support.js';
@@ -322,6 +324,123 @@ test('event endpoint: replayed flag, navigation, token re-issue in its last thir
 
 /** A form token from the static view's state, then a sign-in event with it. */
 let address = 0;
+// 0.6.0: the token before the input. The input of an event is read against the manifest of the build that is
+// running; a request whose token does not verify is answered about its token, as it would be with a well-formed
+// input, and never about its input. What did not change is pinned beside it: a token that verifies and a bad input,
+// no token, and a value that is not a token.
+const BAD_INPUTS = [
+  ['an event id that is not one', [PROTOCOL_VERSION, 'acct', 0, 'bad', 3, ['10']], '$[3]', '$[3]'],
+  ['a state version that is not one', [PROTOCOL_VERSION, 'acct', 0, EID, 'x', ['10']], '$[4]', '$[4]'],
+  ['no such event', [PROTOCOL_VERSION, 'acct', 9, EID, 3, ['10']], '$[2]', '$[2]'],
+  ['an element missing', [PROTOCOL_VERSION, 'acct', 0, EID, 3], '$', '$'],
+  ['an input missing', [PROTOCOL_VERSION, 'acct', 0, EID, 3, []], '$[5]', 'Avt'],
+  ['an input over its length', [PROTOCOL_VERSION, 'acct', 0, EID, 3, ['x'.repeat(17)]], '$[5][0]', 'Avt'],
+  ['a parameter the event does not take', [PROTOCOL_VERSION, 'acct', 0, EID, 3, ['10'], 'k1'], '$[6]', 'Avt'],
+];
+const refusal = (r) => ({ status: r.status, ...r.json });
+const invalid = (path) => ({ status: 400, e: 'VALIDATION', m: `Mensaje inválido (${path}).`, r: 'none' });
+/** How many HMACs the process computes while `run` runs (the view and form tokens are the gateway's only HMAC). */
+async function macsDuring(run) {
+  const real = crypto.createHmac;
+  let n = 0;
+  crypto.createHmac = (...args) => {
+    n += 1;
+    return real(...args);
+  };
+  syncBuiltinESMExports();
+  try {
+    await run();
+  } finally {
+    crypto.createHmac = real;
+    syncBuiltinESMExports();
+  }
+  return n;
+}
+
+test('event endpoint: a token that verifies and a bad input is the input\'s refusal, with its place (unchanged)', async () => {
+  const before = calls.length;
+  for (const [name, body, path] of BAD_INPUTS) assert.deepEqual(refusal(await event(body)), invalid(path), name);
+  // An anonymous session that holds a token of a private view: the input's refusal too, as before.
+  assert.deepEqual(refusal(await event(BAD_INPUTS[4][1], { who: 'anon' })), invalid('$[5]'));
+  assert.equal(calls.length, before, 'no refused request reached an adapter');
+});
+
+test('event endpoint: no token, or a value that is not a token, is refused as before and no key is used (unchanged)', async () => {
+  const before = calls.length;
+  // No header, an empty one, too short, a character outside the token alphabet, over the length.
+  const notTokens = [null, '', 'v2.g1.short', 'not a token at all!', 'x'.repeat(1025)];
+  for (const token of notTokens) {
+    const send = (body) => event(body, { token: 'unused', headers: { Avt: token } });
+    assert.deepEqual(refusal(await send(pay())), invalid('Avt'), `a well-formed input with ${JSON.stringify(token?.slice(0, 20))}`);
+    for (const [name, body, , path] of BAD_INPUTS) assert.deepEqual(refusal(await send(body)), invalid(path), `${name} with ${JSON.stringify(token?.slice(0, 20))}`);
+    assert.equal(await macsDuring(async () => {
+      await send(pay());
+      for (const [, body] of BAD_INPUTS) await send(body);
+    }), 0, `no HMAC for ${JSON.stringify(token?.slice(0, 20))}`);
+  }
+  assert.equal(calls.length, before);
+});
+
+test('event endpoint: a token that does not verify is the token\'s refusal whatever the input is; an anonymous session on a private view is told so first', async () => {
+  const before = calls.length;
+  const good = tokenFor(SESSIONS.alice, 'acct');
+  const stale = { status: 403, e: 'TOKEN_INVALID', m: 'Token de vista inválido.', r: 'refresh' };
+  const expired = { status: 401, e: 'TOKEN_EXPIRED', m: 'La vista caducó. Vuelve a cargarla.', r: 'refresh' };
+  const cases = [
+    ['of the token alphabet, not a view token', 'x'.repeat(20), stale, 0],
+    ['a form token', `f1.g1.${'A'.repeat(22)}.aaaa.zzzz.${'B'.repeat(22)}`, stale, 0],
+    ['an unknown key id', good.replace('v2.g1.', 'v2.g9.'), stale, 0],
+    ['a forged MAC', `${good.slice(0, -1)}${good.endsWith('A') ? 'B' : 'A'}`, stale, 1],
+    ['of another build', mintViewToken(keys, { viewId: 'acct', buildId: 'build-older', sessionBinding: sessionBinding(SESSIONS.alice.id), issuedAt: clock, expiresAt: clock + 900_000 }), stale, 1],
+    ['of another view', tokenFor(SESSIONS.alice, 'pub'), stale, 1],
+    ['of another session', tokenFor(SESSIONS.anon, 'acct'), stale, 1],
+    ['expired', tokenFor(SESSIONS.alice, 'acct', clock - 900_000), expired, 1],
+  ];
+  for (const [name, token, answer, macs] of cases) {
+    assert.deepEqual(refusal(await event(pay(), { token })), answer, `${name}: a well-formed input`);
+    for (const [input, body] of BAD_INPUTS) {
+      let r;
+      assert.equal(await macsDuring(async () => {
+        r = await event(body, { token });
+      }), macs, `${name}, ${input}: at most the one HMAC of its check`);
+      assert.deepEqual(refusal(r), answer, `${name}: ${input}`);
+      assert.equal(r.headers.get('cache-control'), 'no-store');
+    }
+  }
+  // The anonymous session on a private view: UNAUTHENTICATED with a well-formed input, so with a bad one too.
+  const unauthenticated = { status: 401, e: 'UNAUTHENTICATED', m: 'Sesión no válida.', r: 'none' };
+  const notHis = tokenFor(SESSIONS.alice, 'acct');
+  assert.deepEqual(refusal(await event(pay(), { who: 'anon', token: notHis })), unauthenticated);
+  for (const [input, body] of BAD_INPUTS) assert.deepEqual(refusal(await event(body, { who: 'anon', token: notHis })), unauthenticated, input);
+  assert.equal(calls.length, before, 'no refused request reached an adapter');
+});
+
+test('static form: a form token that does not verify is the token\'s refusal whatever the input is; one that verifies and a bad input is the input\'s refusal and spends nothing', async () => {
+  process.env.LUXEL_TRUST_PROXY = '127.0.0.1,::1';
+  const short = [PROTOCOL_VERSION, 'login', 0, 0, ['a']];
+  const stale = { status: 403, e: 'TOKEN_INVALID', m: 'Token de formulario inválido.', r: 'refresh' };
+  const forged = `f1.g1.${'A'.repeat(22)}.aaaa.zzzz.${'B'.repeat(22)}`;
+  for (const [name, token] of [['a forged form token', forged], ['a view token', tokenFor(SESSIONS.alice, 'login')], ['of the token alphabet', 'x'.repeat(20)]]) {
+    assert.deepEqual(refusal(await staticLogin({ token })), stale, `${name}: a well-formed input`);
+    assert.deepEqual(refusal(await staticLogin({ token, body: short })), stale, `${name}: an input missing`);
+  }
+  // Unchanged: a token that verifies, and no token.
+  const token = (await call('/_luxel/view/login', { headers: meta })).json.viewToken;
+  assert.deepEqual(refusal(await staticLogin({ token, body: short })), invalid('$[4]'));
+  assert.deepEqual(refusal(await staticLogin({ token, body: short })), invalid('$[4]'), 'the refused form did not spend the token');
+  for (const none of [null, '', 'f1.short']) {
+    assert.deepEqual(refusal(await staticLogin({ token: 'unused', headers: { Avt: none } })), invalid('Avt'));
+    assert.deepEqual(refusal(await staticLogin({ token: 'unused', headers: { Avt: none }, body: short })), invalid('Avt'));
+    assert.equal(await macsDuring(() => staticLogin({ token: 'unused', headers: { Avt: none }, body: short })), 0);
+  }
+  assert.equal((await staticLogin({ token, username: 'kept' })).status, 200, 'the same token, a well-formed input: accepted once');
+  assert.deepEqual(refusal(await staticLogin({ token, username: 'kept' })), stale, 'and spent');
+  // Expired, with a bad input: the form is told it expired.
+  const old = (await call('/_luxel/view/login', { headers: meta })).json.viewToken;
+  clock += 121_000;
+  assert.deepEqual(refusal(await staticLogin({ token: old, body: short })), { status: 401, e: 'TOKEN_EXPIRED', m: 'El formulario caducó. Vuelve a intentarlo.', r: 'refresh' });
+});
+
 async function staticLogin({ username = 'demo', password = 'pw', headers = {}, token, body } = {}) {
   const from = `198.51.100.${(address++ % 250) + 1}`;
   const t = token ?? (await call('/_luxel/view/login', { headers: meta })).json.viewToken;

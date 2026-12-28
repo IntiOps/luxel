@@ -103,112 +103,116 @@ export default function Reference7() {
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-45" as="td">{"attempt"}</Text>
-              <Text id="t-46" as="td">{"function"}</Text>
-              <Text id="t-47" as="td">{"run(), or (B1) the coded refusal of what it threw: code for anything but a HostStartError or a start code. */"}</Text>
+              <Text id="t-45" as="td">{"AppliedEntries"}</Text>
+              <Text id="t-46" as="td">{"interface"}</Text>
+              <Text id="t-47" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-48" as="td">{"Bindings"}</Text>
-              <Text id="t-49" as="td">{"interface"}</Text>
-              <Text id="t-50" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-51" as="td">{"BodyResult"}</Text>
-              <Text id="t-52" as="td">{"type"}</Text>
-              <Text id="t-53" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-54" as="td">{"boundedWait"}</Text>
-              <Text id="t-55" as="td">{"const"}</Text>
-              <Text id="t-56" as="td">{"Cover fix NB1: a wait a refusal may carry: an integer number of milliseconds from 0 to an hour. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-57" as="td">{"BUILD_DIGEST"}</Text>
-              <Text id="t-58" as="td">{"const"}</Text>
-              <Text id="t-59" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-60" as="td">{"buildApp"}</Text>
-              <Text id="t-61" as="td">{"function"}</Text>
-              <Text id="t-62" as="td">{"Build artifacts, hashed and validated. Pure: reads files, starts nothing. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-63" as="td">{"buildDigest"}</Text>
-              <Text id="t-64" as="td">{"function"}</Text>
-              <Text id="t-65" as="td">{"The build digest: sha256 of provenance.json (or of build.json for an unsigned build), hex. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-66" as="td">{"BuiltApp"}</Text>
-              <Text id="t-67" as="td">{"interface"}</Text>
-              <Text id="t-68" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-69" as="td">{"canonicalJson"}</Text>
-              <Text id="t-70" as="td">{"function"}</Text>
-              <Text id="t-71" as="td">{"JSON with sorted keys and no spaces: the bytes that are hashed and signed. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-72" as="td">{"checkBuildFiles"}</Text>
-              <Text id="t-73" as="td">{"function"}</Text>
-              <Text id="t-74" as="td">{"Signature and tree check, without any host start conditions. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-75" as="td">{"checkDependencies"}</Text>
-              <Text id="t-76" as="td">{"function"}</Text>
-              <Text id="t-77" as="td">{"Compare the installed subtree by location, including unlisted and duplicate packages. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-78" as="td">{"checkGit"}</Text>
-              <Text id="t-79" as="td">{"function"}</Text>
-              <Text id="t-80" as="td">{"Check physical entry names without following links or reading file contents. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-81" as="td">{"checkProvenance"}</Text>
-              <Text id="t-82" as="td">{"function"}</Text>
-              <Text id="t-83" as="td">{"Check the signed tree and a caller-provided list of served hashes. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-84" as="td">{"checkServed"}</Text>
-              <Text id="t-85" as="td">{"function"}</Text>
-              <Text id="t-86" as="td">{"Step 2, once the host has computed what it will serve: every URL and its bytes, exactly. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-87" as="td">{"clearedSessionCookie"}</Text>
-              <Text id="t-88" as="td">{"const"}</Text>
-              <Text id="t-89" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-90" as="td">{"clientAddress"}</Text>
-              <Text id="t-91" as="td">{"function"}</Text>
+              <Text id="t-48" as="td">{"applyEntries"}</Text>
+              <Text id="t-49" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-92" as="span">{"The address a rate limit keys on. For a peer listed in LUXEL_TRUST_PROXY, read X-Forwarded-For (or Forwarded when X-Forwarded-For is absent) from the right and stop at the first unlisted hop. A malformed entry uses the last trusted hop's "}</Text>
-                <Text id="t-93" as="span">{"separate unparseable bucket. Unlisted peers use their socket address. /"}</Text>
+                <Text id="t-50" as="span">{"Rule 9 as Amendment 3 leaves it (A3.9). An unknown level (a newer command's) and a well-formed target this build does not declare (another build's) are not applied and are counted; they never void the other rows. A MALFORMED row (not an "}</Text>
+                <Text id="t-51" as="span">{"object, no entry id, a level that is not text, or a known level whose target is not that level's shape) is one no command could have written: the whole read throws and counts as unreadable (rule 8), so the node keeps the list it had. More "}</Text>
+                <Text id="t-52" as="span">{"than the cap, or something that is not a list, throws as well. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-94" as="td">{"clientAddressGroup"}</Text>
-              <Text id="t-95" as="td">{"function"}</Text>
-              <Text id="t-96" as="td">{"Rate-limit the resolved client, retaining the per-proxy key for malformed forwarding entries. */"}</Text>
+              <Text id="t-53" as="td">{"attempt"}</Text>
+              <Text id="t-54" as="td">{"function"}</Text>
+              <Text id="t-55" as="td">{"run(), or (B1) the coded refusal of what it threw: code for anything but a HostStartError or a start code. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-97" as="td">{"CompiledProjection"}</Text>
-              <Text id="t-98" as="td">{"interface"}</Text>
-              <Text id="t-99" as="td">{"—"}</Text>
+              <Text id="t-56" as="td">{"Bindings"}</Text>
+              <Text id="t-57" as="td">{"interface"}</Text>
+              <Text id="t-58" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-100" as="td">{"compileProjection"}</Text>
-              <Text id="t-101" as="td">{"function"}</Text>
-              <Text id="t-102" as="td">{"Splits a template at its slots. Throws on anything a compiled template never contains. options.routes (Sprint 12.3, C5): the route table's paths a link of the template may name. /"}</Text>
+              <Text id="t-59" as="td">{"BodyResult"}</Text>
+              <Text id="t-60" as="td">{"type"}</Text>
+              <Text id="t-61" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-103" as="td">{"COMPRESS_MIN_BYTES"}</Text>
-              <Text id="t-104" as="td">{"const"}</Text>
-              <Text id="t-105" as="td">{"Dynamic JSON is compressed with the SAME rule as the lab's shared server (examples/shared/server/server.mjs, compressDynamic): only 200 responses of at least 1 KiB, Brotli quality 4 if accepted, else gzip level 6. Benchmark fairness. /"}</Text>
+              <Text id="t-62" as="td">{"boundedWait"}</Text>
+              <Text id="t-63" as="td">{"const"}</Text>
+              <Text id="t-64" as="td">{"Cover fix NB1: a wait a refusal may carry: an integer number of milliseconds from 0 to an hour. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-106" as="td">{"createDelegatedSessionStore"}</Text>
-              <Text id="t-107" as="td">{"function"}</Text>
-              <Text id="t-108" as="td">{"—"}</Text>
+              <Text id="t-65" as="td">{"BUILD_DIGEST"}</Text>
+              <Text id="t-66" as="td">{"const"}</Text>
+              <Text id="t-67" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-68" as="td">{"buildApp"}</Text>
+              <Text id="t-69" as="td">{"function"}</Text>
+              <Text id="t-70" as="td">{"Build artifacts, hashed and validated. Pure: reads files, starts nothing. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-71" as="td">{"buildDigest"}</Text>
+              <Text id="t-72" as="td">{"function"}</Text>
+              <Text id="t-73" as="td">{"The build digest: sha256 of provenance.json (or of build.json for an unsigned build), hex. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-74" as="td">{"BuiltApp"}</Text>
+              <Text id="t-75" as="td">{"interface"}</Text>
+              <Text id="t-76" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-77" as="td">{"canonicalJson"}</Text>
+              <Text id="t-78" as="td">{"function"}</Text>
+              <Text id="t-79" as="td">{"JSON with sorted keys and no spaces: the bytes that are hashed and signed. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-80" as="td">{"checkBuildFiles"}</Text>
+              <Text id="t-81" as="td">{"function"}</Text>
+              <Text id="t-82" as="td">{"Signature and tree check, without any host start conditions. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-83" as="td">{"checkDependencies"}</Text>
+              <Text id="t-84" as="td">{"function"}</Text>
+              <Text id="t-85" as="td">{"Compare the installed subtree by location, including unlisted and duplicate packages. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-86" as="td">{"checkGit"}</Text>
+              <Text id="t-87" as="td">{"function"}</Text>
+              <Text id="t-88" as="td">{"Check physical entry names without following links or reading file contents. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-89" as="td">{"checkProvenance"}</Text>
+              <Text id="t-90" as="td">{"function"}</Text>
+              <Text id="t-91" as="td">{"Check the signed tree and a caller-provided list of served hashes. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-92" as="td">{"checkServed"}</Text>
+              <Text id="t-93" as="td">{"function"}</Text>
+              <Text id="t-94" as="td">{"Step 2, once the host has computed what it will serve: every URL and its bytes, exactly. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-95" as="td">{"clearedSessionCookie"}</Text>
+              <Text id="t-96" as="td">{"const"}</Text>
+              <Text id="t-97" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-98" as="td">{"clientAddress"}</Text>
+              <Text id="t-99" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-100" as="span">{"The address a rate limit keys on. For a peer listed in LUXEL_TRUST_PROXY, read X-Forwarded-For (or Forwarded when X-Forwarded-For is absent) from the right and stop at the first unlisted hop. A malformed entry uses the last trusted hop's "}</Text>
+                <Text id="t-101" as="span">{"separate unparseable bucket. Unlisted peers use their socket address. /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-102" as="td">{"clientAddressGroup"}</Text>
+              <Text id="t-103" as="td">{"function"}</Text>
+              <Text id="t-104" as="td">{"Rate-limit the resolved client, retaining the per-proxy key for malformed forwarding entries. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-105" as="td">{"CompiledProjection"}</Text>
+              <Text id="t-106" as="td">{"interface"}</Text>
+              <Text id="t-107" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-108" as="td">{"compileProjection"}</Text>
+              <Text id="t-109" as="td">{"function"}</Text>
+              <Text id="t-110" as="td">{"Splits a template at its slots. Throws on anything a compiled template never contains. options.routes (Sprint 12.3, C5): the route table's paths a link of the template may name. /"}</Text>
             </Stack>
           </Stack>
         </Stack>

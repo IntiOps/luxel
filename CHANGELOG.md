@@ -7,6 +7,148 @@ versions. Security fixes are also recorded in `docs/security/CHANGELOG.md`.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+A minor release on top of `0.5.0`: **graded containment** (ADR-075, first delivery: an operator refuses part of
+a running app on every node with `luxel contain`, without a deploy or a restart; the levels read-only, one
+event and one view), **a page whose runtime does not start says so** (ADR-078: one link in every document, no
+script), and a fix for a page left open across a deploy that changed its view. **Source-breaking changes, types
+only** (`ErrorCode` gains `'CONTAINED'`, `LogEvent` gains two events) are under "Behaviour to review in an
+existing app", with what changes at run time for a deployment that uses build revocation. Every document is
+larger and has two more source expressions in `style-src`. The ten runtime module files are byte-identical to
+`0.5.0`. See the [release notes](docs/release/notes-0.6.0.md). Install it with `npm create luxel@0.6.0`.
+
+### Fixed
+
+- **A page left open across a deploy that changed its view is told that it is stale.** `luxel-host` read an
+  event's input against the manifest of the build that is running before it verified the page's view token. When
+  the deploy had changed the shape of that event (a field added to its form, for example), the request of a page
+  still open from the earlier build was answered HTTP 400 `VALIDATION` with recovery `none`: the page showed
+  "Mensaje inválido ($[5])." and stayed as it was. Now a request whose token does not verify is answered about
+  its token, whatever its input is: HTTP 403 `TOKEN_INVALID` (401 `TOKEN_EXPIRED` for an expired one) with
+  recovery `refresh`, the answer `specs/VSA-0001-core.md` gives for a page of an older build, and the page reads
+  its state again. The same holds for the single-use form token of a static view (a sign-in page left open):
+  verifying it spends nothing.
+
+  Unchanged: a request whose token verifies and whose input the manifest refuses is `VALIDATION`, with the same
+  place in its text; a request with no token, or with a value that is not a token, is refused as before and no
+  key is used for it; an anonymous session on a private view is told `UNAUTHENTICATED` first. No check was
+  removed; the wire format, the error codes and the ten runtime module files are the same.
+
+  **Limit:** the page keeps the manifest it was loaded with. After it has read its state again it still sends the
+  earlier form of that event, which is refused (`VALIDATION`, as any input the manifest refuses) until the
+  page is loaded again. What the browser shows was read in the runtime's source, NOT TESTED in a browser.
+  Tests: `tests/security/stale-view-after-deploy.test.mjs`, `tests/security/critical/gateway.test.mjs`.
+
+### Added
+
+- **`luxel contain` and `luxel release`** (`@luxel-framework/cli`): an operator refuses part of a running app on
+  every node, without a deploy or a restart. Levels: `read-only` (every event the manifest declares a write),
+  `event <view> <event>`, `view <view>`. `--actor` is required; `--for`, `--ref`, `--wait`, `--nodes`, `--json`,
+  `--any-build`; `luxel contain --list`; `luxel contain --init [--host-role <role>]` creates the tables under an
+  operator role. The answer counts the nodes that applied the change (`nodes: seen, applied, pending, unknown,
+  missing`). Exit 0 only when at least one node was seen and every node seen applied it; 4 when not every node
+  did; 5 when no node was seen ("written, not confirmed"). Read-only goes by each event's declaration: new
+  sign-ins are stopped by containing the sign-in event. The command refuses a malformed target and the reserved
+  name `luxel.load`; the list's table refuses a malformed target too.
+- **The `containment` binding** and `createPgContainmentList` (`@luxel-framework/postgres`),
+  `createMemoryContainmentList` and the `ContainmentList` contract (`@luxel-framework/gateway`). A node reads
+  the list with the revocation poll and checks requests against a copy in memory.
+- **The error code `CONTAINED`** (HTTP 403, recovery `retry`, fixed text). `ErrorCode` and `ERROR_CODES` of
+  `@luxel-framework/protocol` gain it. The browser runtime's modules are byte-identical: an unknown code already
+  showed the server's text.
+- `LUXEL_CONTROL_STALE_MAX_MS`; start codes `LUXEL-S066 (containment-writable)` and `LUXEL-S067
+  (containment-tables-missing-run-luxel-contain-init)`; log events `luxel.containment` (with the entry's level in
+  the field `control`) and `luxel.control.list`; `/healthz` gains `controls` (`ok` or `stale`).
+- `luxel revoke --actor <label>` and `--json`. The revocation list records the store's time, the database role
+  and the actor.
+- **A page whose runtime does not start says so** (ADR-078, accepted by the owner on 2026-12-26 as built).
+  Every document carries, after its views, one link to its own address ("Reload the page", or
+  "Volver a cargar la página" on a Spanish page) and one constant style keyed on `data-luxel-phase`. The link is
+  never rendered on a page that starts. It is seen 8 s after the document when a view never started (the core,
+  the Canvas module or the semantic bridge did not arrive or was refused: until now a Luxel DOM page stayed
+  complete but inert and a Luxel Visual page stayed blank, both silent), and at once, under the failure text,
+  when a view's start failed (the manifest or the first state was refused). Without JavaScript it is not
+  rendered. **No script was added**: the ten runtime module files are byte-identical to `0.5.0`, and no size
+  budget changed. Nothing is retried. See `docs/guide/production.md`, "When a page's runtime does not start".
+
+  **Behaviour to review in an existing app:**
+  - **Every document changes**: it is larger (the link, two `<style>` elements, one of them inside
+    `<noscript>`), so a test or a proxy that pins a page's bytes or its hash needs review. In `0.5.0` a page
+    that did not use a load in parts had the document of the previous release; that now holds for manifests and
+    runtime modules only.
+  - **Two more source expressions in `style-src` of every document**:
+    `'sha256-XP7QbS844RMRTkzQQFvRvzFYAlwpl5rpjut/9C3rXdg='` (the style of the link) and
+    `'sha256-SDTN8jLm2gHZ1hzphvVWxge1lu1Zznt2yyuqBVeCzmU='` (the one inside `<noscript>`; on a document with
+    pending values `'sha256-db66oBFkuXnG35EK3xYcNHy5vlwq1iJvNrK4+mIZjZo='`). The same for every app, page and
+    request. No directive is added or removed, `script-src` is the same, no `'unsafe-inline'`.
+  - **The hash of the style of a document with pending values changed**, from
+    `'sha256-YK0XaWSg8CbdDXBRfPu5U9y9ZJy6KNBU/YTY8Qigp54='` to
+    `'sha256-XwKHSYfQXj8Lbffd69grCCt96lDANrvVtGhkSz5WxUo='`: one rule was added. On such a document whose runtime
+    never started, the link shown after 8 s is now the page's own, not the link to `?whole`; once the runtime
+    has started, the link to `?whole` behaves as in `0.5.0`.
+  - An app rule that matches an `[aria-live]` element following a view's element now also matches the
+    element that holds the link.
+
+  Known limits (`GAPS.md`, "Open with a start that fails"): the 8 s wait; a healthy page slower than 8 s to
+  start shows the link until it has started; where the link sits before a view has started; the failure text
+  of a start still replaces the painted page, is not announced and is English when the manifest did not arrive
+  (F-1 to F-3); a screen reader's speech is NOT TESTED.
+
+### Changed
+
+- **Build revocation on a node that cannot read the list.** Before, the node kept serving everything with the
+  last list it read, without limit. Now it keeps serving reads and pages, reports `controls: stale` on `/healthz`
+  (HTTP 200), and past `LUXEL_CONTROL_STALE_MAX_MS` (default 5 minutes) answers 403 `CONTAINED` to every declared
+  write until it can read the list again. **A store outage longer than the ceiling stops writes on every node.**
+- `LUXEL_CONTROL_STALE_MAX_MS` under twice `LUXEL_REVOCATION_POLL_MS` is refused at start in every environment,
+  and `0` (no ceiling) is refused under `LUXEL_ENV=production` (`LUXEL-S001` in both cases).
+- **Tests only: a test that talks to a running host no longer blocks its own process on a child.** A test
+  blocked in a synchronous child (`spawnSync`) cannot see the host close its idle connection, and its next
+  request failed with `fetch failed` / `other side closed` on a loaded machine. `tests/helpers/run-child.mjs`
+  runs children awaited; `tests/security/load-parts-whole.test.mjs`, `tests/security/reads.test.mjs` and
+  `tests/security/load-parts-host.test.mjs` use it. `scripts/lint-rules.mjs` has an eighth rule: a test file
+  that calls `fetch(` and runs a synchronous child fails unless `scripts/sync-child-exceptions.txt` lists it
+  with its reason. No assertion and no coverage changed; nothing in the published packages changed.
+
+### Deprecated
+
+- **`luxel revoke` without `--actor`.** It still works, warns, and records `unset`. `--actor` will be required.
+
+### Behaviour to review in an existing app
+
+- **Source-breaking changes (types only): `ErrorCode` gains `'CONTAINED'`.** The union `ErrorCode` of
+  `@luxel-framework/protocol` has a fifteenth member, and the list `ERROR_CODES` a fifteenth element. A program
+  written for `0.5.0` can stop compiling where it has to name every code:
+  - an exhaustive `switch` over an `ErrorCode` (its `default` assigns the code to `never`): TS2322, `Type
+    '"CONTAINED"' is not assignable to type 'never'`;
+  - a `Record<ErrorCode, …>`, or another object type keyed by every code: TS2741, `Property 'CONTAINED' is
+    missing`.
+
+  Code that only reads a code, compares it (`code === 'STALE_VIEW'`), passes it on or calls `isErrorCode` is not
+  affected. **Change:** add the `CONTAINED` case (or key). The code means that the action was refused because an
+  operator has contained it (`luxel contain`), or because the node is past `LUXEL_CONTROL_STALE_MAX_MS` and
+  refuses declared writes: HTTP 403 with a fixed text for the person. Its recovery is always `retry`: nothing is
+  sent again by itself and no time is promised (no `Retry-After`); the person can send the same action again,
+  and it is accepted once the entry is released.
+
+  The exports whose type carries the union, by package:
+  - `@luxel-framework/protocol`: `ErrorCode`, `ERROR_CODES`, `ErrorResponse`, `WireError`, `DecodedAnswer`,
+    `isErrorCode`, `validateErrorResponse`, `checkEventAnswer`, `decodeEventAnswer`;
+  - `@luxel-framework/runtime` (a hand-written transport's answers): `Answer`, `Transport`, `TransportFactory`,
+    `RuntimeOptions`, `createHttpTransport`;
+  - `@luxel-framework/gateway`: `ViewAdapter`, `ViewEvent`, `ViewEventResult`, and with the same union
+    `Bindings`, `GatewayOptions` and `loadViews`;
+  - `@luxel-framework/server`: `ServerViewAdapter`, `createAdapterFactory`, `createViewAdapters`.
+- **Source-breaking changes (types only): `LogEvent` gains two events.** `LogEvent` of
+  `@luxel-framework/gateway` gains `'luxel.containment'` and `'luxel.control.list'`. A hand-written `Logger` that
+  is exhaustive over `LogEvent` (a `switch` with a `never` check, a `Record<LogEvent, …>`) needs the two cases;
+  one that accepts any event is not affected. Carried by `LogEvent`, `Logger`, `GatewayOptions` and
+  `createGateway`.
+
+  With both unions as they were in `0.5.0`, the types gate computes no break in this release. What changes at
+  run time for an existing deployment is under "Changed" above.
+
 ## [0.5.0] - 2026-12-26
 
 A minor release: a link for the pending zones of a load in parts and a wider `LUXEL-W006`, the public type

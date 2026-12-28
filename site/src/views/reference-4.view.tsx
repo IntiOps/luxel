@@ -83,125 +83,128 @@ export default function Reference4() {
               <Text id="t-36" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-37" as="td">{"countsInsertsItself"}</Text>
-              <Text id="t-38" as="td">{"const"}</Text>
-              <Text id="t-39" as="td">{"Whether adapter was built by createAdapterFactory (and so counts inserts inside its transaction). */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-40" as="td">{"createAdapterFactory"}</Text>
-              <Text id="t-41" as="td">{"function"}</Text>
+              <Text id="t-37" as="td">{"CompleteOrPending"}</Text>
+              <Text id="t-38" as="td">{"type"}</Text>
               <Stack as="td">
-                <Text id="t-42" as="span">{"The adapters of the defined views, and surface(): the adapter of a dynamic surface (ADR-017) bound to a contract view. A surface runs that view's handlers and store scope with its own zone bindings and manifest, so the framework's "}</Text>
-                <Text id="t-43" as="span">{"guarantees are the same for a compiled view and for a UI an agent generated. Sprint 7: alias(): a compiled view bound to another contract view (the same view in another language). /"}</Text>
+                <Text id="t-39" as="span">{"What a load gives (to ctx.snapshot, or as its plain result): the values of LoadValues, where a value may instead be given as a pending function (ADR-073). Every LoadValues is a CompleteOrPending. The screen API has the same name for the "}</Text>
+                <Text id="t-40" as="span">{"same thing (CompleteOrPending‹S, M> of @luxel-framework/server/screen). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-44" as="td">{"createMemoryEventStore"}</Text>
+              <Text id="t-41" as="td">{"countsInsertsItself"}</Text>
+              <Text id="t-42" as="td">{"const"}</Text>
+              <Text id="t-43" as="td">{"Whether adapter was built by createAdapterFactory (and so counts inserts inside its transaction). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-44" as="td">{"createAdapterFactory"}</Text>
               <Text id="t-45" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-46" as="span">{"An in-memory EventStore for unit tests (decision 12). snapshot captures the app's mutable state and returns a function that restores it before a failed write releases the queue. Without it the store cannot declare rollback for a view with "}</Text>
-                <Text id="t-47" as="span">{"writes with and without lock. /"}</Text>
+                <Text id="t-46" as="span">{"The adapters of the defined views, and surface(): the adapter of a dynamic surface (ADR-017) bound to a contract view. A surface runs that view's handlers and store scope with its own zone bindings and manifest, so the framework's "}</Text>
+                <Text id="t-47" as="span">{"guarantees are the same for a compiled view and for a UI an agent generated. Sprint 7: alias(): a compiled view bound to another contract view (the same view in another language). /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-48" as="td">{"createViewAdapters"}</Text>
+              <Text id="t-48" as="td">{"createMemoryEventStore"}</Text>
               <Text id="t-49" as="td">{"function"}</Text>
-              <Text id="t-50" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-51" as="td">{"DateLeaf"}</Text>
-              <Text id="t-52" as="td">{"interface"}</Text>
-              <Text id="t-53" as="td">{"Sprint 7: an ISO 8601 date (yyyy-mm-dd), formatted by the host. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-54" as="td">{"defineEvent"}</Text>
-              <Text id="t-55" as="td">{"function"}</Text>
-              <Text id="t-56" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-57" as="td">{"defineLoad"}</Text>
-              <Text id="t-58" as="td">{"function"}</Text>
-              <Text id="t-59" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-60" as="td">{"defineSubject"}</Text>
-              <Text id="t-61" as="td">{"function"}</Text>
-              <Text id="t-62" as="td">{"Server-only resolver for a .view.tsx contract's declared subject kind. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-63" as="td">{"Definition"}</Text>
-              <Text id="t-64" as="td">{"type"}</Text>
-              <Text id="t-65" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-66" as="td">{"EventContext"}</Text>
-              <Text id="t-67" as="td">{"interface"}</Text>
-              <Text id="t-68" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-69" as="td">{"EventDefinition"}</Text>
-              <Text id="t-70" as="td">{"interface"}</Text>
-              <Text id="t-71" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-72" as="td">{"EventOptions"}</Text>
-              <Text id="t-73" as="td">{"interface"}</Text>
-              <Text id="t-74" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-75" as="td">{"eventRef"}</Text>
-              <Text id="t-76" as="td">{"const"}</Text>
-              <Text id="t-77" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-78" as="td">{"EventRef"}</Text>
-              <Text id="t-79" as="td">{"interface"}</Text>
-              <Text id="t-80" as="td">{"An event of view V, as the generated events object exposes it. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-81" as="td">{"EventSpec"}</Text>
-              <Text id="t-82" as="td">{"interface"}</Text>
-              <Text id="t-83" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-84" as="td">{"EventStore"}</Text>
-              <Text id="t-85" as="td">{"interface"}</Text>
               <Stack as="td">
-                <Text id="t-86" as="span">{"The app's persistence of events (Sprint 7 contract): read runs work on a connection, without a transaction: a load reads its state and version in ONE statement (ctx.snapshot), so they come from one snapshot. { snapshot: true } asks for a "}</Text>
-                <Text id="t-87" as="span">{"REPEATABLE READ transaction instead, for a load that cannot be one statement; write in ONE transaction: claims (user, eventId) with requestHash (a claimed key returns its stored result, or mismatch for another request); runs work (which "}</Text>
-                <Text id="t-88" as="span">{"locks, compares versions, and runs the handler); stores the result with the key; commits. If work throws, rolls back its changes and the claim and propagates the error. Claimed keys may expire (the store decides when; a replay after that "}</Text>
-                <Text id="t-89" as="span">{"runs again). /"}</Text>
+                <Text id="t-50" as="span">{"An in-memory EventStore for unit tests (decision 12). snapshot captures the app's mutable state and returns a function that restores it before a failed write releases the queue. Without it the store cannot declare rollback for a view with "}</Text>
+                <Text id="t-51" as="span">{"writes with and without lock. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-90" as="td">{"EventStoreCapabilityError"}</Text>
-              <Text id="t-91" as="td">{"class"}</Text>
-              <Text id="t-92" as="td">{"P4 (ADR-068, fail closed): the event store lacks a capability required by a view's writes. */"}</Text>
+              <Text id="t-52" as="td">{"createViewAdapters"}</Text>
+              <Text id="t-53" as="td">{"function"}</Text>
+              <Text id="t-54" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-93" as="td">{"FieldType"}</Text>
-              <Text id="t-94" as="td">{"type"}</Text>
-              <Text id="t-95" as="td">{"An item field's type: a text kind, a number, a row input's value, or the states of a status. */"}</Text>
+              <Text id="t-55" as="td">{"DateLeaf"}</Text>
+              <Text id="t-56" as="td">{"interface"}</Text>
+              <Text id="t-57" as="td">{"Sprint 7: an ISO 8601 date (yyyy-mm-dd), formatted by the host. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-96" as="td">{"FieldValue"}</Text>
-              <Text id="t-97" as="td">{"type"}</Text>
-              <Text id="t-98" as="td">{"What an item field takes. */"}</Text>
+              <Text id="t-58" as="td">{"defineEvent"}</Text>
+              <Text id="t-59" as="td">{"function"}</Text>
+              <Text id="t-60" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-99" as="td">{"FillValues"}</Text>
-              <Text id="t-100" as="td">{"type"}</Text>
-              <Text id="t-101" as="td">{"Data only the page shows and nothing updates (Sprint 7): the options every row select lists. */"}</Text>
+              <Text id="t-61" as="td">{"defineLoad"}</Text>
+              <Text id="t-62" as="td">{"function"}</Text>
+              <Text id="t-63" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-102" as="td">{"Formatters"}</Text>
-              <Text id="t-103" as="td">{"interface"}</Text>
-              <Text id="t-104" as="td">{"—"}</Text>
+              <Text id="t-64" as="td">{"defineSubject"}</Text>
+              <Text id="t-65" as="td">{"function"}</Text>
+              <Text id="t-66" as="td">{"Server-only resolver for a .view.tsx contract's declared subject kind. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-105" as="td">{"HandlerContext"}</Text>
-              <Text id="t-106" as="td">{"type"}</Text>
-              <Text id="t-107" as="td">{"The handler's context: a ReadContext for a read, an EventContext for a write. */"}</Text>
+              <Text id="t-67" as="td">{"Definition"}</Text>
+              <Text id="t-68" as="td">{"type"}</Text>
+              <Text id="t-69" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-70" as="td">{"EventContext"}</Text>
+              <Text id="t-71" as="td">{"interface"}</Text>
+              <Text id="t-72" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-73" as="td">{"EventDefinition"}</Text>
+              <Text id="t-74" as="td">{"interface"}</Text>
+              <Text id="t-75" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-76" as="td">{"EventOptions"}</Text>
+              <Text id="t-77" as="td">{"interface"}</Text>
+              <Text id="t-78" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-79" as="td">{"eventRef"}</Text>
+              <Text id="t-80" as="td">{"const"}</Text>
+              <Text id="t-81" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-82" as="td">{"EventRef"}</Text>
+              <Text id="t-83" as="td">{"interface"}</Text>
+              <Text id="t-84" as="td">{"An event of view V, as the generated events object exposes it. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-85" as="td">{"EventSpec"}</Text>
+              <Text id="t-86" as="td">{"interface"}</Text>
+              <Text id="t-87" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-88" as="td">{"EventStore"}</Text>
+              <Text id="t-89" as="td">{"interface"}</Text>
+              <Stack as="td">
+                <Text id="t-90" as="span">{"The app's persistence of events (Sprint 7 contract): read runs work on a connection, without a transaction: a load reads its state and version in ONE statement (ctx.snapshot), so they come from one snapshot. { snapshot: true } asks for a "}</Text>
+                <Text id="t-91" as="span">{"REPEATABLE READ transaction instead, for a load that cannot be one statement; write in ONE transaction: claims (user, eventId) with requestHash (a claimed key returns its stored result, or mismatch for another request); runs work (which "}</Text>
+                <Text id="t-92" as="span">{"locks, compares versions, and runs the handler); stores the result with the key; commits. If work throws, rolls back its changes and the claim and propagates the error. Claimed keys may expire (the store decides when; a replay after that "}</Text>
+                <Text id="t-93" as="span">{"runs again). /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-94" as="td">{"EventStoreCapabilityError"}</Text>
+              <Text id="t-95" as="td">{"class"}</Text>
+              <Text id="t-96" as="td">{"P4 (ADR-068, fail closed): the event store lacks a capability required by a view's writes. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-97" as="td">{"FieldType"}</Text>
+              <Text id="t-98" as="td">{"type"}</Text>
+              <Text id="t-99" as="td">{"An item field's type: a text kind, a number, a row input's value, or the states of a status. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-100" as="td">{"FieldValue"}</Text>
+              <Text id="t-101" as="td">{"type"}</Text>
+              <Text id="t-102" as="td">{"What an item field takes. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-103" as="td">{"FillValues"}</Text>
+              <Text id="t-104" as="td">{"type"}</Text>
+              <Text id="t-105" as="td">{"Data only the page shows and nothing updates (Sprint 7): the options every row select lists. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-106" as="td">{"Formatters"}</Text>
+              <Text id="t-107" as="td">{"interface"}</Text>
+              <Text id="t-108" as="td">{"—"}</Text>
             </Stack>
           </Stack>
         </Stack>

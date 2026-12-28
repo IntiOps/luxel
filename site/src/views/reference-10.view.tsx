@@ -29,191 +29,184 @@ export default function Reference10() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"JwksCacheOptions"}</Text>
+              <Text id="t-5" as="td">{"GatewayIdentity"}</Text>
               <Text id="t-6" as="td">{"interface"}</Text>
               <Text id="t-7" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-8" as="td">{"JwksState"}</Text>
-              <Text id="t-9" as="td">{"type"}</Text>
+              <Text id="t-8" as="td">{"GatewayIdentityOptions"}</Text>
+              <Text id="t-9" as="td">{"interface"}</Text>
               <Text id="t-10" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-11" as="td">{"JWT_ALGORITHMS"}</Text>
-              <Text id="t-12" as="td">{"const"}</Text>
-              <Text id="t-13" as="td">{"Every algorithm this module can verify. Asymmetric only: no none, no HS*. */"}</Text>
+              <Text id="t-11" as="td">{"GatewayJwtIdentityConfig"}</Text>
+              <Text id="t-12" as="td">{"interface"}</Text>
+              <Text id="t-13" as="td">{"identity in luxel.config (written by luxel build into luxel.config.json as it is). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-14" as="td">{"JwtAlgorithm"}</Text>
-              <Text id="t-15" as="td">{"type"}</Text>
+              <Text id="t-14" as="td">{"GatewayOptions"}</Text>
+              <Text id="t-15" as="td">{"interface"}</Text>
               <Text id="t-16" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-17" as="td">{"JwtClaims"}</Text>
+              <Text id="t-17" as="td">{"GatewaySession"}</Text>
               <Text id="t-18" as="td">{"interface"}</Text>
-              <Text id="t-19" as="td">{"The claims of a verified token. Only iss, sub and exp are certain to be there. */"}</Text>
+              <Text id="t-19" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-20" as="td">{"JwtRefusal"}</Text>
-              <Text id="t-21" as="td">{"type"}</Text>
-              <Text id="t-22" as="td">{"—"}</Text>
+              <Text id="t-20" as="td">{"hashSessionId"}</Text>
+              <Text id="t-21" as="td">{"const"}</Text>
+              <Text id="t-22" as="td">{"What a store keeps instead of the id (and the key of everything about it). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-23" as="td">{"JwtVerifier"}</Text>
-              <Text id="t-24" as="td">{"interface"}</Text>
-              <Text id="t-25" as="td">{"—"}</Text>
+              <Text id="t-23" as="td">{"holdsProtected"}</Text>
+              <Text id="t-24" as="td">{"function"}</Text>
+              <Text id="t-25" as="td">{"Decision (a): whether serialized bytes hold a protected value of the current request (raw or JSON-escaped). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-26" as="td">{"JwtVerifierOptions"}</Text>
-              <Text id="t-27" as="td">{"interface"}</Text>
-              <Text id="t-28" as="td">{"—"}</Text>
+              <Text id="t-26" as="td">{"holdsRequestSecret"}</Text>
+              <Text id="t-27" as="td">{"function"}</Text>
+              <Text id="t-28" as="td">{"S1l (ADR-065 §17): whether a response body holds the current request's credential. Every dynamic body luxel-host writes is checked before it is compressed or sent: a hit refuses the response. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-29" as="td">{"JwtVerifyResult"}</Text>
-              <Text id="t-30" as="td">{"type"}</Text>
-              <Text id="t-31" as="td">{"On success, also the key that verified the signature (S1 review round 5: a later check asks that it still holds). */"}</Text>
+              <Text id="t-29" as="td">{"HostConfig"}</Text>
+              <Text id="t-30" as="td">{"interface"}</Text>
+              <Text id="t-31" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-32" as="td">{"KeyLookup"}</Text>
-              <Text id="t-33" as="td">{"type"}</Text>
-              <Text id="t-34" as="td">{"—"}</Text>
+              <Text id="t-32" as="td">{"HostModule"}</Text>
+              <Text id="t-33" as="td">{"interface"}</Text>
+              <Text id="t-34" as="td">{"A universal runtime module as the host serves it. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-35" as="td">{"keyPart"}</Text>
-              <Text id="t-36" as="td">{"const"}</Text>
-              <Text id="t-37" as="td">{"—"}</Text>
+              <Text id="t-35" as="td">{"hostName"}</Text>
+              <Text id="t-36" as="td">{"function"}</Text>
+              <Text id="t-37" as="td">{"The Host header's name without its port, lower-cased; '' when there is none or it is malformed. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-38" as="td">{"KeySource"}</Text>
-              <Text id="t-39" as="td">{"interface"}</Text>
-              <Text id="t-40" as="td">{"Where a verifier gets its keys. The JWKS cache below is one; a test may give another. */"}</Text>
+              <Text id="t-38" as="td">{"HostStartError"}</Text>
+              <Text id="t-39" as="td">{"class"}</Text>
+              <Text id="t-40" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-41" as="td">{"kindOf"}</Text>
-              <Text id="t-42" as="td">{"const"}</Text>
-              <Text id="t-43" as="td">{"A store or limiter kind as logged: a bundled one by name, anything else \"custom\". */"}</Text>
+              <Text id="t-41" as="td">{"HostSurface"}</Text>
+              <Text id="t-42" as="td">{"interface"}</Text>
+              <Text id="t-43" as="td">{"A dynamic surface (ADR-017): the bindings produce it per request; luxel check gates it. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-44" as="td">{"LOAD_AGAIN_MARKUP"}</Text>
-              <Text id="t-45" as="td">{"const"}</Text>
+              <Text id="t-44" as="td">{"HostVariant"}</Text>
+              <Text id="t-45" as="td">{"interface"}</Text>
+              <Text id="t-46" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-47" as="td">{"HostView"}</Text>
+              <Text id="t-48" as="td">{"interface"}</Text>
+              <Text id="t-49" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-50" as="td">{"httpSessionDelegate"}</Text>
+              <Text id="t-51" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-46" as="span">{"ADR-073 decision 8 and amendment A2: what a document with pending zones carries after a view's markup, inside its context element. The hidden button is the generated action zone (the module late presses it once: the read that brings the "}</Text>
-                <Text id="t-47" as="span">{"pending values); the empty element is its status zone (a failure of that read is painted there as an alert). Constants: nothing of a request or of the data is in them. They have no slot index, so the runtime binds them by zone and reads "}</Text>
-                <Text id="t-48" as="span">{"nothing back from them. /"}</Text>
+                <Text id="t-52" as="span">{"A SessionDelegate over HTTP: POST ‹url>/‹op> with a JSON body and Authorization: Bearer ‹secret>. The backend answers JSON (validate: the session or null; revokeUser, purge: { count }). Server to server only; nothing here reaches a browser. "}</Text>
+                <Text id="t-53" as="span">{"/"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-49" as="td">{"LoadOptions"}</Text>
-              <Text id="t-50" as="td">{"interface"}</Text>
-              <Text id="t-51" as="td">{"ADR-073: what the gateway tells a load about its pending values (the limits are ADR-072 decision 8's). */"}</Text>
+              <Text id="t-54" as="td">{"HttpSessionDelegateOptions"}</Text>
+              <Text id="t-55" as="td">{"interface"}</Text>
+              <Text id="t-56" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-52" as="td">{"loadViews"}</Text>
-              <Text id="t-53" as="td">{"function"}</Text>
+              <Text id="t-57" as="td">{"IDENTITY_TOKEN_HEADERS"}</Text>
+              <Text id="t-58" as="td">{"const"}</Text>
+              <Text id="t-59" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-60" as="td">{"IdentityClaims"}</Text>
+              <Text id="t-61" as="td">{"type"}</Text>
+              <Text id="t-62" as="td">{"The claims of the verified token, as the app's mapping receives them. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-63" as="td">{"IdentityConfig"}</Text>
+              <Text id="t-64" as="td">{"type"}</Text>
+              <Text id="t-65" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-66" as="td">{"identityKey"}</Text>
+              <Text id="t-67" as="td">{"const"}</Text>
+              <Text id="t-68" as="td">{"What a session is bound to: the token's issuer and subject, hashed (kept in the principal). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-69" as="td">{"IdentityOutcome"}</Text>
+              <Text id="t-70" as="td">{"type"}</Text>
+              <Text id="t-71" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-72" as="td">{"IdentityPrincipalFn"}</Text>
+              <Text id="t-73" as="td">{"type"}</Text>
               <Stack as="td">
-                <Text id="t-54" as="span">{"The views a host serves: the bindings' adapters plus, for handlers written with defineEvent/defineLoad (ADR-018), the adapters @luxel-framework/server builds with the framework's idempotency, transaction, version control and authorization. "}</Text>
-                <Text id="t-55" as="span">{"Shared with the security tests. /"}</Text>
+                <Text id="t-74" as="span">{"Exported by the app's bindings module as identityPrincipal (see Bindings): turns the verified claims into the session's principal (user id, roles, display name), or null to refuse this identity (the request answers 403 and no session is "}</Text>
+                <Text id="t-75" as="span">{"opened). Called once per new session, never per request. The function never reads a request header: it receives only what was verified. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-56" as="td">{"LOG_EVENTS"}</Text>
-              <Text id="t-57" as="td">{"const"}</Text>
-              <Text id="t-58" as="td">{"Every event a framework line may name. */"}</Text>
+              <Text id="t-76" as="td">{"IdentityTokenHeader"}</Text>
+              <Text id="t-77" as="td">{"type"}</Text>
+              <Text id="t-78" as="td">{"The request header the gateway forwards the token in. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-59" as="td">{"LOG_REASONS"}</Text>
-              <Text id="t-60" as="td">{"const"}</Text>
-              <Text id="t-61" as="td">{"Every reason a line may give: fixed words of the framework. */"}</Text>
+              <Text id="t-79" as="td">{"inspectTree"}</Text>
+              <Text id="t-80" as="td">{"function"}</Text>
+              <Text id="t-81" as="td">{"Verify before any gateway or application module is loaded. Diagnostics are only for the trusted CLI. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-62" as="td">{"LogEvent"}</Text>
-              <Text id="t-63" as="td">{"type"}</Text>
-              <Text id="t-64" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-65" as="td">{"Logger"}</Text>
-              <Text id="t-66" as="td">{"type"}</Text>
-              <Text id="t-67" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-68" as="td">{"LogLevel"}</Text>
-              <Text id="t-69" as="td">{"type"}</Text>
-              <Text id="t-70" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-71" as="td">{"logoutFormAllowed"}</Text>
-              <Text id="t-72" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-73" as="span">{"Sprint 12.3 (C15): the proof of origin of a sign-out form (‹Logout>), which carries no token: the browser's own account of the request, every part required. - Sec-Fetch-Site: same-origin, present: the form is in a page of this origin. A "}</Text>
-                <Text id="t-74" as="span">{"page of another site, of a sibling subdomain (same-site), a sandboxed frame or a data: document cannot make a browser send it, and a script cannot set it. A browser that sends no Fetch Metadata cannot use the form (as with a static view's "}</Text>
-                <Text id="t-75" as="span">{"form, ADR-049); nothing falls back to a weaker check. - Sec-Fetch-Mode: navigate and Sec-Fetch-Dest: document: a form's top-level navigation. - Origin, present: this origin, or null. A browser writes null in a navigation that leaves a page "}</Text>
-                <Text id="t-76" as="span">{"with Referrer-Policy: no-referrer, which every page of luxel-host has; any other origin is refused, whatever the rest says. The body is never read (the form has no field). The session cookie is SameSite=Strict besides: a cross-site "}</Text>
-                <Text id="t-77" as="span">{"navigation does not carry it. /"}</Text>
-              </Stack>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-78" as="td">{"logoutRedirectTarget"}</Text>
-              <Text id="t-79" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-80" as="span">{"Sprint 12.3 (C15): the grammar of the sign-out redirect, \"/‹variant>/‹view>\": an absolute path of this origin with exactly two segments of lowercase names. No scheme, no host (\"//\", \"/\\\\\"), no query, no fragment, no dots, no encoding. The "}</Text>
-                <Text id="t-81" as="span">{"one definition: createGateway refuses any other logoutRedirect, and luxel-host reads its config's logout with it. /"}</Text>
-              </Stack>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-82" as="td">{"LogRecord"}</Text>
-              <Text id="t-83" as="td">{"type"}</Text>
+              <Text id="t-82" as="td">{"isJwtAlgorithm"}</Text>
+              <Text id="t-83" as="td">{"const"}</Text>
               <Text id="t-84" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-85" as="td">{"LUXEL_CODES"}</Text>
-              <Text id="t-86" as="td">{"const"}</Text>
-              <Text id="t-87" as="td">{"The framework's own codes a failure may carry (any other code is \"uncoded\"). */"}</Text>
+              <Text id="t-85" as="td">{"isMemorySessionStore"}</Text>
+              <Text id="t-86" as="td">{"function"}</Text>
+              <Text id="t-87" as="td">{"True when store is one createMemorySessionStore made, unchanged (luxel-host's check; a watched store is unwrapped first). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-88" as="td">{"MAC_BYTES"}</Text>
-              <Text id="t-89" as="td">{"const"}</Text>
-              <Text id="t-90" as="td">{"128 bits: the floor ADR-007 sets for a truncated HMAC-SHA256. */"}</Text>
+              <Text id="t-88" as="td">{"isSameOrigin"}</Text>
+              <Text id="t-89" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-90" as="span">{"Origin must name this host: https always, http only on loopback (local runs). Sprint 11 (red team RT-11): it must be exactly a serialized origin (no path, no trailing slash) and its scheme must be the request's: https on a TLS connection; "}</Text>
+                <Text id="t-91" as="span">{"else the scheme the proxy forwards (the last X-Forwarded-Proto entry); else http on a loopback name (a direct local run) and https elsewhere (TLS terminated in front, as production requires). /"}</Text>
+              </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-91" as="td">{"markRoute"}</Text>
-              <Text id="t-92" as="td">{"function"}</Text>
-              <Text id="t-93" as="td">{"—"}</Text>
+              <Text id="t-92" as="td">{"isSessionId"}</Text>
+              <Text id="t-93" as="td">{"const"}</Text>
+              <Text id="t-94" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-94" as="td">{"MAX_RETRY_AFTER_MS"}</Text>
-              <Text id="t-95" as="td">{"const"}</Text>
-              <Text id="t-96" as="td">{"The longest wait a refusal may name: the protocol's bound (an hour; the runtime's decoder refuses a longer one). */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-97" as="td">{"MAX_TOKEN_LENGTH"}</Text>
-              <Text id="t-98" as="td">{"const"}</Text>
-              <Text id="t-99" as="td">{"The longest token read (a Keycloak access token with many roles is a few KiB). */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-100" as="td">{"MemoryRateLimiter"}</Text>
-              <Text id="t-101" as="td">{"interface"}</Text>
-              <Text id="t-102" as="td">{"—"}</Text>
+              <Text id="t-95" as="td">{"jsonLogger"}</Text>
+              <Text id="t-96" as="td">{"const"}</Text>
+              <Text id="t-97" as="td">{"One JSON line per entry: info on stdout, warn and error on stderr. */"}</Text>
             </Stack>
           </Stack>
         </Stack>
         <Stack as="table" className="table">
           <Stack as="thead">
             <Stack as="tr">
-              <Text id="t-103" as="th">{"Export"}</Text>
-              <Text id="t-104" as="th">{"Kind"}</Text>
-              <Text id="t-105" as="th">{"Description"}</Text>
+              <Text id="t-98" as="th">{"Export"}</Text>
+              <Text id="t-99" as="th">{"Kind"}</Text>
+              <Text id="t-100" as="th">{"Description"}</Text>
             </Stack>
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-106" as="td">{"MemorySessionStoreOptions"}</Text>
-              <Text id="t-107" as="td">{"interface"}</Text>
-              <Text id="t-108" as="td">{"—"}</Text>
+              <Text id="t-101" as="td">{"JwksCache"}</Text>
+              <Text id="t-102" as="td">{"interface"}</Text>
+              <Text id="t-103" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-109" as="td">{"Method"}</Text>
-              <Text id="t-110" as="td">{"type"}</Text>
-              <Text id="t-111" as="td">{"—"}</Text>
+              <Text id="t-104" as="td">{"JwksCacheOptions"}</Text>
+              <Text id="t-105" as="td">{"interface"}</Text>
+              <Text id="t-106" as="td">{"—"}</Text>
             </Stack>
           </Stack>
         </Stack>

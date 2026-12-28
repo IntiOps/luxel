@@ -77,6 +77,11 @@ export const sessionStartLimiter = ratePool ? pgModule.createPgRateLimiter({ poo
 // revocation reaches every node; otherwise one process (LUXEL_REVOKED_BUILDS at start-up).
 export const revocations = SESSION_STORE === 'postgres' ? pgModule.createPgRevocationList({ pool: await frameworkPool() }) : undefined;
 
+// ADR-075 (0.6.0): graded containment, opt-in for the lab (LUXEL_LAB_CONTAINMENT=1). The tables are created by
+// `luxel contain --init`, never by the host.
+export const containment =
+  process.env.LUXEL_LAB_CONTAINMENT === '1' ? (await import('@luxel-framework/postgres')).createPgContainmentList({ pool: await frameworkPool() }) : undefined;
+
 const sessions = storeSessions(sessionStore);
 
 /** @param {string | undefined} cookie */

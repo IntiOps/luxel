@@ -15,7 +15,8 @@ import { request } from 'node:http';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { HOST, luxel, screenApp } from '../helpers/screen-app.mjs';
+import { luxel } from '../helpers/run-child.mjs';
+import { HOST, screenApp } from '../helpers/screen-app.mjs';
 
 const screenOf = (title, imports, values) => `import { anyone, collection, screen, text } from '@luxel-framework/server/screen';
 import { Collection, Text, View } from '@luxel-framework/ui';
@@ -67,7 +68,7 @@ const freePort = () =>
       probe.close(() => resolve(port));
     });
   });
-function build(budget) {
+async function build(budget) {
   const app = screenApp({ build: false });
   for (const [name, text] of Object.entries({ broken: BROKEN, refused: REFUSED, slow: SLOW, counted: COUNTED, plain: PLAIN, named: NAMED, imported: IMPORTED, opaque: OPAQUE })) writeFileSync(join(app.dir, 'src', 'screens', `${name}.screen.tsx`), text);
   writeFileSync(join(app.dir, 'server', 'slow-total.mjs'), SLOW_TOTAL);
@@ -77,7 +78,7 @@ function build(budget) {
     assert.match(config, /jsBudgetKiB: [0-9.]+,/);
     writeFileSync(file, config.replace(/jsBudgetKiB: [0-9.]+,/, `jsBudgetKiB: ${budget},`));
   }
-  const built = luxel(['build'], app.dir);
+  const built = await luxel(['build'], app.dir);
   assert.equal(built.status, 0, `${built.stdout}\n${built.stderr}`);
   return app;
 }
@@ -110,8 +111,8 @@ let main;
 let off;
 let tight;
 before(async () => {
-  app = build();
-  tightApp = build(9);
+  app = await build();
+  tightApp = await build(9);
   main = await start(app);
   off = await start(app, { LUXEL_PARTS: '0' });
   tight = await start(tightApp);
@@ -198,8 +199,8 @@ test('ADR-073 amendment 2 (F4): with no room for the module, the load runs twice
   assert.ok(held.includes('luxel-load') && !held.includes('later'));
 });
 
-test('ADR-073 amendments 2 (F4) and 3: `luxel check` warns (LUXEL-W006, never an error) when a page whose load declares a pending value has no room for the module; it says nothing with room, nor for a page of the same size whose load declares none', () => {
-  const tightCheck = luxel(['check', '--json'], tightApp.dir);
+test('ADR-073 amendments 2 (F4) and 3: `luxel check` warns (LUXEL-W006, never an error) when a page whose load declares a pending value has no room for the module; it says nothing with room, nor for a page of the same size whose load declares none', async () => {
+  const tightCheck = await luxel(['check', '--json'], tightApp.dir);
   assert.equal(tightCheck.status, 0, tightCheck.stdout.slice(0, 400) + tightCheck.stderr);
   const warned = JSON.parse(tightCheck.stdout).diagnostics.filter((d) => d.code === 'LUXEL-W006');
   assert.ok(warned.length >= 1 && warned.every((d) => d.severity === 'warning'));
@@ -216,13 +217,13 @@ test('ADR-073 amendments 2 (F4) and 3: `luxel check` warns (LUXEL-W006, never an
   const tightPages = JSON.parse(tightCheck.stdout).pages;
   const bytes = (page) => tightPages.find((p) => p.page === page && p.variant === 'dom')?.executableBrotli;
   assert.ok(bytes('plain') > 0 && bytes('plain') === bytes('counted'), 'the control page is as close to the budget as the warned one');
-  const roomy = luxel(['check', '--json'], app.dir);
+  const roomy = await luxel(['check', '--json'], app.dir);
   assert.equal(roomy.status, 0);
   assert.deepEqual(JSON.parse(roomy.stdout).diagnostics.filter((d) => d.code === 'LUXEL-W006'), []);
 });
 
 test('LUXEL-W006 (0.5.0): a pending value nothing in the bundle shows is not warned about, and the host still finds it: the page is answered whole', async () => {
-  const warned = JSON.parse(luxel(['check', '--json'], tightApp.dir).stdout).diagnostics.filter((d) => d.code === 'LUXEL-W006');
+  const warned = JSON.parse((await luxel(['check', '--json'], tightApp.dir)).stdout).diagnostics.filter((d) => d.code === 'LUXEL-W006');
   assert.ok(!warned.some((d) => /Page "opaque"/.test(d.message)), 'not guessed');
   for (const [page, value] of [['opaque', 'later, opaque'], ['named', 'later by name'], ['imported', 'later, imported']]) {
     const html = await (await fetch(`${tight.origin}/dom/${page}`)).text();

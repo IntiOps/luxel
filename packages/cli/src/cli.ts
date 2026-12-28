@@ -9,7 +9,9 @@
 //                                         browser (Sprint 12.3, ADR-061 §5; packages/cli/src/test)
 //
 // Sprint 11 (ADR-048), provenance: luxel keygen [--kid <id>] | luxel sign [--prepare] [--out <dir>] |
-//   luxel verify [--out <dir>] | luxel revoke <digest> [--out <dir>]   (packages/cli/src/provenance.ts)
+//   luxel verify [--out <dir>] | luxel revoke <digest> [--actor <label>] [--json] [--out <dir>]   (packages/cli/src/provenance.ts)
+// 0.6.0 (ADR-075), graded containment: luxel contain read-only | event <view> <event> | view <view> --actor <label> |
+//   luxel contain --list | luxel contain --init | luxel release <entry-id> | --all --actor <label>   (packages/cli/src/containment.ts)
 //
 // Exit codes: 0 ok, 1 diagnostics with errors, 2 usage.
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -20,9 +22,9 @@ import type { StaticManifest } from '@luxel-framework/protocol';
 import type { Diagnostic } from '@luxel-framework/compiler';
 
 const USAGE =
-  'usage: luxel build [--json] [--root <dir>] | luxel dev [--port <n>] [--host <address>] [--root <dir>] | luxel check [--json] [--root <dir>] [--out <dir>] [--surface <file.json>] | luxel test [files…] [--mutate-bindings [--jobs <n>] [--mutant-timeout <ms>]] [--json] [--root <dir>] | luxel keygen [--kid <id>] | luxel sign [--prepare] [--root <dir>] [--out <dir>] | luxel verify [--root <dir>] [--out <dir>] | luxel revoke <digest> [--root <dir>] [--out <dir>]';
+  'usage: luxel build [--json] [--root <dir>] | luxel dev [--port <n>] [--host <address>] [--root <dir>] | luxel check [--json] [--root <dir>] [--out <dir>] [--surface <file.json>] | luxel test [files…] [--mutate-bindings [--jobs <n>] [--mutant-timeout <ms>]] [--json] [--root <dir>] | luxel keygen [--kid <id>] | luxel sign [--prepare] [--root <dir>] [--out <dir>] | luxel verify [--root <dir>] [--out <dir>] | luxel revoke <digest> [--actor <label>] [--json] [--root <dir>] [--out <dir>] | luxel contain read-only | event <view> <event> | view <view> --actor <label> [--for <30m>] [--json] | luxel contain --list | luxel contain --init | luxel release <entry-id> | --all --actor <label>';
 
-function parse(argv: string[]): { command: string | undefined; json: boolean; root: string; port: number; out?: string; surface?: string; kid?: string; digest?: string; host?: string; prepare: boolean; mutate: boolean; files: string[]; jobs?: number; mutantTimeoutMs?: number } | null {
+function parse(argv: string[]): { command: string | undefined; json: boolean; root: string; port: number; out?: string; surface?: string; kid?: string; digest?: string; actor?: string; host?: string; prepare: boolean; mutate: boolean; files: string[]; jobs?: number; mutantTimeoutMs?: number } | null {
   const [command, ...rest] = argv;
   let json = false;
   let root = process.cwd();
@@ -32,6 +34,7 @@ function parse(argv: string[]): { command: string | undefined; json: boolean; ro
   let kid: string | undefined;
   let host: string | undefined;
   let digest: string | undefined;
+  let actor: string | undefined;
   let prepare = false;
   let mutate = false;
   let jobs: number | undefined;
@@ -52,9 +55,11 @@ function parse(argv: string[]): { command: string | undefined; json: boolean; ro
     else if (command === 'test' && arg === '--mutant-timeout' && /^[1-9]\d{0,8}$/.test(rest[i + 1] ?? '')) mutantTimeoutMs = Number(rest[++i]);
     else if (command === 'test' && arg && !arg.startsWith('-')) files.push(resolve(arg));
     else if (command === 'revoke' && digest === undefined && /^[0-9a-f]{64}$/.test(arg ?? '')) digest = arg;
+    // 0.6.0 (ADR-075 A1.5, A2.4): who revokes. Recommended now; it will be required.
+    else if (command === 'revoke' && arg === '--actor' && /^[\x20-\x7e]{1,64}$/.test(rest[i + 1] ?? '') && !(rest[i + 1] as string).startsWith('--')) actor = rest[++i];
     else return null;
   }
-  return { command, json, root, port, prepare, mutate, files, ...(jobs ? { jobs } : {}), ...(mutantTimeoutMs ? { mutantTimeoutMs } : {}), ...(out ? { out } : {}), ...(surface ? { surface } : {}), ...(kid ? { kid } : {}), ...(digest ? { digest } : {}), ...(host ? { host } : {}) };
+  return { command, json, root, port, prepare, mutate, files, ...(jobs ? { jobs } : {}), ...(mutantTimeoutMs ? { mutantTimeoutMs } : {}), ...(out ? { out } : {}), ...(surface ? { surface } : {}), ...(kid ? { kid } : {}), ...(digest ? { digest } : {}), ...(actor ? { actor } : {}), ...(host ? { host } : {}) };
 }
 
 function within(dir: string, file: string): boolean {
@@ -101,6 +106,16 @@ function checkSigningEnvironment(root: string, out: string): void {
   }
 }
 
+// 0.6.0 (ADR-075): graded containment has its own options (packages/cli/src/containment.ts).
+const first = process.argv[2];
+if (first === 'contain' || first === 'release') {
+  if (process.env['LUXEL_SIGNING_KEY'] !== undefined) {
+    console.error(`luxel ${first}: refused: LUXEL_SIGNING_KEY is set (give the key only to \`luxel sign\`)`);
+    process.exit(1);
+  }
+  const { runContainment } = await import('./containment.js');
+  process.exit(await runContainment(first, process.argv.slice(3)));
+}
 const options = parse(process.argv.slice(2));
 if (!options || !['build', 'dev', 'check', 'test', 'keygen', 'sign', 'verify', 'revoke'].includes(options.command ?? '') || (options.command === 'revoke' && !options.digest)) {
   console.error(USAGE);
@@ -199,8 +214,10 @@ if (options.command === 'build') {
       }
       process.stdout.write(`luxel verify: ok (level strict) — build digest ${checked.digest}\n`);
     } else {
-      const kind = await revokeBuild(out, options.digest as string);
-      process.stdout.write(`luxel revoke: ${(options.digest as string).slice(0, 12)}… revoked in the ${kind} list\n`);
+      const kind = await revokeBuild(out, options.digest as string, options.actor);
+      if (options.json) process.stdout.write(`${JSON.stringify({ digest: options.digest, store: kind, actor: options.actor ?? 'unset' })}\n`);
+      else process.stdout.write(`luxel revoke: ${(options.digest as string).slice(0, 12)}… revoked in the ${kind} list\n`);
+      if (!options.actor) process.stderr.write('luxel revoke: no --actor <label> was given: recorded as "unset". A later release will require it.\n');
     }
     process.exit(0);
   } catch (error) {

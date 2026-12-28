@@ -820,7 +820,7 @@ differ, this one holds: decision 1's text bullet, decision 2's sentence on the p
 on `messages.unexpected` are replaced.
 
 1. **The write before the follow-up's first line stays open in 0.5.0**, documented (`GAPS.md`). The option that
-   costs no byte in the browser (the server says "this view's load is complete") is designed for 0.5.1 in
+   costs no byte in the browser (the server says "this view's load is complete") is designed for a later release in
    [ADR-076](ADR-076-load-complete-mark.md). No code here.
 2. **The link's text is the framework's, not the app's.** Amendment 4 wrote the view's `messages.unexpected`.
    That text is the app's to write, so nothing made it say what the link does, and in the failure window it

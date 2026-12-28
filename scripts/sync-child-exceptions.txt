@@ -1,0 +1,63 @@
+# Test files that call fetch( and also run a synchronous child (0.6.0; the rule is in scripts/lint-rules.mjs).
+#
+# A test that asks a host after waiting in a synchronous child can fail with "fetch failed: other side closed"
+# on a loaded machine: the host closed the idle connection during the wait and the test's process did not see it
+# (tests/helpers/run-child.mjs). The failure needs all three, in the test's own process: (1) a connection to a
+# host opened by fetch before the child, the host still running; (2) the synchronous child; (3) a request to
+# that same host after the child with no awaited network round trip or timer between them.
+#
+# A line is `<path> :: <reason>`: which of the three is missing, and how it is known. A new test file with both,
+# or a listed file that no longer has both, fails `npm run lint` until this list says what is true. What
+# protects a listed file is the order of its lines: a request added after a child needs a new look.
+#
+# "by reading" = from the code, not run. "by injection" = the named child stopped for 6 s (SIGSTOP) while the
+# file ran, on a host whose keep-alive timeout is Node's 5 s: the file stayed green.
+
+# No request after a child: every child ends before the first connection of the process exists (by reading).
+tests/conformance/template.test.mjs :: every child (check, tsc, luxel test, the helper build) runs before the first request (by reading)
+tests/security/e4-clock-margin.test.mjs :: one build, in `before`, before every host (by reading)
+tests/security/p4-lock-scope.test.mjs :: no request before any child and none after the last one (by reading)
+tests/security/p4-stale-version.test.mjs :: the helper build is in `before`, before the host starts; no child later (by reading)
+tests/security/containment-050.test.mjs :: one build in `before`, before the host starts; no child later (by reading)
+tests/security/s12-3-collection-bound-adapter.test.mjs :: two builds in `before`, no request there; no child later (by reading)
+tests/security/s12-3-collection-bound-rows.test.mjs :: one build in `before`, no request there; no child later (by reading)
+tests/security/s12-6-trust-proxy.test.mjs :: the helper build is the line before the host starts, in the only test that asks; no child later (by reading)
+tests/security/s13-5-e1-mapped-addresses.test.mjs :: the helper build is the line before the host starts, in the only test that asks; no child later (by reading)
+tests/sessions/pg-clock-margin.test.mjs :: one build in `before`; the JWKS server listens before it but nothing has asked it yet; no child later (by reading)
+tests/sessions/pg-final-read-cutoff.test.mjs :: one build in `before`, before the host; no child later (by reading)
+tests/sessions/pg-orphan-sweep-skew.test.mjs :: one build in `before`, before the hosts; no child later (by reading)
+tests/sessions/pg-provisional-sweep-skew.test.mjs :: one build in `before`, before the host; no child later (by reading)
+tests/identity/keycloak.test.mjs :: the only fetch( is the poll of Keycloak, before the build; no request by fetch after a child (by reading; not in the gate)
+packages/cli/test/cli.test.ts :: every synchronous child is in the first three tests, before the first request of the file (by reading)
+
+# No request to a host that was running during the child (by reading).
+tests/security/incident.test.mjs :: the helper build is in `before`; each test starts its host and closes it; the last test runs children and asks nothing (by reading)
+tests/security/containment.test.mjs :: each build ends before its host starts; each test closes its in-process host before the command or the host expected to refuse its start runs, and the test of the command starts no host (by reading)
+tests/security/s12-3-collection-bound.test.mjs :: after the build of the last test only the host started after it is asked (by reading)
+tests/security/s12-debt.test.mjs :: one server per test, closed before the test ends; the request after the builds goes to a server created after them (by reading)
+tests/security/sprint10.test.mjs :: nothing is requested after the only child (the last test) (by reading)
+tests/security/static-review.test.mjs :: one host per case, closed before the next build (by reading)
+
+# No connection in the test's process at all (by reading).
+tests/conformance/luxel-test.test.mjs :: the only fetch( is text of a script written to a file and run by a child (by reading)
+tests/conformance/name.test.mjs :: fetch( is a word inside a string; the file sends no request (by reading)
+tests/a11y/helpers.mjs :: the only fetch( is of a data: URL, inside page.evaluate (the browser's); the children are two git commands (by reading)
+
+# The only requests of the test's process are health polls that catch a failed request and ask again (by reading).
+tests/cluster/infra.mjs :: every docker child is followed by waitHealthy, whose poll swallows a failed request; the nodes are asked directly only after that polling (by reading)
+tests/browsers/static-login.spec.mjs :: the helper build ends before the host is started; no child later (by reading)
+tests/e2e/load-parts.spec.mjs :: both builds end before the first host is started; the only fetch( of the process is the health poll (by reading)
+tests/e2e/containment-050.spec.mjs :: the build ends before the host is started; the only fetch( of the process is the health poll (by reading)
+tests/e2e/parts.spec.mjs :: the build ends before the host is started; the only fetch( of the process is the health poll (by reading)
+tests/e2e/parts-fronts.spec.mjs :: the only fetch( of the process are health polls, which catch a failed request and ask again (by reading; opt-in spec, not in the gate)
+tests/e2e/reads-zones.spec.mjs :: the build ends before the host is started; the only fetch( of the process is the health poll (by reading)
+tests/e2e/s12-3-logout.spec.mjs :: the build ends before the host is started; the only fetch( of the process is the health poll (by reading)
+tests/e2e/screen-parity.spec.mjs :: the helper build ends before the host is started; the only fetch( of the process is the health poll (by reading)
+tests/e2e/sprint11.spec.mjs :: the build ends before the host is started; the only fetch( of the process is the health poll (by reading)
+tests/e2e/sprint8.spec.mjs :: the host polled before the build is not asked by fetch again; the polls after it go to hosts started after it and catch a failed request (by reading)
+tests/e2e/write-idempotency.spec.mjs :: each test builds and then starts its own host; the only fetch( of the process is the health poll, which catches a failed request (by reading)
+tests/tamper/tamper.spec.mjs :: the only fetch( is the health poll in beforeAll; the git commands of the last test are followed by no request (by reading)
+
+# The three are present; an awaited round trip to another host lies between the child and the next request to the idle one.
+tests/security/s13-5-anon-limit.test.mjs :: in-process host; the builds at :360 and :472 are followed by awaited starts and requests to hosts started after them before the first host is asked again (by injection, 0.6.0: each build stopped 6 s, 4 of 4 runs green each)
+tests/identity/envoy.test.mjs :: Keycloak is polled before the build and the docker children, and asked again (the token request of the pilot test) only after awaited starts and polls of other hosts (by reading; not run: needs Keycloak and Envoy, not in the gate)

@@ -8,8 +8,10 @@
 //                                      the build digest without running app code
 //   luxel verify [--out <dir>]         verify the signature and tree (without running app code)
 //                                      (LUXEL_PROVENANCE_KEYS)
-//   luxel revoke <digest> [--out <dir>] adds a build digest to the bindings' revocation list
-//                                      (shared: every node stops serving that build)
+//   luxel revoke <digest> [--actor <label>] [--json] [--out <dir>]
+//                                      adds a build digest to the bindings' revocation list
+//                                      (shared: every node stops serving that build); a list with an
+//                                      audit records the label and the database role (ADR-075 A1.5)
 import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto';
 // These imports (and their parser and esbuild dependencies) resolve from the CLI installation.
 import { serverModuleFiles } from '@luxel-framework/compiler';
@@ -218,11 +220,12 @@ export async function verifyBuild(dir: string, keysSpec: string | undefined): Pr
   return { problems, ...(digest ? { digest } : {}) };
 }
 
-export async function revokeBuild(dir: string, digest: string): Promise<string> {
+export async function revokeBuild(dir: string, digest: string, actor?: string): Promise<string> {
   if (!/^[0-9a-f]{64}$/.test(digest)) throw new ProvenanceError('a build digest is 64 hex characters (luxel sign prints it)');
   const { config } = readHostConfig(join(dir, 'luxel.config.json'));
-  const bindings = (await import(pathToFileURL(resolve(dir, config.bindings)).href)) as { revocations?: { kind: string; shared: boolean; revoke(d: string): Promise<void> } };
+  const bindings = (await import(pathToFileURL(resolve(dir, config.bindings)).href)) as { revocations?: { kind: string; shared: boolean; revoke(d: string, by?: { actor?: string }): Promise<void> } };
   if (!bindings.revocations) throw new ProvenanceError('the bindings export no revocation list: with one node, set LUXEL_REVOKED_BUILDS on the host and restart it');
-  await bindings.revocations.revoke(digest);
+  // 0.6.0 (ADR-075 A1.5): the operator's label, for a list that keeps an audit (the database role is the list's own).
+  await bindings.revocations.revoke(digest, actor === undefined ? {} : { actor });
   return bindings.revocations.kind;
 }

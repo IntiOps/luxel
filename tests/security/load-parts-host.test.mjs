@@ -7,6 +7,9 @@
 //   follow-up      needs the page's session, its CSRF token and its view token; its lines never hold the
 //                  session cookie; without the session it is refused and nothing of the load is sent
 //   static view    a static public view whose load gives a pending value does not start (a start code)
+//   start again    ADR-078 (0.6.0): every document carries one link to its own address after its contexts and two
+//                  constant styles, each allowed by its hash; nothing of the request is in them; a document with
+//                  pending values carries both links and shows one
 //
 // The gateway's side with stubbed hooks is tests/security/parts-guard.test.mjs (ADR-073 section).
 import assert from 'node:assert/strict';
@@ -16,6 +19,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { run } from '../helpers/run-child.mjs';
 import { CLI, HOST, screenApp } from '../helpers/screen-app.mjs';
 
 const LEDGER = `import { anyone, collection, screen, text } from '@luxel-framework/server/screen';
@@ -70,31 +74,6 @@ const hostEnv = () => {
   const { LUXEL_ENV: _unset, ...env } = process.env;
   return { ...env, LUXEL_VIEW_KEYS: `load:${randomBytes(32).toString('base64')}`, LUXEL_GATEWAY_LOG: '0' };
 };
-/**
- * Runs a command to its end WITHOUT blocking this process (what spawnSync returns: status, stdout, stderr).
- * fetch keeps its connection to the host between requests, and the host closes an idle connection after five
- * seconds (Node's keep-alive timeout). A process that waits in spawnSync sees none of it: when a build and a start
- * took those five seconds (a loaded machine), the next request left on the connection the host had closed and
- * failed with "fetch failed: other side closed" (ECONNRESET on macOS). With its event loop running, this process
- * closes the idle connection itself, first.
- */
-function run(args, { cwd, env, timeout }) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
-    const output = { stdout: '', stderr: '' };
-    for (const name of ['stdout', 'stderr']) {
-      child[name].setEncoding('utf8').on('data', (text) => {
-        output[name] += text;
-      });
-    }
-    const timer = timeout ? setTimeout(() => child.kill('SIGKILL'), timeout) : undefined;
-    child.once('error', reject);
-    child.once('close', (status) => {
-      clearTimeout(timer);
-      resolve({ status, ...output });
-    });
-  });
-}
 async function build(screens, lang = 'en') {
   const app = screenApp({ build: false });
   const config = join(app.dir, 'luxel.config.ts');
@@ -167,6 +146,26 @@ const GENERATED =
   '<div aria-live="polite"><a href="/dom/ledger?whole">Reload the page</a></div>';
 const sha256 = (text) => `sha256-${createHash('sha256').update(text).digest('base64')}`;
 const stylesOf = (html) => [...html.matchAll(/<style>(.*?)<\/style>/gs)].map((m) => m[1]);
+/** ADR-078 (0.6.0): the link every document carries after its contexts, to its own address; and every generated link of a document. */
+const startAgain = (path, text = 'Reload the page') => `<div aria-live="polite"><a href="${path}">${text}</a></div>`;
+const linksOf = (html) => html.match(/<div aria-live="polite"><a href="[^"]*">[^<]*<\/a><\/div>/g) ?? [];
+/**
+ * The constant styles the host writes (the page's own CSS is the first style of a document, and is not one of them).
+ * 0.6.0: the style of the link of a load in parts has one more rule (that link yields to the page's own link while
+ * the context has no phase); every document has the style of the page's own link and, inside <noscript>, the one
+ * that does not render it without JavaScript (a document with pending values: and keeps the other link as it was).
+ */
+const PENDING_STYLE =
+  '@keyframes luxel-load{from,to{max-height:0;visibility:hidden}}[data-zone=luxel-load-status]+div>a{display:block;overflow:hidden;animation:luxel-load 8s!important}[data-zone=luxel-load][name][aria-busy]+div:empty+div>a{display:none}[data-zone=luxel-load-status]:not(:empty)+div>a{animation:none!important}' +
+  '[data-luxel-context]:not([data-luxel-phase]) [data-zone=luxel-load-status]+div>a{max-height:0;visibility:hidden}';
+const PHASE_STYLE =
+  '@keyframes luxel-phase{from,to{max-height:0;visibility:hidden}}[data-luxel-context]~[aria-live]{position:absolute}[data-luxel-context]~[aria-live]>a{display:none}' +
+  '[data-luxel-context]:not([data-luxel-phase])~[aria-live]>a{display:block;overflow:hidden;animation:luxel-phase 8s!important}' +
+  '[data-luxel-context][data-luxel-phase=failed]~[aria-live]{position:static}[data-luxel-context][data-luxel-phase=failed]~[aria-live]>a{display:block;animation:none!important}';
+const NO_SCRIPT_STYLE = '[data-luxel-context]~[aria-live]{display:none}';
+const NO_SCRIPT_PENDING_STYLE = `${NO_SCRIPT_STYLE}[data-luxel-context]:not([data-luxel-phase]) [data-zone=luxel-load-status]+div>a{max-height:none;visibility:visible}`;
+const generatedStyles = (html) => stylesOf(html).filter((css) => /luxel-load|luxel-phase|data-luxel-context/.test(css));
+const directive = (csp, name) => csp.split('; ').find((d) => d.startsWith(`${name} `)) ?? '';
 
 test('ADR-073 request data: nothing of the request reaches the refresh address or the generated elements', async () => {
   const hostile = ['next=//evil.example/', 'x="><script>alert(1)</script>', 'url=javascript:alert(1)', 'whole=1', 'WHOLE', 'wholesome', '%77hole'];
@@ -174,18 +173,24 @@ test('ADR-073 request data: nothing of the request reaches the refresh address o
     const { response, html } = await page(`/dom/ledger?${query}`, { Referer: 'https://evil.example/"><meta>', 'X-Forwarded-Host': 'evil.example' });
     assert.equal(response.status, 200, query);
     const refreshes = html.match(/<noscript>.*?<\/noscript>/g) ?? [];
-    assert.deepEqual(refreshes, ['<noscript><meta http-equiv="refresh" content="0;url=/dom/ledger?whole"></noscript>'], `${query}: one refresh, a route address and the mark`);
+    // 0.6.0 (ADR-078): the second <noscript> holds a constant style, no address.
+    assert.deepEqual(refreshes, ['<noscript><meta http-equiv="refresh" content="0;url=/dom/ledger?whole"></noscript>', `<noscript><style>${NO_SCRIPT_PENDING_STYLE}</style></noscript>`], `${query}: one refresh, a route address and the mark`);
     assert.ok(html.includes(`${GENERATED}</div>`), query);
+    // ADR-078: the page's own link is the route's address, whatever the request carries.
+    assert.deepEqual(linksOf(html), ['<div aria-live="polite"><a href="/dom/ledger?whole">Reload the page</a></div>', startAgain('/dom/ledger')], query);
+    assert.ok(html.includes(`${GENERATED}</div>${startAgain('/dom/ledger')}`), `${query}: after the context, as its sibling`);
     assert.ok(!html.includes('evil.example') && !html.includes('alert(1)'), query);
   }
 });
 
 test('ADR-073 amendment 4: the link to the whole page is a route address and the mark, its text the framework\'s in the page\'s language; one constant style, allowed by its hash', async () => {
   const { response, html } = await page('/dom/ledger');
-  const pendingStyle = stylesOf(html).filter((css) => css.includes('luxel-load'));
-  assert.equal(pendingStyle.length, 1, 'one generated style');
-  // Constant: no value of the app, the request or the session is in it.
-  assert.equal(pendingStyle[0], '@keyframes luxel-load{from,to{max-height:0;visibility:hidden}}[data-zone=luxel-load-status]+div>a{display:block;overflow:hidden;animation:luxel-load 8s!important}[data-zone=luxel-load][name][aria-busy]+div:empty+div>a{display:none}[data-zone=luxel-load-status]:not(:empty)+div>a{animation:none!important}');
+  const pendingStyle = stylesOf(html).filter((css) => css.includes('@keyframes luxel-load'));
+  assert.equal(pendingStyle.length, 1, 'one generated style for the link of the load in parts');
+  // Constant: no value of the app, the request or the session is in it. (0.6.0: one more rule, see PENDING_STYLE above.)
+  assert.equal(pendingStyle[0], PENDING_STYLE);
+  // Every style of the document that names the load: that one and, inside <noscript>, the one that keeps this link as it was without JavaScript.
+  assert.deepEqual(stylesOf(html).filter((css) => css.includes('luxel-load')), [PENDING_STYLE, NO_SCRIPT_PENDING_STYLE]);
   const csp = response.headers.get('content-security-policy') ?? '';
   assert.ok(csp.includes(`'${sha256(pendingStyle[0])}'`), 'the style is allowed by its hash');
   assert.ok(!/unsafe-inline|unsafe-hashes/.test(csp), csp);
@@ -195,13 +200,15 @@ test('ADR-073 amendment 4: the link to the whole page is a route address and the
   assert.deepEqual(directives(csp), directives(whole.response.headers.get('content-security-policy') ?? ''));
   assert.ok(!(whole.response.headers.get('content-security-policy') ?? '').includes(sha256(pendingStyle[0])), 'the whole document does not allow a style it does not carry');
   assert.equal(stylesOf(whole.html).filter((css) => css.includes('luxel-load')).length, 0);
-  assert.ok(!whole.html.includes('aria-live') && !whole.html.includes('?whole'), 'the whole document has no link to itself');
+  // 0.6.0 (ADR-078): the whole document has no link to the whole page; its one link is the page's own address.
+  assert.ok(!whole.html.includes('?whole'), 'the whole document has no link to the whole page');
+  assert.deepEqual(linksOf(whole.html), [startAgain('/dom/ledger')]);
 
   // A view with a message of its own for a failure: that message is not the link's text (it is in the manifest).
   const worded = await page('/dom/worded');
-  assert.ok(worded.html.includes('<div aria-live="polite"><a href="/dom/worded?whole">Reload the page</a></div></div>'), worded.html.slice(-700));
+  assert.ok(worded.html.includes(`<div aria-live="polite"><a href="/dom/worded?whole">Reload the page</a></div></div>${startAgain('/dom/worded')}`), worded.html.slice(-700));
   assert.ok(!worded.html.includes('Recarga.'));
-  assert.deepEqual(stylesOf(worded.html).filter((css) => css.includes('luxel-load')), pendingStyle);
+  assert.deepEqual(stylesOf(worded.html).filter((css) => css.includes('luxel-load')), [PENDING_STYLE, NO_SCRIPT_PENDING_STYLE]);
 
   // The same app built in Spanish: the framework's Spanish text, the same style.
   const spanish = await build({ ledger: LEDGER }, 'es-PE');
@@ -209,19 +216,59 @@ test('ADR-073 amendment 4: the link to the whole page is a route address and the
   try {
     const html = await (await fetch(`${second.at}/dom/ledger`)).text();
     assert.ok(html.includes('<html lang="es-PE">'), html.slice(0, 120));
-    assert.ok(html.includes('<div aria-live="polite"><a href="/dom/ledger?whole">Volver a cargar la página</a></div></div>'), html.slice(-700));
-    assert.deepEqual(stylesOf(html).filter((css) => css.includes('luxel-load')), pendingStyle);
+    assert.ok(html.includes(`<div aria-live="polite"><a href="/dom/ledger?whole">Volver a cargar la página</a></div></div>${startAgain('/dom/ledger', 'Volver a cargar la página')}`), html.slice(-700));
+    assert.deepEqual(stylesOf(html).filter((css) => css.includes('luxel-load')), [PENDING_STYLE, NO_SCRIPT_PENDING_STYLE]);
   } finally {
     second.child.kill('SIGKILL');
     spanish.remove();
   }
 });
 
+test('ADR-078: every document carries one link to its own address and two constant styles, each allowed by its hash; a document with pending values carries both links', async () => {
+  // A static public page, a page answered whole and a document with pending values.
+  const login = await page('/dom/login');
+  const whole = await page('/dom/ledger?whole');
+  const pending = await page('/dom/ledger');
+  for (const [path, p, styles] of [
+    ['/dom/login', login, [PHASE_STYLE, NO_SCRIPT_STYLE]],
+    ['/dom/ledger', whole, [PHASE_STYLE, NO_SCRIPT_STYLE]],
+    ['/dom/ledger', pending, [PENDING_STYLE, PHASE_STYLE, NO_SCRIPT_PENDING_STYLE]],
+  ]) {
+    assert.equal(p.response.status, 200, path);
+    // The link: one, after the last context, the route's address, the framework's text; no handler, no other attribute.
+    assert.equal(p.html.split(startAgain(path)).length - 1, 1, path);
+    assert.match(p.html, new RegExp(`</div>${startAgain(path).replaceAll('/', '\\/')}\\s*<script type="importmap">`), `${path}: after the contexts, before the runtime`);
+    // The styles: exactly these, in this order, in the head; the last inside <noscript>.
+    assert.deepEqual(generatedStyles(p.html), styles, path);
+    assert.ok(p.html.indexOf(`<noscript><style>${styles.at(-1)}</style></noscript>`) > 0 && p.html.indexOf(`<noscript><style>${styles.at(-1)}</style></noscript>`) < p.html.indexOf('</head>'), path);
+    // The policy: style-src is 'self', the page's own CSS and exactly the hashes of these styles; nothing looser.
+    const csp = p.response.headers.get('content-security-policy') ?? '';
+    const pageCss = stylesOf(p.html)[0];
+    assert.ok(!generatedStyles(p.html).includes(pageCss), 'the first style is the page CSS');
+    assert.equal(directive(csp, 'style-src'), `style-src 'self' ${[pageCss, ...styles].map((css) => `'${sha256(css)}'`).join(' ')}`, path);
+    assert.ok(!/unsafe-inline|unsafe-hashes|strict-dynamic|nonce-/.test(csp), csp);
+    // No script for it: script-src holds the hashes of the import map and of the modules the document names, nothing else.
+    const scripts = [...p.html.matchAll(/<script type="module" src="[^"]+" integrity="([^"]+)"/g)].map((m) => m[1]);
+    const importMap = /<script type="importmap">(.*?)<\/script>/s.exec(p.html)?.[1];
+    const mapped = importMap ? Object.values(JSON.parse(importMap).integrity) : [];
+    assert.deepEqual(directive(csp, 'script-src').split(' ').slice(1).sort(), [...new Set([...(importMap ? [sha256(importMap)] : []), ...scripts, ...mapped])].map((hash) => `'${hash}'`).sort(), path);
+    assert.deepEqual(csp.split('; ').map((d) => d.split(' ')[0]), ['default-src', 'script-src', 'style-src', 'img-src', 'font-src', 'connect-src', 'base-uri', 'form-action', 'frame-ancestors', 'require-trusted-types-for', 'trusted-types'], path);
+  }
+  // The same styles and the same link for another session and another request: nothing of either is in them.
+  const again = await page('/dom/ledger?x=1&y="><script>', { Cookie: 'other=1', Referer: 'https://evil.example/' });
+  assert.deepEqual(generatedStyles(again.html), generatedStyles(pending.html));
+  assert.deepEqual(linksOf(again.html), linksOf(pending.html));
+  // A document with pending values: the link of the load in parts inside the view, the page's own after the context.
+  assert.deepEqual(linksOf(pending.html), ['<div aria-live="polite"><a href="/dom/ledger?whole">Reload the page</a></div>', startAgain('/dom/ledger')]);
+});
+
 test('ADR-073 the mark: `whole` as a query entry answers whole (no pending zone, no refresh: no loop); any position', async () => {
   for (const query of ['whole', 'a=1&whole', 'whole&b=2']) {
     const { html } = await page(`/dom/ledger?${query}`);
     assert.ok(html.includes('total of the load') && html.includes('first row'), query);
-    assert.ok(!html.includes('noscript') && !html.includes('luxel-load'), query);
+    // 0.6.0 (ADR-078): every document has a <noscript> with a constant style; the refresh is what must not be there.
+    assert.ok(!html.includes('http-equiv') && !html.includes('luxel-load'), query);
+    assert.deepEqual(html.match(/<noscript>.*?<\/noscript>/g), [`<noscript><style>${NO_SCRIPT_STYLE}</style></noscript>`], query);
   }
 });
 

@@ -12,8 +12,11 @@ resumes the page that is already painted, writes the values the server sends and
 back. **The browser computes nothing and decides nothing, and it receives no code of your app**
 (ASEF = 0: zero app-specific executable bytes).
 
-> **Status: 0.5.0, a minor release after the 0.4.0 line, with no external security review.**
-> `0.5.0` is `0.4.1` with a link for the pending zones of a load in parts, reads of different zones that wait
+> **Status: 0.6.0, a minor release after 0.5.0, with no external security review.**
+> `0.6.0` is `0.5.0` with graded containment (an operator refuses part of a running app on every node:
+> read-only, one event or one view), a link in every document for a page whose runtime does not start, and one
+> fix for a page left open across a deploy; it has source-breaking changes in the types
+> ([release notes](docs/release/notes-0.6.0.md)). `0.5.0` is `0.4.1` with a link for the pending zones of a load in parts, reads of different zones that wait
 > for each other, `scope` on table headers and the public type `CompleteOrPending`; it has source-breaking
 > changes ([release notes](docs/release/notes-0.5.0.md)). `0.4.1` is `0.4.0` with one fix in the types of the
 > server package ([release notes](docs/release/notes-0.4.1.md)). `0.4.0` is `0.3.1` with an initial load that may arrive in parts
@@ -84,7 +87,7 @@ change or search is a round trip (about 165 ms on the 4G profile, Sprint 7) <!--
 ## Start
 
 ```sh
-npm create luxel@0.5.0 my-app
+npm create luxel@0.6.0 my-app
 cd my-app
 npm install
 npm run dev          # http://localhost:4321  (development user: demo / demo-password)
@@ -139,7 +142,15 @@ The internal red team is not an external review. See the
 [release notes](docs/release/notes-0.2.0.md) (npm dist-tags, what changed) and
 [Upgrading to 0.2.0](docs/guide/upgrading-0.2.0.md).
 
-The current release is `0.5.0` (2026-12-26), a minor release: the code of `0.4.1` with a link to load the page
+The current release is `0.6.0` (2026-12-28), a minor release: the code of `0.5.0` with graded containment
+(ADR-075, first delivery: `luxel contain` and `luxel release` refuse and restore every declared write, one
+event or one view of a running app on every node, with the new error code `CONTAINED`; a node that cannot read
+its control lists stops accepting writes after `LUXEL_CONTROL_STALE_MAX_MS`), a link to its own address in
+every document for a page whose runtime does not start (ADR-078; no script, two more source expressions in
+`style-src` of every document), and one fix (a page left open across a deploy that changed its view is told
+`TOKEN_INVALID`, not `VALIDATION`). `ErrorCode` gains `'CONTAINED'` and `LogEvent` gains two events, two
+source-breaking changes, types only, for a `0.5.0` program. The ten runtime module files are byte-identical to
+`0.5.0`. `0.5.0` (2026-12-26) is a minor release: the code of `0.4.1` with a link to load the page
 again in the pending zones of a load in parts (ADR-073, amendments 4 and 5; one more source expression in
 `style-src` for a document with pending values), reads of different zones that wait for each other instead of
 superseding (ADR-071, amendment), `scope` on table header cells and the public type `CompleteOrPending`;
@@ -157,9 +168,10 @@ answer may arrive in parts (ADR-072); an app that does not use it gets the answe
 collection that sent a read, `<Collection label>` as the accessible name of its list, and tests and a guide for
 container size queries. `0.2.2` (2026-12-21) is the code of `0.2.0` with one runtime change, a
 newer read supersedes the read in flight and a read does not lock the view (ADR-071). Version `0.2.1` was never
-published. Everything this section says about `0.2.0` holds for `0.5.0`. Install it with
-`npm create luxel@0.5.0`. See the [0.5.0 release notes](docs/release/notes-0.5.0.md) (the source-breaking changes
-and what to review), the [0.4.1 release notes](docs/release/notes-0.4.1.md) (the typing regression of
+published. Everything this section says about `0.2.0` holds for `0.6.0`. Install it with
+`npm create luxel@0.6.0`. See the [0.6.0 release notes](docs/release/notes-0.6.0.md) (containment and its
+limits, the source-breaking changes and what to review), the [0.5.0 release notes](docs/release/notes-0.5.0.md)
+(the source-breaking changes and what to review), the [0.4.1 release notes](docs/release/notes-0.4.1.md) (the typing regression of
 `0.4.0` and what to review), the [0.4.0 release notes](docs/release/notes-0.4.0.md) (what to review in an existing
 app and the known limitations of a load in parts), the [0.3.1 release notes](docs/release/notes-0.3.1.md) (what to review in an app that
 uses answers in parts), the [0.3.0 release notes](docs/release/notes-0.3.0.md) (what to review in an existing
@@ -224,6 +236,7 @@ parameters and record links (C3) are still open: a row opens its record by an ac
   The 0.4.1 module files are those of 0.4.0, byte for byte (a fix in the types of the server package).
   The 0.5.0 core (ADR-071 amendment: a read of another zone waits for the read in flight) is `luxel-core.915e99a189c8.js`, 23 977 B raw and 8 445 B Brotli;
   the budget is unchanged. The 0.5.0 `late` is 654 B raw and 372 B Brotli (ADR-073 amendment 4).
+  The 0.6.0 module files are those of 0.5.0, byte for byte (containment, the link of ADR-078 and the fix are in the host).
 - **Historical measurements of the core runtime module change on 2026-12-03** (criteria rule 7).
   `luxel-core.c20fb96ded81.js`,
   23 360 B raw and 8 106 B Brotli, became `luxel-core.3973d6ba74c7.js`, 23 421 B raw and 8 111 B

@@ -1,6 +1,8 @@
 // The type-escape rule of scripts/lint-rules.mjs (Sprint 12.3, criterion D2): each escape in an app
 // written as screen files fails the lint, on its line; the same file without them passes; a word
 // that only contains "any", a string and a comment do not count.
+// 0.6.0, the synchronous-child rule (at the end): a test file that calls fetch( and runs a synchronous child
+// fails the lint until scripts/sync-child-exceptions.txt names it with a reason.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -184,4 +186,81 @@ test('a parenthesized type and a `satisfies` or `!` in the chain hide no cast', 
   });
   assert.equal(result.status, 1);
   assert.deepEqual(result.lines.map((line) => line.split(': ')[0]), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => `${HELPER}:${n}`));
+});
+
+// 0.6.0: a test file that calls fetch( and runs a synchronous child is listed with its reason, or awaits its children.
+const EXCEPTIONS = 'scripts/sync-child-exceptions.txt';
+function lintChildren(files) {
+  const root = mkdtempSync(join(TMP, 'tree-'));
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(join(root, file, '..'), { recursive: true });
+    writeFileSync(join(root, file), text);
+  }
+  mkdirSync(join(root, 'packages', 'protocol', 'src'), { recursive: true });
+  const run = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8', env: { ...process.env, LUXEL_LINT_ROOT: root } });
+  return { status: run.status, lines: run.stderr.split('\n').filter((line) => line.includes('sync-child-exceptions')) };
+}
+const ASKS = "const answer = await fetch('http://127.0.0.1:1/healthz');";
+const PROBE = 'tests/security/probe.test.mjs';
+
+test('a test file with fetch( and a synchronous child fails the lint until it is listed with a reason', () => {
+  const blocking = ["import { spawnSync } from 'node:child_process';", ASKS, "spawnSync('node', ['x']);", ''].join('\n');
+  const found = lintChildren({ [PROBE]: blocking });
+  assert.equal(found.status, 1);
+  assert.equal(found.lines.length, 1);
+  assert.match(found.lines[0], /^tests\/security\/probe\.test\.mjs:1: calls fetch\( and runs a synchronous child: .*\(found: spawnSync\)$/);
+  const listed = lintChildren({ [PROBE]: blocking, [EXCEPTIONS]: `# why\n${PROBE} :: the child ends before the first request (by reading)\n` });
+  assert.deepEqual(listed.lines, []);
+  assert.equal(listed.status, 0);
+  // A unit test of a package is a test file too; execFileSync and execSync are synchronous children too.
+  for (const [file, call] of [['packages/cli/test/probe.test.ts', "execFileSync('node');"], ['tests/e2e/probe.spec.mjs', "execSync('git status');"]]) {
+    const other = lintChildren({ [file]: [ASKS, call, ''].join('\n') });
+    assert.equal(other.status, 1, file);
+    assert.match(other.lines[0] ?? '', new RegExp(`^${file.replaceAll('.', '\\.')}:1: `));
+  }
+});
+
+test('the synchronous helpers count as children; a copy without a build, the awaited helpers and a comment do not', () => {
+  const cases = {
+    'the synchronous luxel': [["import { luxel } from '../helpers/screen-app.mjs';", ASKS, "luxel(['check'], dir);"], 'luxel \\(synchronous\\)'],
+    'a helper build': [["import { templateApp } from '../helpers/template-app.mjs';", ASKS, 'const app = templateApp();'], 'templateApp \\(a synchronous build\\)'],
+    'a helper build under another name': [["import { CLI, screenApp as fixture } from '../helpers/screen-app.mjs';", ASKS, 'const app = fixture({ build: true });'], 'screenApp \\(a synchronous build\\)'],
+  };
+  for (const [name, [lines, found]] of Object.entries(cases)) {
+    const result = lintChildren({ [PROBE]: [...lines, ''].join('\n') });
+    assert.equal(result.status, 1, name);
+    assert.match(result.lines[0] ?? '', new RegExp(`\\(found: ${found}\\)$`), name);
+  }
+  const controls = {
+    'a copy without a build': ["import { HOST, screenApp } from '../helpers/screen-app.mjs';", ASKS, 'const app = screenApp({ build: false });'],
+    'the awaited helpers': ["import { classicApp, luxel, run } from '../helpers/run-child.mjs';", ASKS, 'const app = await classicApp();', "await luxel(['check'], app.dir);", "await run(['x']);"],
+    'a child with no request': ["import { spawnSync } from 'node:child_process';", "spawnSync('node', ['x']);"],
+    'a request with no child': [ASKS],
+    'the words in comments': ['// spawnSync( is what this file no longer calls', ASKS, '/**', " * execSync('x') in a block comment", ' */'],
+  };
+  for (const [name, lines] of Object.entries(controls)) {
+    const result = lintChildren({ [PROBE]: [...lines, ''].join('\n') });
+    assert.deepEqual(result.lines, [], name);
+    assert.equal(result.status, 0, name);
+  }
+});
+
+test('the list says what is true now: an entry for a file that no longer needs one, for no file, or with no reason fails', () => {
+  const awaited = ["import { run } from '../helpers/run-child.mjs';", ASKS, "await run(['x']);", ''].join('\n');
+  const stale = lintChildren({ [PROBE]: awaited, [EXCEPTIONS]: `${PROBE} :: the child ends before the first request\n` });
+  assert.equal(stale.status, 1);
+  assert.deepEqual(stale.lines, [`${EXCEPTIONS}:1: ${PROBE} no longer calls fetch( with a synchronous child: remove the entry`]);
+  const missing = lintChildren({ [EXCEPTIONS]: '\n# a comment\ntests/security/gone.test.mjs :: it was safe\n' });
+  assert.equal(missing.status, 1);
+  assert.deepEqual(missing.lines, [`${EXCEPTIONS}:3: tests/security/gone.test.mjs is not a test file of this tree: remove the entry`]);
+  const bare = lintChildren({ [PROBE]: ["import { spawnSync } from 'node:child_process';", ASKS, "spawnSync('node');", ''].join('\n'), [EXCEPTIONS]: `${PROBE}\n` });
+  assert.equal(bare.status, 1);
+  assert.ok(bare.lines.some((line) => line === `${EXCEPTIONS}:1: an entry is "<path> :: <reason>"`), bare.lines.join('\n'));
+  assert.ok(bare.lines.some((line) => line.startsWith(`${PROBE}:1: `)), 'a file listed without a reason is not listed');
+});
+
+test('the tree itself: every listed file is still a file with both, and no other test file has both', () => {
+  const run = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /^lint-rules: 8 rules, no problems$/m);
 });

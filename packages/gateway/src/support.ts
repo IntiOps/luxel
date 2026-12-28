@@ -723,7 +723,11 @@ export interface RevocationList {
   readonly shared: boolean;
   /** The revoked digests (64 hex characters each). */
   list(): Promise<readonly string[]>;
-  revoke(digest: string): Promise<void>;
+  /**
+   * 0.6.0 (ADR-075 A1.5): `by` is the operator's self-declared label, for a list that keeps an audit. Optional, so a
+   * list written against the earlier contract keeps working and records nothing.
+   */
+  revoke(digest: string, by?: { readonly actor?: string }): Promise<void>;
 }
 
 export const BUILD_DIGEST = /^[0-9a-f]{64}$/;

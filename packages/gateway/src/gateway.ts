@@ -50,6 +50,7 @@ import {
   type SourceOp,
   LIMITS,
   type StaticManifest,
+  TOKEN,
   validateDynamicState,
   type ZoneState,
 } from '@luxel-framework/protocol';
@@ -88,6 +89,7 @@ import {
   withRequest,
 } from './support.js';
 import { credentialShaped, failureFields, methodOf, newRequestId, safeLogger } from './log.js';
+import { CONTAINED_TEXT, type Contained, type ContainmentSnapshot, containedBy } from './containment.js';
 import { timing } from './timing.js';
 import { mintFormToken, mintViewToken, sessionBinding, type ViewKey, verifyFormToken, verifyViewToken } from './view-token.js';
 
@@ -575,6 +577,11 @@ export interface GatewayOptions {
    */
   publicRateLimiter?: RateLimiter;
   logger?: Logger;
+  /**
+   * ADR-075 (graded containment): the snapshot of the entries this node applies, read from memory (no store read on
+   * the request path). luxel-host passes its control poll's snapshot. Absent: nothing is contained.
+   */
+  containment?: () => ContainmentSnapshot;
   now?: () => number;
 }
 
@@ -659,6 +666,8 @@ const INTERNAL_ENVELOPE = encodeErrorResponse({ code: 'INTERNAL', message: 'Erro
 const INVALID_EVENT_ENVELOPE = encodeErrorResponse({ code: 'INTERNAL', message: 'Error interno.', recovery: 'none' });
 // ADR-072: the terminal refusals of a later line whose session no longer holds (decision 7).
 const UNAUTHENTICATED_ENVELOPE = encodeErrorResponse({ code: 'UNAUTHENTICATED', message: 'Sesión no válida.', recovery: 'none' });
+// ADR-075 decision 13: the line that ends an answer in parts whose view or event was contained meanwhile.
+const CONTAINED_ENVELOPE = encodeErrorResponse({ code: 'CONTAINED', message: CONTAINED_TEXT, recovery: 'retry' });
 const RETRY_EVENT_ENVELOPE = encodeErrorResponse({ code: 'INTERNAL', message: 'Error interno.', recovery: 'retry', retryAfterMs: 1000 });
 const eventCookieHeaders = (cookies: string[] = []): Record<string, string[]> => cookies.length ? { 'Set-Cookie': cookies } : {};
 
@@ -862,7 +871,7 @@ export function createGateway(options: GatewayOptions) {
     res: ServerResponse,
     status: number,
     body: unknown,
-    context: { reqId: string; started: number; route: string; session?: GatewaySession | null; eventId?: string; token?: string; code?: string; texts?: readonly string[]; eventAnswer?: true },
+    context: { reqId: string; started: number; route: string; session?: GatewaySession | null; eventId?: string; token?: string; code?: string; texts?: readonly string[]; eventAnswer?: true; contained?: Contained },
     extra: Record<string, string | string[]> = {},
   ): void {
     sendJson(res, status, body, { ...API_HEADERS, ...extra });
@@ -898,8 +907,22 @@ export function createGateway(options: GatewayOptions) {
       return;
     }
     sendDynamic(res, status, Buffer.from(encodeErrorResponse({ ...record, message: text.wire })), 'application/json; charset=utf-8', { ...API_HEADERS, ...headersExtra }, {}, context.eventAnswer);
-    log(status >= 500 ? 'error' : 'warn', 'luxel.request', { reqId: context.reqId, route: context.route, status, ms: now() - context.started, code: record.code });
+    // ADR-075 decision 18: a contained request is this line with its fixed reason and the entry id; never a target.
+    log(status >= 500 ? 'error' : 'warn', 'luxel.request', { reqId: context.reqId, route: context.route, status, ms: now() - context.started, code: record.code, ...(context.contained ? { reason: context.contained.reason, entry: context.contained.entry } : {}) });
   }
+
+  /**
+   * ADR-075 decisions 11 to 13: the one question every contained path asks, answered from the node's snapshot.
+   * `event` undefined: a state load or a part. A write is an event the signed manifest does not declare `read: true`.
+   */
+  const containment = options.containment;
+  function contained(viewId: string, contractView: string | undefined, event?: string, manifest?: StaticManifest): Contained | null {
+    if (!containment) return null;
+    const write = event !== undefined && !manifest?.events.some((declared) => declared.event === event && declared.read === true);
+    return containedBy(containment(), viewId, contractView, event, write);
+  }
+  /** The refusal a person receives (decision 17): 403, `CONTAINED`, recovery `retry`, the fixed text, no Retry-After. */
+  const refuseContained = (res: ServerResponse, context: Parameters<typeof respond>[3], why: Contained): void => error(res, 403, 'CONTAINED', CONTAINED_TEXT, 'retry', { ...context, contained: why });
 
   async function handleView(req: IncomingMessage, res: ServerResponse, viewId: string, context: Parameters<typeof respond>[3]) {
     // Sprint 13.5 (A8): refused before any session is read (another method, a cross-site read): the
@@ -915,6 +938,9 @@ export function createGateway(options: GatewayOptions) {
       // Sprint 10 (ADR-046): a static view's state is the same for everyone; the answer carries a
       // fresh, single-use form token and opens no session (no cookie is read or set).
       if (!(await addressAllows(req, res, context))) return;
+      // ADR-075 decision 13: a contained view's state is refused before its load.
+      const off = contained(viewId, undefined);
+      if (off) return refuseContained(res, context, off);
       const { stateVersion, zones } = await view.load(STATIC_SESSION);
       const body = { vsa: PROTOCOL_VERSION, type: 'DynamicState', viewId, stateVersion, viewToken: mintForm(viewId), zones };
       const checked = validateDynamicState(body);
@@ -933,6 +959,10 @@ export function createGateway(options: GatewayOptions) {
     if (!session && !cookieless && !(await addressAllows(req, res, context))) return;
     const extra: Record<string, string> = {};
     if (view?.public && !session && options.startSession) {
+      // ADR-075 decision 13: no visitor session is opened for a contained view (a public view: nothing is told that
+      // its page does not already tell).
+      const off = contained(viewId, undefined);
+      if (off) return refuseContained(res, context, off);
       // Sprint 11 (RT-2): anonymous sessions are not free to create in bulk.
       const start = await sessionStarts.take(`n:${addressKey(req)}`);
       if (!start.ok) return error(res, 429, 'RATE_LIMITED', 'Demasiadas solicitudes.', 'retry', context, { retryAfterMs: start.retryAfterMs }, { 'Retry-After': String(Math.ceil(start.retryAfterMs / 1000)) });
@@ -961,6 +991,10 @@ export function createGateway(options: GatewayOptions) {
     // Sprint 12 (SEC-S12): the view's load policy (roles), before its load runs.
     if (known.mayLoad && !(await known.mayLoad(session))) return error(res, 403, 'FORBIDDEN', 'Vista no permitida.', 'none', { ...context, session });
     if (!(await held(req, res, { ...context, session }))) return;
+    // ADR-075 decision 13: a `view` entry refuses the state before the load, after every check that refuses today
+    // (a caller without a valid session, or one the view refuses, gets today's answer). A surface: its contract too.
+    const off = contained(viewId, dynamic.get(viewId)?.contractView);
+    if (off) return refuseContained(res, { ...context, session }, off);
     // ADR-073 decision 6: a state read is always whole (it replaces every zone of the page).
     const { stateVersion, zones } = await known.load(session, { ...wholeLoad, signal: closedSignal(res) });
     const body: DynamicState = { vsa: PROTOCOL_VERSION, type: 'DynamicState', viewId, stateVersion, viewToken: mint(session, viewId), zones };
@@ -1054,7 +1088,25 @@ export function createGateway(options: GatewayOptions) {
     // 0.8 (Sprint 9, ADR-042): the view token is a request header, never the body or the URL.
     // 0.8.1 (Sprint 10, ADR-046): its name is `Avt`; the 0.8.0 name is refused (checked above).
     const decoded = decodeEventInput(head.value, manifest, req.headers['avt'], surface?.contractView);
-    if (!decoded.ok) return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', { ...context, session });
+    if (!decoded.ok) {
+      // 0.6.0: the input is read against the manifest of the build that is running, so a page of an older build whose
+      // view changed was told VALIDATION (recovery "none") and never learnt that it is stale. A request whose view
+      // token does not verify gets the answer it would get with well-formed input (the two checks below, in their
+      // order), never one about its input. A request with no token, or with one the wire refuses, is answered as
+      // before and its token is not looked at; one whose token verifies is answered as before too.
+      const token = req.headers['avt'];
+      if (typeof token === 'string' && TOKEN.test(token)) {
+        const stale = verifyViewToken(options.viewKeys, token, { viewId: head.value.viewId, buildId: buildOf(head.value.viewId), sessionBinding: sessionBinding(session.id), now: now() });
+        if (!stale.ok) {
+          const refused = { ...context, session, token };
+          if (!view.public && !session.userId) return error(res, 401, 'UNAUTHENTICATED', 'Sesión no válida.', 'none', refused);
+          return stale.reason === 'expired'
+            ? error(res, 401, 'TOKEN_EXPIRED', 'La vista caducó. Vuelve a cargarla.', 'refresh', refused)
+            : error(res, 403, 'TOKEN_INVALID', 'Token de vista inválido.', 'refresh', refused);
+        }
+      }
+      return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', { ...context, session });
+    }
     const message = decoded.value;
     const ctx = { ...context, session, ...(message.eventId ? { eventId: message.eventId } : {}), token: message.viewToken };
     if (!view.public && !session.userId) return error(res, 401, 'UNAUTHENTICATED', 'Sesión no válida.', 'none', ctx);
@@ -1091,6 +1143,10 @@ export function createGateway(options: GatewayOptions) {
     // @luxel-framework/server ask this themselves; asked here too, so no other adapter can answer it for a session
     // its load refuses.
     if (message.event === LOAD_EVENT && view.mayLoad && !(await view.mayLoad(session))) return error(res, 403, 'FORBIDDEN', 'Vista no permitida.', 'none', ctx);
+    // ADR-075 decision 11: containment, after every check that refuses today and before the adapter is called (so
+    // before the event id is claimed: a refused write stored nothing and runs once after release, decision 14).
+    const off = contained(message.viewId, surface?.contractView, message.event, manifest);
+    if (off) return refuseContained(res, ctx, off);
     const forbidden = noSignIn || surface !== undefined || noSignInViews.has(message.viewId);
     const { event, readAnswer } = liveEvent(adapterEvent(message, throttled), req, session, manifest, forbidden);
     Object.defineProperty(event, 'withinMs', { value: parts.totalMs, enumerable: false });
@@ -1175,7 +1231,7 @@ export function createGateway(options: GatewayOptions) {
       // credential; if that fails, the answer is the refusal carrying ONLY the clearing cookie.
       endedOwn(req, [cleared]);
     }
-    if (pendingParts) return sendParts(req, res, ctx, session, manifest, result.stateVersion, answer, pendingParts);
+    if (pendingParts) return sendParts(req, res, ctx, session, manifest, result.stateVersion, answer, pendingParts, () => contained(message.viewId, surface?.contractView, message.event, manifest));
     sendDynamic(res, 200, payload, 'application/json; charset=utf-8', { ...API_HEADERS, ...eventCookieHeaders(cookies) }, appHeaders, true);
     log('info', 'luxel.request', { reqId: ctx.reqId, route: ctx.route, status: 200, ms: now() - ctx.started });
   }
@@ -1214,6 +1270,7 @@ export function createGateway(options: GatewayOptions) {
     stateVersion: number,
     first: string,
     pendingParts: { tracked: TrackedPart[]; stop: () => void },
+    containedNow: () => Contained | null,
   ): Promise<void> {
     const started = now();
     const waiting = [...pendingParts.tracked];
@@ -1282,6 +1339,16 @@ export function createGateway(options: GatewayOptions) {
               refusal = verdict === 'unavailable' ? RETRY_EVENT_ENVELOPE : UNAUTHENTICATED_ENVELOPE;
             }
           }
+        }
+        // ADR-075 decision 13: containment is asked again before each part. A `view` or `event` entry applied meanwhile
+        // stops the remaining parts with the existing `part-refused` ending (a part answers a read: `read-only` and
+        // the stale ceiling do not touch it).
+        const off = line === undefined ? null : containedNow();
+        if (off) {
+          end = 'refused';
+          log('warn', 'luxel.request', { reqId: ctx.reqId, route: ctx.route, status: 200, ms: now() - ctx.started, code: 'CONTAINED', reason: off.reason, entry: off.entry });
+          res.write(`${CONTAINED_ENVELOPE}\n`);
+          return void res.end();
         }
         if (line === undefined) {
           if (end !== 'session') log('error', 'luxel.response.refused', { reason: 'part', reqId: ctx.reqId, route: ctx.route });
@@ -1481,7 +1548,20 @@ export function createGateway(options: GatewayOptions) {
     const manifest = manifestOf(head.viewId);
     if (!view || !manifest) return error(res, 404, 'NOT_FOUND', 'Vista no encontrada.', 'none', context);
     const decoded = decodeEventInput(head, manifest, req.headers['avt']);
-    if (!decoded.ok) return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', context);
+    if (!decoded.ok) {
+      // 0.6.0: as in handleEvent. A form whose token does not verify (a page of an older build) gets the token's
+      // answer, never one about its input; verifying spends nothing (the single-use claim is further down).
+      const token = req.headers['avt'];
+      if (typeof token === 'string' && TOKEN.test(token)) {
+        const stale = verifyFormToken(options.viewKeys, token, { viewId: head.viewId, buildId: buildOf(head.viewId), now: now() });
+        if (!stale.ok) {
+          return stale.reason === 'expired'
+            ? error(res, 401, 'TOKEN_EXPIRED', 'El formulario caducó. Vuelve a intentarlo.', 'refresh', context)
+            : error(res, 403, 'TOKEN_INVALID', 'Token de formulario inválido.', 'refresh', context);
+        }
+      }
+      return error(res, 400, 'VALIDATION', `Mensaje inválido (${decoded.errors[0]?.path ?? '$'}).`, 'none', context);
+    }
     const message = decoded.value;
     const ctx = { ...context, ...(message.eventId ? { eventId: message.eventId } : {}) };
     const verified = verifyFormToken(options.viewKeys, message.viewToken, { viewId: message.viewId, buildId: buildOf(message.viewId), now: now() });
@@ -1499,6 +1579,9 @@ export function createGateway(options: GatewayOptions) {
     if (options.sessionLive && !(await fixedFailure(() => (options.sessionLive as NonNullable<typeof options.sessionLive>)(req, cookieSession), 'the session check failed'))) {
       return refuseNow(res, ctx, options.sessionsFrozen?.() ? 503 : 401);
     }
+    // ADR-075 decision 12: containment before the single-use claim, so a refused form does not spend its token.
+    const off = contained(message.viewId, undefined, message.event, manifest);
+    if (off) return refuseContained(res, ctx, off);
     // Single use: the nonce is spent now, whatever the handler answers.
     if (!(await replay.claim(shortHash('form', verified.nonce), verified.expiresAt))) return error(res, 403, 'TOKEN_INVALID', 'Token de formulario inválido.', 'refresh', ctx);
     // S1 review round 10 (the owner's boundary, ADR-065 §13): the identity again after the claim (the token may have

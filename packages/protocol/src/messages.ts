@@ -318,7 +318,9 @@ export type ErrorCode =
   | 'INSUFFICIENT_FUNDS'
   | 'IDEMPOTENCY_MISMATCH'
   | 'NOT_FOUND'
-  | 'INTERNAL';
+  | 'INTERNAL'
+  // 0.6.0 (ADR-075): an action, a view or every write contained by an operator. HTTP 403, recovery "retry".
+  | 'CONTAINED';
 
 /**
  * What the client must do next:

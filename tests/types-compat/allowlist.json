@@ -1,89 +1,440 @@
 {
   "what": "Added, changed or removed public exports since the baseline release, each reviewed by a person. `declaration` is the key the tool prints: `<entry point> <export>`. Rules: tests/types-compat/README.md. See the changes: node scripts/types-compat.mjs.",
-  "baseline": "0.4.1",
+  "baseline": "0.5.0",
   "entries": [
-    {
-      "package": "@luxel-framework/gateway",
-      "declaration": ". buildApp",
-      "kind": "changed",
-      "hash": "8f9bd48128f31170",
-      "reason": "The built app's module description has brotli optional again (as in 0.3.1): a 0.4.x program that reads module.brotli as a number must handle undefined.",
-      "breaksPreviousPrograms": "yes",
-      "approvedBy": "owner, decision of 2026-12-25 (0.5.0: restore the 0.3.1 meaning)"
-    },
     {
       "package": "@luxel-framework/gateway",
       "declaration": ". fillStaticPages",
       "kind": "changed",
       "hash": "2a489aa28e9651a8",
-      "reason": "Takes a BuiltApp whose modules may lack brotli (optional again): it accepts everything it accepted in 0.4.1 (as in 0.4.0).",
+      "reason": "Takes view adapters, which carry the wider ErrorCode union (ADR-075). A call that compiled before still compiles.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". Bindings",
+      "kind": "changed",
+      "hash": "0f046937f602389a",
+      "reason": "Gains the optional member containment (a ContainmentList), and RevocationList.revoke takes an optional second argument (who revokes); it also carries the wider ErrorCode and LogEvent unions. A 0.5.0 bindings object is still accepted; the break the tool computes is the wider unions in what an adapter or a logger receives.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: reviewed with the before and after of each type; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". CONTAINMENT_ENTRY_ID",
+      "kind": "added",
+      "hash": "a86f26f899c668f8",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). The grammar of an entry id (c- and 12 hex characters).",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". CONTAINMENT_LEVELS",
+      "kind": "added",
+      "hash": "23c70cbed6db9622",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). The levels of the first delivery: read-only, event, view.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". CONTAINMENT_MAX_ENTRIES",
+      "kind": "added",
+      "hash": "610b59abd92f536d",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). The cap of active entries (256); a longer list is unreadable.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". CONTAINMENT_NODE_ID",
+      "kind": "added",
+      "hash": "f29f2d03bb02adbf",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). The grammar of a node id in a confirmation (n- and 12 hex characters).",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ContainmentAck",
+      "kind": "added",
+      "hash": "e50f8f85fc40b98d",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). What a node confirms: its id, build, the change it applied, what it did not understand.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ContainmentAckRow",
+      "kind": "added",
+      "hash": "174187b017ea85b6",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). A confirmation as a list returns it to the command, with its age.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ContainmentAuditRow",
+      "kind": "added",
+      "hash": "fec1dfc99be14c72",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). A row of the audit: action, entry, store time, database role, actor, reference.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ContainmentBy",
+      "kind": "added",
+      "hash": "49b212b5870d25f6",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). Who runs a containment command: the actor label and an optional reference.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ContainmentChange",
+      "kind": "added",
+      "hash": "f58735473f387b64",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). What a contain, release or expire returns.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ContainmentEntry",
+      "kind": "added",
+      "hash": "1625d863873b6e73",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). One active entry of the list.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ContainmentLevel",
+      "kind": "added",
+      "hash": "f16881b507b7c949",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). The union of the levels.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ContainmentList",
+      "kind": "added",
+      "hash": "64e409b867b27cdb",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). The contract of the containment binding (a custom store implements it). Amendment 3 adds the optional member initialized (does the storage exist), which the host asks before its first read.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ContainmentRead",
+      "kind": "added",
+      "hash": "e3abebcb915617e4",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). What one read of the list returns: the change counter and the entries.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ContainmentSnapshot",
+      "kind": "added",
+      "hash": "639bdbeeb89c2305",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). The immutable copy in memory that requests are checked against (GatewayOptions.containment returns it).",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ContainmentTarget",
+      "kind": "added",
+      "hash": "ce540328a41e7f06",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). What a command contains: level, view, event, duration.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". GatewayOptions",
+      "kind": "changed",
+      "hash": "aad4ae9c7f14d707",
+      "reason": "Gains the optional member containment (a function that returns the current ContainmentSnapshot) and carries the wider LogEvent and ErrorCode unions. A 0.5.0 options object is still accepted.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: reviewed with the before and after of each type; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". LogEvent",
+      "kind": "changed",
+      "hash": "1dd551ebdee14e90",
+      "reason": "The union LogEvent gains 'luxel.containment' and 'luxel.control.list' (ADR-075 decision 18), and this declaration carries it: a hand-written Logger that is exhaustive over LogEvent needs the two cases.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: reviewed with the before and after of each type; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". Logger",
+      "kind": "changed",
+      "hash": "a0b486e40eb3c866",
+      "reason": "The union LogEvent gains 'luxel.containment' and 'luxel.control.list' (ADR-075 decision 18), and this declaration carries it: a hand-written Logger that is exhaustive over LogEvent needs the two cases.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: reviewed with the before and after of each type; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ViewAdapter",
+      "kind": "changed",
+      "hash": "8f5f24109b049743",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ViewEvent",
+      "kind": "changed",
+      "hash": "2791caec509cfd60",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". ViewEventResult",
+      "kind": "changed",
+      "hash": "def3dfd90ab65b0e",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". containmentByProblem",
+      "kind": "added",
+      "hash": "924481178c5cd67e",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). Validates an actor label and a reference (for a custom list or command).",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". containmentTargetProblem",
+      "kind": "added",
+      "hash": "7bf97966ce95eba5",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). Validates a target (for a custom list or command).",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". createGateway",
+      "kind": "changed",
+      "hash": "85fa3e271c7991ad",
+      "reason": "Its options gain the optional containment member, and its logger and adapters carry the wider LogEvent and ErrorCode unions (ADR-075).",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: reviewed with the before and after of each type; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". createMemoryContainmentList",
+      "kind": "added",
+      "hash": "4eacca228d6becbd",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). A list in memory: one node, development and tests.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/gateway",
+      "declaration": ". jsonLogger",
+      "kind": "changed",
+      "hash": "19ee37e5dd85b02d",
+      "reason": "Accepts the two new log events of ADR-075 (luxel.containment, luxel.control.list). A call that compiled before still compiles.",
       "breaksPreviousPrograms": "no"
     },
     {
       "package": "@luxel-framework/gateway",
       "declaration": ". loadViews",
       "kind": "changed",
-      "hash": "d44f534fabb9c797",
-      "reason": "Takes a BuiltApp whose modules may lack brotli (optional again): it accepts everything it accepted in 0.4.1 (as in 0.4.0).",
-      "breaksPreviousPrograms": "no"
+      "hash": "2090d79f8637ac4d",
+      "reason": "Takes a BuiltApp whose modules may lack brotli (optional again): it accepts everything it accepted in 0.4.1 (as in 0.4.0). Since then also: The adapters and the logger it handles carry the wider ErrorCode and LogEvent unions (ADR-075).",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: reviewed with the before and after of each type; ADR-075, for 0.6.0)"
     },
     {
       "package": "@luxel-framework/gateway",
-      "declaration": ". renderBootPage",
-      "kind": "changed",
-      "hash": "701532cf5f92fdf1",
-      "reason": "Takes a BuiltApp whose modules may lack brotli (optional again): it accepts everything it accepted in 0.4.1 (as in 0.4.0).",
-      "breaksPreviousPrograms": "no"
-    },
-    {
-      "package": "@luxel-framework/gateway",
-      "declaration": ". servedHashes",
-      "kind": "changed",
-      "hash": "f818665539fbec81",
-      "reason": "Takes a BuiltApp whose modules may lack brotli (optional again): it accepts everything it accepted in 0.4.1 (as in 0.4.0).",
-      "breaksPreviousPrograms": "no"
-    },
-    {
-      "package": "@luxel-framework/server",
-      "declaration": ". LoadValues",
-      "kind": "changed",
-      "hash": "1861888a36b80faf",
-      "reason": "LoadValues is the settled values again (as in 0.3.1): a 0.4.x program that annotates a pending function with it uses CompleteOrPending instead.",
-      "breaksPreviousPrograms": "yes",
-      "approvedBy": "owner, decision of 2026-12-25 (0.5.0: restore the 0.3.1 meaning)"
-    },
-    {
-      "package": "@luxel-framework/server",
-      "declaration": ". CompleteOrPending",
+      "declaration": ". newContainmentEntryId",
       "kind": "added",
-      "hash": "a33ef1c8d1cd6b73",
-      "reason": "New name for what a load gives: the values of LoadValues, where a value may be a pending function (ADR-073).",
+      "hash": "2500b6c72132ec78",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). A new random entry id (for a custom list).",
       "breaksPreviousPrograms": "no"
     },
     {
-      "package": "@luxel-framework/server",
-      "declaration": ". defineLoad",
-      "kind": "changed",
-      "hash": "d16df022ec2d6666",
-      "reason": "The load's result is written CompleteOrPending<V> instead of LoadValues<V>: the same type it had in 0.4.1 (and 0.4.0) under its new name.",
-      "breaksPreviousPrograms": "no"
-    },
-    {
-      "package": "@luxel-framework/server",
-      "declaration": "./screen CompleteOrPending",
+      "package": "@luxel-framework/postgres",
+      "declaration": ". PgContainmentListOptions",
       "kind": "added",
-      "hash": "4aa0e1731ec69b11",
-      "reason": "What snapshot takes, now exported: the whole state where a part may be a pending function (ADR-073); the 0.4.1 internal type.",
+      "hash": "de17eaad81cbd1dd",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). Options of createPgContainmentList: the pool and the table name.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/postgres",
+      "declaration": ". createPgContainmentList",
+      "kind": "added",
+      "hash": "9e230e573dff329c",
+      "reason": "New in 0.6.0 (ADR-075, graded containment). The containment list in PostgreSQL (tables created by luxel contain --init under an operator role).",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/protocol",
+      "declaration": ". DecodedAnswer",
+      "kind": "changed",
+      "hash": "7a67a15f67b71443",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/protocol",
+      "declaration": ". ERROR_CODES",
+      "kind": "changed",
+      "hash": "439494f04610ba42",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/protocol",
+      "declaration": ". ErrorCode",
+      "kind": "changed",
+      "hash": "3bded14804d75e95",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/protocol",
+      "declaration": ". ErrorResponse",
+      "kind": "changed",
+      "hash": "cf7420e8afcced47",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/protocol",
+      "declaration": ". WireError",
+      "kind": "changed",
+      "hash": "4d8e30f35f294a7c",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/protocol",
+      "declaration": ". checkEventAnswer",
+      "kind": "changed",
+      "hash": "c656ac08edbfa88a",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/protocol",
+      "declaration": ". decodeEventAnswer",
+      "kind": "changed",
+      "hash": "9e7bac0250952e77",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/protocol",
+      "declaration": ". encodeErrorResponse",
+      "kind": "changed",
+      "hash": "b3e738716a814352",
+      "reason": "Accepts the new code CONTAINED (ADR-075). A call that compiled before still compiles.",
+      "breaksPreviousPrograms": "no"
+    },
+    {
+      "package": "@luxel-framework/protocol",
+      "declaration": ". isErrorCode",
+      "kind": "changed",
+      "hash": "0c073fc63ad8741d",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/protocol",
+      "declaration": ". validateErrorResponse",
+      "kind": "changed",
+      "hash": "bfa33db384bfbabf",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/runtime",
+      "declaration": ". Answer",
+      "kind": "changed",
+      "hash": "208f7199d028ae1f",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes. Declarations only: the emitted runtime modules are byte-identical.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/runtime",
+      "declaration": ". RuntimeOptions",
+      "kind": "changed",
+      "hash": "a84459a6007d9d12",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes. Declarations only: the emitted runtime modules are byte-identical.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/runtime",
+      "declaration": ". Transport",
+      "kind": "changed",
+      "hash": "d84c47e5abe3174b",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes. Declarations only: the emitted runtime modules are byte-identical.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/runtime",
+      "declaration": ". TransportFactory",
+      "kind": "changed",
+      "hash": "da725129e48fc90c",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes. Declarations only: the emitted runtime modules are byte-identical.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/runtime",
+      "declaration": ". createHttpTransport",
+      "kind": "changed",
+      "hash": "2bd50916f8211b89",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes. Declarations only: the emitted runtime modules are byte-identical.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/runtime",
+      "declaration": ". createRuntime",
+      "kind": "changed",
+      "hash": "0496b5bc1d3c9215",
+      "reason": "Its options carry the wider ErrorCode union in the answers of a hand-written transport (ADR-075). A call that compiled before still compiles. Declarations only: the emitted runtime modules are byte-identical.",
       "breaksPreviousPrograms": "no"
     },
     {
       "package": "@luxel-framework/server",
-      "declaration": "dist/src/screen.d.ts Loaded",
-      "kind": "removed",
-      "hash": "eb341305560b0008",
-      "reason": "False positive: Loaded was a type alias that no 0.4.1 entry point exported (no program could import it); it is now the exported ./screen CompleteOrPending, which snapshot takes. The tool requires yes for any removed name.",
+      "declaration": ". ServerViewAdapter",
+      "kind": "changed",
+      "hash": "f6b05434acca1d27",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
       "breaksPreviousPrograms": "yes",
-      "approvedBy": "owner (2026-12-26: a false positive, an internal alias no 0.4.1 entry point exported)"
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/server",
+      "declaration": ". createAdapterFactory",
+      "kind": "changed",
+      "hash": "09777466ada26d66",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
+    },
+    {
+      "package": "@luxel-framework/server",
+      "declaration": ". createViewAdapters",
+      "kind": "changed",
+      "hash": "0a06259f1e9ab514",
+      "reason": "The union ErrorCode gains 'CONTAINED' (ADR-075, 0.6.0), and this declaration carries it: a program with an exhaustive switch or a Record keyed by every ErrorCode needs the new case. Nothing else changes.",
+      "breaksPreviousPrograms": "yes",
+      "approvedBy": "owner (2026-12-26: approved as one group; each changes only because ErrorCode gains 'CONTAINED'; ADR-075, for 0.6.0)"
     }
   ]
 }

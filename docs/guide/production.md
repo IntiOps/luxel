@@ -278,6 +278,38 @@ Manifest entries stored in a shared cache by an earlier release can survive the 
 unchanged manifest bytes keep the same URL. Purge `/_luxel/m/` entries from your CDN and other
 shared caches when upgrading.
 
+## When a page's runtime does not start
+
+Since `0.6.0` a page says so when its runtime does not start, without any script (ADR-078). The cases: a module
+file the start needs does not arrive or is refused (a document still open or cached across a deploy names the
+module files of the previous build; the network changed; a proxy rewrote a file and its integrity check fails;
+a blocker), or the manifest or the first state of a view fails.
+
+- Every document carries, after its views, one link to its own address: "Reload the page", or "Volver a cargar
+  la página" on a page whose `<html lang>` is Spanish. The text is the framework's; you declare nothing for it
+  and cannot change it. It has no class of its own and takes the page's link style.
+- **It is never rendered on a page that starts**, and it is out of the accessibility tree until it is shown.
+- **A view that never starts** (no script of the framework ran): the link appears 8 seconds after the document,
+  below the views. On a Luxel DOM page the person sees the complete page, whose controls do nothing, and then
+  the link; on a Luxel Visual page (the experimental Canvas renderer), a blank page and then the link.
+- **A view whose start fails** (the manifest or the state is refused): the failure text and, at once, the link
+  under it.
+- **Without JavaScript** the link is not rendered: reloading would change nothing.
+- The 8 seconds are a constant of the framework, the one of the link of a load in parts
+  ([Server](server.md#a-load-may-leave-values-pending)), and hold under `prefers-reduced-motion` too. **A healthy
+  page that needs more than 8 seconds to start shows the link until it has started.**
+- Until a view has started, the link sits where the element that holds it would be in the flow, without taking
+  room: below a view taller than the screen it is under the first screen, and in a `body` that centres its
+  children it can overlap them. Do not style `[aria-live]` elements that follow a view's element.
+- **The page policy.** `style-src` of every document has two more source expressions than in `0.5.0`: the hash
+  of the constant style that decides when the link is seen (`'sha256-XP7QbS844RMRTkzQQFvRvzFYAlwpl5rpjut/9C3rXdg='` in this version) and the
+  hash of the one inside `<noscript>` (`'sha256-SDTN8jLm2gHZ1hzphvVWxge1lu1Zznt2yyuqBVeCzmU='`; on a document with pending
+  values `'sha256-db66oBFkuXnG35EK3xYcNHy5vlwq1iJvNrK4+mIZjZo='`). They are the same for every app, page and request
+  of a framework version. No directive is added or removed, `script-src` is the same, and there is no
+  `'unsafe-inline'`. If a proxy or a test of yours pins a page's policy or its bytes, review it.
+
+Nothing is retried and no script was added: the runtime's module files are those of `0.5.0`.
+
 ## Environment variables
 
 | Variable | Meaning |
@@ -289,6 +321,7 @@ shared caches when upgrading.
 | `LUXEL_PROVENANCE_LEVEL` | `strict` (default) or `off`. See [Provenance levels](#provenance-levels) |
 | `LUXEL_PROVENANCE_FORCE_OFF` | `1` permits level `off` when `NODE_ENV=production` or `LUXEL_ENV=production` and labels it `off (forced)` |
 | `LUXEL_REVOCATION_POLL_MS` | How often a node reads the revocation list (default 5000) |
+| `LUXEL_CONTROL_STALE_MAX_MS` | How long a node that cannot read the revocation or containment list keeps accepting writes with the last list it read (default 300000; at least twice `LUXEL_REVOCATION_POLL_MS`). After it, declared writes get 403 `CONTAINED` until the list is readable. `0` is refused in production; elsewhere it means no ceiling |
 | `LUXEL_REVOKED_BUILDS` | One node without a shared list: build digests that must not start |
 | `LUXEL_OPEN_DELIVERY_MS` | Under `identity.mode: "gateway-jwt"`: how long a session opened for a request lives without the confirmation that its cookie was delivered (default 30000; 100 to 300000). It is also the delivery cutoff: the confirmation and the final read of the session must both answer before it, or the request gets the generic 503 (the PostgreSQL store cancels a read still waiting then). See [Behind a gateway](behind-a-gateway.md) |
 | `LUXEL_OPEN_CLOCK_MARGIN_MS` | How far the clocks of the hosts and of a delegated session backend may differ (default 5000; 0 to 60000). Under `identity.mode: "gateway-jwt"` it bounds the deadlines of a session open; in every mode it is what the start-up clock check compares against ([Clock margin](#clock-margin)) |
@@ -405,6 +438,45 @@ See the threat model's [trust boundaries](../security/threat-model.md#4-trust-bo
 Rotate view keys, end sessions, revoke a build (`npx luxel revoke <digest>`: every node of that
 build stops serving within seconds) or rotate the signing key: `docs/security/incident-response.md`.
 
+## Containment
+
+From 0.6.0 an operator can refuse part of the app on every node without a deploy:
+`luxel contain read-only`, `luxel contain event <view> <event>`, `luxel contain view <view>`, and
+`luxel release`. The procedure is in `docs/security/incident-response.md`, section 5. To set it up:
+
+1. Export the list from the bindings: `export const containment = createPgContainmentList({ pool });`
+   (`@luxel-framework/postgres`). With `LUXEL_NODES` above 1 it must be shared (`LUXEL-S004`).
+   Without the binding nothing is contained and nothing else changes.
+2. Create the tables **as an operator role, not the host's role**:
+   `DATABASE_URL=<operator> npx luxel contain --init --host-role <host_role>`. It creates
+   `luxel_containment`, `luxel_containment_log`, `luxel_containment_ack` and prints the two grants
+   the host needs: `SELECT` on the list, and `SELECT, INSERT, UPDATE` on the confirmations table.
+   The host never creates these tables; a host that does not find them does not start
+   (`LUXEL-S067 containment-tables-missing-run-luxel-contain-init`). The command also puts two
+   constraints on the list's table, so a malformed target cannot be saved; run it again after an
+   upgrade (it is harmless to repeat).
+3. In production the host refuses to start when its role can write the list
+   (`LUXEL-S066 containment-writable`).
+4. Run `luxel contain`, `luxel release` and `luxel revoke` with the operator's `DATABASE_URL`.
+   `--actor` is required for `contain` and `release`, and recommended for `revoke` (it will become
+   required). If the operator role is not the owner of the revocation table (the host's role
+   creates it), grant it `SELECT, INSERT, UPDATE` on `luxel_revoked_build`.
+
+A node reads both lists in one poll (`LUXEL_REVOCATION_POLL_MS`) and checks requests against a
+copy in memory: no request reads the store for this. Each node writes one confirmation row per
+change of the list, which is what `nodes: …` in the command's answer counts; a node that stops in
+order marks its row, so it stops counting at once. The command's exit code is 0 only when at
+least one node was seen and every node seen applied the change; 5 means written and confirmed by
+no node (`docs/security/incident-response.md`, section 5, has the table).
+
+Read-only refuses the events the app declares writes. It does not stop sign-ins the app declares
+reads (the starter's): to stop new sign-ins, contain the sign-in event.
+
+**Behaviour change for build revocation.** A node that cannot read the revocation list used to
+keep serving without limit. It now keeps serving reads and pages, and past
+`LUXEL_CONTROL_STALE_MAX_MS` refuses declared writes (403 `CONTAINED`) until it reads the list
+again. A store outage longer than that stops writes on every node.
+
 ## Health and shutdown
 
 - `GET /healthz` returns JSON with `status` and `provenance` (`{status, provenance}`).
@@ -412,6 +484,9 @@ build stops serving within seconds) or rotate the signing key: `docs/security/in
   It returns HTTP 503 with status `draining` during shutdown, or `clock-skew` or
   `clock-unmeasured` when a reference clock check prevents readiness (see [Clock margin](#clock-margin)).
   The `provenance` field contains only the [level label](#provenance-levels). Fields may be added.
+  From 0.6.0 the JSON also includes `controls`: `ok`, or `stale` while the node cannot read the
+  revocation or containment list. `stale` does not change the HTTP status: alert on it, do not
+  drain on it (every node goes stale together when the store is down).
   Whole-host refusals such as build revocation still return their existing plain-text 503 response,
   including on `/healthz`.
 - In gateway-jwt mode the JSON also includes `jwks` with `ok`, `stale` or `failing`. A provider failure
@@ -550,6 +625,7 @@ With `LUXEL_ENV=production` and `LUXEL_NODES` above 1, each required binding mus
 with `LUXEL-S004`, which names the binding. [Start-up codes](reference/start-up-codes.md#a measurement container)
 
 - Share `sessionStore`, `rateLimiter`, and `revocations`. Share `loadRateLimiter` if you supply it.
+- Share `containment` if you supply it.
 - Share `publicRateLimiter` for static views or public sign-in views that name an `identity`.
   Static views also need a shared `replayGuard`.
 - Share `anonymousRateLimiter` and `sessionStartLimiter` for public non-static views, including

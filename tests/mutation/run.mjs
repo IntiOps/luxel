@@ -43,6 +43,9 @@ export const GROUPS = {
   tokens: { mutate: ['packages/gateway/dist/src/view-token.js'], tests: ['tests/security/critical/tokens.test.mjs', unit('gateway'), s('sprint10'), s('provenance')] },
   support: { mutate: ['packages/gateway/dist/src/support.js'], tests: ['tests/security/critical/support.test.mjs', 'tests/security/critical/gateway-exact.test.mjs', unit('gateway'), ...HOSTED] },
   gateway: { mutate: ['packages/gateway/dist/src/gateway.js'], tests: ['tests/security/critical/gateway.test.mjs', 'tests/security/critical/gateway-exact.test.mjs', unit('gateway'), ...HOSTED, s('provenance'), s('pilot-gaps')] },
+  // ADR-075 (0.6.0): the containment list, its rules and the poll. The checks inside gateway.js and host.js are
+  // removed one by one by tests/mutation/containment-controls.mjs (criterion C-14).
+  containment: { mutate: ['packages/gateway/dist/src/containment.js'], tests: ['tests/security/critical/containment.test.mjs', 'tests/security/critical/containment-exact.test.mjs', s('containment')] },
   provenance: { mutate: ['packages/gateway/dist/src/provenance.js'], tests: ['tests/security/critical/provenance-unit.test.mjs', s('provenance'), s('incident'), s('redteam')] },
   policies: {
     mutate: () => [

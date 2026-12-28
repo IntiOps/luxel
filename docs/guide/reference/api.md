@@ -124,6 +124,7 @@ defineLoad, defineEvent and the handler context.
 | `CollectionAnswerError` | class | Sprint 12.3 (C14): an answer whose item operations disagree with the view's state after the event. The message names the collection and how many keys disagree, never a key or its data. / |
 | `CollectionBoundError` | class | Sprint 12.3 (C14): a collection with more items than its zone declares (the manifest's `maxItems`). The request is refused whole (a server error, never a shortened list: which rows to drop is a decision about data); luxel-host logs the message, which names the collection, the count, the bound and the fix. `path` is the state path, where the adapter knows it. / |
 | `CollectionLeaf` | interface | — |
+| `CompleteOrPending` | type | What a load gives (to `ctx.snapshot`, or as its plain result): the values of `LoadValues`, where a value may instead be given as a pending function (ADR-073). Every `LoadValues` is a `CompleteOrPending`. The screen API has the same name for the same thing (`CompleteOrPending<S, M>` of `@luxel-framework/server/screen`). / |
 | `countsInsertsItself` | const | Whether `adapter` was built by `createAdapterFactory` (and so counts inserts inside its transaction). */ |
 | `createAdapterFactory` | function | The adapters of the defined views, and `surface()`: the adapter of a dynamic surface (ADR-017) bound to a contract view. A surface runs that view's handlers and store scope with its own zone bindings and manifest, so the framework's guarantees are the same for a compiled view and for a UI an agent generated. Sprint 7: `alias()`: a compiled view bound to another contract view (the same view in another language). / |
 | `createMemoryEventStore` | function | An in-memory EventStore for unit tests (decision 12). `snapshot` captures the app's mutable state and returns a function that restores it before a failed write releases the queue. Without it the store cannot declare rollback for a view with writes with and without `lock`. / |
@@ -157,9 +158,8 @@ defineLoad, defineEvent and the handler context.
 | `Leaf` | type | — |
 | `LoadContext` | interface | — |
 | `LoadDefinition` | interface | — |
-| `Loaded` | type | What a load gives (to `ctx.snapshot`, or as its plain result): the values of `LoadValues`, where a value may instead be given as a pending function (ADR-073). Every `LoadValues` is a `Loaded`. The screen API has the same name for the same thing (`Loaded<S, M>` of `@luxel-framework/server/screen`, a screen's `types.loaded`). / |
 | `LoadOptions` | interface | ADR-073: how a caller wants the pending values of a load (see `ServerViewAdapter.load`). */ |
-| `LoadValues` | type | The values of a load, settled: each path with its value, none a function. A value read back from an object of this type is the value itself (0.5.0: as in 0.3.1; `0.4.0` and `0.4.1` also admitted a pending function here, which is what `Loaded` names). / |
+| `LoadValues` | type | The values of a load, settled: each path with its value, none a function. A value read back from an object of this type is the value itself (0.5.0: as in 0.3.1; `0.4.0` and `0.4.1` also admitted a pending function here, which is what `CompleteOrPending` names). / |
 | `LOCK_SCOPES` | const | — |
 | `Locked` | type | What a lock reads: the current version, or (for "not-newer") the current version and `max`, the highest version ever issued (e.g. the shared sequence's last value): a version above it was never seen by anyone and is a conflict. / |
 | `LockFn` | type | The current version of what an event changes, read under lock in the event's transaction. */ |
@@ -228,6 +228,8 @@ luxel-host, sessions, rate limits (what bindings use).
 | `addressGroup` | function | Group IPv6 by /64 and IPv4 (including embedded addresses) by address. Malformed addresses share one key. / |
 | `addSessionCookieCredential` | function | Register the cookie before routing, including requests that never resolve a session. */ |
 | `API_HEADERS` | const | API response header policy (ADR-006): the same minimal set as the lab's baselines (examples/shared/server/api-headers.mjs). Documents keep securityHeaders(); JSON answers are never rendered, so they carry only nosniff, no-store and same-origin CORP (they hold user data). / |
+| `AppliedEntries` | interface | — |
+| `applyEntries` | function | Rule 9 as Amendment 3 leaves it (A3.9). An unknown level (a newer command's) and a well-formed target this build does not declare (another build's) are not applied and are counted; they never void the other rows. A MALFORMED row (not an object, no entry id, a level that is not text, or a known level whose target is not that level's shape) is one no command could have written: the whole read throws and counts as unreadable (rule 8), so the node keeps the list it had. More than the cap, or something that is not a list, throws as well. / |
 | `attempt` | function | `run()`, or (B1) the coded refusal of what it threw: `code` for anything but a HostStartError or a start code. */ |
 | `Bindings` | interface | — |
 | `BodyResult` | type | — |
@@ -248,11 +250,39 @@ luxel-host, sessions, rate limits (what bindings use).
 | `CompiledProjection` | interface | — |
 | `compileProjection` | function | Splits a template at its slots. Throws on anything a compiled template never contains. `options.routes` (Sprint 12.3, C5): the route table's paths a link of the template may name. / |
 | `COMPRESS_MIN_BYTES` | const | Dynamic JSON is compressed with the SAME rule as the lab's shared server (examples/shared/server/server.mjs, compressDynamic): only 200 responses of at least 1 KiB, Brotli quality 4 if accepted, else gzip level 6. Benchmark fairness. / |
+| `Contained` | interface | Why a request is refused: a fixed word of the log's closed list, and the entry that refuses it (none for a stale list). */ |
+| `CONTAINED_TEXT` | const | The text a person receives (decision 17), in the gateway's language. */ |
+| `containedBy` | function | The one question a request asks (decisions 11 to 13). Order: `view`, `event`, then for a write `read-only` and the stale ceiling. `contractView`: a dynamic surface is matched through its contract view as well as its own id. `event` undefined: a state load, a page or a part's view test. `write`: the manifest declares no `read: true`. / |
+| `CONTAINMENT_ENTRY_ID` | const | — |
+| `CONTAINMENT_EVENT` | const | An event name, as the protocol's grammar has it (`EVENT_NAME`). */ |
+| `CONTAINMENT_LABEL` | const | The operator's self-declared label and ticket reference: short, printable, no control characters. */ |
+| `CONTAINMENT_LEVELS` | const | The levels a node of this delivery applies. Any other level of a row is an unknown level: not applied, logged. */ |
+| `CONTAINMENT_MAX_ENTRIES` | const | The most active entries a list may hold; a list with more counts as unreadable (rule 9). */ |
+| `CONTAINMENT_NODE_ID` | const | — |
+| `CONTAINMENT_VIEW` | const | A view id, as the compiler and the gateway accept it. */ |
+| `ContainmentAck` | interface | A node's confirmation (A1.6): its own statement, never proof. */ |
+| `ContainmentAckRow` | interface | — |
+| `ContainmentAuditRow` | interface | One row of the audit (decision 15). */ |
+| `ContainmentBy` | interface | — |
+| `containmentByProblem` | function | — |
+| `ContainmentChange` | interface | One audited change: what `luxel contain --json` prints. */ |
+| `ContainmentEntry` | interface | One row of the list, as a store returns it. Every field but `id` is validated by the node (rule 9). */ |
+| `ContainmentLevel` | type | — |
+| `ContainmentList` | interface | The containment list (decision 5): a sibling of the revocation list, reversible, naming things inside an app. `shared` is true when every node reads the same list. The host calls `initialized`, `read`, `writable` and `ack` and nothing else; `contain`, `release`, `init`, `acks`, `sweep` and `audit` are the operator's command. / |
+| `ContainmentRead` | interface | — |
+| `ContainmentSnapshot` | interface | What a node applies: one immutable object, swapped whole by the poll. `staleWrites` is rule 8 past the ceiling (A2.1): a control list unreadable for longer than `LUXEL_CONTROL_STALE_MAX_MS` refuses writes as `read-only` does. / |
+| `ContainmentTarget` | interface | — |
+| `containmentTargetProblem` | function | What a command may ask a list to write: a known level with a well-formed target. Null when it is acceptable. A3.9: a malformed target cannot be saved, so every list asks this before it writes. / |
+| `ContainmentUninitializedError` | class | A3.2: the containment list says its storage does not exist. The host turns it into the start refusal LUXEL-S067. */ |
+| `ControlPoll` | interface | — |
+| `ControlPollOptions` | interface | — |
+| `createControlPoll` | function | The poll of both control lists (decisions 6 to 8; A1.3 and A2.1 for the ceiling). Per list: the last good read, since when it fails, and what was last said about it. A list that cannot be read keeps its last decision entirely; past the ceiling writes are refused (`staleWrites`) until the first good read, which lifts it in the same tick. / |
 | `createDelegatedSessionStore` | function | — |
 | `createGateway` | function | — |
 | `createGatewayIdentity` | function | — |
 | `createJwksCache` | function | The provider's key set, kept for `maxAgeMs`. Unknown kids can trigger a refresh of a healthy set once per `minRefreshMs`, preserving its expiry. After a failure, keys already held can still verify tokens until that expiry. A missing key is unavailable until a fetch succeeds again. / |
 | `createJwtVerifier` | function | — |
+| `createMemoryContainmentList` | function | One process: for tests, development and `luxel test`. The clock is this process's (there is no other store). `writable` answers true unless told otherwise: the host process owns this list, so in production the role check of A1.4 refuses it, which is the honest answer. / |
 | `createMemoryReplayGuard` | function | One process: a map of spent keys, swept as they expire, bounded (oldest out). */ |
 | `createMemoryRevocationList` | function | One process. `initial`: digests revoked before start-up (e.g. from LUXEL_REVOKED_BUILDS). */ |
 | `createMemorySessionStore` | function | One process. A restart ends every session; several nodes need a shared store (H-PROD-CONFIG). Development only (Sprint 12.3, D13): under `luxel dev` (LUXEL_DEV_SESSION_FILE with LUXEL_ENV=development; see dev-session-file.ts) a store created without `map` also keeps each session in a file: written when the session is opened, removed when it is signed out, revoked or expires, and looked at before every operation. So a session survives the new host process a server edit starts, and a sign-out in one process holds in the other. Outside development the variable makes the store refuse to be created. / |
@@ -261,6 +291,7 @@ luxel-host, sessions, rate limits (what bindings use).
 | `credentialShaped` | const | What may be a session id, a store key or a JWT segment of ANY request: a run of 43 or more base64url characters (the grammar of a bundled store's session id and of its store key, `[A-Za-z0-9_-]{43}`, whatever its letters: a random id can be all lowercase), or a run of 32 or more with 2 digits or 4 capitals. / |
 | `csrfFor` | const | The session's CSRF token: derived, so no store keeps it; changes with the id. */ |
 | `csrfMatches` | function | — |
+| `DeclaredTargets` | interface | What this node's build declares: its views and each view's events (the signed manifests). */ |
 | `DEFAULT_JWT_ALGORITHMS` | const | — |
 | `DEFAULT_LIFETIMES` | const | — |
 | `DEFAULT_LIMITER_KEYS` | const | Sprint 13.5 (A8, review): the most buckets each of the gateway's default (memory) limiters keeps. A request without a session has a bucket per address group: past this, the least recently used goes. / |
@@ -326,7 +357,8 @@ luxel-host, sessions, rate limits (what bindings use).
 | `keyPart` | const | — |
 | `KeySource` | interface | Where a verifier gets its keys. The JWKS cache below is one; a test may give another. */ |
 | `kindOf` | const | A store or limiter kind as logged: a bundled one by name, anything else "custom". */ |
-| `LOAD_AGAIN_MARKUP` | const | ADR-073 decision 8 and amendment A2: what a document with pending zones carries after a view's markup, inside its context element. The hidden button is the generated action zone (the module `late` presses it once: the read that brings the pending values); the empty element is its status zone (a failure of that read is painted there as an alert). Constants: nothing of a request or of the data is in them. They have no slot index, so the runtime binds them by zone and reads nothing back from them. / |
+| `loadAgainMarkup` | const | ADR-073 decision 8, amendments A2 and 4: what a document with pending zones carries after a view's markup, inside its context element. The hidden button is the generated action zone (the module `late` presses it once: the read that brings the pending values); the empty element is its status zone (a failure of that read is painted there as an alert); the link asks for the page whole and is the control a person is left with when that read was never sent or failed (`PENDING_STYLE` says when it is seen). `whole` is the page's address with the constant mark (the host validates it: nothing of a request is in it); `text` is the framework's own fixed text in the page's language (`loadAgainText`). The three have no slot index, so the runtime binds the two zones by name and reads nothing back. / |
+| `loadAgainText` | const | The text of that link: what pressing it does, in the page's language. A fixed text of the framework, chosen as its other own texts are (Spanish for a Spanish page, English otherwise); an app declares nothing for it. / |
 | `LoadOptions` | interface | ADR-073: what the gateway tells a load about its pending values (the limits are ADR-072 decision 8's). */ |
 | `loadViews` | function | The views a host serves: the bindings' adapters plus, for handlers written with defineEvent/defineLoad (ADR-018), the adapters @luxel-framework/server builds with the framework's idempotency, transaction, version control and authorization. Shared with the security tests. / |
 | `LOG_EVENTS` | const | Every event a framework line may name. */ |
@@ -349,8 +381,11 @@ luxel-host, sessions, rate limits (what bindings use).
 | `METHODS` | const | — |
 | `mintFormToken` | function | — |
 | `mintViewToken` | function | — |
+| `newContainmentEntryId` | const | — |
+| `newContainmentNodeId` | const | — |
 | `newRequestId` | const | — |
 | `newSessionId` | const | — |
+| `NO_CONTAINMENT` | const | — |
 | `normalizeText` | function | — |
 | `OpenOptions` | interface | Sprint 13.5 (S1 review S1k, ADR-065 §16): `id`, the id the new session must have, chosen by the caller before the call, so that an open whose answer is lost (the store recorded it, then the call failed) can still be closed. A store must use it as given (a valid session id) or refuse. / |
 | `ownedFiles` | function | Every file in the outputs the compiler owns, as outDir-relative POSIX paths. */ |
@@ -364,6 +399,7 @@ luxel-host, sessions, rate limits (what bindings use).
 | `parseSigningKey` | function | LUXEL_SIGNING_KEY: "kid:<base64url 32-byte ed25519 seed>" (kept out of the repository). */ |
 | `parseTrustedProxies` | function | Sprint 12.6 (E1): the hops `LUXEL_TRUST_PROXY` lists, addresses or CIDRs separated by commas. Unset, empty or `0` trusts nothing. Mapped addresses and subnets count as IPv4. Zone identifiers are refused. There is no "trust all": `1`, a CIDR wider than /8 (IPv4) or /16 (IPv6), an IPv6 subnet covering the mapped range, and a list whose entries of one family together cover more addresses than four of the widest entries would (a /6 for IPv4, a /14 for IPv6; overlaps counted once), so that no list adds up to everything, are errors, as is anything that is not an address or a CIDR. Throws, without the value in the message. / |
 | `parseViewKeys` | function | Parses LUXEL_VIEW_KEYS: "kid:base64secret[,kid:base64secret...]"; the first one signs. */ |
+| `PENDING_STYLE` | const | ADR-073 amendment 4: when the link of `loadAgainMarkup` is seen. One constant style in the head of a document with pending zones (its hash goes in `style-src`). The link is not rendered once the module `late` has run (it gives the generated button a `name`), the core has painted that button (it has `aria-busy`: the read was sent) and nothing failed (the status zone is empty). Until then an animation keeps it without a box, invisible and out of the accessibility tree for 8 s, and then ends: a page whose read was never sent shows it. A failure (the status zone holds its alert) shows it at once. The delay is a constant (8 s) and both animation rules are `!important`: the usual reduced-motion reset of an app's stylesheet (`*{animation-duration:.01ms!important}`) would otherwise end the delay at once and show the link on every load. Nothing moves in it. / |
 | `PendingPage` | interface | — |
 | `productionProblems` | function | Everything that keeps a host from starting in production, without any value in the text. */ |
 | `ProductionRefusal` | interface | A problem of the environment: its coded refusal and its `productionProblems` text. */ |
@@ -468,11 +504,13 @@ Shared stores for several nodes.
 
 | Export | Kind | Description |
 |---|---|---|
+| `createPgContainmentList` | function | 0.6.0 (ADR-075): the containment list, shared by every node. Three tables, none created here by a host: `luxel contain --init` creates them with the operator's role (A1.4), so the host's role does not own them. <table> one row per entry; `ended_change` is null until it is released or its expiry is recorded <table>_log the audit: one row per change (contain, release, expire); never updated or deleted here <table>_ack one row per running node: the last change it applied (the only table a host may write) Every time is the store's clock. A read returns the entries not ended, each with `expired` computed by that clock: a node compares no time. `contain` and `release` write the entry and its audit row in one transaction. Amendment 3 (A3.9): a malformed target cannot be saved. `contain` validates it, and the entries table carries two constraints (`<table>_id`, `<table>_target`): the id's format and, for the levels of this delivery, the target's shape and grammar. A level the constraint does not know passes it (a newer command's row; rule 9). / |
 | `createPgRateLimiter` | function | Token buckets shared by every node. One statement per take: the bucket is refilled for the time elapsed, capped at the capacity, and a token is taken only if one is there; the row lock of the upsert serialises concurrent takes of one key across nodes. / |
 | `createPgReplayGuard` | function | Sprint 10 (ADR-046): spends a key once across every node. One statement per claim: the insert wins, or the existing row is replaced only when it has expired. Expired rows are swept now and then. The key is a hash of the token's nonce, never the token. / |
-| `createPgRevocationList` | function | Sprint 11 (H-PROVENANCE, ADR-048): revoked builds, shared by every node. A row per digest; rows are never removed by the framework (a revoked build stays revoked). / |
+| `createPgRevocationList` | function | Sprint 11 (H-PROVENANCE, ADR-048): revoked builds, shared by every node. A row per digest; rows are never removed by the framework (a revoked build stays revoked). 0.6.0 (ADR-075 A1.5, A2.4): the row also records the store's time, the database role that ran the command (`session_user`) and the operator's label (`unset` when none was given). The columns are added by the table's owner (the host's role creates this table, A2.5); a role that cannot add them still revokes, without the audit. / |
 | `createPgSessionStore` | function | — |
 | `isPgSessionStore` | function | True when `store` is one createPgSessionStore made, unchanged: not a copy, a proxy or a relabelled object of one, nor one whose properties were replaced, added or removed since (its prototype included). / |
+| `PgContainmentListOptions` | interface | — |
 | `PgPoolLike` | interface | — |
 | `PgQueryable` | interface | — |
 | `PgRateLimiterOptions` | interface | — |
