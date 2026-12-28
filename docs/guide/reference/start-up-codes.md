@@ -19,7 +19,7 @@ framework knows, and counts. A value outside its set is omitted, whatever it loo
 | Parameter | Value |
 |---|---|
 | `var` | One of luxel-host's environment variables (`LUXEL_ENV`, `LUXEL_HOSTS`, …) |
-| `binding` | An export of the bindings module: `sessionStore`, `rateLimiter`, `loadRateLimiter`, `publicRateLimiter`, `anonymousRateLimiter`, `sessionStartLimiter`, `surfaceStore`, `replayGuard`, `revocations`, `eventStore`, `identityPrincipal`, `resolveSession`, `startSession`, `views` |
+| `binding` | An export of the bindings module: `sessionStore`, `rateLimiter`, `loadRateLimiter`, `publicRateLimiter`, `anonymousRateLimiter`, `sessionStartLimiter`, `surfaceStore`, `replayGuard`, `revocations`, `containment`, `eventStore`, `identityPrincipal`, `resolveSession`, `startSession`, `views` |
 | `module` | A framework runtime module: `core`, `collection`, `forms`, `numeric`, `canvas`, `bridge`, `dynamic`, `poll`, `styles` (any other key of a runtime manifest is omitted) |
 | `store` | A session store's kind: `memory`, `postgres`, `delegated`, `bindings`, or `custom` for any other |
 | `operation` | `resolveLocked` |
@@ -70,7 +70,7 @@ binding must declare `shared: true` and use the same backend on every node.
 | Binding | When required |
 |---|---|
 | `sessionStore`, `rateLimiter`, `revocations` | Always |
-| `loadRateLimiter` | When bound |
+| `loadRateLimiter`, `containment` | When bound |
 | `replayGuard` | With static views |
 | `publicRateLimiter` | With static views or public sign-in views that name an `identity` |
 | `anonymousRateLimiter`, `sessionStartLimiter` | With public non-static views or public dynamic surfaces, or when the binding is supplied |
@@ -301,6 +301,28 @@ The remaining environment checks apply when strict provenance verification runs.
 | `sigusr1` | This Node version supports `--disable-sigusr1`; pass it to the direct start command. |
 
 ## Anything else
+
+### LUXEL-S066 (containment-writable)
+
+No parameters. With `LUXEL_ENV=production` the bindings export a `containment` list and the role
+the host connects with can write it, or the list cannot say whether it can. The containment tables
+belong to an operator role: create them with `luxel contain --init` under that role and grant the
+host's role `SELECT` on the list and `SELECT, INSERT, UPDATE` on the confirmations table only (the
+command prints both statements). Outside production the host starts and logs
+`luxel.control.list` with reason `list-writable`.
+
+### LUXEL-S067 (containment-tables-missing-run-luxel-contain-init)
+
+No parameters. The bindings export a `containment` list whose tables do not exist. In any
+environment. Fix: create them once, under an operator role (never the host's), with
+
+```sh
+DATABASE_URL=<operator> npx luxel contain --init --host-role <host_role>
+```
+
+and run the two `GRANT` statements it prints. The host never creates these tables: a host that
+owned them could release itself (`LUXEL-S066`). The name of the code is the command, because a
+failed start prints the code and its name and nothing else.
 
 ### LUXEL-S070 (listen-failed)
 

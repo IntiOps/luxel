@@ -7,7 +7,10 @@
 //     and its authorized action is counted in PostgreSQL;
 //   - H-MULTICONTEXT smoke test (no verdict): both views on one page as two contexts;
 //     the events of one never change the other, and every event carries only the
-//     viewToken issued to its own view.
+//     viewToken issued to its own view;
+//   - ADR-078 (0.6.0): a Visual page whose core, canvas or bridge module does not load is blank, and after 8 s
+//     shows one link to its own address; a failed manifest or state shows it at once; the composite page has one
+//     link for its two contexts.
 // Results: tests/e2e/.results/phase0-apps.json.
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -331,3 +334,152 @@ for (const variant of VARIANTS) {
     await context.close();
   });
 }
+
+/* ── ADR-078 (0.6.0): a start that fails says so ──────────────────── */
+
+/** The link every document carries after its contexts (the lab's pages are in Spanish), and the style's delay. */
+const START_AGAIN = '[data-luxel-context] ~ [aria-live="polite"] > a';
+const START_AGAIN_TEXT = 'Volver a cargar la página';
+const START_DELAY = 8000;
+const MODULE = (name) => new RegExp(`/_luxel/r/luxel-${name}\\.[0-9a-f]+\\.js$`);
+
+/** What a person and assistive technology are given of the link, with the page's own clock. */
+async function startAgain(page) {
+  const link = page.locator(START_AGAIN);
+  return {
+    at: Math.round(await page.evaluate(() => performance.now())),
+    visible: await link.isVisible(),
+    byRole: await page.getByRole('link', { name: START_AGAIN_TEXT }).count(),
+    // Whether it takes room: no box at all (not rendered) and a box of height 0 (the delay) are both "no".
+    box: ((await link.boundingBox())?.height ?? 0) > 0,
+    href: await link.getAttribute('href'),
+    phases: await page.locator('[data-luxel-context]').evaluateAll((list) => list.map((host) => host.getAttribute('data-luxel-phase'))),
+    // What the contexts show: nothing at all on a Visual page whose runtime never started.
+    text: (await page.locator('[data-luxel-context]').allTextContents()).join('').trim(),
+    children: await page.locator('[data-luxel-context] > *').count(),
+  };
+}
+
+for (const [variant, modules] of [
+  ['visual', ['core', 'canvas', 'bridge']],
+  ['visual-pure', ['core', 'canvas']],
+]) {
+  test(`ADR-078 (${variant}): the ${modules.join(', the ')} module does not load: blank with no link at 3 s, one link to the page after 8 s`, async ({ browser }) => {
+    const context = await browser.newContext();
+    await login(await context.newPage());
+    // One page per module that fails, side by side: each waits its own 8 s.
+    const seen = await Promise.all(
+      modules.map(async (name) => {
+        const page = await context.newPage();
+        let aborted = 0;
+        await page.route(MODULE(name), (route) => {
+          aborted += 1;
+          return route.abort('failed');
+        });
+        await page.goto(`${ORIGIN}/${variant}/secure-transfer`);
+        await page.waitForFunction((ms) => performance.now() > ms, 3000);
+        const early = await startAgain(page);
+        await expect(page.locator(START_AGAIN)).toBeVisible({ timeout: START_DELAY });
+        const late = await startAgain(page);
+        await page.getByRole('link', { name: START_AGAIN_TEXT }).focus();
+        const focused = await page.locator(START_AGAIN).evaluate((a) => document.activeElement === a);
+        await page.close();
+        return { name, aborted, early, late, focused };
+      }),
+    );
+    for (const { name, aborted, early, late, focused } of seen) {
+      expect(aborted, `${name}: the module was asked for and failed`).toBeGreaterThan(0);
+      // Before the delay: the page is blank, and says nothing yet.
+      expect({ visible: early.visible, byRole: early.byRole, box: early.box, phases: early.phases, text: early.text, children: early.children }, name).toEqual({ visible: false, byRole: 0, box: false, phases: [null], text: '', children: 0 });
+      expect(early.at, name).toBeLessThan(START_DELAY);
+      // After it: still no phase and nothing painted, and one link to the page's own address.
+      expect({ visible: late.visible, byRole: late.byRole, box: late.box, phases: late.phases, text: late.text, href: late.href }, name).toEqual({ visible: true, byRole: 1, box: true, phases: [null], text: '', href: `/${variant}/secure-transfer` });
+      expect(late.at, name).toBeGreaterThanOrEqual(START_DELAY);
+      expect(focused, name).toBe(true);
+    }
+    await context.close();
+  });
+}
+
+test('ADR-078 (visual): the manifest or the first state request fails: the failure text and, at once, the link under it; a page that starts never shows it', async ({ browser }) => {
+  const context = await browser.newContext();
+  await login(await context.newPage());
+  for (const [what, pattern] of [
+    ['the manifest', /\/_luxel\/m\/secure-transfer\.[0-9a-f]+\.json$/],
+    ['the state', /\/_luxel\/view\/secure-transfer$/],
+  ]) {
+    const page = await context.newPage();
+    await page.route(pattern, (route) => route.abort('failed'));
+    await page.goto(`${ORIGIN}/visual/secure-transfer`);
+    await expect(page.locator('[data-luxel-context]'), what).toHaveAttribute('data-luxel-phase', 'failed');
+    await expect(page.locator(START_AGAIN), what).toBeVisible();
+    const state = await startAgain(page);
+    expect(state.at, what).toBeLessThan(START_DELAY - 2000);
+    expect({ byRole: state.byRole, href: state.href, text: state.text }, what).toEqual({ byRole: 1, href: '/visual/secure-transfer', text: 'Unexpected error.' });
+    const order = await page.evaluate(() => {
+      const host = document.querySelector('[data-luxel-context]');
+      const holder = document.querySelector('[data-luxel-context] ~ [aria-live]');
+      return { position: getComputedStyle(holder).position, text: host.getBoundingClientRect().bottom, link: holder.getBoundingClientRect().top };
+    });
+    expect(order.position, what).toBe('static');
+    expect(order.link, what).toBeGreaterThanOrEqual(order.text);
+    await page.close();
+  }
+  // The control: the same page with nothing failing, past the delay.
+  for (const variant of ['visual', 'visual-pure']) {
+    const page = await context.newPage();
+    await page.goto(`${ORIGIN}/${variant}/secure-transfer`);
+    await expect(page.locator('[data-luxel-context]')).toHaveAttribute('data-luxel-phase', 'mounted');
+    const first = await startAgain(page);
+    await page.waitForFunction((ms) => performance.now() > ms, START_DELAY + 300);
+    const second = await startAgain(page);
+    for (const state of [first, second]) expect({ visible: state.visible, byRole: state.byRole, box: state.box, href: state.href }, variant).toEqual({ visible: false, byRole: 0, box: false, href: `/${variant}/secure-transfer` });
+    await page.close();
+  }
+  await context.close();
+});
+
+test('ADR-078 (/dom/multi, two contexts): one link for the page; shown while any context has no phase (after 8 s) or failed (at once); not rendered when both are mounted', async ({ browser }) => {
+  const context = await browser.newContext();
+  await login(await context.newPage());
+  // Both mounted.
+  const healthy = await context.newPage();
+  await healthy.goto(`${ORIGIN}/dom/multi`);
+  for (const view of ['secure-transfer', 'device-panel']) await expect(healthy.locator(`[data-luxel-view=${view}]`)).toHaveAttribute('data-luxel-phase', 'mounted');
+  await expect(healthy.locator(START_AGAIN)).toHaveCount(1);
+  expect(await startAgain(healthy)).toMatchObject({ visible: false, byRole: 0, box: false, href: '/dom/multi', phases: ['mounted', 'mounted'] });
+  await healthy.close();
+  // One context fails (its manifest is refused), the other mounts: the link at once, after both contexts.
+  const half = await context.newPage();
+  await half.route(/\/_luxel\/m\/device-panel\.[0-9a-f]+\.json$/, (route) => route.abort('failed'));
+  await half.goto(`${ORIGIN}/dom/multi`);
+  await expect(half.locator('[data-luxel-view=device-panel]')).toHaveAttribute('data-luxel-phase', 'failed');
+  await expect(half.locator('[data-luxel-view=secure-transfer]')).toHaveAttribute('data-luxel-phase', 'mounted');
+  await expect(half.locator(START_AGAIN)).toBeVisible();
+  const failed = await startAgain(half);
+  expect(failed.at).toBeLessThan(START_DELAY - 2000);
+  expect(failed).toMatchObject({ byRole: 1, href: '/dom/multi', phases: ['mounted', 'failed'] });
+  // The first context failed and the second mounted: the same (the rule is "any context", whatever its place).
+  const other = await context.newPage();
+  await other.route(/\/_luxel\/m\/secure-transfer\.[0-9a-f]+\.json$/, (route) => route.abort('failed'));
+  await other.goto(`${ORIGIN}/dom/multi`);
+  await expect(other.locator('[data-luxel-view=secure-transfer]')).toHaveAttribute('data-luxel-phase', 'failed');
+  await expect(other.locator('[data-luxel-view=device-panel]')).toHaveAttribute('data-luxel-phase', 'mounted');
+  await expect(other.locator(START_AGAIN)).toBeVisible();
+  expect(await startAgain(other)).toMatchObject({ byRole: 1, href: '/dom/multi', phases: ['failed', 'mounted'] });
+  await half.close();
+  await other.close();
+  // The core does not load: neither context gets a phase; the filled page stays; one link after the delay.
+  const none = await context.newPage();
+  await none.route(MODULE('core'), (route) => route.abort('failed'));
+  await none.goto(`${ORIGIN}/dom/multi`);
+  await none.waitForFunction((ms) => performance.now() > ms, 3000);
+  expect(await startAgain(none)).toMatchObject({ visible: false, byRole: 0, box: false, phases: [null, null] });
+  await expect(none.locator(START_AGAIN)).toBeVisible({ timeout: START_DELAY });
+  const late = await startAgain(none);
+  expect(late.at).toBeGreaterThanOrEqual(START_DELAY);
+  expect(late).toMatchObject({ byRole: 1, href: '/dom/multi', phases: [null, null] });
+  await expect(none.locator(START_AGAIN)).toHaveCount(1);
+  await context.close();
+});
+

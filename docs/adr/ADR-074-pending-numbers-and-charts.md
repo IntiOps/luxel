@@ -30,7 +30,7 @@
 3. **The follow-up brings it like any value**: one part per pending number zone, applied by `numeric` as a
    settled number is today.
 4. **One grammar value**, with its own review: the pending state of a number zone (ADR-073 decision 19 already
-   says a pending number needs one). Specification number shared with ADR-076 if both ship in 0.5.1.
+   says a pending number needs one). Specification number shared with ADR-076 if both ship in the same release.
 5. **Still excluded:** a status zone (owner decision 11 of ADR-073: never), input options (an ADR of their own),
    the Canvas renderer (answered whole, ADR-073 decision 6).
 

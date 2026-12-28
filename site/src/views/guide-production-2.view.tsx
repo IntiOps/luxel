@@ -28,258 +28,251 @@ export default function GuideProduction2() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-4" as="td">{"LUXEL_ACCESS_LOG"}</Text>
-              <Text id="t-5" as="td">{"1 prints one line per request that reaches the router (early refusals write none) (which node served what); 0 or unset: none. Meant for cluster tests"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-6" as="td">{"LUXEL_CSS"}</Text>
-              <Text id="t-7" as="td">{"inline, link or auto: overrides css.mode of luxel.config, the mode of the per-view CSS of filled pages (measurements; see Views)."}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-8" as="td">{"LUXEL_BOOT_PRELOAD"}</Text>
-              <Text id="t-9" as="td">{"0 or 1: overrides preload of luxel.config, for pages the runtime renders (filled pages never preload at high priority)."}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-10" as="td">{"LUXEL_PARTS_MAX"}</Text>
-              <Text id="t-11" as="td">{"Answers in parts: most pending values in one read's answer (default 8, at most 64). More fails the event"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-12" as="td">{"LUXEL_PART_MS"}</Text>
-              <Text id="t-13" as="td">{"Answers in parts: most time one pending value may take, in milliseconds (default 10 000)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-14" as="td">{"LUXEL_PARTS_TOTAL_MS"}</Text>
-              <Text id="t-15" as="td">{"Answers in parts: most time from the first part to the last (default 12 000; not below LUXEL_PART_MS). Keep it below the page's transport timeout (15 s by default), which covers the whole response"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-16" as="td">{"LUXEL_PARTS"}</Text>
-              <Text id="t-17" as="td">{"Answers in parts: 0 sends every read's answer whole, waiting for its pending values (the behaviour of 0.2.3)"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-18" as="td">{"DATABASE_URL"}</Text>
-              <Text id="t-19" as="td">{"Not read by luxel-host itself; your bindings read it (for example for @luxel-framework/postgres)"}</Text>
-            </Stack>
-          </Stack>
-        </Stack>
-        <Text id="t-20" as="p">{"Do not set LUXEL_STREAM in production: it is a measurement override, and the host refuses to start with it. Early send is configured per view with views.‹id>.stream (off by default)."}</Text>
-        <Text id="t-21" as="h2" className="h2">{"Answers in parts"}</Text>
-        <Stack as="p">
-          <Text id="t-22" as="span">{"A read may answer in parts (Server): one 200 response of type application/x-ndjson with the header X-Luxel-Parts, one line per part, sent as each part is ready. It is one response of one node: nothing is shared between nodes and no affinity "}</Text>
-          <Text id="t-23" as="span">{"is needed."}</Text>
-        </Stack>
-        <Stack as="ul" className="list">
-          <Text id="t-24" as="li">{"The response is not compressed and has no Content-Length. Do not compress it in the proxy either, or turn its buffering off there too."}</Text>
-          <Text id="t-25" as="li">{"A proxy that holds whole bodies delivers every part together: correct, and no faster than 0.2.3. The host sends X-Accel-Buffering: no on these responses (nginx honours it; otherwise proxy_buffering off for /_luxel/event)."}</Text>
-          <Stack as="li">
-            <Text id="t-26" as="span">{"To tell whether a front buffers: the host logs each such response as luxel.parts with firstMs and lastMs; the page records a User Timing measure named luxel-parts (first line to last line as received). A measure near zero while lastMs - "}</Text>
-            <Text id="t-27" as="span">{"firstMs is large means the body was held on the way."}</Text>
-          </Stack>
-          <Text id="t-28" as="li">{"The proxy's read timeout for /_luxel/event must be above LUXEL_PARTS_TOTAL_MS."}</Text>
-          <Stack as="li">
-            <Text id="t-29" as="span">{"Each pending value of a read in parts costs one rate-limit token (since 0.3.1), from a bucket of its own: the key p:‹session> of rateLimiter, beside the s:‹session> key every event takes from. It has the limiter's burst and refill (by "}</Text>
-            <Text id="t-30" as="span">{"default 30 pending values, then 10 per second, per session). When the tokens are not there the read is answered whole, waiting for its values, as with LUXEL_PARTS=0, and the host logs luxel.parts with reason part-whole. This never refuses a "}</Text>
-            <Text id="t-31" as="span">{"request: the parts bucket is not the one that admits requests, so no read or write gets a 429 because of it. Parts tokens taken before one was missing are not returned. No setting is added; to give a session more or fewer reads in parts, "}</Text>
-            <Text id="t-32" as="span">{"size rateLimiter in your bindings."}</Text>
-          </Stack>
-          <Stack as="li">
-            <Text id="t-33" as="span">{"Keep LUXEL_PARTS_MAX well below the limiter's burst. A read with more pending values than the burst (30 by default) can never be answered in parts. Reads of one session sent at the same moment can also both be answered whole where one would "}</Text>
-            <Text id="t-34" as="span">{"have fitted. A page that logs part-whole in normal use asks for more pending values per second than its parts bucket holds."}</Text>
-          </Stack>
-          <Stack as="li">
-            <Text id="t-35" as="span">{"A whole answer is all or nothing. If one pending value fails, or is not there within LUXEL_PARTS_TOTAL_MS, the event fails (500) and the settled values are not sent either; in parts, the settled values would have been painted and only the "}</Text>
-            <Text id="t-36" as="span">{"failure announced. This holds for every answer made whole: by admission, by LUXEL_PARTS=0, and for a response that delivers a session."}</Text>
-          </Stack>
-          <Stack as="li">
-            <Text id="t-37" as="span">{"A page whose load leaves values pending (since 0.4.0, Server) sends one more request right after the document: a POST /_luxel/event answered in parts, admitted and budgeted like any read in parts. Everything in this section applies to it. "}</Text>
-            <Text id="t-38" as="span">{"The document itself stays one whole response, no-store. Such a page loads the module late at start, so it counts in the page's jsBudgetKiB: when it does not fit, the host answers the document whole and logs luxel.parts with reason "}</Text>
-            <Text id="t-39" as="span">{"part-budget once (the first request of such a page runs its load twice; raise the budget or remove the pending values). luxel check warns about a page whose load declares a pending value and that has no room (LUXEL-W006). A browser without "}</Text>
-            <Text id="t-40" as="span">{"JavaScript is sent to the same address with ?whole and gets the whole page, which holds its request at most LUXEL_PARTS_TOTAL_MS."}</Text>
-          </Stack>
-          <Stack as="li">
-            <Text id="t-41" as="span">{"There is still no limit on how many answers are open at once. The parts bucket is a budget per session, not a concurrency limit, and a read answered whole holds its connection until its values settle (at most LUXEL_PARTS_TOTAL_MS). Size the "}</Text>
-            <Text id="t-42" as="span">{"connection limits of the proxy, the host and the data source for that, lower the settings, or set LUXEL_PARTS=0: it turns the feature off, and every read answers whole."}</Text>
-          </Stack>
-          <Text id="t-43" as="li">{"An answer in parts is not compressed; a whole answer is. What that costs on a slow link, measured: ADR-072, first-line measurement."}</Text>
-          <Stack as="li">
-            <Text id="t-44" as="span">{"Tested fronts (npm run test:e2e:fronts, in Chromium, Firefox and WebKit, over TLS): Caddy's reverse_proxy and nginx with its default buffering pass each part on as it is written (nginx because of the header above); nginx told to ignore that "}</Text>
-            <Text id="t-45" as="span">{"header delivers every part together, complete and correct. Three hosts behind Caddy without affinity answer the same. Other fronts are not tested: measure yours."}</Text>
-          </Stack>
-          <Text id="t-46" as="li">{"Under identity.mode: \"gateway-jwt\" the response gate checks the token and the session again before every part; the response that delivers a new session is always sent whole."}</Text>
-        </Stack>
-        <Text id="t-47" as="h2" className="h2">{"What the host refuses in production"}</Text>
-        <Text id="t-48" as="p">{"With LUXEL_ENV=production, luxel-host exits with luxel-host: not starting: ‹code> …, a start-up code that never contains a value, when:"}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-49" as="li">{"LUXEL_VIEW_KEYS is missing, or a key is malformed or shorter than 32 bytes;"}</Text>
-          <Stack as="li">
-            <Text id="t-50" as="span">{"At level strict, LUXEL_PROVENANCE_KEYS is missing in production, or the bootstrap finds an invalid signature, a changed app or install tree, an unsafe start environment or writable resolution paths. The host checks signed served bytes and "}</Text>
-            <Text id="t-51" as="span">{"refuses revoked builds. See LUXEL-S060 through LUXEL-S065 in the start-up reference. luxel-host --check applies the same bootstrap checks for the selected level;"}</Text>
-          </Stack>
-          <Text id="t-52" as="li">{"LUXEL_HOSTS is missing (Sprint 12);"}</Text>
-          <Text id="t-53" as="li">{"LUXEL_NODES is above 1 and a binding fails the shared-store requirements, or a bound eventStore lacks a shared: true declaration (LUXEL-S004 binding=eventStore);"}</Text>
-          <Text id="t-54" as="li">{"the configuration is invalid (unknown field, bad JSON, a bad value of an LUXEL_* setting);"}</Text>
-          <Text id="t-55" as="li">{"LUXEL_STREAM or LUXEL_SERVER_TIMING is set (both are measurement switches)."}</Text>
-        </Stack>
-        <Stack as="p">
-          <Text id="t-56" as="span">{"In every environment, with identity.mode: \"gateway-jwt\", it also refuses the combinations stage S1-A does not support, each with a stable code: streamed pages (LUXEL-M001, stage S1-B) and a delegated or third-party session store "}</Text>
-          <Text id="t-57" as="span">{"(LUXEL-M002, stage S1-C). See the support matrix."}</Text>
-        </Stack>
-        <Text id="t-58" as="h2" className="h2">{"Operator responsibilities"}</Text>
-        <Stack as="ul" className="list">
-          <Stack as="li">
-            <Text id="t-59" as="span">{"[ ] Application authentication and authorization. Provide sign-in and account recovery, and define the roles and scopes that govern loads and events. At build time, LUXEL-E058 refuses a protected load declaration without a valid role "}</Text>
-            <Text id="t-60" as="span">{"policy. Public loads require an explicit publicLoad() declaration. See load policies."}</Text>
-          </Stack>
-          <Text id="t-61" as="li">{"[ ] Compromised host. Secure the hosts and plan how to detect and recover from a compromise of the running process or host."}</Text>
-          <Text id="t-62" as="li">{"[ ] Volumetric DoS. Provide flood protection at the network edge or load balancer."}</Text>
-          <Text id="t-63" as="li">{"[ ] TLS termination. Terminate TLS in front of luxel-host and restrict direct access to the host."}</Text>
-        </Stack>
-        <Text id="t-64" as="p">{"See the threat model's trust boundaries and what Luxel does not protect."}</Text>
-        <Text id="t-65" as="h2" className="h2">{"When something is compromised"}</Text>
-        <Text id="t-66" as="p">{"Rotate view keys, end sessions, revoke a build (npx luxel revoke ‹digest>: every node of that build stops serving within seconds) or rotate the signing key: docs/security/incident-response.md."}</Text>
-        <Text id="t-67" as="h2" className="h2">{"Health and shutdown"}</Text>
-        <Stack as="ul" className="list">
-          <Stack as="li">
-            <Text id="t-68" as="span">{"GET /healthz returns JSON with status and provenance ({status, provenance}). HTTP status codes are unchanged. A ready host returns HTTP 200 with status ok. It returns HTTP 503 with status draining during shutdown, or clock-skew or "}</Text>
-            <Text id="t-69" as="span">{"clock-unmeasured when a reference clock check prevents readiness (see Clock margin). The provenance field contains only the level label. Fields may be added. Whole-host refusals such as build revocation still return their existing "}</Text>
-            <Text id="t-70" as="span">{"plain-text 503 response, including on /healthz."}</Text>
-          </Stack>
-          <Text id="t-71" as="li">{"In gateway-jwt mode the JSON also includes jwks with ok, stale or failing. A provider failure on a ready node leaves the health response at HTTP 200, even when signed-in requests get 503."}</Text>
-          <Text id="t-72" as="li">{"On SIGTERM or SIGINT the node turns /healthz to 503 and answers with Connection: close for LUXEL_SHUTDOWN_DELAY_MS, then stops accepting connections and lets requests in flight finish."}</Text>
-          <Text id="t-73" as="li">{"Restart one node at a time."}</Text>
-        </Stack>
-        <Text id="t-74" as="h2" className="h3">{"Alerting on the identity provider"}</Text>
-        <Stack as="p">
-          <Text id="t-75" as="span">{"Make /healthz reachable only from the balancer and monitoring systems. Probe each gateway-jwt node directly so the balancer cannot hide a node's key-set state. Raise a warning when any node reports jwks: \"stale\" and page when any node "}</Text>
-          <Text id="t-76" as="span">{"reports jwks: \"failing\". Use the HTTP code for readiness. Health probes report the state already held and can start a due refresh in the background."}</Text>
-        </Stack>
-        <Stack as="p">
-          <Text id="t-77" as="span">{"For a generic HTTP check, parse the response as JSON for each node. Match the JSON field $.jwks against the exact string stale for the warning and against failing for the page. Evaluate this field on HTTP 200 and 503 responses so the check "}</Text>
-          <Text id="t-78" as="span">{"also works while a node is draining."}</Text>
-        </Stack>
-        <Text id="t-79" as="p">{"For a Prometheus-style blackbox probe, use the following HTTP modules. Accepting 503 lets the probe read the JWKS field during a clock failure or drain."}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-80" as="span">{"modules:\n  luxel_health_reachable:\n    prober: http\n    http:\n      valid_status_codes: [200, 503]\n  luxel_jwks_stale:\n    prober: http\n    http:\n      valid_status_codes: [200, 503]\n"}</Text>
-          <Text id="t-81" as="span">{"      fail_if_body_matches_regexp: ['\"jwks\"[[:space:]]*:[[:space:]]*\"stale\"']\n  luxel_jwks_failing:\n    prober: http\n    http:\n      valid_status_codes: [200, 503]\n"}</Text>
-          <Text id="t-82" as="span">{"      fail_if_body_matches_regexp: ['\"jwks\"[[:space:]]*:[[:space:]]*\"failing\"']"}</Text>
-        </Stack>
-        <Stack as="p">
-          <Text id="t-83" as="span">{"Scrape one job per module, using the module name as the job name and the same node address as the instance label in all three jobs. Warn on the first expression and page on the second. The reachability probe keeps connection failures in the "}</Text>
-          <Text id="t-84" as="span">{"separate availability check."}</Text>
-        </Stack>
-        <Text id="t-85" as="p" className="code">{"probe_success{job=\"luxel_jwks_stale\"} == 0\n  and on (instance) probe_success{job=\"luxel_health_reachable\"} == 1\n\nprobe_success{job=\"luxel_jwks_failing\"} == 0\n  and on (instance) probe_success{job=\"luxel_health_reachable\"} == 1"}</Text>
-        <Text id="t-86" as="h2" className="h2">{"Clock margin"}</Text>
-        <Stack as="p">
-          <Text id="t-87" as="span">{"The hosts of a deployment and, with a delegated session store, its backend must keep their clocks within the clock margin (LUXEL_OPEN_CLOCK_MARGIN_MS, 5 s by default): under identity.mode: \"gateway-jwt\" the deadline of a session open is "}</Text>
-          <Text id="t-88" as="span">{"chosen by the host that opens it and judged by whoever reads it (the PostgreSQL store with the reading host's clock, a delegated backend with its own). Run NTP (or your platform's time sync) on every host and on the backend."}</Text>
-        </Stack>
-        <Stack as="p">
-          <Text id="t-89" as="span">{"At start, when the session store offers a reference clock (SessionStore.now(): the PostgreSQL store reads the database's clock; a delegated store, its backend's when the delegate has now), the host compares its own clock with it. The "}</Text>
-          <Text id="t-90" as="span">{"reference was read at some moment of the call, so each call places the skew (the reference minus the host) in an interval as wide as its round trip, measured on the monotonic clock; if the host's wall clock steps during a call, the interval "}</Text>
-          <Text id="t-91" as="span">{"widens to cover both readings. Nothing is rounded before it is compared. Up to three calls are made in a round, each judged on its own (never combined: the host's clock may step between two calls). The start waits up to 3 s for the first "}</Text>
-          <Text id="t-92" as="span">{"round; the host then serves either way."}</Text>
-        </Stack>
-        <Stack as="table" className="table">
-          <Stack as="thead">
-            <Stack as="tr">
-              <Text id="t-93" as="th">{"Result"}</Text>
-              <Text id="t-94" as="th">{"Log line"}</Text>
-              <Text id="t-95" as="th">{"/healthz HTTP code and JSON status"}</Text>
-            </Stack>
-          </Stack>
-          <Stack as="tbody">
-            <Stack as="tr">
-              <Text id="t-96" as="td">{"The whole interval is within the margin"}</Text>
-              <Text id="t-97" as="td">{"none (luxel.clock.measured, info, after an unmeasured round)"}</Text>
-              <Text id="t-98" as="td">{"200 ok; the check is done"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-99" as="td">{"The whole interval is beyond the margin"}</Text>
-              <Text id="t-100" as="td">{"luxel.clock.skew (warn), code LUXEL-C001, with skewMs (the middle of the interval), skewLowMs, skewHighMs, marginMs, roundTripMs"}</Text>
-              <Text id="t-101" as="td">{"503 clock-skew for as long as the host runs, so a balancer keeps it out. Synchronize the clocks and restart it"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-102" as="td">{"Not decided: the reference clock fails, does not answer within 3 s, answers no time, or the interval straddles the margin (a round trip too long for it, a clock step)"}</Text>
-              <Text id="t-103" as="td">{"luxel.clock.unmeasured (warn), code LUXEL-C002, with attempt and retryMs"}</Text>
-              <Text id="t-104" as="td">{"503 clock-unmeasured: an unmeasured skew is not taken for one within the margin. Retried after 1, 2, 5, 10 and then every 30 s until it decides; a call that answers after its 3 s is still judged, and no new call is made while it hangs"}</Text>
-            </Stack>
-          </Stack>
-        </Stack>
-        <Stack as="p">
-          <Text id="t-105" as="span">{"The memory store has no reference clock (it is the host's own) and is not checked. Once decided, the check is not repeated: a clock that drifts later is not seen. The round trip to the reference must be well under the margin for the check "}</Text>
-          <Text id="t-106" as="span">{"to decide; with LUXEL_OPEN_CLOCK_MARGIN_MS=0 it can decide only a skew of exactly zero. With PostgreSQL, the database's clock is a common reference, not the clock that judges: two hosts each within the margin of it may differ from each "}</Text>
-          <Text id="t-107" as="span">{"other by up to twice the margin. The PostgreSQL store's sweep of sessions never read after their confirmation (purgeExpired, unusedMs) allows for that: a session opened under gateway-jwt keeps its unused mark twice the opening host's margin "}</Text>
-          <Text id="t-108" as="span">{"longer, so a host up to twice the margin ahead never sweeps a session another host is still delivering. Since 0.2.0-beta.1 the same holds before the confirmation (ADR-065 §25): a provisional session not yet confirmed is swept only once the "}</Text>
-          <Text id="t-109" as="span">{"sweeping host's clock has passed its delivery deadline plus twice the opening host's margin (pending_purge_at), while the opening host still confirms it only before the deadline itself by its own clock. So a host up to twice the margin "}</Text>
-          <Text id="t-110" as="span">{"ahead never sweeps a sign-in its opener can still confirm. Give every host the same margin, and run the scheduled purgeExpired() on a host whose clock is within it (a host never checked can be ahead by more, and then sweep early: the "}</Text>
-          <Text id="t-111" as="span">{"sign-in fails closed). During a rolling upgrade from 0.2.0-alpha.1, an alpha.1 sweeper can still delete a provisional row at the opener's delivery cutoff, including a row written by beta.1. Run purgeExpired() only on hosts running beta.1 or "}</Text>
-          <Text id="t-112" as="span">{"later for the B4 guarantee. See Upgrading to 0.2.0-beta.1."}</Text>
-        </Stack>
-        <Text id="t-113" as="h2" className="h2">{"Known limitations"}</Text>
-        <Text id="t-114" as="p">{"These limitations apply to 0.2.0, which ships the code of 0.2.0-beta.2. Follow-ups are planned for later 0.2.x releases."}</Text>
-        <Stack as="ul" className="list">
-          <Text id="t-115" as="li">{"App or adapter refusals can expose another request's short custom session ID. Use fixed refusal messages that omit request data and identifiers (refusal codes are planned for a later 0.2.x release)."}</Text>
-          <Stack as="li">
-            <Text id="t-116" as="span">{"With gateway identity and PostgreSQL, if a database driver drops a queued ROLLBACK on timeout and the pool ignores release(error), a connection that held an uncommitted unseal could be reused. Use node-postgres with its default pool, which "}</Text>
-            <Text id="t-117" as="span">{"destroys a connection released with an error."}</Text>
-          </Stack>
-          <Text id="t-118" as="li">{"The exposure check (LUXEL-E027, luxel check) does not cover every encoding or a value split across a file. Keep server-only names and secrets out of stylesheets, templates and asset names, and review public output."}</Text>
-          <Stack as="li">
-            <Text id="t-119" as="span">{"Until host-enforced policies land (planned for a later 0.2.x release), per-event authorization, idempotency and parameter-key validation depend on the app's bindings when the bindings are hand-written; adapters built by the framework "}</Text>
-            <Text id="t-120" as="span">{"enforce them."}</Text>
-          </Stack>
-          <Stack as="li">
-            <Text id="t-121" as="span">{"The framework limits anonymous page loads and view state reads per client address (a burst of 30, then 10 per second) and signed-in loads per session. It does not limit compiled manifests and other build files, 404 answers, /healthz or the "}</Text>
-            <Text id="t-122" as="span">{"favicon. Add a per-address limit in the reverse proxy as well (read-route rate limits)."}</Text>
-          </Stack>
-          <Stack as="li">
-            <Text id="t-123" as="span">{"The host refuses event bodies above 16 KiB (maxEventBytes), but an oversized upload is not always drained or closed cleanly, so a proxy in front can report 502. Routes other than events (logout, auxiliary routes) do not refuse an oversized "}</Text>
-            <Text id="t-124" as="span">{"declared body early. Set the proxy's body limit at or below the host limit, on every route (request-body limits), so the proxy cuts first with a clean 413. A clean host-side 413 is planned for a later 0.2.x release."}</Text>
-          </Stack>
-          <Text id="t-125" as="li">{"A few valid conditional requests for surface manifests are answered in full instead of 304 (performance only)."}</Text>
-          <Stack as="li">
-            <Text id="t-126" as="span">{"Manifest delivery is not signed end to end. Compiled manifests are hashed into the build's list of served files, which is signed (ed25519 provenance) and verified when the host starts in production (a mismatch stops the start with "}</Text>
-            <Text id="t-127" as="span">{"LUXEL-S063), and the page loads them with subresource integrity hashes. No signature is delivered to the browser with a manifest, and surface manifests, which are generated at run time, are not covered by the build signature. Mitigation: "}</Text>
-            <Text id="t-128" as="span">{"production verifies the build provenance at start, pages load compiled manifests with subresource integrity, and manifests are served with Cache-Control: private, no-cache (caching); serve the app only over TLS."}</Text>
-          </Stack>
-        </Stack>
-        <Text id="t-129" as="p">{"See the release notes."}</Text>
-        <Stack as="table" className="table">
-          <Stack as="thead">
-            <Stack as="tr">
-              <Text id="t-130" as="th">{"0.2.0 known limitation"}</Text>
-              <Text id="t-131" as="th">{"Severity"}</Text>
-              <Text id="t-132" as="th">{"Follow-up"}</Text>
-            </Stack>
-          </Stack>
-          <Stack as="tbody">
-            <Stack as="tr">
+              <Text id="t-4" as="td">{"LUXEL_TRUST_PROXY"}</Text>
               <Stack as="td">
-                <Text id="t-133" as="span">{"In both identity modes, same-site sibling origins, browsers without Fetch Metadata, attacker-driven top-level navigations and other clients sharing an address can still spend the same address-based budget. Proxies that strip Sec-Fetch-* "}</Text>
-                <Text id="t-134" as="span">{"disable cross-site embed detection. Prefetch detection needs the Sec-Purpose or Purpose header to reach the host (a proxy that strips it disables the check), and older vendor-specific prefetch markers are not recognised. Servers calling "}</Text>
-                <Text id="t-135" as="span">{"gateway.handle() directly keep the original check order, without the host's early cross-site or prefetch refusal."}</Text>
+                <Text id="t-5" as="span">{"The proxies in front of the host, as comma-separated addresses or CIDRs (10.0.4.17, 10.0.4.0/24,2001:db8::/48). IPv4-mapped addresses count as IPv4, and mapped CIDRs /104 through /128 count as IPv4 /8 through /32. The host refuses entries "}</Text>
+                <Text id="t-6" as="span">{"with IPv6 zone identifiers at start-up and treats hops with a zone identifier as untrusted. Unset or 0 trusts nothing. The host refuses 1, malformed lists, CIDRs wider than /8 (IPv4) or /16 (IPv6), native IPv6 CIDRs covering the IPv4-mapped "}</Text>
+                <Text id="t-7" as="span">{"range, and lists whose union exceeds a /6 (IPv4) or /14 (IPv6). See Read-route rate limits for header selection."}</Text>
               </Stack>
-              <Text id="t-136" as="td">{"Low"}</Text>
-              <Text id="t-137" as="td">{"a later release"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-8" as="td">{"LUXEL_VIEW_TOKEN_TTL_MS"}</Text>
+              <Text id="t-9" as="td">{"View token lifetime (default 15 minutes)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-10" as="td">{"LUXEL_SHUTDOWN_DELAY_MS"}</Text>
+              <Text id="t-11" as="td">{"On SIGTERM, how long /healthz answers 503 before the listener closes (default: no delay; a positive whole number of milliseconds when set); longer than your balancer needs to see the node as down"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-12" as="td">{"LUXEL_SHUTDOWN_GRACE_MS"}</Text>
+              <Text id="t-13" as="td">{"How long requests in flight may finish (default 10 s)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-14" as="td">{"LUXEL_GATEWAY_LOG"}</Text>
+              <Text id="t-15" as="td">{"0 silences the per-request log lines"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-16" as="td">{"LUXEL_ACCESS_LOG"}</Text>
+              <Text id="t-17" as="td">{"1 prints one line per request that reaches the router (early refusals write none) (which node served what); 0 or unset: none. Meant for cluster tests"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-18" as="td">{"LUXEL_CSS"}</Text>
+              <Text id="t-19" as="td">{"inline, link or auto: overrides css.mode of luxel.config, the mode of the per-view CSS of filled pages (measurements; see Views)."}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-20" as="td">{"LUXEL_BOOT_PRELOAD"}</Text>
+              <Text id="t-21" as="td">{"0 or 1: overrides preload of luxel.config, for pages the runtime renders (filled pages never preload at high priority)."}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-22" as="td">{"LUXEL_PARTS_MAX"}</Text>
+              <Text id="t-23" as="td">{"Answers in parts: most pending values in one read's answer (default 8, at most 64). More fails the event"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-24" as="td">{"LUXEL_PART_MS"}</Text>
+              <Text id="t-25" as="td">{"Answers in parts: most time one pending value may take, in milliseconds (default 10 000)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-26" as="td">{"LUXEL_PARTS_TOTAL_MS"}</Text>
+              <Text id="t-27" as="td">{"Answers in parts: most time from the first part to the last (default 12 000; not below LUXEL_PART_MS). Keep it below the page's transport timeout (15 s by default), which covers the whole response"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-28" as="td">{"LUXEL_PARTS"}</Text>
+              <Text id="t-29" as="td">{"Answers in parts: 0 sends every read's answer whole, waiting for its pending values (the behaviour of 0.2.3)"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-30" as="td">{"DATABASE_URL"}</Text>
+              <Text id="t-31" as="td">{"Not read by luxel-host itself; your bindings read it (for example for @luxel-framework/postgres)"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-138" as="p">{"See Fetch Metadata."}</Text>
-        <Text id="t-139" as="h2" className="h2">{"Before more than one node"}</Text>
+        <Text id="t-32" as="p">{"Do not set LUXEL_STREAM in production: it is a measurement override, and the host refuses to start with it. Early send is configured per view with views.‹id>.stream (off by default)."}</Text>
+        <Text id="t-33" as="h2" className="h2">{"Answers in parts"}</Text>
         <Stack as="p">
-          <Text id="t-140" as="span">{"With LUXEL_ENV=production and LUXEL_NODES above 1, each required binding must declare shared: true and use the same backend across nodes. A missing or process-local binding fails startup with LUXEL-S004, which names the binding. Start-up "}</Text>
-          <Text id="t-141" as="span">{"codes"}</Text>
+          <Text id="t-34" as="span">{"A read may answer in parts (Server): one 200 response of type application/x-ndjson with the header X-Luxel-Parts, one line per part, sent as each part is ready. It is one response of one node: nothing is shared between nodes and no affinity "}</Text>
+          <Text id="t-35" as="span">{"is needed."}</Text>
         </Stack>
         <Stack as="ul" className="list">
-          <Text id="t-142" as="li">{"Share sessionStore, rateLimiter, and revocations. Share loadRateLimiter if you supply it."}</Text>
-          <Text id="t-143" as="li">{"Share publicRateLimiter for static views or public sign-in views that name an identity. Static views also need a shared replayGuard."}</Text>
-          <Text id="t-144" as="li">{"Share anonymousRateLimiter and sessionStartLimiter for public non-static views, including public dynamic surfaces, or when supplying either binding. Sessions"}</Text>
-          <Text id="t-145" as="li">{"Share surfaceStore for apps with dynamic surfaces or an explicit surface store. Every node must be able to load the projected surface and check its session ownership."}</Text>
-          <Text id="t-146" as="li">{"Share a bound eventStore so idempotency and versions hold across nodes. Server"}</Text>
-          <Text id="t-147" as="li">{"The same LUXEL_VIEW_KEYS on every node."}</Text>
+          <Text id="t-36" as="li">{"The response is not compressed and has no Content-Length. Do not compress it in the proxy either, or turn its buffering off there too."}</Text>
+          <Text id="t-37" as="li">{"A proxy that holds whole bodies delivers every part together: correct, and no faster than 0.2.3. The host sends X-Accel-Buffering: no on these responses (nginx honours it; otherwise proxy_buffering off for /_luxel/event)."}</Text>
+          <Stack as="li">
+            <Text id="t-38" as="span">{"To tell whether a front buffers: the host logs each such response as luxel.parts with firstMs and lastMs; the page records a User Timing measure named luxel-parts (first line to last line as received). A measure near zero while lastMs - "}</Text>
+            <Text id="t-39" as="span">{"firstMs is large means the body was held on the way."}</Text>
+          </Stack>
+          <Text id="t-40" as="li">{"The proxy's read timeout for /_luxel/event must be above LUXEL_PARTS_TOTAL_MS."}</Text>
+          <Stack as="li">
+            <Text id="t-41" as="span">{"Each pending value of a read in parts costs one rate-limit token (since 0.3.1), from a bucket of its own: the key p:‹session> of rateLimiter, beside the s:‹session> key every event takes from. It has the limiter's burst and refill (by "}</Text>
+            <Text id="t-42" as="span">{"default 30 pending values, then 10 per second, per session). When the tokens are not there the read is answered whole, waiting for its values, as with LUXEL_PARTS=0, and the host logs luxel.parts with reason part-whole. This never refuses a "}</Text>
+            <Text id="t-43" as="span">{"request: the parts bucket is not the one that admits requests, so no read or write gets a 429 because of it. Parts tokens taken before one was missing are not returned. No setting is added; to give a session more or fewer reads in parts, "}</Text>
+            <Text id="t-44" as="span">{"size rateLimiter in your bindings."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-45" as="span">{"Keep LUXEL_PARTS_MAX well below the limiter's burst. A read with more pending values than the burst (30 by default) can never be answered in parts. Reads of one session sent at the same moment can also both be answered whole where one would "}</Text>
+            <Text id="t-46" as="span">{"have fitted. A page that logs part-whole in normal use asks for more pending values per second than its parts bucket holds."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-47" as="span">{"A whole answer is all or nothing. If one pending value fails, or is not there within LUXEL_PARTS_TOTAL_MS, the event fails (500) and the settled values are not sent either; in parts, the settled values would have been painted and only the "}</Text>
+            <Text id="t-48" as="span">{"failure announced. This holds for every answer made whole: by admission, by LUXEL_PARTS=0, and for a response that delivers a session."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-49" as="span">{"A page whose load leaves values pending (since 0.4.0, Server) sends one more request right after the document: a POST /_luxel/event answered in parts, admitted and budgeted like any read in parts. Everything in this section applies to it. "}</Text>
+            <Text id="t-50" as="span">{"The document itself stays one whole response, no-store. Such a page loads the module late at start, so it counts in the page's jsBudgetKiB: when it does not fit, the host answers the document whole and logs luxel.parts with reason "}</Text>
+            <Text id="t-51" as="span">{"part-budget once (the first request of such a page runs its load twice; raise the budget or remove the pending values). luxel check warns about a page whose load declares a pending value and that has no room (LUXEL-W006). A browser without "}</Text>
+            <Text id="t-52" as="span">{"JavaScript is sent to the same address with ?whole and gets the whole page, which holds its request at most LUXEL_PARTS_TOTAL_MS."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-53" as="span">{"There is still no limit on how many answers are open at once. The parts bucket is a budget per session, not a concurrency limit, and a read answered whole holds its connection until its values settle (at most LUXEL_PARTS_TOTAL_MS). Size the "}</Text>
+            <Text id="t-54" as="span">{"connection limits of the proxy, the host and the data source for that, lower the settings, or set LUXEL_PARTS=0: it turns the feature off, and every read answers whole."}</Text>
+          </Stack>
+          <Text id="t-55" as="li">{"An answer in parts is not compressed; a whole answer is. What that costs on a slow link, measured: ADR-072, first-line measurement."}</Text>
+          <Stack as="li">
+            <Text id="t-56" as="span">{"Tested fronts (npm run test:e2e:fronts, in Chromium, Firefox and WebKit, over TLS): Caddy's reverse_proxy and nginx with its default buffering pass each part on as it is written (nginx because of the header above); nginx told to ignore that "}</Text>
+            <Text id="t-57" as="span">{"header delivers every part together, complete and correct. Three hosts behind Caddy without affinity answer the same. Other fronts are not tested: measure yours."}</Text>
+          </Stack>
+          <Text id="t-58" as="li">{"Under identity.mode: \"gateway-jwt\" the response gate checks the token and the session again before every part; the response that delivers a new session is always sent whole."}</Text>
         </Stack>
-        <Text id="t-148" as="p">{"Then go through the full checklist."}</Text>
+        <Text id="t-59" as="h2" className="h2">{"What the host refuses in production"}</Text>
+        <Text id="t-60" as="p">{"With LUXEL_ENV=production, luxel-host exits with luxel-host: not starting: ‹code> …, a start-up code that never contains a value, when:"}</Text>
+        <Stack as="ul" className="list">
+          <Text id="t-61" as="li">{"LUXEL_VIEW_KEYS is missing, or a key is malformed or shorter than 32 bytes;"}</Text>
+          <Stack as="li">
+            <Text id="t-62" as="span">{"At level strict, LUXEL_PROVENANCE_KEYS is missing in production, or the bootstrap finds an invalid signature, a changed app or install tree, an unsafe start environment or writable resolution paths. The host checks signed served bytes and "}</Text>
+            <Text id="t-63" as="span">{"refuses revoked builds. See LUXEL-S060 through LUXEL-S065 in the start-up reference. luxel-host --check applies the same bootstrap checks for the selected level;"}</Text>
+          </Stack>
+          <Text id="t-64" as="li">{"LUXEL_HOSTS is missing (Sprint 12);"}</Text>
+          <Text id="t-65" as="li">{"LUXEL_NODES is above 1 and a binding fails the shared-store requirements, or a bound eventStore lacks a shared: true declaration (LUXEL-S004 binding=eventStore);"}</Text>
+          <Text id="t-66" as="li">{"the configuration is invalid (unknown field, bad JSON, a bad value of an LUXEL_* setting);"}</Text>
+          <Text id="t-67" as="li">{"LUXEL_STREAM or LUXEL_SERVER_TIMING is set (both are measurement switches)."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-68" as="span">{"In every environment, with identity.mode: \"gateway-jwt\", it also refuses the combinations stage S1-A does not support, each with a stable code: streamed pages (LUXEL-M001, stage S1-B) and a delegated or third-party session store "}</Text>
+          <Text id="t-69" as="span">{"(LUXEL-M002, stage S1-C). See the support matrix."}</Text>
+        </Stack>
+        <Text id="t-70" as="h2" className="h2">{"Operator responsibilities"}</Text>
+        <Stack as="ul" className="list">
+          <Stack as="li">
+            <Text id="t-71" as="span">{"[ ] Application authentication and authorization. Provide sign-in and account recovery, and define the roles and scopes that govern loads and events. At build time, LUXEL-E058 refuses a protected load declaration without a valid role "}</Text>
+            <Text id="t-72" as="span">{"policy. Public loads require an explicit publicLoad() declaration. See load policies."}</Text>
+          </Stack>
+          <Text id="t-73" as="li">{"[ ] Compromised host. Secure the hosts and plan how to detect and recover from a compromise of the running process or host."}</Text>
+          <Text id="t-74" as="li">{"[ ] Volumetric DoS. Provide flood protection at the network edge or load balancer."}</Text>
+          <Text id="t-75" as="li">{"[ ] TLS termination. Terminate TLS in front of luxel-host and restrict direct access to the host."}</Text>
+        </Stack>
+        <Text id="t-76" as="p">{"See the threat model's trust boundaries and what Luxel does not protect."}</Text>
+        <Text id="t-77" as="h2" className="h2">{"When something is compromised"}</Text>
+        <Text id="t-78" as="p">{"Rotate view keys, end sessions, revoke a build (npx luxel revoke ‹digest>: every node of that build stops serving within seconds) or rotate the signing key: docs/security/incident-response.md."}</Text>
+        <Text id="t-79" as="h2" className="h2">{"Containment"}</Text>
+        <Stack as="p">
+          <Text id="t-80" as="span">{"From 0.6.0 an operator can refuse part of the app on every node without a deploy: luxel contain read-only, luxel contain event ‹view> ‹event>, luxel contain view ‹view>, and luxel release. The procedure is in "}</Text>
+          <Text id="t-81" as="span">{"docs/security/incident-response.md, section 5. To set it up:"}</Text>
+        </Stack>
+        <Stack as="ol" className="list">
+          <Stack as="li">
+            <Text id="t-82" as="span">{"Export the list from the bindings: export const containment = createPgContainmentList({ pool }); (@luxel-framework/postgres). With LUXEL_NODES above 1 it must be shared (LUXEL-S004). Without the binding nothing is contained and nothing else "}</Text>
+            <Text id="t-83" as="span">{"changes."}</Text>
+          </Stack>
+          <Stack as="li">
+            <Text id="t-84" as="span">{"Create the tables as an operator role, not the host's role: DATABASE_URL=‹operator> npx luxel contain --init --host-role ‹host_role>. It creates luxel_containment, luxel_containment_log, luxel_containment_ack and prints the two grants the "}</Text>
+            <Text id="t-85" as="span">{"host needs: SELECT on the list, and SELECT, INSERT, UPDATE on the confirmations table. The host never creates these tables; a host that does not find them does not start (LUXEL-S067 containment-tables-missing-run-luxel-contain-init). The "}</Text>
+            <Text id="t-86" as="span">{"command also puts two constraints on the list's table, so a malformed target cannot be saved; run it again after an upgrade (it is harmless to repeat)."}</Text>
+          </Stack>
+          <Text id="t-87" as="li">{"In production the host refuses to start when its role can write the list (LUXEL-S066 containment-writable)."}</Text>
+          <Stack as="li">
+            <Text id="t-88" as="span">{"Run luxel contain, luxel release and luxel revoke with the operator's DATABASE_URL. --actor is required for contain and release, and recommended for revoke (it will become required). If the operator role is not the owner of the revocation "}</Text>
+            <Text id="t-89" as="span">{"table (the host's role creates it), grant it SELECT, INSERT, UPDATE on luxel_revoked_build."}</Text>
+          </Stack>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-90" as="span">{"A node reads both lists in one poll (LUXEL_REVOCATION_POLL_MS) and checks requests against a copy in memory: no request reads the store for this. Each node writes one confirmation row per change of the list, which is what nodes: … in the "}</Text>
+          <Text id="t-91" as="span">{"command's answer counts; a node that stops in order marks its row, so it stops counting at once. The command's exit code is 0 only when at least one node was seen and every node seen applied the change; 5 means written and confirmed by no "}</Text>
+          <Text id="t-92" as="span">{"node (docs/security/incident-response.md, section 5, has the table)."}</Text>
+        </Stack>
+        <Text id="t-93" as="p">{"Read-only refuses the events the app declares writes. It does not stop sign-ins the app declares reads (the starter's): to stop new sign-ins, contain the sign-in event."}</Text>
+        <Stack as="p">
+          <Text id="t-94" as="span">{"Behaviour change for build revocation. A node that cannot read the revocation list used to keep serving without limit. It now keeps serving reads and pages, and past LUXEL_CONTROL_STALE_MAX_MS refuses declared writes (403 CONTAINED) until "}</Text>
+          <Text id="t-95" as="span">{"it reads the list again. A store outage longer than that stops writes on every node."}</Text>
+        </Stack>
+        <Text id="t-96" as="h2" className="h2">{"Health and shutdown"}</Text>
+        <Stack as="ul" className="list">
+          <Stack as="li">
+            <Text id="t-97" as="span">{"GET /healthz returns JSON with status and provenance ({status, provenance}). HTTP status codes are unchanged. A ready host returns HTTP 200 with status ok. It returns HTTP 503 with status draining during shutdown, or clock-skew or "}</Text>
+            <Text id="t-98" as="span">{"clock-unmeasured when a reference clock check prevents readiness (see Clock margin). The provenance field contains only the level label. Fields may be added. From 0.6.0 the JSON also includes controls: ok, or stale while the node cannot "}</Text>
+            <Text id="t-99" as="span">{"read the revocation or containment list. stale does not change the HTTP status: alert on it, do not drain on it (every node goes stale together when the store is down). Whole-host refusals such as build revocation still return their "}</Text>
+            <Text id="t-100" as="span">{"existing plain-text 503 response, including on /healthz."}</Text>
+          </Stack>
+          <Text id="t-101" as="li">{"In gateway-jwt mode the JSON also includes jwks with ok, stale or failing. A provider failure on a ready node leaves the health response at HTTP 200, even when signed-in requests get 503."}</Text>
+          <Text id="t-102" as="li">{"On SIGTERM or SIGINT the node turns /healthz to 503 and answers with Connection: close for LUXEL_SHUTDOWN_DELAY_MS, then stops accepting connections and lets requests in flight finish."}</Text>
+          <Text id="t-103" as="li">{"Restart one node at a time."}</Text>
+        </Stack>
+        <Text id="t-104" as="h2" className="h3">{"Alerting on the identity provider"}</Text>
+        <Stack as="p">
+          <Text id="t-105" as="span">{"Make /healthz reachable only from the balancer and monitoring systems. Probe each gateway-jwt node directly so the balancer cannot hide a node's key-set state. Raise a warning when any node reports jwks: \"stale\" and page when any node "}</Text>
+          <Text id="t-106" as="span">{"reports jwks: \"failing\". Use the HTTP code for readiness. Health probes report the state already held and can start a due refresh in the background."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-107" as="span">{"For a generic HTTP check, parse the response as JSON for each node. Match the JSON field $.jwks against the exact string stale for the warning and against failing for the page. Evaluate this field on HTTP 200 and 503 responses so the check "}</Text>
+          <Text id="t-108" as="span">{"also works while a node is draining."}</Text>
+        </Stack>
+        <Text id="t-109" as="p">{"For a Prometheus-style blackbox probe, use the following HTTP modules. Accepting 503 lets the probe read the JWKS field during a clock failure or drain."}</Text>
+        <Stack as="p" className="code">
+          <Text id="t-110" as="span">{"modules:\n  luxel_health_reachable:\n    prober: http\n    http:\n      valid_status_codes: [200, 503]\n  luxel_jwks_stale:\n    prober: http\n    http:\n      valid_status_codes: [200, 503]\n"}</Text>
+          <Text id="t-111" as="span">{"      fail_if_body_matches_regexp: ['\"jwks\"[[:space:]]*:[[:space:]]*\"stale\"']\n  luxel_jwks_failing:\n    prober: http\n    http:\n      valid_status_codes: [200, 503]\n"}</Text>
+          <Text id="t-112" as="span">{"      fail_if_body_matches_regexp: ['\"jwks\"[[:space:]]*:[[:space:]]*\"failing\"']"}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-113" as="span">{"Scrape one job per module, using the module name as the job name and the same node address as the instance label in all three jobs. Warn on the first expression and page on the second. The reachability probe keeps connection failures in the "}</Text>
+          <Text id="t-114" as="span">{"separate availability check."}</Text>
+        </Stack>
+        <Text id="t-115" as="p" className="code">{"probe_success{job=\"luxel_jwks_stale\"} == 0\n  and on (instance) probe_success{job=\"luxel_health_reachable\"} == 1\n\nprobe_success{job=\"luxel_jwks_failing\"} == 0\n  and on (instance) probe_success{job=\"luxel_health_reachable\"} == 1"}</Text>
+        <Text id="t-116" as="h2" className="h2">{"Clock margin"}</Text>
+        <Stack as="p">
+          <Text id="t-117" as="span">{"The hosts of a deployment and, with a delegated session store, its backend must keep their clocks within the clock margin (LUXEL_OPEN_CLOCK_MARGIN_MS, 5 s by default): under identity.mode: \"gateway-jwt\" the deadline of a session open is "}</Text>
+          <Text id="t-118" as="span">{"chosen by the host that opens it and judged by whoever reads it (the PostgreSQL store with the reading host's clock, a delegated backend with its own). Run NTP (or your platform's time sync) on every host and on the backend."}</Text>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-119" as="span">{"At start, when the session store offers a reference clock (SessionStore.now(): the PostgreSQL store reads the database's clock; a delegated store, its backend's when the delegate has now), the host compares its own clock with it. The "}</Text>
+          <Text id="t-120" as="span">{"reference was read at some moment of the call, so each call places the skew (the reference minus the host) in an interval as wide as its round trip, measured on the monotonic clock; if the host's wall clock steps during a call, the interval "}</Text>
+          <Text id="t-121" as="span">{"widens to cover both readings. Nothing is rounded before it is compared. Up to three calls are made in a round, each judged on its own (never combined: the host's clock may step between two calls). The start waits up to 3 s for the first "}</Text>
+          <Text id="t-122" as="span">{"round; the host then serves either way."}</Text>
+        </Stack>
+        <Stack as="table" className="table">
+          <Stack as="thead">
+            <Stack as="tr">
+              <Text id="t-123" as="th">{"Result"}</Text>
+              <Text id="t-124" as="th">{"Log line"}</Text>
+              <Text id="t-125" as="th">{"/healthz HTTP code and JSON status"}</Text>
+            </Stack>
+          </Stack>
+          <Stack as="tbody">
+            <Stack as="tr">
+              <Text id="t-126" as="td">{"The whole interval is within the margin"}</Text>
+              <Text id="t-127" as="td">{"none (luxel.clock.measured, info, after an unmeasured round)"}</Text>
+              <Text id="t-128" as="td">{"200 ok; the check is done"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-129" as="td">{"The whole interval is beyond the margin"}</Text>
+              <Text id="t-130" as="td">{"luxel.clock.skew (warn), code LUXEL-C001, with skewMs (the middle of the interval), skewLowMs, skewHighMs, marginMs, roundTripMs"}</Text>
+              <Text id="t-131" as="td">{"503 clock-skew for as long as the host runs, so a balancer keeps it out. Synchronize the clocks and restart it"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-132" as="td">{"Not decided: the reference clock fails, does not answer within 3 s, answers no time, or the interval straddles the margin (a round trip too long for it, a clock step)"}</Text>
+              <Text id="t-133" as="td">{"luxel.clock.unmeasured (warn), code LUXEL-C002, with attempt and retryMs"}</Text>
+              <Text id="t-134" as="td">{"503 clock-unmeasured: an unmeasured skew is not taken for one within the margin. Retried after 1, 2, 5, 10 and then every 30 s until it decides; a call that answers after its 3 s is still judged, and no new call is made while it hangs"}</Text>
+            </Stack>
+          </Stack>
+        </Stack>
+        <Stack as="p">
+          <Text id="t-135" as="span">{"The memory store has no reference clock (it is the host's own) and is not checked. Once decided, the check is not repeated: a clock that drifts later is not seen. The round trip to the reference must be well under the margin for the check "}</Text>
+          <Text id="t-136" as="span">{"to decide; with LUXEL_OPEN_CLOCK_MARGIN_MS=0 it can decide only a skew of exactly zero. With PostgreSQL, the database's clock is a common reference, not the clock that judges: two hosts each within the margin of it may differ from each "}</Text>
+          <Text id="t-137" as="span">{"other by up to twice the margin. The PostgreSQL store's sweep of sessions never read after their confirmation (purgeExpired, unusedMs) allows for that: a session opened under gateway-jwt keeps its unused mark twice the opening host's margin "}</Text>
+          <Text id="t-138" as="span">{"longer, so a host up to twice the margin ahead never sweeps a session another host is still delivering. Since 0.2.0-beta.1 the same holds before the confirmation (ADR-065 §25): a provisional session not yet confirmed is swept only once the "}</Text>
+          <Text id="t-139" as="span">{"sweeping host's clock has passed its delivery deadline plus twice the opening host's margin (pending_purge_at), while the opening host still confirms it only before the deadline itself by its own clock. So a host up to twice the margin "}</Text>
+          <Text id="t-140" as="span">{"ahead never sweeps a sign-in its opener can still confirm. Give every host the same margin, and run the scheduled purgeExpired() on a host whose clock is within it (a host never checked can be ahead by more, and then sweep early: the "}</Text>
+          <Text id="t-141" as="span">{"sign-in fails closed). During a rolling upgrade from 0.2.0-alpha.1, an alpha.1 sweeper can still delete a provisional row at the opener's delivery cutoff, including a row written by beta.1. Run purgeExpired() only on hosts running beta.1 or "}</Text>
+          <Text id="t-142" as="span">{"later for the B4 guarantee. See Upgrading to 0.2.0-beta.1."}</Text>
+        </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="guide-production" className="nav-link">{"Previous: Production"}</Link>
+          <Link id="part-next" to="guide-production-3" className="nav-link">{"Next: Production (part 3)"}</Link>
         </Stack>
       </Stack>
       <Stack as="footer" className="site-footer">

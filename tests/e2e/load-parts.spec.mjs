@@ -14,6 +14,10 @@
 //   no JavaScript   one refresh to the same page with the mark `?whole`: complete, no pending zone, no second
 //                   refresh; with JavaScript the refresh is ignored
 //   whole           `?whole` and LUXEL_PARTS=0 answer the document whole: no button, no module, no refresh
+//   start again     (ADR-078, 0.6.0) every document also carries one link to its own address for a start that
+//                   fails: never seen on a page that starts, however slow its load; with the core module missing
+//                   the page shows ONE link after the delay, to its own address, and the link to `?whole` yields;
+//                   without JavaScript it is not rendered
 //   budget          a page whose jsBudgetKiB has no room for the module `late` is answered whole (amendment A1)
 //   control         a page whose load has no pending value carries none of it and sends no request
 //
@@ -183,6 +187,21 @@ const LINK_DELAY = 8000;
 const pageClock = (page) => page.evaluate(() => performance.now());
 /** The link as assistive technology is given it: by role and name. */
 const linkByRole = (page) => page.getByRole('link', { name: LINK_TEXT });
+/** ADR-078 (0.6.0): the link every document carries after its contexts, to the page's own address (same text). */
+const START_AGAIN = '[data-luxel-context] ~ [aria-live="polite"] > a';
+/** Runs in the page before its scripts: counts, every frame, each of the given links that has a box that is seen. */
+function watchLinks(selectors) {
+  window.__linksSeen = Object.fromEntries(selectors.map((selector) => [selector, 0]));
+  const look = () => {
+    for (const selector of selectors) {
+      for (const link of document.querySelectorAll(selector)) {
+        if (getComputedStyle(link).visibility === 'visible' && link.getBoundingClientRect().height > 0) window.__linksSeen[selector] += 1;
+      }
+    }
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+}
 
 /**
  * Runs in the page before any of its scripts: the page's own record of when each zone first showed each text and
@@ -508,8 +527,14 @@ test('without JavaScript: one refresh to the whole answer; the page is complete 
   await expect(p.zone('line')).toHaveText('settled');
   await expect(p.zone('total')).toHaveText('total of the load');
   await expect(p.page.getByText('first row')).toBeVisible();
-  await expect(p.page.locator('noscript')).toHaveCount(0);
+  // No second refresh in the whole document (0.6.0: its one `noscript` is the style of ADR-078, not a refresh).
+  await expect(p.page.locator('meta[http-equiv]')).toHaveCount(0);
   await expect(p.page.locator(BUTTON)).toHaveCount(0);
+  // ADR-078: the link to the page itself is in the document and, without JavaScript, is not rendered.
+  await expect(p.page.locator(START_AGAIN)).toHaveCount(1);
+  await expect(p.page.locator(START_AGAIN)).toHaveAttribute('href', '/dom/ledger');
+  await expect(p.page.locator(START_AGAIN)).toBeHidden();
+  await expect(p.page.getByRole('link')).toHaveCount(0);
   await p.page.waitForTimeout(1500);
   expect(p.documents.map((url) => new URL(url).pathname + new URL(url).search)).toEqual(['/dom/ledger', '/dom/ledger?whole']);
   expect(p.events).toHaveLength(0);
@@ -525,7 +550,10 @@ test('whole answers: the mark, LUXEL_PARTS=0 and a page budget with no room for 
     expect(html).not.toContain('luxel-load');
     // The view has a read of its own, so the module is mapped for it (0.3.0); it is not a script of the page.
     expect(html).not.toMatch(/<script type="module" src="[^"]*luxel-late/);
-    expect(html).not.toContain('noscript');
+    // No refresh, no link to `?whole` (0.6.0: the document's one `noscript` is the style of ADR-078).
+    expect(html).not.toContain('http-equiv');
+    expect(html).not.toContain('?whole"');
+    expect(html.split('<noscript>').length - 1).toBe(1);
     expect(p.response.headers()['cache-control']).toBe('no-store');
     await p.page.waitForTimeout(500);
     expect(p.events).toHaveLength(0);
@@ -538,8 +566,113 @@ test('control: a page whose load has no pending value carries nothing of it and 
   const html = await p.response.text();
   expect(html).not.toContain('luxel-load');
   expect(html).not.toContain('luxel-late');
-  expect(html).not.toContain('noscript');
+  expect(html).not.toContain('http-equiv');
+  expect(html).not.toContain('?whole');
+  expect(html.split('<noscript>').length - 1).toBe(1);
   await p.page.waitForTimeout(500);
   expect(p.events).toHaveLength(0);
+  await p.context.close();
+});
+
+/* ── ADR-078 (0.6.0): a start that fails says so ──────────────────── */
+
+test('ADR-078, a page that starts: its own link is in the document and is never seen, frame by frame, through a load slower than the delay and with the app\'s reduced-motion reset', async ({ browser }) => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const context = await browser.newContext({ ...front.contextOptions, reducedMotion });
+    await context.addInitScript(watchLinks, [START_AGAIN, LINK]);
+    const p = await open(browser, '/dom/slow', { context });
+    const own = p.page.locator(START_AGAIN);
+    await expect(own).toHaveCount(1);
+    await expect(own).toHaveAttribute('href', '/dom/slow');
+    await expect(own).toHaveText(LINK_TEXT);
+    expect(await own.evaluate((a) => a.parentElement.getAttribute('aria-live'))).toBe('polite');
+    // Past the delay, the load still in flight: neither link, by sight or by role.
+    await p.page.waitForFunction((ms) => performance.now() > ms, LINK_DELAY + 400);
+    await expect(p.zone('total')).toHaveAttribute('aria-busy', 'true');
+    await expect(own).toBeHidden();
+    await expect(p.page.getByRole('link')).toHaveCount(0);
+    await expect(p.zone('total')).toHaveText('slow total', { timeout: 15_000 });
+    await p.page.waitForTimeout(500);
+    await expect(own).toBeHidden();
+    await expect(p.page.getByRole('link')).toHaveCount(0);
+    expect(await p.page.evaluate(() => window.__linksSeen), `reduced motion: ${reducedMotion}`).toEqual({ [START_AGAIN]: 0, [LINK]: 0 });
+    await p.context.close();
+  }
+});
+
+test('ADR-078, a document with pending values whose core module fails to load: nothing at 3 s; after the delay ONE link, to the page\'s own address; the link to `?whole` yields; reduced motion does not shorten it', async ({ browser }) => {
+  const context = await browser.newContext({ ...front.contextOptions, reducedMotion: 'reduce' });
+  let failing = true;
+  await context.route(/\/luxel-core\.[0-9a-f]+\.js$/, (route) => (failing ? route.abort('failed') : route.continue()));
+  const p = await open(browser, '/dom/ledger', { context, mounted: false });
+  const own = p.page.locator(START_AGAIN);
+  const whole = p.page.locator(LINK);
+  // The document is the server's: the settled value is there, the pending zone is empty, nothing was asked.
+  await expect(p.zone('line')).toHaveText('settled');
+  await expect(own).toHaveCount(1);
+  await expect(whole).toHaveCount(1);
+  expect(await p.page.evaluate((selector) => getComputedStyle(document.querySelector(selector)).animationDuration, START_AGAIN)).toBe('8s');
+  await p.page.waitForFunction((ms) => performance.now() > ms, 3000);
+  await expect(own).toBeHidden();
+  await expect(whole).toBeHidden();
+  await expect(p.page.getByRole('link')).toHaveCount(0);
+  expect(await pageClock(p.page)).toBeLessThan(LINK_DELAY);
+  // After the delay: one link, the page's own.
+  await expect(own).toBeVisible({ timeout: LINK_DELAY });
+  expect(await pageClock(p.page)).toBeGreaterThanOrEqual(LINK_DELAY);
+  await expect(p.page.getByRole('link')).toHaveCount(1);
+  await expect(linkByRole(p.page)).toHaveAttribute('href', '/dom/ledger');
+  await expect(whole).toBeHidden();
+  expect(await p.page.locator('[data-luxel-context]').getAttribute('data-luxel-phase')).toBeNull();
+  await expect(p.zone('total')).toHaveText('');
+  expect(p.events).toHaveLength(0);
+  // A second later it is still the one link (the link to `?whole` does not follow it).
+  await p.page.waitForTimeout(1000);
+  await expect(whole).toBeHidden();
+  await expect(p.page.getByRole('link')).toHaveCount(1);
+  // The link asks for the same address; this time the module loads and the page starts and fills its pending values.
+  failing = false;
+  await linkByRole(p.page).focus();
+  await expect(linkByRole(p.page)).toBeFocused();
+  await linkByRole(p.page).click();
+  await expect(p.page.locator('[data-luxel-context]')).toHaveAttribute('data-luxel-phase', 'mounted');
+  expect(new URL(p.page.url()).pathname + new URL(p.page.url()).search).toBe('/dom/ledger');
+  await expect(p.zone('total')).toHaveText('total of the load');
+  await expect(p.page.getByRole('link')).toHaveCount(0);
+  await p.context.close();
+});
+
+test('ADR-078, without JavaScript in a browser that does not follow the refresh: the page\'s own link is never rendered; the link to `?whole` is, after the delay, as in 0.5.0', async ({ browser }) => {
+  const context = await browser.newContext({ ...front.contextOptions, javaScriptEnabled: false });
+  // A browser set not to follow a refresh: the document reaches it without that one element, everything else as sent.
+  const REFRESH = '<noscript><meta http-equiv="refresh" content="0;url=/dom/ledger?whole"></noscript>';
+  let removed = 0;
+  await context.route(/\/dom\/ledger$/, async (route) => {
+    const original = await route.fetch();
+    const html = await original.text();
+    removed += html.split(REFRESH).length - 1;
+    await route.fulfill({ response: original, body: html.replace(REFRESH, '') });
+  });
+  const p = await open(browser, '/dom/ledger', { context, mounted: false });
+  expect(removed).toBe(1);
+  const own = p.page.locator(START_AGAIN);
+  const whole = p.page.locator(LINK);
+  await expect(p.zone('line')).toHaveText('settled');
+  await expect(own).toHaveCount(1);
+  await p.page.waitForTimeout(3000);
+  await expect(own).toBeHidden();
+  await expect(whole).toBeHidden();
+  await expect(p.page.getByRole('link')).toHaveCount(0);
+  // After the delay: the link of amendment 4, and only it.
+  await expect(whole).toBeVisible({ timeout: LINK_DELAY + 2000 });
+  await expect(own).toBeHidden();
+  await expect(p.page.getByRole('link')).toHaveCount(1);
+  await expect(p.page.getByRole('link')).toHaveAttribute('href', '/dom/ledger?whole');
+  expect(p.documents).toHaveLength(1);
+  // It gives the page whole, where neither link is rendered.
+  await p.page.getByRole('link').click();
+  await p.page.waitForURL(/\/dom\/ledger\?whole$/);
+  await expect(p.zone('total')).toHaveText('total of the load');
+  await expect(p.page.getByRole('link')).toHaveCount(0);
   await p.context.close();
 });

@@ -71,7 +71,8 @@ test('A10: provenance levels and the deployed .git rule', { skip: SERVICE_HARNES
       await sub.test('health response', () => {
         assert.equal(health.status, 200);
         assert.equal(health.contentType, 'application/json');
-        assert.deepEqual(JSON.parse(health.body), { status: 'ok', provenance: label });
+        // 0.6.0 (ADR-075 A1.9): the body gains `controls`, `ok` while the control lists are readable.
+        assert.deepEqual(JSON.parse(health.body), { status: 'ok', provenance: label, controls: 'ok' });
       });
       await sub.test('start event', () => assert.equal(startEvent(result.stdout).provenance_level, label));
     });

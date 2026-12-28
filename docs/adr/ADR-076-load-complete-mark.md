@@ -1,12 +1,13 @@
 # ADR-076: the server says when a view's load is complete
 
-- Status: **PROPOSED** (2026-12-25), for `0.5.1`. Design only: no code, no measurement. Asked for by the owner in
+- Status: **PROPOSED** (2026-12-25), for a later release. Design only: no code, no measurement. Asked for by the owner in
   ADR-073 amendment 5, decision 1.
 - Depends on: ADR-071 (reads supersede), ADR-072 (answer in parts), ADR-073 (load in parts) with amendments 4
   and 5.
 - Protocol: a specification change, proposed as **VSA 0.10.1**. The `vsa` field of every message stays `"0.9.0"`
   (ADR-073 amendment 1, A6).
-- Number: 076 is the number of this ADR, after ADR-074 (pending numbers and charts).
+- Number: 076 is the number of this ADR, after ADR-074 (pending numbers and charts) and ADR-075 (graded
+  containment).
 
 ## Context
 
@@ -19,7 +20,7 @@ One window is still silent:
   asks for them again. The zones stay empty, not busy, with no alert and no link.
 - The same happens to any follow-up that ends superseded and is not asked again. Whether a person's read still
   does that depends on the rule of ADR-071's 0.5.0 amendment (a read of another zone waits instead of
-  superseding), which the owner has not accepted yet.
+  superseding), which the owner accepted on 2026-12-25 (recorded in ADR-075, Amendment 3, A3.10).
 
 What the page can see today, with no script (amendment 4): the generated button has no `aria-busy` until the
 core paints it, `aria-busy="true"` while the read is in flight, and the status zone holds an alert after a
@@ -97,6 +98,6 @@ Read from the code of the 0.5.0 development tree; none of it is built or measure
 
 ## Questions for the owner
 
-1. Accept the wire change for 0.5.1 (specification VSA 0.10.1, messages still `"0.9.0"`)?
+1. Accept the wire change for a later release (specification VSA 0.10.1, messages still `"0.9.0"`)?
 2. If the reads rule of ADR-071's amendment is accepted, the only window left is the write before the first
    line. Is the link enough there, or should the write's answer be followed by the read again automatically?

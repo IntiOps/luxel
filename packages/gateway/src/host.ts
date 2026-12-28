@@ -41,13 +41,14 @@ import { KNOWN_EXTENSIONS, projectionSlots, validateSlotMap } from '@luxel-frame
 import { createAdapterFactory, type Definition, type EventStore, EventStoreCapabilityError, intlFormatters, LockScopeError, opaqueSessionId, type ScopeFn, screenEventHandler, type ServerViewAdapter, type ServerViewContract, stateWithinBounds } from '@luxel-framework/server';
 import { boundedWait, createGateway, DEFAULT_MAX_EVENT_BYTES, fetchMetadataAllows, type GatewaySession, logoutFormAllowed, logoutRedirectTarget, type SessionResolver, type SessionStarter, STATIC_SESSION, type ViewAdapter } from './gateway.js';
 import { createGatewayIdentity, type GatewayIdentity, type IdentityConfig, type IdentityPrincipalFn, parseIdentityConfig, readIdentityToken, type ResolvedIdentityConfig } from './identity.js';
-import { type CompiledProjection, compileProjection, fillProjection, loadAgainMarkup, loadAgainText, PENDING_STYLE } from './projector.js';
+import { type CompiledProjection, compileProjection, fillProjection, loadAgainMarkup, loadAgainText, noScriptStyle, PENDING_STYLE, PHASE_STYLE, startAgainMarkup } from './projector.js';
 import { checkGit, deployedAtStart, inspectTree, provenanceLevel, startEnvironment, takeBootstrapCheck, verifiesAtStart } from './cli.js';
 import { buildDigest, checkServed, type Provenance, parseProvenanceKeys, sha256 } from './provenance.js';
 import { type ClockCheck, startClockCheck } from './clock-check.js';
 import { DEFAULT_CLOCK_MARGIN_MS } from './session-open.js';
 import { hashSessionId, isMemorySessionStore, newSessionId, type SessionPrincipal, type SessionStore, storeSessions, watchedSessionStore } from './session-store.js';
 import { failureFields, jsonLogger, kindOf, methodOf, registerRoutes } from './log.js';
+import { CONTAINED_TEXT, type ContainmentList, ContainmentUninitializedError, containedBy, createControlPoll } from './containment.js';
 import { addCredential, addSessionCookieCredential, API_HEADERS, BUILD_DIGEST, clientAddressGroup, createMemoryRevocationList, createRateLimiter, holdsRequestSecret, hostName, isSameOrigin, markRoute, parseAllowedHosts, parseTrustedProxies, protectSession, type RateLimiter, type ReplayGuard, requestScope, type RevocationList, securityHeaders, sendDynamic, withRequest } from './support.js';
 import { formatRefusal, isStartCode, START_CODES_DOC, type StartCode, type StartParams, type StartRefusal, safeParams } from './start-codes.js';
 import { modulesFitBudget } from './parts.js';
@@ -227,6 +228,13 @@ export interface Bindings {
    * nodes need a shared one (@luxel-framework/postgres createPgRevocationList) so a revocation reaches all.
    */
   revocations?: RevocationList;
+  /**
+   * 0.6.0 (ADR-075): the containment list an operator writes with `luxel contain` (read-only, one event, one view).
+   * No default: a host without it has no containment. Several nodes need a shared one
+   * (@luxel-framework/postgres createPgContainmentList). In production the host's own connection must not be able
+   * to write it (LUXEL-S066); its storage is created by the operator with `luxel contain --init` (LUXEL-S067).
+   */
+  containment?: ContainmentList;
 }
 
 /** A dynamic surface as one node projected it (luxel check passed there), for the other nodes. */
@@ -531,7 +539,7 @@ export function renderBootPage(app: BuiltApp, config: HostConfig, viewId: string
     return { id, manifest, ...(plain && !pending?.views.has(id) ? plain : { url, integrity }) };
   });
   const styleNames = [...new Set([...(config.styles ?? []), ...(view.contexts ?? [viewId]).flatMap((id) => config.views[id]?.styles ?? []), ...(view.styles ?? [])])];
-  return assemblePage(app, config, { template: app.pages.get(viewId) as string, mounted, variant, styleNames, ...(view.css ? { css: view.css } : {}), ...(view.criticalCss ? { criticalCss: view.criticalCss } : {}), ...(filled ? { filled } : {}), ...(pending ? { pending } : {}) });
+  return assemblePage(app, config, { template: app.pages.get(viewId) as string, address: pageAddress(app, viewId, variant), mounted, variant, styleNames, ...(view.css ? { css: view.css } : {}), ...(view.criticalCss ? { criticalCss: view.criticalCss } : {}), ...(filled ? { filled } : {}), ...(pending ? { pending } : {}) });
 }
 
 /**
@@ -540,7 +548,7 @@ export function renderBootPage(app: BuiltApp, config: HostConfig, viewId: string
  */
 export function renderSurfacePage(app: BuiltApp, config: HostConfig, surfaceId: string, variant: string, entry: { id: string; url: string; integrity: string; manifest: StaticManifest }): RenderedPage {
   const settings = config.variants[variant] as HostVariant;
-  return assemblePage(app, config, { template: app.pages.get(surfaceId) as string, mounted: [entry], variant, styleNames: config.styles ?? [], settings: { renderer: settings.renderer, ...(settings.profile ? { profile: settings.profile } : {}) } });
+  return assemblePage(app, config, { template: app.pages.get(surfaceId) as string, address: pageAddress(app, surfaceId, variant), mounted: [entry], variant, styleNames: config.styles ?? [], settings: { renderer: settings.renderer, ...(settings.profile ? { profile: settings.profile } : {}) } });
 }
 
 /**
@@ -559,6 +567,17 @@ export function refreshAddress(address: string): string {
   return address;
 }
 
+/**
+ * ADR-078 (0.6.0): the address of the link every document carries for a start that fails: the page's own, as the
+ * route table gives it (its declared path, or its id address). A fixed path, with nothing of the request in it,
+ * for the same reason as `refreshAddress` and under the same rule: anything else is refused here.
+ */
+export function pageAddress(app: Pick<BuiltApp, 'routes'>, id: string, variant: string): string {
+  const address = app.routes.address(id, variant) ?? `/${variant}/${id}`;
+  if (!/^(?:\/|(?:\/[a-z0-9][a-z0-9-]{0,62}){1,8})$/.test(address)) throw new Error('the link of a page to itself needs a fixed address (ADR-078)');
+  return address;
+}
+
 /** What the host writes for an unexpected failure when the app declares no `messages.unexpected`. */
 const UNEXPECTED_MESSAGE = 'Ocurrió un error inesperado. Vuelve a cargar la página.';
 
@@ -574,6 +593,8 @@ function assemblePage(
   config: HostConfig,
   page: {
     template: string;
+    /** The page's own address (`pageAddress`). */
+    address: string;
     mounted: { id: string; url: string; integrity: string; manifest: StaticManifest }[];
     variant: string;
     styleNames: string[];
@@ -628,10 +649,19 @@ function assemblePage(
   // sent once to the same page answered whole. The host writes it; nothing of the request is in it.
   // Amendment 4: the same address is the link each such view carries, and one constant style says when it is seen.
   const whole = pending ? refreshAddress(pending.refresh) : '';
-  const linkText = pending ? loadAgainText(/<html lang="([^"]*)"/.exec(template)?.[1] ?? '') : '';
+  const linkText = loadAgainText(/<html lang="([^"]*)"/.exec(template)?.[1] ?? '');
   if (pending) {
     head += `<noscript><meta http-equiv="refresh" content="0;url=${escapeAttr(whole)}"></noscript>`;
     inlineStyle(PENDING_STYLE);
+  }
+  // ADR-078 (0.6.0): every document carries, after its contexts, a link to its own address, and one constant style
+  // that shows it when a context never gets a phase (after 8 s) or fails (at once). No script: the case it is for
+  // is the one where none of the framework's runs. Without JavaScript the link is not rendered.
+  inlineStyle(PHASE_STYLE);
+  {
+    const text = noScriptStyle(pending !== undefined);
+    styles.push(`sha256-${sha(text, 'base64')}`);
+    head += `<noscript><style>${text}</style></noscript>`;
   }
 
   /* ── content ── */
@@ -643,7 +673,8 @@ function assemblePage(
         ` data-luxel-gateway="/_luxel" data-luxel-route="/${escapeAttr(variant)}/{view}"` +
         `${config.transportTimeoutMs ? ` data-luxel-timeout-ms="${config.transportTimeoutMs}"` : ''}>${filled?.get(id) ?? ''}${pending?.views.has(id) ? loadAgainMarkup(whole, linkText) : ''}</div>`,
     )
-    .join('');
+    .join('')
+    .concat(startAgainMarkup(page.address, linkText));
 
   /* ── runtime: after the content, never competing with the first paint ── */
   const load = new Set<string>();
@@ -1078,6 +1109,9 @@ const ENV_CHOICES: Record<string, readonly string[]> = {
   LUXEL_GATEWAY_LOG: ['0', '1'],
   LUXEL_ACCESS_LOG: ['0', '1'],
 };
+/** The defaults of the control lists' poll and of the stale ceiling (ADR-075 A1.3: five minutes, 60 default polls). */
+const DEFAULT_REVOCATION_POLL_MS = 5_000;
+const DEFAULT_CONTROL_STALE_MAX_MS = 300_000;
 const ENV_INTEGERS = ['LUXEL_VIEW_TOKEN_TTL_MS', 'LUXEL_NODES', 'LUXEL_SHUTDOWN_GRACE_MS', 'LUXEL_SHUTDOWN_DELAY_MS', 'LUXEL_REVOCATION_POLL_MS'];
 
 /** A problem of the environment: its coded refusal and its `productionProblems` text. */
@@ -1098,6 +1132,7 @@ type ProductionStores = {
   surfaceStore?: Pick<SurfaceStore, 'shared'>;
   replayGuard?: ReplayGuard;
   revocations?: RevocationList;
+  containment?: Pick<ContainmentList, 'shared'>;
   eventStore?: { shared?: unknown };
 };
 
@@ -1118,6 +1153,14 @@ export function productionRefusals(env: NodeJS.ProcessEnv, stores: ProductionSto
   for (const name of ENV_INTEGERS) {
     const value = env[name];
     if (value !== undefined && !/^[1-9][0-9]{0,9}$/.test(value)) add('LUXEL-S001', { var: name }, `${name} must be a positive integer`);
+  }
+  // ADR-075 (A1.3, A2.1, A2.3): the ceiling on serving writes with a control list that cannot be read. A whole number
+  // of milliseconds, at least two polls (one slow read must not refuse writes); 0 means no ceiling, never in production.
+  const ceiling = env['LUXEL_CONTROL_STALE_MAX_MS'];
+  if (ceiling !== undefined) {
+    const pollMs = /^[1-9][0-9]{0,9}$/.test(env['LUXEL_REVOCATION_POLL_MS'] ?? '') ? Number(env['LUXEL_REVOCATION_POLL_MS']) : DEFAULT_REVOCATION_POLL_MS;
+    const valid = /^(0|[1-9][0-9]{0,9})$/.test(ceiling) && (ceiling === '0' ? env['LUXEL_ENV'] !== 'production' : Number(ceiling) >= 2 * pollMs);
+    if (!valid) add('LUXEL-S001', { var: 'LUXEL_CONTROL_STALE_MAX_MS' }, 'LUXEL_CONTROL_STALE_MAX_MS must be a whole number of milliseconds, at least twice LUXEL_REVOCATION_POLL_MS (0, no ceiling, is refused in production)');
   }
   const revoked = env['LUXEL_REVOKED_BUILDS'];
   if (revoked !== undefined && !revoked.split(',').every((d) => BUILD_DIGEST.test(d.trim()))) add('LUXEL-S001', { var: 'LUXEL_REVOKED_BUILDS' }, 'LUXEL_REVOKED_BUILDS must list build digests (64 hex characters), separated by commas');
@@ -1151,7 +1194,7 @@ export function productionRefusals(env: NodeJS.ProcessEnv, stores: ProductionSto
   if (nodes > 1) {
     const {
       sessions, rateLimiter, loadRateLimiter, staticViews, signInViews, publicSessionViews, dynamicSurfaces,
-      replayGuard, publicRateLimiter, anonymousRateLimiter, sessionStartLimiter, surfaceStore, revocations, eventStore,
+      replayGuard, publicRateLimiter, anonymousRateLimiter, sessionStartLimiter, surfaceStore, revocations, containment, eventStore,
     } = stores;
     if (!sessions) add('LUXEL-S004', { binding: 'sessionStore' }, `LUXEL_NODES=${nodes} needs a SessionStore in the bindings (sessionStore)`);
     else if (sessions.shared !== true) {
@@ -1169,6 +1212,8 @@ export function productionRefusals(env: NodeJS.ProcessEnv, stores: ProductionSto
     if ((dynamicSurfaces || surfaceStore) && surfaceStore?.shared !== true) add('LUXEL-S004', { binding: 'surfaceStore' }, `LUXEL_NODES=${nodes} needs a shared store for projected dynamic surfaces (surfaceStore)`);
     // Sprint 11 (ADR-048): a revoked build must stop on every node, not only on the one told.
     if (revocations?.shared !== true) add('LUXEL-S004', { binding: 'revocations' }, `LUXEL_NODES=${nodes} needs a shared revocation list in the bindings (revocations)`);
+    // ADR-075 decision 5: a containment list, when the app binds one, must reach every node.
+    if (containment && containment.shared !== true) add('LUXEL-S004', { binding: 'containment' }, `LUXEL_NODES=${nodes} with a containment list in memory: every node needs the same list (containment)`);
     if (eventStore && eventStore.shared !== true) add('LUXEL-S004', { binding: 'eventStore' }, `LUXEL_NODES=${nodes}: every node needs the same event store (eventStore): with one per process an event id runs once per node`);
   }
   if (env['LUXEL_STREAM'] !== undefined) add('LUXEL-S003', { var: 'LUXEL_STREAM' }, 'LUXEL_STREAM is a measurement override; set "stream" per view in luxel.config instead');
@@ -1326,6 +1371,7 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
     ...(bindings.surfaceStore ? { surfaceStore: bindings.surfaceStore } : {}),
     ...(bindings.replayGuard ? { replayGuard: bindings.replayGuard } : {}),
     ...(bindings.revocations ? { revocations: bindings.revocations } : {}),
+    ...(bindings.containment ? { containment: bindings.containment } : {}),
     ...(bindings.eventStore ? { eventStore: bindings.eventStore } : {}),
   }, level);
   if (late.length) throw refusalError(late);
@@ -1457,22 +1503,56 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
     const problems = checkServed(signed.provenance, servedFiles);
     if (problems.length) throw new HostStartError('LUXEL-S063', { count: problems.length });
   }
-  const listRevocations = revocations.list;
-  if ((await Reflect.apply(listRevocations, revocations, [])).includes(digest)) throw new HostStartError('LUXEL-S064');
+  // ADR-075: both control lists (the build revocation list and, when bound, the containment list) are read by one
+  // poll, in the same tick. A node that cannot read a list keeps its last decision entirely and says so; past
+  // LUXEL_CONTROL_STALE_MAX_MS it refuses writes until its first good read (rule 8 as Amendment 2 leaves it). The
+  // first read is awaited: a node that has never read a list does not start.
+  const containmentList = bindings.containment;
+  const pollMs = Number(process.env['LUXEL_REVOCATION_POLL_MS'] ?? DEFAULT_REVOCATION_POLL_MS);
+  const eventsOf = new Map<string, Set<string>>();
+  for (const [viewId, entry] of app.manifests) eventsOf.set(viewId, new Set(entry.manifest.events.map((event) => event.event)));
+  const controls = createControlPoll({
+    revocations,
+    ...(containmentList ? { containment: containmentList } : {}),
+    digest,
+    declared: { hasView: (view) => Object.hasOwn(config.views, view), hasEvent: (view, event) => eventsOf.get(view)?.has(event) === true },
+    staleMaxMs: Number(process.env['LUXEL_CONTROL_STALE_MAX_MS'] ?? DEFAULT_CONTROL_STALE_MAX_MS),
+    log: jsonLogger,
+  });
+  const firstRead = await controls.first().catch((error: unknown) => {
+    // A3.2: a containment list whose storage the operator has not created (`luxel contain --init`) is its own
+    // refusal, in any environment. Any other failure of the first read is what it was (a node that has never read
+    // a list does not start).
+    if (error instanceof ContainmentUninitializedError) throw new HostStartError('LUXEL-S067');
+    throw error;
+  });
+  if (firstRead.revoked) throw new HostStartError('LUXEL-S064');
+  if (containmentList) {
+    // A1.4: the host's own connection must not be able to write the list (a compromised host process could release
+    // itself). Production: no start, also when the list cannot answer the question. Elsewhere: a warning.
+    const ask = containmentList.writable;
+    const writable = typeof ask === 'function' ? await Reflect.apply(ask, containmentList, []) : true;
+    if (writable !== false) {
+      if (process.env['LUXEL_ENV'] === 'production') throw new HostStartError('LUXEL-S066');
+      jsonLogger('warn', 'luxel.control.list', { reason: 'list-writable', list: 'containment' });
+    }
+    controls.confirm();
+  }
   const rateLimiterKind = kindOf(bindings.rateLimiter?.kind ?? 'memory');
   const revocationsKind = kindOf(revocations.kind);
-  let revoked = false;
-  const pollMs = Number(process.env['LUXEL_REVOCATION_POLL_MS'] ?? 5_000);
-  const revocationTimer = setInterval(() => {
-    Reflect.apply(listRevocations, revocations, []).then(
-      (list) => {
-        if (!revoked && list.includes(digest)) jsonLogger('error', 'luxel.revoked', { build: digest.slice(0, 12) });
-        revoked = revoked || list.includes(digest);
-      },
-      () => {},
-    );
-  }, pollMs);
+  const revocationTimer = setInterval(() => void controls.tick(), pollMs);
   revocationTimer.unref();
+  /** The fixed plain-text refusal of a page that mounts a contained view (decision 13), like the host's other whole-page refusals. */
+  const pageContained = (res: ServerResponse, views: readonly string[], contractView?: string): boolean => {
+    for (const view of views) {
+      const off = containedBy(controls.snapshot(), view, contractView, undefined, false);
+      if (!off) continue;
+      jsonLogger('warn', 'luxel.page', { reqId: requestScope()?.id, route: requestScope()?.route, status: 403, code: 'CONTAINED', reason: off.reason, entry: off.entry });
+      res.writeHead(403, { ...headers, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end(CONTAINED_TEXT);
+      return true;
+    }
+    return false;
+  };
 
   const noSignInViews = new Set<string>();
   for (const surface of Object.values(config.surfaces ?? {})) {
@@ -1483,6 +1563,8 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
     }
   }
   const gateway = createGateway({
+    // ADR-075 decision 6: a request asks this node's snapshot; it reads no store.
+    containment: controls.snapshot,
     noSignInViews: [...noSignInViews],
     views: allViews,
     subjectWrites: (viewId) => {
@@ -1648,7 +1730,7 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
     }
     // Sprint 11 (ADR-048): a revoked build serves nothing (no page, no state, no event, no token);
     // /healthz says so too, so a balancer takes the node out.
-    if (revoked) {
+    if (controls.revoked()) {
       return respond(() => {
         res.writeHead(503, { ...headers, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('revoked');
       });
@@ -1901,7 +1983,9 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
       // 503 while draining or until this host's clock is proven within the session store's clock margin.
       const clock = clockCheck?.state ?? 'ok';
       const status = draining ? 'draining' : clock === 'ok' ? 'ok' : clock === 'skew' ? 'clock-skew' : 'clock-unmeasured';
-      const body = { status, provenance: level, ...(identity ? { jwks: identity.jwksHealth() } : {}) };
+      // ADR-075 (A1.9, A2.1): `controls` is `stale` while a control list cannot be read. It never changes the HTTP
+      // status and says nothing about whether anything is contained.
+      const body = { status, provenance: level, controls: controls.controls(), ...(identity ? { jwks: identity.jwksHealth() } : {}) };
       res.writeHead(status === 'ok' ? 200 : 503, {
         ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store',
       }).end(JSON.stringify(body));
@@ -1997,6 +2081,7 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
     if (fixed) {
       // Sprint 12 (RT-6): every page load takes a token (here the address's: no session is read).
       if (!(await loadAllowed(req, res, null))) return;
+      if (pageContained(res, [viewId])) return;
       return sendServed(req, res, fixed.file, pageHeaders(fixed.page));
     }
     const within = await sessionWithin(req, res);
@@ -2007,6 +2092,8 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
     const signedIn = Boolean(session?.userId);
     if (!opensWithoutSession(view) && !signedIn) return redirect(res, addressOf(view.loginView ?? 'login', variant));
     if (view.public && signedIn && view.whenAuthenticated) return redirect(res, addressOf(view.whenAuthenticated, variant));
+    // ADR-075 decision 13: a page that mounts a contained view, after the redirects a visitor gets today.
+    if (pageContained(res, view.contexts ?? [viewId])) return;
     // Slot projection: fill each mounted view's template with this session's state. The page
     // carries user data: private, never stored, never shared between users.
     if (config.variants[variant]?.projection === 'slots') return fillPage(req, res, viewId, variant, view, session);
@@ -2104,6 +2191,8 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
     const { session } = within;
     const contractPublic = config.views[surface.contract]?.public === true;
     if (!session || (!session.userId && !contractPublic)) return redirect(res, addressOf(surface.loginView ?? 'login', variant));
+    // ADR-075 decision 2: a surface is contained through its contract view (before its bindings produce anything).
+    if (pageContained(res, [surface.contract])) return;
     const produce = surfaceBindings.get(surfaceId) as NonNullable<Bindings['surfaces']>[string];
     const proposed = await produce({ id: opaqueSessionId(session.id), userId: session.userId }, { params: new URL(req.url ?? '/', 'http://host').searchParams });
     const ctx = surfaceContext(surface);
@@ -2357,6 +2446,7 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
     build: digest.slice(0, 12),
     provenance_level: level,
     revocations: revocationsKind,
+    containment: containmentList ? kindOf(containmentList.kind) : 'none',
     ...(identity ? { identity: 'gateway-jwt' } : {}),
   });
   /** Stops accepting, lets requests in flight finish (up to graceMs), then closes the rest. */
@@ -2382,7 +2472,8 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
         clearInterval(revocationTimer);
         clockCheck?.stop();
         server.closeAllConnections();
-        server.close(() => done());
+        // ADR-075 A1.6: the node's confirmation is marked stopped, so the operator's command does not count it.
+        server.close(() => void controls.leave().finally(() => done()));
       }),
     async shutdown(graceMs = Number(process.env['LUXEL_SHUTDOWN_GRACE_MS'] ?? 10_000), delayMs = Number(process.env['LUXEL_SHUTDOWN_DELAY_MS'] ?? 0)) {
       draining = true;
@@ -2393,6 +2484,7 @@ async function runHost(configPath: string, port: number, listenHost?: string, jw
       // accepting: a rolling deploy fails no request.
       if (delayMs > 0) await new Promise((d) => setTimeout(d, delayMs));
       await stop(graceMs);
+      await controls.leave();
     },
     port: typeof address === 'object' && address ? address.port : port,
   };

@@ -162,7 +162,11 @@ test('SEC-SLOTS: the boot page inserts filled views in one pass (no placeholder 
     const { html } = renderBootPage(app, config, 'device-panel', 'dom', filled);
     // Sprint 6: the page's modules (core and collection, decision 15) and its inline CSS (ADR-015).
     assert.equal(html.match(/<script type="module" src=/g)?.length, 2, `the runtime modules inserted once for ${JSON.stringify(raw)}`);
-    assert.equal(html.match(/<style>/g)?.length, 1, 'the page CSS inserted once');
+    // 0.6.0 (ADR-078): besides the page CSS, every document has the two constant styles of the link for a start
+    // that fails. Each of the three is inserted once.
+    assert.equal(html.match(/<style>/g)?.length, 3, 'the page CSS and the two constant styles inserted once');
+    assert.equal(html.split('<style>@keyframes luxel-phase').length - 1, 1, 'the style of the link inserted once');
+    assert.equal(html.split('<noscript><style>').length - 1, 1, 'the style for no JavaScript inserted once');
     assert.ok(html.includes(`data-zone="summary" data-s="0">${escapeHtml(raw)}</p>`), `the value is kept as text: ${JSON.stringify(raw)}`);
     assert.equal(html.match(/<!doctype html>/g)?.length, 1, 'no duplicated document');
   }

@@ -37,7 +37,10 @@ For `POST /_luxel/event` on a view with a session, cheapest and least revealing 
 8. **grammar** of the request (the closed VSA grammar);
 9. **protocol version**;
 10. **view**: the event names its view;
-11. **view token**: signature, view, build, session, expiry;
+11. **view token**: signature, view, build, session, expiry. The inputs of the event are read against the
+    view's manifest before it, but a request whose token does not verify is answered about its token
+    (`TOKEN_INVALID` or `TOKEN_EXPIRED`, recovery `refresh`) whatever its inputs are (since `0.6.0`): a page of
+    an older build is told to read its state again, not that its input is wrong;
 12. then the framework: the event's policy and the object scope of every id, input kinds, idempotency,
     resource versions, and your business rules, in one transaction for a write.
 
@@ -203,6 +206,11 @@ require-trusted-types-for 'script'; trusted-types 'none'
   script runs without its hash, and no app script exists to allow.
 - The inline CSS is allowed by its hash. Inline style attributes are not allowed, which is why `style`
   is not a prop.
+- Since `0.6.0`, `style-src` also holds the hashes of two constant styles the host writes into every
+  document for the link of a page whose runtime does not start
+  ([Production](production.md#when-a-pages-runtime-does-not-start)), and a document with pending values holds
+  one more ([Server](server.md#a-load-may-leave-values-pending)). Each is the same for every app, page and
+  request of a framework version; none holds anything of the app, the session or the request.
 - Trusted Types are required and no policy may be created: no code on the page can assign strings to
   HTML sinks.
 

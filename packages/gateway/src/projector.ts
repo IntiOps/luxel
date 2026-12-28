@@ -71,7 +71,51 @@ export const PENDING_STYLE =
   `@keyframes luxel-load{from,to{max-height:0;visibility:hidden}}` +
   `[data-zone=${LOAD_STATUS_ZONE}]+div>a{display:block;overflow:hidden;animation:luxel-load 8s!important}` +
   `[data-zone=${LOAD_ZONE}][name][aria-busy]+div:empty+div>a{display:none}` +
-  `[data-zone=${LOAD_STATUS_ZONE}]:not(:empty)+div>a{animation:none!important}`;
+  `[data-zone=${LOAD_STATUS_ZONE}]:not(:empty)+div>a{animation:none!important}` +
+  // ADR-078 (0.6.0): while the view's context has no phase (the runtime did not start it), this link yields to the
+  // page's own (`startAgainMarkup`): a person is shown one link, not two. Neither `display` nor the animation
+  // changes, so the 8 s still count from the document once the context is mounted.
+  `[data-luxel-context]:not([data-luxel-phase]) [data-zone=${LOAD_STATUS_ZONE}]+div>a{max-height:0;visibility:hidden}`;
+
+/**
+ * ADR-078 (0.6.0): what every document carries after its context elements, as their sibling: a link to the page's
+ * own address, for a page whose runtime never starts or whose start fails. A sibling, not a child: the Visual
+ * renderer, the dynamic projection and the failure text all replace a context's children. `address` is the
+ * page's address in the route table (the host validates it: nothing of a request is in it); `text` is the same
+ * fixed text as the link of a load in parts (`loadAgainText`). No script reads or writes it.
+ */
+export const startAgainMarkup = (address: string, text: string): string => `<div aria-live="polite"><a href="${escapeAttr(address)}">${escapeText(text)}</a></div>`;
+
+/**
+ * ADR-078: when the link of `startAgainMarkup` is seen. One constant style in the head of every document (its hash
+ * goes in `style-src`), keyed on the one attribute the boot writes on a context, `data-luxel-phase`:
+ *   - a context with no phase (the core, or a module its start needs, never ran): the link takes no room, is
+ *     invisible and out of the accessibility tree for 8 s, then the animation ends and it is seen. The same
+ *     mechanism and constant as `PENDING_STYLE`, `!important` for the same reason;
+ *   - a context that failed: seen at once, in the flow, under the failure text;
+ *   - every context mounted (or unmounted): not rendered.
+ * The element that holds the link is out of the flow (`position: absolute`, no offsets: its place is where it
+ * would have been) except under a failure, so it is never one more item of a `body` laid out as a grid or a flex
+ * container: a page that starts is laid out as without it. `~[aria-live]` after a context is only this element:
+ * the host writes nothing else there, and a view's markup is inside its context.
+ */
+export const PHASE_STYLE =
+  `@keyframes luxel-phase{from,to{max-height:0;visibility:hidden}}` +
+  `[data-luxel-context]~[aria-live]{position:absolute}` +
+  `[data-luxel-context]~[aria-live]>a{display:none}` +
+  `[data-luxel-context]:not([data-luxel-phase])~[aria-live]>a{display:block;overflow:hidden;animation:luxel-phase 8s!important}` +
+  `[data-luxel-context][data-luxel-phase=failed]~[aria-live]{position:static}` +
+  `[data-luxel-context][data-luxel-phase=failed]~[aria-live]>a{display:block;animation:none!important}`;
+
+/**
+ * ADR-078: with JavaScript off no context ever has a phase, and a reload changes nothing: the link is not rendered.
+ * The host writes this style inside `<noscript>`, after the two styles above; its hash goes in `style-src` too.
+ * `pending`: a document with pending values keeps the link of `loadAgainMarkup` as 0.5.0 showed it without
+ * JavaScript (after 8 s, when the refresh was blocked): the last rule of `PENDING_STYLE` is undone.
+ */
+export const noScriptStyle = (pending: boolean): string =>
+  `[data-luxel-context]~[aria-live]{display:none}` +
+  (pending ? `[data-luxel-context]:not([data-luxel-phase]) [data-zone=${LOAD_STATUS_ZONE}]+div>a{max-height:none;visibility:visible}` : '');
 
 export const escapeText = (value: string): string => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const escapeAttr = (value: string): string => escapeText(value).replaceAll('"', '&quot;');

@@ -24,6 +24,8 @@ paths = [
   '''(^|/)packages/runtime/test/reads-supersede\.test\.ts$''',
   '''(^|/)packages/runtime/test/parts\.test\.ts$''',
   '''(^|/)packages/runtime/test/load-again\.test\.ts$''',
+  '''(^|/)packages/runtime/test/contained\.test\.ts$''',
+  '''(^|/)packages/runtime/test/contained-reads\.test\.ts$''',
   '''(^|/)tests/fuzz/diff\.mjs$''',
   '''(^|/)tests/fuzz/jazzer/projector\.fuzz\.mjs$''',
   '''(^|/)tests/security/pilot-gaps\.test\.mjs$''',

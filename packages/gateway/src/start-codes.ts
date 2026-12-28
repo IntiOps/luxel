@@ -56,6 +56,12 @@ export const START_CODES = Object.freeze({
   'LUXEL-S063': 'provenance-served-files',
   'LUXEL-S064': 'build-revoked',
   'LUXEL-S065': 'provenance-start-environment',
+  // Graded containment (ADR-075 A1.4): in production the host's own connection can write the containment list
+  // (or the list cannot say whether it can).
+  'LUXEL-S066': 'containment-writable',
+  // ADR-075 A3.2: the bindings export a containment list whose storage does not exist. The name gives the command
+  // (`luxel contain --init`), since a failed start prints a code and its name and nothing else.
+  'LUXEL-S067': 'containment-tables-missing-run-luxel-contain-init',
   // Anything else.
   'LUXEL-S070': 'listen-failed',
   'LUXEL-S099': 'start-failed',
@@ -73,10 +79,12 @@ export const START_VARIABLES = Object.freeze([
   'LUXEL_HOSTS', 'LUXEL_VIEW_KEYS', 'LUXEL_SERVER_TIMING', 'LUXEL_OPEN_DELIVERY_MS', 'LUXEL_OPEN_CLOCK_MARGIN_MS', 'LUXEL_OPEN_CONFIRM_MS',
   // 0.3.0 (ADR-072): the limits of a read's answer in parts.
   'LUXEL_PARTS', 'LUXEL_PARTS_MAX', 'LUXEL_PART_MS', 'LUXEL_PARTS_TOTAL_MS',
+  // 0.6.0 (ADR-075 A1.3, A2.1): how long a node serves writes on a control list it cannot read.
+  'LUXEL_CONTROL_STALE_MAX_MS',
 ]);
 const BINDINGS = [
   'sessionStore', 'rateLimiter', 'loadRateLimiter', 'publicRateLimiter', 'anonymousRateLimiter', 'sessionStartLimiter',
-  'surfaceStore', 'replayGuard', 'revocations', 'eventStore', 'identityPrincipal', 'resolveSession', 'startSession', 'views',
+  'surfaceStore', 'replayGuard', 'revocations', 'containment', 'eventStore', 'identityPrincipal', 'resolveSession', 'startSession', 'views',
 ];
 
 /** Every parameter a refusal may print, and the closed set (or count) its value must belong to. */

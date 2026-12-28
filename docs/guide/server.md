@@ -409,12 +409,19 @@ values, with no function in them: a value of those types is a `CompleteOrPending
 - **Reserved names.** The framework declares one action zone `luxel-load`, one status zone `luxel-load-status`
   and one read event `luxel.load` in the manifest of every view that is not static and has a bound text, amount
   or collection. Naming a zone or an event so is `LUXEL-E078`. A page whose load has no pending value carries
-  nothing of them: its document and its manifest are byte for byte those of 0.3.x. A document that does hold
+  nothing of them: its manifest is byte for byte that of 0.3.x, and its document has none of the generated
+  elements. A document that does hold
   pending values carries, besides the generated button and status element, the link above and one constant
   `<style>` for it. **Its policy differs from the page's other documents by one value**: `style-src` has one more
-  source expression, the SHA-256 of that style (`'sha256-YK0XaWSg8CbdDXBRfPu5U9y9ZJy6KNBU/YTY8Qigp54='` in this version; the same for every app,
+  source expression, the SHA-256 of that style (`'sha256-XwKHSYfQXj8Lbffd69grCCt96lDANrvVtGhkSz5WxUo='` in this version; the same for every app,
   page and request). No directive is added or removed, `script-src` is the same, and there is no
   `'unsafe-inline'`. A document without pending values has neither the style nor the hash.
+- **The page's own link (since `0.6.0`).** Every document, with or without pending values, also carries one
+  link to its own address for a runtime that does not start
+  ([Production](production.md#when-a-pages-runtime-does-not-start)). On a document with pending values whose
+  runtime never started, that link is the one shown after the 8 seconds, and the link to `?whole` is not; once
+  the runtime has started the link to `?whole` behaves as described above. Without JavaScript the page's own
+  link is never rendered.
 
 ### authorize: an extra check
 

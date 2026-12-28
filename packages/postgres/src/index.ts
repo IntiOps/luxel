@@ -9,10 +9,21 @@
 //                         global (3 nodes do not let through 3× the burst).
 //   createPgReplayGuard   Sprint 10 (ADR-046): the spent form tokens of static views, one row per
 //                         nonce hash until the token expires, claimed with one atomic statement.
+//   createPgRevocationList  Sprint 11 (ADR-048): revoked builds; 0.6.0: who revoked (ADR-075 A1.5).
+//   createPgContainmentList 0.6.0 (ADR-075): the containment list, its audit and the nodes' confirmations.
 //
 // Both take a pool with `query(text, values)` (node-postgres' Pool) and create their tables under
 // an advisory lock (several nodes may start at once; Sprint 8, S8-2).
 import {
+  CONTAINMENT_ENTRY_ID,
+  CONTAINMENT_MAX_ENTRIES,
+  CONTAINMENT_NODE_ID,
+  type ContainmentChange,
+  type ContainmentEntry,
+  type ContainmentList,
+  containmentByProblem,
+  containmentTargetProblem,
+  newContainmentEntryId,
   DEFAULT_LIFETIMES,
   DEFAULT_UNUSED_SESSION_MS,
   hashSessionId,
@@ -590,34 +601,261 @@ export interface PgRevocationListOptions {
   table?: string;
 }
 
+/** The store's own clock, in milliseconds: every time a control list records or compares is this one. */
+const STORE_NOW = '(extract(epoch from clock_timestamp()) * 1000)::bigint';
+
 /**
  * Sprint 11 (H-PROVENANCE, ADR-048): revoked builds, shared by every node. A row per digest; rows
  * are never removed by the framework (a revoked build stays revoked).
+ *
+ * 0.6.0 (ADR-075 A1.5, A2.4): the row also records the store's time, the database role that ran the command
+ * (`session_user`) and the operator's label (`unset` when none was given). The columns are added by the table's
+ * owner (the host's role creates this table, A2.5); a role that cannot add them still revokes, without the audit.
  */
 export function createPgRevocationList(options: PgRevocationListOptions): RevocationList {
   const table = options.table ?? 'luxel_revoked_build';
   if (!TABLE.test(table)) throw new Error('revocation list: invalid table name');
   const { pool } = options;
-  let ready: Promise<void> | null = null;
+  let ready: Promise<boolean> | null = null;
+  const audited = async (): Promise<boolean> => {
+    const { rows } = await pool.query("SELECT count(*)::int AS n FROM pg_attribute WHERE attrelid = to_regclass($1) AND attname IN ('revoked_at_store', 'db_role', 'actor') AND NOT attisdropped", [table]);
+    return Number(rows[0]?.['n']) === 3;
+  };
   const db = () => {
     if (!ready) {
-      ready = migrate(pool, 823015, `CREATE TABLE IF NOT EXISTS ${table} (digest text PRIMARY KEY, revoked_at bigint NOT NULL)`).catch((error) => {
-        ready = null;
-        throw error;
-      });
+      ready = migrate(pool, 823015, `CREATE TABLE IF NOT EXISTS ${table} (digest text PRIMARY KEY, revoked_at bigint NOT NULL, revoked_at_store bigint, db_role text, actor text)`)
+        .then(async () => {
+          if (await audited()) return true;
+          // An older table: its owner adds the audit columns. Any other role keeps the list as it was.
+          await migrate(pool, 823015, `ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS revoked_at_store bigint, ADD COLUMN IF NOT EXISTS db_role text, ADD COLUMN IF NOT EXISTS actor text`).catch(() => {});
+          return audited();
+        })
+        .catch((error) => {
+          ready = null;
+          throw error;
+        });
     }
-    return ready.then(() => pool);
+    return ready;
   };
   return {
     kind: 'postgres',
     shared: true,
     async list() {
-      const { rows } = await (await db()).query(`SELECT digest FROM ${table}`);
+      await db();
+      const { rows } = await pool.query(`SELECT digest FROM ${table}`);
       return rows.map((r) => String(r['digest']));
     },
-    async revoke(digest) {
+    async revoke(digest, by) {
       if (!/^[0-9a-f]{64}$/.test(digest)) throw new Error('a build digest is 64 hex characters');
-      await (await db()).query(`INSERT INTO ${table} (digest, revoked_at) VALUES ($1, $2) ON CONFLICT (digest) DO NOTHING`, [digest, Date.now()]);
+      const actor = by?.actor ?? 'unset';
+      if (!/^[\x20-\x7e]{1,64}$/.test(actor)) throw new Error('an actor label is 1 to 64 printable ASCII characters');
+      if (await db()) await pool.query(`INSERT INTO ${table} (digest, revoked_at, revoked_at_store, db_role, actor) VALUES ($1, $2, ${STORE_NOW}, session_user, $3) ON CONFLICT (digest) DO NOTHING`, [digest, Date.now(), actor]);
+      else await pool.query(`INSERT INTO ${table} (digest, revoked_at) VALUES ($1, $2) ON CONFLICT (digest) DO NOTHING`, [digest, Date.now()]);
+    },
+  };
+}
+
+/**
+ * A3.9: the grammar of an entry id, a view id and an event name, as PostgreSQL patterns for the table's constraints.
+ * The same grammar as CONTAINMENT_ENTRY_ID, CONTAINMENT_VIEW and CONTAINMENT_EVENT of @luxel-framework/gateway
+ * (a dot is written `[.]`, so the pattern does not depend on how the server reads a backslash); compared under the
+ * "C" collation, so `[a-z]` is those 26 letters whatever the database's locale.
+ */
+const ID_PATTERN = '^c-[0-9a-f]{12}$';
+const VIEW_PATTERN = '^[a-z][a-z0-9-]{0,62}$';
+const EVENT_PATTERN = '^[a-z][a-z0-9]*([.][a-z][a-z0-9-]*){0,4}$';
+
+export interface PgContainmentListOptions {
+  pool: PgPoolLike;
+  /** Default `luxel_containment`; the audit is `<table>_log`, the confirmations `<table>_ack`, the sequence `<table>_change`. */
+  table?: string;
+}
+
+/**
+ * 0.6.0 (ADR-075): the containment list, shared by every node. Three tables, none created here by a host:
+ * `luxel contain --init` creates them with the operator's role (A1.4), so the host's role does not own them.
+ *
+ *   <table>        one row per entry; `ended_change` is null until it is released or its expiry is recorded
+ *   <table>_log    the audit: one row per change (contain, release, expire); never updated or deleted here
+ *   <table>_ack    one row per running node: the last change it applied (the only table a host may write)
+ *
+ * Every time is the store's clock. A read returns the entries not ended, each with `expired` computed by that clock:
+ * a node compares no time. `contain` and `release` write the entry and its audit row in one transaction.
+ *
+ * Amendment 3 (A3.9): a malformed target cannot be saved. `contain` validates it, and the entries table carries two
+ * constraints (`<table>_id`, `<table>_target`): the id's format and, for the levels of this delivery, the target's
+ * shape and grammar. A level the constraint does not know passes it (a newer command's row; rule 9).
+ */
+export function createPgContainmentList(options: PgContainmentListOptions): ContainmentList {
+  const table = options.table ?? 'luxel_containment';
+  if (!TABLE.test(table) || table.length > 50) throw new Error('containment list: invalid table name');
+  const { pool } = options;
+  const log = `${table}_log`;
+  const ack = `${table}_ack`;
+  const sequence = `${table}_change`;
+  const targetOf = (level: string, view: unknown, event: unknown): string => (level === 'event' ? `${view ?? ''} ${event ?? ''}` : level === 'view' ? String(view ?? '') : '');
+  const num = (value: unknown): number => Number(value);
+  const orNull = (value: unknown): number | null => (value === null || value === undefined ? null : Number(value));
+  /** One transaction on one connection, serialized with the other commands by a transaction-level advisory lock. */
+  async function change<T>(work: (q: PgQueryable) => Promise<T>): Promise<T> {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query('SELECT pg_advisory_xact_lock($1)', [823075]);
+      const out = await work(client);
+      await client.query('COMMIT');
+      return out;
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+  const activeCount = async (q: PgQueryable): Promise<number> => num((await q.query(`SELECT count(*)::int AS n FROM ${table} WHERE ended_change IS NULL AND (expires_at IS NULL OR expires_at > ${STORE_NOW})`)).rows[0]?.['n']);
+  /** A1.9: the `expire` row of each entry the store's clock has passed, with the expiry's own time and no actor. */
+  async function sweepIn(q: PgQueryable): Promise<ContainmentChange[]> {
+    const { rows } = await q.query(`SELECT id, level, view_id, event, expires_at FROM ${table} WHERE ended_change IS NULL AND expires_at IS NOT NULL AND expires_at <= ${STORE_NOW} ORDER BY expires_at, id`);
+    const out: ContainmentChange[] = [];
+    for (const r of rows) {
+      const n = num((await q.query(`SELECT nextval('${sequence}') AS n`)).rows[0]?.['n']);
+      await q.query(`UPDATE ${table} SET ended_change = $1 WHERE id = $2`, [n, r['id']]);
+      await q.query(`INSERT INTO ${log} (change, entry, action, level, view_id, event, at, expires_at, db_role, actor, ref) VALUES ($1, $2, 'expire', $3, $4, $5, $6, $6, NULL, NULL, NULL)`, [n, r['id'], r['level'], r['view_id'], r['event'], r['expires_at']]);
+      out.push({ entry: String(r['id']), action: 'expire', level: String(r['level']), target: targetOf(String(r['level']), r['view_id'], r['event']), change: n, at: num(r['expires_at']), expiresAt: num(r['expires_at']), active: 0 });
+    }
+    if (!out.length) return out;
+    const active = await activeCount(q);
+    return out.map((c) => ({ ...c, active }));
+  }
+  return {
+    kind: 'postgres',
+    shared: true,
+    async read() {
+      // One statement per poll: the store's clock, the last change, and the entries not ended.
+      const { rows } = await pool.query(
+        `SELECT c.now_ms, c.last_change, e.id, e.level, e.view_id, e.event, e.change, e.at, e.expires_at
+           FROM (SELECT ${STORE_NOW} AS now_ms, (SELECT COALESCE(max(change), 0) FROM ${log}) AS last_change) c
+           LEFT JOIN ${table} e ON e.ended_change IS NULL
+          ORDER BY e.change`,
+      );
+      const last = num(rows[0]?.['last_change'] ?? 0);
+      const now = num(rows[0]?.['now_ms'] ?? 0);
+      const entries: ContainmentEntry[] = rows
+        .filter((r) => r['id'] !== null && r['id'] !== undefined)
+        .map((r) => {
+          const expiresAt = orNull(r['expires_at']);
+          return { id: String(r['id']), level: String(r['level']), view: (r['view_id'] as string | null) ?? null, event: (r['event'] as string | null) ?? null, change: num(r['change']), at: num(r['at']), expiresAt, expired: expiresAt !== null && expiresAt <= now, leftMs: expiresAt === null ? null : expiresAt - now };
+        });
+      return { change: last, entries };
+    },
+    async contain(target, by) {
+      const problem = containmentTargetProblem(target) ?? containmentByProblem(by);
+      if (problem) throw new Error(problem);
+      const view = target.view ?? null;
+      const event = target.event ?? null;
+      return change(async (q) => {
+        await sweepIn(q);
+        const same = await q.query(`SELECT 1 FROM ${table} WHERE ended_change IS NULL AND level = $1 AND view_id IS NOT DISTINCT FROM $2 AND event IS NOT DISTINCT FROM $3`, [target.level, view, event]);
+        if (same.rows.length) return null;
+        if ((await activeCount(q)) >= CONTAINMENT_MAX_ENTRIES) throw new Error(`the list holds ${CONTAINMENT_MAX_ENTRIES} active entries: release one first`);
+        const id = newContainmentEntryId();
+        const { rows } = await q.query(
+          `WITH t AS (SELECT ${STORE_NOW} AS at, nextval('${sequence}') AS n),
+                e AS (INSERT INTO ${table} (id, level, view_id, event, change, at, expires_at) SELECT $1, $2, $3, $4, t.n, t.at, t.at + $5::bigint FROM t RETURNING change, at, expires_at)
+           INSERT INTO ${log} (change, entry, action, level, view_id, event, at, expires_at, db_role, actor, ref)
+           SELECT e.change, $1, 'contain', $2, $3, $4, e.at, e.expires_at, session_user, $6, $7 FROM e RETURNING change, at, expires_at`,
+          [id, target.level, view, event, target.forMs ?? null, by.actor, by.ref ?? null],
+        );
+        const row = rows[0] ?? {};
+        return { entry: id, action: 'contain' as const, level: target.level, target: targetOf(target.level, view, event), change: num(row['change']), at: num(row['at']), expiresAt: orNull(row['expires_at']), active: await activeCount(q) };
+      });
+    },
+    async release(entry, by) {
+      const problem = containmentByProblem(by);
+      if (problem) throw new Error(problem);
+      if (entry !== 'all' && !CONTAINMENT_ENTRY_ID.test(entry)) throw new Error('an entry id is c- and 12 hex characters');
+      return change(async (q) => {
+        await sweepIn(q);
+        const { rows } = await q.query(`SELECT id, level, view_id, event, expires_at FROM ${table} WHERE ended_change IS NULL AND ($1 = 'all' OR id = $1) ORDER BY change`, [entry]);
+        const out: ContainmentChange[] = [];
+        for (const r of rows) {
+          const done = await q.query(
+            `WITH t AS (SELECT ${STORE_NOW} AS at, nextval('${sequence}') AS n),
+                  u AS (UPDATE ${table} SET ended_change = t.n FROM t WHERE id = $1 RETURNING t.n AS n, t.at AS at)
+             INSERT INTO ${log} (change, entry, action, level, view_id, event, at, expires_at, db_role, actor, ref)
+             SELECT u.n, $1, 'release', $2, $3, $4, u.at, $5, session_user, $6, $7 FROM u RETURNING change, at`,
+            [r['id'], r['level'], r['view_id'], r['event'], r['expires_at'], by.actor, by.ref ?? null],
+          );
+          out.push({ entry: String(r['id']), action: 'release', level: String(r['level']), target: targetOf(String(r['level']), r['view_id'], r['event']), change: num(done.rows[0]?.['change']), at: num(done.rows[0]?.['at']), expiresAt: orNull(r['expires_at']), active: 0 });
+        }
+        if (!out.length) return out;
+        const active = await activeCount(q);
+        return out.map((c) => ({ ...c, active }));
+      });
+    },
+    /** A3.2: whether the three tables `luxel contain --init` creates exist (asked by a host before its first read). */
+    async initialized() {
+      const { rows } = await pool.query('SELECT (to_regclass($1) IS NOT NULL AND to_regclass($2) IS NOT NULL AND to_regclass($3) IS NOT NULL) AS ready', [table, log, ack]);
+      return rows[0]?.['ready'] === true;
+    },
+    /**
+     * A1.4: true when this connection's role holds INSERT, UPDATE, DELETE or TRUNCATE on the entries or on the audit,
+     * owns either, or is a superuser (an owner can grant itself anything).
+     */
+    async writable() {
+      const { rows } = await pool.query(
+        `SELECT (SELECT rolsuper FROM pg_roles WHERE rolname = current_user)
+             OR bool_or(has_table_privilege(current_user, c.oid, 'INSERT') OR has_table_privilege(current_user, c.oid, 'UPDATE')
+                     OR has_table_privilege(current_user, c.oid, 'DELETE') OR has_table_privilege(current_user, c.oid, 'TRUNCATE')
+                     OR pg_has_role(current_user, c.relowner, 'USAGE')) AS writable,
+                count(*)::int AS tables
+           FROM pg_class c WHERE c.oid IN (to_regclass($1), to_regclass($2))`,
+        [table, log],
+      );
+      if (num(rows[0]?.['tables']) !== 2) throw new Error('containment list: the tables do not exist (luxel contain --init)');
+      return rows[0]?.['writable'] !== false;
+    },
+    async ack(node) {
+      if (!CONTAINMENT_NODE_ID.test(node.node) || !/^[0-9a-f]{12}$/.test(node.build)) throw new Error('containment list: invalid confirmation');
+      await pool.query(
+        // A3.4: a node stopping in order writes time 0: its row no longer counts as a node seen.
+        `INSERT INTO ${ack} (node, build, change, unknown, at) VALUES ($1, $2, $3, $4, CASE WHEN $5::boolean THEN 0 ELSE ${STORE_NOW} END)
+         ON CONFLICT (node) DO UPDATE SET build = EXCLUDED.build, change = EXCLUDED.change, unknown = EXCLUDED.unknown, at = EXCLUDED.at`,
+        [node.node, node.build, node.change, node.unknown, node.stopped === true],
+      );
+    },
+    async acks() {
+      const { rows } = await pool.query(`SELECT node, build, change, unknown, ${STORE_NOW} - at AS age_ms FROM ${ack} ORDER BY node`);
+      return rows.map((r) => ({ node: String(r['node']), build: String(r['build']), change: num(r['change']), unknown: num(r['unknown']), ageMs: num(r['age_ms']) }));
+    },
+    sweep: () =>
+      change(async (q) => {
+        // Confirmations of nodes that stopped long ago are the operator's to clear (the host cannot delete).
+        await q.query(`DELETE FROM ${ack} WHERE at < ${STORE_NOW} - 86400000`);
+        return sweepIn(q);
+      }),
+    async init() {
+      await migrate(
+        pool,
+        823075,
+        `CREATE SEQUENCE IF NOT EXISTS ${sequence};
+         CREATE TABLE IF NOT EXISTS ${table} (id text PRIMARY KEY, level text NOT NULL, view_id text, event text, change bigint NOT NULL, at bigint NOT NULL, expires_at bigint, ended_change bigint);
+         CREATE TABLE IF NOT EXISTS ${log} (change bigint PRIMARY KEY, entry text NOT NULL, action text NOT NULL, level text NOT NULL, view_id text, event text, at bigint NOT NULL, expires_at bigint, db_role text, actor text, ref text);
+         CREATE TABLE IF NOT EXISTS ${ack} (node text PRIMARY KEY, build text NOT NULL, change bigint NOT NULL, unknown integer NOT NULL, at bigint NOT NULL);
+         ALTER TABLE ${table} DROP CONSTRAINT IF EXISTS ${table}_id, DROP CONSTRAINT IF EXISTS ${table}_target;
+         ALTER TABLE ${table}
+           ADD CONSTRAINT ${table}_id CHECK (id COLLATE "C" ~ '${ID_PATTERN}'),
+           ADD CONSTRAINT ${table}_target CHECK (CASE level
+             WHEN 'read-only' THEN view_id IS NULL AND event IS NULL
+             WHEN 'view' THEN view_id IS NOT NULL AND view_id COLLATE "C" ~ '${VIEW_PATTERN}' AND event IS NULL
+             WHEN 'event' THEN view_id IS NOT NULL AND view_id COLLATE "C" ~ '${VIEW_PATTERN}' AND event IS NOT NULL AND event COLLATE "C" ~ '${EVENT_PATTERN}'
+             ELSE true END)`,
+      );
+      return [`GRANT SELECT ON ${table}, ${log} TO <host_role>`, `GRANT SELECT, INSERT, UPDATE ON ${ack} TO <host_role>`];
+    },
+    async audit() {
+      const { rows } = await pool.query(`SELECT change, entry, action, level, view_id, event, at, expires_at, db_role, actor, ref FROM ${log} ORDER BY change`);
+      return rows.map((r) => ({ change: num(r['change']), entry: String(r['entry']), action: String(r['action']), level: String(r['level']), view: (r['view_id'] as string | null) ?? null, event: (r['event'] as string | null) ?? null, at: num(r['at']), expiresAt: orNull(r['expires_at']), role: (r['db_role'] as string | null) ?? null, actor: (r['actor'] as string | null) ?? null, ref: (r['ref'] as string | null) ?? null }));
     },
   };
 }

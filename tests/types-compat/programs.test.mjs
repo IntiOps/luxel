@@ -33,7 +33,7 @@ test('the corpus is frozen: every program has the recorded hash, and nothing was
   const actual = new Map(PROGRAMS.map((p) => [p, createHash('sha256').update(readFileSync(join(DIR, p))).digest('hex')]));
   assert.deepEqual([...actual.keys()].sort(), [...recorded.keys()].sort(), 'programs.sha256 lists exactly the programs');
   for (const [program, hash] of actual) assert.equal(hash, recorded.get(program), `${program} was edited: a frozen program is not changed to follow a later version (a new program gets a new file)`);
-  for (const version of ['0.3.1', '0.4.0', '0.4.1']) assert.ok(VERSIONS.includes(version), `the programs of ${version} are in the corpus`);
+  for (const version of ['0.3.1', '0.4.0', '0.4.1', '0.5.0']) assert.ok(VERSIONS.includes(version), `the programs of ${version} are in the corpus`);
 });
 
 for (const version of VERSIONS) {

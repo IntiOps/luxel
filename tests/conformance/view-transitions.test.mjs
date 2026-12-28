@@ -8,6 +8,7 @@ import { checkProject } from '@luxel-framework/check';
 import { buildProject, formatText, writeBuild } from '@luxel-framework/compiler';
 import { securityHeaders } from '@luxel-framework/gateway';
 import { buildApp, readHostConfig, renderBootPage } from '../../packages/gateway/dist/src/host.js';
+import { noScriptStyle, PHASE_STYLE } from '../../packages/gateway/dist/src/projector.js';
 import { bundleRuntime } from '../../packages/runtime/build.mjs';
 
 const repo = join(import.meta.dirname, '../..');
@@ -92,7 +93,9 @@ test('opt-in preserves inline CSS and the page CSP at the auto inline limit', as
   const before = render(load(off), off, 'index');
   const inline = (page) => page.html.match(/<style>[\s\S]*?<\/style>/g);
   const scripts = (page) => page.html.match(/<script\b[^>]*>[\s\S]*?<\/script>/g);
-  assert.deepEqual(inline(before), ['<style>[class=panel]:hover{padding:1rem}.panel{color:#00f}</style>']);
+  // The page's own CSS, inline; then the two constant styles every document carries since 0.6.0 (ADR-078; their
+  // exact text is pinned in tests/conformance/start-again.test.mjs).
+  assert.deepEqual(inline(before), ['<style>[class=panel]:hover{padding:1rem}.panel{color:#00f}</style>', `<style>${PHASE_STYLE}</style>`, `<style>${noScriptStyle(false)}</style>`]);
 
   writeFileSync(configPath, config.replace('defineConfig({', 'defineConfig({ transitions: true,'));
   const on = await buildProject({ root, outDir: join(scratch, 'on') });

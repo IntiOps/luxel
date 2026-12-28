@@ -7,9 +7,13 @@
 //   - Sprint 12.3 (D2): no type escape (`as never`, `as unknown as`, `any`, `@ts-ignore`,
 //     `@ts-expect-error`) in an app written as screen files, helpers included: the fixture app and
 //     the create-luxel template. This rule parses each file with TypeScript (see escapesOf).
+//   - 0.6.0: a test file that calls `fetch(` and also runs a synchronous child (spawnSync, execFileSync, execSync,
+//     the synchronous `luxel` or a building `screenApp` / `templateApp` / `classicApp` of tests/helpers) is named in
+//     scripts/sync-child-exceptions.txt with the reason it is safe, or awaits its children with
+//     tests/helpers/run-child.mjs (see syncChildOf).
 // LUXEL_LINT_ROOT: another tree to check (the rule's own test uses it).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { SyntaxKind } from 'typescript/unstable/ast';
 import { computeLineStarts, skipTrivia } from 'typescript/unstable/ast/scanner';
 import { API } from 'typescript/unstable/sync';
@@ -106,6 +110,38 @@ function escapesOf(sourceFile, text) {
   return [...lines].sort((a, b) => a - b);
 }
 
+/**
+ * 0.6.0: the synchronous child a test file runs, if it also calls `fetch(`; otherwise undefined.
+ *
+ * Node's fetch keeps its connection to a host, and the host closes an idle one after five seconds. A process that
+ * waits in a synchronous child sees none of it, and its next request to that host leaves on the closed connection:
+ * "fetch failed: other side closed" on a loaded machine (tests/helpers/run-child.mjs). Whether a file is safe
+ * depends on the order of its lines (every child before the first connection, a host closed before the next
+ * child…), which no pattern can read: a file with both is looked at once, by a person, and listed with the reason.
+ * Comment lines do not count. `screenApp({ build: false })` (and the two template helpers) only copies files.
+ */
+function syncChildOf(text) {
+  const code = text
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('//') && !line.trim().startsWith('*'))
+    .join('\n');
+  if (!/\bfetch\s*\(/.test(code)) return undefined;
+  const direct = /\b(spawnSync|execFileSync|execSync)\s*\(/.exec(code);
+  if (direct) return direct[1];
+  // The synchronous helpers, under the names the file gives them.
+  for (const [, names] of code.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"][^'"]*helpers\/(?:screen-app|template-app)\.mjs['"]/g)) {
+    for (const entry of names.split(',')) {
+      const [imported, local = imported] = entry.trim().split(/\s+as\s+/);
+      if (!imported || !/^[\w$]+$/.test(local)) continue;
+      const call = new RegExp(`(?<![\\w$.])${local.replaceAll('$', '\\$')}\\s*\\(${imported === 'luxel' ? '' : '(?!\\s*\\{\\s*build:\\s*false\\s*\\}\\s*\\))'}`);
+      if ((imported === 'luxel' || ['screenApp', 'templateApp', 'classicApp'].includes(imported)) && call.test(code)) return imported === 'luxel' ? 'luxel (synchronous)' : `${imported} (a synchronous build)`;
+    }
+  }
+  return undefined;
+}
+const SYNC_CHILD_EXCEPTIONS = join('scripts', 'sync-child-exceptions.txt');
+const SYNC_CHILD_MESSAGE = `calls fetch( and runs a synchronous child: await the child (tests/helpers/run-child.mjs), or list the file in ${SYNC_CHILD_EXCEPTIONS} with the reason it is safe`;
+
 const problems = [];
 let api;
 for (const rule of RULES) {
@@ -138,8 +174,34 @@ for (const rule of RULES) {
 }
 api?.close();
 
+{
+  // The exceptions: `<path> :: <reason>` per line; `#` starts a comment. An entry for a file the rule no longer
+  // names (converted, removed, renamed) fails too: the list says what is true now.
+  const listed = new Map();
+  const exceptions = join(root, SYNC_CHILD_EXCEPTIONS);
+  for (const [index, line] of (existsSync(exceptions) ? readFileSync(exceptions, 'utf8') : '').split('\n').entries()) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    const [path, reason] = line.split(' :: ').map((part) => part.trim());
+    if (!path || !reason) problems.push(`${SYNC_CHILD_EXCEPTIONS}:${index + 1}: an entry is "<path> :: <reason>"`);
+    else listed.set(path, index + 1);
+  }
+  const testFiles = [...files(join(root, 'tests')), ...files(join(root, 'packages')).filter((file) => relative(root, file).split(sep)[2] === 'test')];
+  for (const file of testFiles) {
+    const path = relative(root, file).split(sep).join('/');
+    if (path.split('/').some((part) => part.startsWith('.tmp-') || part === '.results')) continue;
+    const child = syncChildOf(readFileSync(file, 'utf8'));
+    if (child && !listed.delete(path)) problems.push(`${path}:1: ${SYNC_CHILD_MESSAGE} (found: ${child})`);
+    else if (!child && listed.has(path)) {
+      problems.push(`${SYNC_CHILD_EXCEPTIONS}:${listed.get(path)}: ${path} no longer calls fetch( with a synchronous child: remove the entry`);
+      listed.delete(path);
+    }
+  }
+  for (const [path, line] of listed) problems.push(`${SYNC_CHILD_EXCEPTIONS}:${line}: ${path} is not a test file of this tree: remove the entry`);
+}
+const RULE_COUNT = RULES.length + 1;
+
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`lint-rules: ${RULES.length} rules, no problems`);
+console.log(`lint-rules: ${RULE_COUNT} rules, no problems`);

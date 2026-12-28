@@ -22,6 +22,8 @@ export const LOG_EVENTS = [
   'luxel.text.replaced',
   // ADR-072: one line per answer sent in parts (how many, how many were sent, when the first and the last left, how it ended).
   'luxel.parts',
+  // ADR-075: a node's snapshot of the containment list changed; the readability of a control list (either list).
+  'luxel.containment', 'luxel.control.list',
 ] as const;
 export type LogEvent = (typeof LOG_EVENTS)[number];
 
@@ -45,6 +47,10 @@ export const LOG_REASONS: readonly string[] = Object.freeze([
   ...['parts', 'part', 'part-complete', 'part-failed', 'part-limit', 'part-refused', 'part-session', 'part-head-refused', 'part-client-left', 'part-failure', 'part-whole'],
   // ADR-073 (amendment A1): a document answered whole because its page's JavaScript budget has no room for the parts module.
   'part-budget',
+  // ADR-075 (decision 18, A1.4, A1.6, A2.1): what a node says about containment. Fixed words; never a target.
+  ...['containment-applied', 'containment-released', 'containment-expired', 'unknown-level', 'unknown-target'],
+  ...['list-unreadable', 'list-readable', 'list-stale-ceiling', 'list-writable', 'ack-failed'],
+  ...['contained-read-only', 'contained-event', 'contained-view', 'contained-stale'],
 ]);
 
 /** The matched route of a request: a framework template, a key of the app's route table (registerRoutes), or "unmatched". */
@@ -128,6 +134,15 @@ const FIELDS = {
   identity: oneOf(['gateway-jwt']),
   build: like(/^[0-9a-f]{12}$/),
   provenance_level: oneOf(PROVENANCE_LEVEL_LABELS),
+  // ADR-075: the level and id of a containment entry (the id joins a line to the audit row), how many entries a node
+  // applies, how long a control list has been unreadable, which list, and the containment binding's kind. The
+  // entry's level is the field `control` (Amendment 3, A3.6): no field is named `level`, which is a line's severity.
+  control: oneOf(['read-only', 'event', 'view']),
+  entry: like(/^c-[0-9a-f]{12}$/),
+  active: count,
+  staleMs: amount,
+  list: oneOf(['revocations', 'containment']),
+  containment: oneOf([...KINDS, 'none']),
 } satisfies Record<string, Check>;
 
 export type LogRecord = { [K in keyof typeof FIELDS]?: string | number | boolean | undefined };

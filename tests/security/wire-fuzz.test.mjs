@@ -235,7 +235,10 @@ test('SEC-WIRE: marker injection never adds a slot, a placeholder or an element 
       const doc = renderBootPage(app, hostConfig, view, 'dom', new Map([[view, html]])).html;
       assert.equal((doc.match(/<!doctype html>/g) ?? []).length, 1);
       assert.equal((doc.match(/<script type="module" src=/g) ?? []).length, view === 'device-panel' ? 2 : 1, `modules inserted once (${JSON.stringify(marker)})`);
-      assert.equal((doc.match(/<style>/g) ?? []).length, 1);
+      // 0.6.0 (ADR-078): the page CSS and the two constant styles of the link for a start that fails, each once.
+      assert.equal((doc.match(/<style>/g) ?? []).length, 3);
+      assert.equal(doc.split('<style>@keyframes luxel-phase').length - 1, 1);
+      assert.equal(doc.split('<noscript><style>').length - 1, 1);
       assert.equal((doc.match(/<div data-luxel-context /g) ?? []).length, 1);
     }
   }

@@ -11,8 +11,10 @@ const read = (path) => readFileSync(join(root, path), 'utf8');
 const readJson = (path) => JSON.parse(read(path));
 const packages = readdirSync(join(root, 'packages')).map((dir) => `packages/${dir}`);
 const manifests = new Map(packages.map((path) => [path, readJson(`${path}/package.json`)]));
-const version = '0.5.0';
-// The patch release before this minor: its notes and changelog section stay checked.
+const version = '0.6.0';
+// The minor release before this one: its notes and changelog section stay checked.
+const minor050 = '0.5.0';
+// The patch release before that minor: its notes and changelog section stay checked.
 const lastFix = '0.4.1';
 // The minor release that patch follows: its notes and changelog section stay checked.
 const lastMinor = '0.4.0';
@@ -93,15 +95,25 @@ test('guide files pass the secret-exposure pattern', () => {
 
 test('the changelog dates 0.2.0 as the beta.2 code with security fixes and keeps the beta.2 entries', () => {
   const changelog = read('CHANGELOG.md');
-  // Between the Unreleased heading and the 0.5.0 section sits only what is not released yet (the entries of the
-  // next version), never another version's section; the 0.5.0, 0.4.1, 0.4.0, 0.3.1, 0.3.0, 0.2.3 and 0.2.2
+  // Between the Unreleased heading and the 0.6.0 section sits only what is not released yet (the entries of the
+  // next version), never another version's section; the 0.6.0, 0.5.0, 0.4.1, 0.4.0, 0.3.1, 0.3.0, 0.2.3 and 0.2.2
   // sections are the only ones before 0.2.0. Version 0.2.1 was never published: it has no section.
-  const unreleased = changelog.split('## [Unreleased]\n')[1]?.split(`## [${version}] - 2026-12-26\n`)[0];
-  assert.ok(unreleased?.startsWith('\n') && !unreleased.includes('\n## '), 'the 0.5.0 section follows the Unreleased heading');
-  const section050 = changelog.split(`## [${version}] - 2026-12-26\n`)[1]?.split(`## [${lastFix}] - 2026-12-25\n`)[0] ?? '';
+  const unreleased = changelog.split('## [Unreleased]\n')[1]?.split(`## [${version}] - 2026-12-28\n`)[0];
+  assert.ok(unreleased?.startsWith('\n') && !unreleased.includes('\n## '), 'the 0.6.0 section follows the Unreleased heading');
+  const section060 = changelog.split(`## [${version}] - 2026-12-28\n`)[1]?.split(`## [${minor050}] - 2026-12-26\n`)[0] ?? '';
+  assert.ok(section060.includes('ADR-075') && section060.includes('ADR-078') && !section060.includes('\n## '), 'the 0.6.0 section names ADR-075 and ADR-078 and is the only one before 0.5.0');
+  assert.ok(section060.includes('\n### Fixed\n'), 'the 0.6.0 section has its fix');
+  assert.ok(section060.includes('\n### Behaviour to review in an existing app\n'), 'the 0.6.0 section says what to review in an existing app');
+  assert.ok(section060.includes('**Source-breaking changes (types only): `ErrorCode` gains `\'CONTAINED\'`.**'), 'the 0.6.0 section names the break of ErrorCode');
+  assert.ok(section060.includes('**Source-breaking changes (types only): `LogEvent` gains two events.**'), 'the 0.6.0 section names the break of LogEvent');
+  assert.ok(section060.includes(`(docs/release/notes-${version}.md)`), 'the 0.6.0 section links its release notes');
+  assert.ok(section060.includes('`style-src`'), 'the 0.6.0 section states the policy change');
+  assert.ok(section060.includes('byte-identical to\n`0.5.0`') || section060.includes('byte-identical to `0.5.0`'), 'the 0.6.0 section says that the runtime module files are those of 0.5.0');
+  assert.doesNotMatch(section060, /Planned (?:as|for)|pending the owner|PROPOSED|not released/, 'the 0.6.0 section no longer describes a planned version');
+  const section050 = changelog.split(`## [${minor050}] - 2026-12-26\n`)[1]?.split(`## [${lastFix}] - 2026-12-25\n`)[0] ?? '';
   assert.ok(section050.includes('`CompleteOrPending`') && !section050.includes('\n## '), 'the 0.5.0 section names CompleteOrPending and is the only one before 0.4.1');
   assert.ok(section050.includes('**Behaviour to review in an existing app:**'), 'the 0.5.0 section says what to review in an existing app');
-  assert.ok(section050.includes(`(docs/release/notes-${version}.md)`), 'the 0.5.0 section links its release notes');
+  assert.ok(section050.includes(`(docs/release/notes-${minor050}.md)`), 'the 0.5.0 section links its release notes');
   assert.ok(section050.includes('`style-src`'), 'the 0.5.0 section states the policy change');
   assert.doesNotMatch(section050, /Planned (?:as|for)|pending the owner/, 'the 0.5.0 section no longer describes a planned version');
   const fix = changelog.split(`## [${lastFix}] - 2026-12-25\n`)[1]?.split(`## [${lastMinor}] - 2026-12-23\n`)[0] ?? '';
@@ -253,14 +265,14 @@ test('0.2.0 release notes and upgrade guide are discoverable and document the di
     assert.ok(fixFlat.includes(stated), stated);
   }
 
-  // 0.5.0, the current release: listed, with the dist-tags and the install command; its notes list every
+  // 0.5.0, the minor release before this one: listed, with the dist-tags and the install command; its notes list every
   // source-breaking change by name with what a consumer changes, state the exact policy change and the visible
   // changes of reads, say what was not tested, and claim neither an external review nor readiness for production.
-  assert.ok(index.includes(`(../release/notes-${version}.md)`));
-  const minorNotes050 = read(`docs/release/notes-${version}.md`);
+  assert.ok(index.includes(`(../release/notes-${minor050}.md)`));
+  const minorNotes050 = read(`docs/release/notes-${minor050}.md`);
   const flat050 = minorNotes050.replace(/\s+/g, ' ');
-  assert.ok(minorNotes050.includes(`| \`latest\` | \`${lastFix}\` | \`${version}\` |`));
-  assert.ok(minorNotes050.includes(`\`npm create luxel@${version}\``));
+  assert.ok(minorNotes050.includes(`| \`latest\` | \`${lastFix}\` | \`${minor050}\` |`));
+  assert.ok(minorNotes050.includes(`\`npm create luxel@${minor050}\``));
   assert.ok(minorNotes050.includes('(notes-0.2.0.md#known-limitations)'));
   assert.ok(minorNotes050.includes('(notes-0.4.0.md#known-limitations)'));
   assert.ok(minorNotes050.includes('\n### Source-breaking changes\n'));
@@ -283,10 +295,54 @@ test('0.2.0 release notes and upgrade guide are discoverable and document the di
     assert.ok(!minorNotes050.includes(unsaid), unsaid);
   }
 
+  // 0.6.0, the current release: listed, with the dist-tags and the install command; its notes list every
+  // source-breaking change by name with what a consumer changes, state the exact policy change of every document
+  // and that no script changed, state the limits of containment the owner accepted (2026-12-26) and the limit of
+  // the fix, name the gaps F-1 to F-4, say what was not tested, and claim neither an external review nor
+  // readiness for production.
+  assert.ok(index.includes(`(../release/notes-${version}.md)`));
+  const minorNotes060 = read(`docs/release/notes-${version}.md`);
+  const flat060 = minorNotes060.replace(/\s+/g, ' ');
+  assert.ok(minorNotes060.includes(`| \`latest\` | \`${minor050}\` | \`${version}\` |`));
+  assert.ok(minorNotes060.includes(`\`npm create luxel@${version}\``));
+  assert.ok(minorNotes060.includes('(notes-0.2.0.md#known-limitations)'));
+  assert.ok(minorNotes060.includes('(notes-0.4.0.md#known-limitations)'));
+  assert.ok(minorNotes060.includes('(notes-0.5.0.md#known-gaps)'));
+  assert.ok(minorNotes060.includes('\n### Source-breaking changes\n'));
+  assert.ok(minorNotes060.includes('\n### Behaviour to review in an existing app\n'));
+  assert.ok(minorNotes060.includes('\n## Known gaps\n'));
+  for (const stated of [
+    "**`ErrorCode` gains `'CONTAINED'`**",
+    "**`LogEvent` gains `'luxel.containment'` and `'luxel.control.list'`**",
+    'Carried by `LogEvent`, `Logger`, `GatewayOptions` and `createGateway`.',
+    '| `@luxel-framework/protocol` | `ErrorCode`, `ERROR_CODES`, `ErrorResponse`, `WireError`, `DecodedAnswer`, `isErrorCode`, `validateErrorResponse`, `checkEventAnswer`, `decodeEventAnswer` |',
+    '`Answer`, `Transport`, `TransportFactory`, `RuntimeOptions`, `createHttpTransport` |',
+    '`ViewAdapter`, `ViewEvent`, `ViewEventResult`, and with the same union `Bindings`, `GatewayOptions`, `loadViews` |',
+    '`ServerViewAdapter`, `createAdapterFactory`, `createViewAdapters` |',
+    '**A node that cannot read the revocation list stops accepting writes**',
+    'The levels "one user" and "no new sessions" of ADR-075 are not in this release.',
+    'a malformed row left in the store stops writes on every node past the ceiling',
+    'exit 5 means "written, not confirmed"',
+    '**Every document changes**',
+    '**Two more source expressions in `style-src` of every document**',
+    "'sha256-XP7QbS844RMRTkzQQFvRvzFYAlwpl5rpjut/9C3rXdg='",
+    "'sha256-SDTN8jLm2gHZ1hzphvVWxge1lu1Zznt2yyuqBVeCzmU='",
+    "'sha256-db66oBFkuXnG35EK3xYcNHy5vlwq1iJvNrK4+mIZjZo='",
+    "'sha256-XwKHSYfQXj8Lbffd69grCCt96lDANrvVtGhkSz5WxUo='",
+    'The ten runtime module files are byte-identical to `0.5.0`',
+    'HTTP 403 `TOKEN_INVALID` (401 `TOKEN_EXPIRED` for an expired one) with recovery `refresh`',
+    '**The page is told to read its state again; it is not loaded again.**',
+    '**F-1.', '**F-2.', '**F-3.', '**F-4.',
+    'There is no external security review',
+    'not "production ready"',
+    'NOT TESTED:',
+  ]) {
+    assert.ok(flat060.includes(stated), stated);
+  }
   for (const path of ['README.md', 'docs/guide/getting-started.md', 'docs/guide/getting-started.es.md', 'packages/create-luxel/README.md']) {
     const install = read(path);
     assert.ok(install.includes(version), path);
-    assert.match(install, /npm create luxel@(?:0\.5\.0|latest)(?![\w.-])/, path);
+    assert.match(install, /npm create luxel@(?:0\.6\.0|latest)(?![\w.-])/, path);
   }
 });
 

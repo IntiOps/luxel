@@ -29,50 +29,160 @@ export default function Reference15() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"PgSessionStoreOptions"}</Text>
-              <Text id="t-6" as="td">{"interface"}</Text>
-              <Text id="t-7" as="td">{"—"}</Text>
+              <Text id="t-5" as="td">{"startHostWithJwksClock"}</Text>
+              <Text id="t-6" as="td">{"function"}</Text>
+              <Text id="t-7" as="td">{"Internal host entry point for tests that advance JWKS expiry independently of sessions and tokens. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-8" as="td">{"STATIC_SESSION"}</Text>
+              <Text id="t-9" as="td">{"const"}</Text>
+              <Text id="t-10" as="td">{"Sprint 10 (ADR-046): what a static view's load and handlers see when the request has no session. No id, no user, no CSRF token: nothing to fix, steal or store. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-11" as="td">{"StoredSurface"}</Text>
+              <Text id="t-12" as="td">{"interface"}</Text>
+              <Text id="t-13" as="td">{"A dynamic surface as one node projected it (luxel check passed there), for the other nodes. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-14" as="td">{"storeSessions"}</Text>
+              <Text id="t-15" as="td">{"function"}</Text>
+              <Text id="t-16" as="td">{"resolveSession / startSession / login / logout over a SessionStore, with the __Host- cookie. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-17" as="td">{"StoreSessions"}</Text>
+              <Text id="t-18" as="td">{"interface"}</Text>
+              <Text id="t-19" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-20" as="td">{"SurfaceStore"}</Text>
+              <Text id="t-21" as="td">{"interface"}</Text>
+              <Text id="t-22" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-23" as="td">{"takeBootstrapCheck"}</Text>
+              <Text id="t-24" as="td">{"function"}</Text>
+              <Text id="t-25" as="td">{"Pass the successful bootstrap check once, bound to the canonical config path. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-26" as="td">{"TextNormalization"}</Text>
+              <Text id="t-27" as="td">{"type"}</Text>
+              <Stack as="td">
+                <Text id="t-28" as="span">{"Sprint 12 (red team RT-13): text normalization of an input. Zero-width characters (U+200B–U+200D, U+2060, U+FEFF) and control characters other than tab and line breaks are removed, then the text is put in Unicode normal form NFC or NFKC "}</Text>
+                <Text id="t-29" as="span">{"(NFKC also folds look-alike compatibility forms such as full-width letters). Applied by the gateway before the sign-in limits and before any adapter. /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-30" as="td">{"tokenHash"}</Text>
+              <Text id="t-31" as="td">{"const"}</Text>
+              <Text id="t-32" as="td">{"The key of a token in the verification cache (the token itself is never kept). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-33" as="td">{"unmapped"}</Text>
+              <Text id="t-34" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-35" as="span">{"An IPv4-mapped IPv6 address (a dual-stack socket's peer, or a proxy's X-Forwarded-For entry) is its IPv4 address. Sprint 13.5 (E1 review r1, finding 3): every spelling of the mapped range (dotted ::ffff:1.2.3.4, hexadecimal "}</Text>
+                <Text id="t-36" as="span">{"::ffff:0102:0304, expanded, any case) gives the same dotted IPv4 address, so the trusted-hop match and the rate-limit buckets see one client as one address. Anything else is returned unchanged. /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-37" as="td">{"untrustedIdentityHeaders"}</Text>
+              <Text id="t-38" as="td">{"function"}</Text>
+              <Text id="t-39" as="td">{"The families of untrusted identity headers in the request (the other token headers included). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-40" as="td">{"verifiesAtStart"}</Text>
+              <Text id="t-41" as="td">{"function"}</Text>
+              <Text id="t-42" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-43" as="td">{"verifyFormToken"}</Text>
+              <Text id="t-44" as="td">{"function"}</Text>
+              <Text id="t-45" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-46" as="td">{"VerifyResult"}</Text>
+              <Text id="t-47" as="td">{"type"}</Text>
+              <Text id="t-48" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-49" as="td">{"verifySignature"}</Text>
+              <Text id="t-50" as="td">{"function"}</Text>
+              <Text id="t-51" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-52" as="td">{"verifyViewToken"}</Text>
+              <Text id="t-53" as="td">{"function"}</Text>
+              <Text id="t-54" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-55" as="td">{"ViewAdapter"}</Text>
+              <Text id="t-56" as="td">{"interface"}</Text>
+              <Text id="t-57" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-58" as="td">{"ViewEvent"}</Text>
+              <Text id="t-59" as="td">{"interface"}</Text>
+              <Text id="t-60" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-61" as="td">{"ViewEventResult"}</Text>
+              <Text id="t-62" as="td">{"type"}</Text>
+              <Text id="t-63" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-64" as="td">{"ViewKey"}</Text>
+              <Text id="t-65" as="td">{"interface"}</Text>
+              <Text id="t-66" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-67" as="td">{"ViewTokenClaims"}</Text>
+              <Text id="t-68" as="td">{"interface"}</Text>
+              <Text id="t-69" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-70" as="td">{"watchedSessionStore"}</Text>
+              <Text id="t-71" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-72" as="span">{"The store under every watchSessionStore layer of store (itself when it is not a watched store), or null when a layer does not stand for the store beneath it as that store is NOW: a method the layer took when it was made is not the one the "}</Text>
+                <Text id="t-73" as="span">{"store holds (replaced while the layer was made and put back since, or replaced since), or the layer's kind, shared or set of properties differ. So what is judged at the bottom (the factory's own methods) is what every layer above it calls. "}</Text>
+                <Text id="t-74" as="span">{"/"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-75" as="td">{"watchSessionStore"}</Text>
+              <Text id="t-76" as="td">{"function"}</Text>
+              <Stack as="td">
+                <Text id="t-77" as="span">{"Ninth owner set (stage S1-A, docs/guide/support-matrix.md): the one way to wrap a bundled session store that luxel-host still admits under gateway-jwt (instrumentation, fault injection in tests). The wrapper has the store's methods, each "}</Text>
+                <Text id="t-78" as="span">{"calling the store's own method with the arguments it was given and returning its answer unchanged; the watcher only sees, delays or fails calls. luxel-host judges the store it wraps: a watched delegated or third-party store is refused like "}</Text>
+                <Text id="t-79" as="span">{"the store itself. The functions the wrapper calls are the ones the store held when it was wrapped, and luxel-host compares them with the store as it is when judged (watchedSessionStore): a store altered while it was wrapped is refused, "}</Text>
+                <Text id="t-80" as="span">{"whatever it looks like afterwards. /"}</Text>
+              </Stack>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-81" as="td">{"WHOLE_MARK"}</Text>
+              <Text id="t-82" as="td">{"const"}</Text>
+              <Text id="t-83" as="td">{"ADR-073 decision 16: the query mark of a whole answer. A wire name, not a setting. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-84" as="td">{"wireView"}</Text>
+              <Text id="t-85" as="td">{"const"}</Text>
+              <Text id="t-86" as="td">{"What the decoder needs from a manifest. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-87" as="td">{"withLogSecrets"}</Text>
+              <Text id="t-88" as="td">{"function"}</Text>
+              <Text id="t-89" as="td">{"S1k (ADR-065 §16), kept for callers that set the request's credentials themselves (tests, an embedding server). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-90" as="td">{"withRequest"}</Text>
+              <Text id="t-91" as="td">{"function"}</Text>
+              <Text id="t-92" as="td">{"Runs fn as one request (a nested call keeps the outer scope); req registers what it carries. */"}</Text>
             </Stack>
           </Stack>
         </Stack>
-        <Text id="t-8" as="h2" className="h2">{"Example: Envoy Gateway (OIDC) with Keycloak, identity.mode: \"gateway-jwt\""}</Text>
-        <Stack as="p">
-          <Text id="t-9" as="span">{"The token's iss is Keycloak's public address; luxel-host, inside the cluster, fetches the key set from Keycloak's service address over http. Keycloak access tokens carry aud: \"account\", so only azp (the client) is checked. Envoy Gateway "}</Text>
-          <Text id="t-10" as="span">{"forwards the access token as Authorization: Bearer … (forwardAccessToken). The guide Luxel behind a gateway explains each field."}</Text>
-        </Stack>
-        <Stack as="p">
-          <Text id="t-11" as="span">{"The host names, the realm (development), the client (app-frontend-dev) and the service (keycloak.oauth) are placeholders: write your own issuer, realm, client and service in their place. What matters is the shape: authorizedParty and no "}</Text>
-          <Text id="t-12" as="span">{"audience; the issuer (a public https address) and the key set (an http address on a cluster service name, with jwksHttpInCluster: true) on different hosts; the token in Authorization. luxel build applies to these values the rules luxel-host "}</Text>
-          <Text id="t-13" as="span">{"applies at start, so a value the host would refuse is never written to luxel.config.json. This shape runs through a real Envoy (OAuth2 filter) and a real Keycloak in tests/identity/envoy.test.mjs, with the service name resolved by a test "}</Text>
-          <Text id="t-14" as="span">{"stub: not in a cluster."}</Text>
-        </Stack>
-        <Text id="t-15" as="p">{"luxel.config.ts:"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-16" as="span">{"import { defineConfig } from '@luxel-framework/compiler/config';\n\nexport default defineConfig({\n  // … server, variants, views, home …\n  identity: {\n    mode: 'gateway-jwt',\n    issuer: 'https://idp.example.net/realms/development',\n"}</Text>
-          <Text id="t-17" as="span">{"    authorizedParty: 'app-frontend-dev',\n    jwksUrl: 'http://keycloak.oauth.svc.cluster.local:8080/realms/development/protocol/openid-connect/certs',\n"}</Text>
-          <Text id="t-18" as="span">{"    jwksHttpInCluster: true, // an http jwksUrl in production: only a cluster service name\n    tokenHeader: 'authorization', // the default; Envoy's forwardAccessToken\n"}</Text>
-          <Text id="t-19" as="span">{"    signOutPath: '/oauth2/logout', // ‹Logout> ends the Luxel session, then goes to Envoy's logoutPath\n  },\n});"}</Text>
-        </Stack>
-        <Text id="t-20" as="p">{"Envoy Gateway:"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-21" as="span">{"apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: SecurityPolicy\nmetadata:\n  name: app-oidc\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: HTTPRoute\n      name: app\n  oidc:\n    provider:\n"}</Text>
-          <Text id="t-22" as="span">{"      issuer: https://idp.example.net/realms/development\n    clientID: app-frontend-dev\n    clientSecret:\n      name: app-oidc-client-secret\n    redirectURL: https://app.example.net/oauth2/callback\n    logoutPath: /oauth2/logout\n"}</Text>
-          <Text id="t-23" as="span">{"    forwardAccessToken: true\n    refreshToken: true"}</Text>
-        </Stack>
-        <Text id="t-24" as="p">{"refreshToken: true: Envoy renews an expired access token itself (Envoy Gateway's default is false). The callback (redirectURL's path) and logoutPath must be matched by an HTTPRoute this policy covers (here app, with a / prefix match)."}</Text>
-        <Text id="t-25" as="p">{"server/bindings.mjs (the session store and the mapping of the verified claims):"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-26" as="span">{"import { createDelegatedSessionStore, defineIdentityPrincipal, httpSessionDelegate } from '@luxel-framework/gateway';\n\nconst { SESSION_BACKEND_URL: url, SESSION_BACKEND_SECRET: secret } = process.env;\n"}</Text>
-          <Text id="t-27" as="span">{"export const sessionStore = createDelegatedSessionStore(httpSessionDelegate({ url, secret }));\nexport const identityPrincipal = defineIdentityPrincipal((claims) => ({ userId: String(claims.sub), roles: ['user'], displayName: "}</Text>
-          <Text id="t-28" as="span">{"String(claims.email ?? '') }));"}</Text>
-        </Stack>
-        <Text id="t-29" as="p">{"In a handler, the request's verified token (Session.identity; never put the token in state, a page, a URL or a log):"}</Text>
-        <Stack as="p" className="code">
-          <Text id="t-30" as="span">{"export const home = defineLoad(views.home, async (ctx) => {\n  const { subject, email, token, claims } = ctx.session.identity ?? {};\n"}</Text>
-          <Text id="t-31" as="span">{"  // call your own backend with an Authorization: Bearer header holding `token`; claims.locale, claims.groups are given, not enforced\n  …\n});"}</Text>
-        </Stack>
         <Stack as="div" className="part-links">
           <Link id="part-previous" to="reference-14" className="nav-link">{"Previous: API reference (part 14)"}</Link>
+          <Link id="part-next" to="reference-16" className="nav-link">{"Next: API reference (part 16)"}</Link>
         </Stack>
       </Stack>
       <Stack as="footer" className="site-footer">

@@ -29,186 +29,176 @@ export default function Reference8() {
           </Stack>
           <Stack as="tbody">
             <Stack as="tr">
-              <Text id="t-5" as="td">{"createGateway"}</Text>
-              <Text id="t-6" as="td">{"function"}</Text>
-              <Text id="t-7" as="td">{"—"}</Text>
+              <Text id="t-5" as="td">{"COMPRESS_MIN_BYTES"}</Text>
+              <Text id="t-6" as="td">{"const"}</Text>
+              <Text id="t-7" as="td">{"Dynamic JSON is compressed with the SAME rule as the lab's shared server (examples/shared/server/server.mjs, compressDynamic): only 200 responses of at least 1 KiB, Brotli quality 4 if accepted, else gzip level 6. Benchmark fairness. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-8" as="td">{"createGatewayIdentity"}</Text>
-              <Text id="t-9" as="td">{"function"}</Text>
-              <Text id="t-10" as="td">{"—"}</Text>
+              <Text id="t-8" as="td">{"Contained"}</Text>
+              <Text id="t-9" as="td">{"interface"}</Text>
+              <Text id="t-10" as="td">{"Why a request is refused: a fixed word of the log's closed list, and the entry that refuses it (none for a stale list). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-11" as="td">{"createJwksCache"}</Text>
-              <Text id="t-12" as="td">{"function"}</Text>
+              <Text id="t-11" as="td">{"CONTAINED_TEXT"}</Text>
+              <Text id="t-12" as="td">{"const"}</Text>
+              <Text id="t-13" as="td">{"The text a person receives (decision 17), in the gateway's language. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-14" as="td">{"containedBy"}</Text>
+              <Text id="t-15" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-13" as="span">{"The provider's key set, kept for maxAgeMs. Unknown kids can trigger a refresh of a healthy set once per minRefreshMs, preserving its expiry. After a failure, keys already held can still verify tokens until that expiry. A missing key is "}</Text>
-                <Text id="t-14" as="span">{"unavailable until a fetch succeeds again. /"}</Text>
+                <Text id="t-16" as="span">{"The one question a request asks (decisions 11 to 13). Order: view, event, then for a write read-only and the stale ceiling. contractView: a dynamic surface is matched through its contract view as well as its own id. event undefined: a state "}</Text>
+                <Text id="t-17" as="span">{"load, a page or a part's view test. write: the manifest declares no read: true. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-15" as="td">{"createJwtVerifier"}</Text>
-              <Text id="t-16" as="td">{"function"}</Text>
-              <Text id="t-17" as="td">{"—"}</Text>
+              <Text id="t-18" as="td">{"CONTAINMENT_ENTRY_ID"}</Text>
+              <Text id="t-19" as="td">{"const"}</Text>
+              <Text id="t-20" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-18" as="td">{"createMemoryReplayGuard"}</Text>
-              <Text id="t-19" as="td">{"function"}</Text>
-              <Text id="t-20" as="td">{"One process: a map of spent keys, swept as they expire, bounded (oldest out). */"}</Text>
+              <Text id="t-21" as="td">{"CONTAINMENT_EVENT"}</Text>
+              <Text id="t-22" as="td">{"const"}</Text>
+              <Text id="t-23" as="td">{"An event name, as the protocol's grammar has it (EVENT_NAME). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-21" as="td">{"createMemoryRevocationList"}</Text>
-              <Text id="t-22" as="td">{"function"}</Text>
-              <Text id="t-23" as="td">{"One process. initial: digests revoked before start-up (e.g. from LUXEL_REVOKED_BUILDS). */"}</Text>
+              <Text id="t-24" as="td">{"CONTAINMENT_LABEL"}</Text>
+              <Text id="t-25" as="td">{"const"}</Text>
+              <Text id="t-26" as="td">{"The operator's self-declared label and ticket reference: short, printable, no control characters. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-24" as="td">{"createMemorySessionStore"}</Text>
-              <Text id="t-25" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-26" as="span">{"One process. A restart ends every session; several nodes need a shared store (H-PROD-CONFIG). Development only (Sprint 12.3, D13): under luxel dev (LUXEL_DEV_SESSION_FILE with LUXEL_ENV=development; see dev-session-file.ts) a store created "}</Text>
-                <Text id="t-27" as="span">{"without map also keeps each session in a file: written when the session is opened, removed when it is signed out, revoked or expires, and looked at before every operation. So a session survives the new host process a server edit starts, and "}</Text>
-                <Text id="t-28" as="span">{"a sign-out in one process holds in the other. Outside development the variable makes the store refuse to be created. /"}</Text>
-              </Stack>
+              <Text id="t-27" as="td">{"CONTAINMENT_LEVELS"}</Text>
+              <Text id="t-28" as="td">{"const"}</Text>
+              <Text id="t-29" as="td">{"The levels a node of this delivery applies. Any other level of a row is an unknown level: not applied, logged. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-29" as="td">{"createRateLimiter"}</Text>
-              <Text id="t-30" as="td">{"function"}</Text>
-              <Text id="t-31" as="td">{"In-memory token buckets, one per key (session or client address). One process. */"}</Text>
+              <Text id="t-30" as="td">{"CONTAINMENT_MAX_ENTRIES"}</Text>
+              <Text id="t-31" as="td">{"const"}</Text>
+              <Text id="t-32" as="td">{"The most active entries a list may hold; a list with more counts as unreadable (rule 9). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-32" as="td">{"CredentialAnswer"}</Text>
-              <Text id="t-33" as="td">{"type"}</Text>
-              <Text id="t-34" as="td">{"M-CRED's three answers. */"}</Text>
+              <Text id="t-33" as="td">{"CONTAINMENT_NODE_ID"}</Text>
+              <Text id="t-34" as="td">{"const"}</Text>
+              <Text id="t-35" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-35" as="td">{"credentialShaped"}</Text>
-              <Text id="t-36" as="td">{"const"}</Text>
-              <Stack as="td">
-                <Text id="t-37" as="span">{"What may be a session id, a store key or a JWT segment of ANY request: a run of 43 or more base64url characters (the grammar of a bundled store's session id and of its store key, [A-Za-z0-9_-]{43}, whatever its letters: a random id can be "}</Text>
-                <Text id="t-38" as="span">{"all lowercase), or a run of 32 or more with 2 digits or 4 capitals. /"}</Text>
-              </Stack>
+              <Text id="t-36" as="td">{"CONTAINMENT_VIEW"}</Text>
+              <Text id="t-37" as="td">{"const"}</Text>
+              <Text id="t-38" as="td">{"A view id, as the compiler and the gateway accept it. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-39" as="td">{"csrfFor"}</Text>
-              <Text id="t-40" as="td">{"const"}</Text>
-              <Text id="t-41" as="td">{"The session's CSRF token: derived, so no store keeps it; changes with the id. */"}</Text>
+              <Text id="t-39" as="td">{"ContainmentAck"}</Text>
+              <Text id="t-40" as="td">{"interface"}</Text>
+              <Text id="t-41" as="td">{"A node's confirmation (A1.6): its own statement, never proof. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-42" as="td">{"csrfMatches"}</Text>
-              <Text id="t-43" as="td">{"function"}</Text>
+              <Text id="t-42" as="td">{"ContainmentAckRow"}</Text>
+              <Text id="t-43" as="td">{"interface"}</Text>
               <Text id="t-44" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-45" as="td">{"DEFAULT_JWT_ALGORITHMS"}</Text>
-              <Text id="t-46" as="td">{"const"}</Text>
-              <Text id="t-47" as="td">{"—"}</Text>
+              <Text id="t-45" as="td">{"ContainmentAuditRow"}</Text>
+              <Text id="t-46" as="td">{"interface"}</Text>
+              <Text id="t-47" as="td">{"One row of the audit (decision 15). */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-48" as="td">{"DEFAULT_LIFETIMES"}</Text>
-              <Text id="t-49" as="td">{"const"}</Text>
+              <Text id="t-48" as="td">{"ContainmentBy"}</Text>
+              <Text id="t-49" as="td">{"interface"}</Text>
               <Text id="t-50" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-51" as="td">{"DEFAULT_LIMITER_KEYS"}</Text>
-              <Text id="t-52" as="td">{"const"}</Text>
-              <Text id="t-53" as="td">{"Sprint 13.5 (A8, review): the most buckets each of the gateway's default (memory) limiters keeps. A request without a session has a bucket per address group: past this, the least recently used goes. /"}</Text>
+              <Text id="t-51" as="td">{"containmentByProblem"}</Text>
+              <Text id="t-52" as="td">{"function"}</Text>
+              <Text id="t-53" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-54" as="td">{"DEFAULT_MAX_EVENT_BYTES"}</Text>
-              <Text id="t-55" as="td">{"const"}</Text>
-              <Text id="t-56" as="td">{"The largest event body read when maxEventBytes is not given (luxel-host gives none). /"}</Text>
+              <Text id="t-54" as="td">{"ContainmentChange"}</Text>
+              <Text id="t-55" as="td">{"interface"}</Text>
+              <Text id="t-56" as="td">{"One audited change: what luxel contain --json prints. */"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-57" as="td">{"DEFAULT_UNUSED_SESSION_MS"}</Text>
-              <Text id="t-58" as="td">{"const"}</Text>
+              <Text id="t-57" as="td">{"ContainmentEntry"}</Text>
+              <Text id="t-58" as="td">{"interface"}</Text>
+              <Text id="t-59" as="td">{"One row of the list, as a store returns it. Every field but id is validated by the node (rule 9). */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-60" as="td">{"ContainmentLevel"}</Text>
+              <Text id="t-61" as="td">{"type"}</Text>
+              <Text id="t-62" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-63" as="td">{"ContainmentList"}</Text>
+              <Text id="t-64" as="td">{"interface"}</Text>
               <Stack as="td">
-                <Text id="t-59" as="span">{"Sprint 12.6, E6 (GAPS: the confirmed orphan session): how long after its delivery deadline (pendingUntil, gateway-jwt) the expiry sweep removes a session that was never read after its confirmation. luxel-host reads it once more after "}</Text>
-                <Text id="t-60" as="span">{"confirm, before the head of the response that delivers its cookie (the check after confirm): that read (or any later one) clears the mark, so only a session whose delivery never got that far is removed. /"}</Text>
+                <Text id="t-65" as="span">{"The containment list (decision 5): a sibling of the revocation list, reversible, naming things inside an app. shared is true when every node reads the same list. The host calls initialized, read, writable and ack and nothing else; contain, "}</Text>
+                <Text id="t-66" as="span">{"release, init, acks, sweep and audit are the operator's command. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-61" as="td">{"defineIdentityPrincipal"}</Text>
-              <Text id="t-62" as="td">{"const"}</Text>
-              <Text id="t-63" as="td">{"For a bindings module written in TypeScript: export const identityPrincipal = defineIdentityPrincipal((claims) => …). */"}</Text>
+              <Text id="t-67" as="td">{"ContainmentRead"}</Text>
+              <Text id="t-68" as="td">{"interface"}</Text>
+              <Text id="t-69" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-64" as="td">{"DelegatedSessionStoreOptions"}</Text>
-              <Text id="t-65" as="td">{"interface"}</Text>
-              <Text id="t-66" as="td">{"—"}</Text>
+              <Text id="t-70" as="td">{"ContainmentSnapshot"}</Text>
+              <Text id="t-71" as="td">{"interface"}</Text>
+              <Text id="t-72" as="td">{"What a node applies: one immutable object, swapped whole by the poll. staleWrites is rule 8 past the ceiling (A2.1): a control list unreadable for longer than LUXEL_CONTROL_STALE_MAX_MS refuses writes as read-only does. /"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-67" as="td">{"dependencyHashes"}</Text>
-              <Text id="t-68" as="td">{"function"}</Text>
+              <Text id="t-73" as="td">{"ContainmentTarget"}</Text>
+              <Text id="t-74" as="td">{"interface"}</Text>
+              <Text id="t-75" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-76" as="td">{"containmentTargetProblem"}</Text>
+              <Text id="t-77" as="td">{"function"}</Text>
+              <Text id="t-78" as="td">{"What a command may ask a list to write: a known level with a well-formed target. Null when it is acceptable. A3.9: a malformed target cannot be saved, so every list asks this before it writes. /"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-79" as="td">{"ContainmentUninitializedError"}</Text>
+              <Text id="t-80" as="td">{"class"}</Text>
+              <Text id="t-81" as="td">{"A3.2: the containment list says its storage does not exist. The host turns it into the start refusal LUXEL-S067. */"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-82" as="td">{"ControlPoll"}</Text>
+              <Text id="t-83" as="td">{"interface"}</Text>
+              <Text id="t-84" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-85" as="td">{"ControlPollOptions"}</Text>
+              <Text id="t-86" as="td">{"interface"}</Text>
+              <Text id="t-87" as="td">{"—"}</Text>
+            </Stack>
+            <Stack as="tr">
+              <Text id="t-88" as="td">{"createControlPoll"}</Text>
+              <Text id="t-89" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-69" as="span">{"The closure of the production dependencies (and installed optionalDependencies) of the package.json nearest the build, resolved as Node resolves them (links followed), each package's files hashed. Keys do not depend on where node_modules "}</Text>
-                <Text id="t-70" as="span">{"is, so a build signed on one machine verifies on the one that runs it after npm ci. A required package that cannot be found is recorded as missing. /"}</Text>
+                <Text id="t-90" as="span">{"The poll of both control lists (decisions 6 to 8; A1.3 and A2.1 for the ceiling). Per list: the last good read, since when it fails, and what was last said about it. A list that cannot be read keeps its last decision entirely; past the "}</Text>
+                <Text id="t-91" as="span">{"ceiling writes are refused (staleWrites) until the first good read, which lifts it in the same tick. /"}</Text>
               </Stack>
             </Stack>
             <Stack as="tr">
-              <Text id="t-71" as="td">{"deployedAtStart"}</Text>
-              <Text id="t-72" as="td">{"function"}</Text>
-              <Text id="t-73" as="td">{"—"}</Text>
+              <Text id="t-92" as="td">{"createDelegatedSessionStore"}</Text>
+              <Text id="t-93" as="td">{"function"}</Text>
+              <Text id="t-94" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-74" as="td">{"errorRef"}</Text>
-              <Text id="t-75" as="td">{"const"}</Text>
-              <Text id="t-76" as="td">{"—"}</Text>
+              <Text id="t-95" as="td">{"createGateway"}</Text>
+              <Text id="t-96" as="td">{"function"}</Text>
+              <Text id="t-97" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-77" as="td">{"escapeText"}</Text>
-              <Text id="t-78" as="td">{"const"}</Text>
-              <Text id="t-79" as="td">{"—"}</Text>
+              <Text id="t-98" as="td">{"createGatewayIdentity"}</Text>
+              <Text id="t-99" as="td">{"function"}</Text>
+              <Text id="t-100" as="td">{"—"}</Text>
             </Stack>
             <Stack as="tr">
-              <Text id="t-80" as="td">{"EVENT_REFRESH_ENVELOPE"}</Text>
-              <Text id="t-81" as="td">{"const"}</Text>
-              <Text id="t-82" as="td">{"—"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-83" as="td">{"exitWithStartFailure"}</Text>
-              <Text id="t-84" as="td">{"function"}</Text>
-              <Text id="t-85" as="td">{"Print only a refusal already formatted from framework codes and allowlisted fields. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-86" as="td">{"failureFields"}</Text>
-              <Text id="t-87" as="td">{"function"}</Text>
-              <Text id="t-88" as="td">{"What is logged of a failure: its own code (LUXEL-X000) or \"uncoded\", and a random reference; never its message. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-89" as="td">{"fetchMetadataAllows"}</Text>
-              <Text id="t-90" as="td">{"function"}</Text>
+              <Text id="t-101" as="td">{"createJwksCache"}</Text>
+              <Text id="t-102" as="td">{"function"}</Text>
               <Stack as="td">
-                <Text id="t-91" as="span">{"Fetch Metadata (Sprint 7, SEC-S7), in addition to Origin and CSRF. When a browser sends these headers, an event must come from a same-origin script (Sec-Fetch-Site: same-origin, mode cors or same-origin, destination empty), and so must a "}</Text>
-                <Text id="t-92" as="span">{"state read. A request without them (a non-browser client, an old browser) is left to the Origin and CSRF checks. /"}</Text>
+                <Text id="t-103" as="span">{"The provider's key set, kept for maxAgeMs. Unknown kids can trigger a refresh of a healthy set once per minRefreshMs, preserving its expiry. After a failure, keys already held can still verify tokens until that expiry. A missing key is "}</Text>
+                <Text id="t-104" as="span">{"unavailable until a fetch succeeds again. /"}</Text>
               </Stack>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-93" as="td">{"Fill"}</Text>
-              <Text id="t-94" as="td">{"type"}</Text>
-              <Text id="t-95" as="td">{"What only the filled page shows (Sprint 7): the options every row select of a collection lists. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-96" as="td">{"FillData"}</Text>
-              <Text id="t-97" as="td">{"type"}</Text>
-              <Text id="t-98" as="td">{"Sprint 7: what only the filled page shows (e.g. the options every row select lists). */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-99" as="td">{"fillProjection"}</Text>
-              <Text id="t-100" as="td">{"function"}</Text>
-              <Text id="t-101" as="td">{"Fills one view. Returns the view's HTML followed by its resume block. */"}</Text>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-102" as="td">{"fillStaticPages"}</Text>
-              <Text id="t-103" as="td">{"function"}</Text>
-              <Stack as="td">
-                <Text id="t-104" as="span">{"Sprint 10 (ADR-046): static views, filled once per slots variant with a state read without a session, a placeholder view token no gateway accepts and no CSRF token (the runtime then asks for a form token before each send). Sprint 11: "}</Text>
-                <Text id="t-105" as="span">{"exported, so luxel sign --prepare hashes the very pages the host will serve (ADR-048); a load that returns something else at start-up stops the host. /"}</Text>
-              </Stack>
-            </Stack>
-            <Stack as="tr">
-              <Text id="t-106" as="td">{"FormTokenClaims"}</Text>
-              <Text id="t-107" as="td">{"interface"}</Text>
-              <Text id="t-108" as="td">{"—"}</Text>
             </Stack>
           </Stack>
         </Stack>

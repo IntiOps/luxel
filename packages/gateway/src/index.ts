@@ -9,6 +9,28 @@ export {
   type ViewEventResult,
 } from './gateway.js';
 export type { LogEvent, LogLevel, LogRecord } from './log.js';
+// 0.6.0 (ADR-075): graded containment. The list's contract, a memory list, and what a list implementation needs.
+export {
+  CONTAINMENT_ENTRY_ID,
+  CONTAINMENT_LEVELS,
+  CONTAINMENT_MAX_ENTRIES,
+  CONTAINMENT_NODE_ID,
+  type ContainmentAck,
+  type ContainmentAckRow,
+  type ContainmentAuditRow,
+  type ContainmentBy,
+  type ContainmentChange,
+  type ContainmentEntry,
+  type ContainmentLevel,
+  type ContainmentList,
+  type ContainmentRead,
+  type ContainmentSnapshot,
+  type ContainmentTarget,
+  containmentByProblem,
+  containmentTargetProblem,
+  createMemoryContainmentList,
+  newContainmentEntryId,
+} from './containment.js';
 export { isSameOrigin, jsonLogger, type Logger, securityHeaders } from './support.js';
 export { type FormTokenClaims, type FormVerifyResult, mintFormToken, mintViewToken, parseViewKeys, sessionBinding, type ViewKey, verifyFormToken, verifyViewToken } from './view-token.js';
 export type { SessionStarter } from './gateway.js';

@@ -6,7 +6,7 @@
 //   - repeating a read changes nothing (no idempotency claim, no business row).
 // GET for reads is not implemented (ADR-051): nothing to test there.
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,7 +16,8 @@ import { createAdapterFactory, defineEvent, defineLoad, eventRef, viewRef } from
 import { createPgEventStore } from '../../examples/shared/server/vsa/event-store.mjs';
 import pg from '../../examples/node_modules/pg/lib/index.js';
 import { loginLuxel } from '../../examples/bench/luxel-login.mjs';
-import { CLI, classicApp } from '../helpers/template-app.mjs';
+import { classicApp, run } from '../helpers/run-child.mjs';
+import { CLI } from '../helpers/template-app.mjs';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const EXAMPLES = join(ROOT, 'examples');
@@ -74,7 +75,7 @@ async function read(cookie, view, event, inputs, { context, param, withId = fals
   return { status: res.status, code: text.startsWith('{') ? JSON.parse(text).e : undefined, text };
 }
 
-test('SEC-READ: a read handler that writes does not build (LUXEL-E055, at the handler)', () => {
+test('SEC-READ: a read handler that writes does not build (LUXEL-E055, at the handler)', async () => {
   const cases = {
     'reads the event id': "const page = Number(/^p(\\d{1,2})$/.exec(ctx.param)?.[1] ?? 0); void (ctx as unknown as { eventId: string }).eventId;",
     'an SQL write': "const page = Number(/^p(\\d{1,2})$/.exec(ctx.param)?.[1] ?? 0); await (ctx.tx as { query: (q: string) => Promise<unknown> }).query('UPDATE contacts SET name = name');",
@@ -82,18 +83,18 @@ test('SEC-READ: a read handler that writes does not build (LUXEL-E055, at the ha
   };
   results.compiler = {};
   for (const [name, line] of Object.entries(cases)) {
-    const app = classicApp({ build: false });
+    const app = await classicApp({ build: false });
     try {
       const file = join(app.dir, 'server', 'events.ts');
       const source = readFileSync(file, 'utf8');
       const from = 'const page = Number(/^p(\\d{1,2})$/.exec(ctx.param)?.[1] ?? 0);';
       assert.ok(source.includes(from), 'the template has the page handler');
       writeFileSync(file, source.replace(from, line));
-      const run = spawnSync(process.execPath, [CLI, 'build', '--json'], { cwd: app.dir, encoding: 'utf8' });
-      const out = JSON.parse(run.stdout);
+      const build = await run([CLI, 'build', '--json'], { cwd: app.dir });
+      const out = JSON.parse(build.stdout);
       const found = out.diagnostics.find((d) => d.code === 'LUXEL-E055');
       results.compiler[name] = found ? `${found.file}:${found.line}:${found.column} ${found.message}` : null;
-      assert.equal(run.status, 1, name);
+      assert.equal(build.status, 1, name);
       assert.ok(found, `${name}: LUXEL-E055`);
       assert.match(found.message, /contacts\.page/);
       assert.equal(found.file, 'server/events.ts');
@@ -103,16 +104,16 @@ test('SEC-READ: a read handler that writes does not build (LUXEL-E055, at the ha
   }
   // The untouched template builds (its reads do not write), and luxel check applies the same rule
   // to the built handlers bundle (what the host will run).
-  const clean = classicApp();
+  const clean = await classicApp();
   try {
-    assert.equal(spawnSync(process.execPath, [CLI, 'check'], { cwd: clean.dir, encoding: 'utf8' }).status, 0);
+    assert.equal((await run([CLI, 'check'], { cwd: clean.dir })).status, 0);
     const bundle = join(clean.dir, '.luxel', 'events.mjs');
     const code = readFileSync(bundle, 'utf8');
     const at = code.indexOf('events.contactsPage');
     assert.ok(at > 0, 'the bundle keeps the events table');
     const brace = code.indexOf('{', at);
     writeFileSync(bundle, `${code.slice(0, brace + 1)} await ctx.tx.query("DELETE FROM contacts"); ${code.slice(brace + 1)}`);
-    const checked = spawnSync(process.execPath, [CLI, 'check', '--json'], { cwd: clean.dir, encoding: 'utf8' });
+    const checked = await run([CLI, 'check', '--json'], { cwd: clean.dir });
     const found = JSON.parse(checked.stdout).diagnostics.find((d) => d.code === 'LUXEL-E055');
     results.compiler['luxel check on the built bundle'] = found ? `${found.file}:${found.line} ${found.message}` : null;
     assert.equal(checked.status, 1);
